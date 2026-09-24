@@ -124,8 +124,8 @@ export function shelfScene(seed: string, opts: ShelfOptions): ShelfScene {
 
 export type AiState = "ready" | "preview" | "stale" | "unavailable";
 
-export function aiFooter(p: { state: AiState; model?: string; basis?: string; generatedAt?: string; now: number }): string {
-  if (p.state === "preview") return "AI preview · connects in Phase 7";
+export function aiFooter(p: { state: AiState; model?: string; basis?: string; generatedAt?: string; now: number; connectsIn?: string }): string {
+  if (p.state === "preview") return `AI preview · connects in ${p.connectsIn ?? "Phase 7"}`;
   if (p.state === "unavailable") return "AI unavailable · showing computed facts only";
   const parts = [p.model ?? "Gemini"];
   if (p.basis !== undefined) parts.push(`basis: ${p.basis}`);

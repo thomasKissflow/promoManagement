@@ -17,7 +17,7 @@ export function TopBar({ meta, page, askOpen, onToggleAsk, onOpenSearch }: { met
           <kbd className="hidden rounded-[4px] border border-border px-1 font-mono text-[11px] sm:inline">⌘K</kbd>
         </button>
         <AgentsIndicator />
-        <button type="button" onClick={onToggleAsk} aria-pressed={askOpen} className={cn("inline-flex h-7 items-center gap-1.5 rounded-control border border-ai-border px-2.5 text-sm font-medium text-ai hover:bg-ai-soft", askOpen && "bg-ai-soft")}>
+        <button id="ask-trigger" type="button" onClick={onToggleAsk} aria-pressed={askOpen} className={cn("inline-flex h-7 items-center gap-1.5 rounded-control border border-ai-border px-2.5 text-sm font-medium text-ai hover:bg-ai-soft", askOpen && "bg-ai-soft")}>
           Ask
         </button>
       </div>

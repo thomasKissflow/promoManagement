@@ -17,7 +17,14 @@ export function PhoneShell({ role, page, children }: { role: RoleKey; page: NavP
   useCommandK(openSearch);
   return (
     <div className="min-h-dvh bg-surface sm:py-6">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-control focus:bg-bg focus:px-3 focus:py-2">
+      <a
+        href="#main"
+        onClick={(e) => {
+          e.preventDefault();
+          document.getElementById("main")?.focus();
+        }}
+        className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-control focus:bg-bg focus:px-3 focus:py-2"
+      >
         Skip to content
       </a>
       {presenter && (
@@ -33,7 +40,7 @@ export function PhoneShell({ role, page, children }: { role: RoleKey; page: NavP
           <h1 className="text-md font-semibold">{page.label}</h1>
           <span className="ml-auto text-xs text-muted">{ROLES[role].person}</span>
         </header>
-        <main id="main" className="min-h-0 flex-1 overflow-y-auto">
+        <main id="main" tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto focus:outline-none">
           {children}
         </main>
         <nav aria-label="Main" className="grid shrink-0 grid-cols-5 border-t border-border bg-bg pb-[env(safe-area-inset-bottom)]">

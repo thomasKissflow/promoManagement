@@ -83,6 +83,9 @@
     outline: 2px solid var(--primary);
     outline-offset: 2px;
   }
+  .rail :focus-visible {
+    outline-color: var(--rail-accent);
+  }
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

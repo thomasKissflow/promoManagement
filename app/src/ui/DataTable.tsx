@@ -23,7 +23,7 @@ export interface DataTableProps<T> {
 export function DataTable<T>({ columns, rows, rowKey, onRowClick, selectedKey, empty, caption }: DataTableProps<T>) {
   if (rows.length === 0) return <>{empty ?? null}</>;
   return (
-    <div className="overflow-x-auto">
+    <div data-scroll-x className="overflow-x-auto">
       <table className="w-full border-collapse text-base">
         {caption !== undefined && <caption className="sr-only">{caption}</caption>}
         <thead>

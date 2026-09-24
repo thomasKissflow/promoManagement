@@ -7,6 +7,8 @@ node_modules/
 dist/
 *.zip
 *.tsbuildinfo
+app/test-results/
+app/playwright-report/
 # OS / tools
 .DS_Store
 .impeccable/review/

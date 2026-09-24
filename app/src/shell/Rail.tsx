@@ -7,11 +7,11 @@ import { KissflowLogo } from "@/ui/KissflowLogo";
 import { ThemeToggle } from "@/ui/ThemeToggle";
 import { PresenterMenu } from "./PresenterMenu";
 
-export function Rail({ role, collapsed, onToggle }: { role: RoleKey; collapsed: boolean; onToggle: () => void }) {
+export function Rail({ role, collapsed, canToggle, onToggle }: { role: RoleKey; collapsed: boolean; canToggle: boolean; onToggle: () => void }) {
   const meta = ROLES[role];
   const { presenter } = useSession();
   return (
-    <nav aria-label="Main" className={cn("flex h-full shrink-0 flex-col bg-rail text-rail-ink transition-[width] duration-200 ease-out-quart", collapsed ? "w-16" : "w-58")}>
+    <nav aria-label="Main" className={cn("rail flex h-full shrink-0 flex-col bg-rail text-rail-ink transition-[width] duration-200 ease-out-quart", collapsed ? "w-16" : "w-58")}>
       <div className={cn("flex items-center gap-3 border-b border-rail-active px-4 py-4", collapsed && "justify-center px-0")}>
         <KissflowLogo width={collapsed ? 30 : 40} className="shrink-0 text-rail-ink" />
         {!collapsed && (
@@ -54,9 +54,11 @@ export function Rail({ role, collapsed, onToggle }: { role: RoleKey; collapsed: 
         )}
         <div className={cn("flex items-center gap-1", collapsed && "flex-col")}>
           <ThemeToggle variant="rail" className={cn(collapsed && "[&_span]:sr-only")} />
-          <button type="button" onClick={onToggle} aria-label={collapsed ? "Expand navigation" : "Collapse navigation"} className="ml-auto inline-flex size-8 items-center justify-center rounded-control text-rail-muted hover:bg-rail-active hover:text-rail-ink">
-            {collapsed ? <ChevronsRight className="size-4" aria-hidden /> : <ChevronsLeft className="size-4" aria-hidden />}
-          </button>
+          {canToggle && (
+            <button type="button" onClick={onToggle} aria-expanded={!collapsed} aria-label={collapsed ? "Expand navigation" : "Collapse navigation"} className="ml-auto inline-flex size-8 items-center justify-center rounded-control text-rail-muted hover:bg-rail-active hover:text-rail-ink">
+              {collapsed ? <ChevronsRight className="size-4" aria-hidden /> : <ChevronsLeft className="size-4" aria-hidden />}
+            </button>
+          )}
         </div>
       </div>
     </nav>

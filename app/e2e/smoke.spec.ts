@@ -36,5 +36,15 @@ test("Ask opens a docked panel with an honest AI preview", async ({ page }) => {
   await page.getByRole("button", { name: "Ask" }).click();
   const panel = page.getByRole("complementary", { name: "Ask" });
   await expect(panel).toBeVisible();
-  await expect(panel.getByText("AI preview · connects in Phase 7")).toBeVisible();
+  await expect(panel.getByText("AI preview · connects in Phase 10")).toBeVisible();
+});
+
+test("the skip link moves focus to the content without changing the route", async ({ page }) => {
+  await page.goto("/?as=claims#/");
+  await expect(page).toHaveURL(/#\/claims\/desk$/);
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#\/claims\/desk$/);
+  expect(await page.evaluate(() => document.activeElement?.id)).toBe("main");
 });

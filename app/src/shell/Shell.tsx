@@ -1,3 +1,4 @@
+import * as Dialog from "@radix-ui/react-dialog";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { pagePath, ROLE_ORDER, ROLES, type NavPage, type RoleKey } from "@/app/roles";
@@ -45,24 +46,40 @@ export function Shell({ role, page, children }: { role: RoleKey; page: NavPage; 
   const collapsed = narrow || collapsedPref;
   return (
     <div className="flex h-dvh overflow-hidden bg-bg">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-control focus:bg-bg focus:px-3 focus:py-2">
+      <a
+        href="#main"
+        onClick={(e) => {
+          e.preventDefault();
+          document.getElementById("main")?.focus();
+        }}
+        className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-control focus:bg-bg focus:px-3 focus:py-2"
+      >
         Skip to content
       </a>
-      <Rail role={role} collapsed={collapsed} onToggle={() => setCollapsedPref(!collapsedPref)} />
+      <Rail role={role} collapsed={collapsed} canToggle={!narrow} onToggle={() => { if (!narrow) setCollapsedPref(!collapsedPref); }} />
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar meta={ROLES[role]} page={page} askOpen={askOpen} onToggleAsk={() => setAskOpen(!askOpen)} onOpenSearch={openSearch} />
-        <main id="main" className="min-h-0 flex-1 overflow-y-auto">
+        <main id="main" tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto focus:outline-none">
           {children}
         </main>
       </div>
       {askOpen && !narrow && <AskPanel onClose={() => setAskOpen(false)} />}
-      {askOpen && narrow && (
-        <div className="fixed inset-0 z-40 flex justify-end bg-ink/30" onClick={() => setAskOpen(false)}>
-          <div onClick={(e) => e.stopPropagation()} className="h-full">
+      <Dialog.Root open={askOpen && narrow} onOpenChange={(v) => setAskOpen(v)}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-40 bg-ink/30" />
+          <Dialog.Content
+            aria-describedby={undefined}
+            onCloseAutoFocus={(e) => {
+              e.preventDefault();
+              document.getElementById("ask-trigger")?.focus();
+            }}
+            className="fixed inset-y-0 right-0 z-50 outline-none"
+          >
+            <Dialog.Title className="sr-only">Ask</Dialog.Title>
             <AskPanel onClose={() => setAskOpen(false)} />
-          </div>
-        </div>
-      )}
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
       <CommandPalette open={searchOpen} onOpenChange={setSearchOpen} items={items} />
     </div>
   );

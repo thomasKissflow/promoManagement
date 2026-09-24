@@ -1,6 +1,5 @@
 // Kissflow logo (from the supplied Kissflow_vertical_white.svg). The four petals keep their brand
 // colours; the wordmark (white in the source) uses currentColor so it works on light and dark grounds.
-import { cn } from "@/lib/cn";
 
 const PETALS: Array<{ id: string; fill: string; d: string }> = [
   { id: "magenta", fill: "#cf2c91", d: "M123.05 0.17C126.34 0.17 129.64 0.17 132.93 0.17C137.32 1.56 142.79 0.79 147.5 1.22C156.2 2.02 164.86 3.67 173.45 5.24C199.62 10.02 225.57 20.36 249.33 32.15C316.09 65.27 374.07 116.55 417.67 176.81C442.03 210.49 462.87 248.11 474.37 288.21C489.93 342.49 493.28 405.93 450.85 449.34C403.04 498.25 323.98 486.88 266.24 465.31C229.32 451.51 195.73 430.69 164.36 407.09C106.42 363.49 55.21 302.17 25.63 235.82C17.07 216.6 9.24 196.11 5.28 175.4C3.82 167.77 2.31 160.13 1.34 152.41C0.9 148.97 1.32 145.16 0.17 141.98C0.17 132.69 0.17 123.4 0.17 114.11C1.65 110.12 1.29 104.88 2.08 100.5C3.4 93.14 5.16 85.95 7.39 78.81C18.03 44.79 45.45 19.62 78.47 7.91C88.08 4.51 98.44 2.48 108.56 1.33C113.24 0.79 118.69 1.57 123.05 0.17Z" },
@@ -26,17 +25,5 @@ export function KissflowLogo({ width = 96, className }: { width?: number; classN
       {PETALS.map((p) => <path key={p.id} d={p.d} fill={p.fill} />)}
       <path d={WORDMARK} fill="currentColor" fillRule="evenodd" />
     </svg>
-  );
-}
-
-/** Loader: the petals bloom in sequence (magenta, blue, green, orange). Static under reduced motion. */
-export function KissflowLoader({ size = 40, label, className }: { size?: number; label?: string; className?: string }) {
-  return (
-    <div className={cn("flex flex-col items-center justify-center gap-3", className)} role="status" aria-live="polite">
-      <svg width={size} height={size * (890 / 1025)} viewBox="0 0 1025 890" aria-hidden className="kf-loader">
-        {PETALS.map((p) => <path key={p.id} d={p.d} fill={p.fill} />)}
-      </svg>
-      <span className={label ? "text-[12.5px] text-ink-3" : "sr-only"}>{label ?? "Loading"}</span>
-    </div>
   );
 }

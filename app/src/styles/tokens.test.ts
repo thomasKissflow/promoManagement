@@ -42,7 +42,10 @@ const PAIRS: Array<[string, string, number]> = [
   ["rail-ink", "rail", 7],
   ["rail-muted", "rail", 4.5],
   ["rail-ink", "rail-active", 7],
-  ["rail-accent", "rail-active", 3]
+  ["rail-accent", "rail-active", 3],
+  ["rail-accent", "rail", 3],
+  ["primary", "bg", 3],
+  ["primary", "surface", 3]
 ];
 
 describe("design tokens", () => {
