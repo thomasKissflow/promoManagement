@@ -31,29 +31,31 @@ export const STORY_SELL_OUT: Array<{ skuId: string; partnerId: string; from: str
   { skuId: "sku-oc-cl150", partnerId: "rp-palmgate", from: at("2026-07-01"), to: at("2026-07-31"), units: 20_400 },
   { skuId: "sku-ob-oh", partnerId: "rp-palmgate", from: at("2026-07-10"), to: at("2026-08-10"), units: 4_150 },
   { skuId: "sku-ob-da", partnerId: "rp-palmgate", from: at("2026-07-10"), to: at("2026-08-10"), units: 4_600 },
-  { skuId: "sku-hs-500", partnerId: "rp-dunefresh", from: at("2026-07-01"), to: at("2026-07-31"), units: 14_600 },
-  { skuId: "sku-hs-15", partnerId: "rp-dunefresh", from: at("2026-07-01"), to: at("2026-07-31"), units: 19_400 },
-  { skuId: "sku-vp-oud", partnerId: "rp-dunefresh", from: at("2026-07-01"), to: at("2026-08-15"), units: 2_450 },
-  { skuId: "sku-ob-oh", partnerId: "rp-dunefresh", from: at("2026-08-10"), to: at("2026-09-10"), units: 3_400 },
-  { skuId: "sku-hc-or15", partnerId: "rp-dunefresh", from: at("2026-08-17"), to: at("2026-09-13"), units: 6_900 },
-  { skuId: "sku-hc-ap15", partnerId: "rp-dunefresh", from: at("2026-08-17"), to: at("2026-09-13"), units: 5_100 }
+  { skuId: "sku-hs-500", partnerId: "rp-dunefresh", from: at("2026-07-01"), to: at("2026-07-31"), units: 4_672 },
+  { skuId: "sku-hs-15", partnerId: "rp-dunefresh", from: at("2026-07-01"), to: at("2026-07-31"), units: 5_820 },
+  { skuId: "sku-vp-oud", partnerId: "rp-dunefresh", from: at("2026-07-01"), to: at("2026-08-15"), units: 1_960 },
+  { skuId: "sku-ob-oh", partnerId: "rp-dunefresh", from: at("2026-08-10"), to: at("2026-09-10"), units: 2_550 },
+  { skuId: "sku-hc-or15", partnerId: "rp-dunefresh", from: at("2026-08-17"), to: at("2026-09-13"), units: 4_025 },
+  { skuId: "sku-hc-ap15", partnerId: "rp-dunefresh", from: at("2026-08-17"), to: at("2026-09-13"), units: 3_400 }
 ];
 /**
  * One uniform factor on the generated base volume of each SKU × partner series pinned above after Summer Chill, applied
  * before pinning, so the pinned window's weekly mean is about 1.25–1.45× the mean of the 8 weeks before it (a plausible
  * uplift; the test holds 1.2–1.5). Seasonal factors are ratios, so each series keeps its shape. Summer Chill is not scaled.
+ * Dunefresh (9 supermarkets) stays at or below Palmgate (14 hypermarkets) per store for every SKU over the 52 weeks, so
+ * its claimed cases are set at a supermarket level (deeper per-case rates on the same claimed amounts).
  */
 export const STORY_BASE_SCALE: Record<string, number> = {
   "sku-oc-ss150|rp-palmgate": 2.26,
   "sku-oc-cl150|rp-palmgate": 2.31,
   "sku-ob-oh|rp-palmgate": 0.93,
   "sku-ob-da|rp-palmgate": 1.01,
-  "sku-hs-500|rp-dunefresh": 3.37,
-  "sku-hs-15|rp-dunefresh": 4.3,
-  "sku-vp-oud|rp-dunefresh": 1.43,
-  "sku-ob-oh|rp-dunefresh": 1.33,
-  "sku-hc-or15|rp-dunefresh": 1.85,
-  "sku-hc-ap15|rp-dunefresh": 1.57
+  "sku-hs-500|rp-dunefresh": 1.04,
+  "sku-hs-15|rp-dunefresh": 1.1,
+  "sku-vp-oud|rp-dunefresh": 1.06,
+  "sku-ob-oh|rp-dunefresh": 1.02,
+  "sku-hc-or15|rp-dunefresh": 1.12,
+  "sku-hc-ap15|rp-dunefresh": 1.12
 };
 const STORY_SKUS = new Set(["sku-hc-or15", "sku-hc-lm15", "sku-hc-ap15"]);
 const SUMMER_CHILL = { from: at("2026-07-01"), to: at("2026-08-31") };

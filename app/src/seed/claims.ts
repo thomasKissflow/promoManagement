@@ -31,8 +31,8 @@ const JUL_AUG: [string, string] = ["2026-07-01", "2026-08-31"];
 
 const CLAIM_ROWS: ClaimRow[] = [
   { id: "DF-CLM-0588", promotionId: "PRM-2026-0131", received: "2026-08-10T11:20", channel: "email_inbox", language: "en", confidence: 0.99, lines: [
-    { mech: "price-off", sku: "sku-hs-500", desc: "Price-off Spring 500ml ×12", ref: "DF-0588-1", period: ["2026-07-01", "2026-07-31"], qty: 14_600, amount: 58_400, accepted: 58_400 },
-    { mech: "price-off", sku: "sku-hs-15", desc: "Price-off Spring 1.5L ×6", ref: "DF-0588-2", period: ["2026-07-01", "2026-07-31"], qty: 19_400, amount: 58_200, accepted: 58_200 },
+    { mech: "price-off", sku: "sku-hs-500", desc: "Price-off Spring 500ml ×12", ref: "DF-0588-1", period: ["2026-07-01", "2026-07-31"], qty: 4_672, amount: 58_400, accepted: 58_400 },
+    { mech: "price-off", sku: "sku-hs-15", desc: "Price-off Spring 1.5L ×6", ref: "DF-0588-2", period: ["2026-07-01", "2026-07-31"], qty: 5_820, amount: 58_200, accepted: 58_200 },
     { mech: "display", stores: df("jumeirah", "karama", "arabian-ranches", "al-warqa", "business-bay", "khalidiyah"), desc: "End-cap display, 6 stores", ref: "DF-0588-3", period: ["2026-07-01", "2026-07-31"], qty: 24, amount: 60_000, accepted: 60_000 }
   ] },
   { id: "DN-PG-2187", promotionId: "PRM-2026-0133", received: "2026-08-06T10:05", channel: "email_inbox", language: "en+ar", confidence: 0.95, lines: [
@@ -45,7 +45,7 @@ const CLAIM_ROWS: ClaimRow[] = [
     { mech: "price-off", sku: "sku-hc-lm15", desc: "Price-off Chill Lemon Mint 1.5L, 1–14 Jul", ref: "PG-PO-7731", period: ["2026-07-01", "2026-07-14"], qty: 3_800, amount: 22_800, accepted: 22_800 }
   ] },
   { id: "DF-CLM-0590", promotionId: "PRM-2026-0135", received: "2026-08-25T14:10", channel: "email_inbox", language: "en", confidence: 0.98, lines: [
-    { mech: "price-off", sku: "sku-vp-oud", desc: "Price-off Pure Oud Body Wash", ref: "DF-0590-1", period: ["2026-07-01", "2026-08-15"], qty: 2_450, amount: 49_000, accepted: 49_000 },
+    { mech: "price-off", sku: "sku-vp-oud", desc: "Price-off Pure Oud Body Wash", ref: "DF-0590-1", period: ["2026-07-01", "2026-08-15"], qty: 1_960, amount: 49_000, accepted: 49_000 },
     { mech: "loyalty", desc: "Loyalty co-op on member spend", ref: "DF-0590-2", period: ["2026-07-01", "2026-08-15"], qty: 267_200, amount: 33_400, accepted: 30_000, writtenOff: 3_400, escalated: true },
     { mech: "display", stores: df("jumeirah", "arabian-ranches", "business-bay", "khalidiyah", "al-khan"), desc: "Display, 5 stores", ref: "DF-0590-3", period: ["2026-07-01", "2026-08-15"], qty: 25, amount: 25_000, accepted: 25_000 }
   ] },
@@ -66,10 +66,10 @@ const CLAIM_ROWS: ClaimRow[] = [
     { mech: "price-off", sku: "sku-hc-lm15", desc: "Price-off Chill Lemon Mint 1.5L, 1–14 Jul", ref: "PG-PO-7731", period: ["2026-07-01", "2026-07-14"], qty: 3_800, amount: 22_800, accepted: 0, escalated: true, duplicateOf: "DN-PG-2244-L1" }
   ] },
   { id: "DF-CLM-0612", promotionId: "PRM-2026-0147", received: "2026-09-23T23:02", channel: "email_inbox", language: "en", confidence: 0.99, lines: [
-    { mech: "price-off", sku: "sku-hc-or15", desc: "Price-off Chill Orange 1.5L", ref: "DF-0612-1", period: ["2026-08-17", "2026-09-13"], qty: 6_900, amount: 48_300, accepted: 48_300 }
+    { mech: "price-off", sku: "sku-hc-or15", desc: "Price-off Chill Orange 1.5L", ref: "DF-0612-1", period: ["2026-08-17", "2026-09-13"], qty: 4_025, amount: 48_300, accepted: 48_300 }
   ] },
   { id: "DF-CLM-0613", promotionId: "PRM-2026-0144", received: "2026-09-23T23:05", channel: "email_inbox", language: "en", confidence: 0.99, lines: [
-    { mech: "price-off", sku: "sku-ob-oh", desc: "Price-off Bars Oat & Honey", ref: "DF-0613-1", period: ["2026-08-10", "2026-09-10"], qty: 3_400, amount: 30_600, accepted: 30_600 }
+    { mech: "price-off", sku: "sku-ob-oh", desc: "Price-off Bars Oat & Honey", ref: "DF-0613-1", period: ["2026-08-10", "2026-09-10"], qty: 2_550, amount: 30_600, accepted: 30_600 }
   ] },
   { id: "SQ-DN-3307", promotionId: "PRM-2026-0145", received: "2026-09-23T23:40", channel: "whatsapp_inbox", language: "en", confidence: 0.91, lines: [
     { mech: "qps", sku: "sku-hc-or15", desc: "Volume rebate Chill Orange 1.5L", ref: "SQ-3307-1", period: ["2026-07-15", "2026-08-31"], qty: 7_000, amount: 28_000, accepted: 28_000 },
@@ -79,7 +79,7 @@ const CLAIM_ROWS: ClaimRow[] = [
     { mech: "display", stores: df("jumeirah", "karama", "business-bay", "al-khan", "khalidiyah"), desc: "Display, 5 stores", ref: "DF-0614-1", period: ["2026-08-10", "2026-09-10"], qty: 15, amount: 34_500, accepted: 34_500 }
   ] },
   { id: "DF-CLM-0615", promotionId: "PRM-2026-0147", received: "2026-09-24T00:12", channel: "email_inbox", language: "en", confidence: 0.99, lines: [
-    { mech: "price-off", sku: "sku-hc-ap15", desc: "Price-off Chill Apple 1.5L", ref: "DF-0615-1", period: ["2026-08-17", "2026-09-13"], qty: 5_100, amount: 40_800, accepted: 40_800 }
+    { mech: "price-off", sku: "sku-hc-ap15", desc: "Price-off Chill Apple 1.5L", ref: "DF-0615-1", period: ["2026-08-17", "2026-09-13"], qty: 3_400, amount: 40_800, accepted: 40_800 }
   ] }
 ];
 

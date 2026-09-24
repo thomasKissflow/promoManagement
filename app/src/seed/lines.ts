@@ -20,14 +20,14 @@ const df = (...slugs: string[]) => slugs.map((s) => `st-df-${s}`);
 const TARGET_BY_TIER = { A: 1_200, B: 900, C: 600 } as const;
 
 export const LINE_SPECS: Record<string, LineSpec[]> = {
-  "PRM-2026-0131": [sku("price-off", "sku-hs-500", 15_000, 4), sku("price-off", "sku-hs-15", 20_000, 3), perStore("display", df("jumeirah", "karama", "arabian-ranches", "al-warqa", "business-bay", "khalidiyah"), 4, 2_500)],
+  "PRM-2026-0131": [sku("price-off", "sku-hs-500", 4_800, 12.5), sku("price-off", "sku-hs-15", 6_000, 10), perStore("display", df("jumeirah", "karama", "arabian-ranches", "al-warqa", "business-bay", "khalidiyah"), 4, 2_500)],
   "PRM-2026-0133": [sku("price-off", "sku-oc-ss150", 20_000, 3), sku("price-off", "sku-oc-cl150", 20_000, 3), perStore("display", PG, 4, 2_000), wide("flyer", 1, 8_000, "Summer snack flyer, page 3")],
-  "PRM-2026-0135": [sku("price-off", "sku-vp-oud", 2_500, 20), sku("price-off", "sku-vp-alo", 2_500, 18), perStore("display", df("jumeirah", "arabian-ranches", "business-bay", "khalidiyah", "al-khan"), 5, 1_000), wide("loyalty", 240_000, 0.125, "Loyalty points on member spend")],
+  "PRM-2026-0135": [sku("price-off", "sku-vp-oud", 2_000, 25), sku("price-off", "sku-vp-alo", 2_500, 18), perStore("display", df("jumeirah", "arabian-ranches", "business-bay", "khalidiyah", "al-khan"), 5, 1_000), wide("loyalty", 240_000, 0.125, "Loyalty points on member spend")],
   "PRM-2026-0137": [wide("sampling", 28, 1_100, "In-store sampling sessions"), sku("price-off", "sku-ob-oh", 4_400, 9), sku("price-off", "sku-ob-da", 4_400, 9)],
   "PRM-2026-0142": [sku("price-off", "sku-hc-or15", 12_000, 7), sku("price-off", "sku-hc-lm15", 14_000, 6), sku("price-off", "sku-hc-ap15", 10_500, 8), perStore("display", PG, 8, 1_500)],
-  "PRM-2026-0144": [sku("price-off", "sku-ob-oh", 3_600, 9), sku("price-off", "sku-ob-cc", 3_600, 9), sku("price-off", "sku-ob-pp", 3_900, 13), perStore("display", df("jumeirah", "karama", "business-bay", "al-khan", "khalidiyah"), 3, 2_300), wide("flyer", 2, 5_000, "Back-to-school leaflet")],
+  "PRM-2026-0144": [sku("price-off", "sku-ob-oh", 2_700, 12), sku("price-off", "sku-ob-cc", 3_600, 9), sku("price-off", "sku-ob-pp", 3_900, 13), perStore("display", df("jumeirah", "karama", "business-bay", "al-khan", "khalidiyah"), 3, 2_300), wide("flyer", 2, 5_000, "Back-to-school leaflet")],
   "PRM-2026-0145": [sku("qps", "sku-hc-or15", 7_500, 4), sku("qps", "sku-hc-ap15", 7_500, 4), sku("foc", "sku-hc-mg1", 2_250, 40)],
-  "PRM-2026-0147": [sku("price-off", "sku-hc-or15", 7_200, 7), sku("price-off", "sku-hc-ap15", 5_400, 8), perStore("display", DF, 4, 2_200), wide("sampling", 31, 1_200, "Lunchbox sampling sessions")],
+  "PRM-2026-0147": [sku("price-off", "sku-hc-or15", 4_200, 12), sku("price-off", "sku-hc-ap15", 3_600, 12), perStore("display", DF, 4, 2_200), wide("sampling", 31, 1_200, "Lunchbox sampling sessions")],
   "PRM-2026-0149": [sku("price-off", "sku-vb-ash", 2_500, 28), sku("price-off", "sku-vb-aco", 2_500, 28), perStore("display", PG, 5, 2_000)],
   "PRM-2026-0150": [sku("qps", "sku-oc-ss150", 25_000, 2), sku("qps", "sku-oc-cl150", 25_000, 2), sku("qps", "sku-oc-ss45", 10_000, 4)],
   "PRM-2026-0151": [sku("foc", "sku-vp-olv", 500, 104), sku("foc", "sku-vp-hw", 400, 70), perStore("display", SQ, 2, 1_000)],

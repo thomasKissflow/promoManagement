@@ -131,3 +131,12 @@ describe("seed sell-out behind the accepted claims (Task 8b, D18)", () => {
     }
   });
 });
+
+describe("seed partner volumes (Task 8b fix round 1)", () => {
+  it("never sells more per store at Dunefresh than at Palmgate, for any SKU over the 52 weeks (supermarket below hypermarket)", () => {
+    const perStore = (skuId: string, partnerId: string) => units(skuId, partnerId, WEEK_STARTS[0], WEEK_STARTS[51]) / 52 / stores.filter((s) => s.partnerId === partnerId).length;
+    const skuIds = [...new Set(sellOut.map((r) => r.skuId))];
+    expect(skuIds).toHaveLength(24);
+    for (const skuId of skuIds) expect(perStore(skuId, "rp-dunefresh"), skuId).toBeLessThanOrEqual(perStore(skuId, "rp-palmgate"));
+  });
+});
