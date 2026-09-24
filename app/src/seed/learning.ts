@@ -5,8 +5,8 @@ import { at } from "./constants";
 
 export const scorecards: Scorecard[] = [
   { id: "SC-PRM-2026-0131", promotionId: "PRM-2026-0131", status: "final", createdAt: at("2026-08-20", "03:00"), finalisedAt: at("2026-09-02", "11:00"), finalisedById: "ps-omar", verdictId: null },
-  { id: "SC-PRM-2026-0133", promotionId: "PRM-2026-0133", status: "final", createdAt: at("2026-08-22", "03:00"), finalisedAt: at("2026-09-05", "11:00"), finalisedById: "ps-rania", verdictId: null },
-  { id: "SC-PRM-2026-0135", promotionId: "PRM-2026-0135", status: "final", createdAt: at("2026-09-06", "03:00"), finalisedAt: at("2026-09-12", "11:00"), finalisedById: "ps-omar", verdictId: null },
+  { id: "SC-PRM-2026-0133", promotionId: "PRM-2026-0133", status: "final", createdAt: at("2026-08-22", "03:00"), finalisedAt: at("2026-08-22", "15:00"), finalisedById: "ps-rania", verdictId: null },
+  { id: "SC-PRM-2026-0135", promotionId: "PRM-2026-0135", status: "final", createdAt: at("2026-09-06", "03:00"), finalisedAt: at("2026-09-06", "15:00"), finalisedById: "ps-omar", verdictId: null },
   { id: "SC-PRM-2026-0137", promotionId: "PRM-2026-0137", status: "draft", createdAt: at("2026-09-15", "03:00"), finalisedAt: null, finalisedById: null, verdictId: null },
   { id: "SC-PRM-2026-0142", promotionId: "PRM-2026-0142", status: "draft", createdAt: at("2026-09-24", "02:30"), finalisedAt: null, finalisedById: null, verdictId: "AI-RV-SC-PRM-2026-0142" }
 ];

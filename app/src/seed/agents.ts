@@ -47,7 +47,7 @@ const settlerRuns: AgentRun[] = claims
       actions: [`Settled ${s.allocations.length} lines`, `Drafted credit note ${s.creditNoteId}`, "Queued the ERP posting"],
       recordsTouched: [...s.allocations.map((a) => ref("claimLine", a.lineId)), ref("settlement", s.id), ref("creditNote", s.creditNoteId)],
       policyApplied: { minConfidence: 0.9, valueLimit: 150_000, evidenceGate: true },
-      confidence: 0.96,
+      confidence: 1, // what code computes (D18): the lowest 2C match confidence over the lines settled; every settled seed line scores 1.00
       outcome: "done",
       undo: { kind: "reverse_settlement", target: ref("settlement", s.id) },
       at: s.approvedAt,
@@ -108,7 +108,7 @@ const storyRuns: AgentRun[] = [
   run({
     id: "AR-BG-PRM-2027-0007", agent: "budget_guardian", trigger: { kind: "event", event: "draft.changed" }, inputs: { envelopeId: "env-hal-fy27h1", draft: "PRM-2027-0007" },
     actions: ["Warned: envelope at 97% with this draft", "Proposed moving AED 40,000 from PRM-2026-0158-L12"],
-    recordsTouched: [ref("promotion", "PRM-2027-0007"), ref("envelope", "env-hal-fy27h1"), ref("promotionLine", "PRM-2026-0158-L12")], policyApplied: { warnPct: 0.9, holdPct: 1 }, confidence: null, outcome: "escalated", escalatedTo: "finance",
+    recordsTouched: [ref("promotion", "PRM-2027-0007"), ref("envelope", "env-hal-fy27h1"), ref("promotionLine", "PRM-2026-0158-L12")], policyApplied: { warnPct: 0.9, holdPct: 1, maxLineCutShare: 0.6 }, confidence: null, outcome: "escalated", escalatedTo: "finance",
     undo: null, model: MODEL, tokens: 700, at: at("2026-09-24", "02:42"), note: "Reallocation proposal needs Commercial Finance"
   }),
   run({

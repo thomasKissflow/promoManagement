@@ -132,7 +132,7 @@ export const agentPolicies: AgentPolicy[] = [
   { id: "ap-settler", agent: "straight_through_settler", enabled: true, values: { minConfidence: 0.9, valueLimit: 150_000 } },
   { id: "ap-principal-reporter", agent: "principal_reporter", enabled: true, values: { minEvidenceCoverage: 0.9 } },
   { id: "ap-next-cycle", agent: "next_cycle_planner", enabled: true, values: { maxEnvelopeShare: 0.3 } },
-  { id: "ap-budget-guardian", agent: "budget_guardian", enabled: true, values: { warnPct: 0.9, holdPct: 1 } },
+  { id: "ap-budget-guardian", agent: "budget_guardian", enabled: true, values: { warnPct: 0.9, holdPct: 1, maxLineCutShare: 0.6 } },
   { id: "ap-evidence-chaser", agent: "evidence_chaser", enabled: true, values: { chaseDaysBefore: 5, escalateDaysBefore: 2 } },
   { id: "ap-deadline-shepherd", agent: "deadline_shepherd", enabled: true, values: { reminderHours: 1 } }
 ];

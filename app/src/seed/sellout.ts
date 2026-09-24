@@ -1,5 +1,6 @@
 // 52 weeks of weekly sell-out per SKU × retail partner, and simulated ERP sell-in invoices.
-// Deterministic (mulberry32). The Summer Chill SKUs at Palmgate hit exact totals so the claim lines match.
+// Deterministic (mulberry32). Every fully accepted price-off claim line hits an exact sell-out total for its SKU × partner
+// and period, so the claim lines match; the Summer Chill SKUs at Palmgate are pinned first and never rescaled.
 import type { ErpInvoice, Promotion, PromotionLine, SellOutWeek, Sku } from "@/domain/types";
 import { hashString, mulberry32 } from "@/lib/rng";
 import { addDays } from "@/lib/time";
@@ -16,13 +17,44 @@ const PARTNER_FACTOR: Record<string, number> = { "rp-palmgate": 1, "rp-dunefresh
 const BASE_BY_CATEGORY: Record<string, number> = { "cat-juices": 1_000, "cat-water": 1_400, "cat-crisps": 1_600, "cat-bars": 700, "cat-hair": 320, "cat-body": 380 };
 const SKU_TWEAK: Record<string, number> = { "sku-hc-lm15": 1.05, "sku-hc-ap15": 0.9, "sku-hc-or1": 0.8, "sku-hc-mg1": 0.7 };
 
-/** Exact Palmgate totals (cases) behind claim DN-PG-2291 and the earlier DN-PG-2244. */
-export const STORY_SELL_OUT: Array<{ skuId: string; from: string; to: string; units: number }> = [
-  { skuId: "sku-hc-or15", from: at("2026-07-01"), to: at("2026-08-31"), units: 14_200 },
-  { skuId: "sku-hc-lm15", from: at("2026-07-01"), to: at("2026-07-14"), units: 3_800 },
-  { skuId: "sku-hc-lm15", from: at("2026-07-15"), to: at("2026-08-31"), units: 13_000 },
-  { skuId: "sku-hc-ap15", from: at("2026-07-01"), to: at("2026-08-31"), units: 12_500 }
+/**
+ * Exact totals (cases) behind every price-off claim line the seed accepts in full, per retail partner: Summer Chill at
+ * Palmgate (DN-PG-2291 and the earlier DN-PG-2244) first, then the lines of the earlier promotions (0131, 0133, 0135,
+ * 0137, 0144, 0147). A week counts toward a period when its weekStart falls inside it (inclusive days).
+ */
+export const STORY_SELL_OUT: Array<{ skuId: string; partnerId: string; from: string; to: string; units: number }> = [
+  { skuId: "sku-hc-or15", partnerId: "rp-palmgate", from: at("2026-07-01"), to: at("2026-08-31"), units: 14_200 },
+  { skuId: "sku-hc-lm15", partnerId: "rp-palmgate", from: at("2026-07-01"), to: at("2026-07-14"), units: 3_800 },
+  { skuId: "sku-hc-lm15", partnerId: "rp-palmgate", from: at("2026-07-15"), to: at("2026-08-31"), units: 13_000 },
+  { skuId: "sku-hc-ap15", partnerId: "rp-palmgate", from: at("2026-07-01"), to: at("2026-08-31"), units: 12_500 },
+  { skuId: "sku-oc-ss150", partnerId: "rp-palmgate", from: at("2026-07-01"), to: at("2026-07-31"), units: 19_500 },
+  { skuId: "sku-oc-cl150", partnerId: "rp-palmgate", from: at("2026-07-01"), to: at("2026-07-31"), units: 20_400 },
+  { skuId: "sku-ob-oh", partnerId: "rp-palmgate", from: at("2026-07-10"), to: at("2026-08-10"), units: 4_150 },
+  { skuId: "sku-ob-da", partnerId: "rp-palmgate", from: at("2026-07-10"), to: at("2026-08-10"), units: 4_600 },
+  { skuId: "sku-hs-500", partnerId: "rp-dunefresh", from: at("2026-07-01"), to: at("2026-07-31"), units: 14_600 },
+  { skuId: "sku-hs-15", partnerId: "rp-dunefresh", from: at("2026-07-01"), to: at("2026-07-31"), units: 19_400 },
+  { skuId: "sku-vp-oud", partnerId: "rp-dunefresh", from: at("2026-07-01"), to: at("2026-08-15"), units: 2_450 },
+  { skuId: "sku-ob-oh", partnerId: "rp-dunefresh", from: at("2026-08-10"), to: at("2026-09-10"), units: 3_400 },
+  { skuId: "sku-hc-or15", partnerId: "rp-dunefresh", from: at("2026-08-17"), to: at("2026-09-13"), units: 6_900 },
+  { skuId: "sku-hc-ap15", partnerId: "rp-dunefresh", from: at("2026-08-17"), to: at("2026-09-13"), units: 5_100 }
 ];
+/**
+ * One uniform factor on the generated base volume of each SKU × partner series pinned above after Summer Chill, applied
+ * before pinning, so the pinned window's weekly mean is about 1.25–1.45× the mean of the 8 weeks before it (a plausible
+ * uplift; the test holds 1.2–1.5). Seasonal factors are ratios, so each series keeps its shape. Summer Chill is not scaled.
+ */
+export const STORY_BASE_SCALE: Record<string, number> = {
+  "sku-oc-ss150|rp-palmgate": 2.26,
+  "sku-oc-cl150|rp-palmgate": 2.31,
+  "sku-ob-oh|rp-palmgate": 0.93,
+  "sku-ob-da|rp-palmgate": 1.01,
+  "sku-hs-500|rp-dunefresh": 3.37,
+  "sku-hs-15|rp-dunefresh": 4.3,
+  "sku-vp-oud|rp-dunefresh": 1.43,
+  "sku-ob-oh|rp-dunefresh": 1.33,
+  "sku-hc-or15|rp-dunefresh": 1.85,
+  "sku-hc-ap15|rp-dunefresh": 1.57
+};
 const STORY_SKUS = new Set(["sku-hc-or15", "sku-hc-lm15", "sku-hc-ap15"]);
 const SUMMER_CHILL = { from: at("2026-07-01"), to: at("2026-08-31") };
 const DIP_WEEKS = new Set([at("2026-09-07"), at("2026-09-14")]);
@@ -73,18 +105,17 @@ export function buildSellOut(): SellOutWeek[] {
   for (const sku of skus) {
     for (const partner of retailPartners) {
       const rnd = mulberry32(SEED ^ hashString(`${sku.id}|${partner.id}`));
-      const base = (BASE_BY_CATEGORY[sku.categoryId] ?? 500) * (SKU_TWEAK[sku.id] ?? 1) * (PARTNER_FACTOR[partner.id] ?? 1);
+      const base = (BASE_BY_CATEGORY[sku.categoryId] ?? 500) * (SKU_TWEAK[sku.id] ?? 1) * (PARTNER_FACTOR[partner.id] ?? 1) * (STORY_BASE_SCALE[`${sku.id}|${partner.id}`] ?? 1);
       const units = WEEK_STARTS.map((week) => {
         let u = base * seasonFactor(sku, week) * promoLift(sku.id, partner.id, week, ran, promotionLines) * (0.92 + rnd() * 0.16);
         if (partner.id === "rp-palmgate" && inRange(week, SUMMER_CHILL.from, SUMMER_CHILL.to) && sku.brandId === "br-halden-chill" && !STORY_SKUS.has(sku.id)) u *= 0.88; // 1L range cannibalised
         if (partner.id === "rp-palmgate" && STORY_SKUS.has(sku.id) && DIP_WEEKS.has(week)) u *= 0.85; // post-promo dip
         return Math.round(u);
       });
-      if (partner.id === "rp-palmgate")
-        for (const story of STORY_SELL_OUT.filter((s) => s.skuId === sku.id)) {
-          const idx = WEEK_STARTS.map((w, i) => (inRange(w, story.from, story.to) ? i : -1)).filter((i) => i >= 0);
-          spread(story.units, idx.length, rnd).forEach((u, k) => (units[idx[k]] = u));
-        }
+      for (const story of STORY_SELL_OUT.filter((s) => s.skuId === sku.id && s.partnerId === partner.id)) {
+        const idx = WEEK_STARTS.map((w, i) => (inRange(w, story.from, story.to) ? i : -1)).filter((i) => i >= 0);
+        spread(story.units, idx.length, rnd).forEach((u, k) => (units[idx[k]] = u));
+      }
       WEEK_STARTS.forEach((weekStart, i) => rows.push({ id: `SO-${sku.id.slice(4)}-${partner.id.slice(3)}-${weekStart.slice(0, 10)}`, skuId: sku.id, partnerId: partner.id, weekStart, units: units[i] }));
     }
   }

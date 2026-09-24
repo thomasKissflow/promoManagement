@@ -45,6 +45,15 @@ describe("story invariants", () => {
     expect([env?.cap, committed, committed + (rh?.plannedSpend ?? 0)]).toEqual([2_400_000, 1_720_000, 2_330_000]);
     expect(Math.round(((committed + 610_000) / 2_400_000) * 100)).toBe(97);
   });
+  it("Act 6: the Budget Guardian's stored 40K proposal follows its policy: at most 60% of the 64,000 flyer line, in AED 10,000 steps", () => {
+    const policy = w.agentPolicies.find((p) => p.agent === "budget_guardian");
+    expect(policy?.values).toEqual({ warnPct: 0.9, holdPct: 1, maxLineCutShare: 0.6 });
+    const run = w.agentRuns.find((r) => r.id === "AR-BG-PRM-2027-0007");
+    expect(run?.policyApplied).toEqual(policy?.values);
+    expect(run?.actions).toContain("Proposed moving AED 40,000 from PRM-2026-0158-L12");
+    const flyer = w.promotionLines.find((l) => l.id === "PRM-2026-0158-L12");
+    expect(Math.round(((flyer?.plannedSpend ?? 0) * 0.6) / 10_000) * 10_000).toBe(40_000);
+  });
   it("Act 7: Palmgate requests have historically run 18% above what was approved", () => {
     const decided = w.promotions.filter((p) => p.partnerId === "rp-palmgate" && (p.status === "approved" || p.status === "closed"));
     expect(sum(decided.map((p) => p.requestedSpend ?? 0)) / sum(decided.map((p) => p.plannedSpend))).toBeCloseTo(1.18, 6);

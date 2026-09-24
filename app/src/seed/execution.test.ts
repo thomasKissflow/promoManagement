@@ -1,15 +1,24 @@
 import { describe, expect, it } from "vitest";
+import { claimLines, claims } from "./claims";
 import { DEMO_DESIGN_NOW } from "./constants";
 import { evidence, storeReadiness, storeVisits, tradeTerms } from "./execution";
 import { policies } from "./masters";
 import { stores } from "./partners";
 import { promotions } from "./promotions";
-import { buildSellOut, erpInvoices, sellOut, WEEK_STARTS } from "./sellout";
+import { buildSellOut, erpInvoices, sellOut, STORY_BASE_SCALE, STORY_SELL_OUT, WEEK_STARTS } from "./sellout";
 
 const fullyVerified = (promotionId: string) => evidence.filter((e) => e.promotionId === promotionId && e.verdicts.every((v) => v.state === "pass"));
 const storeName = (id: string) => stores.find((s) => s.id === id)?.name;
 const units = (skuId: string, partnerId: string, from: string, to: string) =>
   sellOut.filter((r) => r.skuId === skuId && r.partnerId === partnerId && r.weekStart >= from && r.weekStart <= to).reduce((a, r) => a + r.units, 0);
+const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
+
+/** Palmgate weekly units of the three Summer Chill SKUs over all 52 weeks, as built before Task 8b: they must never move. */
+const SUMMER_CHILL_SERIES: Record<string, string> = {
+  "sku-hc-or15": "1078,993,922,920,942,1010,920,933,1018,931,1006,1071,1091,1147,1040,1016,1026,1085,1046,923,1031,1237,1160,1301,1178,1341,1055,945,1054,987,1079,1075,926,948,964,1038,1129,1213,1125,1156,1279,1560,1531,1624,1545,1486,1699,1734,1541,1480,819,881",
+  "sku-hc-lm15": "1133,1067,1095,967,1064,997,1106,1027,987,992,1009,1065,1072,1244,1208,1181,1205,1076,1155,1088,1100,1416,1337,1249,1368,1242,1018,1079,1000,1070,977,1084,1021,1124,1105,1128,1171,1217,1185,1335,1204,1845,1955,1945,1882,1749,1830,1715,2018,1861,942,929",
+  "sku-hc-ap15": "921,944,971,862,865,941,843,846,939,963,945,841,1049,1030,1028,1057,922,921,990,926,949,1151,1163,1105,1194,1201,844,949,831,837,885,890,866,851,960,932,1003,1140,1037,1124,995,1304,1398,1312,1404,1548,1523,1269,1288,1454,740,744"
+};
 
 function metres(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const rad = Math.PI / 180;
@@ -87,5 +96,38 @@ describe("seed sell-out and ERP", () => {
     expect(sellIn("sku-hc-lm15")).toBeGreaterThanOrEqual(16_800);
     expect(sellIn("sku-hc-ap15")).toBeGreaterThanOrEqual(12_500);
     expect(erpInvoices).toHaveLength(117);
+  });
+});
+
+describe("seed sell-out behind the accepted claims (Task 8b, D18)", () => {
+  it("sells at least the claimed cases for every fully accepted price-off claim line, per SKU × partner over the line's period", () => {
+    const accepted = claimLines.filter((l) => l.mechanicId === "mech-price-off" && l.acceptedAmount === l.claimedAmount);
+    expect(accepted).toHaveLength(14);
+    for (const l of accepted) {
+      const partnerId = claims.find((c) => c.id === l.claimId)?.partnerId ?? "";
+      expect(units(l.skuId ?? "", partnerId, l.periodStart, l.periodEnd), l.id).toBeGreaterThanOrEqual(l.claimedQty);
+    }
+  });
+  it("keeps every newly pinned SKU × partner series at 1.20–1.50× in its window over the 8 weeks before it", () => {
+    const pinned = STORY_SELL_OUT.filter((s) => `${s.skuId}|${s.partnerId}` in STORY_BASE_SCALE);
+    expect(pinned).toHaveLength(10);
+    expect(new Set(pinned.map((s) => `${s.skuId}|${s.partnerId}`))).toEqual(new Set(Object.keys(STORY_BASE_SCALE)));
+    for (const s of pinned) {
+      const series = sellOut.filter((r) => r.skuId === s.skuId && r.partnerId === s.partnerId);
+      const first = series.findIndex((r) => r.weekStart >= s.from);
+      const window = series.filter((r) => r.weekStart >= s.from && r.weekStart <= s.to).map((r) => r.units);
+      const pre = series.slice(first - 8, first).map((r) => r.units);
+      expect(pre, s.skuId).toHaveLength(8);
+      const ratio = mean(window) / mean(pre);
+      expect(ratio, `${s.skuId} at ${s.partnerId}`).toBeGreaterThanOrEqual(1.2);
+      expect(ratio, `${s.skuId} at ${s.partnerId}`).toBeLessThanOrEqual(1.5);
+    }
+  });
+  it("leaves the Summer Chill series at Palmgate exactly as they were (never rescaled)", () => {
+    for (const [skuId, series] of Object.entries(SUMMER_CHILL_SERIES)) {
+      const rows = sellOut.filter((r) => r.skuId === skuId && r.partnerId === "rp-palmgate");
+      expect(rows.map((r) => r.units).join(","), skuId).toBe(series);
+      expect(`${skuId}|rp-palmgate` in STORY_BASE_SCALE).toBe(false);
+    }
   });
 });
