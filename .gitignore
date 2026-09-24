@@ -1,0 +1,17 @@
+# secrets
+.env
+.env.*
+.kf-env
+# build / deps
+node_modules/
+dist/
+*.zip
+*.tsbuildinfo
+# OS / tools
+.DS_Store
+.impeccable/review/
+# Kissflow plugin materialized copies (re-create with /author-setup); instance memory MEMORY-LOCAL.md IS tracked
+engine/
+reference/
+MEMORY.md
+MEMORY-REMOTE.md

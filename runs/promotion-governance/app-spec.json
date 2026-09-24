@@ -1,0 +1,1061 @@
+{
+  "domain": {
+    "summary": "A Distributor sits between a Principal (brand owner, who funds trade support) and a Retail Partner (who runs promotions in-store and deducts against them), and must prove itself in both directions. The domain covers the full promotion lifecycle from annual budget and support-envelope funding, through a three-party proposal, build, two-step approval, published trade terms, light stock readiness, store execution with photo evidence, two-sided claim validation (a downstream deduction/claim from the Retail Partner, an upstream evidence-backed claim pack to the Principal), settlement, and a review that feeds the next cycle. Nine personas act across this lifecycle: five internal to the Distributor (Trade Marketing incl. the KAM view, Commercial Finance, Approver, Field Merchandiser, Claims Analyst), one internal oversight role (Executive), two external parties who act inside the flow (Principal, Retail Partner), and Admin for setup. Eight named agents (not personas) act as visible actors inside journeys — nudging, matching, settling and drafting within guard-rails, every action logged. The governing idea is that evidence gates money: nothing drafts outside an approved envelope, nothing pays out without verified execution evidence, and every action is kept in an append-only log.",
+    "personas": [
+      {
+        "id": "trade-marketing",
+        "name": "Trade Marketing (incl. Key Account Manager view)",
+        "description": "Distributor trade marketing managers and KAMs who plan and build promotions per account, combining the brand plan with account-level targets.",
+        "goals": [
+          "Build promotions that win at each account",
+          "Get promotions approved fast",
+          "See live execution once published",
+          "Learn what worked to plan the next cycle",
+          "Manage targets at chain/store level on the promotion (KAM view)"
+        ],
+        "pain_points": [
+          "Today builds promotions in spreadsheets and chases approvals by email",
+          "KAM targets sit in a separate file from the promotion",
+          "No visibility into execution once a promotion is published"
+        ],
+        "evidence": "brd.md §4 Trade Marketing row; research/01-source-hackathon-deck.md stakeholder table (Trade Marketing, Key Account Manager rows)"
+      },
+      {
+        "id": "commercial-finance",
+        "name": "Commercial Finance",
+        "description": "The Distributor's budget controller, responsible for the Principal's support envelopes and live budget control.",
+        "goals": [
+          "Never commit more than the Principal granted",
+          "See committed vs available live",
+          "Allocate support by category"
+        ],
+        "pain_points": [
+          "Tracks the envelope in a spreadsheet today",
+          "No budget check happens before approval (as-is gap)"
+        ],
+        "evidence": "brd.md §4 Commercial Finance row; research/01-source-hackathon-deck.md stakeholder table + As-is missing controls 'no budget check before approval'"
+      },
+      {
+        "id": "approver",
+        "name": "Approver",
+        "description": "Head of Sales / GM / Finance Director, whichever authority level the amount x mechanic x account tier matrix requires.",
+        "goals": [
+          "Approve the right promotions quickly",
+          "Have enough context to judge each promotion (an AI approval brief)",
+          "Enforce delegation of authority consistently"
+        ],
+        "pain_points": [
+          "As-is: no delegation of authority (DoA) enforced",
+          "Approvals happen on email today without full context"
+        ],
+        "evidence": "brd.md §4 Approver row, §6 BR3; research/01-source-hackathon-deck.md As-is 'no delegation of authority (DoA) enforced'"
+      },
+      {
+        "id": "field-merchandiser",
+        "name": "Field Merchandiser",
+        "description": "Store-visiting field staff (mobile) whose evidence releases the claim for a store.",
+        "goals": [
+          "Confirm each display fast",
+          "Prove execution with photos",
+          "Know their evidence is what releases the claim"
+        ],
+        "pain_points": [
+          "Today photos sit on a phone nobody looks at"
+        ],
+        "evidence": "brd.md §4 Field Merchandiser row; research/01-source-hackathon-deck.md stakeholder table Field Sales/Merchandiser row"
+      },
+      {
+        "id": "claims-analyst",
+        "name": "Claims Analyst",
+        "description": "Distributor trade finance / claims staff who validate every deduction and claim against the plan and evidence.",
+        "goals": [
+          "Validate every deduction/claim against the plan and evidence",
+          "Dispute what's wrong",
+          "Settle what's right, fast"
+        ],
+        "pain_points": [
+          "Manual matching by VLOOKUP today, 15-30 day backlog",
+          "Claims matched with no evidence pack (as-is gap)"
+        ],
+        "evidence": "brd.md §4 Claims Analyst row; research/01-source-hackathon-deck.md stakeholder table Trade Finance/Claims row + As-is 'claims matched by VLOOKUP against sales orders'"
+      },
+      {
+        "id": "executive",
+        "name": "Executive",
+        "description": "CFO / MD who oversees governance health across the whole portfolio and drills into the proof behind any number.",
+        "goals": [
+          "See leakage, evidence coverage, cycle times and return on spend",
+          "Drill to the proof behind any number"
+        ],
+        "pain_points": [
+          "No post-promotion review happens today",
+          "Data sits in silos; nothing survives an audit (as-is outcomes)"
+        ],
+        "evidence": "brd.md §4 Executive row, §11 success measures; research/01-source-hackathon-deck.md As-is outcomes"
+      },
+      {
+        "id": "principal",
+        "name": "Principal",
+        "description": "The external brand owner's trade/finance contact who funds support and needs proof of what it bought.",
+        "goals": [
+          "Approve support with confidence",
+          "Receive an evidence-backed claim",
+          "Know what the support actually bought"
+        ],
+        "pain_points": [
+          "Approves by email today",
+          "Gets claims months later with no proof"
+        ],
+        "evidence": "brd.md §4 Principal row; research/01-source-hackathon-deck.md stakeholder table Principal/brand owner row"
+      },
+      {
+        "id": "retail-partner",
+        "name": "Retail Partner",
+        "description": "The external retail group's buyer / claims desk who commits space and quantities, executes, and raises deductions.",
+        "goals": [
+          "Agree terms",
+          "Commit space and quantities",
+          "Raise deductions",
+          "Get settled without a fight"
+        ],
+        "pain_points": [
+          "Deducts off invoice today, then waits out the dispute"
+        ],
+        "evidence": "brd.md §4 Retail Partner row; research/01-source-hackathon-deck.md stakeholder table Retail partner row"
+      },
+      {
+        "id": "admin",
+        "name": "Admin",
+        "description": "The Distributor's built-in setup role: masters, authority matrix, tolerances, AI and agent settings.",
+        "goals": [
+          "Keep masters, the authority matrix, tolerances, and AI/agent settings correct and current",
+          "Let governance run without manual workarounds"
+        ],
+        "pain_points": [
+          "Without central setup, every team maintains its own version of masters/thresholds, causing drift and ungoverned exceptions (inferred)"
+        ],
+        "evidence": "brd.md §4 'Setup ... is done by the built-in Admin role'; research/05-domain-synthesis.md candidate personas Admin row (CAFM pattern)"
+      }
+    ],
+    "journeys": [
+      {
+        "id": "J-TM1",
+        "persona": "trade-marketing",
+        "name": "Propose a promotion",
+        "trigger": "A seasonal window opens, a Principal objective needs a local plan, or an account opportunity comes up.",
+        "steps": [
+          "Trade Marketing (or the KAM for an account) drafts the promotion objective, success metric and accounts/stores in scope.",
+          "Principal and Retail Partner are brought into the same proposal to agree objective, support rate and the account's mechanic, period and space commitment.",
+          "The Next-Cycle Planner agent may pre-fill the draft from the closed scorecard of the last similar promotion, for a human to accept or edit.",
+          "The proposal moves from Draft to Agreed once all three parties confirm."
+        ],
+        "outcome": "An Agreed three-party proposal (objective, success metric, accounts in scope) ready for a budget request.",
+        "frequency": "Per seasonal window or per account opportunity, several times a quarter.",
+        "success_criteria": [
+          "Objective and success metric are explicit and agreed by all three parties",
+          "Proposal reaches Agreed before the budget request is raised"
+        ],
+        "evidence": "brd.md §5 stage 1 Proposal; research/01-source-hackathon-deck.md 'What each party agrees at Stage 1'; research/07-ai-and-agents.md G4 Next-Cycle Planner"
+      },
+      {
+        "id": "J-TM2",
+        "persona": "trade-marketing",
+        "name": "Build the promotion plan",
+        "trigger": "The proposal is Agreed and its budget request is Approved.",
+        "steps": [
+          "Trade Marketing selects a mechanic, SKUs, the retail partner/stores in scope, and sets a target and spend plan per store, starting from a template or the AI suggestion from the last cycle.",
+          "The Promotion Forecast AI feature narrates an expected volume/spend/uplift range and its drivers before the plan is submitted.",
+          "Trade Marketing reviews the Next-Best Mechanic suggestion and the Funds Risk Score for the account before submitting.",
+          "The promotion moves Draft to Review and is submitted for approval."
+        ],
+        "outcome": "A complete promotion plan (mechanic, lines, targets, spend, forecast) ready for the funds and authority approval steps.",
+        "frequency": "Per promotion; the core recurring activity for this role.",
+        "success_criteria": [
+          "Every promotion line has a store, planned quantity and planned spend before submission",
+          "The plan is checked against a forecast before approval"
+        ],
+        "evidence": "brd.md §5 stage 3 Build; research/07-ai-and-agents.md A1 Promotion forecast, A2 Next-best mechanic, A3 Funds risk score"
+      },
+      {
+        "id": "J-TM3",
+        "persona": "trade-marketing",
+        "name": "Publish trade terms and get retail partner commitment",
+        "trigger": "The promotion is Approved.",
+        "steps": [
+          "The Trade Terms Generator AI drafts bilingual (EN/AR) terms in the retail partner's own format.",
+          "Trade Marketing sends the terms to the Retail Partner for acceptance.",
+          "Once accepted, the order is recorded to the (simulated) ERP and the promotion moves to Scheduled."
+        ],
+        "outcome": "Retail-partner-accepted trade terms and a Scheduled promotion with an order recorded to the ERP.",
+        "frequency": "Per approved promotion.",
+        "success_criteria": [
+          "Terms exist in both EN and AR",
+          "No promotion reaches Scheduled without Retail Partner acceptance"
+        ],
+        "evidence": "brd.md §5 stage 5 Publish, §6 BR18; research/07-ai-and-agents.md A6 Trade terms generator"
+      },
+      {
+        "id": "J-TM4",
+        "persona": "trade-marketing",
+        "name": "Check stock readiness before execution",
+        "trigger": "Trade terms are accepted and the promotion is Scheduled.",
+        "steps": [
+          "Trade Marketing reviews planned store quantities checked automatically against ERP stock.",
+          "Shortfalls are flagged to Trade Marketing and the Retail Partner for resolution before execution starts.",
+          "Trade Marketing confirms the promotion is ready, or coordinates a fix, before the execution window opens."
+        ],
+        "outcome": "Stock readiness confirmed (or shortfalls resolved) before store execution begins.",
+        "frequency": "Per promotion, once before each execution window.",
+        "success_criteria": [
+          "No promotion enters execution with an unresolved stock shortfall on record"
+        ],
+        "evidence": "brd.md §5 stage 6 Stock readiness; research/03-source-jaleel-scope.md §6 stock readiness relevance; research/04-source-nesto-srs.md stock check"
+      },
+      {
+        "id": "J-TM5",
+        "persona": "trade-marketing",
+        "name": "Watch live execution",
+        "trigger": "The promotion enters execution (Field Merchandiser visits begin).",
+        "steps": [
+          "Trade Marketing follows live completion % and a plain-language status summary across stores.",
+          "Where a store is falling behind, Trade Marketing sees the Evidence Chaser agent's nudges to the Field Merchandiser and can escalate directly if needed."
+        ],
+        "outcome": "Trade Marketing has an accurate, live view of execution and can intervene before the claim window closes.",
+        "frequency": "Per promotion, throughout its execution window.",
+        "success_criteria": [
+          "Completion % and status are visible without asking the field team directly"
+        ],
+        "evidence": "brd.md §5 stage 7 Execute; research/07-ai-and-agents.md A8 Live status in plain words, G1 Evidence Chaser"
+      },
+      {
+        "id": "J-TM6",
+        "persona": "trade-marketing",
+        "name": "Review promotion performance and plan the next cycle",
+        "trigger": "A promotion closes (settlement complete).",
+        "steps": [
+          "Trade Marketing reviews plan vs actual and the baselined uplift ('was the lift real?').",
+          "Trade Marketing reviews the effectiveness scorecard, ranked by mechanic and account, with its AI narrative (what to stop, start, continue).",
+          "The Next-Cycle Planner agent drafts the next promotion for the same account/mechanic from the scorecard; Trade Marketing approves or edits before it is submitted."
+        ],
+        "outcome": "A closed, reviewed promotion and, where relevant, a human-approved draft for the next cycle.",
+        "frequency": "Per promotion, after settlement; feeds the recurring planning cycle.",
+        "success_criteria": [
+          "A promotion is reviewed before the next proposal for the same Retail Partner + mechanic is approved",
+          "80%+ of promotions are evaluated before the next cycle (target)"
+        ],
+        "evidence": "brd.md §5 stage 10 Review, §6 BR11, §11 success measures; research/07-ai-and-agents.md A12 Uplift baseline, A13 Scorecard narrative, G4 Next-Cycle Planner"
+      },
+      {
+        "id": "J-CF1",
+        "persona": "commercial-finance",
+        "name": "Plan and fund the annual trade budget",
+        "trigger": "The annual (or periodic) budget cycle opens, or a new Principal relationship starts.",
+        "steps": [
+          "Commercial Finance sets the annual trade budget per Principal, brand and category.",
+          "Commercial Finance negotiates and agrees a Support Envelope with the Principal (support rate, cap, period, categories, expected reporting).",
+          "Commercial Finance builds the promo calendar with seasonal windows for the period."
+        ],
+        "outcome": "An approved Support Envelope and a promo calendar Trade Marketing can propose against.",
+        "frequency": "Annually or per funding period, per Principal/brand.",
+        "success_criteria": [
+          "No promotion can later be drafted without a Support Envelope covering its brand, category and period"
+        ],
+        "evidence": "brd.md §5 stage 0 Plan & fund, §6 BR1"
+      },
+      {
+        "id": "J-CF2",
+        "persona": "commercial-finance",
+        "name": "Request and secure budget approval",
+        "trigger": "A Trade Marketing proposal reaches Agreed.",
+        "steps": [
+          "Commercial Finance requests support against the relevant envelope, allocated by category.",
+          "The request is submitted to the Principal and tracked Draft to Pending to Approved."
+        ],
+        "outcome": "Approved support allocated to the proposal, unlocking the Build stage.",
+        "frequency": "Per agreed proposal.",
+        "success_criteria": [
+          "Every promotion's support request is traceable to an approved envelope allocation"
+        ],
+        "evidence": "brd.md §5 stage 2 Budget request"
+      },
+      {
+        "id": "J-CF3",
+        "persona": "commercial-finance",
+        "name": "Approve the funds step of a promotion",
+        "trigger": "A promotion plan is submitted for approval.",
+        "steps": [
+          "Commercial Finance checks the promotion's spend against the envelope's live committed vs available position.",
+          "The Budget Guardian agent has already warned or held the draft if the envelope is at risk of overrun; Commercial Finance reviews any such warning.",
+          "Commercial Finance approves, rejects or sends the promotion back before it moves to the Approver's authority step."
+        ],
+        "outcome": "A funds-approved (or returned) promotion, checked against live committed vs available.",
+        "frequency": "Per promotion, before every authority-step approval.",
+        "success_criteria": [
+          "Every promotion is checked against live committed vs available before approval"
+        ],
+        "evidence": "brd.md §6 BR2, BR3; research/07-ai-and-agents.md G5 Budget Guardian"
+      },
+      {
+        "id": "J-CF4",
+        "persona": "commercial-finance",
+        "name": "Monitor committed vs available and respond to budget risk",
+        "trigger": "A commitment against an envelope changes, or the Budget Guardian agent raises a warning.",
+        "steps": [
+          "Commercial Finance watches envelope utilisation (committed = approved + pending; available = cap minus committed) live.",
+          "When the Budget Guardian agent warns of an approaching overrun, Commercial Finance reviews held drafts and proposes a reallocation."
+        ],
+        "outcome": "Envelopes stay within cap, with early warning before overrun rather than after.",
+        "frequency": "Continuous, triggered by threshold breaches.",
+        "success_criteria": [
+          "No envelope is committed past its cap without a Commercial Finance-approved reallocation"
+        ],
+        "evidence": "brd.md §6 BR2; research/07-ai-and-agents.md G5 Budget Guardian"
+      },
+      {
+        "id": "J-AP1",
+        "persona": "approver",
+        "name": "Approve a promotion at the required authority level",
+        "trigger": "A promotion passes the Commercial Finance funds step.",
+        "steps": [
+          "The Approver reads the AI-generated approval brief (what, why, cost, forecast, risks, recommendation).",
+          "The Approver reviews the likely-to-bounce warning and any AI or Rules flags.",
+          "The Approver at the authority level required by the amount x mechanic x account tier matrix approves, rejects, or sends the promotion back."
+        ],
+        "outcome": "A promotion Approved (or returned) at the correct authority level.",
+        "frequency": "Per promotion requiring their authority level.",
+        "success_criteria": [
+          "Every approval is made by an Approver at or above the level the authority matrix requires for that amount/mechanic/account tier"
+        ],
+        "evidence": "brd.md §5 stage 4 Approve, §6 BR3; research/07-ai-and-agents.md A4 Bounce predictor, A5 Approval brief"
+      },
+      {
+        "id": "J-FM1",
+        "persona": "field-merchandiser",
+        "name": "Execute a store visit and capture evidence",
+        "trigger": "A promotion is Scheduled and stock readiness is confirmed for the store.",
+        "steps": [
+          "The Field Merchandiser opens the per-store checklist for the visit.",
+          "The Field Merchandiser sets up or confirms the display and takes geotagged shelf photos.",
+          "The AI photo check verifies the display is present, which SKUs are visible, and whether pricing/planogram match, with a confidence score.",
+          "The Field Merchandiser can give a voice update instead of typing (e.g. 'display is up but the price tag is wrong'), which becomes an execution update and, if needed, an exception.",
+          "The visit is marked complete and live completion % updates."
+        ],
+        "outcome": "Verified execution evidence on the record, driving the store's completion % and unlocking its claim.",
+        "frequency": "Per store per promotion; potentially multiple visits if evidence is rejected or the window is missed.",
+        "success_criteria": [
+          "Store coverage and photo verification meet the evidence gate threshold before any claim on that store can be paid"
+        ],
+        "evidence": "brd.md §5 stage 7 Execute, §6 BR6; research/07-ai-and-agents.md A7 Shelf photo verification, A15 Voice intake"
+      },
+      {
+        "id": "J-FM2",
+        "persona": "field-merchandiser",
+        "name": "Respond to evidence chaser nudges before the claim window closes",
+        "trigger": "A promotion nears its claim window without complete photo proof for a store.",
+        "steps": [
+          "The Evidence Chaser agent nudges the Field Merchandiser with a task and message.",
+          "If there is no response, the agent re-nudges and can re-plan the visit.",
+          "The Field Merchandiser completes the missing evidence before the window closes.",
+          "If there is still no proof by T-2 days, the agent escalates to the Key Account Manager (Trade Marketing)."
+        ],
+        "outcome": "Evidence gaps are closed before the claim window locks, or escalated in time for a human decision.",
+        "frequency": "Per store visit at risk of missing evidence, near every claim window.",
+        "success_criteria": [
+          "No claim window closes with unresolved missing evidence and no escalation on record"
+        ],
+        "evidence": "research/07-ai-and-agents.md G1 Evidence Chaser"
+      },
+      {
+        "id": "J-CA1",
+        "persona": "claims-analyst",
+        "name": "Validate a downstream deduction or claim",
+        "trigger": "A Retail Partner deduction/claim document arrives (email, portal upload, or WhatsApp-style intake).",
+        "steps": [
+          "The Claim Intake Agent reads the document (PDF, Excel or image, EN/AR) and creates the claim with normalised lines, linked to the promotion.",
+          "Each line is matched against the plan, the store execution evidence and the (simulated) ERP invoice, with a confidence score and an AI explanation of any mismatch.",
+          "The Exception Queue Worker agent re-checks and re-matches mismatches within tolerance where it can.",
+          "The Claims Analyst reviews each line against the evidence gate and accepts, disputes, or writes off the line (a write-off needs approval).",
+          "A disputed or rejected line returns to the submitter with a reason and can be resubmitted."
+        ],
+        "outcome": "Every claim line ends as Recovered/Settled, Disputed, or Written off, matched against plan and evidence.",
+        "frequency": "Per incoming deduction/claim document; the core recurring activity for this role.",
+        "success_criteria": [
+          "No claim line settles without meeting the evidence gate",
+          "Every line ends in one of the three defined states",
+          "Claim validation cycle under 5 days (target)"
+        ],
+        "evidence": "brd.md §5 stage 8 downstream, §6 BR6-BR8, §11 success measures; research/07-ai-and-agents.md A9 Claim document reader, A10 Match with confidence, A16 Anomaly detection, G2 Exception Queue Worker, G6 Claim Intake Agent"
+      },
+      {
+        "id": "J-CA2",
+        "persona": "claims-analyst",
+        "name": "Build and submit the upstream claim pack to the Principal",
+        "trigger": "A promotion's execution and evidence are complete (or a monthly cycle closes).",
+        "steps": [
+          "The Principal Reporter agent builds an evidence-backed Claim Pack -- 'what your support bought' -- from the promotion's plan, execution and evidence.",
+          "The Claims Analyst reviews and submits the Claim Pack to the Principal.",
+          "The Principal confirms or disputes it; a dispute routes to the Key Account Manager (Trade Marketing).",
+          "A statement of account is generated and tracked to a confirmed payment."
+        ],
+        "outcome": "A confirmed, evidence-backed claim to the Principal and a tracked statement of account/payment.",
+        "frequency": "Per promotion closed, or per monthly cycle.",
+        "success_criteria": [
+          "Every claim pack sent to the Principal is evidence-backed (100% of spend with evidence, target)"
+        ],
+        "evidence": "brd.md §5 stage 8 upstream, §11 success measures; research/07-ai-and-agents.md G8 Principal Reporter"
+      },
+      {
+        "id": "J-CA3",
+        "persona": "claims-analyst",
+        "name": "Settle a claim",
+        "trigger": "A claim line is matched and passes the evidence gate.",
+        "steps": [
+          "The Straight-Through Settler agent settles high-confidence matches under a configured value limit on its own, drafting the credit note/ERP posting request.",
+          "Borderline confidence or amounts above the authority limit route to the Claims Analyst for manual settlement approval.",
+          "A settlement document (credit note) and an ERP posting request are generated."
+        ],
+        "outcome": "Settled claim lines with a settlement document and a posting request sent to the ERP.",
+        "frequency": "Per matched claim line; the core recurring activity for settlement.",
+        "success_criteria": [
+          "High-confidence matches under the value limit are settled straight-through",
+          "Payout cycle materially under the 45+ day industry baseline"
+        ],
+        "evidence": "brd.md §5 stage 9, §6 BR9; research/07-ai-and-agents.md G3 Straight-Through Settler"
+      },
+      {
+        "id": "J-CA4",
+        "persona": "claims-analyst",
+        "name": "Resolve a dispute within its SLA",
+        "trigger": "A claim line or claim pack is disputed by either the Retail Partner or the Principal.",
+        "steps": [
+          "The Claims Analyst reviews the disputed line's evidence and plan.",
+          "The Dispute Letter Drafter AI drafts an evidence-cited, bilingual response.",
+          "The dispute is tracked against its resolution SLA; the Deadline Shepherd agent reminds and flags overdue disputes."
+        ],
+        "outcome": "A resolved (or escalated) dispute, closed within or flagged against its SLA.",
+        "frequency": "Per disputed claim line or claim pack.",
+        "success_criteria": [
+          "Every dispute has a tracked resolution SLA and none age silently past it"
+        ],
+        "evidence": "brd.md §6 BR10; research/07-ai-and-agents.md A11 Dispute letter drafter, G7 Deadline Shepherd"
+      },
+      {
+        "id": "J-EX1",
+        "persona": "executive",
+        "name": "Monitor the governance cockpit",
+        "trigger": "Routine oversight, a leadership review, or an ad hoc question.",
+        "steps": [
+          "The Executive views leakage, evidence coverage, cycle times and return on spend by mechanic on the cockpit.",
+          "The Executive drills from Brand to Account to Store to Promotion, down to the underlying proof on any number.",
+          "The Executive can ask the copilot a question in plain language (e.g. 'which account leaked most this quarter?') and get a chart or an action."
+        ],
+        "outcome": "An informed view of governance health, with every number traceable to its records.",
+        "frequency": "Ongoing / ad hoc, at least weekly per the guided demo story.",
+        "success_criteria": [
+          "Every number on screen drills down to its records (no dead ends)"
+        ],
+        "evidence": "brd.md §4 Executive row, §11 success measures 'every number drills down'; research/07-ai-and-agents.md A14 Copilot"
+      },
+      {
+        "id": "J-PR1",
+        "persona": "principal",
+        "name": "Agree and approve the support envelope",
+        "trigger": "Commercial Finance requests an annual trade budget or a Support Envelope.",
+        "steps": [
+          "The Principal reviews the requested support rate, cap, period, categories and expected reporting.",
+          "The Principal approves the envelope (or requests changes) before any promotion can be drafted against it.",
+          "The Principal later approves individual budget requests against the envelope, category by category."
+        ],
+        "outcome": "An Approved Support Envelope the distributor can plan and build against.",
+        "frequency": "Annually/periodically for the envelope; per budget request thereafter.",
+        "success_criteria": [
+          "No promotion drafts outside an approved envelope"
+        ],
+        "evidence": "brd.md §5 stages 0 and 2, §6 BR1"
+      },
+      {
+        "id": "J-PR2",
+        "persona": "principal",
+        "name": "Agree the promotion objective as part of the three-party proposal",
+        "trigger": "Trade Marketing drafts a proposal for the Principal's brand.",
+        "steps": [
+          "The Principal agrees the brand objective and the support rate available for the proposal.",
+          "The Principal agrees the reporting it expects back once the promotion runs."
+        ],
+        "outcome": "An Agreed proposal the Principal has bought into, with clear reporting expectations.",
+        "frequency": "Per proposal.",
+        "success_criteria": [
+          "Every promotion's brand objective is traceable to an explicit Principal agreement"
+        ],
+        "evidence": "brd.md §5 stage 1; research/01-source-hackathon-deck.md 'What each party agrees at Stage 1' Principal row"
+      },
+      {
+        "id": "J-PR3",
+        "persona": "principal",
+        "name": "Receive and confirm the claim pack",
+        "trigger": "The distributor submits an evidence-backed Claim Pack.",
+        "steps": [
+          "The Principal reviews the Claim Pack -- 'what your support bought' -- with its underlying evidence.",
+          "The Principal confirms it or disputes specific lines with a reason.",
+          "The Principal confirms the resulting statement of account and provides payment proof once paid."
+        ],
+        "outcome": "A confirmed claim pack, a confirmed statement of account, and recorded payment proof.",
+        "frequency": "Per claim pack (per promotion closed or per monthly cycle).",
+        "success_criteria": [
+          "The Principal receives evidence-backed claims instead of unproven claims months later"
+        ],
+        "evidence": "brd.md §5 stage 8 upstream; research/01-source-hackathon-deck.md stakeholder table Principal row"
+      },
+      {
+        "id": "J-RP1",
+        "persona": "retail-partner",
+        "name": "Accept trade terms and commit slots",
+        "trigger": "Trade Marketing publishes generated trade terms.",
+        "steps": [
+          "The Retail Partner reviews the terms in its own format (EN/AR).",
+          "The Retail Partner accepts the terms and commits the agreed slots/quantities."
+        ],
+        "outcome": "Accepted terms and a committed slot/quantity, unlocking Scheduled status and the ERP order.",
+        "frequency": "Per promotion published to that retail partner.",
+        "success_criteria": [
+          "No promotion reaches Scheduled without this acceptance on record"
+        ],
+        "evidence": "brd.md §5 stage 5, §6 BR18"
+      },
+      {
+        "id": "J-RP2",
+        "persona": "retail-partner",
+        "name": "Confirm store quantities within the readiness window",
+        "trigger": "Planned store quantities are checked against ERP stock ahead of execution.",
+        "steps": [
+          "The Retail Partner enters/confirms required quantity per store and article -- must be 0 or more, never blank.",
+          "The Deadline Shepherd agent reminds the Retail Partner before the submission deadline and locks the window at the deadline.",
+          "On receipt, the Retail Partner confirms quantities received and any short/excess variance is flagged for resolution."
+        ],
+        "outcome": "Confirmed, in-window store quantities with any variance resolved before execution.",
+        "frequency": "Per promotion, once per readiness window (potentially per store).",
+        "success_criteria": [
+          "No store quantity is left blank or negative",
+          "Submission windows lock at their deadline with a reminder beforehand"
+        ],
+        "evidence": "brd.md §5 stage 6, §6 BR12, BR16; research/04-source-nesto-srs.md Store Buyer + Store Receiver steps; research/07-ai-and-agents.md G7 Deadline Shepherd"
+      },
+      {
+        "id": "J-RP3",
+        "persona": "retail-partner",
+        "name": "Raise a deduction/claim and get settled",
+        "trigger": "The promotion executes and the Retail Partner calculates its deduction/claim.",
+        "steps": [
+          "The Retail Partner raises the deduction/claim in its own format (a PDF deduction note or an Excel claim, EN/AR).",
+          "The Retail Partner responds to any Claims Analyst dispute with supporting detail.",
+          "The Retail Partner receives settlement -- a credit note or settlement document -- once the claim is validated."
+        ],
+        "outcome": "A validated, settled claim without a prolonged dispute.",
+        "frequency": "Per promotion executed at that retail partner.",
+        "success_criteria": [
+          "Settlement happens without an extended dispute when the claim matches plan and evidence"
+        ],
+        "evidence": "brd.md §5 stage 8 downstream and stage 9; research/01-source-hackathon-deck.md stakeholder table Retail partner row"
+      },
+      {
+        "id": "J-AD1",
+        "persona": "admin",
+        "name": "Set up masters and governance settings",
+        "trigger": "Onboarding a new Principal/brand/retail partner, or a periodic policy review.",
+        "steps": [
+          "The Admin configures masters: Principal, Brand, Category, SKU, Retail Partner, Store, Mechanic (with its claim-calc rule), Seasonal Window.",
+          "The Admin configures the Authority Matrix (amount x mechanic x account tier thresholds) and Tolerances & Policies (e.g. claim-calc tolerance, agent value limits/confidence thresholds).",
+          "The Admin configures AI and agent settings (which agents are on, their guard-rails, and which integrations are live vs simulated)."
+        ],
+        "outcome": "Masters and governance settings that the rest of the system runs against.",
+        "frequency": "At onboarding, and periodically as policy changes.",
+        "success_criteria": [
+          "Every mechanic used in a promotion has a configured claim-calc rule and tolerance before it can be claimed",
+          "Authority thresholds are configurable, not hard-coded"
+        ],
+        "evidence": "brd.md §4 'Setup ... is done by the built-in Admin role', §6 BR3, BR13; research/05-domain-synthesis.md candidate personas Admin row"
+      }
+    ],
+    "entities": [
+      {
+        "id": "ent-principal",
+        "name": "Principal",
+        "description": "The external brand owner who funds trade support through the Distributor and receives evidence-backed claims for it.",
+        "key_attributes": ["name", "brand(s) owned", "country/market", "primary trade/finance contact", "reporting expectations"],
+        "relationships": [
+          "A Principal owns many Brands",
+          "A Principal agrees many Support Envelopes with the Distributor",
+          "A Principal receives many Claim Packs"
+        ],
+        "evidence": "brd.md §2 operating model, §7 Masters, §4 Principal persona row"
+      },
+      {
+        "id": "ent-brand",
+        "name": "Brand",
+        "description": "A brand owned by a Principal, sold under one or more categories.",
+        "key_attributes": ["name", "Principal", "category(ies)"],
+        "relationships": [
+          "A Brand belongs to one Principal",
+          "A Brand has many SKUs",
+          "A Support Envelope covers one or more Brands"
+        ],
+        "evidence": "brd.md §7 Masters"
+      },
+      {
+        "id": "ent-category",
+        "name": "Category",
+        "description": "A product category used for budget allocation and reporting.",
+        "key_attributes": ["name", "parent category (optional)"],
+        "relationships": [
+          "A Category groups SKUs",
+          "A Support Envelope allocates support by Category"
+        ],
+        "evidence": "brd.md §7 Masters, §5 stage 2 'allocated by category'"
+      },
+      {
+        "id": "ent-sku",
+        "name": "SKU",
+        "description": "An individual stock-keeping unit sold under a Brand.",
+        "key_attributes": ["barcode", "UOM", "unit cost", "list price", "brand", "category"],
+        "relationships": [
+          "A SKU belongs to one Brand and one Category",
+          "A Promotion Line targets one SKU",
+          "A Claim Line references a SKU via its Promotion Line"
+        ],
+        "evidence": "brd.md §7 Masters"
+      },
+      {
+        "id": "ent-retail-partner",
+        "name": "Retail Partner",
+        "description": "The external retail group the Distributor runs promotions through.",
+        "key_attributes": ["group/banner name", "format", "claim format (e.g. PDF deduction note, Excel claim)", "tier"],
+        "relationships": [
+          "A Retail Partner has many Stores",
+          "A Retail Partner is party to many Promotions",
+          "A Retail Partner raises many Deductions/Claims"
+        ],
+        "evidence": "brd.md §7 Masters"
+      },
+      {
+        "id": "ent-store",
+        "name": "Store",
+        "description": "An individual outlet belonging to a Retail Partner where promotions execute.",
+        "key_attributes": ["retail partner", "city", "geo location", "channel", "tier"],
+        "relationships": [
+          "A Store belongs to one Retail Partner",
+          "A Promotion Line targets a Store (or the whole partner)",
+          "A Store Execution visit happens at one Store"
+        ],
+        "evidence": "brd.md §7 Masters"
+      },
+      {
+        "id": "ent-mechanic",
+        "name": "Mechanic",
+        "description": "The promotional mechanism (e.g. price-off, free goods, display, listing) with its own claim-calculation rule.",
+        "key_attributes": ["name (price-off, free goods, display, listing, ...)", "claim-calculation rule", "typical tolerance"],
+        "relationships": [
+          "A Promotion uses one Mechanic",
+          "A Mechanic's claim-calculation rule governs how its Claim Lines are validated"
+        ],
+        "evidence": "brd.md §7 Masters, §6 BR13; research/03-source-jaleel-scope.md mechanic heads"
+      },
+      {
+        "id": "ent-seasonal-window",
+        "name": "Seasonal Window",
+        "description": "A named seasonal demand window used for the promo calendar and forecasting.",
+        "key_attributes": ["name (e.g. Ramadan, Eid, back to school)", "start/end date", "typical demand uplift"],
+        "relationships": [
+          "A promo calendar has many Seasonal Windows",
+          "A Promotion can align to a Seasonal Window"
+        ],
+        "evidence": "brd.md §5 stage 0, §9 Islamic calendar integration"
+      },
+      {
+        "id": "ent-authority-matrix",
+        "name": "Authority Matrix",
+        "description": "The configurable table of approval-authority thresholds by amount, mechanic and account tier.",
+        "key_attributes": ["amount threshold", "mechanic", "account tier", "required approver level"],
+        "relationships": [
+          "The Authority Matrix governs the authority step of every Promotion's approval"
+        ],
+        "evidence": "brd.md §6 BR3"
+      },
+      {
+        "id": "ent-tolerances-and-policies",
+        "name": "Tolerances & Policies",
+        "description": "Configured tolerance values and agent guard-rail policies.",
+        "key_attributes": ["claim-calc tolerance per mechanic", "straight-through settlement value limit", "agent confidence thresholds", "dispute resolution SLA"],
+        "relationships": [
+          "Tolerances & Policies govern claim-line matching and agent autonomy"
+        ],
+        "evidence": "brd.md §6 BR13, BR9, BR10"
+      },
+      {
+        "id": "ent-trade-budget",
+        "name": "Trade Budget",
+        "description": "The annual trade budget set per Principal, brand and category.",
+        "key_attributes": ["Principal", "brand/category", "period (annual)", "amount"],
+        "relationships": [
+          "A Trade Budget funds one or more Support Envelopes"
+        ],
+        "evidence": "brd.md §7 Money"
+      },
+      {
+        "id": "ent-support-envelope",
+        "name": "Support Envelope",
+        "description": "The Principal-approved cap on support for a brand/category/period, against which promotions commit and draw down.",
+        "key_attributes": ["Principal", "brand/category", "support rate", "cap", "period", "expected reporting"],
+        "lifecycle": "Requested -> Approved by Principal -> Active (tracking committed vs available) -> Exhausted or Expired -> Closed.",
+        "relationships": [
+          "A Support Envelope is agreed with one Principal",
+          "A Support Envelope covers one or more Brands/Categories",
+          "Many Promotions commit against one Support Envelope",
+          "A Support Envelope's live position is its Commitment"
+        ],
+        "evidence": "brd.md §5 stage 0, §6 BR1, BR2"
+      },
+      {
+        "id": "ent-commitment",
+        "name": "Commitment (derived)",
+        "description": "The live committed-vs-available position of an envelope, derived from its approved and pending promotions.",
+        "key_attributes": ["envelope", "committed amount (approved + pending)", "available amount (cap - committed)"],
+        "relationships": [
+          "A Commitment is derived from a Support Envelope's Promotions",
+          "Commercial Finance checks Commitment before every approval"
+        ],
+        "evidence": "brd.md §6 BR2"
+      },
+      {
+        "id": "ent-promotion",
+        "name": "Promotion",
+        "description": "The central work record: a single promotional activity for a Principal's brand at one or more Retail Partners/stores, from proposal through review.",
+        "key_attributes": ["number (e.g. PRM-2026-0142)", "objective", "success metric", "mechanic", "accounts/stores in scope", "spend plan", "forecast"],
+        "lifecycle": "Draft -> Agreed (proposal) -> Pending Budget -> Budget Approved -> Review (build) -> Pending Approval (funds step) -> Pending Approval (authority step) -> Approved -> Scheduled (terms accepted) -> Stock-Ready -> In Execution -> Claimed -> Settled -> Closed (reviewed). Approval steps may instead return Sent back; once Approved the plan is locked, and a change needs an authorised Revision or a separate Top-up.",
+        "relationships": [
+          "A Promotion belongs to one Principal/Brand and draws against one Support Envelope",
+          "A Promotion has many Promotion Lines",
+          "A Promotion has one set of Trade Terms",
+          "A Promotion has many Store Executions",
+          "A Promotion is claimed via one or more Deductions/Claims and one upstream Claim Pack"
+        ],
+        "evidence": "brd.md §5 (all stages), §6 BR1, BR2, BR4, BR5"
+      },
+      {
+        "id": "ent-promotion-line",
+        "name": "Promotion Line",
+        "description": "A single SKU x store (or partner-wide) plan line within a Promotion.",
+        "key_attributes": ["SKU", "store or partner", "planned quantity", "planned spend", "average sales (baseline reference)"],
+        "relationships": [
+          "A Promotion Line belongs to one Promotion",
+          "A Promotion Line targets one SKU and one Store (or partner-wide)",
+          "A Claim Line matches against one Promotion Line"
+        ],
+        "evidence": "brd.md §7 Work; research/03-source-jaleel-scope.md per-outlet plan grid"
+      },
+      {
+        "id": "ent-trade-terms",
+        "name": "Trade Terms",
+        "description": "The bilingual (EN/AR) document generated per promotion, in the retail partner's format, that the Retail Partner accepts.",
+        "key_attributes": ["promotion", "retail partner", "mechanic/period/space terms", "language", "acceptance status", "accepted date"],
+        "relationships": [
+          "Trade Terms belong to one Promotion and one Retail Partner"
+        ],
+        "evidence": "brd.md §5 stage 5; research/07-ai-and-agents.md A6"
+      },
+      {
+        "id": "ent-store-readiness",
+        "name": "Store Readiness",
+        "description": "The light stock check per promotion/store before execution: planned quantity vs ERP stock, shortfall flag, confirmed received quantity and variance.",
+        "key_attributes": ["promotion", "store", "planned quantity", "ERP stock at check time", "shortfall flag", "confirmed received quantity", "variance (short/excess)"],
+        "lifecycle": "Checked -> Shortfall Flagged (optional) -> Confirmed by Retail Partner -> (if variance) Re-dispatched/Adjusted -> Ready.",
+        "relationships": [
+          "Store Readiness belongs to one Promotion Line/Store",
+          "A confirmed Store Readiness is a precondition of that store's Store Execution"
+        ],
+        "evidence": "brd.md §5 stage 6, §6 BR12; research/04-source-nesto-srs.md allocation/dispatch/receipt"
+      },
+      {
+        "id": "ent-store-execution",
+        "name": "Store Execution (Visit)",
+        "description": "A Field Merchandiser's visit to a store to set up/confirm a promotion's display and capture evidence.",
+        "key_attributes": ["promotion", "store", "visit date/time", "checklist status", "completion %"],
+        "lifecycle": "Scheduled -> Visited (checklist in progress) -> Evidence Captured -> AI-Verified -> Complete, or Exception (missing/rejected evidence) -> nudged by Evidence Chaser -> Complete or Escalated -> Locked at claim-window close.",
+        "relationships": [
+          "A Store Execution belongs to one Promotion and one Store",
+          "A Store Execution produces one or more Evidence records",
+          "A Claim Line is matched against its Promotion's Store Execution evidence"
+        ],
+        "evidence": "brd.md §5 stage 7, §6 BR6; research/07-ai-and-agents.md G1 Evidence Chaser, A7"
+      },
+      {
+        "id": "ent-evidence",
+        "name": "Evidence",
+        "description": "The geotagged, AI-checked photo proof of execution at a store.",
+        "key_attributes": ["store execution", "photo(s)", "geolocation", "timestamp", "AI verdict/confidence", "SKUs/pricing/planogram notes"],
+        "relationships": [
+          "Evidence belongs to one Store Execution",
+          "Evidence is the basis of the evidence gate for a Claim Line"
+        ],
+        "evidence": "brd.md §7 Work, §6 BR6; research/07-ai-and-agents.md A7"
+      },
+      {
+        "id": "ent-deduction-claim",
+        "name": "Deduction / Claim (downstream)",
+        "description": "The Retail Partner's deduction or claim document against a promotion, received in its own format and normalised into lines.",
+        "key_attributes": ["promotion", "retail partner", "source document(s)", "format (PDF/Excel/image)", "language", "total claimed amount"],
+        "lifecycle": "Received/Intake -> Lines Created (Claim Intake Agent) -> Lines Matched -> Evidence Gate Checked per line -> Accepted / Disputed / Written Off per line -> Settled.",
+        "relationships": [
+          "A Deduction/Claim belongs to one Promotion and one Retail Partner",
+          "A Deduction/Claim has many Claim Lines"
+        ],
+        "evidence": "brd.md §5 stage 8 downstream, §7 Claims; research/07-ai-and-agents.md G6 Claim Intake Agent"
+      },
+      {
+        "id": "ent-claim-line",
+        "name": "Claim Line",
+        "description": "A single normalised line within a Deduction/Claim, matched and validated against the plan and evidence.",
+        "key_attributes": ["deduction/claim", "promotion line reference", "SKU", "claimed quantity/amount", "calculated (expected) amount per mechanic rule", "match confidence"],
+        "lifecycle": "Submitted -> Matched (auto or manual, with confidence) -> Accepted, Disputed, or Written Off -> (if Disputed) Resolved or Escalated -> Recovered/Settled or Written Off (final).",
+        "relationships": [
+          "A Claim Line belongs to one Deduction/Claim",
+          "A Claim Line matches against one Promotion Line and its Store Execution evidence",
+          "A Claim Line uses its Promotion's Mechanic claim-calc rule"
+        ],
+        "evidence": "brd.md §6 BR7, BR8, BR13"
+      },
+      {
+        "id": "ent-match-result",
+        "name": "Match Result",
+        "description": "The system/AI's comparison of a Claim Line against the plan, execution evidence and ERP invoice, with a confidence score and explanation.",
+        "key_attributes": ["claim line", "matched against (plan/execution/ERP invoice)", "confidence score", "mismatch explanation"],
+        "relationships": [
+          "A Match Result is produced for one Claim Line",
+          "A low-confidence Match Result routes to the Exception Queue Worker agent, then to the Claims Analyst"
+        ],
+        "evidence": "brd.md §8; research/07-ai-and-agents.md A10 Match with confidence, G2 Exception Queue Worker"
+      },
+      {
+        "id": "ent-dispute",
+        "name": "Dispute",
+        "description": "A raised disagreement over a Claim Line or a Claim Pack, tracked against a resolution SLA.",
+        "key_attributes": ["claim line or claim pack", "raised by (Retail Partner/Principal/Claims Analyst)", "reason", "resolution SLA due date", "resolution outcome"],
+        "lifecycle": "Raised -> Under Resolution (SLA clock running) -> Resolved or Escalated (past SLA) -> Closed.",
+        "relationships": [
+          "A Dispute is raised against one Claim Line or one Claim Pack"
+        ],
+        "evidence": "brd.md §6 BR10; research/07-ai-and-agents.md A11, G7 Deadline Shepherd"
+      },
+      {
+        "id": "ent-settlement",
+        "name": "Settlement",
+        "description": "The finalised settlement of one or more Claim Lines, either straight-through or human-approved.",
+        "key_attributes": ["claim line(s)", "settlement amount", "credit note/settlement document", "ERP posting request status", "settled by (agent or analyst)"],
+        "lifecycle": "Draft (proposed) -> Straight-Through Approved (agent, under threshold) or Human-Approved -> Credit Note/Posting Requested -> Settled.",
+        "relationships": [
+          "A Settlement finalises one or more Claim Lines",
+          "A Settlement generates one ERP posting request"
+        ],
+        "evidence": "brd.md §5 stage 9, §6 BR9; research/07-ai-and-agents.md G3 Straight-Through Settler"
+      },
+      {
+        "id": "ent-claim-pack",
+        "name": "Claim Pack (upstream)",
+        "description": "The evidence-backed package sent to the Principal proving what its support bought.",
+        "key_attributes": ["promotion(s)", "principal", "evidence links", "statement of account", "confirmation status"],
+        "lifecycle": "Compiled (Principal Reporter agent) -> Submitted to Principal -> Confirmed or Disputed -> Statement of Account Issued -> Payment Confirmed -> Closed.",
+        "relationships": [
+          "A Claim Pack is built from one or more Promotions' plan, execution and evidence",
+          "A Claim Pack is sent to one Principal",
+          "A disputed Claim Pack raises a Dispute"
+        ],
+        "evidence": "brd.md §5 stage 8 upstream; research/07-ai-and-agents.md G8 Principal Reporter"
+      },
+      {
+        "id": "ent-payment-confirmation",
+        "name": "Payment Confirmation",
+        "description": "Proof of payment against a confirmed statement of account.",
+        "key_attributes": ["claim pack / statement of account", "amount", "payment proof reference", "confirmed date"],
+        "relationships": [
+          "A Payment Confirmation closes one Claim Pack's statement of account"
+        ],
+        "evidence": "brd.md §5 stage 8 upstream; research/03-source-jaleel-scope.md payment/SWIFT-copy pattern (generalised to payment proof)"
+      },
+      {
+        "id": "ent-performance-actuals",
+        "name": "Performance Actuals",
+        "description": "Sell-in, sell-out and baseline figures for a promotion, used to judge whether the uplift was real.",
+        "key_attributes": ["promotion", "sell-in", "sell-out", "baseline (pre-promotion trend)"],
+        "relationships": [
+          "Performance Actuals belong to one Promotion",
+          "Performance Actuals feed the Effectiveness Scorecard's uplift baseline"
+        ],
+        "evidence": "brd.md §7 Learning, §5 stage 10"
+      },
+      {
+        "id": "ent-effectiveness-scorecard",
+        "name": "Effectiveness Scorecard",
+        "description": "The closed-promotion scorecard: baselined uplift, effectiveness score and an AI narrative.",
+        "key_attributes": ["promotion", "mechanic", "account", "baselined uplift", "effectiveness score", "AI narrative"],
+        "relationships": [
+          "An Effectiveness Scorecard is produced for one Promotion at Review",
+          "An Effectiveness Scorecard feeds a Next-Cycle Recommendation",
+          "The Executive cockpit aggregates Effectiveness Scorecards by mechanic (ROI by mechanic)"
+        ],
+        "evidence": "brd.md §5 stage 10; research/07-ai-and-agents.md A12, A13"
+      },
+      {
+        "id": "ent-next-cycle-recommendation",
+        "name": "Next-Cycle Recommendation",
+        "description": "The agent-drafted recommendation for the next promotion, derived from a closed scorecard.",
+        "key_attributes": ["source scorecard", "recommended mechanic/account/terms", "confidence/rationale"],
+        "relationships": [
+          "A Next-Cycle Recommendation is drafted from one Effectiveness Scorecard by the Next-Cycle Planner agent",
+          "A Next-Cycle Recommendation can seed a new Promotion proposal, pending human approval"
+        ],
+        "evidence": "brd.md §5 stage 10; research/07-ai-and-agents.md G4 Next-Cycle Planner"
+      },
+      {
+        "id": "ent-agent-run",
+        "name": "Agent Run",
+        "description": "The append-only log of one autonomous agent action: what it did, why, its confidence, and the outcome.",
+        "key_attributes": ["agent name", "trigger", "inputs", "action taken", "confidence", "outcome", "escalated to (if any)", "timestamp"],
+        "relationships": [
+          "An Agent Run is produced by any of the eight named agents acting on a Promotion, Claim, Dispute, Settlement or Store Execution",
+          "Agent Runs feed the append-only activity log"
+        ],
+        "evidence": "brd.md §7 AI, §6 BR14; research/07-ai-and-agents.md §B agent table"
+      },
+      {
+        "id": "ent-ai-conversation",
+        "name": "AI Conversation",
+        "description": "A copilot chat/voice session (ask-your-data, with charts, and the ability to take actions).",
+        "key_attributes": ["user", "persona", "query", "response (chart/text/action taken)", "timestamp"],
+        "relationships": [
+          "An AI Conversation is held by one user (any persona) against the governance data"
+        ],
+        "evidence": "brd.md §8; research/07-ai-and-agents.md A14 Copilot"
+      },
+      {
+        "id": "ent-ai-settings",
+        "name": "AI Settings",
+        "description": "Admin-configured settings for which AI features and agents are on, their guard-rails, and honesty labelling.",
+        "key_attributes": ["feature/agent", "on/off", "guard-rail parameters", "honesty tag (AI/Rules/AI+Rules)"],
+        "relationships": [
+          "AI Settings govern every AI feature and Agent Run",
+          "AI Settings are configured by the Admin"
+        ],
+        "evidence": "brd.md §8 honesty rule, §4 Admin setup; research/07-ai-and-agents.md honesty guard-rails"
+      }
+    ],
+    "business_rules": [
+      {
+        "id": "BR1",
+        "statement": "No promotion can be drafted against a Principal unless an approved Support Envelope covers its brand, category and period.",
+        "applies_to": ["entity:ent-support-envelope", "entity:ent-promotion", "journey:J-CF1", "journey:J-PR1"],
+        "evidence": "brd.md §6 BR1 'nothing drafts outside an approved envelope' (DECK slide 9)"
+      },
+      {
+        "id": "BR2",
+        "statement": "Every promotion is checked against live committed vs available on its envelope before approval. Committed = approved + pending promotions; available = envelope cap minus committed.",
+        "applies_to": ["entity:ent-commitment", "entity:ent-support-envelope", "journey:J-CF3", "journey:J-CF4"],
+        "evidence": "brd.md §6 BR2 (DECK slides 8-10)"
+      },
+      {
+        "id": "BR3",
+        "statement": "Approval follows the authority matrix (amount x mechanic x account tier) in two steps: a funds step (Commercial Finance), then an authority step (Approver, at the level the matrix requires). Thresholds are configurable; demo values are illustrative.",
+        "applies_to": ["entity:ent-authority-matrix", "journey:J-CF3", "journey:J-AP1"],
+        "evidence": "brd.md §6 BR3 (DECK slide 9)"
+      },
+      {
+        "id": "BR4",
+        "statement": "Once approved, a promotion's plan is locked. Only execution actuals are editable. A change needs an authorised revision, and extra quantity is a separate top-up request.",
+        "applies_to": ["entity:ent-promotion", "journey:J-TM2"],
+        "evidence": "brd.md §6 BR4 (SCOPE-A LSP)"
+      },
+      {
+        "id": "BR5",
+        "statement": "Every promotion, claim and settlement has a human-readable number (e.g. PRM-2026-0142).",
+        "applies_to": ["entity:ent-promotion", "entity:ent-deduction-claim", "entity:ent-settlement"],
+        "evidence": "brd.md §6 BR5 (SCOPE-A)"
+      },
+      {
+        "id": "BR6",
+        "statement": "No payout without evidence. A claim line cannot settle unless its promotion's execution evidence meets the gate (store coverage >= threshold, photos verified).",
+        "applies_to": ["entity:ent-claim-line", "entity:ent-evidence", "entity:ent-store-execution", "journey:J-CA1", "journey:J-FM1"],
+        "evidence": "brd.md §6 BR6 (DECK slides 9-10)"
+      },
+      {
+        "id": "BR7",
+        "statement": "Claims are validated line by line. A disputed or rejected line returns to the submitter with a reason and can be resubmitted.",
+        "applies_to": ["entity:ent-claim-line", "journey:J-CA1"],
+        "evidence": "brd.md §6 BR7 (SCOPE-A)"
+      },
+      {
+        "id": "BR8",
+        "statement": "Every claim line ends as Recovered/Settled, Disputed, or Written off. A write-off needs approval.",
+        "applies_to": ["entity:ent-claim-line", "journey:J-CA1"],
+        "evidence": "brd.md §6 BR8 (BRAIN concept 3)"
+      },
+      {
+        "id": "BR9",
+        "statement": "High-confidence matches under a value limit may be settled straight through by an agent. Everything else goes to a human.",
+        "applies_to": ["entity:ent-settlement", "journey:J-CA3"],
+        "evidence": "brd.md §6 BR9 (BRAIN)"
+      },
+      {
+        "id": "BR10",
+        "statement": "Disputes have a resolution SLA.",
+        "applies_to": ["entity:ent-dispute", "journey:J-CA4"],
+        "evidence": "brd.md §6 BR10 (DECK slide 7)"
+      },
+      {
+        "id": "BR11",
+        "statement": "A promotion must be reviewed before the next proposal for the same Retail Partner + mechanic is approved.",
+        "applies_to": ["entity:ent-effectiveness-scorecard", "journey:J-TM6", "journey:J-TM1"],
+        "evidence": "brd.md §6 BR11 (DECK pilot metric '80%+ evaluated before next cycle')"
+      },
+      {
+        "id": "BR12",
+        "statement": "Store quantities are >= 0, never blank. Confirmation windows lock at their deadline, with a reminder beforehand.",
+        "applies_to": ["entity:ent-store-readiness", "journey:J-RP2"],
+        "evidence": "brd.md §6 BR12 (SCOPE-B)"
+      },
+      {
+        "id": "BR13",
+        "statement": "Each mechanic has its own claim calculation (e.g. price-off = units sold x discount per unit; free goods = free units x unit cost; display = fee x stores x weeks; listing = fixed fee per SKU per store). Claims are validated against it with a tolerance.",
+        "applies_to": ["entity:ent-mechanic", "entity:ent-claim-line", "entity:ent-tolerances-and-policies", "journey:J-CA1"],
+        "evidence": "brd.md §6 BR13 (SCOPE-A mechanic heads, ASSUMPTION on formulas)"
+      },
+      {
+        "id": "BR14",
+        "statement": "Every action on a promotion, claim or settlement is kept in an append-only activity log (who or which agent, what, when, why).",
+        "applies_to": ["entity:ent-agent-run", "entity:ent-promotion", "entity:ent-deduction-claim", "entity:ent-settlement"],
+        "evidence": "brd.md §6 BR14 (DECK slide 5 'immutable evidence', worded 'append-only' per CAFM D19)"
+      },
+      {
+        "id": "BR15",
+        "statement": "Kissflow is not the system of record for balances, priced documents or postings -- an ERP (simulated in the POC) owns those, and Kissflow only reads its masters/stock/invoices and sends requests (orders, postings, credit notes) that the ERP validates.",
+        "applies_to": ["entity:ent-promotion", "entity:ent-settlement", "entity:ent-claim-pack"],
+        "evidence": "brd.md §2 ERP boundary; research/01-source-hackathon-deck.md boundary rule 'Kissflow owns the objective, decisions, handoffs, evidence; ERP keeps every balance, priced document and posting'"
+      },
+      {
+        "id": "BR16",
+        "statement": "A store's confirmed-receipt variance (short or excess against the confirmed quantity) must be reconciled -- re-dispatched or documented as an adjustment -- before that store's readiness is treated as confirmed.",
+        "applies_to": ["entity:ent-store-readiness", "journey:J-RP2", "journey:J-TM4"],
+        "evidence": "research/04-source-nesto-srs.md Store Receiver step 7 receipt variance; research/05-domain-synthesis.md business rule 11"
+      },
+      {
+        "id": "BR17",
+        "statement": "An autonomous agent may act alone only within its configured policy (e.g. a confidence threshold or a value limit); anything outside that policy escalates to the named human role, and every action -- human or agent -- is recorded to the append-only activity log with actor, confidence and reasoning (extends BR14).",
+        "applies_to": ["entity:ent-agent-run", "entity:ent-ai-settings", "journey:J-CA1", "journey:J-CA3", "journey:J-FM2"],
+        "evidence": "brd.md §8 honesty rule and agent table; research/07-ai-and-agents.md §B agent table + §C honesty guard-rails"
+      },
+      {
+        "id": "BR18",
+        "statement": "A promotion cannot move to Scheduled until the Retail Partner has accepted its trade terms and committed the agreed slots/quantities.",
+        "applies_to": ["entity:ent-promotion", "entity:ent-trade-terms", "journey:J-TM3", "journey:J-RP1"],
+        "evidence": "brd.md §5 stage 5 Publish"
+      }
+    ]
+  }
+}

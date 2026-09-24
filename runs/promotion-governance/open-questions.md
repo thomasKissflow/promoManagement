@@ -1,0 +1,40 @@
+# Open questions — domain slice (kf-ba, Stage 1)
+
+Status: **for Thomas to confirm or override**. These are domain-level gaps found while authoring
+`app-spec.json#domain`; each carries the default I applied so the pipeline is not blocked. Items
+already settled by `DECISIONS.md` D1-D8, or already answered in `brd.md` §12 (claim-calc formulas,
+authority thresholds, retail-partner claim-format count, and the `[VERIFY]` capability-map items —
+child tables, Portal, native IDP/AI, SequenceNumber, Geolocation field, Scheduler connector, runtime
+aggregates) are **not** repeated here — those are architecture/data questions for later stages, not
+domain ones.
+
+1. **Four business rules I added beyond BRD's numbered BR1-BR14** (BR15 ERP-is-system-of-record,
+   BR16 receipt-variance reconciliation, BR17 agent-autonomy/escalation-and-logging, BR18
+   terms-acceptance gates Scheduled). Each is evidence-linked to the BRD/research, not invented, but
+   none carries a `BR#` in the BRD text itself.
+   **Default applied:** keep all four as BR15-BR18 in the domain IR; downstream agents may cite them
+   like the original fourteen. Say so if any should be cut or folded into an existing BR.
+
+2. **Upstream Claim Pack cadence** — is a Claim Pack built per individual promotion once it closes,
+   or batched monthly per Principal? The BRD's stage-8 description reads per-promotion; the agent
+   table (`research/07` G8 Principal Reporter) says "Promotion closed / monthly", i.e. either trigger.
+   **Default applied:** journey J-CA2 supports both ("per promotion closed, or per monthly cycle");
+   left open rather than forced to one cadence. Confirm if the demo story needs one specific cadence.
+
+3. **Does the Executive ever act as the top-tier Approver** (e.g. a CFO/MD-level authority-matrix
+   tier), or is Executive strictly oversight/cockpit-only, with all approval actions — including the
+   highest tier — falling to the Approver persona (which already spans "Head of Sales / GM / Finance
+   Director, by authority level")?
+   **Default applied:** Executive is oversight-only (journey J-EX1, cockpit + drill-down + copilot,
+   no approval action); the Approver persona covers every authority level including the top one. This
+   matches BRD §4, which lists Approver and Executive as two separate rows with distinct primary
+   goals. Confirm, since a real authority matrix sometimes routes the largest promotions to the CFO
+   directly.
+
+4. **Revision / Top-up requests (BR4)** — should these be their own journeys/personas, or variants of
+   the existing Build (J-TM2) and Approve (J-CF3/J-AP1) journeys reused with an "authorised revision"
+   or "top-up" framing?
+   **Default applied:** treated as variants, not new journeys — kept the domain layer lean and let the
+   architect/workflow-design stage decide whether a revision needs its own steps or just a
+   conditional branch on the existing approval flow. Confirm this is the right level of domain detail
+   (vs. wanting explicit Revision/Top-up journeys named now).
