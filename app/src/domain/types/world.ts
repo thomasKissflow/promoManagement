@@ -52,13 +52,13 @@ export interface World {
 
 export type CollectionKey = keyof World;
 
-export const COLLECTION_KEYS: readonly CollectionKey[] = [
+export const COLLECTION_KEYS = [
   "principals", "brands", "categories", "skus", "retailPartners", "stores", "mechanics", "seasonalWindows", "authorityRules", "policies",
   "agentPolicies", "people", "tradeBudgets", "supportEnvelopes", "envelopeRequests", "promotions", "promotionLines", "tradeTerms",
   "storeReadiness", "storeVisits", "evidence", "sellOut", "erpInvoices", "claims", "claimLines", "matchResults", "disputes", "settlements",
   "creditNotes", "claimPacks", "paymentConfirmations", "scorecards", "nextCycleRecommendations", "agentRuns", "aiOutputs", "activity",
   "aiConversations", "aiSettings"
-];
+] as const satisfies readonly CollectionKey[];
 
 /** Which collection a RecordRef points into. */
 export const RECORD_KIND_COLLECTION: Record<RecordKind, CollectionKey> = {
