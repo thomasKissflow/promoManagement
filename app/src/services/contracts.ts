@@ -1,0 +1,279 @@
+// The services seam (spec §3). Screens (2D/2E) and agents (2F) read and write ONLY through these interfaces.
+// The demo implementation (services/demo) and the Kissflow implementation (Phase 6) both satisfy them.
+import type {
+  Actor, AgentKey, AgentPolicy, AgentRun, AiOutput, AiOutputKind, ActivityEntry, AuthorityRule, Brand, Category, Claim, ClaimLine, ClaimPack,
+  ClaimPackStatus, CollectionKey, CreditNote, Dispute, DisputeReason, DisputeStatus, EnvelopeRequest, EnvelopeRequestStatus, ErpInvoice, Evidence,
+  EvidenceCheck, Mechanic, MatchResult, NextCycleRecommendation, PaymentConfirmation, Person, Policy, Principal, Promotion, PromotionLine,
+  PromotionStage, PromotionStatus, RecordRef, RetailPartner, RoleKey, Scorecard, SeasonalWindow, SellOutWeek, Settlement, Sku, Store,
+  StoreReadiness, StoreVisit, SupportEnvelope, TradeBudget, TradeTerms
+} from "@/domain/types";
+import type { CheckState } from "@/ui/signature/geometry";
+
+export type ServiceErrorCode = "not_found" | "invalid_state" | "invalid_input";
+
+/** Every refused write throws this, with a message a screen can show as-is. */
+export class ServiceError extends Error {
+  readonly code: ServiceErrorCode;
+  constructor(code: ServiceErrorCode, message: string) {
+    super(message);
+    this.name = "ServiceError";
+    this.code = code;
+  }
+}
+
+export interface ServicesChange {
+  collections: CollectionKey[];
+}
+export type ServicesListener = (change: ServicesChange) => void;
+export type Unsubscribe = () => void;
+
+/** Limits a summary to one external party's records (principal or retail partner views). */
+export interface SummaryScope {
+  principalId?: string;
+  partnerId?: string;
+}
+
+/** Counts for landings and /dev/data. Money maths (envelope %, confidence, ROI) comes from the 2C engines, not from here. */
+export interface WorldSummary {
+  nowIso: string;
+  counts: Record<CollectionKey, number>;
+  promotionsByStage: Record<PromotionStage, number>;
+  promotionsByStatus: Record<PromotionStatus, number>;
+  openClaims: number;
+  claimLinesAwaitingDecision: number;
+  exceptions: number;
+  openDisputes: number;
+  disputesPastSla: number;
+  settlementsQueuedForErp: number;
+  claimPacksDraft: number;
+  claimPacksAwaitingPrincipal: number;
+  termsAwaitingPartner: number;
+  readinessAwaitingPartner: number;
+  visitsToday: number;
+  envelopeRequestsPending: number;
+  agentRunsLast24h: number;
+  escalationsLast24h: number;
+}
+
+// ── Inputs ─────────────────────────────────────────────────────────────────────
+export type LineInput = Pick<PromotionLine, "mechanicId" | "skuId" | "storeId" | "plannedQty" | "unitRate" | "targetQty" | "note">;
+
+export interface DraftInput {
+  name: string;
+  brandId: string;
+  partnerId: string;
+  envelopeId: string;
+  ownerId: string;
+  start: string;
+  end: string;
+  seasonalWindowId: string | null;
+  objective: string;
+  successMetric: string;
+  /** Defaults to every store of the partner. */
+  storeIds?: string[];
+  lines: LineInput[];
+  origin?: Promotion["origin"];
+  sourceRecommendationId?: string | null;
+}
+
+export type DraftPatch = Partial<Pick<Promotion, "name" | "start" | "end" | "objective" | "successMetric" | "partnerCommitment" | "storeIds" | "seasonalWindowId" | "envelopeId">> & {
+  /** Replaces every line; plannedSpend and mechanicIds are recomputed. */
+  lines?: LineInput[];
+  /** Records the three-party agreement. */
+  agreeProposal?: boolean;
+};
+
+export type EnvelopeRequestInput = Pick<EnvelopeRequest, "kind" | "principalId" | "envelopeId" | "name" | "amount" | "brandIds" | "periodStart" | "periodEnd" | "objective" | "requestedById">;
+
+export type EvidenceInput = Pick<Evidence, "visitId" | "promotionId" | "storeId" | "capturedBy" | "lat" | "lng" | "geofence" | "photo" | "verdicts" | "source" | "aiConfidence"> & { capturedAt?: string };
+
+export interface IngestInput {
+  /** The document number becomes the claim id, e.g. "DN-PG-2291". */
+  documentNumber: string;
+  partnerId: string;
+  principalId: string;
+  promotionId: string | null;
+  format: Claim["format"];
+  language: Claim["language"];
+  channel: Claim["channel"];
+  sourceDocumentName: string;
+  documentTotal: number;
+  intakeConfidence: number | null;
+  intakeSource: Claim["intakeSource"];
+  lines: Array<Pick<ClaimLine, "promotionLineIds" | "mechanicId" | "skuId" | "storeIds" | "description" | "retailerRef" | "periodStart" | "periodEnd" | "claimedQty" | "claimedAmount">>;
+}
+
+export interface DecideLineInput {
+  lineId: string;
+  action: "accept" | "dispute" | "write_off";
+  /** Must be positive and at most the line's undecided amount. */
+  amount: number;
+  by: Actor;
+  note?: string | null;
+  /** Required for action "dispute": creates the dispute card. */
+  dispute?: { reason: DisputeReason; storeIds?: string[]; slaDays: number; letterId?: string | null };
+}
+
+// ── APIs ───────────────────────────────────────────────────────────────────────
+export interface MastersApi {
+  principals(): Promise<Principal[]>;
+  brands(): Promise<Brand[]>;
+  categories(): Promise<Category[]>;
+  skus(f?: { brandId?: string; principalId?: string }): Promise<Sku[]>;
+  retailPartners(): Promise<RetailPartner[]>;
+  stores(f?: { partnerId?: string }): Promise<Store[]>;
+  mechanics(): Promise<Mechanic[]>;
+  seasonalWindows(): Promise<SeasonalWindow[]>;
+  authorityRules(): Promise<AuthorityRule[]>;
+  policy(): Promise<Policy>;
+  people(f?: { role?: RoleKey; orgId?: string }): Promise<Person[]>;
+  person(id: string): Promise<Person | null>;
+}
+
+export interface EnvelopesApi {
+  list(f?: { principalId?: string }): Promise<SupportEnvelope[]>;
+  get(id: string): Promise<SupportEnvelope | null>;
+  budgets(f?: { principalId?: string }): Promise<TradeBudget[]>;
+  requests(f?: { principalId?: string; status?: EnvelopeRequestStatus[] }): Promise<EnvelopeRequest[]>;
+  createRequest(input: EnvelopeRequestInput, by: Actor): Promise<EnvelopeRequest>;
+  submitRequest(id: string, by: Actor): Promise<EnvelopeRequest>;
+  /** Principal decision. Approving "new" creates the envelope; approving "top_up" raises its cap. */
+  decideRequest(id: string, input: { decision: "approved" | "rejected"; byPersonId: string; note?: string | null }): Promise<EnvelopeRequest>;
+}
+
+export interface PromotionFilter {
+  ids?: string[];
+  stage?: PromotionStage[];
+  status?: PromotionStatus[];
+  principalId?: string;
+  partnerId?: string;
+  envelopeId?: string;
+  ownerId?: string;
+}
+
+export interface PromotionsApi {
+  list(f?: PromotionFilter): Promise<Promotion[]>;
+  get(id: string): Promise<Promotion | null>;
+  lines(promotionId: string): Promise<PromotionLine[]>;
+  createDraft(input: DraftInput, by: Actor): Promise<Promotion>;
+  /** Drafts and sent-back promotions only: an approved plan is locked (BR4). */
+  updateDraft(id: string, patch: DraftPatch, by: Actor): Promise<Promotion>;
+  submit(id: string, by: Actor): Promise<Promotion>;
+  /** `next` comes from the 2C authority engine: whether the matrix needs an authority step. */
+  approveFunds(id: string, input: { byPersonId: string; note?: string | null; next: "authority" | "none" }): Promise<Promotion>;
+  approveAuthority(id: string, input: { byPersonId: string; note?: string | null }): Promise<Promotion>;
+  sendBack(id: string, input: { byPersonId: string; note: string }): Promise<Promotion>;
+  reject(id: string, input: { byPersonId: string; note: string }): Promise<Promotion>;
+  /** Approved promotions move forward through publish → … → review → closed. */
+  advance(id: string, to: PromotionStage, by: Actor): Promise<Promotion>;
+}
+
+export interface ExecutionApi {
+  terms(f?: { promotionId?: string; partnerId?: string; status?: TradeTerms["status"][] }): Promise<TradeTerms[]>;
+  readiness(f?: { promotionId?: string; storeId?: string }): Promise<StoreReadiness[]>;
+  /** `on` is a Dubai calendar date "YYYY-MM-DD" matched against scheduledFor. */
+  visits(f?: { promotionId?: string; storeId?: string; merchandiserId?: string; status?: StoreVisit["status"][]; on?: string }): Promise<StoreVisit[]>;
+  evidence(f?: { promotionId?: string; storeId?: string }): Promise<Evidence[]>;
+  acceptTerms(id: string, input: { byPersonId: string; slotsCommitted: string }): Promise<TradeTerms>;
+  /** BR12: a whole number ≥ 0, never blank. */
+  confirmReadiness(id: string, input: { byPersonId: string; confirmedQty: number }): Promise<StoreReadiness>;
+  recordReceipt(id: string, input: { byPersonId: string; receivedQty: number }): Promise<StoreReadiness>;
+  recordVisit(id: string, input: { byPersonId: string; checklist: StoreVisit["checklist"]; note?: string | null }): Promise<StoreVisit>;
+  addEvidence(input: EvidenceInput, by: Actor): Promise<Evidence>;
+  overrideVerdict(evidenceId: string, input: { byPersonId: string; check: EvidenceCheck; state: CheckState; note: string }): Promise<Evidence>;
+}
+
+export interface PerformanceApi {
+  sellOut(f: { skuIds?: string[]; partnerId?: string; from?: string; to?: string }): Promise<SellOutWeek[]>;
+  erpInvoices(f?: { partnerId?: string; principalId?: string; from?: string; to?: string }): Promise<ErpInvoice[]>;
+}
+
+export interface ClaimsApi {
+  list(f?: { partnerId?: string; principalId?: string; promotionId?: string; status?: Claim["status"][] }): Promise<Claim[]>;
+  get(id: string): Promise<Claim | null>;
+  lines(f: { claimId?: string; promotionId?: string }): Promise<ClaimLine[]>;
+  matchResults(f: { claimId?: string; claimLineId?: string }): Promise<MatchResult[]>;
+  /** Creates the claim and its lines from an already-extracted document (Claim Intake, F7). */
+  ingestDocument(input: IngestInput, by: Actor): Promise<Claim>;
+  recordMatch(input: Omit<MatchResult, "id" | "matchedAt">, by: Actor): Promise<MatchResult>;
+  decideLine(input: DecideLineInput): Promise<{ line: ClaimLine; dispute: Dispute | null }>;
+}
+
+export interface DisputesApi {
+  list(f?: { status?: DisputeStatus[]; partnerId?: string; principalId?: string; claimId?: string }): Promise<Dispute[]>;
+  get(id: string): Promise<Dispute | null>;
+  /** Board moves between open columns (raised, with retailer, responded). Closing is resolve(). */
+  move(id: string, to: DisputeStatus, by: Actor): Promise<Dispute>;
+  respond(id: string, input: { by: Actor; body: string; evidenceId?: string | null }): Promise<Dispute>;
+  attachLetter(id: string, aiOutputId: string, by: Actor): Promise<Dispute>;
+  /** recovered + accepted + writtenOff must equal the dispute amount. */
+  resolve(id: string, input: { byPersonId: string; recovered: number; accepted: number; writtenOff: number; note?: string | null }): Promise<Dispute>;
+}
+
+export interface SettlementsApi {
+  list(f?: { claimId?: string; partnerId?: string }): Promise<Settlement[]>;
+  creditNotes(f?: { partnerId?: string; settlementId?: string }): Promise<CreditNote[]>;
+  /** Settles accepted, not-yet-settled amounts; issues the credit note and queues the simulated ERP posting. */
+  approve(input: { claimId: string; allocations: Array<{ lineId: string; amount: number }>; by: Actor }): Promise<{ settlement: Settlement; creditNote: CreditNote }>;
+  markPosted(id: string, by: Actor): Promise<Settlement>;
+  /** Only before posting (the Settler's undo). */
+  reverse(id: string, by: Actor): Promise<Settlement>;
+}
+
+export interface ClaimPacksApi {
+  list(f?: { principalId?: string; status?: ClaimPackStatus[] }): Promise<ClaimPack[]>;
+  get(id: string): Promise<ClaimPack | null>;
+  payments(f?: { claimPackId?: string }): Promise<PaymentConfirmation[]>;
+  draft(input: Pick<ClaimPack, "principalId" | "promotionIds" | "cadence" | "periodStart" | "periodEnd" | "narrativeId">, by: Actor): Promise<ClaimPack>;
+  /** `amount` comes from the 2C engine at submission and is fixed from then on. */
+  submit(id: string, input: { byPersonId: string; amount: number }): Promise<ClaimPack>;
+  confirm(id: string, input: { byPersonId: string }): Promise<ClaimPack>;
+  dispute(id: string, input: { byPersonId: string; amount: number; reason: DisputeReason; body: string; slaDays: number }): Promise<Dispute>;
+  recordPayment(id: string, input: { byPersonId: string; amount: number; reference: string; proofDocumentName: string }): Promise<PaymentConfirmation>;
+}
+
+export interface LearningApi {
+  scorecards(f?: { promotionId?: string }): Promise<Scorecard[]>;
+  recommendations(f?: { sourcePromotionId?: string }): Promise<NextCycleRecommendation[]>;
+  aiOutputs(f?: { recordRef?: RecordRef; kind?: AiOutputKind }): Promise<AiOutput[]>;
+  saveAiOutput(input: Omit<AiOutput, "id">, by: Actor): Promise<AiOutput>;
+  finaliseScorecard(id: string, input: { byPersonId: string }): Promise<Scorecard>;
+}
+
+export interface AgentsApi {
+  /** Newest first. */
+  runs(f?: { agent?: AgentKey; since?: string; recordRef?: RecordRef }): Promise<AgentRun[]>;
+  policies(): Promise<AgentPolicy[]>;
+  updatePolicy(id: string, input: { byPersonId: string; enabled?: boolean; values?: Record<string, number> }): Promise<AgentPolicy>;
+  /** Idempotent: a second run with the same idempotencyKey returns the first. */
+  logRun(input: Omit<AgentRun, "id" | "undoneAt">): Promise<AgentRun>;
+  /** Marks the run undone and applies its compensating action where one exists. Nothing is deleted. */
+  undo(runId: string, input: { byPersonId: string }): Promise<AgentRun>;
+}
+
+export interface ActivityApi {
+  /** Newest first. */
+  list(f?: { recordRef?: RecordRef; limit?: number }): Promise<ActivityEntry[]>;
+  append(input: Omit<ActivityEntry, "id" | "at">): Promise<ActivityEntry>;
+}
+
+export interface Services {
+  readonly kind: "demo" | "kissflow";
+  masters: MastersApi;
+  envelopes: EnvelopesApi;
+  promotions: PromotionsApi;
+  execution: ExecutionApi;
+  performance: PerformanceApi;
+  claims: ClaimsApi;
+  disputes: DisputesApi;
+  settlements: SettlementsApi;
+  claimPacks: ClaimPacksApi;
+  learning: LearningApi;
+  agents: AgentsApi;
+  activity: ActivityApi;
+  summary(scope?: SummaryScope): Promise<WorldSummary>;
+  /** Called after every write with the collections it changed. */
+  subscribe(listener: ServicesListener): Unsubscribe;
+  /** Restores the starting state (Reset demo). */
+  reset(): Promise<void>;
+}
