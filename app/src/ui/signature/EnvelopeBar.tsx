@@ -18,7 +18,7 @@ export function EnvelopeBar({ figures, label = "Envelope" }: { figures: Envelope
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2 text-sm">
         <span className="font-medium">{label}</span>
-        <StatusChip tone={toneChip}>
+        <StatusChip tone={toneChip} className="tabular-nums">
           {formatPct(usedShare)} of {formatAed(figures.cap, { compact: true })}
         </StatusChip>
       </div>
