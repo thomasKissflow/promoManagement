@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Project root: `/Users/thomas/Documents/Kissflow Projects/POC/Promotion Management`. The app lives in `app/`; **run every command from `app/`**. Git branch `phase-2-ui`. HEAD when this plan was written: `80d6543` (plan 2B being executed: Tasks 1–7 committed, including the controller's `COLLECTION_KEYS` fix `7136e69`). Reconciled with the 2B seed at `5a99472` (2B Task 8b, DECISIONS D18: sell-out behind every fully accepted price-off line, two scorecard dates, the Settler's stored confidence, the Budget Guardian's `maxLineCutShare`). **2C starts only after plan 2B's Task 12 is committed** (Task 1 Step 1 checks this).
+- Project root: `/Users/thomas/Documents/Kissflow Projects/POC/Promotion Management`. The app lives in `app/`; **run every command from `app/`**. Git branch `phase-2-ui`. HEAD when this plan was written: `80d6543` (plan 2B being executed: Tasks 1–7 committed, including the controller's `COLLECTION_KEYS` fix `7136e69`). Reconciled with the 2B seed at `5a99472` (2B Task 8b, DECISIONS D18: sell-out behind every fully accepted price-off line, two scorecard dates, the Settler's stored confidence, the Budget Guardian's `maxLineCutShare`) and its fix round `cee6cc2` (Dunefresh never sells more per store than Palmgate). **2C starts only after plan 2B's Task 12 is committed** (Task 1 Step 1 checks this).
 - Dev server: `http://127.0.0.1:5192`, `strictPort: true` (not needed by this plan: no UI work).
 - Kissflow build conventions (master.md §6.12) stay as they are: Vite `base: ""`, `resolve.dedupe`, `dist/manifest.json`, zip < 5 MB.
 - Money is AED as a plain `number`; it is formatted only by `formatAed` (`lib/format.ts`) in the UI. Engine reason strings format numbers with `n()` from `src/domain/engines/common.ts` (thousands separators, no currency symbol logic).
@@ -111,7 +111,7 @@ index.ts                     T11 the barrel 2D/2E/2F import from
 purity.test.ts, story.test.ts T11 spec §3 guard; story reproduction over the 2B seed
 ```
 
-**Test counts.** Plan 2B ends at **210** unit tests (206 as planned plus 4 from its Task 8b). After each 2C task the full `npx vitest run` total is: T1 227 · T2 242 · T3 254 · T4 262 · T5 269 · T6 278 · T7 292 · T8 303 · T9 317 · T10 333 · T11 **349** (139 new, all in `src/domain/engines`). Playwright is unchanged (22).
+**Test counts.** Plan 2B ends at **211** unit tests (206 as planned plus 5 from its Task 8b and fix round). After each 2C task the full `npx vitest run` total is: T1 228 · T2 243 · T3 255 · T4 263 · T5 270 · T6 279 · T7 293 · T8 304 · T9 318 · T10 334 · T11 **350** (139 new, all in `src/domain/engines`). Playwright is unchanged (22).
 
 ---
 
@@ -131,7 +131,7 @@ purity.test.ts, story.test.ts T11 spec §3 guard; story reproduction over the 2B
 - [ ] **Step 1: Confirm plan 2B is complete**
 
 Run: `git log --oneline -8 && npx vitest run 2>&1 | tail -4`
-Expected: the log contains 2B's last task commit, `feat(app): services provider and query hooks; placeholders and /dev/data show live seed data` (later docs or fix commits are fine), and `Tests  210 passed (210)`. If the total differs, stop and report it: this plan's totals and seed values assume plan 2B as written, including its Task 8b (seed reconciliation, `5a99472`).
+Expected: the log contains 2B's last task commit, `feat(app): services provider and query hooks; placeholders and /dev/data show live seed data` (later docs or fix commits are fine), and `Tests  211 passed (211)`. If the total differs, stop and report it: this plan's totals and seed values assume plan 2B as written, including its Task 8b (seed reconciliation, `5a99472`, and its fix round `cee6cc2`).
 
 - [ ] **Step 2: Write the failing tests**
 
@@ -490,7 +490,7 @@ export function authorityForPromotion(p: Pick<Promotion, "plannedSpend" | "mecha
 - [ ] **Step 5: Verify**
 
 Run: `npx vitest run src/domain/engines && npx vitest run && npm run typecheck`
-Expected: 17 passed in `src/domain/engines` (common 5, envelope 6, authority 6); 227 in total; typecheck clean.
+Expected: 17 passed in `src/domain/engines` (common 5, envelope 6, authority 6); 228 in total; typecheck clean.
 
 - [ ] **Step 6: Commit**
 
@@ -826,7 +826,7 @@ export function claimAnomalies(w: AnomalyWorld, claimId: Id): Anomaly[] {
 - [ ] **Step 4: Verify**
 
 Run: `npx vitest run src/domain/engines && npx vitest run && npm run typecheck`
-Expected: 32 passed in `src/domain/engines` (claimCalc 9, anomalies 6 added); 242 in total; typecheck clean.
+Expected: 32 passed in `src/domain/engines` (claimCalc 9, anomalies 6 added); 243 in total; typecheck clean.
 
 - [ ] **Step 5: Commit**
 
@@ -1135,7 +1135,7 @@ export function executionStatus(p: Pick<Promotion, "id" | "storeIds" | "start" |
 - [ ] **Step 4: Verify**
 
 Run: `npx vitest run src/domain/engines && npx vitest run && npm run typecheck`
-Expected: 44 passed in `src/domain/engines` (geofence 4, evidenceGate 8 added); 254 in total; typecheck clean.
+Expected: 44 passed in `src/domain/engines` (geofence 4, evidenceGate 8 added); 255 in total; typecheck clean.
 
 - [ ] **Step 5: Commit**
 
@@ -1373,7 +1373,7 @@ export function matchClaim(w: MatchWorld, claimId: Id, policy?: Policy): LineMat
 - [ ] **Step 4: Verify**
 
 Run: `npx vitest run src/domain/engines && npx vitest run && npm run typecheck`
-Expected: 52 passed in `src/domain/engines` (matching 8 added); 262 in total; typecheck clean.
+Expected: 52 passed in `src/domain/engines` (matching 8 added); 263 in total; typecheck clean.
 
 - [ ] **Step 5: Commit**
 
@@ -1669,7 +1669,7 @@ export function upliftReview(w: UpliftWorld, promotionId: Id, opts: UpliftOption
 - [ ] **Step 4: Verify**
 
 Run: `npx vitest run src/domain/engines && npx vitest run && npm run typecheck`
-Expected: 59 passed in `src/domain/engines` (uplift 7 added); 269 in total; typecheck clean.
+Expected: 59 passed in `src/domain/engines` (uplift 7 added); 270 in total; typecheck clean.
 
 - [ ] **Step 5: Commit**
 
@@ -1940,7 +1940,7 @@ export function forecastPromotion(w: ForecastWorld, promotionId: Id, opts: { asO
 - [ ] **Step 4: Verify**
 
 Run: `npx vitest run src/domain/engines && npx vitest run && npm run typecheck`
-Expected: 68 passed in `src/domain/engines` (forecast 9 added); 278 in total; typecheck clean.
+Expected: 68 passed in `src/domain/engines` (forecast 9 added); 279 in total; typecheck clean.
 
 - [ ] **Step 5: Commit**
 
@@ -2317,7 +2317,7 @@ export function rulesVerdict(i: RulesVerdictInput): RulesVerdictResult {
 - [ ] **Step 4: Verify**
 
 Run: `npx vitest run src/domain/engines && npx vitest run && npm run typecheck`
-Expected: 82 passed in `src/domain/engines` (fundsRisk 5, bounce 5, rulesVerdict 4 added); 292 in total; typecheck clean.
+Expected: 82 passed in `src/domain/engines` (fundsRisk 5, bounce 5, rulesVerdict 4 added); 293 in total; typecheck clean.
 
 - [ ] **Step 5: Commit**
 
@@ -2661,7 +2661,7 @@ export function claimPackFigures(w: ClaimPackWorld, claimPackId: Id, minEvidence
 - [ ] **Step 4: Verify**
 
 Run: `npx vitest run src/domain/engines && npx vitest run && npm run typecheck`
-Expected: 93 passed in `src/domain/engines` (cockpit 8, claimPack 3 added); 303 in total; typecheck clean.
+Expected: 93 passed in `src/domain/engines` (cockpit 8, claimPack 3 added); 304 in total; typecheck clean.
 
 - [ ] **Step 5: Commit**
 
@@ -3029,7 +3029,7 @@ export function exceptionRecheck(w: ExceptionWorld, lineId: Id, policy: AgentPol
 - [ ] **Step 4: Verify**
 
 Run: `npx vitest run src/domain/engines && npx vitest run && npm run typecheck`
-Expected: 107 passed in `src/domain/engines` (claimIntake 3, settler 6, exceptionRecheck 5 added); 317 in total; typecheck clean.
+Expected: 107 passed in `src/domain/engines` (claimIntake 3, settler 6, exceptionRecheck 5 added); 318 in total; typecheck clean.
 
 - [ ] **Step 5: Commit**
 
@@ -3420,7 +3420,7 @@ export function deadlineShepherd(promotionId: Id, w: Pick<World, "storeReadiness
 - [ ] **Step 4: Verify**
 
 Run: `npx vitest run src/domain/engines && npx vitest run && npm run typecheck`
-Expected: 123 passed in `src/domain/engines` (budgetGuardian 6, evidenceChaser 5, deadlineShepherd 5 added); 333 in total; typecheck clean.
+Expected: 123 passed in `src/domain/engines` (budgetGuardian 6, evidenceChaser 5, deadlineShepherd 5 added); 334 in total; typecheck clean.
 
 - [ ] **Step 5: Commit**
 
@@ -3692,7 +3692,7 @@ export * from "./agents/deadlineShepherd";
 - [ ] **Step 4: Verify**
 
 Run: `npx vitest run src/domain/engines && npx vitest run && npm run typecheck && npm run build`
-Expected: 139 passed in `src/domain/engines` (purity 2, story 14 added); 349 in total; typecheck clean; the build succeeds (nothing imports the engines yet, so the bundle size is unchanged).
+Expected: 139 passed in `src/domain/engines` (purity 2, story 14 added); 350 in total; typecheck clean; the build succeeds (nothing imports the engines yet, so the bundle size is unchanged).
 
 - [ ] **Step 5: Commit**
 
@@ -3708,7 +3708,7 @@ git -c user.name="Thomas" -c user.email="thomas@kissflow.com" commit -m "test(do
 
 **Compiled and run.** Every code block in this plan was run before it was written down, twice: (1) a copy of `app/` at `da4531c` with 2B's code applied from its plan text (Tasks 1 and 3–9: types, time helpers, the whole seed, `shiftWorld`; Tasks 2 and 10–12 touch nothing the engines read) plus these files; (2) the committed 2B code at `80d6543` (Tasks 1–7 as executed) plus 2B plan Tasks 8–9 plus these files, extracted back out of this document: `npx vitest run` 316/316 (179 from 2A/2B + 137 new), `tsc -b` clean, and the extracted engine files are byte-identical to the tested ones. The tasks were also replayed one at a time in a second copy (only Tasks 1…N present): after each task the engines suite reads 17 · 32 · 44 · 52 · 59 · 68 · 82 · 93 · 107 · 122 · 137 and typecheck is clean, so no task depends on a later one (those runs predate the reconciliation below).
 
-**Reconciled with the 2B seed (2B Task 8b, DECISIONS D18).** After 2B committed `5a99472` (Tasks 1–8 and 8b: 180 unit tests), every file this plan creates was extracted from this document into a copy of `app/` at that commit: `npx vitest run` 319/319 (180 + 139 new), `tsc -b` clean. Replayed one task at a time (only Tasks 1…N present), the engines suite reads 17 · 32 · 44 · 52 · 59 · 68 · 82 · 93 · 107 · 123 · 139 with typecheck clean after each, so no task depends on a later one. With 2B complete (210 tests) the totals are 227 … 349.
+**Reconciled with the 2B seed (2B Task 8b, DECISIONS D18).** After 2B committed `5a99472` (Tasks 1–8 and 8b: 180 unit tests), every file this plan creates was extracted from this document into a copy of `app/` at that commit: `npx vitest run` 319/319 (180 + 139 new), `tsc -b` clean. Replayed one task at a time (only Tasks 1…N present), the engines suite reads 17 · 32 · 44 · 52 · 59 · 68 · 82 · 93 · 107 · 123 · 139 with typecheck clean after each, so no task depends on a later one. After 2B's Tasks 9–10 and the Task 8b fix round (`cee6cc2`: Dunefresh claimed cases set at a supermarket level, never above Palmgate per store; claimed amounts unchanged) the same extraction at `cee6cc2` (197 unit tests) gives 336/336 (197 + 139) with `tsc -b` clean, and the replay again reads 17 · 32 · 44 · 52 · 59 · 68 · 82 · 93 · 107 · 123 · 139; no asserted value changed. With 2B complete (211 tests) the totals are 228 … 350.
 
 **Spec coverage (roadmap row 2C and the brief):**
 - envelope maths, committed / claimed / settled / available, "with this plan" preview, tone thresholds → T1 `envelope.ts`
@@ -3732,7 +3732,7 @@ git -c user.name="Thomas" -c user.email="thomas@kissflow.com" commit -m "test(do
 
 ## Notes for the controller (seed findings, rulings and wiring)
 
-**A. Resolved by 2B Task 8b (DECISIONS D18).** `STORY_SELL_OUT` pins sell-out for all 14 fully accepted price-off lines, per partner (the 10 newly pinned SKU × partner series rescaled so each window runs 1.25–1.45× its 8 weeks before): the Settler policy settles all 9 overnight lines for AED 486,000 and every accepted seed line matches at confidence 1.00.
+**A. Resolved by 2B Task 8b (DECISIONS D18).** `STORY_SELL_OUT` pins sell-out for all 14 fully accepted price-off lines, per partner (the 10 newly pinned SKU × partner series rescaled so each window runs 1.26–1.46× its 8 weeks before, and Dunefresh never sells more per store than Palmgate over the 52 weeks, for any SKU): the Settler policy settles all 9 overnight lines for AED 486,000 and every accepted seed line matches at confidence 1.00.
 
 **B. Resolved by 2B Task 8b (DECISIONS D18).** Reviewed before the next cycle is 0.75 (3 of 4): `SC-PRM-2026-0133` final 22 Aug 15:00 and `SC-PRM-2026-0135` final 6 Sep 15:00; Summer Bars Sampling (`SC-PRM-2026-0137`) is still a draft.
 
