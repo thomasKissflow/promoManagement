@@ -17,6 +17,9 @@ export function PhoneShell({ role, page, children }: { role: RoleKey; page: NavP
   useCommandK(openSearch);
   return (
     <div className="min-h-dvh bg-surface sm:py-6">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-control focus:bg-bg focus:px-3 focus:py-2">
+        Skip to content
+      </a>
       {presenter && (
         <div className="mx-auto mb-4 hidden max-w-[390px] items-center gap-2 sm:flex">
           <div className="flex-1">

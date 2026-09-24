@@ -56,6 +56,13 @@ export function Shell({ role, page, children }: { role: RoleKey; page: NavPage; 
         </main>
       </div>
       {askOpen && !narrow && <AskPanel onClose={() => setAskOpen(false)} />}
+      {askOpen && narrow && (
+        <div className="fixed inset-0 z-40 flex justify-end bg-ink/30" onClick={() => setAskOpen(false)}>
+          <div onClick={(e) => e.stopPropagation()} className="h-full">
+            <AskPanel onClose={() => setAskOpen(false)} />
+          </div>
+        </div>
+      )}
       <CommandPalette open={searchOpen} onOpenChange={setSearchOpen} items={items} />
     </div>
   );

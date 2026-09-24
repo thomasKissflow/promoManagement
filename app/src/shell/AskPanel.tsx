@@ -1,10 +1,18 @@
+import { useEffect } from "react";
 import { X } from "lucide-react";
 import { AiCard } from "@/ui/signature/AiCard";
 
 /** Docked copilot panel (never a floating bubble). The copilot connects in Phase 10. */
 export function AskPanel({ onClose }: { onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
   return (
-    <aside aria-label="Ask" className="flex h-full w-[380px] shrink-0 flex-col border-l border-border bg-bg">
+    <aside aria-label="Ask" className="flex h-full w-[min(380px,100vw)] shrink-0 flex-col border-l border-border bg-bg">
       <header className="flex h-12 items-center gap-2 border-b border-border px-4">
         <span className="rounded-[4px] bg-ai px-1.5 py-px text-xs font-semibold text-on-ai">AI</span>
         <h2 className="text-md font-semibold">Ask</h2>
