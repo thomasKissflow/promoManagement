@@ -1,0 +1,10 @@
+{
+ "app": "Promotion_Management_POC_A00",
+ "genToServer": {
+  "Ro_cxurz7": "RoEFeCnZtH6O",
+  "ZZ_Probe_Seq_Process_A00": "ZZ_Probe_Seq_Process_A00",
+  "ZZ_Probe_Promotion_A00": "ZZ_Probe_Promotion_A00",
+  "ZZ_Probe_Seq_Form_A00": "ZZ_Probe_Seq_Form_A00",
+  "ZZ_Probe_Promo_Line_A00": "ZZ_Probe_Promo_Line_A00"
+ }
+}

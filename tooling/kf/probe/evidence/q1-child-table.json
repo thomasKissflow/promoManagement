@@ -1,0 +1,85 @@
+{
+ "probe": "q1-child-table",
+ "app": "Promotion_Management_POC_A00",
+ "ranAt": "2026-09-24T18:50:34.372Z",
+ "summary": {
+  "createWithRows": {
+   "status": 404,
+   "type": "FieldNotFound",
+   "code": "KISSFLOW_ERROR_01003",
+   "message": "The field ZZ_Probe_Promo_Lines_A00 does not exist in the flow ZZ Probe Promotion.",
+   "request_id_prefix": "process.create-item",
+   "args": {
+    "field_name": "ZZ_Probe_Promo_Lines_A00",
+    "model_name": "ZZ Probe Promotion"
+   }
+  },
+  "updateRoute": {
+   "item": "PkEFeJG6UpHv",
+   "landedRows": 0,
+   "rows": null
+  },
+  "scalarControl": {
+   "status": 200,
+   "landed": true
+  },
+  "afterSubmit": {
+   "status": "Draft",
+   "step": "Submit"
+  }
+ },
+ "entries": [
+  {
+   "at": "2026-09-24T18:50:28.778Z",
+   "label": "1. create with table rows",
+   "status": 404,
+   "type": "FieldNotFound",
+   "code": "KISSFLOW_ERROR_01003",
+   "message": "The field ZZ_Probe_Promo_Lines_A00 does not exist in the flow ZZ Probe Promotion.",
+   "request_id_prefix": "process.create-item",
+   "args": {
+    "field_name": "ZZ_Probe_Promo_Lines_A00",
+    "model_name": "ZZ Probe Promotion"
+   }
+  },
+  {
+   "at": "2026-09-24T18:50:29.154Z",
+   "label": "2. update route, plain rows",
+   "status": 500,
+   "type": "processError",
+   "code": "process",
+   "message": "An unexpected error has occurred. Please contact our support team.",
+   "request_id_prefix": "process.update-item"
+  },
+  {
+   "at": "2026-09-24T18:50:30.884Z",
+   "label": "2. read-back",
+   "status": "Draft",
+   "step": "Submit",
+   "rows": null
+  },
+  {
+   "at": "2026-09-24T18:50:31.021Z",
+   "label": "3. update route, rows with _is_created",
+   "status": 500,
+   "type": "processError",
+   "code": "process",
+   "message": "An unexpected error has occurred. Please contact our support team.",
+   "request_id_prefix": "process.update-item"
+  },
+  {
+   "at": "2026-09-24T18:50:32.782Z",
+   "label": "3. read-back",
+   "status": "Draft",
+   "step": "Submit",
+   "rows": null
+  },
+  {
+   "at": "2026-09-24T18:50:34.371Z",
+   "label": "control: update route, scalar only (Amount)",
+   "status": 200,
+   "readBackAmount": 1234,
+   "landed": true
+  }
+ ]
+}

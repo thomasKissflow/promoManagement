@@ -1,0 +1,102 @@
+{
+ "probe": "q6b-formula-comparisons",
+ "app": "Promotion_Management_POC_A00",
+ "ranAt": "2026-09-24T18:59:54.225Z",
+ "summary": {
+  "rows": 5,
+  "pass": 5,
+  "results": [
+   {
+    "label": "[TEST] Q2 low L1",
+    "amount": 50,
+    "GT": 0,
+    "GE": 0,
+    "ok": true
+   },
+   {
+    "label": "[TEST] Q2 low L2",
+    "amount": 40,
+    "GT": 0,
+    "GE": 0,
+    "ok": true
+   },
+   {
+    "label": "[TEST] Q2 low L3",
+    "amount": 100,
+    "GT": 0,
+    "GE": 1,
+    "ok": true
+   },
+   {
+    "label": "[TEST] Q2 edge L1",
+    "amount": 500,
+    "GT": 1,
+    "GE": 1,
+    "ok": true
+   },
+   {
+    "label": "[TEST] Q6b amount 150",
+    "amount": 150,
+    "GT": 1,
+    "GE": 1,
+    "ok": true
+   }
+  ]
+ },
+ "entries": [
+  {
+   "at": "2026-09-24T18:59:51.894Z",
+   "label": "re-save 4 existing rows",
+   "status": 200
+  },
+  {
+   "at": "2026-09-24T18:59:52.095Z",
+   "label": "create row 150",
+   "status": 200,
+   "echo": {
+    "GT": 1,
+    "GE": 1
+   }
+  },
+  {
+   "at": "2026-09-24T18:59:54.224Z",
+   "label": "[TEST] Q2 low L1",
+   "amount": 50,
+   "GT": 0,
+   "GE": 0,
+   "ok": true
+  },
+  {
+   "at": "2026-09-24T18:59:54.224Z",
+   "label": "[TEST] Q2 low L2",
+   "amount": 40,
+   "GT": 0,
+   "GE": 0,
+   "ok": true
+  },
+  {
+   "at": "2026-09-24T18:59:54.224Z",
+   "label": "[TEST] Q2 low L3",
+   "amount": 100,
+   "GT": 0,
+   "GE": 1,
+   "ok": true
+  },
+  {
+   "at": "2026-09-24T18:59:54.224Z",
+   "label": "[TEST] Q2 edge L1",
+   "amount": 500,
+   "GT": 1,
+   "GE": 1,
+   "ok": true
+  },
+  {
+   "at": "2026-09-24T18:59:54.224Z",
+   "label": "[TEST] Q6b amount 150",
+   "amount": 150,
+   "GT": 1,
+   "GE": 1,
+   "ok": true
+  }
+ ]
+}

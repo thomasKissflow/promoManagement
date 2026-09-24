@@ -1,0 +1,195 @@
+{
+ "probe": "q6-conditions-parallel",
+ "app": "Promotion_Management_POC_A00",
+ "ranAt": "2026-09-24T18:46:06.368Z",
+ "summary": {
+  "high": {
+   "id": "PkEFeF9v1WXf",
+   "amount": 80000,
+   "overThreshold": 1,
+   "expected": "Finance Review GT",
+   "landed": [
+    null
+   ],
+   "status": "Draft",
+   "drive": [
+    {
+     "ok": false,
+     "now": [
+      null
+     ],
+     "status": "Draft"
+    }
+   ],
+   "final": {
+    "status": "Draft",
+    "step": "Submit"
+   }
+  },
+  "edge": {
+   "id": "PkEFeFFQApAE",
+   "amount": 50000,
+   "overThreshold": 1,
+   "expected": "Finance Review EQ",
+   "landed": [
+    null
+   ],
+   "status": "Draft"
+  },
+  "low": {
+   "id": "PkEFeFINasAC",
+   "amount": 1000,
+   "overThreshold": 0,
+   "expected": "Parallel (Trade Review + Category Review)",
+   "landed": [
+    null
+   ],
+   "status": "Draft"
+  }
+ },
+ "entries": [
+  {
+   "at": "2026-09-24T18:45:55.727Z",
+   "label": "create high",
+   "status": 200,
+   "_id": "PkEFeF9v1WXf",
+   "aiid": "PkEFeF9vUrs7"
+  },
+  {
+   "at": "2026-09-24T18:45:55.950Z",
+   "label": "high current",
+   "status": "Draft",
+   "step": "Submit",
+   "contexts": [
+    "undefined[undefined]→Thomas"
+   ],
+   "Over_Threshold": 1
+  },
+  {
+   "at": "2026-09-24T18:45:56.108Z",
+   "label": "submit high @ Submit (StartEvent)",
+   "status": 400,
+   "type": "FormulaExecutionException",
+   "code": "KISSFLOW_ERROR_01088",
+   "message": "An error occurred while executing the expression Amount > 50000. Exception: Function is not implemented..",
+   "request_id_prefix": "process.submit-item",
+   "args": {
+    "expression": "Amount > 50000",
+    "exception": "Function is not implemented."
+   }
+  },
+  {
+   "at": "2026-09-24T18:45:58.346Z",
+   "label": "high after StartEvent submit (expected: Finance Review GT)",
+   "status": "Draft",
+   "step": "Submit",
+   "contexts": [
+    "undefined[undefined]→Thomas"
+   ],
+   "Over_Threshold": 1
+  },
+  {
+   "at": "2026-09-24T18:45:58.519Z",
+   "label": "submit high @ undefined",
+   "status": 404,
+   "type": "DocumentNotFound",
+   "code": "KISSFLOW_ERROR_01015",
+   "message": "The item, undefined, could not be located within ActivityInstance.",
+   "request_id_prefix": "process.submit-item",
+   "args": {
+    "instance_id": "undefined",
+    "model_name": "ActivityInstance"
+   }
+  },
+  {
+   "at": "2026-09-24T18:46:00.735Z",
+   "label": "high after submitting undefined",
+   "status": "Draft",
+   "step": "Submit",
+   "contexts": [
+    "undefined[undefined]→Thomas"
+   ],
+   "Over_Threshold": 1
+  },
+  {
+   "at": "2026-09-24T18:46:00.914Z",
+   "label": "create edge",
+   "status": 200,
+   "_id": "PkEFeFFQApAE",
+   "aiid": "PkEFeFFQpl4s"
+  },
+  {
+   "at": "2026-09-24T18:46:01.155Z",
+   "label": "edge current",
+   "status": "Draft",
+   "step": "Submit",
+   "contexts": [
+    "undefined[undefined]→Thomas"
+   ],
+   "Over_Threshold": 1
+  },
+  {
+   "at": "2026-09-24T18:46:01.288Z",
+   "label": "submit edge @ Submit (StartEvent)",
+   "status": 400,
+   "type": "FormulaExecutionException",
+   "code": "KISSFLOW_ERROR_01088",
+   "message": "An error occurred while executing the expression Amount > 50000. Exception: Function is not implemented..",
+   "request_id_prefix": "process.submit-item",
+   "args": {
+    "expression": "Amount > 50000",
+    "exception": "Function is not implemented."
+   }
+  },
+  {
+   "at": "2026-09-24T18:46:03.528Z",
+   "label": "edge after StartEvent submit (expected: Finance Review EQ)",
+   "status": "Draft",
+   "step": "Submit",
+   "contexts": [
+    "undefined[undefined]→Thomas"
+   ],
+   "Over_Threshold": 1
+  },
+  {
+   "at": "2026-09-24T18:46:03.719Z",
+   "label": "create low",
+   "status": 200,
+   "_id": "PkEFeFINasAC",
+   "aiid": "PkEFeFIOGo4p"
+  },
+  {
+   "at": "2026-09-24T18:46:03.986Z",
+   "label": "low current",
+   "status": "Draft",
+   "step": "Submit",
+   "contexts": [
+    "undefined[undefined]→Thomas"
+   ],
+   "Over_Threshold": 0
+  },
+  {
+   "at": "2026-09-24T18:46:04.119Z",
+   "label": "submit low @ Submit (StartEvent)",
+   "status": 400,
+   "type": "FormulaExecutionException",
+   "code": "KISSFLOW_ERROR_01088",
+   "message": "An error occurred while executing the expression Amount > 50000. Exception: Function is not implemented..",
+   "request_id_prefix": "process.submit-item",
+   "args": {
+    "expression": "Amount > 50000",
+    "exception": "Function is not implemented."
+   }
+  },
+  {
+   "at": "2026-09-24T18:46:06.368Z",
+   "label": "low after StartEvent submit (expected: Parallel (Trade Review + Category Review))",
+   "status": "Draft",
+   "step": "Submit",
+   "contexts": [
+    "undefined[undefined]→Thomas"
+   ],
+   "Over_Threshold": 0
+  }
+ ]
+}

@@ -1,0 +1,661 @@
+{
+ "Root": "Connector_Parse_Document",
+ "Connector_Parse_Document": {
+  "Id": "Connector_Parse_Document",
+  "Version": "1.0.0",
+  "Kind": "Connector",
+  "Name": "IDP connector (Intelligent Document Processing)",
+  "Description": "This connector uses IDP (Intelligent Document Processing) to extract data from a document and autofill form fields or create dataset records.",
+  "Connector::Authentication": [
+   "Authentication_001"
+  ],
+  "Connector::Action": [
+   "Action_Process_Document_Parser",
+   "Action_Board_Document_Parser",
+   "Action_Dataform_Document_Parser",
+   "Action_Dataset_Document_Parser",
+   "Action_Manual_Document_Parser"
+  ],
+  "Organization": {
+   "_id": "ORG5kFknvu8a4",
+   "Name": "SystemConnectors"
+  }
+ },
+ "Authentication_001": {
+  "Id": "Authentication001",
+  "Kind": "Authentication",
+  "Name": "ApiKeyAuth Authentication",
+  "Connector": "Connector_Parse_Document",
+  "ConnectionLabel": "{{Name}}",
+  "Authentication::Field": [
+   "AuthField_Account_Id",
+   "AuthField_Account_Domain",
+   "AuthField_Access_Key_Id",
+   "AuthField_Access_Key_Secret"
+  ],
+  "SupportedVersions": [],
+  "TestRequest::Request": [
+   "AuthRequest_001"
+  ],
+  "Type": "ApiKeyAuth"
+ },
+ "AuthRequest_001": {
+  "Id": "AuthRequest_001",
+  "Kind": "Request",
+  "Mode": "Code",
+  "Code": "\nconst options = {\n    url: `https://${authData.account_domain}/user/2/${authData.account_id}/api/verify`,\n    method: 'GET',\n    headers: {\n        'X-Access-Key-Id': authData.access_key_id,\n        'X-Access-Key-Secret': authData.access_key_secret\n    }\n};\nconst data = await request(options).then(res => res.json());\nreturn {\n    Name: `${data.APIKeyName} (${data.User.Name})`\n};\n",
+  "TestRequest": "Authentication001"
+ },
+ "AuthField_Account_Id": {
+  "Id": "AuthField_Account_Id",
+  "Authentication": "Authentication_001",
+  "Kind": "Field",
+  "Type": "String",
+  "Name": "account_id",
+  "Label": "Account ID",
+  "HelpText": "Enter your unique Kissflow account ID here. Get it from My settings > API authentication > Account ID",
+  "IsRequired": true
+ },
+ "AuthField_Account_Domain": {
+  "Id": "AuthField_Account_Domain",
+  "Authentication": "Authentication_001",
+  "Kind": "Field",
+  "Type": "String",
+  "Name": "account_domain",
+  "Label": "Account Domain",
+  "HelpText": "Enter your Kissflow account domain name here. For example, stark-industries.kissflow.com",
+  "IsRequired": true
+ },
+ "AuthField_Access_Key_Id": {
+  "Id": "AuthField_Access_Key_Id",
+  "Authentication": "Authentication_001",
+  "Kind": "Field",
+  "Type": "Password",
+  "Name": "access_key_id",
+  "Label": "Access key ID",
+  "HelpText": "Enter your private Access key ID here. Get it from My settings > API authentication > Create access key > Access keys",
+  "IsRequired": true
+ },
+ "AuthField_Access_Key_Secret": {
+  "Id": "AuthField_Access_Key_Secret",
+  "Authentication": "Authentication_001",
+  "Kind": "Field",
+  "Type": "Password",
+  "Label": "Access key secret",
+  "Name": "access_key_secret",
+  "HelpText": "Enter your private API key here. Get it from My settings > API authentication > Create access key > Access key secret",
+  "IsRequired": true
+ },
+ "Action_Process_Document_Parser": {
+  "Id": "Action_Process_Document_Parser",
+  "Connector": "Connector_Parse_Document_001",
+  "Kind": "Action",
+  "Type": "ProcessParseDocumentAction",
+  "IsBuiltIn": true,
+  "IsSampleData": true,
+  "Name": "Autofill a process form",
+  "Description": "This action parses a document, autofills process form fields and submits it.",
+  "InputFields::Field": [
+   "Field_Process_Attachment",
+   "Field_Process_Id",
+   "Field_Process_Field_Ids",
+   "Field_Process_Attachment_Field_Id"
+  ]
+ },
+ "Field_Process_Attachment": {
+  "Id": "Field_Process_Attachment",
+  "InputFields": "Action_Process_Document_Parser",
+  "IsRequired": true,
+  "IsMultiValue": false,
+  "AutoRefresh": false,
+  "IsDropdown": false,
+  "AttachmentType": "Dynamic",
+  "Kind": "Field",
+  "Name": "Attachment",
+  "Label": "Select document",
+  "HelpText": "This document will be used to autofill fields.",
+  "Type": "Attachment"
+ },
+ "Field_Process_Id": {
+  "Id": "Field_Process_Id",
+  "InputFields": "Action_Process_Document_Parser",
+  "IsRequired": true,
+  "IsMultiValue": false,
+  "AutoRefresh": true,
+  "IsDropdown": true,
+  "AllowMultiples": false,
+  "IsPaginated": true,
+  "Kind": "Field",
+  "Name": "FlowId",
+  "Label": "Select process",
+  "HelpText": "An item will be created and submitted in this process.",
+  "Type": "String",
+  "Field::Dropdown": [
+   "Dropdown_Process_List"
+  ]
+ },
+ "Field_Process_Field_Ids": {
+  "Id": "Field_Process_Field_Ids",
+  "InputFields": "Action_Process_Document_Parser",
+  "IsRequired": true,
+  "IsMultiValue": true,
+  "AutoRefresh": false,
+  "IsDropdown": true,
+  "AllowMultiples": false,
+  "IsPaginated": false,
+  "Kind": "Field",
+  "Name": "FieldIds",
+  "Label": "Select fields to autofill",
+  "HelpText": "Only these form fields will be autofilled.",
+  "Type": "String",
+  "Field::Dropdown": [
+   "Dropdown_Process_Field_List"
+  ]
+ },
+ "Field_Process_Attachment_Field_Id": {
+  "Id": "Field_Process_Attachment_Field_Id",
+  "InputFields": "Action_Process_Document_Parser",
+  "IsRequired": false,
+  "IsMultiValue": false,
+  "AutoRefresh": false,
+  "IsDropdown": true,
+  "AllowMultiples": false,
+  "IsPaginated": false,
+  "Kind": "Field",
+  "Name": "AttachmentFieldId",
+  "Label": "Select attachment field",
+  "HelpText": "The document used to autofill, will be uploaded to this form field.",
+  "Type": "String",
+  "Field::Dropdown": [
+   "Dropdown_Process_Attachment_Field_List"
+  ]
+ },
+ "Dropdown_Process_List": {
+  "Id": "Dropdown_Process_List",
+  "Field": "Field_Process_Id",
+  "FieldId": "_id",
+  "FieldName": "Name",
+  "Kind": "Dropdown",
+  "Type": "Request",
+  "Dropdown::Request": [
+   "Request_Process_List"
+  ]
+ },
+ "Dropdown_Process_Field_List": {
+  "Id": "Dropdown_Process_Field_List",
+  "Field": "Field_Process_Field_Ids",
+  "FieldId": "Id",
+  "FieldName": "Name",
+  "Kind": "Dropdown",
+  "Type": "Request",
+  "Dropdown::Request": [
+   "Request_Process_Field_List"
+  ]
+ },
+ "Dropdown_Process_Attachment_Field_List": {
+  "Id": "Dropdown_Process_Attachment_Field_List",
+  "Field": "Field_Process_Attachment_Field_Id",
+  "FieldId": "Id",
+  "FieldName": "Name",
+  "Kind": "Dropdown",
+  "Type": "Request",
+  "Dropdown::Request": [
+   "Request_Process_Attachment_Field_List"
+  ]
+ },
+ "Request_Process_List": {
+  "Id": "Request_Process_List",
+  "Dropdown": "Dropdown_Process_List",
+  "Kind": "Request",
+  "Code": "\nconst options = {\n    url: `https://${authData.account_domain}/flow/2/${authData.account_id}/process`,\n    method: 'GET',\n    headers: {\n        'X-Access-Key-Id': authData.access_key_id,\n        'X-Access-Key-Secret': authData.access_key_secret,\n        'Content-Type': 'application/json',\n        'Accept': 'application/json'\n    },\n    params: {\n        'page_size': 50,\n        'page_number': context.metadata.page,\n        'q': context.metadata.query\n    }\n};\nconst response = await request(options);\nlet data = await response.json();\n\nconst config = {\n    url: `https://${authData.account_domain}/flow/2/${authData.account_id}/permissible`,\n    method: 'POST',\n    headers: {\n        'X-Access-Key-Id': authData.access_key_id,\n        'X-Access-Key-Secret': authData.access_key_secret,\n        'Content-Type': 'application/json',\n        'Accept': 'application/json'\n    },\n    body: {\n        'Filter': {\n            'LHSField': 'Type',\n            'RHSValue': 'Application,Portal',\n            'Operator': 'PART_OF'\n        }\n    }\n};\nconst res = await request(config);\nconst applications = await res.json();\ndata = data.map((flow) => {\n    if (flow._application_id) {\n        const appData = applications.find(({\n            _id\n        }) => _id === flow._application_id);\n        if (appData) {\n            flow.Name = `[${appData.Name}] ${flow.Name}`;\n        }\n    }\n    return flow;\n});\nreturn data;\n",
+  "Mode": "Code"
+ },
+ "Request_Process_Field_List": {
+  "Id": "Request_Process_Field_List",
+  "Dropdown": "Dropdown_Process_Field_List",
+  "Kind": "Request",
+  "Code": "\nconst supportedFieldTypes = {\n    Number: 1,\n    Text: 1,\n    Textarea: 1,\n    DateTime: 1,\n    Date: 1,\n    Currency: 1,\n    Email: 1,\n    Select: 1,\n    StarRating: 1,\n    Multiselect: 1,\n    Checkbox: 1,\n    Checklist: 1,\n};\n\nfunction getSupportedFields(inputFields, tableName) {\n    let fields = [];\n    inputFields.forEach((field) => {\n        if (!field.IsSystemField && !field.ReadOnly && field.Type in supportedFieldTypes) {\n            if (tableName) {\n                field.Name = `[Table-${tableName}] ${field.Name}`;\n            }\n            fields.push(field);\n        }\n    });\n    return fields;\n}\n\nconst options = {\n    url: `https://${authData.account_domain}/process/2/${authData.account_id}/${inputData.FlowId}/start/allfields`,\n    method: 'GET',\n    headers: {\n        'X-Access-Key-Id': authData.access_key_id,\n        'X-Access-Key-Secret': authData.access_key_secret,\n    },\n    params: {\n        read_only: !1,\n        system_fields: !1,\n    },\n};\nif (inputData._can_impersonate && inputData._impersonate_user) {\n    options.headers['X-Impersonated-User'] = inputData._impersonate_user;\n}\nconst response = await request(options);\nconst result = await response.json();\n\nconst flowMeta = result[inputData.FlowId];\nlet flowFields = getSupportedFields(flowMeta.Fields);\nif (flowMeta.Tables) {\n    flowMeta.Tables.forEach((id) => {\n        flowFields = flowFields.concat(getSupportedFields(flowMeta[id].Fields, flowMeta[id].Name));\n    });\n}\nreturn flowFields;\n",
+  "Mode": "Code"
+ },
+ "Request_Process_Attachment_Field_List": {
+  "Id": "Request_Process_Attachment_Field_List",
+  "Dropdown": "Dropdown_Process_Attachment_Field_List",
+  "Kind": "Request",
+  "Code": "\nconst supportedFieldTypes = {\n    Attachment: 1,\n    SmartAttachment: 1,\n};\n\nfunction getSupportedFields(inputFields, tableName) {\n    let fields = [];\n    inputFields.forEach((field) => {\n        if (!field.IsSystemField && !field.ReadOnly && field.Type in supportedFieldTypes) {\n            if (tableName) {\n                field.Name = `[Table-${tableName}] ${field.Name}`;\n            }\n            fields.push(field);\n        }\n    });\n    return fields;\n}\n\nconst options = {\n    url: `https://${authData.account_domain}/process/2/${authData.account_id}/${inputData.FlowId}/start/allfields`,\n    method: 'GET',\n    headers: {\n        'X-Access-Key-Id': authData.access_key_id,\n        'X-Access-Key-Secret': authData.access_key_secret,\n    },\n    params: {\n        read_only: !1,\n        system_fields: !1,\n    },\n};\nif (inputData._can_impersonate && inputData._impersonate_user) {\n    options.headers['X-Impersonated-User'] = inputData._impersonate_user;\n}\nconst response = await request(options);\nconst result = await response.json();\n\nconst flowMeta = result[inputData.FlowId];\nlet flowFields = getSupportedFields(flowMeta.Fields);\nif (flowMeta.Tables) {\n    flowMeta.Tables.forEach((id) => {\n        flowFields = flowFields.concat(getSupportedFields(flowMeta[id].Fields, flowMeta[id].Name));\n    });\n}\nreturn flowFields;\n",
+  "Mode": "Code"
+ },
+ "Action_Board_Document_Parser": {
+  "Id": "Action_Board_Document_Parser",
+  "Connector": "Connector_Parse_Document_001",
+  "Kind": "Action",
+  "Type": "CaseParseDocumentAction",
+  "IsBuiltIn": true,
+  "IsSampleData": true,
+  "Name": "Autofill a board form",
+  "Description": "This action parses a document, autofills board form fields and creates an item.",
+  "InputFields::Field": [
+   "Field_Board_Attachment",
+   "Field_Board_Id",
+   "Field_Board_Field_Ids",
+   "Field_Board_Attachment_Field_Id"
+  ]
+ },
+ "Field_Board_Attachment": {
+  "Id": "Field_Board_Attachment",
+  "InputFields": "Action_Board_Document_Parser",
+  "IsRequired": true,
+  "IsMultiValue": false,
+  "AutoRefresh": false,
+  "IsDropdown": false,
+  "AttachmentType": "Dynamic",
+  "Kind": "Field",
+  "Name": "Attachment",
+  "Label": "Select document",
+  "HelpText": "This document will be used to autofill fields.",
+  "Type": "Attachment"
+ },
+ "Field_Board_Id": {
+  "Id": "Field_Board_Id",
+  "InputFields": "Action_Board_Document_Parser",
+  "IsRequired": true,
+  "IsMultiValue": false,
+  "AutoRefresh": true,
+  "IsDropdown": true,
+  "AllowMultiples": false,
+  "IsPaginated": true,
+  "Kind": "Field",
+  "Name": "FlowId",
+  "Label": "Select board",
+  "HelpText": "An item will be created on this board.",
+  "Type": "String",
+  "Field::Dropdown": [
+   "Dropdown_Board_List"
+  ]
+ },
+ "Field_Board_Field_Ids": {
+  "Id": "Field_Board_Field_Ids",
+  "InputFields": "Action_Board_Document_Parser",
+  "IsRequired": true,
+  "IsMultiValue": true,
+  "AutoRefresh": false,
+  "IsDropdown": true,
+  "AllowMultiples": false,
+  "IsPaginated": false,
+  "Kind": "Field",
+  "Name": "FieldIds",
+  "Label": "Select fields to autofill",
+  "HelpText": "Only these form fields will be autofilled.",
+  "Type": "String",
+  "Field::Dropdown": [
+   "Dropdown_Board_Field_List"
+  ]
+ },
+ "Field_Board_Attachment_Field_Id": {
+  "Id": "Field_Board_Attachment_Field_Id",
+  "InputFields": "Action_Board_Document_Parser",
+  "IsRequired": false,
+  "IsMultiValue": false,
+  "AutoRefresh": false,
+  "IsDropdown": true,
+  "AllowMultiples": false,
+  "IsPaginated": false,
+  "Kind": "Field",
+  "Name": "AttachmentFieldId",
+  "Label": "Select attachment field",
+  "HelpText": "The document used to autofill, will be uploaded to this form field.",
+  "Type": "String",
+  "Field::Dropdown": [
+   "Dropdown_Board_Attachment_Field_List"
+  ]
+ },
+ "Dropdown_Board_List": {
+  "Id": "Dropdown_Board_List",
+  "Field": "Field_Board_Id",
+  "FieldId": "_id",
+  "FieldName": "Name",
+  "Kind": "Dropdown",
+  "Type": "Request",
+  "Dropdown::Request": [
+   "Request_Board_List"
+  ]
+ },
+ "Dropdown_Board_Field_List": {
+  "Id": "Dropdown_Board_Field_List",
+  "Field": "Field_Board_Field_Ids",
+  "FieldId": "Id",
+  "FieldName": "Name",
+  "Kind": "Dropdown",
+  "Type": "Request",
+  "Dropdown::Request": [
+   "Request_Board_Field_List"
+  ]
+ },
+ "Dropdown_Board_Attachment_Field_List": {
+  "Id": "Dropdown_Board_Attachment_Field_List",
+  "Field": "Field_Board_Attachment_Field_Id",
+  "FieldId": "Id",
+  "FieldName": "Name",
+  "Kind": "Dropdown",
+  "Type": "Request",
+  "Dropdown::Request": [
+   "Request_Board_Attachment_Field_List"
+  ]
+ },
+ "Request_Board_List": {
+  "Id": "Request_Board_List",
+  "Dropdown": "Dropdown_Board_List",
+  "Kind": "Request",
+  "Code": "\nconst options = {\n    url: `https://${authData.account_domain}/flow/2/${authData.account_id}/case`,\n    method: 'GET',\n    headers: {\n        'X-Access-Key-Id': authData.access_key_id,\n        'X-Access-Key-Secret': authData.access_key_secret,\n        'Content-Type': 'application/json',\n        'Accept': 'application/json'\n    },\n    params: {\n        'page_size': 50,\n        'page_number': context.metadata.page,\n        'q': context.metadata.query\n    }\n};\nconst response = await request(options);\nlet data = await response.json();\n\nconst config = {\n    url: `https://${authData.account_domain}/flow/2/${authData.account_id}/permissible`,\n    method: 'POST',\n    headers: {\n        'X-Access-Key-Id': authData.access_key_id,\n        'X-Access-Key-Secret': authData.access_key_secret,\n        'Content-Type': 'application/json',\n        'Accept': 'application/json'\n    },\n    body: {\n        'Filter': {\n            'LHSField': 'Type',\n            'RHSValue': 'Application,Portal',\n            'Operator': 'PART_OF'\n        }\n    }\n};\nconst res = await request(config);\nconst applications = await res.json();\ndata = data.map((flow) => {\n    if (flow._application_id) {\n        const appData = applications.find(({\n            _id\n        }) => _id === flow._application_id);\n        if (appData) {\n            flow.Name = `[${appData.Name}] ${flow.Name}`;\n        }\n    }\n    return flow;\n});\nreturn data;\n",
+  "Mode": "Code"
+ },
+ "Request_Board_Field_List": {
+  "Id": "Request_Board_Field_List",
+  "Dropdown": "Dropdown_Board_Field_List",
+  "Kind": "Request",
+  "Code": "\nconst supportedFieldTypes = {\n    Number: 1,\n    Text: 1,\n    Textarea: 1,\n    DateTime: 1,\n    Date: 1,\n    Currency: 1,\n    Email: 1,\n    Select: 1,\n    StarRating: 1,\n    Multiselect: 1,\n    Checkbox: 1,\n    Checklist: 1,\n};\n\nfunction getSupportedFields(inputFields, tableName) {\n    let fields = [];\n    inputFields.forEach((field) => {\n        if (!field.IsSystemField && !field.ReadOnly && field.Type in supportedFieldTypes) {\n            if (tableName) {\n                field.Name = `[Table-${tableName}] ${field.Name}`;\n            }\n            fields.push(field);\n        }\n    });\n    return fields;\n}\n\nconst options = {\n    url: `https://${authData.account_domain}/case/2/${authData.account_id}/${inputData.FlowId}/status/start/fields`,\n    method: 'GET',\n    headers: {\n        'X-Access-Key-Id': authData.access_key_id,\n        'X-Access-Key-Secret': authData.access_key_secret,\n    },\n    params: {\n        read_only: !1,\n        system_fields: !1,\n    },\n};\nif (inputData._can_impersonate && inputData._impersonate_user) {\n    options.headers['X-Impersonated-User'] = inputData._impersonate_user;\n}\nconst response = await request(options);\nconst result = await response.json();\n\nconst flowMeta = result[inputData.FlowId];\nlet flowFields = getSupportedFields(flowMeta.Fields);\nif (flowMeta.Tables) {\n    flowMeta.Tables.forEach((id) => {\n        flowFields = flowFields.concat(getSupportedFields(flowMeta[id].Fields, flowMeta[id].Name));\n    });\n}\nreturn flowFields;\n",
+  "Mode": "Code"
+ },
+ "Request_Board_Attachment_Field_List": {
+  "Id": "Request_Board_Attachment_Field_List",
+  "Dropdown": "Dropdown_Board_Attachment_Field_List",
+  "Kind": "Request",
+  "Code": "\nconst supportedFieldTypes = {\n    Attachment: 1,\n    SmartAttachment: 1,\n};\n\nfunction getSupportedFields(inputFields, tableName) {\n    let fields = [];\n    inputFields.forEach((field) => {\n        if (!field.IsSystemField && !field.ReadOnly && field.Type in supportedFieldTypes) {\n            if (tableName) {\n                field.Name = `[Table-${tableName}] ${field.Name}`;\n            }\n            fields.push(field);\n        }\n    });\n    return fields;\n}\n\nconst options = {\n    url: `https://${authData.account_domain}/case/2/${authData.account_id}/${inputData.FlowId}/status/start/fields`,\n    method: 'GET',\n    headers: {\n        'X-Access-Key-Id': authData.access_key_id,\n        'X-Access-Key-Secret': authData.access_key_secret,\n    },\n    params: {\n        read_only: !1,\n        system_fields: !1,\n    },\n};\nif (inputData._can_impersonate && inputData._impersonate_user) {\n    options.headers['X-Impersonated-User'] = inputData._impersonate_user;\n}\nconst response = await request(options);\nconst result = await response.json();\n\nconst flowMeta = result[inputData.FlowId];\nlet flowFields = getSupportedFields(flowMeta.Fields);\nif (flowMeta.Tables) {\n    flowMeta.Tables.forEach((id) => {\n        flowFields = flowFields.concat(getSupportedFields(flowMeta[id].Fields, flowMeta[id].Name));\n    });\n}\nreturn flowFields;\n",
+  "Mode": "Code"
+ },
+ "Action_Dataform_Document_Parser": {
+  "Id": "Action_Dataform_Document_Parser",
+  "Connector": "Connector_Parse_Document_001",
+  "Kind": "Action",
+  "Type": "FormParseDocumentAction",
+  "IsBuiltIn": true,
+  "IsSampleData": true,
+  "Name": "Autofill a dataform",
+  "Description": "This action parses a document, autofills dataform fields and submits it.",
+  "InputFields::Field": [
+   "Field_Dataform_Attachment",
+   "Field_Dataform_Id",
+   "Field_Dataform_Field_Ids",
+   "Field_Dataform_Attachment_Field_Id"
+  ]
+ },
+ "Field_Dataform_Attachment": {
+  "Id": "Field_Dataform_Attachment",
+  "InputFields": "Action_Dataform_Document_Parser",
+  "IsRequired": true,
+  "IsMultiValue": false,
+  "AutoRefresh": false,
+  "IsDropdown": false,
+  "AttachmentType": "Dynamic",
+  "Kind": "Field",
+  "Name": "Attachment",
+  "Label": "Select document",
+  "HelpText": "This document will be used to autofill fields.",
+  "Type": "Attachment"
+ },
+ "Field_Dataform_Id": {
+  "Id": "Field_Dataform_Id",
+  "InputFields": "Action_Dataform_Document_Parser",
+  "IsRequired": true,
+  "IsMultiValue": false,
+  "AutoRefresh": true,
+  "IsDropdown": true,
+  "AllowMultiples": false,
+  "IsPaginated": true,
+  "Kind": "Field",
+  "Name": "FlowId",
+  "Label": "Select dataform",
+  "HelpText": "An item will be created and submitted in this dataform.",
+  "Type": "String",
+  "Field::Dropdown": [
+   "Dropdown_Dataform_List"
+  ]
+ },
+ "Field_Dataform_Field_Ids": {
+  "Id": "Field_Dataform_Field_Ids",
+  "InputFields": "Action_Dataform_Document_Parser",
+  "IsRequired": true,
+  "IsMultiValue": true,
+  "AutoRefresh": false,
+  "IsDropdown": true,
+  "AllowMultiples": false,
+  "IsPaginated": false,
+  "Kind": "Field",
+  "Name": "FieldIds",
+  "Label": "Select fields to autofill",
+  "HelpText": "Only these form fields will be autofilled.",
+  "Type": "String",
+  "Field::Dropdown": [
+   "Dropdown_Dataform_Field_List"
+  ]
+ },
+ "Field_Dataform_Attachment_Field_Id": {
+  "Id": "Field_Dataform_Attachment_Field_Id",
+  "InputFields": "Action_Dataform_Document_Parser",
+  "IsRequired": false,
+  "IsMultiValue": false,
+  "AutoRefresh": false,
+  "IsDropdown": true,
+  "AllowMultiples": false,
+  "IsPaginated": false,
+  "Kind": "Field",
+  "Name": "AttachmentFieldId",
+  "Label": "Select attachment field",
+  "HelpText": "The document used to autofill, will be uploaded to this form field.",
+  "Type": "String",
+  "Field::Dropdown": [
+   "Dropdown_Dataform_Attachment_Field_List"
+  ]
+ },
+ "Dropdown_Dataform_List": {
+  "Id": "Dropdown_Dataform_List",
+  "Field": "Field_Dataform_Id",
+  "FieldId": "_id",
+  "FieldName": "Name",
+  "Kind": "Dropdown",
+  "Type": "Request",
+  "Dropdown::Request": [
+   "Request_Dataform_List"
+  ]
+ },
+ "Dropdown_Dataform_Field_List": {
+  "Id": "Dropdown_Dataform_Field_List",
+  "Field": "Field_Dataform_Field_Ids",
+  "FieldId": "Id",
+  "FieldName": "Name",
+  "Kind": "Dropdown",
+  "Type": "Request",
+  "Dropdown::Request": [
+   "Request_Dataform_Field_List"
+  ]
+ },
+ "Dropdown_Dataform_Attachment_Field_List": {
+  "Id": "Dropdown_Dataform_Attachment_Field_List",
+  "Field": "Field_Dataform_Attachment_Field_Id",
+  "FieldId": "Id",
+  "FieldName": "Name",
+  "Kind": "Dropdown",
+  "Type": "Request",
+  "Dropdown::Request": [
+   "Request_Dataform_Attachment_Field_List"
+  ]
+ },
+ "Request_Dataform_List": {
+  "Id": "Request_Dataform_List",
+  "Dropdown": "Dropdown_Dataform_List",
+  "Kind": "Request",
+  "Code": "\nconst options = {\n    url: `https://${authData.account_domain}/flow/2/${authData.account_id}/form`,\n    method: 'GET',\n    headers: {\n        'X-Access-Key-Id': authData.access_key_id,\n        'X-Access-Key-Secret': authData.access_key_secret,\n        'Content-Type': 'application/json',\n        'Accept': 'application/json'\n    },\n    params: {\n        'page_size': 50,\n        'page_number': context.metadata.page,\n        'q': context.metadata.query\n    }\n};\nconst response = await request(options);\nlet data = await response.json();\n\nconst config = {\n    url: `https://${authData.account_domain}/flow/2/${authData.account_id}/permissible`,\n    method: 'POST',\n    headers: {\n        'X-Access-Key-Id': authData.access_key_id,\n        'X-Access-Key-Secret': authData.access_key_secret,\n        'Content-Type': 'application/json',\n        'Accept': 'application/json'\n    },\n    body: {\n        'Filter': {\n            'LHSField': 'Type',\n            'RHSValue': 'Application,Portal',\n            'Operator': 'PART_OF'\n        }\n    }\n};\nconst res = await request(config);\nconst applications = await res.json();\ndata = data.map((flow) => {\n    if (flow._application_id) {\n        const appData = applications.find(({\n            _id\n        }) => _id === flow._application_id);\n        if (appData) {\n            flow.Name = `[${appData.Name}] ${flow.Name}`;\n        }\n    }\n    return flow;\n});\nreturn data;\n",
+  "Mode": "Code"
+ },
+ "Request_Dataform_Field_List": {
+  "Id": "Request_Dataform_Field_List",
+  "Dropdown": "Dropdown_Dataform_Field_List",
+  "Kind": "Request",
+  "Code": "\nconst supportedFieldTypes = {\n    Number: 1,\n    Text: 1,\n    Textarea: 1,\n    DateTime: 1,\n    Date: 1,\n    Currency: 1,\n    Email: 1,\n    Select: 1,\n    StarRating: 1,\n    Multiselect: 1,\n    Checkbox: 1,\n    Checklist: 1,\n};\n\nfunction getSupportedFields(inputFields, tableName) {\n    let fields = [];\n    inputFields.forEach((field) => {\n        if (!field.IsSystemField && !field.ReadOnly && field.Type in supportedFieldTypes) {\n            if (tableName) {\n                field.Name = `[Table-${tableName}] ${field.Name}`;\n            }\n            fields.push(field);\n        }\n    });\n    return fields;\n}\n\nconst options = {\n    url: `https://${authData.account_domain}/form/2/${authData.account_id}/${inputData.FlowId}/allfields`,\n    method: 'GET',\n    headers: {\n        'X-Access-Key-Id': authData.access_key_id,\n        'X-Access-Key-Secret': authData.access_key_secret,\n    },\n    params: {\n        read_only: !1,\n        system_fields: !1,\n    },\n};\nif (inputData._can_impersonate && inputData._impersonate_user) {\n    options.headers['X-Impersonated-User'] = inputData._impersonate_user;\n}\nconst response = await request(options);\nconst result = await response.json();\n\nconst flowMeta = result[inputData.FlowId];\nlet flowFields = getSupportedFields(flowMeta.Fields);\nif (flowMeta.Tables) {\n    flowMeta.Tables.forEach((id) => {\n        flowFields = flowFields.concat(getSupportedFields(flowMeta[id].Fields, flowMeta[id].Name));\n    });\n}\nreturn flowFields;\n",
+  "Mode": "Code"
+ },
+ "Request_Dataform_Attachment_Field_List": {
+  "Id": "Request_Dataform_Attachment_Field_List",
+  "Dropdown": "Dropdown_Dataform_Attachment_Field_List",
+  "Kind": "Request",
+  "Code": "\nconst supportedFieldTypes = {\n    Attachment: 1,\n    SmartAttachment: 1,\n};\n\nfunction getSupportedFields(inputFields, tableName) {\n    let fields = [];\n    inputFields.forEach((field) => {\n        if (!field.IsSystemField && !field.ReadOnly && field.Type in supportedFieldTypes) {\n            if (tableName) {\n                field.Name = `[Table-${tableName}] ${field.Name}`;\n            }\n            fields.push(field);\n        }\n    });\n    return fields;\n}\n\nconst options = {\n    url: `https://${authData.account_domain}/form/2/${authData.account_id}/${inputData.FlowId}/allfields`,\n    method: 'GET',\n    headers: {\n        'X-Access-Key-Id': authData.access_key_id,\n        'X-Access-Key-Secret': authData.access_key_secret,\n    },\n    params: {\n        read_only: !1,\n        system_fields: !1,\n    },\n};\nif (inputData._can_impersonate && inputData._impersonate_user) {\n    options.headers['X-Impersonated-User'] = inputData._impersonate_user;\n}\nconst response = await request(options);\nconst result = await response.json();\n\nconst flowMeta = result[inputData.FlowId];\nlet flowFields = getSupportedFields(flowMeta.Fields);\nif (flowMeta.Tables) {\n    flowMeta.Tables.forEach((id) => {\n        flowFields = flowFields.concat(getSupportedFields(flowMeta[id].Fields, flowMeta[id].Name));\n    });\n}\nreturn flowFields;\n",
+  "Mode": "Code"
+ },
+ "Action_Dataset_Document_Parser": {
+  "Id": "Action_Dataset_Document_Parser",
+  "Connector": "Connector_Parse_Document_001",
+  "Kind": "Action",
+  "Type": "DatasetParseDocumentAction",
+  "IsBuiltIn": true,
+  "IsSampleData": true,
+  "Name": "Create dataset records",
+  "Description": "This action parses a document and creates dataset records.",
+  "InputFields::Field": [
+   "Field_Dataset_Attachment",
+   "Field_Dataset_Id",
+   "Field_Dataset_Field_Ids",
+   "Field_Dataset_PK_Field_Name"
+  ]
+ },
+ "Field_Dataset_Attachment": {
+  "Id": "Field_Dataset_Attachment",
+  "InputFields": "Action_Dataset_Document_Parser",
+  "IsRequired": true,
+  "IsMultiValue": false,
+  "AutoRefresh": false,
+  "IsDropdown": false,
+  "AttachmentType": "Dynamic",
+  "Kind": "Field",
+  "Name": "Attachment",
+  "Label": "Select document",
+  "HelpText": "This document will be used to create dataset records.",
+  "Type": "Attachment"
+ },
+ "Field_Dataset_Id": {
+  "Id": "Field_Dataset_Id",
+  "InputFields": "Action_Dataset_Document_Parser",
+  "IsRequired": true,
+  "IsMultiValue": false,
+  "AutoRefresh": true,
+  "IsDropdown": true,
+  "AllowMultiples": false,
+  "IsPaginated": true,
+  "Kind": "Field",
+  "Name": "FlowId",
+  "Label": "Select dataset",
+  "HelpText": "New records will be added to this dataset.",
+  "Type": "String",
+  "Field::Dropdown": [
+   "Dropdown_Dataset_List"
+  ]
+ },
+ "Field_Dataset_Field_Ids": {
+  "Id": "Field_Dataset_Field_Ids",
+  "InputFields": "Action_Dataset_Document_Parser",
+  "IsRequired": true,
+  "IsMultiValue": true,
+  "AutoRefresh": false,
+  "IsDropdown": true,
+  "AllowMultiples": false,
+  "IsPaginated": false,
+  "Kind": "Field",
+  "Name": "FieldIds",
+  "Label": "Select fields to be populated",
+  "HelpText": "Only these fields will be populated.",
+  "Type": "String",
+  "Field::Dropdown": [
+   "Dropdown_Dataset_Field_List"
+  ]
+ },
+ "Field_Dataset_PK_Field_Name": {
+  "Id": "Field_Dataset_PK_Field_Name",
+  "InputFields": "Action_Dataset_Document_Parser",
+  "IsRequired": false,
+  "IsMultiValue": false,
+  "AutoRefresh": false,
+  "IsDropdown": false,
+  "AllowMultiples": false,
+  "Kind": "Field",
+  "Name": "PKFieldName",
+  "Label": "Primary key field",
+  "HelpText": "Specify the field or information in the document that should be used as the unique identifier in this dataset.",
+  "Type": "String"
+ },
+ "Dropdown_Dataset_List": {
+  "Id": "Dropdown_Dataset_List",
+  "Field": "Field_Dataset_Id",
+  "FieldId": "_id",
+  "FieldName": "Name",
+  "Kind": "Dropdown",
+  "Type": "Request",
+  "Dropdown::Request": [
+   "Request_Dataset_List"
+  ]
+ },
+ "Dropdown_Dataset_Field_List": {
+  "Id": "Dropdown_Dataset_Field_List",
+  "Field": "Field_Dataset_Field_Ids",
+  "FieldId": "Id",
+  "FieldName": "Name",
+  "Kind": "Dropdown",
+  "Type": "Request",
+  "Dropdown::Request": [
+   "Request_Dataset_Field_List"
+  ]
+ },
+ "Request_Dataset_List": {
+  "Id": "Request_Dataset_List",
+  "Dropdown": "Dropdown_Dataset_List",
+  "Kind": "Request",
+  "Code": "\nconst options = {\n    url: `https://${authData.account_domain}/flow/2/${authData.account_id}/dataset`,\n    method: 'GET',\n    headers: {\n        'X-Access-Key-Id': authData.access_key_id,\n        'X-Access-Key-Secret': authData.access_key_secret,\n        'Content-Type': 'application/json',\n        'Accept': 'application/json'\n    },\n    params: {\n        'page_size': 50,\n        'page_number': context.metadata.page,\n        'q': context.metadata.query\n    }\n};\nconst response = await request(options);\nlet data = await response.json();\n\nreturn data;",
+  "Mode": "Code"
+ },
+ "Request_Dataset_Field_List": {
+  "Id": "Request_Dataset_Field_List",
+  "Dropdown": "Dropdown_Dataset_Field_List",
+  "Kind": "Request",
+  "Code": "\nconst supportedFieldTypes = {\n    Number: 1,\n    Text: 1,\n    Textarea: 1,\n    DateTime: 1,\n    Date: 1,\n    Currency: 1,\n    Email: 1,\n    Select: 1,\n    StarRating: 1,\n    Multiselect: 1,\n    Checkbox: 1,\n    Checklist: 1,\n};\n\nfunction getSupportedFields(inputFields, tableName) {\n    let fields = [];\n    inputFields.forEach((field) => {\n        if (!field.IsSystemField && !field.ReadOnly && field.Type in supportedFieldTypes) {\n            if (tableName) {\n                field.Name = `[Table-${tableName}] ${field.Name}`;\n            }\n            fields.push(field);\n        }\n    });\n    return fields;\n}\n\nconst options = {\n    url: `https://${authData.account_domain}/dataset/2/${authData.account_id}/${inputData.FlowId}/fields`,\n    method: 'GET',\n    headers: {\n        'X-Access-Key-Id': authData.access_key_id,\n        'X-Access-Key-Secret': authData.access_key_secret,\n    },\n    params: {\n        read_only: !1,\n        system_fields: !1,\n    },\n};\nif (inputData._can_impersonate && inputData._impersonate_user) {\n    options.headers['X-Impersonated-User'] = inputData._impersonate_user;\n}\nconst response = await request(options);\nconst result = await response.json();\n\nreturn getSupportedFields(result);",
+  "Mode": "Code"
+ },
+ "Action_Manual_Document_Parser": {
+  "Id": "Action_Manual_Document_Parser",
+  "Connector": "Connector_Parse_Document_001",
+  "Kind": "Action",
+  "Type": "ManualParseDocumentAction",
+  "IsBuiltIn": true,
+  "IsSampleData": true,
+  "Name": "Map data to a custom JSON schema",
+  "Description": "This action parses a document, and maps it to custom JSON schema.",
+  "InputFields::Field": [
+   "Field_Manual_Attachment",
+   "Field_Manual_Fields"
+  ]
+ },
+ "Field_Manual_Attachment": {
+  "Id": "Field_Manual_Attachment",
+  "InputFields": "Action_Manual_Document_Parser",
+  "IsRequired": true,
+  "IsMultiValue": false,
+  "AutoRefresh": false,
+  "IsDropdown": false,
+  "AttachmentType": "Dynamic",
+  "Kind": "Field",
+  "Name": "Attachment",
+  "Label": "Select document",
+  "HelpText": "This document will be used for data extraction.",
+  "Type": "Attachment"
+ },
+ "Field_Manual_Fields": {
+  "Id": "Field_Manual_Fields",
+  "InputFields": "Action_Manual_Document_Parser",
+  "IsRequired": true,
+  "IsMultiValue": false,
+  "AutoRefresh": false,
+  "IsDropdown": false,
+  "AllowMultiples": false,
+  "Kind": "Field",
+  "Name": "FieldMeta",
+  "Label": "Provide the JSON schema",
+  "HelpText": "This JSON schema must match the required format. [Learn more](https://community.kissflow.com/t/83yfqlv/idp-connector-intelligent-document-processing)",
+  "Type": "String"
+ }
+}

@@ -1,0 +1,261 @@
+{
+ "probe": "q6-conditions-parallel",
+ "app": "Promotion_Management_POC_A00",
+ "ranAt": "2026-09-24T18:48:19.036Z",
+ "summary": {
+  "high": {
+   "id": "PkEFeF9v1WXf",
+   "amount": 80000,
+   "overThreshold": 1,
+   "expected": "Finance Review GT",
+   "landed": [
+    "Finance Review GT"
+   ],
+   "status": "InProgress",
+   "drive": [
+    {
+     "submitted": "Finance Review GT",
+     "ok": true,
+     "now": [
+      "Finance Review EQ"
+     ],
+     "status": "InProgress"
+    },
+    {
+     "submitted": "Finance Review EQ",
+     "ok": true,
+     "now": [
+      "Trade Review",
+      "Category Review"
+     ],
+     "status": "InProgress"
+    },
+    {
+     "submitted": "Trade Review",
+     "ok": true,
+     "now": [
+      "Category Review"
+     ],
+     "status": "InProgress"
+    },
+    {
+     "submitted": "Category Review",
+     "ok": true,
+     "now": [
+      "Final Approval"
+     ],
+     "status": "InProgress"
+    },
+    {
+     "submitted": "Final Approval",
+     "ok": true,
+     "now": [
+      null
+     ],
+     "status": "Completed"
+    }
+   ],
+   "final": {
+    "status": "Completed"
+   }
+  },
+  "edge": {
+   "id": "PkEFeFFQApAE",
+   "amount": 50000,
+   "overThreshold": 1,
+   "expected": "Finance Review EQ",
+   "landed": [
+    "Finance Review EQ"
+   ],
+   "status": "InProgress"
+  },
+  "low": {
+   "id": "PkEFeFINasAC",
+   "amount": 1000,
+   "overThreshold": 0,
+   "expected": "Parallel (Trade Review + Category Review)",
+   "landed": [
+    "Trade Review",
+    "Category Review"
+   ],
+   "status": "InProgress"
+  }
+ },
+ "entries": [
+  {
+   "at": "2026-09-24T18:47:54.732Z",
+   "label": "high current",
+   "status": "Draft",
+   "step": "Submit",
+   "contexts": [
+    "undefined[undefined]→Thomas"
+   ],
+   "Over_Threshold": 1
+  },
+  {
+   "at": "2026-09-24T18:47:55.005Z",
+   "label": "submit high @ Submit (StartEvent)",
+   "status": 200,
+   "body": {
+    "success": "Submitted successfully"
+   }
+  },
+  {
+   "at": "2026-09-24T18:47:57.500Z",
+   "label": "high after StartEvent submit (expected: Finance Review GT)",
+   "status": "InProgress",
+   "step": "Finance Review GT",
+   "contexts": [
+    "Finance Review GT[UserTask]→ZZ Probe Role"
+   ],
+   "Over_Threshold": 1
+  },
+  {
+   "at": "2026-09-24T18:47:57.716Z",
+   "label": "submit high @ Finance Review GT",
+   "status": 200,
+   "body": {
+    "success": "Submitted successfully"
+   }
+  },
+  {
+   "at": "2026-09-24T18:48:01.555Z",
+   "label": "high after submitting Finance Review GT",
+   "status": "InProgress",
+   "step": "Finance Review EQ",
+   "contexts": [
+    "Finance Review EQ[UserTask]→ZZ Probe Role"
+   ],
+   "Over_Threshold": 1
+  },
+  {
+   "at": "2026-09-24T18:48:01.820Z",
+   "label": "submit high @ Finance Review EQ",
+   "status": 200,
+   "body": {
+    "success": "Submitted successfully"
+   }
+  },
+  {
+   "at": "2026-09-24T18:48:04.278Z",
+   "label": "high after submitting Finance Review EQ",
+   "status": "InProgress",
+   "step": "Trade Review,Category Review",
+   "contexts": [
+    "Trade Review[UserTask]→ZZ Probe Role",
+    "Category Review[UserTask]→ZZ Probe Role"
+   ],
+   "Over_Threshold": 1
+  },
+  {
+   "at": "2026-09-24T18:48:04.452Z",
+   "label": "submit high @ Trade Review",
+   "status": 200,
+   "body": {
+    "success": "Submitted successfully"
+   }
+  },
+  {
+   "at": "2026-09-24T18:48:06.946Z",
+   "label": "high after submitting Trade Review",
+   "status": "InProgress",
+   "step": "Category Review",
+   "contexts": [
+    "Category Review[UserTask]→ZZ Probe Role"
+   ],
+   "Over_Threshold": 1
+  },
+  {
+   "at": "2026-09-24T18:48:07.170Z",
+   "label": "submit high @ Category Review",
+   "status": 200,
+   "body": {
+    "success": "Submitted successfully"
+   }
+  },
+  {
+   "at": "2026-09-24T18:48:09.704Z",
+   "label": "high after submitting Category Review",
+   "status": "InProgress",
+   "step": "Final Approval",
+   "contexts": [
+    "Final Approval[UserTask]→ZZ Probe Role"
+   ],
+   "Over_Threshold": 1
+  },
+  {
+   "at": "2026-09-24T18:48:09.898Z",
+   "label": "submit high @ Final Approval",
+   "status": 200,
+   "body": {
+    "success": "Submitted successfully"
+   }
+  },
+  {
+   "at": "2026-09-24T18:48:12.379Z",
+   "label": "high after submitting Final Approval",
+   "status": "Completed",
+   "contexts": [
+    "undefined[undefined]→"
+   ],
+   "Over_Threshold": 1
+  },
+  {
+   "at": "2026-09-24T18:48:12.612Z",
+   "label": "edge current",
+   "status": "Draft",
+   "step": "Submit",
+   "contexts": [
+    "undefined[undefined]→Thomas"
+   ],
+   "Over_Threshold": 1
+  },
+  {
+   "at": "2026-09-24T18:48:12.847Z",
+   "label": "submit edge @ Submit (StartEvent)",
+   "status": 200,
+   "body": {
+    "success": "Submitted successfully"
+   }
+  },
+  {
+   "at": "2026-09-24T18:48:15.356Z",
+   "label": "edge after StartEvent submit (expected: Finance Review EQ)",
+   "status": "InProgress",
+   "step": "Finance Review EQ",
+   "contexts": [
+    "Finance Review EQ[UserTask]→ZZ Probe Role"
+   ],
+   "Over_Threshold": 1
+  },
+  {
+   "at": "2026-09-24T18:48:15.586Z",
+   "label": "low current",
+   "status": "Draft",
+   "step": "Submit",
+   "contexts": [
+    "undefined[undefined]→Thomas"
+   ],
+   "Over_Threshold": 0
+  },
+  {
+   "at": "2026-09-24T18:48:16.027Z",
+   "label": "submit low @ Submit (StartEvent)",
+   "status": 200,
+   "body": {
+    "success": "Submitted successfully"
+   }
+  },
+  {
+   "at": "2026-09-24T18:48:19.035Z",
+   "label": "low after StartEvent submit (expected: Parallel (Trade Review + Category Review))",
+   "status": "InProgress",
+   "step": "Trade Review,Category Review",
+   "contexts": [
+    "Trade Review[UserTask]→ZZ Probe Role",
+    "Category Review[UserTask]→ZZ Probe Role"
+   ],
+   "Over_Threshold": 0
+  }
+ ]
+}

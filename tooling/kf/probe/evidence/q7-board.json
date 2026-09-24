@@ -1,0 +1,143 @@
+{
+ "probe": "q7-board",
+ "app": "Promotion_Management_POC_A00",
+ "ranAt": "2026-09-24T18:56:27.969Z",
+ "summary": {
+  "members": [
+   "ZZ Probe Role:Member"
+  ],
+  "card": {
+   "id": "ZPB-0001",
+   "summary": "[TEST] Q7 card",
+   "promoRef": "PROMO-PROBE-1",
+   "status": "Open"
+  },
+  "moves": [
+   {
+    "to": "Investigating",
+    "move": 200,
+    "transitionEndpoint": [
+     "Open→…"
+    ],
+    "readBack": "Investigating"
+   },
+   {
+    "to": "Resolved",
+    "move": 200,
+    "transitionEndpoint": [
+     "Open→…",
+     "Open→Investigating"
+    ],
+    "readBack": "Resolved"
+   }
+  ],
+  "final": {
+   "status": "Resolved",
+   "Summary": "[TEST] Q7 card",
+   "Promo_Ref": "PROMO-PROBE-1"
+  }
+ },
+ "entries": [
+  {
+   "at": "2026-09-24T18:56:22.398Z",
+   "label": "case meta",
+   "caseId": "ZZ_Probe_Board_A00",
+   "Prefix": "ZPB",
+   "ItemType": "Card",
+   "Status": "Live",
+   "caseflow": "ZZ_Probe_Board_A00_flow_A00"
+  },
+  {
+   "at": "2026-09-24T18:56:22.875Z",
+   "label": "4. caseviews read-back",
+   "views": [
+    "ZZ_Probe_Board_A00_all:Kanban:All",
+    "ZZ_Probe_Board_A00_archived_items:List:Archived items",
+    "ZZ_Probe_Board_A00_assigned_to_me:Kanban:Assigned to me",
+    "ZZ_Probe_Board_A00_created_by_me:Kanban:Created by me",
+    "ZZ_Probe_Board_A00_critical:Kanban:Critical",
+    "ZZ_Probe_Board_A00_due_this_week:Kanban:Due this week",
+    "ZZ_Probe_Board_A00_initiated_by_me:Kanban:Initiated by me",
+    "ZZ_Probe_Board_A00_overdue:Kanban:Overdue",
+    "ZZ_Probe_Board_A00_unassigned:Kanban:Unassigned",
+    "ZZ_Probe_Kanban_A00:Kanban:ZZ Probe Kanban"
+   ]
+  },
+  {
+   "at": "2026-09-24T18:56:23.368Z",
+   "label": "5. case members",
+   "grant": 200,
+   "readBack": [
+    "ZZ Probe Role:Member:[]"
+   ]
+  },
+  {
+   "at": "2026-09-24T18:56:23.583Z",
+   "label": "6. statuses",
+   "lifecycleValuesEndpoint": [
+    "Live",
+    "Archived"
+   ],
+   "fromCaseflowDraft": [
+    {
+     "id": "Status_1ctslqb",
+     "name": "Open",
+     "category": "NotStarted"
+    },
+    {
+     "id": "Status_vafwh9",
+     "name": "Investigating",
+     "category": "InProgress"
+    },
+    {
+     "id": "Status_4npcol",
+     "name": "Resolved",
+     "category": "Closed"
+    },
+    {
+     "id": "Status_231yo3",
+     "name": "Reopened",
+     "category": "ReOpened"
+    }
+   ]
+  },
+  {
+   "at": "2026-09-24T18:56:23.697Z",
+   "label": "6. card read-back (list)",
+   "_id": "ZPB-0001",
+   "Summary": "[TEST] Q7 card",
+   "Promo_Ref": "PROMO-PROBE-1",
+   "Exception_Amount": 1250,
+   "status": "Open",
+   "status_id": "Status_1ctslqb"
+  },
+  {
+   "at": "2026-09-24T18:56:25.948Z",
+   "label": "7. move → Investigating",
+   "to": "Investigating",
+   "move": 200,
+   "transitionEndpoint": [
+    "Open→…"
+   ],
+   "readBack": "Investigating"
+  },
+  {
+   "at": "2026-09-24T18:56:27.841Z",
+   "label": "7. move → Resolved",
+   "to": "Resolved",
+   "move": 200,
+   "transitionEndpoint": [
+    "Open→…",
+    "Open→Investigating"
+   ],
+   "readBack": "Resolved"
+  },
+  {
+   "at": "2026-09-24T18:56:27.969Z",
+   "label": "final item read",
+   "status": "Resolved",
+   "Summary": "[TEST] Q7 card",
+   "Promo_Ref": "PROMO-PROBE-1"
+  }
+ ]
+}

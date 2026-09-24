@@ -1,0 +1,128 @@
+{
+ "probe": "q8-roles-grants-flows",
+ "app": "Promotion_Management_POC_A00",
+ "ranAt": "2026-09-24T18:58:05.909Z",
+ "summary": {
+  "roleId": "RoEFeCnZtH6O",
+  "grants": [
+   {
+    "flow": "ZZ_Probe_Promotion_A00",
+    "ok": true,
+    "role": "Member",
+    "permission": [
+     "InitiateItems"
+    ]
+   },
+   {
+    "flow": "ZZ_Probe_Seq_Process_A00",
+    "ok": true,
+    "role": "Member",
+    "permission": [
+     "InitiateItems"
+    ]
+   },
+   {
+    "flow": "ZZ_Probe_Seq_Form_A00",
+    "ok": true,
+    "role": "Member",
+    "permission": [
+     "Delete"
+    ]
+   },
+   {
+    "flow": "ZZ_Probe_Promo_Line_A00",
+    "ok": true,
+    "role": "Member",
+    "permission": [
+     "Delete"
+    ]
+   },
+   {
+    "flow": "ZZ_Probe_Board_A00",
+    "ok": true,
+    "role": "Member",
+    "permission": []
+   }
+  ]
+ },
+ "entries": [
+  {
+   "at": "2026-09-24T18:58:02.600Z",
+   "label": "grant ZZ_Probe_Promotion_A00",
+   "flow": "ZZ_Probe_Promotion_A00",
+   "grant": 200,
+   "readback": {
+    "Role": "Member",
+    "Permission": [
+     "InitiateItems"
+    ],
+    "Kind": "AppRole"
+   },
+   "allMembers": [
+    "ZZ Probe Role:Member:[\"InitiateItems\"]"
+   ]
+  },
+  {
+   "at": "2026-09-24T18:58:03.383Z",
+   "label": "grant ZZ_Probe_Seq_Process_A00",
+   "flow": "ZZ_Probe_Seq_Process_A00",
+   "grant": 200,
+   "readback": {
+    "Role": "Member",
+    "Permission": [
+     "InitiateItems"
+    ],
+    "Kind": "AppRole"
+   },
+   "allMembers": [
+    "ZZ Probe Role:Member:[\"InitiateItems\"]"
+   ]
+  },
+  {
+   "at": "2026-09-24T18:58:04.197Z",
+   "label": "grant ZZ_Probe_Seq_Form_A00",
+   "flow": "ZZ_Probe_Seq_Form_A00",
+   "grant": 200,
+   "readback": {
+    "Role": "Member",
+    "Permission": [
+     "Delete"
+    ],
+    "Kind": "AppRole"
+   },
+   "allMembers": [
+    "ZZ Probe Role:Member:[\"Delete\"]"
+   ]
+  },
+  {
+   "at": "2026-09-24T18:58:04.988Z",
+   "label": "grant ZZ_Probe_Promo_Line_A00",
+   "flow": "ZZ_Probe_Promo_Line_A00",
+   "grant": 200,
+   "readback": {
+    "Role": "Member",
+    "Permission": [
+     "Delete"
+    ],
+    "Kind": "AppRole"
+   },
+   "allMembers": [
+    "ZZ Probe Role:Member:[\"Delete\"]"
+   ]
+  },
+  {
+   "at": "2026-09-24T18:58:05.908Z",
+   "label": "grant ZZ_Probe_Board_A00",
+   "flow": "ZZ_Probe_Board_A00",
+   "grant": 200,
+   "readback": {
+    "Role": "Member",
+    "Permission": [],
+    "Kind": "AppRole"
+   },
+   "allMembers": [
+    "ZZ Probe Role:Member:[]"
+   ]
+  }
+ ]
+}

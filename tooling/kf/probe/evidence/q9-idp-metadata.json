@@ -1,0 +1,843 @@
+{
+ "probe": "q9-idp-metadata",
+ "app": "Promotion_Management_POC_A00",
+ "ranAt": "2026-09-24T18:57:07.665Z",
+ "summary": {
+  "connector": "Connector_Parse_Document@1.0.0",
+  "autofillDataform": {
+   "id": "Action_Dataform_Document_Parser",
+   "name": "Autofill a dataform",
+   "type": "FormParseDocumentAction",
+   "description": "This action parses a document, autofills dataform fields and submits it.",
+   "inputs": [
+    {
+     "id": "Field_Dataform_Attachment",
+     "name": "Attachment",
+     "type": "Attachment",
+     "required": true,
+     "dropdown": [],
+     "requests": [],
+     "otherKeys": [
+      "InputFields",
+      "IsMultiValue",
+      "AutoRefresh",
+      "IsDropdown",
+      "AttachmentType",
+      "Label",
+      "HelpText"
+     ]
+    },
+    {
+     "id": "Field_Dataform_Id",
+     "name": "FlowId",
+     "type": "String",
+     "required": true,
+     "dropdown": [
+      {
+       "id": "Dropdown_Dataform_List",
+       "type": "Request",
+       "keys": [
+        "Id",
+        "Field",
+        "FieldId",
+        "FieldName",
+        "Kind",
+        "Type"
+       ]
+      }
+     ],
+     "requests": [
+      {
+       "id": "Request_Dataform_List",
+       "keys": [
+        "Id",
+        "Dropdown",
+        "Kind",
+        "Code",
+        "Mode"
+       ]
+      }
+     ],
+     "otherKeys": [
+      "InputFields",
+      "IsMultiValue",
+      "AutoRefresh",
+      "IsDropdown",
+      "AllowMultiples",
+      "IsPaginated",
+      "Label",
+      "HelpText"
+     ]
+    },
+    {
+     "id": "Field_Dataform_Field_Ids",
+     "name": "FieldIds",
+     "type": "String",
+     "required": true,
+     "dropdown": [
+      {
+       "id": "Dropdown_Dataform_Field_List",
+       "type": "Request",
+       "keys": [
+        "Id",
+        "Field",
+        "FieldId",
+        "FieldName",
+        "Kind",
+        "Type"
+       ]
+      }
+     ],
+     "requests": [
+      {
+       "id": "Request_Dataform_Field_List",
+       "keys": [
+        "Id",
+        "Dropdown",
+        "Kind",
+        "Code",
+        "Mode"
+       ]
+      }
+     ],
+     "otherKeys": [
+      "InputFields",
+      "IsMultiValue",
+      "AutoRefresh",
+      "IsDropdown",
+      "AllowMultiples",
+      "IsPaginated",
+      "Label",
+      "HelpText"
+     ]
+    },
+    {
+     "id": "Field_Dataform_Attachment_Field_Id",
+     "name": "AttachmentFieldId",
+     "type": "String",
+     "required": false,
+     "dropdown": [
+      {
+       "id": "Dropdown_Dataform_Attachment_Field_List",
+       "type": "Request",
+       "keys": [
+        "Id",
+        "Field",
+        "FieldId",
+        "FieldName",
+        "Kind",
+        "Type"
+       ]
+      }
+     ],
+     "requests": [
+      {
+       "id": "Request_Dataform_Attachment_Field_List",
+       "keys": [
+        "Id",
+        "Dropdown",
+        "Kind",
+        "Code",
+        "Mode"
+       ]
+      }
+     ],
+     "otherKeys": [
+      "InputFields",
+      "IsMultiValue",
+      "AutoRefresh",
+      "IsDropdown",
+      "AllowMultiples",
+      "IsPaginated",
+      "Label",
+      "HelpText"
+     ]
+    }
+   ],
+   "outputKeys": []
+  }
+ },
+ "entries": [
+  {
+   "at": "2026-09-24T18:57:07.551Z",
+   "label": "subscription",
+   "status": 200,
+   "connectors": 62,
+   "idp": {
+    "id": "Connector_Parse_Document",
+    "name": "IDP connector (Intelligent Document Processing)",
+    "version": "1.0.0",
+    "auth": "ApiKeyAuth",
+    "builtIn": true,
+    "actions": 5,
+    "triggers": 0
+   }
+  },
+  {
+   "at": "2026-09-24T18:57:07.663Z",
+   "label": "metadata",
+   "status": 200,
+   "counts": {
+    "Connector": 1,
+    "Authentication": 1,
+    "Request": 12,
+    "Field": 22,
+    "Action": 5,
+    "Dropdown": 11
+   },
+   "authentication": [
+    {
+     "Id": "Authentication001",
+     "Type": "ApiKeyAuth",
+     "Name": "ApiKeyAuth Authentication",
+     "keys": [
+      "Id",
+      "Kind",
+      "Name",
+      "ConnectionLabel",
+      "Authentication::Field",
+      "SupportedVersions",
+      "TestRequest::Request",
+      "Type"
+     ]
+    }
+   ]
+  },
+  {
+   "at": "2026-09-24T18:57:07.664Z",
+   "label": "action Autofill a process form",
+   "id": "Action_Process_Document_Parser",
+   "name": "Autofill a process form",
+   "type": "ProcessParseDocumentAction",
+   "description": "This action parses a document, autofills process form fields and submits it.",
+   "inputs": [
+    {
+     "id": "Field_Process_Attachment",
+     "name": "Attachment",
+     "type": "Attachment",
+     "required": true,
+     "dropdown": [],
+     "requests": [],
+     "otherKeys": [
+      "InputFields",
+      "IsMultiValue",
+      "AutoRefresh",
+      "IsDropdown",
+      "AttachmentType",
+      "Label",
+      "HelpText"
+     ]
+    },
+    {
+     "id": "Field_Process_Id",
+     "name": "FlowId",
+     "type": "String",
+     "required": true,
+     "dropdown": [
+      {
+       "id": "Dropdown_Process_List",
+       "type": "Request",
+       "keys": [
+        "Id",
+        "Field",
+        "FieldId",
+        "FieldName",
+        "Kind",
+        "Type"
+       ]
+      }
+     ],
+     "requests": [
+      {
+       "id": "Request_Process_List",
+       "keys": [
+        "Id",
+        "Dropdown",
+        "Kind",
+        "Code",
+        "Mode"
+       ]
+      }
+     ],
+     "otherKeys": [
+      "InputFields",
+      "IsMultiValue",
+      "AutoRefresh",
+      "IsDropdown",
+      "AllowMultiples",
+      "IsPaginated",
+      "Label",
+      "HelpText"
+     ]
+    },
+    {
+     "id": "Field_Process_Field_Ids",
+     "name": "FieldIds",
+     "type": "String",
+     "required": true,
+     "dropdown": [
+      {
+       "id": "Dropdown_Process_Field_List",
+       "type": "Request",
+       "keys": [
+        "Id",
+        "Field",
+        "FieldId",
+        "FieldName",
+        "Kind",
+        "Type"
+       ]
+      }
+     ],
+     "requests": [
+      {
+       "id": "Request_Process_Field_List",
+       "keys": [
+        "Id",
+        "Dropdown",
+        "Kind",
+        "Code",
+        "Mode"
+       ]
+      }
+     ],
+     "otherKeys": [
+      "InputFields",
+      "IsMultiValue",
+      "AutoRefresh",
+      "IsDropdown",
+      "AllowMultiples",
+      "IsPaginated",
+      "Label",
+      "HelpText"
+     ]
+    },
+    {
+     "id": "Field_Process_Attachment_Field_Id",
+     "name": "AttachmentFieldId",
+     "type": "String",
+     "required": false,
+     "dropdown": [
+      {
+       "id": "Dropdown_Process_Attachment_Field_List",
+       "type": "Request",
+       "keys": [
+        "Id",
+        "Field",
+        "FieldId",
+        "FieldName",
+        "Kind",
+        "Type"
+       ]
+      }
+     ],
+     "requests": [
+      {
+       "id": "Request_Process_Attachment_Field_List",
+       "keys": [
+        "Id",
+        "Dropdown",
+        "Kind",
+        "Code",
+        "Mode"
+       ]
+      }
+     ],
+     "otherKeys": [
+      "InputFields",
+      "IsMultiValue",
+      "AutoRefresh",
+      "IsDropdown",
+      "AllowMultiples",
+      "IsPaginated",
+      "Label",
+      "HelpText"
+     ]
+    }
+   ],
+   "outputKeys": []
+  },
+  {
+   "at": "2026-09-24T18:57:07.664Z",
+   "label": "action Autofill a board form",
+   "id": "Action_Board_Document_Parser",
+   "name": "Autofill a board form",
+   "type": "CaseParseDocumentAction",
+   "description": "This action parses a document, autofills board form fields and creates an item.",
+   "inputs": [
+    {
+     "id": "Field_Board_Attachment",
+     "name": "Attachment",
+     "type": "Attachment",
+     "required": true,
+     "dropdown": [],
+     "requests": [],
+     "otherKeys": [
+      "InputFields",
+      "IsMultiValue",
+      "AutoRefresh",
+      "IsDropdown",
+      "AttachmentType",
+      "Label",
+      "HelpText"
+     ]
+    },
+    {
+     "id": "Field_Board_Id",
+     "name": "FlowId",
+     "type": "String",
+     "required": true,
+     "dropdown": [
+      {
+       "id": "Dropdown_Board_List",
+       "type": "Request",
+       "keys": [
+        "Id",
+        "Field",
+        "FieldId",
+        "FieldName",
+        "Kind",
+        "Type"
+       ]
+      }
+     ],
+     "requests": [
+      {
+       "id": "Request_Board_List",
+       "keys": [
+        "Id",
+        "Dropdown",
+        "Kind",
+        "Code",
+        "Mode"
+       ]
+      }
+     ],
+     "otherKeys": [
+      "InputFields",
+      "IsMultiValue",
+      "AutoRefresh",
+      "IsDropdown",
+      "AllowMultiples",
+      "IsPaginated",
+      "Label",
+      "HelpText"
+     ]
+    },
+    {
+     "id": "Field_Board_Field_Ids",
+     "name": "FieldIds",
+     "type": "String",
+     "required": true,
+     "dropdown": [
+      {
+       "id": "Dropdown_Board_Field_List",
+       "type": "Request",
+       "keys": [
+        "Id",
+        "Field",
+        "FieldId",
+        "FieldName",
+        "Kind",
+        "Type"
+       ]
+      }
+     ],
+     "requests": [
+      {
+       "id": "Request_Board_Field_List",
+       "keys": [
+        "Id",
+        "Dropdown",
+        "Kind",
+        "Code",
+        "Mode"
+       ]
+      }
+     ],
+     "otherKeys": [
+      "InputFields",
+      "IsMultiValue",
+      "AutoRefresh",
+      "IsDropdown",
+      "AllowMultiples",
+      "IsPaginated",
+      "Label",
+      "HelpText"
+     ]
+    },
+    {
+     "id": "Field_Board_Attachment_Field_Id",
+     "name": "AttachmentFieldId",
+     "type": "String",
+     "required": false,
+     "dropdown": [
+      {
+       "id": "Dropdown_Board_Attachment_Field_List",
+       "type": "Request",
+       "keys": [
+        "Id",
+        "Field",
+        "FieldId",
+        "FieldName",
+        "Kind",
+        "Type"
+       ]
+      }
+     ],
+     "requests": [
+      {
+       "id": "Request_Board_Attachment_Field_List",
+       "keys": [
+        "Id",
+        "Dropdown",
+        "Kind",
+        "Code",
+        "Mode"
+       ]
+      }
+     ],
+     "otherKeys": [
+      "InputFields",
+      "IsMultiValue",
+      "AutoRefresh",
+      "IsDropdown",
+      "AllowMultiples",
+      "IsPaginated",
+      "Label",
+      "HelpText"
+     ]
+    }
+   ],
+   "outputKeys": []
+  },
+  {
+   "at": "2026-09-24T18:57:07.664Z",
+   "label": "action Autofill a dataform",
+   "id": "Action_Dataform_Document_Parser",
+   "name": "Autofill a dataform",
+   "type": "FormParseDocumentAction",
+   "description": "This action parses a document, autofills dataform fields and submits it.",
+   "inputs": [
+    {
+     "id": "Field_Dataform_Attachment",
+     "name": "Attachment",
+     "type": "Attachment",
+     "required": true,
+     "dropdown": [],
+     "requests": [],
+     "otherKeys": [
+      "InputFields",
+      "IsMultiValue",
+      "AutoRefresh",
+      "IsDropdown",
+      "AttachmentType",
+      "Label",
+      "HelpText"
+     ]
+    },
+    {
+     "id": "Field_Dataform_Id",
+     "name": "FlowId",
+     "type": "String",
+     "required": true,
+     "dropdown": [
+      {
+       "id": "Dropdown_Dataform_List",
+       "type": "Request",
+       "keys": [
+        "Id",
+        "Field",
+        "FieldId",
+        "FieldName",
+        "Kind",
+        "Type"
+       ]
+      }
+     ],
+     "requests": [
+      {
+       "id": "Request_Dataform_List",
+       "keys": [
+        "Id",
+        "Dropdown",
+        "Kind",
+        "Code",
+        "Mode"
+       ]
+      }
+     ],
+     "otherKeys": [
+      "InputFields",
+      "IsMultiValue",
+      "AutoRefresh",
+      "IsDropdown",
+      "AllowMultiples",
+      "IsPaginated",
+      "Label",
+      "HelpText"
+     ]
+    },
+    {
+     "id": "Field_Dataform_Field_Ids",
+     "name": "FieldIds",
+     "type": "String",
+     "required": true,
+     "dropdown": [
+      {
+       "id": "Dropdown_Dataform_Field_List",
+       "type": "Request",
+       "keys": [
+        "Id",
+        "Field",
+        "FieldId",
+        "FieldName",
+        "Kind",
+        "Type"
+       ]
+      }
+     ],
+     "requests": [
+      {
+       "id": "Request_Dataform_Field_List",
+       "keys": [
+        "Id",
+        "Dropdown",
+        "Kind",
+        "Code",
+        "Mode"
+       ]
+      }
+     ],
+     "otherKeys": [
+      "InputFields",
+      "IsMultiValue",
+      "AutoRefresh",
+      "IsDropdown",
+      "AllowMultiples",
+      "IsPaginated",
+      "Label",
+      "HelpText"
+     ]
+    },
+    {
+     "id": "Field_Dataform_Attachment_Field_Id",
+     "name": "AttachmentFieldId",
+     "type": "String",
+     "required": false,
+     "dropdown": [
+      {
+       "id": "Dropdown_Dataform_Attachment_Field_List",
+       "type": "Request",
+       "keys": [
+        "Id",
+        "Field",
+        "FieldId",
+        "FieldName",
+        "Kind",
+        "Type"
+       ]
+      }
+     ],
+     "requests": [
+      {
+       "id": "Request_Dataform_Attachment_Field_List",
+       "keys": [
+        "Id",
+        "Dropdown",
+        "Kind",
+        "Code",
+        "Mode"
+       ]
+      }
+     ],
+     "otherKeys": [
+      "InputFields",
+      "IsMultiValue",
+      "AutoRefresh",
+      "IsDropdown",
+      "AllowMultiples",
+      "IsPaginated",
+      "Label",
+      "HelpText"
+     ]
+    }
+   ],
+   "outputKeys": []
+  },
+  {
+   "at": "2026-09-24T18:57:07.664Z",
+   "label": "action Create dataset records",
+   "id": "Action_Dataset_Document_Parser",
+   "name": "Create dataset records",
+   "type": "DatasetParseDocumentAction",
+   "description": "This action parses a document and creates dataset records.",
+   "inputs": [
+    {
+     "id": "Field_Dataset_Attachment",
+     "name": "Attachment",
+     "type": "Attachment",
+     "required": true,
+     "dropdown": [],
+     "requests": [],
+     "otherKeys": [
+      "InputFields",
+      "IsMultiValue",
+      "AutoRefresh",
+      "IsDropdown",
+      "AttachmentType",
+      "Label",
+      "HelpText"
+     ]
+    },
+    {
+     "id": "Field_Dataset_Id",
+     "name": "FlowId",
+     "type": "String",
+     "required": true,
+     "dropdown": [
+      {
+       "id": "Dropdown_Dataset_List",
+       "type": "Request",
+       "keys": [
+        "Id",
+        "Field",
+        "FieldId",
+        "FieldName",
+        "Kind",
+        "Type"
+       ]
+      }
+     ],
+     "requests": [
+      {
+       "id": "Request_Dataset_List",
+       "keys": [
+        "Id",
+        "Dropdown",
+        "Kind",
+        "Code",
+        "Mode"
+       ]
+      }
+     ],
+     "otherKeys": [
+      "InputFields",
+      "IsMultiValue",
+      "AutoRefresh",
+      "IsDropdown",
+      "AllowMultiples",
+      "IsPaginated",
+      "Label",
+      "HelpText"
+     ]
+    },
+    {
+     "id": "Field_Dataset_Field_Ids",
+     "name": "FieldIds",
+     "type": "String",
+     "required": true,
+     "dropdown": [
+      {
+       "id": "Dropdown_Dataset_Field_List",
+       "type": "Request",
+       "keys": [
+        "Id",
+        "Field",
+        "FieldId",
+        "FieldName",
+        "Kind",
+        "Type"
+       ]
+      }
+     ],
+     "requests": [
+      {
+       "id": "Request_Dataset_Field_List",
+       "keys": [
+        "Id",
+        "Dropdown",
+        "Kind",
+        "Code",
+        "Mode"
+       ]
+      }
+     ],
+     "otherKeys": [
+      "InputFields",
+      "IsMultiValue",
+      "AutoRefresh",
+      "IsDropdown",
+      "AllowMultiples",
+      "IsPaginated",
+      "Label",
+      "HelpText"
+     ]
+    },
+    {
+     "id": "Field_Dataset_PK_Field_Name",
+     "name": "PKFieldName",
+     "type": "String",
+     "required": false,
+     "dropdown": [],
+     "requests": [],
+     "otherKeys": [
+      "InputFields",
+      "IsMultiValue",
+      "AutoRefresh",
+      "IsDropdown",
+      "AllowMultiples",
+      "Label",
+      "HelpText"
+     ]
+    }
+   ],
+   "outputKeys": []
+  },
+  {
+   "at": "2026-09-24T18:57:07.664Z",
+   "label": "action Map data to a custom JSON schema",
+   "id": "Action_Manual_Document_Parser",
+   "name": "Map data to a custom JSON schema",
+   "type": "ManualParseDocumentAction",
+   "description": "This action parses a document, and maps it to custom JSON schema.",
+   "inputs": [
+    {
+     "id": "Field_Manual_Attachment",
+     "name": "Attachment",
+     "type": "Attachment",
+     "required": true,
+     "dropdown": [],
+     "requests": [],
+     "otherKeys": [
+      "InputFields",
+      "IsMultiValue",
+      "AutoRefresh",
+      "IsDropdown",
+      "AttachmentType",
+      "Label",
+      "HelpText"
+     ]
+    },
+    {
+     "id": "Field_Manual_Fields",
+     "name": "FieldMeta",
+     "type": "String",
+     "required": true,
+     "dropdown": [],
+     "requests": [],
+     "otherKeys": [
+      "InputFields",
+      "IsMultiValue",
+      "AutoRefresh",
+      "IsDropdown",
+      "AllowMultiples",
+      "Label",
+      "HelpText"
+     ]
+    }
+   ],
+   "outputKeys": []
+  }
+ ]
+}

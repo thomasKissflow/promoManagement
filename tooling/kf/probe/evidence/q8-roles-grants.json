@@ -1,0 +1,157 @@
+{
+ "probe": "q8-roles-grants",
+ "app": "Promotion_Management_POC_A00",
+ "ranAt": "2026-09-24T18:44:57.687Z",
+ "summary": {
+  "roleId": "RoEFeCnZtH6O",
+  "membership": {
+   "landed": true,
+   "attempts": 1,
+   "perRoleUserCount": 1,
+   "listUserCount": 1
+  },
+  "grants": [
+   {
+    "flow": "ZZ_Probe_Promotion_A00",
+    "ok": true,
+    "role": "Member",
+    "permission": [
+     "InitiateItems"
+    ]
+   },
+   {
+    "flow": "ZZ_Probe_Seq_Process_A00",
+    "ok": true,
+    "role": "Member",
+    "permission": [
+     "InitiateItems"
+    ]
+   },
+   {
+    "flow": "ZZ_Probe_Seq_Form_A00",
+    "ok": true,
+    "role": "Member",
+    "permission": [
+     "Delete"
+    ]
+   }
+  ]
+ },
+ "entries": [
+  {
+   "at": "2026-09-24T18:44:52.967Z",
+   "label": "role before (per-role GET)",
+   "id": "RoEFeCnZtH6O",
+   "UserCount": 0,
+   "members": [],
+   "listUserCount": 0
+  },
+  {
+   "at": "2026-09-24T18:44:53.155Z",
+   "label": "PUT Users[] attempt 1",
+   "status": 200,
+   "body": [
+    "status"
+   ]
+  },
+  {
+   "at": "2026-09-24T18:44:54.467Z",
+   "label": "verify attempt 1 (per-role GET)",
+   "UserCount": 1,
+   "members": [
+    "UsATUIj4RC2p"
+   ],
+   "landed": true
+  },
+  {
+   "at": "2026-09-24T18:44:54.662Z",
+   "label": "role after",
+   "perRoleUserCount": 1,
+   "perRoleMembers": [
+    {
+     "_id": "UsATUIj4RC2p",
+     "Name": "Thomas",
+     "Kind": "User"
+    }
+   ],
+   "listUserCount": 1,
+   "listHasUsersField": [
+    "UserCount"
+   ]
+  },
+  {
+   "at": "2026-09-24T18:44:55.460Z",
+   "label": "grant ZZ_Probe_Promotion_A00",
+   "flow": "ZZ_Probe_Promotion_A00",
+   "grant": 200,
+   "readback": {
+    "Role": "Member",
+    "Permission": [
+     "InitiateItems"
+    ],
+    "Kind": "AppRole"
+   },
+   "allMembers": [
+    "ZZ Probe Role:Member:[\"InitiateItems\"]"
+   ]
+  },
+  {
+   "at": "2026-09-24T18:44:56.282Z",
+   "label": "grant ZZ_Probe_Seq_Process_A00",
+   "flow": "ZZ_Probe_Seq_Process_A00",
+   "grant": 200,
+   "readback": {
+    "Role": "Member",
+    "Permission": [
+     "InitiateItems"
+    ],
+    "Kind": "AppRole"
+   },
+   "allMembers": [
+    "ZZ Probe Role:Member:[\"InitiateItems\"]"
+   ]
+  },
+  {
+   "at": "2026-09-24T18:44:57.499Z",
+   "label": "grant ZZ_Probe_Seq_Form_A00",
+   "flow": "ZZ_Probe_Seq_Form_A00",
+   "grant": 200,
+   "readback": {
+    "Role": "Member",
+    "Permission": [
+     "Delete"
+    ],
+    "Kind": "AppRole"
+   },
+   "allMembers": [
+    "ZZ Probe Role:Member:[\"Delete\"]"
+   ]
+  },
+  {
+   "at": "2026-09-24T18:44:57.603Z",
+   "label": "skip ZZ_Probe_Promo_Line_A00 (not built yet)",
+   "status": 404,
+   "type": "FlowDoesNotExistError",
+   "code": "KISSFLOW_ERROR_04207",
+   "message": "The ZZ_Probe_Promo_Line_A00 Form is not found.",
+   "request_id_prefix": "FormFlow.get-basic-info",
+   "args": {
+    "flow_type": "Form",
+    "flow_id": "ZZ_Probe_Promo_Line_A00"
+   }
+  },
+  {
+   "at": "2026-09-24T18:44:57.687Z",
+   "label": "skip ZZ_Probe_Board_A00 (not built yet)",
+   "status": 404,
+   "type": "FlowDoesNotExistError",
+   "code": "KISSFLOW_ERROR_04207",
+   "message": "The ZZ_Probe_Board_A00 Case is not found.",
+   "request_id_prefix": "Case.get-basic-info",
+   "args": {
+    "flow_type": "Case",
+    "flow_id": "ZZ_Probe_Board_A00"
+   }
+  }
+ ]
+}

@@ -1,0 +1,66 @@
+{
+ "probe": "q3-sequence",
+ "app": "Promotion_Management_POC_A00",
+ "ranAt": "2026-09-24T18:45:09.860Z",
+ "summary": {
+  "formBatch": "ZPF-0001",
+  "formDraftSubmit": "ZPF-0002",
+  "processAtCreate": null,
+  "processAfterSubmit": "ZPS-0001",
+  "processStep": "Review"
+ },
+ "entries": [
+  {
+   "at": "2026-09-24T18:45:06.851Z",
+   "label": "form batch read-back",
+   "listStatus": 200,
+   "found": true,
+   "_id": "PkEFeDVQhKME",
+   "Form_No": "ZPF-0001"
+  },
+  {
+   "at": "2026-09-24T18:45:06.852Z",
+   "label": "form draft read-back",
+   "found": true,
+   "_id": "PkEFeDXTCokc",
+   "Form_No": "ZPF-0002"
+  },
+  {
+   "at": "2026-09-24T18:45:07.143Z",
+   "label": "process after create",
+   "view": "draft",
+   "status": "Draft",
+   "step": "Raise",
+   "created_by": {
+    "_id": "UsATUIj4RC2p",
+    "Name": "Thomas",
+    "Kind": "User"
+   }
+  },
+  {
+   "at": "2026-09-24T18:45:07.396Z",
+   "label": "process submit (StartEvent)",
+   "status": 200,
+   "body": {
+    "success": "Submitted successfully"
+   }
+  },
+  {
+   "at": "2026-09-24T18:45:09.859Z",
+   "label": "process read-back",
+   "view": "inprogress",
+   "status": "InProgress",
+   "step": "Review",
+   "contexts": [
+    {
+     "step": "Activity_1w0yk1u",
+     "aiid": "PkEFeELqeCi4",
+     "assigned": [
+      "ZZ Probe Role"
+     ]
+    }
+   ],
+   "Request_No": "ZPS-0001"
+  }
+ ]
+}

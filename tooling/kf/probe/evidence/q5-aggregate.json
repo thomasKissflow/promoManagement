@@ -1,0 +1,167 @@
+{
+ "probe": "q5-aggregate",
+ "app": "Promotion_Management_POC_A00",
+ "ranAt": "2026-09-24T18:54:22.462Z",
+ "summary": {
+  "existing": {
+   "low": {
+    "want": 190,
+    "got": null,
+    "status": "InProgress"
+   },
+   "edge": {
+    "want": 500,
+    "got": null,
+    "status": "InProgress"
+   },
+   "high": {
+    "want": 0,
+    "got": null,
+    "status": "Completed"
+   }
+  },
+  "fresh": [
+   {
+    "step": "no lines",
+    "want": 0,
+    "got": null
+   },
+   {
+    "step": "after 2 lines",
+    "want": 70,
+    "got": null
+   },
+   {
+    "step": "after 3 lines",
+    "want": 100,
+    "got": null
+   },
+   {
+    "step": "after edit",
+    "want": 105,
+    "got": null
+   }
+  ],
+  "afterParentSave": null,
+  "adminRead": null,
+  "afterSubmit": {
+   "status": "InProgress",
+   "step": "Trade Review,Category Review",
+   "got": null
+  },
+  "adminReadAfterSubmit": null
+ },
+ "entries": [
+  {
+   "at": "2026-09-24T18:54:08.975Z",
+   "label": "a) existing parent low (expect 190)",
+   "status": "InProgress",
+   "step": "Trade Review,Category Review",
+   "Line_Records_Total": null,
+   "Lines_Total": null,
+   "aiid": "PkEFeHVuLWVJ"
+  },
+  {
+   "at": "2026-09-24T18:54:09.449Z",
+   "label": "a) existing parent edge (expect 500)",
+   "status": "InProgress",
+   "step": "Finance Review EQ",
+   "Line_Records_Total": null,
+   "Lines_Total": null,
+   "aiid": "PkEFeHSmdd68"
+  },
+  {
+   "at": "2026-09-24T18:54:09.928Z",
+   "label": "a) existing parent high (expect 0)",
+   "status": "Completed",
+   "Line_Records_Total": null,
+   "Lines_Total": null,
+   "aiid": "PkEFeHPhLbNf"
+  },
+  {
+   "at": "2026-09-24T18:54:10.167Z",
+   "label": "b0) fresh parent, no lines (expect 0/null)",
+   "status": "Draft",
+   "step": "Submit",
+   "Line_Records_Total": null,
+   "Lines_Total": null,
+   "aiid": "PkEFeMqwhi_k"
+  },
+  {
+   "at": "2026-09-24T18:54:10.283Z",
+   "label": "b1) add 2 lines (30 + 40)",
+   "write": "exists"
+  },
+  {
+   "at": "2026-09-24T18:54:13.047Z",
+   "label": "b1) read (expect 70)",
+   "status": "Draft",
+   "step": "Submit",
+   "Line_Records_Total": null,
+   "Lines_Total": null,
+   "aiid": "PkEFeMqwhi_k"
+  },
+  {
+   "at": "2026-09-24T18:54:13.154Z",
+   "label": "b2) add 1 line (30)",
+   "write": "exists"
+  },
+  {
+   "at": "2026-09-24T18:54:15.879Z",
+   "label": "b2) read (expect 100)",
+   "status": "Draft",
+   "step": "Submit",
+   "Line_Records_Total": null,
+   "Lines_Total": null,
+   "aiid": "PkEFeMqwhi_k"
+  },
+  {
+   "at": "2026-09-24T18:54:16.246Z",
+   "label": "b3) read (expect 105)",
+   "status": "Draft",
+   "step": "Submit",
+   "Line_Records_Total": null,
+   "Lines_Total": null,
+   "aiid": "PkEFeMqwhi_k"
+  },
+  {
+   "at": "2026-09-24T18:54:18.678Z",
+   "label": "c) after a scalar save on the parent",
+   "save": 200,
+   "status": "Draft",
+   "step": "Submit",
+   "Line_Records_Total": null,
+   "Lines_Total": null,
+   "aiid": "PkEFeMqwhi_k"
+  },
+  {
+   "at": "2026-09-24T18:54:18.794Z",
+   "label": "d1) admin read of the fresh parent",
+   "status": 200,
+   "Line_Records_Total": null,
+   "hasKey": false
+  },
+  {
+   "at": "2026-09-24T18:54:22.339Z",
+   "label": "d2) after StartEvent submit",
+   "submit": 200,
+   "status": "InProgress",
+   "step": "Trade Review,Category Review",
+   "Line_Records_Total": null,
+   "Lines_Total": null,
+   "aiid": "PkEFeNavj3DM"
+  },
+  {
+   "at": "2026-09-24T18:54:22.461Z",
+   "label": "d3) admin read after submit",
+   "status": 200,
+   "Line_Records_Total": null,
+   "keys": [
+    "Name",
+    "Promo_Title",
+    "Amount",
+    "Over_Threshold"
+   ]
+  }
+ ]
+}

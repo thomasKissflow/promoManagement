@@ -1,0 +1,127 @@
+{
+ "probe": "q4-geolocation",
+ "app": "Promotion_Management_POC_A00",
+ "ranAt": "2026-09-24T18:52:34.404Z",
+ "summary": {
+  "shapes": [
+   {
+    "shape": "object latitude/longitude + address",
+    "rowFound": false,
+    "landed": false,
+    "readBack": null
+   },
+   {
+    "shape": "string 'lat,lng'",
+    "rowFound": false,
+    "landed": false,
+    "readBack": null
+   },
+   {
+    "shape": "object lat/lng",
+    "rowFound": false,
+    "landed": false,
+    "readBack": null
+   },
+   {
+    "shape": "JSON string {latitude, longitude}",
+    "rowFound": false,
+    "landed": false,
+    "readBack": null
+   }
+  ],
+  "winner": null
+ },
+ "entries": [
+  {
+   "at": "2026-09-24T18:52:27.152Z",
+   "label": "field metadata",
+   "status": 200,
+   "field": {
+    "Id": "Store_Location",
+    "ReadOnly": false,
+    "Width": null,
+    "MapTo": null,
+    "IsSecondary": null,
+    "Name": "Store Location",
+    "Type": "Geolocation",
+    "IsSystemField": false,
+    "Model": "ZZ_Probe_Promo_Line_A00",
+    "Widget": null,
+    "Required": false,
+    "IsInternal": false
+   }
+  },
+  {
+   "at": "2026-09-24T18:52:27.393Z",
+   "label": "shape 1 (object latitude/longitude + address) create",
+   "status": 500,
+   "type": "FormError",
+   "code": "Form",
+   "message": "An unexpected error has occurred. Please contact our support team.",
+   "request_id_prefix": "Form.batch-update"
+  },
+  {
+   "at": "2026-09-24T18:52:29.041Z",
+   "label": "shape 1 read-back",
+   "rowFound": false,
+   "Store_Location": null,
+   "landed": false
+  },
+  {
+   "at": "2026-09-24T18:52:29.151Z",
+   "label": "shape 2 (string 'lat,lng') create",
+   "status": 400,
+   "type": "InvalidGeolocationFormat",
+   "code": "KISSFLOW_ERROR_01090",
+   "message": "The field, Store_Location has an invalid location format, 25.197197,55.279783.",
+   "request_id_prefix": "Form.batch-update",
+   "args": {
+    "geolocation": "25.197197,55.279783",
+    "field": "Store_Location"
+   }
+  },
+  {
+   "at": "2026-09-24T18:52:30.780Z",
+   "label": "shape 2 read-back",
+   "rowFound": false,
+   "Store_Location": null,
+   "landed": false
+  },
+  {
+   "at": "2026-09-24T18:52:30.894Z",
+   "label": "shape 3 (object lat/lng) create",
+   "status": 500,
+   "type": "FormError",
+   "code": "Form",
+   "message": "An unexpected error has occurred. Please contact our support team.",
+   "request_id_prefix": "Form.batch-update"
+  },
+  {
+   "at": "2026-09-24T18:52:32.562Z",
+   "label": "shape 3 read-back",
+   "rowFound": false,
+   "Store_Location": null,
+   "landed": false
+  },
+  {
+   "at": "2026-09-24T18:52:32.715Z",
+   "label": "shape 4 (JSON string {latitude, longitude}) create",
+   "status": 400,
+   "type": "InvalidGeolocationFormat",
+   "code": "KISSFLOW_ERROR_01090",
+   "message": "The field, Store_Location has an invalid location format, {\"latitude\":25.197197,\"longitude\":55.279783}.",
+   "request_id_prefix": "Form.batch-update",
+   "args": {
+    "geolocation": "{\"latitude\":25.197197,\"longitude\":55.279783}",
+    "field": "Store_Location"
+   }
+  },
+  {
+   "at": "2026-09-24T18:52:34.403Z",
+   "label": "shape 4 read-back",
+   "rowFound": false,
+   "Store_Location": null,
+   "landed": false
+  }
+ ]
+}

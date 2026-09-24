@@ -16,6 +16,8 @@ Started 2026-09-24. Planning phase. Nothing built yet; Kissflow untouched.
 | `09-open-questions.md` | Planning questions with defaults |
 | `10-phase-strawman.md` | Draft phase ladder (0–15), not agreed |
 | `11-comparable-products.md` | Enterprise TPM, deductions automation, retail image recognition, uplift method, Kissflow's own public AI claims, experience takeaways |
+| `12-kissflow-app-inventory.md` | Read-only inventory of the target app and the account's connectors |
+| `13-capability-probes.md` | Phase 3 live probes (child tables, line dataform, SequenceNumber, Geolocation, aggregates, conditions/parallel, board, roles/grants, IDP metadata, Custom UI endpoint) with verdicts, evidence and blueprint decisions |
 
 **Phase 1 artifacts** live in `../product/` (`BRD.md`, `PHASE-1-PLAN.md`, …) and in the Kissflow run `../runs/promotion-governance/` (domain IR, open questions, decision log).
 

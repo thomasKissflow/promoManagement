@@ -1,0 +1,239 @@
+{
+ "probe": "q7-board",
+ "app": "Promotion_Management_POC_A00",
+ "ranAt": "2026-09-24T18:55:55.416Z",
+ "summary": {
+  "members": [
+   "ZZ Probe Role:Member"
+  ],
+  "card": {
+   "id": "ZPB-0001",
+   "summary": "[TEST] Q7 card",
+   "promoRef": "PROMO-PROBE-1",
+   "status": "Open"
+  },
+  "moves": [
+   {
+    "to": "Investigating",
+    "move": {
+     "status": 400,
+     "type": "ValidationException",
+     "code": "KISSFLOW_ERROR_210114",
+     "message": "_status_id is missing in request.",
+     "request_id_prefix": "CaseItem.move-item",
+     "args": {
+      "value": "_status_id"
+     }
+    },
+    "transitionsOffered": [
+     {
+      "_created_at": "2026-09-24T18:55:49Z",
+      "_created_by": {
+       "_id": "UsATUIj4RC2p",
+       "Name": "Thomas",
+       "Kind": "User"
+      },
+      "ExitAt": null,
+      "GrossTime": null,
+      "_from": {
+       "_category": "NotStarted",
+       "_status_name": "Open"
+      }
+     }
+    ],
+    "readBack": "Open"
+   },
+   {
+    "to": "Resolved",
+    "move": {
+     "status": 400,
+     "type": "ValidationException",
+     "code": "KISSFLOW_ERROR_210114",
+     "message": "_status_id is missing in request.",
+     "request_id_prefix": "CaseItem.move-item",
+     "args": {
+      "value": "_status_id"
+     }
+    },
+    "transitionsOffered": [
+     {
+      "_created_at": "2026-09-24T18:55:49Z",
+      "_created_by": {
+       "_id": "UsATUIj4RC2p",
+       "Name": "Thomas",
+       "Kind": "User"
+      },
+      "ExitAt": null,
+      "GrossTime": null,
+      "_from": {
+       "_category": "NotStarted",
+       "_status_name": "Open"
+      }
+     }
+    ],
+    "readBack": "Open"
+   }
+  ],
+  "final": {
+   "status": "Open",
+   "Summary": "[TEST] Q7 card",
+   "Promo_Ref": "PROMO-PROBE-1"
+  }
+ },
+ "entries": [
+  {
+   "at": "2026-09-24T18:55:43.709Z",
+   "label": "1. case shell",
+   "status": 200,
+   "_id": "ZZ_Probe_Board_A00"
+  },
+  {
+   "at": "2026-09-24T18:55:43.888Z",
+   "label": "case meta",
+   "caseId": "ZZ_Probe_Board_A00",
+   "Prefix": "ZPB",
+   "ItemType": "Card",
+   "Status": "Live",
+   "caseflow": "ZZ_Probe_Board_A00_flow_A00"
+  },
+  {
+   "at": "2026-09-24T18:55:45.474Z",
+   "label": "2. form graft",
+   "defaultFieldsBefore": [
+    "Summary:Text",
+    "Description:Textarea",
+    "Attachment:Attachment"
+   ],
+   "put": 200,
+   "publish": 200
+  },
+  {
+   "at": "2026-09-24T18:55:47.753Z",
+   "label": "3. caseflow statuses",
+   "before": [
+    "New",
+    "In progress",
+    "Resolved",
+    "Closed",
+    "Reopened"
+   ],
+   "put": 200,
+   "publish": 200
+  },
+  {
+   "at": "2026-09-24T18:55:48.748Z",
+   "label": "4. Kanban caseview",
+   "status": 200,
+   "_id": "ZZ_Probe_Kanban_A00"
+  },
+  {
+   "at": "2026-09-24T18:55:48.886Z",
+   "label": "4. caseviews read-back",
+   "views": []
+  },
+  {
+   "at": "2026-09-24T18:55:49.456Z",
+   "label": "5. case members",
+   "grant": 200,
+   "readBack": [
+    "ZZ Probe Role:Member:[]"
+   ]
+  },
+  {
+   "at": "2026-09-24T18:55:49.568Z",
+   "label": "6. statuses",
+   "status": 200,
+   "statuses": [
+    {},
+    {}
+   ]
+  },
+  {
+   "at": "2026-09-24T18:55:50.013Z",
+   "label": "6. create card",
+   "status": 200,
+   "_id": "ZPB-0001"
+  },
+  {
+   "at": "2026-09-24T18:55:51.662Z",
+   "label": "6. card read-back (list)",
+   "_id": "ZPB-0001",
+   "Summary": "[TEST] Q7 card",
+   "Promo_Ref": "PROMO-PROBE-1",
+   "Exception_Amount": 1250,
+   "status": "Open",
+   "status_id": "Status_1ctslqb"
+  },
+  {
+   "at": "2026-09-24T18:55:53.387Z",
+   "label": "7. move → Investigating",
+   "to": "Investigating",
+   "move": {
+    "status": 400,
+    "type": "ValidationException",
+    "code": "KISSFLOW_ERROR_210114",
+    "message": "_status_id is missing in request.",
+    "request_id_prefix": "CaseItem.move-item",
+    "args": {
+     "value": "_status_id"
+    }
+   },
+   "transitionsOffered": [
+    {
+     "_created_at": "2026-09-24T18:55:49Z",
+     "_created_by": {
+      "_id": "UsATUIj4RC2p",
+      "Name": "Thomas",
+      "Kind": "User"
+     },
+     "ExitAt": null,
+     "GrossTime": null,
+     "_from": {
+      "_category": "NotStarted",
+      "_status_name": "Open"
+     }
+    }
+   ],
+   "readBack": "Open"
+  },
+  {
+   "at": "2026-09-24T18:55:55.263Z",
+   "label": "7. move → Resolved",
+   "to": "Resolved",
+   "move": {
+    "status": 400,
+    "type": "ValidationException",
+    "code": "KISSFLOW_ERROR_210114",
+    "message": "_status_id is missing in request.",
+    "request_id_prefix": "CaseItem.move-item",
+    "args": {
+     "value": "_status_id"
+    }
+   },
+   "transitionsOffered": [
+    {
+     "_created_at": "2026-09-24T18:55:49Z",
+     "_created_by": {
+      "_id": "UsATUIj4RC2p",
+      "Name": "Thomas",
+      "Kind": "User"
+     },
+     "ExitAt": null,
+     "GrossTime": null,
+     "_from": {
+      "_category": "NotStarted",
+      "_status_name": "Open"
+     }
+    }
+   ],
+   "readBack": "Open"
+  },
+  {
+   "at": "2026-09-24T18:55:55.415Z",
+   "label": "final item read",
+   "status": "Open",
+   "Summary": "[TEST] Q7 card",
+   "Promo_Ref": "PROMO-PROBE-1"
+  }
+ ]
+}

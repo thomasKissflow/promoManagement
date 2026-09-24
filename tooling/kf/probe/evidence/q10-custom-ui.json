@@ -1,0 +1,38 @@
+{
+ "probe": "q10-custom-ui",
+ "app": "Promotion_Management_POC_A00",
+ "ranAt": "2026-09-24T18:57:53.808Z",
+ "summary": {
+  "applicationComponents": 0,
+  "customUiEnabled": false,
+  "appStatus": "Draft"
+ },
+ "entries": [
+  {
+   "at": "2026-09-24T18:57:53.614Z",
+   "label": "GET component/custom/list?Category=Application",
+   "status": 200,
+   "count": 0,
+   "bodyShape": "array",
+   "items": []
+  },
+  {
+   "at": "2026-09-24T18:57:53.703Z",
+   "label": "GET component/custom/list (no Category filter)",
+   "status": 200,
+   "count": 0,
+   "categories": []
+  },
+  {
+   "at": "2026-09-24T18:57:53.808Z",
+   "label": "app flags",
+   "status": 200,
+   "Status": "Draft",
+   "_is_custom_ui_enabled": false,
+   "customUiKeys": [
+    "BuildNumber",
+    "_is_custom_ui_enabled"
+   ]
+  }
+ ]
+}

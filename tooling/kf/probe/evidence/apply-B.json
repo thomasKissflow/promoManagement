@@ -1,0 +1,185 @@
+{
+ "probe": "apply-B",
+ "app": "Promotion_Management_POC_A00",
+ "ranAt": "2026-09-24T18:50:50.081Z",
+ "summary": {
+  "ok": true,
+  "errors": []
+ },
+ "entries": [
+  {
+   "at": "2026-09-24T18:50:48.856Z",
+   "label": "apply",
+   "created": [
+    {
+     "type": "form",
+     "gen": "ZZ_Probe_Promo_Line_A00",
+     "server": "ZZ_Probe_Promo_Line_A00"
+    }
+   ],
+   "published": [
+    "ZZ_Probe_Promotion_A00",
+    "ZZ_Probe_Seq_Process_A00",
+    "ZZ_Probe_Seq_Form_A00",
+    "ZZ_Probe_Promo_Line_A00"
+   ],
+   "skipped": [
+    "ZZ_Probe_Promotion_A00",
+    "ZZ_Probe_Seq_Process_A00",
+    "ZZ_Probe_Seq_Form_A00"
+   ],
+   "roles": [
+    {
+     "name": "ZZ Probe Role",
+     "status": 200,
+     "id": "RoEFeCnZtH6O",
+     "reused": true
+    }
+   ],
+   "members": [
+    {
+     "role": "ZZ Probe Role",
+     "model": "ZZ Probe Promotion",
+     "status": 200
+    },
+    {
+     "role": "ZZ Probe Role",
+     "model": "ZZ Probe Promo Line",
+     "status": 200
+    },
+    {
+     "role": "ZZ Probe Role",
+     "model": "ZZ Probe Seq Process",
+     "status": 200
+    },
+    {
+     "role": "ZZ Probe Role",
+     "model": "ZZ Probe Seq Form",
+     "status": 200
+    }
+   ],
+   "errors": [],
+   "blocked": [
+    "PUT /app_role/2/{acc}/RoEFeCnZtH6O?_application_id=Promotion_Management_POC_A00"
+   ],
+   "comparisonsPatched": [],
+   "warnings": []
+  },
+  {
+   "at": "2026-09-24T18:50:48.965Z",
+   "label": "fixStepPerms ZZ_Probe_Promotion_A00",
+   "processId": "ZZ_Probe_Promotion_A00",
+   "permissions": 35,
+   "added": 0,
+   "put": "skipped (already linked)"
+  },
+  {
+   "at": "2026-09-24T18:50:49.063Z",
+   "label": "fixStepPerms ZZ_Probe_Seq_Process_A00",
+   "processId": "ZZ_Probe_Seq_Process_A00",
+   "permissions": 6,
+   "added": 0,
+   "put": "skipped (already linked)"
+  },
+  {
+   "at": "2026-09-24T18:50:49.293Z",
+   "label": "readback ZZ_Probe_Promotion_A00",
+   "status": 200,
+   "name": "ZZ Probe Promotion",
+   "flowStatus": "Live",
+   "fields": [
+    "Promo_Title:Text",
+    "Amount:Number",
+    "Over_Threshold:Number",
+    "Lines_Total:Number/Aggregation",
+    "SKU:Text",
+    "Qty:Number",
+    "Unit_Price:Number",
+    "Line_Amount:Number"
+   ],
+   "activities": [
+    "Submit(StartEvent)",
+    "Finance Review GT(UserTask,cond)",
+    "Finance Review EQ(UserTask,cond)",
+    "Trade Review(UserTask)",
+    "Category Review(UserTask)",
+    "Parallel Review(Parallel)",
+    "Final Approval(UserTask)",
+    "Closed(EndEvent)",
+    "undefined(SendBackToInitiator)"
+   ],
+   "stepPermsLinked": "35/35"
+  },
+  {
+   "at": "2026-09-24T18:50:49.510Z",
+   "label": "readback ZZ_Probe_Seq_Process_A00",
+   "status": 200,
+   "name": "ZZ Probe Seq Process",
+   "flowStatus": "Live",
+   "fields": [
+    "Seq_Title:Text",
+    "Request_No:SequenceNumber"
+   ],
+   "activities": [
+    "Raise(StartEvent)",
+    "Review(UserTask)",
+    "Done(EndEvent)",
+    "undefined(SendBackToInitiator)"
+   ],
+   "stepPermsLinked": "6/6"
+  },
+  {
+   "at": "2026-09-24T18:50:49.749Z",
+   "label": "readback ZZ_Probe_Seq_Form_A00",
+   "status": 200,
+   "name": "ZZ Probe Seq Form",
+   "flowStatus": "Live",
+   "fields": [
+    "Seq_Label:Text",
+    "Form_No:SequenceNumber"
+   ],
+   "activities": [],
+   "stepPermsLinked": "0/0"
+  },
+  {
+   "at": "2026-09-24T18:50:49.986Z",
+   "label": "readback ZZ_Probe_Promo_Line_A00",
+   "status": 200,
+   "name": "ZZ Probe Promo Line",
+   "flowStatus": "Live",
+   "fields": [
+    "Line_Label:Text",
+    "Promotion:Reference",
+    "SKU:Text",
+    "Qty:Number",
+    "Unit_Price:Number",
+    "Line_Amount:Number",
+    "Store_Location:Geolocation"
+   ],
+   "activities": [],
+   "stepPermsLinked": "0/0"
+  },
+  {
+   "at": "2026-09-24T18:50:50.081Z",
+   "label": "roles",
+   "status": 200,
+   "roles": [
+    {
+     "id": "RoEFdm9Be9Ng",
+     "name": "Admin",
+     "userCount": 1
+    },
+    {
+     "id": "RoEFdm9H8VZv",
+     "name": "User",
+     "userCount": 0
+    },
+    {
+     "id": "RoEFeCnZtH6O",
+     "name": "ZZ Probe Role",
+     "userCount": 1
+    }
+   ]
+  }
+ ]
+}

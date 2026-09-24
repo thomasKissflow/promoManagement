@@ -1,0 +1,150 @@
+{
+ "probe": "q2-line-dataform",
+ "app": "Promotion_Management_POC_A00",
+ "ranAt": "2026-09-24T18:51:34.684Z",
+ "summary": {
+  "create": {
+   "sent": 4,
+   "readBack": 4,
+   "referenceShape": {
+    "_id": "PkEFeFINasAC",
+    "Name": "ZZ Probe Promotion from Thomas",
+    "Promo_Title": "[TEST] Q6 low 1000"
+   },
+   "allParentIdsMatch": true
+  },
+  "batchUpdate": {
+   "status": 200,
+   "landed": true,
+   "keptOtherFields": true
+  },
+  "singleUpdate": {
+   "status": 200,
+   "landed": true
+  }
+ },
+ "entries": [
+  {
+   "at": "2026-09-24T18:51:28.636Z",
+   "label": "batch create 4 rows",
+   "status": 200,
+   "echo": [
+    {
+     "_id": "PkEFeKjVOyIl",
+     "Line_Label": "[TEST] Q2 low L1",
+     "Promotion": {
+      "Promo_Title": "[TEST] Q6 low 1000",
+      "_id": "PkEFeFINasAC",
+      "Name": "ZZ Probe Promotion from Thomas"
+     }
+    },
+    {
+     "_id": "PkEFeKjYmq40",
+     "Line_Label": "[TEST] Q2 low L2",
+     "Promotion": {
+      "Promo_Title": "[TEST] Q6 low 1000",
+      "_id": "PkEFeFINasAC",
+      "Name": "ZZ Probe Promotion from Thomas"
+     }
+    },
+    {
+     "_id": "PkEFeKjZaAMl",
+     "Line_Label": "[TEST] Q2 low L3",
+     "Promotion": {
+      "Promo_Title": "[TEST] Q6 low 1000",
+      "_id": "PkEFeFINasAC",
+      "Name": "ZZ Probe Promotion from Thomas"
+     }
+    },
+    {
+     "_id": "PkEFeKjZzKW9",
+     "Line_Label": "[TEST] Q2 edge L1",
+     "Promotion": {
+      "Promo_Title": "[TEST] Q6 edge 50000",
+      "_id": "PkEFeFFQApAE",
+      "Name": "ZZ Probe Promotion from Thomas"
+     }
+    }
+   ]
+  },
+  {
+   "at": "2026-09-24T18:51:30.768Z",
+   "label": "list read-back",
+   "listStatus": 200,
+   "totalRows": 4,
+   "matched": 4,
+   "rows": [
+    {
+     "_id": "PkEFeKjVOyIl",
+     "Line_Label": "[TEST] Q2 low L1",
+     "Promotion": {
+      "_id": "PkEFeFINasAC",
+      "Name": "ZZ Probe Promotion from Thomas",
+      "Promo_Title": "[TEST] Q6 low 1000"
+     },
+     "Line_Amount": 50
+    },
+    {
+     "_id": "PkEFeKjYmq40",
+     "Line_Label": "[TEST] Q2 low L2",
+     "Promotion": {
+      "_id": "PkEFeFINasAC",
+      "Name": "ZZ Probe Promotion from Thomas",
+      "Promo_Title": "[TEST] Q6 low 1000"
+     },
+     "Line_Amount": 40
+    },
+    {
+     "_id": "PkEFeKjZaAMl",
+     "Line_Label": "[TEST] Q2 low L3",
+     "Promotion": {
+      "_id": "PkEFeFINasAC",
+      "Name": "ZZ Probe Promotion from Thomas",
+      "Promo_Title": "[TEST] Q6 low 1000"
+     },
+     "Line_Amount": 100
+    },
+    {
+     "_id": "PkEFeKjZzKW9",
+     "Line_Label": "[TEST] Q2 edge L1",
+     "Promotion": {
+      "_id": "PkEFeFFQApAE",
+      "Name": "ZZ Probe Promotion from Thomas",
+      "Promo_Title": "[TEST] Q6 edge 50000"
+     },
+     "Line_Amount": 500
+    }
+   ]
+  },
+  {
+   "at": "2026-09-24T18:51:30.881Z",
+   "label": "list with q= search",
+   "status": 200,
+   "rows": [
+    "[TEST] Q2 low L1",
+    "[TEST] Q2 low L2",
+    "[TEST] Q2 low L3"
+   ]
+  },
+  {
+   "at": "2026-09-24T18:51:32.897Z",
+   "label": "batch update (row with _id)",
+   "status": 200,
+   "readBack": {
+    "Qty": 3,
+    "Line_Amount": 60,
+    "Line_Label": "[TEST] Q2 low L2",
+    "Promotion": "PkEFeFINasAC"
+   }
+  },
+  {
+   "at": "2026-09-24T18:51:34.684Z",
+   "label": "single-item update route (restore)",
+   "status": 200,
+   "readBack": {
+    "Qty": 2,
+    "Line_Amount": 40
+   }
+  }
+ ]
+}
