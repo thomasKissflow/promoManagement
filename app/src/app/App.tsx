@@ -4,10 +4,11 @@ import { HashRouter, Navigate, Route, Routes, useLocation, useParams } from "rea
 import { PhoneShell } from "@/shell/PhoneShell";
 import { NotFound } from "@/shell/NotFound";
 import { PagePlaceholder } from "@/shell/PagePlaceholder";
+import { RecordPlaceholder } from "@/shell/RecordPlaceholder";
 import { Shell } from "@/shell/Shell";
 import { ErrorBoundary } from "@/ui/ErrorBoundary";
 import { PageSkeleton } from "@/ui/Skeleton";
-import { PAGES } from "./pages";
+import { PAGES, RECORD_PAGES } from "./pages";
 import { findPage, isRoleKey, pagePath, ROLES } from "./roles";
 import { SessionProvider, useSession } from "./session";
 
@@ -46,16 +47,19 @@ function RoleRoute() {
   if (!isRoleKey(roleParam)) return <NotFound />;
   const page = findPage(roleParam, params.page ?? "");
   if (page === undefined) return <Navigate to={pagePath(roleParam, ROLES[roleParam].landing)} replace />;
-  const Screen = PAGES[`${roleParam}/${page.slug}`];
+  const key = `${roleParam}/${page.slug}`;
+  const recordId = params.id;
+  let content: ReactNode;
+  if (recordId !== undefined) {
+    const RecordScreen = RECORD_PAGES[key];
+    content = RecordScreen !== undefined ? <RecordScreen id={recordId} /> : <RecordPlaceholder role={roleParam} page={page} id={recordId} />;
+  } else {
+    const Screen = PAGES[key];
+    content = Screen !== undefined ? <Screen /> : <PagePlaceholder role={roleParam} page={page} />;
+  }
   const body = (
     <ErrorBoundary resetKey={location.pathname}>
-      {Screen !== undefined ? (
-        <Suspense fallback={<PageSkeleton />}>
-          <Screen />
-        </Suspense>
-      ) : (
-        <PagePlaceholder role={roleParam} page={page} />
-      )}
+      <Suspense fallback={<PageSkeleton />}>{content}</Suspense>
     </ErrorBoundary>
   );
   return ROLES[roleParam].device === "phone" ? (
@@ -79,6 +83,7 @@ export function App() {
             <Route path="/dev/gallery" element={<PresenterOnly><DevRoute><Gallery /></DevRoute></PresenterOnly>} />
             <Route path="/dev/throw" element={<PresenterOnly><DevRoute><Throw /></DevRoute></PresenterOnly>} />
             <Route path="/:role/:page" element={<RoleRoute />} />
+            <Route path="/:role/:page/:id" element={<RoleRoute />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </HashRouter>

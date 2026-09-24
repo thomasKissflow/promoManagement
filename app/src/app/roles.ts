@@ -140,6 +140,11 @@ export function pagePath(role: RoleKey, slug: string): string {
   return `/${role}/${slug}`;
 }
 
+/** A record opened from a nav page, e.g. recordPath("claims", "inbox", "DN-PG-2291") → "/claims/inbox/DN-PG-2291". */
+export function recordPath(role: RoleKey, slug: string, id: string): string {
+  return `/${role}/${slug}/${encodeURIComponent(id)}`;
+}
+
 export function findPage(role: RoleKey, slug: string): NavPage | undefined {
   return ROLES[role].nav.find((pg) => pg.slug === slug);
 }
