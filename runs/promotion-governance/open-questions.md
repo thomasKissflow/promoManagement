@@ -51,3 +51,7 @@ Defaults applied so the pipeline is not blocked; each is a `proposed` entry in `
    **Default applied:** yes. Confirm the demo never needs one promotion across two retailers.
 7. **Kissflow app name** — the shell is "Promotion Management - POC"; the product is
    "Promotion Governance" (ARCH-25). **Default applied:** keep the shell name. Rename is Thomas's call.
+
+## Stage 2 — integration (kf-integration-analyst, 2026-09-25)
+
+8. **PG Envelope Request has no reference field to PG Envelope Allocation.** The Activation step's note ("Sets PG Support Envelope / PG Envelope Allocation rows Active/Approved") implies a Reallocation-type request should update a specific Allocation row, but there is no field on PG Envelope Request to locate which Allocation row — needed from kf-data-architect if this is ever pulled out of the UI/services layer and into a native connector. Not blocking: the step is already annotated "(dataform writes)", i.e. UI/services owns it today.

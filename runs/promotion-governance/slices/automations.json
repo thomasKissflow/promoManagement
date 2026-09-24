@@ -1,0 +1,61 @@
+{
+  "automations": [
+    {
+      "id": "auto-idp-claim-autofill",
+      "name": "Claim document → IDP autofill a new claim (native showcase)",
+      "source": { "flow": "PG Claim Document", "on": "created", "event": "created" },
+      "action": {
+        "type": "create",
+        "target_flow": "PG Claim",
+        "field_map": {
+          "Claimed Total": "Extracted Total",
+          "Line Count": "Extracted Line Count",
+          "Claim Period From": "Extracted Period From",
+          "Claim Period To": "Extracted Period To",
+          "Retailer Document Number": "Retailer Document Number",
+          "Claim Language": "Document Language",
+          "Claim Format": "Document Format"
+        },
+        "condition": "PG Claim Document.Document File is attached (the IDP action's document input, config not a field_map entry). IDP Autofill only writes simple-typed fields (research/13 Q9) — it cannot resolve the Promotion/Retail Partner Reference fields or route by confidence; those stay with the in-page Claim Intake Agent (G1, F7). Record locator: n/a — this action CREATES a new PG Claim item. This is an ALTERNATE input path to G1, not additive — Thomas turns on at most one of the two so a document is never read twice."
+      },
+      "channel": "internal",
+      "rationale": "AI-CATALOGUE F7 'Claim document reader' explicitly allows 'AI (or Kissflow native extraction if verified)'; research/12-connector-metadata.json confirms an IDP connector with 'Autofill a process form' (creates a new item from a document, simple field types only, needs an access key Thomas enters in the builder per research/13 Q9). Native-first per product/AI-CATALOGUE §0.7."
+    },
+    {
+      "id": "auto-gemini-evidence-vision",
+      "name": "Evidence photo → Gemini image analysis (native showcase)",
+      "source": { "flow": "PG Evidence", "on": "created", "event": "created" },
+      "action": {
+        "type": "update",
+        "target_flow": "PG Evidence",
+        "field_map": {
+          "Display Check": "GEMINI(display_present)",
+          "Price Check": "GEMINI(price_tag_shows_promo_price)",
+          "SKUs Visible": "GEMINI(skus_visible_count)",
+          "AI Confidence": "GEMINI(confidence)",
+          "AI Note": "GEMINI(note)",
+          "AI Model": "'gemini-3.8-flash'",
+          "AI Generated At": "GEMINI(generated_at)"
+        },
+        "condition": "PG Evidence.Photo is attached. Record locator: the triggering item's own id — this action runs 'Analyze image' (Gemini connector) then updates the SAME record that fired the trigger (single-integration 1 trigger + 2 actions, master §4.8). Geofence Check and Window Check stay Rules (code, not this integration, per F6); Evidence Verdict is computed in-page by rules that combine this AI output with the geofence/timestamp check — this integration does not set Evidence Verdict. Alternate/parallel path to the in-page shelf-photo check (F6) — Thomas runs one or the other, not both, to avoid a double AI call per photo."
+      },
+      "channel": "internal",
+      "rationale": "AI-CATALOGUE F6 'Shelf photo check' tags vision output 'AI (vision) + rules'; research/12 lists a subscribed Gemini connector with 'Analyze image'. Native showcase of the vision call per product/AI-CATALOGUE §0.7 ('Kissflow-native first where verified')."
+    },
+    {
+      "id": "auto-dispute-resolution-notify",
+      "name": "Dispute reaches a Closed-category status → notify (external, flagged only)",
+      "source": { "flow": "PG Dispute", "on": "Resolved", "event": "completed" },
+      "action": {
+        "type": "notify",
+        "target_flow": "PG Dispute",
+        "field_map": {
+          "Resolution Note": "Resolution Note"
+        },
+        "condition": "Also fires on the Case's other Closed-category status, 'Written Off' (caseflow.statuses in app-spec.json marks both terminal). Notify channel is Email or Microsoft Teams — EXTERNAL systems per reference/INTEGRATION-CATALOG.md; the engine does not build this. Recorded so the integration layer can wire it later once a connection is provisioned."
+      },
+      "channel": "external",
+      "rationale": "BR10 dispute resolution SLA; a dispute closing (Resolved or Written Off) is the natural notify-the-owner moment, but Email/Teams are external channels — flagged, not authored, per the task's INTERNAL-only authoring rule."
+    }
+  ]
+}
