@@ -1365,7 +1365,542 @@
       "description": "External retail group: agrees proposals, accepts terms, confirms store quantities, raises deductions."
     }
   ],
-  "lists": [],
+  "lists": [
+    {
+      "name": "PG Language",
+      "items": [
+        "English",
+        "Arabic",
+        "English and Arabic"
+      ]
+    },
+    {
+      "name": "PG Persona",
+      "items": [
+        "Executive",
+        "Claims Analyst",
+        "Trade Marketing",
+        "Commercial Finance",
+        "Approver",
+        "Field Merchandiser",
+        "Principal",
+        "Retail Partner",
+        "Admin"
+      ]
+    },
+    {
+      "name": "PG Org Type",
+      "items": [
+        "Distributor",
+        "Principal",
+        "Retail Partner"
+      ]
+    },
+    {
+      "name": "PG Account Tier",
+      "items": [
+        "Tier 1 Key Account",
+        "Tier 2",
+        "Tier 3"
+      ]
+    },
+    {
+      "name": "PG Store Tier",
+      "items": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "name": "PG Store Channel",
+      "items": [
+        "Hypermarket",
+        "Supermarket",
+        "Convenience",
+        "Wholesale",
+        "Online"
+      ]
+    },
+    {
+      "name": "PG Claim Format",
+      "items": [
+        "PDF Deduction Note",
+        "Excel Claim",
+        "Image",
+        "Email Body"
+      ]
+    },
+    {
+      "name": "PG UOM",
+      "items": [
+        "Unit",
+        "Case",
+        "Pack"
+      ]
+    },
+    {
+      "name": "PG Pack Cadence",
+      "items": [
+        "Per Promotion",
+        "Monthly"
+      ]
+    },
+    {
+      "name": "PG Claim Calc Rule",
+      "items": [
+        "Units x Discount per Unit",
+        "Free Units x Unit Cost",
+        "Fee x Stores x Weeks",
+        "Fixed Fee per SKU per Store"
+      ]
+    },
+    {
+      "name": "PG Authority Level",
+      "items": [
+        "None",
+        "Head of Sales",
+        "General Manager",
+        "Finance Director"
+      ]
+    },
+    {
+      "name": "PG Date Source",
+      "items": [
+        "Calendar API",
+        "Manual"
+      ]
+    },
+    {
+      "name": "PG Policy Scope",
+      "items": [
+        "Claims",
+        "Evidence",
+        "Budget",
+        "Disputes",
+        "Readiness",
+        "Agents",
+        "Authority"
+      ]
+    },
+    {
+      "name": "PG Agent",
+      "items": [
+        "Claim Intake",
+        "Exception Queue Worker",
+        "Straight-Through Settler",
+        "Principal Reporter",
+        "Next-Cycle Planner",
+        "Budget Guardian",
+        "Evidence Chaser",
+        "Deadline Shepherd"
+      ]
+    },
+    {
+      "name": "PG AI Tag",
+      "items": [
+        "AI",
+        "AI + rules",
+        "Rules"
+      ]
+    },
+    {
+      "name": "PG Envelope Status",
+      "items": [
+        "Requested",
+        "Approved",
+        "Active",
+        "Exhausted",
+        "Expired",
+        "Closed"
+      ]
+    },
+    {
+      "name": "PG Budget Guard",
+      "items": [
+        "OK",
+        "Warning",
+        "Hold"
+      ]
+    },
+    {
+      "name": "PG Request Type",
+      "items": [
+        "New Envelope",
+        "Top-up",
+        "Reallocation"
+      ]
+    },
+    {
+      "name": "PG Allocation Status",
+      "items": [
+        "Proposed",
+        "Approved",
+        "Superseded",
+        "Closed"
+      ]
+    },
+    {
+      "name": "PG Promotion Origin",
+      "items": [
+        "Manual",
+        "Next-Cycle Planner",
+        "Copy of Previous"
+      ]
+    },
+    {
+      "name": "PG Change Type",
+      "items": [
+        "Revision",
+        "Top-up",
+        "Reallocation"
+      ]
+    },
+    {
+      "name": "PG Line Status",
+      "items": [
+        "Draft",
+        "Active",
+        "Proposed",
+        "Superseded",
+        "Cancelled"
+      ]
+    },
+    {
+      "name": "PG Readiness Status",
+      "items": [
+        "Checked",
+        "Shortfall Flagged",
+        "Confirmed",
+        "Re-dispatched",
+        "Adjusted",
+        "Ready",
+        "Locked"
+      ]
+    },
+    {
+      "name": "PG Variance Resolution",
+      "items": [
+        "None",
+        "Re-dispatch",
+        "Adjustment"
+      ]
+    },
+    {
+      "name": "PG Visit Status",
+      "items": [
+        "Scheduled",
+        "In Progress",
+        "Evidence Captured",
+        "AI Verified",
+        "Complete",
+        "Exception",
+        "Missed",
+        "Escalated",
+        "Locked"
+      ]
+    },
+    {
+      "name": "PG Issue Type",
+      "items": [
+        "None",
+        "Price Tag",
+        "Missing Display",
+        "Out of Stock",
+        "Planogram",
+        "Other"
+      ]
+    },
+    {
+      "name": "PG Issue Status",
+      "items": [
+        "Open",
+        "Fix Promised",
+        "Fixed",
+        "Escalated",
+        "Closed"
+      ]
+    },
+    {
+      "name": "PG Evidence Verdict",
+      "items": [
+        "Pending",
+        "Verified",
+        "Rejected",
+        "Needs Review"
+      ]
+    },
+    {
+      "name": "PG Check Result",
+      "items": [
+        "Pass",
+        "Fail",
+        "Partial",
+        "Not Checked"
+      ]
+    },
+    {
+      "name": "PG Evidence Source",
+      "items": [
+        "Merchandiser",
+        "Retail Partner",
+        "Distributor Staff"
+      ]
+    },
+    {
+      "name": "PG Intake Channel",
+      "items": [
+        "Partner Upload",
+        "Email (simulated)",
+        "WhatsApp (simulated)",
+        "Manual"
+      ]
+    },
+    {
+      "name": "PG Document Status",
+      "items": [
+        "Received",
+        "Reading",
+        "Read",
+        "Needs Review",
+        "Linked",
+        "Rejected",
+        "Void"
+      ]
+    },
+    {
+      "name": "PG Extraction Source",
+      "items": [
+        "Kissflow Document Extraction",
+        "Gemini",
+        "Manual"
+      ]
+    },
+    {
+      "name": "PG Claim Line Status",
+      "items": [
+        "Submitted",
+        "Matched",
+        "Exception",
+        "Accepted",
+        "Disputed",
+        "Resolved",
+        "Settled",
+        "Recovered",
+        "Written Off"
+      ]
+    },
+    {
+      "name": "PG Match Outcome",
+      "items": [
+        "Matched",
+        "Within Tolerance",
+        "Mismatch",
+        "Duplicate",
+        "Needs Review"
+      ]
+    },
+    {
+      "name": "PG Dispute Reason",
+      "items": [
+        "Missing Evidence",
+        "Duplicate Deduction",
+        "Over-claim vs Plan",
+        "Rate Mismatch",
+        "Quantity Mismatch",
+        "Pricing Issue",
+        "Outside Window",
+        "Other"
+      ]
+    },
+    {
+      "name": "PG Counterparty",
+      "items": [
+        "Retail Partner",
+        "Principal"
+      ]
+    },
+    {
+      "name": "PG Dispute Party",
+      "items": [
+        "Distributor",
+        "Retail Partner",
+        "Principal"
+      ]
+    },
+    {
+      "name": "PG Resolution Outcome",
+      "items": [
+        "Recovered",
+        "Partially Recovered",
+        "Accepted Counter-Evidence",
+        "Written Off",
+        "Withdrawn"
+      ]
+    },
+    {
+      "name": "PG Settlement Route",
+      "items": [
+        "Straight-Through",
+        "Analyst Approved",
+        "Dispute Resolution"
+      ]
+    },
+    {
+      "name": "PG ERP Posting Status",
+      "items": [
+        "Not Requested",
+        "Requested",
+        "Posted",
+        "Rejected",
+        "Reversed"
+      ]
+    },
+    {
+      "name": "PG Pack Line Status",
+      "items": [
+        "Included",
+        "Confirmed",
+        "Disputed",
+        "Excluded"
+      ]
+    },
+    {
+      "name": "PG Run Outcome",
+      "items": [
+        "Done",
+        "Escalated",
+        "Skipped",
+        "Failed",
+        "Undone"
+      ]
+    },
+    {
+      "name": "PG Trigger Type",
+      "items": [
+        "Event",
+        "Clock",
+        "Run Now",
+        "Fast-Forward"
+      ]
+    },
+    {
+      "name": "PG Nudge Status",
+      "items": [
+        "Pinned",
+        "Acknowledged",
+        "Resolved",
+        "Expired"
+      ]
+    },
+    {
+      "name": "PG Actor Type",
+      "items": [
+        "Human",
+        "Agent",
+        "System"
+      ]
+    },
+    {
+      "name": "PG Record Type",
+      "items": [
+        "Promotion",
+        "Promotion Line",
+        "Plan Change",
+        "Support Envelope",
+        "Envelope Allocation",
+        "Envelope Request",
+        "Trade Budget",
+        "Store Readiness",
+        "Store Visit",
+        "Evidence",
+        "Claim Document",
+        "Claim",
+        "Claim Line",
+        "Match Result",
+        "Settlement",
+        "Claim Pack",
+        "Claim Pack Line",
+        "Dispute",
+        "Scorecard",
+        "Store",
+        "Policy"
+      ]
+    },
+    {
+      "name": "PG AI Feature",
+      "items": [
+        "F1 Forecast",
+        "F2 Funds Risk",
+        "F3 Bounce Predictor",
+        "F4 Approval Brief",
+        "F5 Trade Terms",
+        "F6 Shelf Photo Check",
+        "F7 Claim Document Reader",
+        "F8 Match Explanation",
+        "F9 Dispute Letter",
+        "F10 Review Verdict",
+        "F11 Copilot",
+        "F12 Voice",
+        "Agent Narrative"
+      ]
+    },
+    {
+      "name": "PG Brief Verdict",
+      "items": [
+        "Approve",
+        "Approve with Note",
+        "Hold"
+      ]
+    },
+    {
+      "name": "PG Mechanic Verdict",
+      "items": [
+        "Stop",
+        "Start",
+        "Continue"
+      ]
+    },
+    {
+      "name": "PG Scorecard Scope",
+      "items": [
+        "Overall",
+        "Mechanic"
+      ]
+    },
+    {
+      "name": "PG Invoice Type",
+      "items": [
+        "Sell-in Invoice",
+        "Credit Note",
+        "Sales Order"
+      ]
+    },
+    {
+      "name": "PG Data Source",
+      "items": [
+        "Retailer EPOS (simulated)",
+        "Distributor ERP (simulated)",
+        "Syndicated (simulated)",
+        "Manual"
+      ]
+    },
+    {
+      "name": "PG Conversation Mode",
+      "items": [
+        "Text",
+        "Voice"
+      ]
+    },
+    {
+      "name": "PG Self-Test Result",
+      "items": [
+        "Pass",
+        "Fail",
+        "Not Run"
+      ]
+    }
+  ],
   "forms": [
     {
       "name": "PG Principal",
@@ -1375,7 +1910,61 @@
         "ent-principal"
       ],
       "rationale": "Reference master with no lifecycle; every money record hangs off it.",
-      "fields": []
+      "fields": [
+        {
+          "id": "Principal_Name",
+          "name": "Principal Name",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Principal_Code",
+          "name": "Principal Code",
+          "type": "Text"
+        },
+        {
+          "id": "Market",
+          "name": "Market",
+          "type": "Text"
+        },
+        {
+          "id": "Trade_Contact_Name",
+          "name": "Trade Contact Name",
+          "type": "Text"
+        },
+        {
+          "id": "Trade_Contact_Email",
+          "name": "Trade Contact Email",
+          "type": "Email"
+        },
+        {
+          "id": "Finance_Contact_Email",
+          "name": "Finance Contact Email",
+          "type": "Email"
+        },
+        {
+          "id": "Claim_Pack_Cadence",
+          "name": "Claim Pack Cadence",
+          "type": "Select",
+          "referredList": "PG Pack Cadence"
+        },
+        {
+          "id": "Preferred_Language",
+          "name": "Preferred Language",
+          "type": "Select",
+          "referredList": "PG Language"
+        },
+        {
+          "id": "Reporting_Expectations",
+          "name": "Reporting Expectations",
+          "type": "Textarea"
+        },
+        {
+          "id": "Is_Active",
+          "name": "Is Active",
+          "type": "Boolean"
+        }
+      ]
     },
     {
       "name": "PG Category",
@@ -1385,7 +1974,39 @@
         "ent-category"
       ],
       "rationale": "Referenced by SKU, Brand, Budget, Allocation and Promotion — a Form (not a List) so it can carry attributes; parent category kept as a soft key (no self-reference).",
-      "fields": []
+      "fields": [
+        {
+          "id": "Category_Name",
+          "name": "Category Name",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Category_Code",
+          "name": "Category Code",
+          "type": "Text"
+        },
+        {
+          "id": "Parent_Category",
+          "name": "Parent Category",
+          "type": "Text"
+        },
+        {
+          "id": "Sort_Order",
+          "name": "Sort Order",
+          "type": "Number"
+        },
+        {
+          "id": "Category_Notes",
+          "name": "Category Notes",
+          "type": "Textarea"
+        },
+        {
+          "id": "Is_Active",
+          "name": "Is Active",
+          "type": "Boolean"
+        }
+      ]
     },
     {
       "name": "PG Brand",
@@ -1395,7 +2016,51 @@
         "ent-brand"
       ],
       "rationale": "Reference master; N:1 Principal.",
-      "fields": []
+      "fields": [
+        {
+          "id": "Brand_Name",
+          "name": "Brand Name",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Brand_Code",
+          "name": "Brand Code",
+          "type": "Text"
+        },
+        {
+          "id": "Principal",
+          "name": "Principal",
+          "type": "Reference",
+          "required": true,
+          "ref": "PG Principal",
+          "lookup": [
+            {
+              "name": "Principal Name",
+              "id": "Principal_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Category",
+          "name": "Category",
+          "type": "Reference",
+          "ref": "PG Category",
+          "lookup": [
+            {
+              "name": "Category Name",
+              "id": "Category_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Is_Active",
+          "name": "Is Active",
+          "type": "Boolean"
+        }
+      ]
     },
     {
       "name": "PG SKU",
@@ -1405,7 +2070,89 @@
         "ent-sku"
       ],
       "rationale": "Reference master targeted by promotion lines, claim lines, sell-out and ERP invoices.",
-      "fields": []
+      "fields": [
+        {
+          "id": "SKU_Name",
+          "name": "SKU Name",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "SKU_Code",
+          "name": "SKU Code",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Barcode",
+          "name": "Barcode",
+          "type": "Text"
+        },
+        {
+          "id": "Brand",
+          "name": "Brand",
+          "type": "Reference",
+          "required": true,
+          "ref": "PG Brand",
+          "lookup": [
+            {
+              "name": "Brand Name",
+              "id": "Brand_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Category",
+          "name": "Category",
+          "type": "Reference",
+          "required": true,
+          "ref": "PG Category",
+          "lookup": [
+            {
+              "name": "Category Name",
+              "id": "Category_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Product_Range",
+          "name": "Product Range",
+          "type": "Text"
+        },
+        {
+          "id": "Pack_Size",
+          "name": "Pack Size",
+          "type": "Text"
+        },
+        {
+          "id": "UOM",
+          "name": "UOM",
+          "type": "Select",
+          "referredList": "PG UOM"
+        },
+        {
+          "id": "Units_Per_Case",
+          "name": "Units Per Case",
+          "type": "Number"
+        },
+        {
+          "id": "Unit_Cost",
+          "name": "Unit Cost",
+          "type": "Number"
+        },
+        {
+          "id": "List_Price",
+          "name": "List Price",
+          "type": "Number"
+        },
+        {
+          "id": "Is_Active",
+          "name": "Is Active",
+          "type": "Boolean"
+        }
+      ]
     },
     {
       "name": "PG Retail Partner",
@@ -1415,7 +2162,79 @@
         "ent-retail-partner"
       ],
       "rationale": "Reference master; its tier feeds the authority matrix (BR3) and its claim format drives intake.",
-      "fields": []
+      "fields": [
+        {
+          "id": "Retail_Partner_Name",
+          "name": "Retail Partner Name",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Partner_Code",
+          "name": "Partner Code",
+          "type": "Text"
+        },
+        {
+          "id": "Banner_Format",
+          "name": "Banner Format",
+          "type": "Select",
+          "referredList": "PG Store Channel"
+        },
+        {
+          "id": "Account_Tier",
+          "name": "Account Tier",
+          "type": "Select",
+          "required": true,
+          "referredList": "PG Account Tier"
+        },
+        {
+          "id": "Claim_Format",
+          "name": "Claim Format",
+          "type": "Select",
+          "referredList": "PG Claim Format"
+        },
+        {
+          "id": "Preferred_Language",
+          "name": "Preferred Language",
+          "type": "Select",
+          "referredList": "PG Language"
+        },
+        {
+          "id": "Claims_Contact_Name",
+          "name": "Claims Contact Name",
+          "type": "Text"
+        },
+        {
+          "id": "Claims_Contact_Email",
+          "name": "Claims Contact Email",
+          "type": "Email"
+        },
+        {
+          "id": "Store_Count",
+          "name": "Store Count",
+          "type": "Number"
+        },
+        {
+          "id": "Request_Over_Approval_Pct",
+          "name": "Request Over-Approval Pct",
+          "type": "Number"
+        },
+        {
+          "id": "Dispute_Rate_Pct",
+          "name": "Dispute Rate Pct",
+          "type": "Number"
+        },
+        {
+          "id": "Terms_Template",
+          "name": "Terms Template",
+          "type": "Textarea"
+        },
+        {
+          "id": "Is_Active",
+          "name": "Is Active",
+          "type": "Boolean"
+        }
+      ]
     },
     {
       "name": "PG Store",
@@ -1425,7 +2244,93 @@
         "ent-store"
       ],
       "rationale": "Reference master; geotag as two Number fields because Geolocation is not REST-writable on this tenant (probe Q4).",
-      "fields": []
+      "fields": [
+        {
+          "id": "Store_Name",
+          "name": "Store Name",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Store_Code",
+          "name": "Store Code",
+          "type": "Text"
+        },
+        {
+          "id": "Retail_Partner",
+          "name": "Retail Partner",
+          "type": "Reference",
+          "required": true,
+          "ref": "PG Retail Partner",
+          "lookup": [
+            {
+              "name": "Retail Partner Name",
+              "id": "Retail_Partner_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "City",
+          "name": "City",
+          "type": "Text"
+        },
+        {
+          "id": "Region",
+          "name": "Region",
+          "type": "Text"
+        },
+        {
+          "id": "Channel",
+          "name": "Channel",
+          "type": "Select",
+          "referredList": "PG Store Channel"
+        },
+        {
+          "id": "Store_Tier",
+          "name": "Store Tier",
+          "type": "Select",
+          "referredList": "PG Store Tier"
+        },
+        {
+          "id": "Latitude",
+          "name": "Latitude",
+          "type": "Number"
+        },
+        {
+          "id": "Longitude",
+          "name": "Longitude",
+          "type": "Number"
+        },
+        {
+          "id": "Address",
+          "name": "Address",
+          "type": "Text"
+        },
+        {
+          "id": "Geofence_Radius_M",
+          "name": "Geofence Radius M",
+          "type": "Number"
+        },
+        {
+          "id": "Assigned_Merchandiser",
+          "name": "Assigned Merchandiser",
+          "type": "Reference",
+          "ref": "PG Person",
+          "lookup": [
+            {
+              "name": "Person Name",
+              "id": "Person_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Is_Active",
+          "name": "Is Active",
+          "type": "Boolean"
+        }
+      ]
     },
     {
       "name": "PG Mechanic",
@@ -1435,7 +2340,56 @@
         "ent-mechanic"
       ],
       "rationale": "Master with per-mechanic claim-calc rule (BR13); referenced by promotion lines, the authority matrix and scorecards.",
-      "fields": []
+      "fields": [
+        {
+          "id": "Mechanic_Name",
+          "name": "Mechanic Name",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Mechanic_Code",
+          "name": "Mechanic Code",
+          "type": "Text"
+        },
+        {
+          "id": "Claim_Calc_Rule",
+          "name": "Claim Calc Rule",
+          "type": "Select",
+          "required": true,
+          "referredList": "PG Claim Calc Rule"
+        },
+        {
+          "id": "Claim_Calc_Description",
+          "name": "Claim Calc Description",
+          "type": "Textarea"
+        },
+        {
+          "id": "Tolerance_Pct",
+          "name": "Tolerance Pct",
+          "type": "Number"
+        },
+        {
+          "id": "Tolerance_Amount",
+          "name": "Tolerance Amount",
+          "type": "Number"
+        },
+        {
+          "id": "Authority_Strictness_Rank",
+          "name": "Authority Strictness Rank",
+          "type": "Number"
+        },
+        {
+          "id": "Requires_Photo_Evidence",
+          "name": "Requires Photo Evidence",
+          "type": "Boolean"
+        },
+        {
+          "id": "Is_Active",
+          "name": "Is Active",
+          "type": "Boolean"
+        }
+      ]
     },
     {
       "name": "PG Seasonal Window",
@@ -1445,7 +2399,57 @@
         "ent-seasonal-window"
       ],
       "rationale": "Master feeding the promo calendar and the forecast; dates may be refreshed from the calendar integration.",
-      "fields": []
+      "fields": [
+        {
+          "id": "Window_Name",
+          "name": "Window Name",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Window_Code",
+          "name": "Window Code",
+          "type": "Text"
+        },
+        {
+          "id": "Window_Start",
+          "name": "Window Start",
+          "type": "Date",
+          "required": true
+        },
+        {
+          "id": "Window_End",
+          "name": "Window End",
+          "type": "Date",
+          "required": true
+        },
+        {
+          "id": "Window_Year",
+          "name": "Window Year",
+          "type": "Number"
+        },
+        {
+          "id": "Typical_Uplift_Pct",
+          "name": "Typical Uplift Pct",
+          "type": "Number"
+        },
+        {
+          "id": "Date_Source",
+          "name": "Date Source",
+          "type": "Select",
+          "referredList": "PG Date Source"
+        },
+        {
+          "id": "Dates_Estimated",
+          "name": "Dates Estimated",
+          "type": "Boolean"
+        },
+        {
+          "id": "Last_Synced_At",
+          "name": "Last Synced At",
+          "type": "DateTime"
+        }
+      ]
     },
     {
       "name": "PG Authority Matrix",
@@ -1455,7 +2459,76 @@
         "ent-authority-matrix"
       ],
       "rationale": "Native decision tables are plan-gated (LESSONS §14) — a dataform matrix read by domain/ which writes the routing helper before submit.",
-      "fields": []
+      "fields": [
+        {
+          "id": "Rule_Name",
+          "name": "Rule Name",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Min_Amount",
+          "name": "Min Amount",
+          "type": "Number",
+          "required": true
+        },
+        {
+          "id": "Max_Amount",
+          "name": "Max Amount",
+          "type": "Number"
+        },
+        {
+          "id": "Mechanic",
+          "name": "Mechanic",
+          "type": "Reference",
+          "ref": "PG Mechanic",
+          "lookup": [
+            {
+              "name": "Mechanic Name",
+              "id": "Mechanic_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Account_Tier",
+          "name": "Account Tier",
+          "type": "Select",
+          "referredList": "PG Account Tier"
+        },
+        {
+          "id": "Required_Authority_Level",
+          "name": "Required Authority Level",
+          "type": "Select",
+          "required": true,
+          "referredList": "PG Authority Level"
+        },
+        {
+          "id": "Required_Authority_Level_Code",
+          "name": "Required Authority Level Code",
+          "type": "Number"
+        },
+        {
+          "id": "Authority_Step_Required",
+          "name": "Authority Step Required",
+          "type": "Number"
+        },
+        {
+          "id": "Rule_Order",
+          "name": "Rule Order",
+          "type": "Number"
+        },
+        {
+          "id": "Rule_Notes",
+          "name": "Rule Notes",
+          "type": "Textarea"
+        },
+        {
+          "id": "Is_Active",
+          "name": "Is Active",
+          "type": "Boolean"
+        }
+      ]
     },
     {
       "name": "PG Policy",
@@ -1466,7 +2539,68 @@
         "ent-ai-settings"
       ],
       "rationale": "Readable by internal roles and agents; kept apart from PG AI Settings so no secret sits next to policy (BR17 guard-rails).",
-      "fields": []
+      "fields": [
+        {
+          "id": "Policy_Name",
+          "name": "Policy Name",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Policy_Key",
+          "name": "Policy Key",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Policy_Scope",
+          "name": "Policy Scope",
+          "type": "Select",
+          "referredList": "PG Policy Scope"
+        },
+        {
+          "id": "Agent",
+          "name": "Agent",
+          "type": "Select",
+          "referredList": "PG Agent"
+        },
+        {
+          "id": "Numeric_Value",
+          "name": "Numeric Value",
+          "type": "Number"
+        },
+        {
+          "id": "Text_Value",
+          "name": "Text Value",
+          "type": "Text"
+        },
+        {
+          "id": "Value_Unit",
+          "name": "Value Unit",
+          "type": "Text"
+        },
+        {
+          "id": "Is_Enabled",
+          "name": "Is Enabled",
+          "type": "Boolean"
+        },
+        {
+          "id": "Honesty_Tag",
+          "name": "Honesty Tag",
+          "type": "Select",
+          "referredList": "PG AI Tag"
+        },
+        {
+          "id": "Policy_Description",
+          "name": "Policy Description",
+          "type": "Textarea"
+        },
+        {
+          "id": "Last_Changed_At",
+          "name": "Last Changed At",
+          "type": "DateTime"
+        }
+      ]
     },
     {
       "name": "PG Person",
@@ -1474,7 +2608,100 @@
       "description": "Directory of the fictional cast: role, organisation (distributor, principal, retail partner), authority level, managed account.",
       "from_entity": [],
       "rationale": "Not a domain entity: needed for approver authority level (BR3 with one Approver role), merchandiser routes, KAM ownership and external-party data scoping in the custom UI.",
-      "fields": []
+      "fields": [
+        {
+          "id": "Person_Name",
+          "name": "Person Name",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Person_Email",
+          "name": "Person Email",
+          "type": "Email"
+        },
+        {
+          "id": "Persona",
+          "name": "Persona",
+          "type": "Select",
+          "required": true,
+          "referredList": "PG Persona"
+        },
+        {
+          "id": "Job_Title",
+          "name": "Job Title",
+          "type": "Text"
+        },
+        {
+          "id": "Org_Type",
+          "name": "Org Type",
+          "type": "Select",
+          "referredList": "PG Org Type"
+        },
+        {
+          "id": "Organisation_Name",
+          "name": "Organisation Name",
+          "type": "Text"
+        },
+        {
+          "id": "Principal",
+          "name": "Principal",
+          "type": "Reference",
+          "ref": "PG Principal",
+          "lookup": [
+            {
+              "name": "Principal Name",
+              "id": "Principal_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Retail_Partner",
+          "name": "Retail Partner",
+          "type": "Reference",
+          "ref": "PG Retail Partner",
+          "lookup": [
+            {
+              "name": "Retail Partner Name",
+              "id": "Retail_Partner_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Authority_Level",
+          "name": "Authority Level",
+          "type": "Select",
+          "referredList": "PG Authority Level"
+        },
+        {
+          "id": "Authority_Level_Code",
+          "name": "Authority Level Code",
+          "type": "Number"
+        },
+        {
+          "id": "Kissflow_User_Id",
+          "name": "Kissflow User Id",
+          "type": "Text"
+        },
+        {
+          "id": "Phone",
+          "name": "Phone",
+          "type": "Text"
+        },
+        {
+          "id": "Preferred_Language",
+          "name": "Preferred Language",
+          "type": "Select",
+          "referredList": "PG Language"
+        },
+        {
+          "id": "Is_Active",
+          "name": "Is Active",
+          "type": "Boolean"
+        }
+      ]
     },
     {
       "name": "PG Trade Budget",
@@ -1484,7 +2711,96 @@
         "ent-trade-budget"
       ],
       "rationale": "Plan-of-record with no approval journey (J-CF1 sets it) — a Form.",
-      "fields": []
+      "fields": [
+        {
+          "id": "Budget_Title",
+          "name": "Budget Title",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Principal",
+          "name": "Principal",
+          "type": "Reference",
+          "required": true,
+          "ref": "PG Principal",
+          "lookup": [
+            {
+              "name": "Principal Name",
+              "id": "Principal_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Brand",
+          "name": "Brand",
+          "type": "Reference",
+          "ref": "PG Brand",
+          "lookup": [
+            {
+              "name": "Brand Name",
+              "id": "Brand_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Category",
+          "name": "Category",
+          "type": "Reference",
+          "ref": "PG Category",
+          "lookup": [
+            {
+              "name": "Category Name",
+              "id": "Category_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Fiscal_Year",
+          "name": "Fiscal Year",
+          "type": "Text"
+        },
+        {
+          "id": "Period_Start",
+          "name": "Period Start",
+          "type": "Date"
+        },
+        {
+          "id": "Period_End",
+          "name": "Period End",
+          "type": "Date"
+        },
+        {
+          "id": "Budget_Amount",
+          "name": "Budget Amount",
+          "type": "Number",
+          "required": true
+        },
+        {
+          "id": "Enveloped_Amount",
+          "name": "Enveloped Amount",
+          "type": "Number"
+        },
+        {
+          "id": "Unallocated_Amount",
+          "name": "Unallocated Amount",
+          "type": "Number",
+          "formula": "Budget_Amount - Enveloped_Amount"
+        },
+        {
+          "id": "Rolling_Forecast_Amount",
+          "name": "Rolling Forecast Amount",
+          "type": "Number"
+        },
+        {
+          "id": "Budget_Notes",
+          "name": "Budget Notes",
+          "type": "Textarea"
+        }
+      ]
     },
     {
       "name": "PG Support Envelope",
@@ -1495,7 +2811,151 @@
         "ent-commitment"
       ],
       "rationale": "Long-lived money record updated continuously by UI/agents — dataform writes work at any time, process fields only at their step. Approval lives in PG Envelope Request.",
-      "fields": []
+      "fields": [
+        {
+          "id": "Envelope_Title",
+          "name": "Envelope Title",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Envelope_Number",
+          "name": "Envelope Number",
+          "type": "SequenceNumber",
+          "prefix": "ENV-",
+          "padding": "0001"
+        },
+        {
+          "id": "Envelope_Reference",
+          "name": "Envelope Reference",
+          "type": "Text"
+        },
+        {
+          "id": "Principal",
+          "name": "Principal",
+          "type": "Reference",
+          "required": true,
+          "ref": "PG Principal",
+          "lookup": [
+            {
+              "name": "Principal Name",
+              "id": "Principal_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Trade_Budget",
+          "name": "Trade Budget",
+          "type": "Reference",
+          "ref": "PG Trade Budget",
+          "lookup": [
+            {
+              "name": "Budget Title",
+              "id": "Budget_Title",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Period_Start",
+          "name": "Period Start",
+          "type": "Date",
+          "required": true
+        },
+        {
+          "id": "Period_End",
+          "name": "Period End",
+          "type": "Date",
+          "required": true
+        },
+        {
+          "id": "Envelope_Status",
+          "name": "Envelope Status",
+          "type": "Select",
+          "required": true,
+          "referredList": "PG Envelope Status"
+        },
+        {
+          "id": "Support_Rate_Pct",
+          "name": "Support Rate Pct",
+          "type": "Number"
+        },
+        {
+          "id": "Envelope_Cap",
+          "name": "Envelope Cap",
+          "type": "Number",
+          "required": true
+        },
+        {
+          "id": "Approved_Commitments",
+          "name": "Approved Commitments",
+          "type": "Number"
+        },
+        {
+          "id": "Pending_Commitments",
+          "name": "Pending Commitments",
+          "type": "Number"
+        },
+        {
+          "id": "Committed_Amount",
+          "name": "Committed Amount",
+          "type": "Number",
+          "formula": "Approved_Commitments + Pending_Commitments"
+        },
+        {
+          "id": "Available_Amount",
+          "name": "Available Amount",
+          "type": "Number",
+          "formula": "Envelope_Cap - Approved_Commitments - Pending_Commitments"
+        },
+        {
+          "id": "Claimed_Amount",
+          "name": "Claimed Amount",
+          "type": "Number"
+        },
+        {
+          "id": "Settled_Amount",
+          "name": "Settled Amount",
+          "type": "Number"
+        },
+        {
+          "id": "Paid_Amount",
+          "name": "Paid Amount",
+          "type": "Number"
+        },
+        {
+          "id": "Budget_Guard_State",
+          "name": "Budget Guard State",
+          "type": "Select",
+          "referredList": "PG Budget Guard"
+        },
+        {
+          "id": "Categories_Covered",
+          "name": "Categories Covered",
+          "type": "Text"
+        },
+        {
+          "id": "Expected_Reporting",
+          "name": "Expected Reporting",
+          "type": "Textarea"
+        },
+        {
+          "id": "Principal_Approved_On",
+          "name": "Principal Approved On",
+          "type": "Date"
+        },
+        {
+          "id": "Approval_Request_Number",
+          "name": "Approval Request Number",
+          "type": "Text"
+        },
+        {
+          "id": "Positions_Updated_At",
+          "name": "Positions Updated At",
+          "type": "DateTime"
+        }
+      ]
     },
     {
       "name": "PG Envelope Allocation",
@@ -1506,7 +2966,110 @@
         "ent-commitment"
       ],
       "rationale": "Repeating sub-record of the envelope (allocated by category, J-CF2) — a separate dataform per probe Q1; BR1 coverage = an Approved allocation exists.",
-      "fields": []
+      "fields": [
+        {
+          "id": "Allocation_Title",
+          "name": "Allocation Title",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Support_Envelope",
+          "name": "Support Envelope",
+          "type": "Reference",
+          "required": true,
+          "ref": "PG Support Envelope",
+          "lookup": [
+            {
+              "name": "Envelope Title",
+              "id": "Envelope_Title",
+              "type": "Text"
+            },
+            {
+              "name": "Envelope Reference",
+              "id": "Envelope_Reference",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Category",
+          "name": "Category",
+          "type": "Reference",
+          "required": true,
+          "ref": "PG Category",
+          "lookup": [
+            {
+              "name": "Category Name",
+              "id": "Category_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Brand",
+          "name": "Brand",
+          "type": "Reference",
+          "ref": "PG Brand",
+          "lookup": [
+            {
+              "name": "Brand Name",
+              "id": "Brand_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Allocation_Status",
+          "name": "Allocation Status",
+          "type": "Select",
+          "required": true,
+          "referredList": "PG Allocation Status"
+        },
+        {
+          "id": "Allocated_Amount",
+          "name": "Allocated Amount",
+          "type": "Number",
+          "required": true
+        },
+        {
+          "id": "Approved_Commitments",
+          "name": "Approved Commitments",
+          "type": "Number"
+        },
+        {
+          "id": "Pending_Commitments",
+          "name": "Pending Commitments",
+          "type": "Number"
+        },
+        {
+          "id": "Committed_Amount",
+          "name": "Committed Amount",
+          "type": "Number",
+          "formula": "Approved_Commitments + Pending_Commitments"
+        },
+        {
+          "id": "Available_Amount",
+          "name": "Available Amount",
+          "type": "Number",
+          "formula": "Allocated_Amount - Approved_Commitments - Pending_Commitments"
+        },
+        {
+          "id": "Claimed_Amount",
+          "name": "Claimed Amount",
+          "type": "Number"
+        },
+        {
+          "id": "Settled_Amount",
+          "name": "Settled Amount",
+          "type": "Number"
+        },
+        {
+          "id": "Allocation_Notes",
+          "name": "Allocation Notes",
+          "type": "Textarea"
+        }
+      ]
     },
     {
       "name": "PG Envelope Request",
@@ -1516,7 +3079,136 @@
         "ent-support-envelope"
       ],
       "rationale": "Multi-actor approval (CF raises, Principal approves) — a Process from day one (LESSONS §1).",
-      "fields": [],
+      "fields": [
+        {
+          "id": "Request_Title",
+          "name": "Request Title",
+          "type": "Text",
+          "required": true,
+          "section": "Request"
+        },
+        {
+          "id": "Request_Number",
+          "name": "Request Number",
+          "type": "SequenceNumber",
+          "section": "Request",
+          "prefix": "ENR-",
+          "padding": "0001"
+        },
+        {
+          "id": "Request_Type",
+          "name": "Request Type",
+          "type": "Select",
+          "required": true,
+          "section": "Request",
+          "referredList": "PG Request Type"
+        },
+        {
+          "id": "Support_Envelope",
+          "name": "Support Envelope",
+          "type": "Reference",
+          "required": true,
+          "section": "Request",
+          "ref": "PG Support Envelope",
+          "lookup": [
+            {
+              "name": "Envelope Title",
+              "id": "Envelope_Title",
+              "type": "Text"
+            },
+            {
+              "name": "Envelope Reference",
+              "id": "Envelope_Reference",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Principal_Name",
+          "name": "Principal Name",
+          "type": "Text",
+          "section": "Request"
+        },
+        {
+          "id": "Requested_Amount",
+          "name": "Requested Amount",
+          "type": "Number",
+          "required": true,
+          "section": "Request"
+        },
+        {
+          "id": "Current_Cap",
+          "name": "Current Cap",
+          "type": "Number",
+          "section": "Request"
+        },
+        {
+          "id": "Proposed_Cap",
+          "name": "Proposed Cap",
+          "type": "Number",
+          "section": "Request"
+        },
+        {
+          "id": "Requested_Support_Rate_Pct",
+          "name": "Requested Support Rate Pct",
+          "type": "Number",
+          "section": "Request"
+        },
+        {
+          "id": "Requested_Period_Start",
+          "name": "Requested Period Start",
+          "type": "Date",
+          "section": "Request"
+        },
+        {
+          "id": "Requested_Period_End",
+          "name": "Requested Period End",
+          "type": "Date",
+          "section": "Request"
+        },
+        {
+          "id": "Justification",
+          "name": "Justification",
+          "type": "Textarea",
+          "section": "Request"
+        },
+        {
+          "id": "Three_Party_Objective",
+          "name": "Three-Party Objective",
+          "type": "Textarea",
+          "section": "Request"
+        },
+        {
+          "id": "Principal_Decision_Note",
+          "name": "Principal Decision Note",
+          "type": "Textarea",
+          "section": "Principal Decision"
+        },
+        {
+          "id": "Principal_Decided_On",
+          "name": "Principal Decided On",
+          "type": "Date",
+          "section": "Principal Decision"
+        },
+        {
+          "id": "Approved_Amount",
+          "name": "Approved Amount",
+          "type": "Number",
+          "section": "Principal Decision"
+        },
+        {
+          "id": "Activation_Note",
+          "name": "Activation Note",
+          "type": "Textarea",
+          "section": "Activation"
+        },
+        {
+          "id": "Activated_On",
+          "name": "Activated On",
+          "type": "Date",
+          "section": "Activation"
+        }
+      ],
       "workflow": {
         "steps": [
           {
@@ -1573,7 +3265,520 @@
         "ent-next-cycle-recommendation"
       ],
       "rationale": "Routed, multi-role lifecycle with a two-key approval — Process. One item spans the whole lifecycle so _current_step drives the lifecycle spine and native step permissions lock the plan (BR4).",
-      "fields": [],
+      "fields": [
+        {
+          "id": "Promotion_Title",
+          "name": "Promotion Title",
+          "type": "Text",
+          "required": true,
+          "section": "Proposal"
+        },
+        {
+          "id": "Promotion_Number",
+          "name": "Promotion Number",
+          "type": "SequenceNumber",
+          "section": "Proposal",
+          "prefix": "PRM-",
+          "padding": "0001"
+        },
+        {
+          "id": "Promotion_Reference",
+          "name": "Promotion Reference",
+          "type": "Text",
+          "section": "Proposal"
+        },
+        {
+          "id": "Principal",
+          "name": "Principal",
+          "type": "Reference",
+          "required": true,
+          "section": "Proposal",
+          "ref": "PG Principal",
+          "lookup": [
+            {
+              "name": "Principal Name",
+              "id": "Principal_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Retail_Partner",
+          "name": "Retail Partner",
+          "type": "Reference",
+          "required": true,
+          "section": "Proposal",
+          "ref": "PG Retail Partner",
+          "lookup": [
+            {
+              "name": "Retail Partner Name",
+              "id": "Retail_Partner_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Support_Envelope",
+          "name": "Support Envelope",
+          "type": "Reference",
+          "required": true,
+          "section": "Proposal",
+          "ref": "PG Support Envelope",
+          "lookup": [
+            {
+              "name": "Envelope Title",
+              "id": "Envelope_Title",
+              "type": "Text"
+            },
+            {
+              "name": "Envelope Reference",
+              "id": "Envelope_Reference",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Primary_Category",
+          "name": "Primary Category",
+          "type": "Reference",
+          "required": true,
+          "section": "Proposal",
+          "ref": "PG Category",
+          "lookup": [
+            {
+              "name": "Category Name",
+              "id": "Category_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Primary_Brand",
+          "name": "Primary Brand",
+          "type": "Reference",
+          "section": "Proposal",
+          "ref": "PG Brand",
+          "lookup": [
+            {
+              "name": "Brand Name",
+              "id": "Brand_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Seasonal_Window",
+          "name": "Seasonal Window",
+          "type": "Reference",
+          "section": "Proposal",
+          "ref": "PG Seasonal Window",
+          "lookup": [
+            {
+              "name": "Window Name",
+              "id": "Window_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Promotion_Owner",
+          "name": "Promotion Owner",
+          "type": "Reference",
+          "section": "Proposal",
+          "ref": "PG Person",
+          "lookup": [
+            {
+              "name": "Person Name",
+              "id": "Person_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Objective",
+          "name": "Objective",
+          "type": "Textarea",
+          "required": true,
+          "section": "Proposal"
+        },
+        {
+          "id": "Success_Metric",
+          "name": "Success Metric",
+          "type": "Text",
+          "section": "Proposal"
+        },
+        {
+          "id": "Success_Target",
+          "name": "Success Target",
+          "type": "Number",
+          "section": "Proposal"
+        },
+        {
+          "id": "Start_Date",
+          "name": "Start Date",
+          "type": "Date",
+          "required": true,
+          "section": "Proposal"
+        },
+        {
+          "id": "End_Date",
+          "name": "End Date",
+          "type": "Date",
+          "required": true,
+          "section": "Proposal"
+        },
+        {
+          "id": "Requested_Slots",
+          "name": "Requested Slots",
+          "type": "Text",
+          "section": "Proposal"
+        },
+        {
+          "id": "Origin",
+          "name": "Origin",
+          "type": "Select",
+          "section": "Proposal",
+          "referredList": "PG Promotion Origin"
+        },
+        {
+          "id": "Source_Promotion_Number",
+          "name": "Source Promotion Number",
+          "type": "Text",
+          "section": "Proposal"
+        },
+        {
+          "id": "Source_Promotion_Id",
+          "name": "Source Promotion Id",
+          "type": "Text",
+          "section": "Proposal"
+        },
+        {
+          "id": "Principal_Agreement_Note",
+          "name": "Principal Agreement Note",
+          "type": "Textarea",
+          "section": "Principal Agreement"
+        },
+        {
+          "id": "Principal_Agreed_On",
+          "name": "Principal Agreed On",
+          "type": "Date",
+          "section": "Principal Agreement"
+        },
+        {
+          "id": "Agreed_Support_Rate_Pct",
+          "name": "Agreed Support Rate Pct",
+          "type": "Number",
+          "section": "Principal Agreement"
+        },
+        {
+          "id": "Retail_Partner_Agreement_Note",
+          "name": "Retail Partner Agreement Note",
+          "type": "Textarea",
+          "section": "Retail Partner Agreement"
+        },
+        {
+          "id": "Retail_Partner_Agreed_On",
+          "name": "Retail Partner Agreed On",
+          "type": "Date",
+          "section": "Retail Partner Agreement"
+        },
+        {
+          "id": "Agreed_Slots",
+          "name": "Agreed Slots",
+          "type": "Text",
+          "section": "Retail Partner Agreement"
+        },
+        {
+          "id": "Planned_Spend",
+          "name": "Planned Spend",
+          "type": "Number",
+          "section": "Plan"
+        },
+        {
+          "id": "Planned_Volume",
+          "name": "Planned Volume",
+          "type": "Number",
+          "section": "Plan"
+        },
+        {
+          "id": "Store_Count",
+          "name": "Store Count",
+          "type": "Number",
+          "section": "Plan"
+        },
+        {
+          "id": "Line_Count",
+          "name": "Line Count",
+          "type": "Number",
+          "section": "Plan"
+        },
+        {
+          "id": "Forecast_Volume_Low",
+          "name": "Forecast Volume Low",
+          "type": "Number",
+          "section": "Plan"
+        },
+        {
+          "id": "Forecast_Volume_High",
+          "name": "Forecast Volume High",
+          "type": "Number",
+          "section": "Plan"
+        },
+        {
+          "id": "Forecast_Uplift_Low_Pct",
+          "name": "Forecast Uplift Low Pct",
+          "type": "Number",
+          "section": "Plan"
+        },
+        {
+          "id": "Forecast_Uplift_High_Pct",
+          "name": "Forecast Uplift High Pct",
+          "type": "Number",
+          "section": "Plan"
+        },
+        {
+          "id": "Forecast_ROI",
+          "name": "Forecast ROI",
+          "type": "Number",
+          "section": "Plan"
+        },
+        {
+          "id": "Envelope_Utilisation_After_Plan_Pct",
+          "name": "Envelope Utilisation After Plan Pct",
+          "type": "Number",
+          "section": "Plan"
+        },
+        {
+          "id": "Authority_Required",
+          "name": "Authority Required",
+          "type": "Number",
+          "section": "Routing"
+        },
+        {
+          "id": "Required_Authority_Level",
+          "name": "Required Authority Level",
+          "type": "Number",
+          "section": "Routing"
+        },
+        {
+          "id": "Required_Authority_Label",
+          "name": "Required Authority Label",
+          "type": "Select",
+          "section": "Routing",
+          "referredList": "PG Authority Level"
+        },
+        {
+          "id": "Strictest_Mechanic_Rank",
+          "name": "Strictest Mechanic Rank",
+          "type": "Number",
+          "section": "Routing"
+        },
+        {
+          "id": "Funds_Risk_Score",
+          "name": "Funds Risk Score",
+          "type": "Number",
+          "section": "Funds Decision"
+        },
+        {
+          "id": "Funds_Decision_Note",
+          "name": "Funds Decision Note",
+          "type": "Textarea",
+          "section": "Funds Decision"
+        },
+        {
+          "id": "Funds_Approved_On",
+          "name": "Funds Approved On",
+          "type": "Date",
+          "section": "Funds Decision"
+        },
+        {
+          "id": "Authority_Decision_Note",
+          "name": "Authority Decision Note",
+          "type": "Textarea",
+          "section": "Authority Decision"
+        },
+        {
+          "id": "Authority_Approved_On",
+          "name": "Authority Approved On",
+          "type": "Date",
+          "section": "Authority Decision"
+        },
+        {
+          "id": "Terms_Language",
+          "name": "Terms Language",
+          "type": "Select",
+          "section": "Terms",
+          "referredList": "PG Language"
+        },
+        {
+          "id": "Terms_Text_English",
+          "name": "Terms Text English",
+          "type": "Textarea",
+          "section": "Terms"
+        },
+        {
+          "id": "Terms_Text_Arabic",
+          "name": "Terms Text Arabic",
+          "type": "Textarea",
+          "section": "Terms"
+        },
+        {
+          "id": "Terms_Document",
+          "name": "Terms Document",
+          "type": "Attachment",
+          "section": "Terms"
+        },
+        {
+          "id": "Terms_Published_On",
+          "name": "Terms Published On",
+          "type": "Date",
+          "section": "Terms"
+        },
+        {
+          "id": "Terms_Accepted_On",
+          "name": "Terms Accepted On",
+          "type": "Date",
+          "section": "Acceptance"
+        },
+        {
+          "id": "Accepted_By_Name",
+          "name": "Accepted By Name",
+          "type": "Text",
+          "section": "Acceptance"
+        },
+        {
+          "id": "Committed_Slots",
+          "name": "Committed Slots",
+          "type": "Number",
+          "section": "Acceptance"
+        },
+        {
+          "id": "Acceptance_Note",
+          "name": "Acceptance Note",
+          "type": "Textarea",
+          "section": "Acceptance"
+        },
+        {
+          "id": "ERP_Order_Reference",
+          "name": "ERP Order Reference",
+          "type": "Text",
+          "section": "Acceptance"
+        },
+        {
+          "id": "Readiness_Window_Closes_At",
+          "name": "Readiness Window Closes At",
+          "type": "DateTime",
+          "section": "Execution"
+        },
+        {
+          "id": "Stores_Confirmed",
+          "name": "Stores Confirmed",
+          "type": "Number",
+          "section": "Execution"
+        },
+        {
+          "id": "Stores_Short",
+          "name": "Stores Short",
+          "type": "Number",
+          "section": "Execution"
+        },
+        {
+          "id": "Stores_Verified",
+          "name": "Stores Verified",
+          "type": "Number",
+          "section": "Execution"
+        },
+        {
+          "id": "Evidence_Coverage_Pct",
+          "name": "Evidence Coverage Pct",
+          "type": "Number",
+          "section": "Execution"
+        },
+        {
+          "id": "Open_Issues",
+          "name": "Open Issues",
+          "type": "Number",
+          "section": "Execution"
+        },
+        {
+          "id": "Claim_Window_Closes_On",
+          "name": "Claim Window Closes On",
+          "type": "Date",
+          "section": "Execution"
+        },
+        {
+          "id": "Claimed_Amount",
+          "name": "Claimed Amount",
+          "type": "Number",
+          "section": "Settlement"
+        },
+        {
+          "id": "Settled_Amount",
+          "name": "Settled Amount",
+          "type": "Number",
+          "section": "Settlement"
+        },
+        {
+          "id": "Recovered_Amount",
+          "name": "Recovered Amount",
+          "type": "Number",
+          "section": "Settlement"
+        },
+        {
+          "id": "Written_Off_Amount",
+          "name": "Written Off Amount",
+          "type": "Number",
+          "section": "Settlement"
+        },
+        {
+          "id": "Principal_Claimed_Amount",
+          "name": "Principal Claimed Amount",
+          "type": "Number",
+          "section": "Settlement"
+        },
+        {
+          "id": "Principal_Paid_Amount",
+          "name": "Principal Paid Amount",
+          "type": "Number",
+          "section": "Settlement"
+        },
+        {
+          "id": "Actual_Spend",
+          "name": "Actual Spend",
+          "type": "Number",
+          "section": "Review"
+        },
+        {
+          "id": "Actual_Volume",
+          "name": "Actual Volume",
+          "type": "Number",
+          "section": "Review"
+        },
+        {
+          "id": "Baselined_Uplift_Pct",
+          "name": "Baselined Uplift Pct",
+          "type": "Number",
+          "section": "Review"
+        },
+        {
+          "id": "Trade_ROI",
+          "name": "Trade ROI",
+          "type": "Number",
+          "section": "Review"
+        },
+        {
+          "id": "Reviewed_On",
+          "name": "Reviewed On",
+          "type": "Date",
+          "section": "Review"
+        },
+        {
+          "id": "Next_Cycle_Draft_Id",
+          "name": "Next-Cycle Draft Id",
+          "type": "Text",
+          "section": "Review"
+        }
+      ],
       "workflow": {
         "steps": [
           {
@@ -1875,7 +4080,201 @@
         "ent-promotion-line"
       ],
       "rationale": "Repeating sub-record of a Process — process child-table rows are not REST-writable here (probe Q1), the separate line dataform is (Q2). Plan lock (BR4) is enforced by services, native locks cover the promotion header only.",
-      "fields": []
+      "fields": [
+        {
+          "id": "Line_Title",
+          "name": "Line Title",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Line_Order",
+          "name": "Line Order",
+          "type": "Number"
+        },
+        {
+          "id": "Promotion",
+          "name": "Promotion",
+          "type": "Reference",
+          "required": true,
+          "ref": "PG Promotion",
+          "lookup": [
+            {
+              "name": "Promotion Title",
+              "id": "Promotion_Title",
+              "type": "Text"
+            },
+            {
+              "name": "Promotion Reference",
+              "id": "Promotion_Reference",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "SKU",
+          "name": "SKU",
+          "type": "Reference",
+          "required": true,
+          "ref": "PG SKU",
+          "lookup": [
+            {
+              "name": "SKU Name",
+              "id": "SKU_Name",
+              "type": "Text"
+            },
+            {
+              "name": "SKU Code",
+              "id": "SKU_Code",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Store",
+          "name": "Store",
+          "type": "Reference",
+          "ref": "PG Store",
+          "lookup": [
+            {
+              "name": "Store Name",
+              "id": "Store_Name",
+              "type": "Text"
+            },
+            {
+              "name": "Store Code",
+              "id": "Store_Code",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Mechanic",
+          "name": "Mechanic",
+          "type": "Reference",
+          "required": true,
+          "ref": "PG Mechanic",
+          "lookup": [
+            {
+              "name": "Mechanic Name",
+              "id": "Mechanic_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Plan_Change",
+          "name": "Plan Change",
+          "type": "Reference",
+          "ref": "PG Plan Change",
+          "lookup": [
+            {
+              "name": "Change Title",
+              "id": "Change_Title",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Line_Status",
+          "name": "Line Status",
+          "type": "Select",
+          "required": true,
+          "referredList": "PG Line Status"
+        },
+        {
+          "id": "Discount_Pct",
+          "name": "Discount Pct",
+          "type": "Number"
+        },
+        {
+          "id": "Discount_Per_Unit",
+          "name": "Discount Per Unit",
+          "type": "Number"
+        },
+        {
+          "id": "Promo_Price",
+          "name": "Promo Price",
+          "type": "Number"
+        },
+        {
+          "id": "Free_Units",
+          "name": "Free Units",
+          "type": "Number"
+        },
+        {
+          "id": "Unit_Cost",
+          "name": "Unit Cost",
+          "type": "Number"
+        },
+        {
+          "id": "Display_Fee",
+          "name": "Display Fee",
+          "type": "Number"
+        },
+        {
+          "id": "Store_Count",
+          "name": "Store Count",
+          "type": "Number"
+        },
+        {
+          "id": "Weeks",
+          "name": "Weeks",
+          "type": "Number"
+        },
+        {
+          "id": "Listing_Fee",
+          "name": "Listing Fee",
+          "type": "Number"
+        },
+        {
+          "id": "Baseline_Weekly_Units",
+          "name": "Baseline Weekly Units",
+          "type": "Number"
+        },
+        {
+          "id": "Planned_Quantity",
+          "name": "Planned Quantity",
+          "type": "Number"
+        },
+        {
+          "id": "Forecast_Quantity",
+          "name": "Forecast Quantity",
+          "type": "Number"
+        },
+        {
+          "id": "Planned_Spend",
+          "name": "Planned Spend",
+          "type": "Number"
+        },
+        {
+          "id": "Actual_Quantity",
+          "name": "Actual Quantity",
+          "type": "Number"
+        },
+        {
+          "id": "Actual_Spend",
+          "name": "Actual Spend",
+          "type": "Number"
+        },
+        {
+          "id": "Quantity_Variance",
+          "name": "Quantity Variance",
+          "type": "Number",
+          "formula": "Actual_Quantity - Planned_Quantity"
+        },
+        {
+          "id": "Spend_Variance",
+          "name": "Spend Variance",
+          "type": "Number",
+          "formula": "Actual_Spend - Planned_Spend"
+        },
+        {
+          "id": "Line_Reason",
+          "name": "Line Reason",
+          "type": "Textarea"
+        }
+      ]
     },
     {
       "name": "PG Plan Change",
@@ -1885,7 +4284,118 @@
         "ent-promotion"
       ],
       "rationale": "BR4 needs an approved change on a locked plan; D10 makes it a variant of build/approve — same two keys, own small Process so the parent promotion never leaves its step.",
-      "fields": [],
+      "fields": [
+        {
+          "id": "Change_Title",
+          "name": "Change Title",
+          "type": "Text",
+          "required": true,
+          "section": "Change"
+        },
+        {
+          "id": "Change_Number",
+          "name": "Change Number",
+          "type": "SequenceNumber",
+          "section": "Change",
+          "prefix": "CHG-",
+          "padding": "0001"
+        },
+        {
+          "id": "Promotion",
+          "name": "Promotion",
+          "type": "Reference",
+          "required": true,
+          "section": "Change",
+          "ref": "PG Promotion",
+          "lookup": [
+            {
+              "name": "Promotion Title",
+              "id": "Promotion_Title",
+              "type": "Text"
+            },
+            {
+              "name": "Promotion Reference",
+              "id": "Promotion_Reference",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Change_Type",
+          "name": "Change Type",
+          "type": "Select",
+          "required": true,
+          "section": "Change",
+          "referredList": "PG Change Type"
+        },
+        {
+          "id": "Change_Reason",
+          "name": "Change Reason",
+          "type": "Textarea",
+          "required": true,
+          "section": "Change"
+        },
+        {
+          "id": "Current_Planned_Spend",
+          "name": "Current Planned Spend",
+          "type": "Number",
+          "section": "Change"
+        },
+        {
+          "id": "Proposed_Planned_Spend",
+          "name": "Proposed Planned Spend",
+          "type": "Number",
+          "section": "Change"
+        },
+        {
+          "id": "Spend_Delta",
+          "name": "Spend Delta",
+          "type": "Number",
+          "section": "Change"
+        },
+        {
+          "id": "Donor_Promotion_Reference",
+          "name": "Donor Promotion Reference",
+          "type": "Text",
+          "section": "Change"
+        },
+        {
+          "id": "Authority_Required",
+          "name": "Authority Required",
+          "type": "Number",
+          "section": "Routing"
+        },
+        {
+          "id": "Required_Authority_Level",
+          "name": "Required Authority Level",
+          "type": "Number",
+          "section": "Routing"
+        },
+        {
+          "id": "Funds_Decision_Note",
+          "name": "Funds Decision Note",
+          "type": "Textarea",
+          "section": "Funds Decision"
+        },
+        {
+          "id": "Authority_Decision_Note",
+          "name": "Authority Decision Note",
+          "type": "Textarea",
+          "section": "Authority Decision"
+        },
+        {
+          "id": "Apply_Note",
+          "name": "Apply Note",
+          "type": "Textarea",
+          "section": "Apply"
+        },
+        {
+          "id": "Applied_On",
+          "name": "Applied On",
+          "type": "Date",
+          "section": "Apply"
+        }
+      ],
       "workflow": {
         "steps": [
           {
@@ -1963,7 +4473,136 @@
         "ent-store-readiness"
       ],
       "rationale": "Many rows per promotion, states set on each row by RP/TM/Deadline Shepherd — a Form. Kept apart from PG Promotion Line so the Retail Partner edits readiness without write access to the plan.",
-      "fields": []
+      "fields": [
+        {
+          "id": "Readiness_Title",
+          "name": "Readiness Title",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Promotion",
+          "name": "Promotion",
+          "type": "Reference",
+          "required": true,
+          "ref": "PG Promotion",
+          "lookup": [
+            {
+              "name": "Promotion Title",
+              "id": "Promotion_Title",
+              "type": "Text"
+            },
+            {
+              "name": "Promotion Reference",
+              "id": "Promotion_Reference",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Promotion_Line",
+          "name": "Promotion Line",
+          "type": "Reference",
+          "required": true,
+          "ref": "PG Promotion Line",
+          "lookup": [
+            {
+              "name": "Line Title",
+              "id": "Line_Title",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Store",
+          "name": "Store",
+          "type": "Reference",
+          "required": true,
+          "ref": "PG Store",
+          "lookup": [
+            {
+              "name": "Store Name",
+              "id": "Store_Name",
+              "type": "Text"
+            },
+            {
+              "name": "Store Code",
+              "id": "Store_Code",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Readiness_Status",
+          "name": "Readiness Status",
+          "type": "Select",
+          "required": true,
+          "referredList": "PG Readiness Status"
+        },
+        {
+          "id": "Planned_Quantity",
+          "name": "Planned Quantity",
+          "type": "Number",
+          "required": true
+        },
+        {
+          "id": "ERP_Stock_Quantity",
+          "name": "ERP Stock Quantity",
+          "type": "Number"
+        },
+        {
+          "id": "Shortfall_Quantity",
+          "name": "Shortfall Quantity",
+          "type": "Number"
+        },
+        {
+          "id": "Confirmed_Quantity",
+          "name": "Confirmed Quantity",
+          "type": "Number"
+        },
+        {
+          "id": "Received_Quantity",
+          "name": "Received Quantity",
+          "type": "Number"
+        },
+        {
+          "id": "Receipt_Variance",
+          "name": "Receipt Variance",
+          "type": "Number",
+          "formula": "Received_Quantity - Confirmed_Quantity"
+        },
+        {
+          "id": "Variance_Resolution",
+          "name": "Variance Resolution",
+          "type": "Select",
+          "referredList": "PG Variance Resolution"
+        },
+        {
+          "id": "Confirmation_Deadline",
+          "name": "Confirmation Deadline",
+          "type": "DateTime"
+        },
+        {
+          "id": "Confirmed_At",
+          "name": "Confirmed At",
+          "type": "DateTime"
+        },
+        {
+          "id": "Reminder_Sent_At",
+          "name": "Reminder Sent At",
+          "type": "DateTime"
+        },
+        {
+          "id": "Window_Locked",
+          "name": "Window Locked",
+          "type": "Boolean"
+        },
+        {
+          "id": "Readiness_Notes",
+          "name": "Readiness Notes",
+          "type": "Textarea"
+        }
+      ]
     },
     {
       "name": "PG Store Visit",
@@ -1973,7 +4612,139 @@
         "ent-store-execution"
       ],
       "rationale": "High-volume task rows, batch-written and referenced by evidence; the custom UI renders the route, so no native Kanban is needed and Form references to a Case are unproven here. Execution issues are fields on the visit.",
-      "fields": []
+      "fields": [
+        {
+          "id": "Visit_Title",
+          "name": "Visit Title",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Promotion",
+          "name": "Promotion",
+          "type": "Reference",
+          "required": true,
+          "ref": "PG Promotion",
+          "lookup": [
+            {
+              "name": "Promotion Title",
+              "id": "Promotion_Title",
+              "type": "Text"
+            },
+            {
+              "name": "Promotion Reference",
+              "id": "Promotion_Reference",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Store",
+          "name": "Store",
+          "type": "Reference",
+          "required": true,
+          "ref": "PG Store",
+          "lookup": [
+            {
+              "name": "Store Name",
+              "id": "Store_Name",
+              "type": "Text"
+            },
+            {
+              "name": "Store Code",
+              "id": "Store_Code",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Merchandiser",
+          "name": "Merchandiser",
+          "type": "Reference",
+          "ref": "PG Person",
+          "lookup": [
+            {
+              "name": "Person Name",
+              "id": "Person_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Visit_Status",
+          "name": "Visit Status",
+          "type": "Select",
+          "required": true,
+          "referredList": "PG Visit Status"
+        },
+        {
+          "id": "Planned_Date",
+          "name": "Planned Date",
+          "type": "Date"
+        },
+        {
+          "id": "Visited_At",
+          "name": "Visited At",
+          "type": "DateTime"
+        },
+        {
+          "id": "Route_Order",
+          "name": "Route Order",
+          "type": "Number"
+        },
+        {
+          "id": "Checklist_Total",
+          "name": "Checklist Total",
+          "type": "Number"
+        },
+        {
+          "id": "Checklist_Done",
+          "name": "Checklist Done",
+          "type": "Number"
+        },
+        {
+          "id": "Completion_Pct",
+          "name": "Completion Pct",
+          "type": "Number"
+        },
+        {
+          "id": "Issue_Type",
+          "name": "Issue Type",
+          "type": "Select",
+          "referredList": "PG Issue Type"
+        },
+        {
+          "id": "Issue_Note",
+          "name": "Issue Note",
+          "type": "Textarea"
+        },
+        {
+          "id": "Issue_Status",
+          "name": "Issue Status",
+          "type": "Select",
+          "referredList": "PG Issue Status"
+        },
+        {
+          "id": "Fix_By",
+          "name": "Fix By",
+          "type": "DateTime"
+        },
+        {
+          "id": "Voice_Transcript",
+          "name": "Voice Transcript",
+          "type": "Textarea"
+        },
+        {
+          "id": "Nudge_Count",
+          "name": "Nudge Count",
+          "type": "Number"
+        },
+        {
+          "id": "Last_Nudged_At",
+          "name": "Last Nudged At",
+          "type": "DateTime"
+        }
+      ]
     },
     {
       "name": "PG Evidence",
@@ -1983,7 +4754,184 @@
         "ent-evidence"
       ],
       "rationale": "Evidence-of-record that gates money (BR6); latitude/longitude as Numbers (probe Q4); AI verdict stored on the row.",
-      "fields": []
+      "fields": [
+        {
+          "id": "Evidence_Title",
+          "name": "Evidence Title",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Store_Visit",
+          "name": "Store Visit",
+          "type": "Reference",
+          "ref": "PG Store Visit",
+          "lookup": [
+            {
+              "name": "Visit Title",
+              "id": "Visit_Title",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Promotion",
+          "name": "Promotion",
+          "type": "Reference",
+          "required": true,
+          "ref": "PG Promotion",
+          "lookup": [
+            {
+              "name": "Promotion Title",
+              "id": "Promotion_Title",
+              "type": "Text"
+            },
+            {
+              "name": "Promotion Reference",
+              "id": "Promotion_Reference",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Store",
+          "name": "Store",
+          "type": "Reference",
+          "required": true,
+          "ref": "PG Store",
+          "lookup": [
+            {
+              "name": "Store Name",
+              "id": "Store_Name",
+              "type": "Text"
+            },
+            {
+              "name": "Store Code",
+              "id": "Store_Code",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Evidence_Source",
+          "name": "Evidence Source",
+          "type": "Select",
+          "required": true,
+          "referredList": "PG Evidence Source"
+        },
+        {
+          "id": "Captured_By_Name",
+          "name": "Captured By Name",
+          "type": "Text"
+        },
+        {
+          "id": "Photo",
+          "name": "Photo",
+          "type": "Image"
+        },
+        {
+          "id": "Photo_Url",
+          "name": "Photo Url",
+          "type": "Text"
+        },
+        {
+          "id": "Captured_At",
+          "name": "Captured At",
+          "type": "DateTime"
+        },
+        {
+          "id": "Latitude",
+          "name": "Latitude",
+          "type": "Number"
+        },
+        {
+          "id": "Longitude",
+          "name": "Longitude",
+          "type": "Number"
+        },
+        {
+          "id": "Geofence_Distance_M",
+          "name": "Geofence Distance M",
+          "type": "Number"
+        },
+        {
+          "id": "Geofence_Check",
+          "name": "Geofence Check",
+          "type": "Select",
+          "referredList": "PG Check Result"
+        },
+        {
+          "id": "Window_Check",
+          "name": "Window Check",
+          "type": "Select",
+          "referredList": "PG Check Result"
+        },
+        {
+          "id": "Display_Check",
+          "name": "Display Check",
+          "type": "Select",
+          "referredList": "PG Check Result"
+        },
+        {
+          "id": "Price_Check",
+          "name": "Price Check",
+          "type": "Select",
+          "referredList": "PG Check Result"
+        },
+        {
+          "id": "SKUs_Visible",
+          "name": "SKUs Visible",
+          "type": "Number"
+        },
+        {
+          "id": "SKUs_Expected",
+          "name": "SKUs Expected",
+          "type": "Number"
+        },
+        {
+          "id": "AI_Confidence",
+          "name": "AI Confidence",
+          "type": "Number"
+        },
+        {
+          "id": "AI_Note",
+          "name": "AI Note",
+          "type": "Textarea"
+        },
+        {
+          "id": "Evidence_Verdict",
+          "name": "Evidence Verdict",
+          "type": "Select",
+          "required": true,
+          "referredList": "PG Evidence Verdict"
+        },
+        {
+          "id": "Override_Verdict",
+          "name": "Override Verdict",
+          "type": "Select",
+          "referredList": "PG Evidence Verdict"
+        },
+        {
+          "id": "Override_Reason",
+          "name": "Override Reason",
+          "type": "Textarea"
+        },
+        {
+          "id": "Override_By_Name",
+          "name": "Override By Name",
+          "type": "Text"
+        },
+        {
+          "id": "AI_Model",
+          "name": "AI Model",
+          "type": "Text"
+        },
+        {
+          "id": "AI_Generated_At",
+          "name": "AI Generated At",
+          "type": "DateTime"
+        }
+      ]
     },
     {
       "name": "PG Claim Document",
@@ -1993,7 +4941,126 @@
         "ent-deduction-claim"
       ],
       "rationale": "The Claims Inbox and the Claim Intake agent start from a document, not a claim; the Retail Partner raises a deduction by uploading here (no claim-process initiation rights needed); it is also the trigger form for the native IDP showcase (probe Q9).",
-      "fields": []
+      "fields": [
+        {
+          "id": "Document_Title",
+          "name": "Document Title",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Retailer_Document_Number",
+          "name": "Retailer Document Number",
+          "type": "Text"
+        },
+        {
+          "id": "Retail_Partner",
+          "name": "Retail Partner",
+          "type": "Reference",
+          "ref": "PG Retail Partner",
+          "lookup": [
+            {
+              "name": "Retail Partner Name",
+              "id": "Retail_Partner_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Claim",
+          "name": "Claim",
+          "type": "Reference",
+          "ref": "PG Claim",
+          "lookup": [
+            {
+              "name": "Claim Title",
+              "id": "Claim_Title",
+              "type": "Text"
+            },
+            {
+              "name": "Claim Reference",
+              "id": "Claim_Reference",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Document_File",
+          "name": "Document File",
+          "type": "Attachment"
+        },
+        {
+          "id": "Document_Format",
+          "name": "Document Format",
+          "type": "Select",
+          "referredList": "PG Claim Format"
+        },
+        {
+          "id": "Document_Language",
+          "name": "Document Language",
+          "type": "Select",
+          "referredList": "PG Language"
+        },
+        {
+          "id": "Intake_Channel",
+          "name": "Intake Channel",
+          "type": "Select",
+          "referredList": "PG Intake Channel"
+        },
+        {
+          "id": "Received_At",
+          "name": "Received At",
+          "type": "DateTime"
+        },
+        {
+          "id": "Document_Status",
+          "name": "Document Status",
+          "type": "Select",
+          "required": true,
+          "referredList": "PG Document Status"
+        },
+        {
+          "id": "Extraction_Source",
+          "name": "Extraction Source",
+          "type": "Select",
+          "referredList": "PG Extraction Source"
+        },
+        {
+          "id": "Extraction_Confidence",
+          "name": "Extraction Confidence",
+          "type": "Number"
+        },
+        {
+          "id": "Extracted_Total",
+          "name": "Extracted Total",
+          "type": "Number"
+        },
+        {
+          "id": "Extracted_Line_Count",
+          "name": "Extracted Line Count",
+          "type": "Number"
+        },
+        {
+          "id": "Extracted_Promotion_Reference",
+          "name": "Extracted Promotion Reference",
+          "type": "Text"
+        },
+        {
+          "id": "Extracted_Period_From",
+          "name": "Extracted Period From",
+          "type": "Date"
+        },
+        {
+          "id": "Extracted_Period_To",
+          "name": "Extracted Period To",
+          "type": "Date"
+        },
+        {
+          "id": "Extraction_JSON",
+          "name": "Extraction JSON",
+          "type": "Textarea"
+        }
+      ]
     },
     {
       "name": "PG Claim",
@@ -2003,7 +5070,217 @@
         "ent-deduction-claim"
       ],
       "rationale": "Routed validation with a second-key write-off approval (BR8) — Process.",
-      "fields": [],
+      "fields": [
+        {
+          "id": "Claim_Title",
+          "name": "Claim Title",
+          "type": "Text",
+          "required": true,
+          "section": "Intake"
+        },
+        {
+          "id": "Claim_Number",
+          "name": "Claim Number",
+          "type": "SequenceNumber",
+          "section": "Intake",
+          "prefix": "CLM-",
+          "padding": "0001"
+        },
+        {
+          "id": "Claim_Reference",
+          "name": "Claim Reference",
+          "type": "Text",
+          "section": "Intake"
+        },
+        {
+          "id": "Promotion",
+          "name": "Promotion",
+          "type": "Reference",
+          "required": true,
+          "section": "Intake",
+          "ref": "PG Promotion",
+          "lookup": [
+            {
+              "name": "Promotion Title",
+              "id": "Promotion_Title",
+              "type": "Text"
+            },
+            {
+              "name": "Promotion Reference",
+              "id": "Promotion_Reference",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Retail_Partner",
+          "name": "Retail Partner",
+          "type": "Reference",
+          "required": true,
+          "section": "Intake",
+          "ref": "PG Retail Partner",
+          "lookup": [
+            {
+              "name": "Retail Partner Name",
+              "id": "Retail_Partner_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Retailer_Document_Number",
+          "name": "Retailer Document Number",
+          "type": "Text",
+          "section": "Intake"
+        },
+        {
+          "id": "Source_Document_Id",
+          "name": "Source Document Id",
+          "type": "Text",
+          "section": "Intake"
+        },
+        {
+          "id": "Claim_Format",
+          "name": "Claim Format",
+          "type": "Select",
+          "section": "Intake",
+          "referredList": "PG Claim Format"
+        },
+        {
+          "id": "Claim_Language",
+          "name": "Claim Language",
+          "type": "Select",
+          "section": "Intake",
+          "referredList": "PG Language"
+        },
+        {
+          "id": "Claim_Date",
+          "name": "Claim Date",
+          "type": "Date",
+          "section": "Intake"
+        },
+        {
+          "id": "Claim_Period_From",
+          "name": "Claim Period From",
+          "type": "Date",
+          "section": "Intake"
+        },
+        {
+          "id": "Claim_Period_To",
+          "name": "Claim Period To",
+          "type": "Date",
+          "section": "Intake"
+        },
+        {
+          "id": "Claimed_Total",
+          "name": "Claimed Total",
+          "type": "Number",
+          "section": "Intake"
+        },
+        {
+          "id": "Planned_Spend",
+          "name": "Planned Spend",
+          "type": "Number",
+          "section": "Intake"
+        },
+        {
+          "id": "Line_Count",
+          "name": "Line Count",
+          "type": "Number",
+          "section": "Intake"
+        },
+        {
+          "id": "Intake_Confidence",
+          "name": "Intake Confidence",
+          "type": "Number",
+          "section": "Intake"
+        },
+        {
+          "id": "Intake_By",
+          "name": "Intake By",
+          "type": "Select",
+          "section": "Intake",
+          "referredList": "PG Actor Type"
+        },
+        {
+          "id": "Accepted_Amount",
+          "name": "Accepted Amount",
+          "type": "Number",
+          "section": "Validation"
+        },
+        {
+          "id": "Disputed_Amount",
+          "name": "Disputed Amount",
+          "type": "Number",
+          "section": "Validation"
+        },
+        {
+          "id": "Evidence_Blocked_Amount",
+          "name": "Evidence Blocked Amount",
+          "type": "Number",
+          "section": "Validation"
+        },
+        {
+          "id": "Duplicate_Amount",
+          "name": "Duplicate Amount",
+          "type": "Number",
+          "section": "Validation"
+        },
+        {
+          "id": "Write_off_Amount",
+          "name": "Write-off Amount",
+          "type": "Number",
+          "section": "Validation"
+        },
+        {
+          "id": "Validation_Note",
+          "name": "Validation Note",
+          "type": "Textarea",
+          "section": "Validation"
+        },
+        {
+          "id": "Write_off_Decision_Note",
+          "name": "Write-off Decision Note",
+          "type": "Textarea",
+          "section": "Write-off Decision"
+        },
+        {
+          "id": "Write_off_Approved_On",
+          "name": "Write-off Approved On",
+          "type": "Date",
+          "section": "Write-off Decision"
+        },
+        {
+          "id": "Settled_Amount",
+          "name": "Settled Amount",
+          "type": "Number",
+          "section": "Settlement"
+        },
+        {
+          "id": "Recovered_Amount",
+          "name": "Recovered Amount",
+          "type": "Number",
+          "section": "Settlement"
+        },
+        {
+          "id": "Written_Off_Amount",
+          "name": "Written Off Amount",
+          "type": "Number",
+          "section": "Settlement"
+        },
+        {
+          "id": "Settlement_Completed_On",
+          "name": "Settlement Completed On",
+          "type": "Date",
+          "section": "Settlement"
+        },
+        {
+          "id": "Settlement_Note",
+          "name": "Settlement Note",
+          "type": "Textarea",
+          "section": "Settlement"
+        }
+      ],
       "workflow": {
         "steps": [
           {
@@ -2078,7 +5355,238 @@
         "ent-claim-line"
       ],
       "rationale": "Repeating sub-record of a Process — separate dataform (probe Q1/Q2); line status moves independently of the claim step (some lines settle straight through while others are disputed).",
-      "fields": []
+      "fields": [
+        {
+          "id": "Claim_Line_Title",
+          "name": "Claim Line Title",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Line_Order",
+          "name": "Line Order",
+          "type": "Number"
+        },
+        {
+          "id": "Claim",
+          "name": "Claim",
+          "type": "Reference",
+          "required": true,
+          "ref": "PG Claim",
+          "lookup": [
+            {
+              "name": "Claim Title",
+              "id": "Claim_Title",
+              "type": "Text"
+            },
+            {
+              "name": "Claim Reference",
+              "id": "Claim_Reference",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Promotion_Line",
+          "name": "Promotion Line",
+          "type": "Reference",
+          "ref": "PG Promotion Line",
+          "lookup": [
+            {
+              "name": "Line Title",
+              "id": "Line_Title",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "SKU",
+          "name": "SKU",
+          "type": "Reference",
+          "ref": "PG SKU",
+          "lookup": [
+            {
+              "name": "SKU Name",
+              "id": "SKU_Name",
+              "type": "Text"
+            },
+            {
+              "name": "SKU Code",
+              "id": "SKU_Code",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Store",
+          "name": "Store",
+          "type": "Reference",
+          "ref": "PG Store",
+          "lookup": [
+            {
+              "name": "Store Name",
+              "id": "Store_Name",
+              "type": "Text"
+            },
+            {
+              "name": "Store Code",
+              "id": "Store_Code",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Claimed_Description",
+          "name": "Claimed Description",
+          "type": "Text"
+        },
+        {
+          "id": "Claimed_Mechanic",
+          "name": "Claimed Mechanic",
+          "type": "Text"
+        },
+        {
+          "id": "Claimed_Quantity",
+          "name": "Claimed Quantity",
+          "type": "Number"
+        },
+        {
+          "id": "Claimed_Rate",
+          "name": "Claimed Rate",
+          "type": "Number"
+        },
+        {
+          "id": "Claimed_Amount",
+          "name": "Claimed Amount",
+          "type": "Number",
+          "required": true
+        },
+        {
+          "id": "Expected_Amount",
+          "name": "Expected Amount",
+          "type": "Number"
+        },
+        {
+          "id": "Amount_Variance",
+          "name": "Amount Variance",
+          "type": "Number",
+          "formula": "Claimed_Amount - Expected_Amount"
+        },
+        {
+          "id": "Match_Confidence",
+          "name": "Match Confidence",
+          "type": "Number"
+        },
+        {
+          "id": "Plan_Check",
+          "name": "Plan Check",
+          "type": "Select",
+          "referredList": "PG Check Result"
+        },
+        {
+          "id": "Evidence_Check",
+          "name": "Evidence Check",
+          "type": "Select",
+          "referredList": "PG Check Result"
+        },
+        {
+          "id": "ERP_Check",
+          "name": "ERP Check",
+          "type": "Select",
+          "referredList": "PG Check Result"
+        },
+        {
+          "id": "Evidence_Stores_Verified",
+          "name": "Evidence Stores Verified",
+          "type": "Number"
+        },
+        {
+          "id": "Evidence_Stores_Required",
+          "name": "Evidence Stores Required",
+          "type": "Number"
+        },
+        {
+          "id": "Evidence_Blocked_Amount",
+          "name": "Evidence Blocked Amount",
+          "type": "Number"
+        },
+        {
+          "id": "Duplicate_Flag",
+          "name": "Duplicate Flag",
+          "type": "Boolean"
+        },
+        {
+          "id": "Duplicate_Of_Reference",
+          "name": "Duplicate Of Reference",
+          "type": "Text"
+        },
+        {
+          "id": "Claim_Line_Status",
+          "name": "Claim Line Status",
+          "type": "Select",
+          "required": true,
+          "referredList": "PG Claim Line Status"
+        },
+        {
+          "id": "Accepted_Amount",
+          "name": "Accepted Amount",
+          "type": "Number"
+        },
+        {
+          "id": "Disputed_Amount",
+          "name": "Disputed Amount",
+          "type": "Number"
+        },
+        {
+          "id": "Recovered_Amount",
+          "name": "Recovered Amount",
+          "type": "Number"
+        },
+        {
+          "id": "Written_Off_Amount",
+          "name": "Written Off Amount",
+          "type": "Number"
+        },
+        {
+          "id": "Decision_Reason",
+          "name": "Decision Reason",
+          "type": "Textarea"
+        },
+        {
+          "id": "Decided_By",
+          "name": "Decided By",
+          "type": "Select",
+          "referredList": "PG Actor Type"
+        },
+        {
+          "id": "Decided_By_Name",
+          "name": "Decided By Name",
+          "type": "Text"
+        },
+        {
+          "id": "Decided_At",
+          "name": "Decided At",
+          "type": "DateTime"
+        },
+        {
+          "id": "Settlement",
+          "name": "Settlement",
+          "type": "Reference",
+          "ref": "PG Settlement",
+          "lookup": [
+            {
+              "name": "Settlement Title",
+              "id": "Settlement_Title",
+              "type": "Text"
+            },
+            {
+              "name": "Credit Note Reference",
+              "id": "Credit_Note_Reference",
+              "type": "Text"
+            }
+          ]
+        }
+      ]
     },
     {
       "name": "PG Match Result",
@@ -2088,7 +5596,126 @@
         "ent-match-result"
       ],
       "rationale": "Kept separate from the claim line so every re-match by the Exception Queue Worker is auditable (BR14, BR17).",
-      "fields": []
+      "fields": [
+        {
+          "id": "Match_Title",
+          "name": "Match Title",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Claim_Line",
+          "name": "Claim Line",
+          "type": "Reference",
+          "required": true,
+          "ref": "PG Claim Line",
+          "lookup": [
+            {
+              "name": "Claim Line Title",
+              "id": "Claim_Line_Title",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Match_Attempt",
+          "name": "Match Attempt",
+          "type": "Number"
+        },
+        {
+          "id": "Matched_At",
+          "name": "Matched At",
+          "type": "DateTime"
+        },
+        {
+          "id": "Matched_By",
+          "name": "Matched By",
+          "type": "Select",
+          "referredList": "PG Actor Type"
+        },
+        {
+          "id": "Matching_Agent",
+          "name": "Matching Agent",
+          "type": "Select",
+          "referredList": "PG Agent"
+        },
+        {
+          "id": "Plan_Check",
+          "name": "Plan Check",
+          "type": "Select",
+          "referredList": "PG Check Result"
+        },
+        {
+          "id": "Evidence_Check",
+          "name": "Evidence Check",
+          "type": "Select",
+          "referredList": "PG Check Result"
+        },
+        {
+          "id": "ERP_Check",
+          "name": "ERP Check",
+          "type": "Select",
+          "referredList": "PG Check Result"
+        },
+        {
+          "id": "Claimed_Amount",
+          "name": "Claimed Amount",
+          "type": "Number"
+        },
+        {
+          "id": "Expected_Amount",
+          "name": "Expected Amount",
+          "type": "Number"
+        },
+        {
+          "id": "Variance_Amount",
+          "name": "Variance Amount",
+          "type": "Number",
+          "formula": "Claimed_Amount - Expected_Amount"
+        },
+        {
+          "id": "Tolerance_Pct_Applied",
+          "name": "Tolerance Pct Applied",
+          "type": "Number"
+        },
+        {
+          "id": "Confidence_Score",
+          "name": "Confidence Score",
+          "type": "Number"
+        },
+        {
+          "id": "Match_Outcome",
+          "name": "Match Outcome",
+          "type": "Select",
+          "required": true,
+          "referredList": "PG Match Outcome"
+        },
+        {
+          "id": "Rules_Trace",
+          "name": "Rules Trace",
+          "type": "Textarea"
+        },
+        {
+          "id": "Explanation",
+          "name": "Explanation",
+          "type": "Textarea"
+        },
+        {
+          "id": "Is_Current",
+          "name": "Is Current",
+          "type": "Boolean"
+        },
+        {
+          "id": "AI_Model",
+          "name": "AI Model",
+          "type": "Text"
+        },
+        {
+          "id": "AI_Generated_At",
+          "name": "AI Generated At",
+          "type": "DateTime"
+        }
+      ]
     },
     {
       "name": "PG Settlement",
@@ -2098,7 +5725,130 @@
         "ent-settlement"
       ],
       "rationale": "Document-of-record produced by an approved decision; approval lives in the claim step and the STP policy. Many straight-through settlements per claim cannot each be a routed item.",
-      "fields": []
+      "fields": [
+        {
+          "id": "Settlement_Title",
+          "name": "Settlement Title",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Settlement_Number",
+          "name": "Settlement Number",
+          "type": "SequenceNumber",
+          "prefix": "CN-",
+          "padding": "0001"
+        },
+        {
+          "id": "Credit_Note_Reference",
+          "name": "Credit Note Reference",
+          "type": "Text"
+        },
+        {
+          "id": "Claim",
+          "name": "Claim",
+          "type": "Reference",
+          "required": true,
+          "ref": "PG Claim",
+          "lookup": [
+            {
+              "name": "Claim Title",
+              "id": "Claim_Title",
+              "type": "Text"
+            },
+            {
+              "name": "Claim Reference",
+              "id": "Claim_Reference",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Settlement_Amount",
+          "name": "Settlement Amount",
+          "type": "Number",
+          "required": true
+        },
+        {
+          "id": "Settled_Line_Count",
+          "name": "Settled Line Count",
+          "type": "Number"
+        },
+        {
+          "id": "Settlement_Route",
+          "name": "Settlement Route",
+          "type": "Select",
+          "required": true,
+          "referredList": "PG Settlement Route"
+        },
+        {
+          "id": "Settled_By",
+          "name": "Settled By",
+          "type": "Select",
+          "referredList": "PG Actor Type"
+        },
+        {
+          "id": "Settled_By_Name",
+          "name": "Settled By Name",
+          "type": "Text"
+        },
+        {
+          "id": "Approved_At",
+          "name": "Approved At",
+          "type": "DateTime"
+        },
+        {
+          "id": "Credit_Note_Text_English",
+          "name": "Credit Note Text English",
+          "type": "Textarea"
+        },
+        {
+          "id": "Credit_Note_Text_Arabic",
+          "name": "Credit Note Text Arabic",
+          "type": "Textarea"
+        },
+        {
+          "id": "Credit_Note_Document",
+          "name": "Credit Note Document",
+          "type": "Attachment"
+        },
+        {
+          "id": "E_Invoice_JSON",
+          "name": "E-Invoice JSON",
+          "type": "Textarea"
+        },
+        {
+          "id": "ERP_Posting_Status",
+          "name": "ERP Posting Status",
+          "type": "Select",
+          "referredList": "PG ERP Posting Status"
+        },
+        {
+          "id": "ERP_Posting_Reference",
+          "name": "ERP Posting Reference",
+          "type": "Text"
+        },
+        {
+          "id": "Posted_At",
+          "name": "Posted At",
+          "type": "DateTime"
+        },
+        {
+          "id": "Idempotency_Key",
+          "name": "Idempotency Key",
+          "type": "Text"
+        },
+        {
+          "id": "Reversed",
+          "name": "Reversed",
+          "type": "Boolean"
+        },
+        {
+          "id": "Reversal_Reason",
+          "name": "Reversal Reason",
+          "type": "Textarea"
+        }
+      ]
     },
     {
       "name": "PG Claim Pack",
@@ -2109,7 +5859,178 @@
         "ent-payment-confirmation"
       ],
       "rationale": "Routed between Claims Analyst and Principal with confirmations — Process. Payment proof and statement of account are fields on its later steps.",
-      "fields": [],
+      "fields": [
+        {
+          "id": "Pack_Title",
+          "name": "Pack Title",
+          "type": "Text",
+          "required": true,
+          "section": "Pack"
+        },
+        {
+          "id": "Pack_Number",
+          "name": "Pack Number",
+          "type": "SequenceNumber",
+          "section": "Pack",
+          "prefix": "CPK-",
+          "padding": "0001"
+        },
+        {
+          "id": "Pack_Reference",
+          "name": "Pack Reference",
+          "type": "Text",
+          "section": "Pack"
+        },
+        {
+          "id": "Principal",
+          "name": "Principal",
+          "type": "Reference",
+          "required": true,
+          "section": "Pack",
+          "ref": "PG Principal",
+          "lookup": [
+            {
+              "name": "Principal Name",
+              "id": "Principal_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Promotion",
+          "name": "Promotion",
+          "type": "Reference",
+          "section": "Pack",
+          "ref": "PG Promotion",
+          "lookup": [
+            {
+              "name": "Promotion Title",
+              "id": "Promotion_Title",
+              "type": "Text"
+            },
+            {
+              "name": "Promotion Reference",
+              "id": "Promotion_Reference",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Pack_Cadence",
+          "name": "Pack Cadence",
+          "type": "Select",
+          "section": "Pack",
+          "referredList": "PG Pack Cadence"
+        },
+        {
+          "id": "Pack_Period_From",
+          "name": "Pack Period From",
+          "type": "Date",
+          "section": "Pack"
+        },
+        {
+          "id": "Pack_Period_To",
+          "name": "Pack Period To",
+          "type": "Date",
+          "section": "Pack"
+        },
+        {
+          "id": "Pack_Amount",
+          "name": "Pack Amount",
+          "type": "Number",
+          "section": "Pack"
+        },
+        {
+          "id": "Promotion_Count",
+          "name": "Promotion Count",
+          "type": "Number",
+          "section": "Pack"
+        },
+        {
+          "id": "Evidence_Coverage_Pct",
+          "name": "Evidence Coverage Pct",
+          "type": "Number",
+          "section": "Pack"
+        },
+        {
+          "id": "Uplift_Pct",
+          "name": "Uplift Pct",
+          "type": "Number",
+          "section": "Pack"
+        },
+        {
+          "id": "Pack_Summary",
+          "name": "Pack Summary",
+          "type": "Textarea",
+          "section": "Pack"
+        },
+        {
+          "id": "Principal_Decision_Note",
+          "name": "Principal Decision Note",
+          "type": "Textarea",
+          "section": "Principal Confirmation"
+        },
+        {
+          "id": "Principal_Confirmed_On",
+          "name": "Principal Confirmed On",
+          "type": "Date",
+          "section": "Principal Confirmation"
+        },
+        {
+          "id": "Confirmed_Amount",
+          "name": "Confirmed Amount",
+          "type": "Number",
+          "section": "Principal Confirmation"
+        },
+        {
+          "id": "Statement_Number",
+          "name": "Statement Number",
+          "type": "Text",
+          "section": "Statement of Account"
+        },
+        {
+          "id": "Statement_Date",
+          "name": "Statement Date",
+          "type": "Date",
+          "section": "Statement of Account"
+        },
+        {
+          "id": "Statement_Amount",
+          "name": "Statement Amount",
+          "type": "Number",
+          "section": "Statement of Account"
+        },
+        {
+          "id": "Statement_Document",
+          "name": "Statement Document",
+          "type": "Attachment",
+          "section": "Statement of Account"
+        },
+        {
+          "id": "Payment_Amount",
+          "name": "Payment Amount",
+          "type": "Number",
+          "section": "Payment"
+        },
+        {
+          "id": "Payment_Date",
+          "name": "Payment Date",
+          "type": "Date",
+          "section": "Payment"
+        },
+        {
+          "id": "Payment_Reference",
+          "name": "Payment Reference",
+          "type": "Text",
+          "section": "Payment"
+        },
+        {
+          "id": "Payment_Proof",
+          "name": "Payment Proof",
+          "type": "Attachment",
+          "section": "Payment"
+        }
+      ],
       "workflow": {
         "steps": [
           {
@@ -2181,7 +6102,98 @@
         "ent-claim-pack"
       ],
       "rationale": "Monthly cadence (D10) puts several promotions in one pack — a separate line dataform (probe Q1).",
-      "fields": []
+      "fields": [
+        {
+          "id": "Pack_Line_Title",
+          "name": "Pack Line Title",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Claim_Pack",
+          "name": "Claim Pack",
+          "type": "Reference",
+          "required": true,
+          "ref": "PG Claim Pack",
+          "lookup": [
+            {
+              "name": "Pack Title",
+              "id": "Pack_Title",
+              "type": "Text"
+            },
+            {
+              "name": "Pack Reference",
+              "id": "Pack_Reference",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Promotion",
+          "name": "Promotion",
+          "type": "Reference",
+          "required": true,
+          "ref": "PG Promotion",
+          "lookup": [
+            {
+              "name": "Promotion Title",
+              "id": "Promotion_Title",
+              "type": "Text"
+            },
+            {
+              "name": "Promotion Reference",
+              "id": "Promotion_Reference",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Planned_Spend",
+          "name": "Planned Spend",
+          "type": "Number"
+        },
+        {
+          "id": "Actual_Spend",
+          "name": "Actual Spend",
+          "type": "Number"
+        },
+        {
+          "id": "Claimed_Amount",
+          "name": "Claimed Amount",
+          "type": "Number"
+        },
+        {
+          "id": "Confirmed_Amount",
+          "name": "Confirmed Amount",
+          "type": "Number"
+        },
+        {
+          "id": "Stores_Verified",
+          "name": "Stores Verified",
+          "type": "Number"
+        },
+        {
+          "id": "Stores_Total",
+          "name": "Stores Total",
+          "type": "Number"
+        },
+        {
+          "id": "Evidence_Coverage_Pct",
+          "name": "Evidence Coverage Pct",
+          "type": "Number"
+        },
+        {
+          "id": "Uplift_Pct",
+          "name": "Uplift Pct",
+          "type": "Number"
+        },
+        {
+          "id": "Pack_Line_Status",
+          "name": "Pack Line Status",
+          "type": "Select",
+          "referredList": "PG Pack Line Status"
+        }
+      ]
     },
     {
       "name": "PG Dispute",
@@ -2192,7 +6204,197 @@
         "ent-dispute"
       ],
       "rationale": "Status tracking a person moves (no fixed routing) — a Board, as approved. Card numbers come from the board Prefix (SequenceNumber on a Case is plan-gated).",
-      "fields": [],
+      "fields": [
+        {
+          "id": "Promotion",
+          "name": "Promotion",
+          "type": "Reference",
+          "required": true,
+          "ref": "PG Promotion",
+          "lookup": [
+            {
+              "name": "Promotion Title",
+              "id": "Promotion_Title",
+              "type": "Text"
+            },
+            {
+              "name": "Promotion Reference",
+              "id": "Promotion_Reference",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Claim",
+          "name": "Claim",
+          "type": "Reference",
+          "ref": "PG Claim",
+          "lookup": [
+            {
+              "name": "Claim Title",
+              "id": "Claim_Title",
+              "type": "Text"
+            },
+            {
+              "name": "Claim Reference",
+              "id": "Claim_Reference",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Claim_Line",
+          "name": "Claim Line",
+          "type": "Reference",
+          "ref": "PG Claim Line",
+          "lookup": [
+            {
+              "name": "Claim Line Title",
+              "id": "Claim_Line_Title",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Claim_Pack",
+          "name": "Claim Pack",
+          "type": "Reference",
+          "ref": "PG Claim Pack",
+          "lookup": [
+            {
+              "name": "Pack Title",
+              "id": "Pack_Title",
+              "type": "Text"
+            },
+            {
+              "name": "Pack Reference",
+              "id": "Pack_Reference",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Counterparty",
+          "name": "Counterparty",
+          "type": "Select",
+          "required": true,
+          "referredList": "PG Counterparty"
+        },
+        {
+          "id": "Raised_By",
+          "name": "Raised By",
+          "type": "Select",
+          "referredList": "PG Dispute Party"
+        },
+        {
+          "id": "Dispute_Reason",
+          "name": "Dispute Reason",
+          "type": "Select",
+          "required": true,
+          "referredList": "PG Dispute Reason"
+        },
+        {
+          "id": "Disputed_Amount",
+          "name": "Disputed Amount",
+          "type": "Number"
+        },
+        {
+          "id": "Recovered_Amount",
+          "name": "Recovered Amount",
+          "type": "Number"
+        },
+        {
+          "id": "Accepted_Amount",
+          "name": "Accepted Amount",
+          "type": "Number"
+        },
+        {
+          "id": "Written_Off_Amount",
+          "name": "Written Off Amount",
+          "type": "Number"
+        },
+        {
+          "id": "Raised_At",
+          "name": "Raised At",
+          "type": "DateTime"
+        },
+        {
+          "id": "SLA_Days",
+          "name": "SLA Days",
+          "type": "Number"
+        },
+        {
+          "id": "SLA_Due_Date",
+          "name": "SLA Due Date",
+          "type": "Date"
+        },
+        {
+          "id": "Escalated",
+          "name": "Escalated",
+          "type": "Number"
+        },
+        {
+          "id": "Escalated_To_Name",
+          "name": "Escalated To Name",
+          "type": "Text"
+        },
+        {
+          "id": "Dispute_Owner_Name",
+          "name": "Dispute Owner Name",
+          "type": "Text"
+        },
+        {
+          "id": "Letter_Text_English",
+          "name": "Letter Text English",
+          "type": "Textarea"
+        },
+        {
+          "id": "Letter_Text_Arabic",
+          "name": "Letter Text Arabic",
+          "type": "Textarea"
+        },
+        {
+          "id": "Letter_Sent_At",
+          "name": "Letter Sent At",
+          "type": "DateTime"
+        },
+        {
+          "id": "Counterparty_Response",
+          "name": "Counterparty Response",
+          "type": "Textarea"
+        },
+        {
+          "id": "Responded_At",
+          "name": "Responded At",
+          "type": "DateTime"
+        },
+        {
+          "id": "Resolution_Outcome",
+          "name": "Resolution Outcome",
+          "type": "Select",
+          "referredList": "PG Resolution Outcome"
+        },
+        {
+          "id": "Resolved_At",
+          "name": "Resolved At",
+          "type": "DateTime"
+        },
+        {
+          "id": "Resolution_Note",
+          "name": "Resolution Note",
+          "type": "Textarea"
+        },
+        {
+          "id": "AI_Model",
+          "name": "AI Model",
+          "type": "Text"
+        },
+        {
+          "id": "AI_Generated_At",
+          "name": "AI Generated At",
+          "type": "DateTime"
+        }
+      ],
       "statuses": [
         {
           "name": "Raised",
@@ -2308,7 +6510,132 @@
         "ent-performance-actuals"
       ],
       "rationale": "External system-of-record facts (BR15), labelled simulated; links to the promotion by soft key (promo number), as a real ERP would.",
-      "fields": []
+      "fields": [
+        {
+          "id": "Invoice_Number",
+          "name": "Invoice Number",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Invoice_Date",
+          "name": "Invoice Date",
+          "type": "Date",
+          "required": true
+        },
+        {
+          "id": "Invoice_Type",
+          "name": "Invoice Type",
+          "type": "Select",
+          "referredList": "PG Invoice Type"
+        },
+        {
+          "id": "Retail_Partner",
+          "name": "Retail Partner",
+          "type": "Reference",
+          "required": true,
+          "ref": "PG Retail Partner",
+          "lookup": [
+            {
+              "name": "Retail Partner Name",
+              "id": "Retail_Partner_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Store",
+          "name": "Store",
+          "type": "Reference",
+          "required": true,
+          "ref": "PG Store",
+          "lookup": [
+            {
+              "name": "Store Name",
+              "id": "Store_Name",
+              "type": "Text"
+            },
+            {
+              "name": "Store Code",
+              "id": "Store_Code",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "SKU",
+          "name": "SKU",
+          "type": "Reference",
+          "required": true,
+          "ref": "PG SKU",
+          "lookup": [
+            {
+              "name": "SKU Name",
+              "id": "SKU_Name",
+              "type": "Text"
+            },
+            {
+              "name": "SKU Code",
+              "id": "SKU_Code",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Promo_Code",
+          "name": "Promo Code",
+          "type": "Text"
+        },
+        {
+          "id": "Quantity",
+          "name": "Quantity",
+          "type": "Number"
+        },
+        {
+          "id": "Unit_Price",
+          "name": "Unit Price",
+          "type": "Number"
+        },
+        {
+          "id": "Discount_Per_Unit",
+          "name": "Discount Per Unit",
+          "type": "Number"
+        },
+        {
+          "id": "Gross_Amount",
+          "name": "Gross Amount",
+          "type": "Number",
+          "formula": "Quantity * Unit_Price"
+        },
+        {
+          "id": "Discount_Amount",
+          "name": "Discount Amount",
+          "type": "Number",
+          "formula": "Quantity * Discount_Per_Unit"
+        },
+        {
+          "id": "Net_Amount",
+          "name": "Net Amount",
+          "type": "Number",
+          "formula": "Quantity * Unit_Price - Quantity * Discount_Per_Unit"
+        },
+        {
+          "id": "ERP_Order_Reference",
+          "name": "ERP Order Reference",
+          "type": "Text"
+        },
+        {
+          "id": "Data_Source",
+          "name": "Data Source",
+          "type": "Select",
+          "referredList": "PG Data Source"
+        },
+        {
+          "id": "Is_Simulated",
+          "name": "Is Simulated",
+          "type": "Boolean"
+        }
+      ]
     },
     {
       "name": "PG Sell-Out",
@@ -2318,7 +6645,94 @@
         "ent-performance-actuals"
       ],
       "rationale": "Fact table feeding forecast (F1), claim sanity checks and the review baseline (F10).",
-      "fields": []
+      "fields": [
+        {
+          "id": "Sell_Out_Title",
+          "name": "Sell-Out Title",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Store",
+          "name": "Store",
+          "type": "Reference",
+          "required": true,
+          "ref": "PG Store",
+          "lookup": [
+            {
+              "name": "Store Name",
+              "id": "Store_Name",
+              "type": "Text"
+            },
+            {
+              "name": "Store Code",
+              "id": "Store_Code",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "SKU",
+          "name": "SKU",
+          "type": "Reference",
+          "required": true,
+          "ref": "PG SKU",
+          "lookup": [
+            {
+              "name": "SKU Name",
+              "id": "SKU_Name",
+              "type": "Text"
+            },
+            {
+              "name": "SKU Code",
+              "id": "SKU_Code",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Week_Start",
+          "name": "Week Start",
+          "type": "Date",
+          "required": true
+        },
+        {
+          "id": "Units_Sold",
+          "name": "Units Sold",
+          "type": "Number"
+        },
+        {
+          "id": "Sales_Value",
+          "name": "Sales Value",
+          "type": "Number"
+        },
+        {
+          "id": "Average_Price",
+          "name": "Average Price",
+          "type": "Number"
+        },
+        {
+          "id": "Is_Promo_Week",
+          "name": "Is Promo Week",
+          "type": "Boolean"
+        },
+        {
+          "id": "Promo_Code",
+          "name": "Promo Code",
+          "type": "Text"
+        },
+        {
+          "id": "Data_Source",
+          "name": "Data Source",
+          "type": "Select",
+          "referredList": "PG Data Source"
+        },
+        {
+          "id": "Is_Simulated",
+          "name": "Is Simulated",
+          "type": "Boolean"
+        }
+      ]
     },
     {
       "name": "PG Scorecard",
@@ -2329,7 +6743,161 @@
         "ent-performance-actuals"
       ],
       "rationale": "Written once at Review by domain/ + AI; read by the cockpit, the Next-Cycle Planner and BR11 checks.",
-      "fields": []
+      "fields": [
+        {
+          "id": "Scorecard_Title",
+          "name": "Scorecard Title",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Promotion",
+          "name": "Promotion",
+          "type": "Reference",
+          "required": true,
+          "ref": "PG Promotion",
+          "lookup": [
+            {
+              "name": "Promotion Title",
+              "id": "Promotion_Title",
+              "type": "Text"
+            },
+            {
+              "name": "Promotion Reference",
+              "id": "Promotion_Reference",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Mechanic",
+          "name": "Mechanic",
+          "type": "Reference",
+          "ref": "PG Mechanic",
+          "lookup": [
+            {
+              "name": "Mechanic Name",
+              "id": "Mechanic_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Scorecard_Scope",
+          "name": "Scorecard Scope",
+          "type": "Select",
+          "required": true,
+          "referredList": "PG Scorecard Scope"
+        },
+        {
+          "id": "Planned_Spend",
+          "name": "Planned Spend",
+          "type": "Number"
+        },
+        {
+          "id": "Actual_Spend",
+          "name": "Actual Spend",
+          "type": "Number"
+        },
+        {
+          "id": "Spend_Variance",
+          "name": "Spend Variance",
+          "type": "Number",
+          "formula": "Actual_Spend - Planned_Spend"
+        },
+        {
+          "id": "Planned_Volume",
+          "name": "Planned Volume",
+          "type": "Number"
+        },
+        {
+          "id": "Actual_Volume",
+          "name": "Actual Volume",
+          "type": "Number"
+        },
+        {
+          "id": "Baseline_Volume",
+          "name": "Baseline Volume",
+          "type": "Number"
+        },
+        {
+          "id": "Incremental_Volume",
+          "name": "Incremental Volume",
+          "type": "Number"
+        },
+        {
+          "id": "Cannibalisation_Volume",
+          "name": "Cannibalisation Volume",
+          "type": "Number"
+        },
+        {
+          "id": "Post_Promo_Dip_Volume",
+          "name": "Post-Promo Dip Volume",
+          "type": "Number"
+        },
+        {
+          "id": "Net_Incremental_Volume",
+          "name": "Net Incremental Volume",
+          "type": "Number",
+          "formula": "Incremental_Volume - Cannibalisation_Volume - Post_Promo_Dip_Volume"
+        },
+        {
+          "id": "Baselined_Uplift_Pct",
+          "name": "Baselined Uplift Pct",
+          "type": "Number"
+        },
+        {
+          "id": "Trade_ROI",
+          "name": "Trade ROI",
+          "type": "Number"
+        },
+        {
+          "id": "Effectiveness_Score",
+          "name": "Effectiveness Score",
+          "type": "Number"
+        },
+        {
+          "id": "Evidence_Coverage_Pct",
+          "name": "Evidence Coverage Pct",
+          "type": "Number"
+        },
+        {
+          "id": "Mechanic_Verdict",
+          "name": "Mechanic Verdict",
+          "type": "Select",
+          "referredList": "PG Mechanic Verdict"
+        },
+        {
+          "id": "Reviewed_On",
+          "name": "Reviewed On",
+          "type": "Date"
+        },
+        {
+          "id": "Reviewed_Before_Next_Cycle",
+          "name": "Reviewed Before Next Cycle",
+          "type": "Boolean"
+        },
+        {
+          "id": "AI_Verdict_Narrative",
+          "name": "AI Verdict Narrative",
+          "type": "Textarea"
+        },
+        {
+          "id": "AI_Caveats",
+          "name": "AI Caveats",
+          "type": "Textarea"
+        },
+        {
+          "id": "AI_Model",
+          "name": "AI Model",
+          "type": "Text"
+        },
+        {
+          "id": "AI_Generated_At",
+          "name": "AI Generated At",
+          "type": "DateTime"
+        }
+      ]
     },
     {
       "name": "PG Agent Run",
@@ -2339,7 +6907,178 @@
         "ent-agent-run"
       ],
       "rationale": "Agents are not roles (D6); every run is a record (BR17). Also carries nudges (target person) shown in the merchandiser's Today view.",
-      "fields": []
+      "fields": [
+        {
+          "id": "Run_Title",
+          "name": "Run Title",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Agent",
+          "name": "Agent",
+          "type": "Select",
+          "required": true,
+          "referredList": "PG Agent"
+        },
+        {
+          "id": "Trigger_Type",
+          "name": "Trigger Type",
+          "type": "Select",
+          "referredList": "PG Trigger Type"
+        },
+        {
+          "id": "Trigger_Detail",
+          "name": "Trigger Detail",
+          "type": "Text"
+        },
+        {
+          "id": "Started_At",
+          "name": "Started At",
+          "type": "DateTime"
+        },
+        {
+          "id": "Finished_At",
+          "name": "Finished At",
+          "type": "DateTime"
+        },
+        {
+          "id": "Run_Outcome",
+          "name": "Run Outcome",
+          "type": "Select",
+          "required": true,
+          "referredList": "PG Run Outcome"
+        },
+        {
+          "id": "Actions_Summary",
+          "name": "Actions Summary",
+          "type": "Textarea"
+        },
+        {
+          "id": "Inputs_JSON",
+          "name": "Inputs JSON",
+          "type": "Textarea"
+        },
+        {
+          "id": "Actions_JSON",
+          "name": "Actions JSON",
+          "type": "Textarea"
+        },
+        {
+          "id": "Records_Touched",
+          "name": "Records Touched",
+          "type": "Number"
+        },
+        {
+          "id": "Value_Handled",
+          "name": "Value Handled",
+          "type": "Number"
+        },
+        {
+          "id": "Record_Type",
+          "name": "Record Type",
+          "type": "Select",
+          "referredList": "PG Record Type"
+        },
+        {
+          "id": "Record_Id",
+          "name": "Record Id",
+          "type": "Text"
+        },
+        {
+          "id": "Record_Number",
+          "name": "Record Number",
+          "type": "Text"
+        },
+        {
+          "id": "Policy_Values_Applied",
+          "name": "Policy Values Applied",
+          "type": "Textarea"
+        },
+        {
+          "id": "Confidence",
+          "name": "Confidence",
+          "type": "Number"
+        },
+        {
+          "id": "Escalated_To_Role",
+          "name": "Escalated To Role",
+          "type": "Text"
+        },
+        {
+          "id": "Escalation_Note",
+          "name": "Escalation Note",
+          "type": "Textarea"
+        },
+        {
+          "id": "Undo_Reference",
+          "name": "Undo Reference",
+          "type": "Text"
+        },
+        {
+          "id": "Undone",
+          "name": "Undone",
+          "type": "Boolean"
+        },
+        {
+          "id": "Undone_At",
+          "name": "Undone At",
+          "type": "DateTime"
+        },
+        {
+          "id": "Idempotency_Key",
+          "name": "Idempotency Key",
+          "type": "Text"
+        },
+        {
+          "id": "AI_Tag",
+          "name": "AI Tag",
+          "type": "Select",
+          "referredList": "PG AI Tag"
+        },
+        {
+          "id": "AI_Model",
+          "name": "AI Model",
+          "type": "Text"
+        },
+        {
+          "id": "Tokens_In",
+          "name": "Tokens In",
+          "type": "Number"
+        },
+        {
+          "id": "Tokens_Out",
+          "name": "Tokens Out",
+          "type": "Number"
+        },
+        {
+          "id": "Is_Nudge",
+          "name": "Is Nudge",
+          "type": "Boolean"
+        },
+        {
+          "id": "Nudge_Target_Email",
+          "name": "Nudge Target Email",
+          "type": "Text"
+        },
+        {
+          "id": "Nudge_Message",
+          "name": "Nudge Message",
+          "type": "Textarea"
+        },
+        {
+          "id": "Nudge_Language",
+          "name": "Nudge Language",
+          "type": "Select",
+          "referredList": "PG Language"
+        },
+        {
+          "id": "Nudge_Status",
+          "name": "Nudge Status",
+          "type": "Select",
+          "referredList": "PG Nudge Status"
+        }
+      ]
     },
     {
       "name": "PG AI Output",
@@ -2347,7 +7086,115 @@
       "description": "Stored AI output for any record: feature, model, time, basis, JSON output, narrative, tag (AI / AI + rules), confidence.",
       "from_entity": [],
       "rationale": "AI output is stored on the record (spec §3) without depending on process step permissions — a process header field is writable only at its step.",
-      "fields": []
+      "fields": [
+        {
+          "id": "Output_Title",
+          "name": "Output Title",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "AI_Feature",
+          "name": "AI Feature",
+          "type": "Select",
+          "required": true,
+          "referredList": "PG AI Feature"
+        },
+        {
+          "id": "Record_Type",
+          "name": "Record Type",
+          "type": "Select",
+          "referredList": "PG Record Type"
+        },
+        {
+          "id": "Record_Id",
+          "name": "Record Id",
+          "type": "Text"
+        },
+        {
+          "id": "Record_Number",
+          "name": "Record Number",
+          "type": "Text"
+        },
+        {
+          "id": "AI_Tag",
+          "name": "AI Tag",
+          "type": "Select",
+          "referredList": "PG AI Tag"
+        },
+        {
+          "id": "Output_Text",
+          "name": "Output Text",
+          "type": "Textarea"
+        },
+        {
+          "id": "Output_Text_Arabic",
+          "name": "Output Text Arabic",
+          "type": "Textarea"
+        },
+        {
+          "id": "Output_JSON",
+          "name": "Output JSON",
+          "type": "Textarea"
+        },
+        {
+          "id": "Rules_Verdict",
+          "name": "Rules Verdict",
+          "type": "Select",
+          "referredList": "PG Brief Verdict"
+        },
+        {
+          "id": "AI_Recommendation",
+          "name": "AI Recommendation",
+          "type": "Select",
+          "referredList": "PG Brief Verdict"
+        },
+        {
+          "id": "Confidence",
+          "name": "Confidence",
+          "type": "Number"
+        },
+        {
+          "id": "Sources",
+          "name": "Sources",
+          "type": "Textarea"
+        },
+        {
+          "id": "AI_Model",
+          "name": "AI Model",
+          "type": "Text"
+        },
+        {
+          "id": "Generated_At",
+          "name": "Generated At",
+          "type": "DateTime"
+        },
+        {
+          "id": "Tokens_In",
+          "name": "Tokens In",
+          "type": "Number"
+        },
+        {
+          "id": "Tokens_Out",
+          "name": "Tokens Out",
+          "type": "Number"
+        },
+        {
+          "id": "Is_Current",
+          "name": "Is Current",
+          "type": "Boolean"
+        },
+        {
+          "id": "Supersedes_Id",
+          "name": "Supersedes Id",
+          "type": "Text"
+        },
+        {
+          "id": "Generated_By_Name",
+          "name": "Generated By Name",
+          "type": "Text"
+        }
+      ]
     },
     {
       "name": "PG Activity Log",
@@ -2357,7 +7204,107 @@
         "ent-agent-run"
       ],
       "rationale": "BR14 across humans and agents; the Promotion 360 Activity tab reads it. Never updated or deleted.",
-      "fields": []
+      "fields": [
+        {
+          "id": "Log_Title",
+          "name": "Log Title",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Occurred_At",
+          "name": "Occurred At",
+          "type": "DateTime",
+          "required": true
+        },
+        {
+          "id": "Actor_Type",
+          "name": "Actor Type",
+          "type": "Select",
+          "required": true,
+          "referredList": "PG Actor Type"
+        },
+        {
+          "id": "Actor_Name",
+          "name": "Actor Name",
+          "type": "Text"
+        },
+        {
+          "id": "Actor_Role",
+          "name": "Actor Role",
+          "type": "Text"
+        },
+        {
+          "id": "Agent",
+          "name": "Agent",
+          "type": "Select",
+          "referredList": "PG Agent"
+        },
+        {
+          "id": "Agent_Run",
+          "name": "Agent Run",
+          "type": "Reference",
+          "ref": "PG Agent Run",
+          "lookup": [
+            {
+              "name": "Run Title",
+              "id": "Run_Title",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Action",
+          "name": "Action",
+          "type": "Text"
+        },
+        {
+          "id": "Record_Type",
+          "name": "Record Type",
+          "type": "Select",
+          "referredList": "PG Record Type"
+        },
+        {
+          "id": "Record_Id",
+          "name": "Record Id",
+          "type": "Text"
+        },
+        {
+          "id": "Record_Number",
+          "name": "Record Number",
+          "type": "Text"
+        },
+        {
+          "id": "Detail",
+          "name": "Detail",
+          "type": "Textarea"
+        },
+        {
+          "id": "Reason",
+          "name": "Reason",
+          "type": "Textarea"
+        },
+        {
+          "id": "Confidence",
+          "name": "Confidence",
+          "type": "Number"
+        },
+        {
+          "id": "Amount",
+          "name": "Amount",
+          "type": "Number"
+        },
+        {
+          "id": "Before_Value",
+          "name": "Before Value",
+          "type": "Text"
+        },
+        {
+          "id": "After_Value",
+          "name": "After Value",
+          "type": "Text"
+        }
+      ]
     },
     {
       "name": "PG AI Conversation",
@@ -2367,7 +7314,113 @@
         "ent-ai-conversation"
       ],
       "rationale": "Stores F11/F12 output; serves the Executive copilot journey.",
-      "fields": []
+      "fields": [
+        {
+          "id": "Conversation_Title",
+          "name": "Conversation Title",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Persona",
+          "name": "Persona",
+          "type": "Select",
+          "referredList": "PG Persona"
+        },
+        {
+          "id": "User_Email",
+          "name": "User Email",
+          "type": "Text"
+        },
+        {
+          "id": "Session_Id",
+          "name": "Session Id",
+          "type": "Text"
+        },
+        {
+          "id": "Page_Context",
+          "name": "Page Context",
+          "type": "Text"
+        },
+        {
+          "id": "Record_Type",
+          "name": "Record Type",
+          "type": "Select",
+          "referredList": "PG Record Type"
+        },
+        {
+          "id": "Record_Id",
+          "name": "Record Id",
+          "type": "Text"
+        },
+        {
+          "id": "Record_Number",
+          "name": "Record Number",
+          "type": "Text"
+        },
+        {
+          "id": "Question",
+          "name": "Question",
+          "type": "Textarea"
+        },
+        {
+          "id": "Answer",
+          "name": "Answer",
+          "type": "Textarea"
+        },
+        {
+          "id": "Chart_Spec_JSON",
+          "name": "Chart Spec JSON",
+          "type": "Textarea"
+        },
+        {
+          "id": "Tools_Called",
+          "name": "Tools Called",
+          "type": "Text"
+        },
+        {
+          "id": "Action_Taken",
+          "name": "Action Taken",
+          "type": "Text"
+        },
+        {
+          "id": "Action_Confirmed",
+          "name": "Action Confirmed",
+          "type": "Boolean"
+        },
+        {
+          "id": "Mode",
+          "name": "Mode",
+          "type": "Select",
+          "referredList": "PG Conversation Mode"
+        },
+        {
+          "id": "Language",
+          "name": "Language",
+          "type": "Select",
+          "referredList": "PG Language"
+        },
+        {
+          "id": "AI_Model",
+          "name": "AI Model",
+          "type": "Text"
+        },
+        {
+          "id": "Asked_At",
+          "name": "Asked At",
+          "type": "DateTime"
+        },
+        {
+          "id": "Tokens_In",
+          "name": "Tokens In",
+          "type": "Number"
+        },
+        {
+          "id": "Tokens_Out",
+          "name": "Tokens Out",
+          "type": "Number"
+        }
+      ]
     },
     {
       "name": "PG AI Settings",
@@ -2377,7 +7430,61 @@
         "ent-ai-settings"
       ],
       "rationale": "Holds the POC Gemini key if O2 is approved (CAFM D65) — must stay Admin-only, so policy knobs live in PG Policy instead.",
-      "fields": []
+      "fields": [
+        {
+          "id": "Setting_Name",
+          "name": "Setting Name",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Setting_Key",
+          "name": "Setting Key",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Setting_Value",
+          "name": "Setting Value",
+          "type": "Text"
+        },
+        {
+          "id": "Numeric_Value",
+          "name": "Numeric Value",
+          "type": "Number"
+        },
+        {
+          "id": "Secret_Value",
+          "name": "Secret Value",
+          "type": "Text"
+        },
+        {
+          "id": "Is_Enabled",
+          "name": "Is Enabled",
+          "type": "Boolean"
+        },
+        {
+          "id": "Calls_Today",
+          "name": "Calls Today",
+          "type": "Number"
+        },
+        {
+          "id": "Last_Self_Test_At",
+          "name": "Last Self-Test At",
+          "type": "DateTime"
+        },
+        {
+          "id": "Self_Test_Result",
+          "name": "Self-Test Result",
+          "type": "Select",
+          "referredList": "PG Self-Test Result"
+        },
+        {
+          "id": "Setting_Notes",
+          "name": "Setting Notes",
+          "type": "Textarea"
+        }
+      ]
     }
   ],
   "childTables": [],
