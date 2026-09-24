@@ -1,0 +1,25 @@
+// Assembles the seed world once. Callers always get a fresh deep copy, so no one can mutate the seed.
+import type { World } from "@/domain/types";
+import { activity, agentRuns } from "./agents";
+import { claimLines, claims, matchResults } from "./claims";
+import { evidence, storeReadiness, storeVisits, tradeTerms } from "./execution";
+import { aiOutputs, nextCycleRecommendations, scorecards } from "./learning";
+import { agentPolicies, aiSettings, authorityRules, brands, categories, mechanics, policies, principals, seasonalWindows, skus } from "./masters";
+import { envelopeRequests, supportEnvelopes, tradeBudgets } from "./money";
+import { retailPartners, stores } from "./partners";
+import { people } from "./people";
+import { promotionLines, promotions } from "./promotions";
+import { erpInvoices, sellOut } from "./sellout";
+import { claimPacks, creditNotes, disputes, paymentConfirmations, settlements } from "./settlements";
+
+const SEED_WORLD: World = {
+  principals, brands, categories, skus, retailPartners, stores, mechanics, seasonalWindows, authorityRules, policies, agentPolicies, people,
+  tradeBudgets, supportEnvelopes, envelopeRequests, promotions, promotionLines, tradeTerms, storeReadiness, storeVisits, evidence, sellOut,
+  erpInvoices, claims, claimLines, matchResults, disputes, settlements, creditNotes, claimPacks, paymentConfirmations, scorecards,
+  nextCycleRecommendations, agentRuns, aiOutputs, activity, aiConversations: [], aiSettings
+};
+
+/** The deterministic seed world, authored around DEMO_DESIGN_NOW (not yet shifted to today). */
+export function buildSeedWorld(): World {
+  return structuredClone(SEED_WORLD);
+}
