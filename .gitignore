@@ -17,3 +17,5 @@ engine/
 reference/
 MEMORY.md
 MEMORY-REMOTE.md
+# Kissflow plugin telemetry (rewritten by hooks)
+runs/*/timeline.jsonl
