@@ -1,0 +1,104 @@
+{
+ "IDP connector (Intelligent Document Processing)": {
+  "id": "Connector_Parse_Document",
+  "version": "1.0.0",
+  "status": 200,
+  "triggers": [],
+  "actions": [
+   "Autofill a process form",
+   "Autofill a board form",
+   "Autofill a dataform",
+   "Create dataset records",
+   "Map data to a custom JSON schema"
+  ]
+ },
+ "Gemini": {
+  "id": "CoDjkYSiYG0i",
+  "version": "1.0.2",
+  "status": 200,
+  "triggers": [],
+  "actions": [
+   "Generate content",
+   "Generate meeting notes",
+   "Generate email draft",
+   "Categorize content",
+   "Validate data",
+   "Translate content",
+   "Compare two documents",
+   "Custom prompt",
+   "Summarize document",
+   "Analyze image"
+  ]
+ },
+ "SAP S/4HANA": {
+  "id": "CoBUO23jijUq",
+  "version": "1.0.0",
+  "status": 200,
+  "triggers": [],
+  "actions": [
+   "Create a purchase requisition",
+   "Make an API request",
+   "Fetch vendor list",
+   "Fetch material master data"
+  ]
+ },
+ "XE.com": {
+  "id": "Co4_Ew8Hs3Be",
+  "version": "1.0.0",
+  "status": 200,
+  "triggers": [],
+  "actions": [
+   "Convert currency"
+  ]
+ },
+ "Twilio": {
+  "id": "Co4w9wPWmT37",
+  "version": "1.1.0",
+  "status": 200,
+  "triggers": [],
+  "actions": [
+   "Send an SMS",
+   "Send a WhatsApp message"
+  ]
+ },
+ "Microsoft Teams": {
+  "id": "Co4J2aYQfplx",
+  "version": "1.0.0",
+  "status": 200,
+  "triggers": [],
+  "actions": [
+   "Create a channel",
+   "Send a channel message",
+   "Send a chat message"
+  ]
+ },
+ "Kissflow Dataform": {
+  "id": "Co4mIEiAdtSb",
+  "version": "1.5.4",
+  "status": 200,
+  "triggers": [
+   "When an item is added to a dataform",
+   "When an item is updated in a dataform",
+   "When an item is deleted in a dataform"
+  ],
+  "actions": [
+   "Create and submit an item",
+   "Update an item",
+   "Fetch an item",
+   "Fetch one or more items",
+   "Delete an item"
+  ]
+ },
+ "Scheduler by Kissflow": {
+  "id": "Co9f6DM76TrrP",
+  "version": "1.0.7",
+  "status": 200,
+  "triggers": [
+   "Schedule daily",
+   "Schedule weekly",
+   "Schedule monthly",
+   "Schedule yearly"
+  ],
+  "actions": []
+ }
+}

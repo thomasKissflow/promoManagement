@@ -1,0 +1,359 @@
+{
+  "app": "Promotion_Management_POC_A00",
+  "at": "2026-09-24T18:22:35.218Z",
+  "appInfo": {
+    "status": "Draft",
+    "name": "Promotion Management - POC",
+    "description": ""
+  },
+  "flows": {
+    "form": {
+      "status": 200,
+      "items": []
+    },
+    "process": {
+      "status": 200,
+      "items": []
+    },
+    "case": {
+      "status": 200,
+      "items": []
+    },
+    "list": {
+      "status": 200,
+      "items": []
+    }
+  },
+  "roles": {
+    "status": 200,
+    "items": [
+      {
+        "id": "RoEFdm9Be9Ng",
+        "name": "Admin"
+      },
+      {
+        "id": "RoEFdm9H8VZv",
+        "name": "User"
+      }
+    ]
+  },
+  "connectors": {
+    "status": 200,
+    "items": [
+      {
+        "id": "Co7JrfRtSRz2",
+        "name": "Zendesk",
+        "version": "1.0.3"
+      },
+      {
+        "id": "Co4Ij2MHK3j2",
+        "name": "FreshBooks",
+        "version": "1.0.0"
+      },
+      {
+        "id": "Co4J2aYQfplx",
+        "name": "Microsoft Teams",
+        "version": "1.0.0"
+      },
+      {
+        "id": "Co4J4S_wYmuC",
+        "name": "Microsoft Excel",
+        "version": "1.1.1"
+      },
+      {
+        "id": "Co4OouVEj7rp",
+        "name": "Recruitee",
+        "version": "1.0.0"
+      },
+      {
+        "id": "Co4PwpuLi3QQ",
+        "name": "ActiveCampaign ",
+        "version": "1.0.0"
+      },
+      {
+        "id": "Co4_Ew8Hs3Be",
+        "name": "XE.com",
+        "version": "1.0.0"
+      },
+      {
+        "id": "Co4_FEJfAAu3",
+        "name": "Click Send",
+        "version": "1.0.0"
+      },
+      {
+        "id": "Co4dBqXp4cuL",
+        "name": "Adobe Sign",
+        "version": "1.0.7"
+      },
+      {
+        "id": "Co4hul5ilHia",
+        "name": "Salesforce",
+        "version": "1.0.0"
+      },
+      {
+        "id": "Co4m9q4JUbkV",
+        "name": "Run script",
+        "version": "1.0.0"
+      },
+      {
+        "id": "Co4mIEiAdtSb",
+        "name": "Kissflow Dataform",
+        "version": "1.5.4"
+      },
+      {
+        "id": "Co4tcpbpBaXO",
+        "name": "Entra ID",
+        "version": "1.0.1"
+      },
+      {
+        "id": "Co4w9wPWmT37",
+        "name": "Twilio",
+        "version": "1.1.0"
+      },
+      {
+        "id": "Co6SpqPir1WA",
+        "name": "DocuSign",
+        "version": "2.3.0"
+      },
+      {
+        "id": "Co6uG4vKQvqp",
+        "name": "Kissflow Notification",
+        "version": "1.0.0"
+      },
+      {
+        "id": "Co4IgpnO2P9q",
+        "name": "Expensify",
+        "version": "1.0.0"
+      },
+      {
+        "id": "Co7VWbcrzw4v",
+        "name": "Custom trigger by Kissflow",
+        "version": "1.0.0"
+      },
+      {
+        "id": "Co8A7iDxkdXH",
+        "name": "Google Chat",
+        "version": "1.2.0"
+      },
+      {
+        "id": "Co8NH5tcJgka",
+        "name": "External data object",
+        "version": "1.0.3"
+      },
+      {
+        "id": "Co8sTsibVz7b",
+        "name": "Oracle NetSuite",
+        "version": "1.0.0"
+      },
+      {
+        "id": "Co8zpIjXyxB5",
+        "name": "Microsoft Dynamics 365 Business Central",
+        "version": "1.0.0"
+      },
+      {
+        "id": "Co98nnMWTjW6",
+        "name": "SAP Business ByDesign",
+        "version": "1.0.1"
+      },
+      {
+        "id": "Connector_SFTP",
+        "name": "SFTP connector",
+        "version": "1.0.0"
+      },
+      {
+        "id": "Connector_Delay",
+        "name": "Delay connector",
+        "version": "1.0.0"
+      },
+      {
+        "id": "CoB46yeNysbE",
+        "name": "monday.com",
+        "version": "1.0.0"
+      },
+      {
+        "id": "Connector_Parse_Document",
+        "name": "IDP connector (Intelligent Document Processing)",
+        "version": "1.0.0"
+      },
+      {
+        "id": "CoBUO23jijUq",
+        "name": "SAP S/4HANA",
+        "version": "1.0.0"
+      },
+      {
+        "id": "CoBnae2owlwA",
+        "name": "Open AI",
+        "version": "1.0.0"
+      },
+      {
+        "id": "CoDO3v4le3Tq",
+        "name": "Cryptography",
+        "version": "1.0.0"
+      },
+      {
+        "id": "CoDjkYSiYG0i",
+        "name": "Gemini",
+        "version": "1.0.2"
+      },
+      {
+        "id": "CoNLdujwh5Xyl",
+        "name": "Google Calendar",
+        "version": "1.0.5"
+      },
+      {
+        "id": "Coowt2xE4WH9S",
+        "name": "Webhooks by Kissflow",
+        "version": "1.0.0"
+      },
+      {
+        "id": "CoTw_5MLD2yHg",
+        "name": "HTTP",
+        "version": "2.0.0"
+      },
+      {
+        "id": "ComaBsL8ZTSMM",
+        "name": "Kissflow Process",
+        "version": "3.7.6"
+      },
+      {
+        "id": "Coos7CEreA4UF",
+        "name": "Kissflow Dataset",
+        "version": "2.0.14"
+      },
+      {
+        "id": "Control",
+        "name": "Control",
+        "version": "2.0.0"
+      },
+      {
+        "id": "Co9f6DM76TrrP",
+        "name": "Scheduler by Kissflow",
+        "version": "1.0.7"
+      },
+      {
+        "id": "CoDZUv42Y_PsK",
+        "name": "User details",
+        "version": "2.0.10"
+      },
+      {
+        "id": "CoJnm4JVRSdMd",
+        "name": "Kissflow Board",
+        "version": "2.1.0"
+      },
+      {
+        "id": "CoMvQT15PDdVK",
+        "name": "Kissflow Project",
+        "version": "2.0.5"
+      },
+      {
+        "id": "CodG_WyMgVjM6",
+        "name": "Microsoft Outlook",
+        "version": "2.0.9"
+      },
+      {
+        "id": "Cof7gz5OSnxkK",
+        "name": "Gmail",
+        "version": "2.1.1"
+      },
+      {
+        "id": "Co8HQJe0MLyus",
+        "name": "Quickbooks",
+        "version": "2.0.0"
+      },
+      {
+        "id": "CozZIPj9qPytj",
+        "name": "Google Sheets",
+        "version": "3.0.0"
+      },
+      {
+        "id": "CobiCJRprVZSH",
+        "name": "HubSpot",
+        "version": "1.0.2"
+      },
+      {
+        "id": "CouSvsXaWxswq",
+        "name": "Slack",
+        "version": "2.0.1"
+      },
+      {
+        "id": "CoOj46v9fVh37",
+        "name": "Email",
+        "version": "1.0.6"
+      },
+      {
+        "id": "CoxXrTIjVfYcC",
+        "name": "Salesmate",
+        "version": "1.0.0"
+      },
+      {
+        "id": "CosmA94FjA77l",
+        "name": "SOAP",
+        "version": "1.0.1"
+      },
+      {
+        "id": "CoHmUZosv2NzQ",
+        "name": "Google Drive",
+        "version": "1.2.2"
+      },
+      {
+        "id": "Coe5R4mr_B6kH",
+        "name": "Xero",
+        "version": "1.0.8"
+      },
+      {
+        "id": "Co_o3oAH7zB3k",
+        "name": "Dropbox",
+        "version": "1.0.0"
+      },
+      {
+        "id": "Co4GHgnNvIc4",
+        "name": "Asana",
+        "version": "1.1.2"
+      },
+      {
+        "id": "Co4HBnKN9jx0",
+        "name": "Microsoft OneDrive",
+        "version": "1.0.1"
+      },
+      {
+        "id": "Co4HKJdNDQ0t",
+        "name": "MailChimp",
+        "version": "1.0.0"
+      },
+      {
+        "id": "Co4IGHUZ3_ny",
+        "name": "Okta",
+        "version": "1.0.0"
+      },
+      {
+        "id": "Co4IGr2LefsF",
+        "name": "Jira Software Cloud",
+        "version": "1.2.6"
+      },
+      {
+        "id": "Co4IJ54CzqTU",
+        "name": "Smartsheet",
+        "version": "1.0.3"
+      },
+      {
+        "id": "Co4IKnzH_Rak",
+        "name": "Basecamp",
+        "version": "1.0.0"
+      },
+      {
+        "id": "Co4IaI0_rBYE",
+        "name": "Microsoft SharePoint",
+        "version": "1.1.0"
+      },
+      {
+        "id": "Co4IeoWrDClZ",
+        "name": "ServiceNow",
+        "version": "1.0.0"
+      }
+    ]
+  },
+  "customUi": {
+    "status": 200,
+    "items": []
+  }
+}
