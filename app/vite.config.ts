@@ -28,5 +28,5 @@ export default defineConfig({
   build: { target: "es2022", chunkSizeWarningLimit: 1500 },
   server: { port: 5192, host: "127.0.0.1", strictPort: true },
   optimizeDeps: { include: ["react", "react-dom", "react-dom/client", "react-router-dom", "@radix-ui/react-dialog", "@radix-ui/react-dropdown-menu", "@radix-ui/react-popover", "@radix-ui/react-tabs", "@radix-ui/react-tooltip", "lucide-react", "clsx", "tailwind-merge"] },
-  test: { environment: "node", include: ["src/**/*.test.ts"] }
+  test: { environment: "node", include: ["src/**/*.test.{ts,tsx}"] }
 });
