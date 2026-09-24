@@ -22,7 +22,7 @@ export function TabsTrigger({ value, children }: { value: string; children: Reac
 
 export function TabsContent({ value, children, className }: { value: string; children: ReactNode; className?: string }) {
   return (
-    <T.Content value={value} className={cn("pt-4 focus-visible:outline-none", className)}>
+    <T.Content value={value} className={cn("pt-4", className)}>
       {children}
     </T.Content>
   );
