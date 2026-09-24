@@ -1,0 +1,91 @@
+import { describe, expect, it } from "vitest";
+import { DEMO_DESIGN_NOW } from "./constants";
+import { evidence, storeReadiness, storeVisits, tradeTerms } from "./execution";
+import { policies } from "./masters";
+import { stores } from "./partners";
+import { promotions } from "./promotions";
+import { buildSellOut, erpInvoices, sellOut, WEEK_STARTS } from "./sellout";
+
+const fullyVerified = (promotionId: string) => evidence.filter((e) => e.promotionId === promotionId && e.verdicts.every((v) => v.state === "pass"));
+const storeName = (id: string) => stores.find((s) => s.id === id)?.name;
+const units = (skuId: string, partnerId: string, from: string, to: string) =>
+  sellOut.filter((r) => r.skuId === skuId && r.partnerId === partnerId && r.weekStart >= from && r.weekStart <= to).reduce((a, r) => a + r.units, 0);
+
+function metres(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const rad = Math.PI / 180;
+  const a = Math.sin(((lat2 - lat1) * rad) / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(((lng2 - lng1) * rad) / 2) ** 2;
+  return 2 * 6_371_000 * Math.asin(Math.sqrt(a));
+}
+
+describe("seed execution", () => {
+  it("proves Summer Chill display in 11 of 14 stores; Silicon Oasis, Motor City and Al Qusais have no photo and a missed visit", () => {
+    const verified = fullyVerified("PRM-2026-0142");
+    expect(verified).toHaveLength(11);
+    expect(verified.map((e) => storeName(e.storeId))).toContain("Palmgate Al Barsha");
+    const blocked = storeVisits.filter((v) => v.promotionId === "PRM-2026-0142" && v.status === "missed").map((v) => storeName(v.storeId));
+    expect(blocked.sort()).toEqual(["Palmgate Al Qusais", "Palmgate Motor City", "Palmgate Silicon Oasis"]);
+    expect(evidence.filter((e) => e.promotionId === "PRM-2026-0142")).toHaveLength(11);
+  });
+  it("shows Back to School Hair Care in market: 12 verified, 1 price issue, Mirdif not yet visited", () => {
+    expect(fullyVerified("PRM-2026-0149")).toHaveLength(12);
+    const issue = evidence.filter((e) => e.promotionId === "PRM-2026-0149" && e.verdicts.some((v) => v.state === "warn"));
+    expect(issue.map((e) => storeName(e.storeId))).toEqual(["Palmgate Deira"]);
+    const mirdif = storeVisits.find((v) => v.promotionId === "PRM-2026-0149" && v.storeId === "st-pg-mirdif");
+    expect(mirdif?.status).toBe("scheduled");
+    expect(evidence.some((e) => e.promotionId === "PRM-2026-0149" && e.storeId === "st-pg-mirdif")).toBe(false);
+  });
+  it("gives Joel three visits today", () => {
+    const today = DEMO_DESIGN_NOW.slice(0, 10);
+    expect(storeVisits.filter((v) => v.merchandiserId === "ps-joel" && v.scheduledFor.startsWith(today) && v.status === "scheduled")).toHaveLength(3);
+  });
+  it("keeps every geofence verdict consistent with the photo location", () => {
+    const radius = policies[0].geofenceRadiusM;
+    for (const e of evidence) {
+      const s = stores.find((x) => x.id === e.storeId);
+      if (s === undefined) throw new Error(e.storeId);
+      expect(e.geofence === "inside").toBe(metres(e.lat, e.lng, s.lat, s.lng) <= radius);
+    }
+  });
+  it("has terms for every approved promotion and readiness windows open for Autumn Crisps Display", () => {
+    const decided = promotions.filter((p) => p.status === "approved" || p.status === "closed");
+    expect(tradeTerms).toHaveLength(decided.length);
+    expect(tradeTerms.find((t) => t.promotionId === "PRM-2026-0152")?.status).toBe("sent");
+    const rd = storeReadiness.filter((r) => r.promotionId === "PRM-2026-0153");
+    expect(rd).toHaveLength(14);
+    expect(rd.filter((r) => r.confirmedQty === null)).toHaveLength(5);
+    expect(rd.filter((r) => r.erpStockQty < r.plannedQty)).toHaveLength(2);
+    for (const r of rd) expect(Date.parse(r.confirmBy)).toBeGreaterThan(Date.parse(DEMO_DESIGN_NOW));
+  });
+});
+
+describe("seed sell-out and ERP", () => {
+  it("has 52 Monday weeks for 24 SKUs × 3 partners, identical on every build", () => {
+    expect(WEEK_STARTS[0]).toBe("2025-09-22T00:00:00+04:00");
+    expect(WEEK_STARTS[51]).toBe("2026-09-14T00:00:00+04:00");
+    for (const w of WEEK_STARTS) expect(new Date(Date.parse(w)).getUTCDay()).toBe(0); // Monday 00:00 Dubai is Sunday 20:00 UTC
+    expect(sellOut).toHaveLength(3_744);
+    expect(buildSellOut()).toEqual(sellOut);
+  });
+  it("hits the Summer Chill sell-through behind the claims exactly", () => {
+    const pg = "rp-palmgate";
+    expect(units("sku-hc-or15", pg, "2026-07-01T00:00:00+04:00", "2026-08-31T00:00:00+04:00")).toBe(14_200);
+    expect(units("sku-hc-lm15", pg, "2026-07-01T00:00:00+04:00", "2026-07-14T00:00:00+04:00")).toBe(3_800);
+    expect(units("sku-hc-lm15", pg, "2026-07-15T00:00:00+04:00", "2026-08-31T00:00:00+04:00")).toBe(13_000);
+    expect(units("sku-hc-ap15", pg, "2026-07-01T00:00:00+04:00", "2026-08-31T00:00:00+04:00")).toBe(12_500);
+  });
+  it("shows cannibalisation of the 1L range and a post-promo dip at Palmgate", () => {
+    const avg = (skuId: string, from: string, to: string) => {
+      const rows = sellOut.filter((r) => r.skuId === skuId && r.partnerId === "rp-palmgate" && r.weekStart >= from && r.weekStart <= to);
+      return rows.reduce((a, r) => a + r.units, 0) / rows.length;
+    };
+    expect(avg("sku-hc-or1", "2026-07-01T00:00:00+04:00", "2026-08-31T00:00:00+04:00")).toBeLessThan(avg("sku-hc-or1", "2026-06-01T00:00:00+04:00", "2026-06-29T00:00:00+04:00"));
+    expect(avg("sku-hc-or15", "2026-09-07T00:00:00+04:00", "2026-09-14T00:00:00+04:00")).toBeLessThan(avg("sku-hc-or15", "2026-05-04T00:00:00+04:00", "2026-06-29T00:00:00+04:00"));
+  });
+  it("invoices enough sell-in for the Summer Chill claims", () => {
+    const sellIn = (skuId: string) => erpInvoices.filter((i) => i.partnerId === "rp-palmgate" && (i.invoiceDate.startsWith("2026-07") || i.invoiceDate.startsWith("2026-08"))).flatMap((i) => i.lines).filter((l) => l.skuId === skuId).reduce((a, l) => a + l.qty, 0);
+    expect(sellIn("sku-hc-or15")).toBeGreaterThanOrEqual(14_200);
+    expect(sellIn("sku-hc-lm15")).toBeGreaterThanOrEqual(16_800);
+    expect(sellIn("sku-hc-ap15")).toBeGreaterThanOrEqual(12_500);
+    expect(erpInvoices).toHaveLength(117);
+  });
+});
