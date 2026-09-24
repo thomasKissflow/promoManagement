@@ -1,0 +1,84 @@
+import type { AgentPolicy, AgentRun, AiConversation, AiOutput, AiSettings, ActivityEntry } from "./agents";
+import type { Claim, ClaimLine, ClaimPack, CreditNote, Dispute, MatchResult, PaymentConfirmation, Settlement } from "./claims";
+import type { RecordKind } from "./common";
+import type { ErpInvoice, Evidence, SellOutWeek, StoreReadiness, StoreVisit, TradeTerms } from "./execution";
+import type { NextCycleRecommendation, Scorecard } from "./learning";
+import type { AuthorityRule, Brand, Category, Mechanic, Policy, Principal, RetailPartner, SeasonalWindow, Sku, Store } from "./master";
+import type { EnvelopeRequest, SupportEnvelope, TradeBudget } from "./money";
+import type { Person } from "./people";
+import type { Promotion, PromotionLine } from "./promotion";
+
+/** The whole data world: every collection the services expose. The seed builds one; the demo store holds one. */
+export interface World {
+  principals: Principal[];
+  brands: Brand[];
+  categories: Category[];
+  skus: Sku[];
+  retailPartners: RetailPartner[];
+  stores: Store[];
+  mechanics: Mechanic[];
+  seasonalWindows: SeasonalWindow[];
+  authorityRules: AuthorityRule[];
+  policies: Policy[];
+  agentPolicies: AgentPolicy[];
+  people: Person[];
+  tradeBudgets: TradeBudget[];
+  supportEnvelopes: SupportEnvelope[];
+  envelopeRequests: EnvelopeRequest[];
+  promotions: Promotion[];
+  promotionLines: PromotionLine[];
+  tradeTerms: TradeTerms[];
+  storeReadiness: StoreReadiness[];
+  storeVisits: StoreVisit[];
+  evidence: Evidence[];
+  sellOut: SellOutWeek[];
+  erpInvoices: ErpInvoice[];
+  claims: Claim[];
+  claimLines: ClaimLine[];
+  matchResults: MatchResult[];
+  disputes: Dispute[];
+  settlements: Settlement[];
+  creditNotes: CreditNote[];
+  claimPacks: ClaimPack[];
+  paymentConfirmations: PaymentConfirmation[];
+  scorecards: Scorecard[];
+  nextCycleRecommendations: NextCycleRecommendation[];
+  agentRuns: AgentRun[];
+  aiOutputs: AiOutput[];
+  activity: ActivityEntry[];
+  aiConversations: AiConversation[];
+  aiSettings: AiSettings[];
+}
+
+export type CollectionKey = keyof World;
+
+export const COLLECTION_KEYS: readonly CollectionKey[] = [
+  "principals", "brands", "categories", "skus", "retailPartners", "stores", "mechanics", "seasonalWindows", "authorityRules", "policies",
+  "agentPolicies", "people", "tradeBudgets", "supportEnvelopes", "envelopeRequests", "promotions", "promotionLines", "tradeTerms",
+  "storeReadiness", "storeVisits", "evidence", "sellOut", "erpInvoices", "claims", "claimLines", "matchResults", "disputes", "settlements",
+  "creditNotes", "claimPacks", "paymentConfirmations", "scorecards", "nextCycleRecommendations", "agentRuns", "aiOutputs", "activity",
+  "aiConversations", "aiSettings"
+];
+
+/** Which collection a RecordRef points into. */
+export const RECORD_KIND_COLLECTION: Record<RecordKind, CollectionKey> = {
+  promotion: "promotions",
+  promotionLine: "promotionLines",
+  envelope: "supportEnvelopes",
+  envelopeRequest: "envelopeRequests",
+  tradeTerms: "tradeTerms",
+  storeReadiness: "storeReadiness",
+  storeVisit: "storeVisits",
+  evidence: "evidence",
+  claim: "claims",
+  claimLine: "claimLines",
+  dispute: "disputes",
+  settlement: "settlements",
+  creditNote: "creditNotes",
+  claimPack: "claimPacks",
+  scorecard: "scorecards",
+  recommendation: "nextCycleRecommendations",
+  agentRun: "agentRuns",
+  agentPolicy: "agentPolicies",
+  aiOutput: "aiOutputs"
+};

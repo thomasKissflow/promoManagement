@@ -1,0 +1,74 @@
+import type { StageKey } from "@/ui/signature/geometry";
+import type { Aed, Id, IsoDateTime } from "./common";
+
+/** The 10 lifecycle stages (LifecycleStrip) plus "closed" after the review. */
+export type PromotionStage = StageKey | "closed";
+
+export type PromotionStatus = "draft" | "pending_funds" | "pending_authority" | "sent_back" | "approved" | "rejected" | "withdrawn" | "closed";
+
+export const PROMOTION_STATUSES: readonly PromotionStatus[] = ["draft", "pending_funds", "pending_authority", "sent_back", "approved", "rejected", "withdrawn", "closed"];
+
+/** BR2: committed = approved + pending. Closed promotions keep consuming their envelope. */
+export const COMMITTING_STATUSES: readonly PromotionStatus[] = ["pending_funds", "pending_authority", "approved", "closed"];
+
+export interface ApprovalEntry {
+  step: "funds" | "authority";
+  decision: "approved" | "approved_with_note" | "sent_back" | "rejected";
+  byId: Id;
+  at: IsoDateTime;
+  note: string | null;
+}
+
+export interface Promotion {
+  id: Id;
+  name: string;
+  principalId: Id;
+  brandId: Id;
+  partnerId: Id;
+  envelopeId: Id;
+  ownerId: Id;
+  seasonalWindowId: Id | null;
+  start: IsoDateTime;
+  end: IsoDateTime;
+  stage: PromotionStage;
+  status: PromotionStatus;
+  origin: "manual" | "agent";
+  /** Set when the Next-Cycle Planner drafted it. */
+  sourceRecommendationId: Id | null;
+  objective: string;
+  successMetric: string;
+  /** The retail partner's side of the three-party agreement, e.g. slots committed. */
+  partnerCommitment: string | null;
+  proposalAgreedAt: IsoDateTime | null;
+  /** Stores in scope (the builder's scope step). */
+  storeIds: Id[];
+  /** Distinct mechanics across the lines (kept equal to the lines by the seed and services). */
+  mechanicIds: Id[];
+  /** Sum of line plannedSpend (kept equal by the seed and services). */
+  plannedSpend: Aed;
+  /** The amount first submitted to the funds step; null until submitted. */
+  requestedSpend: Aed | null;
+  submittedAt: IsoDateTime | null;
+  approvals: ApprovalEntry[];
+  revision: number;
+  createdAt: IsoDateTime;
+}
+
+export interface PromotionLine {
+  id: Id;
+  promotionId: Id;
+  mechanicId: Id;
+  /** Null for store-level lines such as display support. */
+  skuId: Id | null;
+  /** Null for partner-wide lines. */
+  storeId: Id | null;
+  /** In the mechanic's qtyUnit (cases, store-weeks, sessions…). */
+  plannedQty: number;
+  /** AED per qty unit. */
+  unitRate: Aed;
+  /** Always plannedQty × unitRate. */
+  plannedSpend: Aed;
+  /** Sell-out target in cases for store lines; null = not set (the bounce predictor flags it). */
+  targetQty: number | null;
+  note: string | null;
+}

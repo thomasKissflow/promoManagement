@@ -1,0 +1,114 @@
+import type { AiState } from "@/ui/signature/geometry";
+import type { Actor, AgentKey, Id, IsoDateTime, RecordRef, RoleKey } from "./common";
+
+export type { AgentKey };
+
+export interface AgentMeta {
+  key: AgentKey;
+  name: string;
+  tag: "AI + rules" | "Rules + AI explanation" | "Rules";
+  escalatesTo: RoleKey;
+}
+
+/** The eight agents (AI-CATALOGUE §2). */
+export const AGENTS: Record<AgentKey, AgentMeta> = {
+  claim_intake: { key: "claim_intake", name: "Claim Intake", tag: "AI + rules", escalatesTo: "claims" },
+  exception_worker: { key: "exception_worker", name: "Exception Queue Worker", tag: "Rules + AI explanation", escalatesTo: "claims" },
+  straight_through_settler: { key: "straight_through_settler", name: "Straight-Through Settler", tag: "Rules", escalatesTo: "claims" },
+  principal_reporter: { key: "principal_reporter", name: "Principal Reporter", tag: "AI + rules", escalatesTo: "claims" },
+  next_cycle_planner: { key: "next_cycle_planner", name: "Next-Cycle Planner", tag: "AI + rules", escalatesTo: "trade" },
+  budget_guardian: { key: "budget_guardian", name: "Budget Guardian", tag: "Rules + AI explanation", escalatesTo: "finance" },
+  evidence_chaser: { key: "evidence_chaser", name: "Evidence Chaser", tag: "Rules", escalatesTo: "trade" },
+  deadline_shepherd: { key: "deadline_shepherd", name: "Deadline Shepherd", tag: "Rules", escalatesTo: "trade" }
+};
+export const AGENT_KEYS = Object.keys(AGENTS) as AgentKey[];
+
+export interface AgentPolicy {
+  id: Id;
+  agent: AgentKey;
+  enabled: boolean;
+  /** Thresholds and value limits, editable in the Agent console. */
+  values: Record<string, number>;
+}
+
+export type UndoKind = "void_claim" | "reopen_line" | "reverse_settlement" | "discard_draft" | "release_hold" | "reopen_window";
+
+/** One agent action: the Agent Run log record (AI-CATALOGUE §2). Append-only; undo sets undoneAt. */
+export interface AgentRun {
+  id: Id;
+  agent: AgentKey;
+  trigger: { kind: "event" | "clock" | "manual"; event: string };
+  inputs: Record<string, string | number | boolean | null>;
+  actions: string[];
+  recordsTouched: RecordRef[];
+  policyApplied: Record<string, number | boolean>;
+  /** Computed by code when the run was made (a stored decision, not re-derived). */
+  confidence: number | null;
+  outcome: "done" | "escalated" | "skipped";
+  escalatedTo: RoleKey | null;
+  undo: { kind: UndoKind; target: RecordRef } | null;
+  undoneAt: IsoDateTime | null;
+  model: string | null;
+  tokens: number | null;
+  idempotencyKey: string;
+  at: IsoDateTime;
+  note: string;
+}
+
+export type AiOutputKind =
+  | "claim_extraction_note"
+  | "match_explanation"
+  | "dispute_letter"
+  | "approval_brief"
+  | "funds_risk_note"
+  | "forecast_narrative"
+  | "review_verdict"
+  | "next_cycle_rationale"
+  | "claim_pack_narrative"
+  | "photo_check_note"
+  | "terms_text"
+  | "reallocation_note";
+
+/** AI text stored on its record (spec §3: the demo never depends on a live call). Numbers inside are inserted by code. */
+export interface AiOutput {
+  id: Id;
+  kind: AiOutputKind;
+  recordRef: RecordRef;
+  /** The AiCard tags (AI-CATALOGUE §0): "AI + rules" when code decided and the model explains. */
+  tag: "AI" | "AI + rules";
+  state: AiState;
+  model: string;
+  basis: string;
+  generatedAt: IsoDateTime;
+  text: string;
+  textAr: string | null;
+}
+
+/** Append-only activity log (BR14). */
+export interface ActivityEntry {
+  id: Id;
+  at: IsoDateTime;
+  actor: Actor;
+  /** Dotted verb, e.g. "promotion.submitted". */
+  action: string;
+  recordRef: RecordRef;
+  summary: string;
+  note: string | null;
+}
+
+export interface AiConversation {
+  id: Id;
+  personId: Id;
+  startedAt: IsoDateTime;
+  turns: Array<{ at: IsoDateTime; from: "user" | "ai"; text: string }>;
+}
+
+export interface AiSettings {
+  id: Id;
+  model: string;
+  liveModel: string;
+  /** Whether a key is configured; the key itself never enters the UI. */
+  keyStatus: "configured" | "not_configured";
+  dailyCallCap: number;
+  features: Record<string, boolean>;
+}
