@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bulletGeometry, envelopeSegments, lifecycleView, proofRingModel, PROMOTION_STAGES } from "./geometry";
+import { aiFooter, bulletGeometry, confidenceTone, envelopeSegments, lifecycleView, proofRingModel, PROMOTION_STAGES, shelfScene } from "./geometry";
 
 describe("proofRingModel", () => {
   it("describes partial coverage with blocked stores", () => {
@@ -59,4 +59,39 @@ describe("bulletGeometry", () => {
   it("converts ratios to percentages", () => expect(bulletGeometry(0.62, 0.5)).toEqual({ fill: 62, tick: 50 }));
   it("clamps overflow", () => expect(bulletGeometry(1.4, 1.2)).toEqual({ fill: 100, tick: 100 }));
   it("omits the tick without a target", () => expect(bulletGeometry(0.3)).toEqual({ fill: 30, tick: undefined }));
+});
+
+describe("confidenceTone", () => {
+  it("bands confidence", () => {
+    expect(confidenceTone(0.96)).toBe("proof");
+    expect(confidenceTone(0.9)).toBe("proof");
+    expect(confidenceTone(0.78)).toBe("attention");
+    expect(confidenceTone(0.4)).toBe("critical");
+  });
+});
+
+describe("shelfScene", () => {
+  const opts = { display: true, priceTag: "promo" as const, brandHue: 30 };
+  it("is deterministic for a seed", () => expect(shelfScene("store-7", opts)).toEqual(shelfScene("store-7", opts)));
+  it("differs between seeds", () => expect(shelfScene("store-7", opts).products).not.toEqual(shelfScene("store-8", opts).products));
+  it("fills three shelves inside the frame", () => {
+    const s = shelfScene("store-7", opts);
+    expect(s.products.length).toBeGreaterThan(12);
+    for (const p of s.products) {
+      expect(p.x).toBeGreaterThanOrEqual(20);
+      expect(p.x + p.w).toBeLessThanOrEqual(180);
+    }
+  });
+  it("shows the promo banner only when the display is up", () => {
+    expect(shelfScene("s", opts).banner).toBe(true);
+    expect(shelfScene("s", { ...opts, display: false }).banner).toBe(false);
+  });
+});
+
+describe("aiFooter", () => {
+  const now = Date.parse("2026-09-24T10:00:00Z");
+  it("labels previews honestly", () => expect(aiFooter({ state: "preview", now })).toBe("AI preview · connects in Phase 7"));
+  it("labels unavailability", () => expect(aiFooter({ state: "unavailable", now })).toBe("AI unavailable · showing computed facts only"));
+  it("shows model, basis and age when ready", () => expect(aiFooter({ state: "ready", model: "Gemini", basis: "2 claims, 3 visits", generatedAt: "2026-09-24T09:58:00Z", now })).toBe("Gemini · basis: 2 claims, 3 visits · 2 min ago"));
+  it("marks stale output", () => expect(aiFooter({ state: "stale", generatedAt: "2026-09-21T10:00:00Z", now })).toBe("Gemini · last generated 3 days ago"));
 });

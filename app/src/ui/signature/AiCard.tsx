@@ -1,0 +1,43 @@
+import type { ReactNode } from "react";
+import { cn } from "@/lib/cn";
+import { aiFooter, type AiState } from "./geometry";
+
+export interface AiCardProps {
+  title: string;
+  tag?: "AI" | "AI + rules";
+  state: AiState;
+  children?: ReactNode;
+  basis?: string;
+  model?: string;
+  generatedAt?: string;
+  rulesVerdict?: ReactNode;
+  sources?: ReactNode;
+  now?: number;
+  className?: string;
+}
+
+/** AI output only (teal is reserved for it). Full hairline border, no side stripe. */
+export function AiCard({ title, tag = "AI", state, children, basis, model, generatedAt, rulesVerdict, sources, now, className }: AiCardProps) {
+  const showBody = state === "ready" || state === "stale";
+  return (
+    <section className={cn("rounded-panel border border-ai-border bg-ai-soft p-3 text-sm", className)} aria-label={`${tag}: ${title}`}>
+      <header className="mb-1.5 flex flex-wrap items-center gap-2">
+        <span className="rounded-[4px] bg-ai px-1.5 py-px text-xs font-semibold text-on-ai">{tag}</span>
+        <span className="font-medium text-ai">{title}</span>
+        {rulesVerdict !== undefined && <span className="ml-auto">{rulesVerdict}</span>}
+      </header>
+      {showBody && children !== undefined && <div className="leading-relaxed text-ink">{children}</div>}
+      {state === "preview" && <p className="leading-relaxed text-ink">This is where the model&apos;s explanation appears once AI is connected. Nothing shown here is AI output yet.</p>}
+      {state === "unavailable" && <p className="leading-relaxed text-ink">The model can&apos;t be reached. The computed facts on this screen are unaffected.</p>}
+      <footer className="mt-2 flex flex-wrap items-center gap-x-3 text-xs text-muted">
+        <span>{aiFooter({ state, model, basis, generatedAt, now: now ?? Date.now() })}</span>
+        {sources !== undefined && showBody && (
+          <details className="group">
+            <summary className="cursor-pointer text-ai hover:underline">Sources</summary>
+            <div className="mt-1 text-ink">{sources}</div>
+          </details>
+        )}
+      </footer>
+    </section>
+  );
+}

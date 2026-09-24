@@ -1,4 +1,7 @@
 // Pure models behind the signature components. Components render; these decide.
+import { hashString, mulberry32 } from "@/lib/rng";
+import { relativeTime } from "@/lib/format";
+
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 
 export interface ProofRingModel {
@@ -83,4 +86,49 @@ export function lifecycleView(current: StageKey, flags: Partial<Record<StageKey,
 
 export function bulletGeometry(progress: number, target?: number): { fill: number; tick: number | undefined } {
   return { fill: clamp01(progress) * 100, tick: target === undefined ? undefined : clamp01(target) * 100 };
+}
+
+export type CheckState = "pass" | "warn" | "fail";
+
+export function confidenceTone(c: number): "proof" | "attention" | "critical" {
+  return c >= 0.9 ? "proof" : c >= 0.7 ? "attention" : "critical";
+}
+
+export interface ShelfOptions {
+  display: boolean;
+  priceTag: "promo" | "old" | "none";
+  brandHue: number;
+}
+export interface ShelfScene {
+  products: Array<{ x: number; y: number; w: number; h: number; hue: number; light: number }>;
+  banner: boolean;
+  priceTag: ShelfOptions["priceTag"];
+}
+
+/** A deterministic, clearly illustrative gondola end (viewBox 200×150). Real photos arrive with the camera flow. */
+export function shelfScene(seed: string, opts: ShelfOptions): ShelfScene {
+  const rnd = mulberry32(hashString(seed));
+  const products: ShelfScene["products"] = [];
+  for (const shelfY of [62, 100, 138]) {
+    let x = 22;
+    for (;;) {
+      const w = 11 + Math.floor(rnd() * 9);
+      const h = 20 + Math.floor(rnd() * 10);
+      if (x + w > 178) break;
+      products.push({ x, y: shelfY - h, w, h, hue: rnd() < 0.72 ? opts.brandHue : Math.floor(rnd() * 360), light: 0.55 + rnd() * 0.2 });
+      x += w + 2;
+    }
+  }
+  return { products, banner: opts.display, priceTag: opts.priceTag };
+}
+
+export type AiState = "ready" | "preview" | "stale" | "unavailable";
+
+export function aiFooter(p: { state: AiState; model?: string; basis?: string; generatedAt?: string; now: number }): string {
+  if (p.state === "preview") return "AI preview · connects in Phase 7";
+  if (p.state === "unavailable") return "AI unavailable · showing computed facts only";
+  const parts = [p.model ?? "Gemini"];
+  if (p.basis !== undefined) parts.push(`basis: ${p.basis}`);
+  if (p.generatedAt !== undefined) parts.push(p.state === "stale" ? `last generated ${relativeTime(p.generatedAt, p.now)}` : relativeTime(p.generatedAt, p.now));
+  return parts.join(" · ");
 }
