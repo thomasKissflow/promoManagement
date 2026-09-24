@@ -401,7 +401,7 @@ async function roleMembership(roleIds, user, { write }) {
     let r = await get(), landed = memberIds(r).includes(user._id), attempts = 0, lastPut = null;
     while (write && !landed && attempts < 3) {
       attempts++;
-      lastPut = (await kf.call("PUT", `/app_role/2/{acc}/${id}${Q}`, { Name: name, _application_id: APP, Users: [{ _id: user._id, Name: user.Name, Kind: "User" }] })).status;
+      lastPut = (await kf.call("PUT", `/app_role/2/{acc}/${id}${Q}`, { Name: name, _application_id: APP, Users: [...(r?.Members ?? r?.Users ?? []).filter((m) => m._id !== user._id).map((m) => ({ _id: m._id, Name: m.Name, Kind: m.Kind ?? "User" })), { _id: user._id, Name: user.Name, Kind: "User" }] })).status; // merge: never drop existing members
       await sleep(1200);
       r = await get(); // verify-then-retry
       landed = memberIds(r).includes(user._id);
