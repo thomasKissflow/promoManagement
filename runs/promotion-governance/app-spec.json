@@ -1521,15 +1521,41 @@
         "steps": [
           {
             "name": "Request",
-            "actor": "Commercial Finance"
+            "actor": "Commercial Finance",
+            "decision": [
+              "Submit"
+            ],
+            "field_permissions": {
+              "Request": "Editable",
+              "Principal Decision": "ReadOnly",
+              "Activation": "ReadOnly"
+            }
           },
           {
             "name": "Principal Approval",
-            "actor": "Principal"
+            "actor": "Principal",
+            "decision": [
+              "Approve",
+              "Send back"
+            ],
+            "field_permissions": {
+              "Request": "ReadOnly",
+              "Principal Decision": "Editable",
+              "Activation": "ReadOnly"
+            }
           },
           {
             "name": "Activation",
-            "actor": "Commercial Finance"
+            "actor": "Commercial Finance",
+            "decision": [
+              "Activate"
+            ],
+            "field_permissions": {
+              "Request": "ReadOnly",
+              "Principal Decision": "ReadOnly",
+              "Activation": "Editable"
+            },
+            "note": "Sets PG Support Envelope / PG Envelope Allocation rows Active/Approved (dataform writes)."
           },
           {
             "name": "Closed"
@@ -1552,7 +1578,25 @@
         "steps": [
           {
             "name": "Proposal",
-            "actor": "Trade Marketing"
+            "actor": "Trade Marketing",
+            "decision": [
+              "Submit"
+            ],
+            "field_permissions": {
+              "Proposal": "Editable",
+              "Principal Agreement": "ReadOnly",
+              "Retail Partner Agreement": "ReadOnly",
+              "Plan": "Editable",
+              "Routing": "ReadOnly",
+              "Funds Decision": "ReadOnly",
+              "Authority Decision": "ReadOnly",
+              "Terms": "ReadOnly",
+              "Acceptance": "ReadOnly",
+              "Execution": "ReadOnly",
+              "Settlement": "ReadOnly",
+              "Review": "ReadOnly"
+            },
+            "note": "StartEvent (Draft; Next-Cycle Planner may pre-create). BR1 envelope gate enforced in the UI before submit."
           },
           {
             "name": "Three-Party Agreement",
@@ -1562,7 +1606,25 @@
                 "steps": [
                   {
                     "name": "Principal Agreement",
-                    "actor": "Principal"
+                    "actor": "Principal",
+                    "decision": [
+                      "Agree",
+                      "Send back"
+                    ],
+                    "field_permissions": {
+                      "Proposal": "ReadOnly",
+                      "Principal Agreement": "Editable",
+                      "Retail Partner Agreement": "ReadOnly",
+                      "Plan": "ReadOnly",
+                      "Routing": "ReadOnly",
+                      "Funds Decision": "ReadOnly",
+                      "Authority Decision": "ReadOnly",
+                      "Terms": "ReadOnly",
+                      "Acceptance": "ReadOnly",
+                      "Execution": "ReadOnly",
+                      "Settlement": "ReadOnly",
+                      "Review": "ReadOnly"
+                    }
                   }
                 ]
               },
@@ -1571,50 +1633,236 @@
                 "steps": [
                   {
                     "name": "Retail Partner Agreement",
-                    "actor": "Retail Partner"
+                    "actor": "Retail Partner",
+                    "decision": [
+                      "Agree",
+                      "Send back"
+                    ],
+                    "field_permissions": {
+                      "Proposal": "ReadOnly",
+                      "Principal Agreement": "ReadOnly",
+                      "Retail Partner Agreement": "Editable",
+                      "Plan": "ReadOnly",
+                      "Routing": "ReadOnly",
+                      "Funds Decision": "ReadOnly",
+                      "Authority Decision": "ReadOnly",
+                      "Terms": "ReadOnly",
+                      "Acceptance": "ReadOnly",
+                      "Execution": "ReadOnly",
+                      "Settlement": "ReadOnly",
+                      "Review": "ReadOnly"
+                    }
                   }
                 ]
               }
-            ]
+            ],
+            "note": "Native Parallel; auto-joins into Build when both arms complete."
           },
           {
             "name": "Build",
-            "actor": "Trade Marketing"
+            "actor": "Trade Marketing",
+            "decision": [
+              "Submit for approval"
+            ],
+            "field_permissions": {
+              "Proposal": "ReadOnly",
+              "Principal Agreement": "ReadOnly",
+              "Retail Partner Agreement": "ReadOnly",
+              "Plan": "Editable",
+              "Routing": "Editable",
+              "Funds Decision": "ReadOnly",
+              "Authority Decision": "ReadOnly",
+              "Terms": "ReadOnly",
+              "Acceptance": "ReadOnly",
+              "Execution": "ReadOnly",
+              "Settlement": "ReadOnly",
+              "Review": "ReadOnly"
+            },
+            "note": "Lines live on PG Promotion Line. Before submit the UI writes Planned Spend, Authority Required (0/1) and Required Authority Level from PG Authority Matrix (BR2/BR3); Budget Guardian hold blocks submit in the UI."
           },
           {
             "name": "Funds Approval",
-            "actor": "Commercial Finance"
+            "actor": "Commercial Finance",
+            "decision": [
+              "Approve",
+              "Send back"
+            ],
+            "field_permissions": {
+              "Proposal": "ReadOnly",
+              "Principal Agreement": "ReadOnly",
+              "Retail Partner Agreement": "ReadOnly",
+              "Plan": "ReadOnly",
+              "Routing": "ReadOnly",
+              "Funds Decision": "Editable",
+              "Authority Decision": "ReadOnly",
+              "Terms": "ReadOnly",
+              "Acceptance": "ReadOnly",
+              "Execution": "ReadOnly",
+              "Settlement": "ReadOnly",
+              "Review": "ReadOnly"
+            },
+            "note": "Always runs (BR3 funds key)."
           },
           {
             "name": "Authority Approval",
-            "actor": "Approver"
+            "actor": "Approver",
+            "condition": "Authority_Required = 1",
+            "decision": [
+              "Approve",
+              "Send back"
+            ],
+            "field_permissions": {
+              "Proposal": "ReadOnly",
+              "Principal Agreement": "ReadOnly",
+              "Retail Partner Agreement": "ReadOnly",
+              "Plan": "ReadOnly",
+              "Routing": "ReadOnly",
+              "Funds Decision": "ReadOnly",
+              "Authority Decision": "Editable",
+              "Terms": "ReadOnly",
+              "Acceptance": "ReadOnly",
+              "Execution": "ReadOnly",
+              "Settlement": "ReadOnly",
+              "Review": "ReadOnly"
+            },
+            "note": "BR3 authority key; skipped when the matrix does not require it. Level enforced by services (ARCH-09)."
           },
           {
             "name": "Publish Terms",
-            "actor": "Trade Marketing"
+            "actor": "Trade Marketing",
+            "decision": [
+              "Publish"
+            ],
+            "field_permissions": {
+              "Proposal": "ReadOnly",
+              "Principal Agreement": "ReadOnly",
+              "Retail Partner Agreement": "ReadOnly",
+              "Plan": "ReadOnly",
+              "Routing": "ReadOnly",
+              "Funds Decision": "ReadOnly",
+              "Authority Decision": "ReadOnly",
+              "Terms": "Editable",
+              "Acceptance": "ReadOnly",
+              "Execution": "ReadOnly",
+              "Settlement": "ReadOnly",
+              "Review": "ReadOnly"
+            },
+            "note": "Plan and Routing ReadOnly from here on (BR4 lock); changes go through PG Plan Change."
           },
           {
             "name": "Terms Acceptance",
-            "actor": "Retail Partner"
+            "actor": "Retail Partner",
+            "decision": [
+              "Accept",
+              "Send back"
+            ],
+            "field_permissions": {
+              "Proposal": "ReadOnly",
+              "Principal Agreement": "ReadOnly",
+              "Retail Partner Agreement": "ReadOnly",
+              "Plan": "ReadOnly",
+              "Routing": "ReadOnly",
+              "Funds Decision": "ReadOnly",
+              "Authority Decision": "ReadOnly",
+              "Terms": "ReadOnly",
+              "Acceptance": "Editable",
+              "Execution": "ReadOnly",
+              "Settlement": "ReadOnly",
+              "Review": "ReadOnly"
+            },
+            "note": "BR18: accept terms + commit slots; completion = Scheduled."
           },
           {
             "name": "Stock Readiness",
-            "actor": "Trade Marketing"
+            "actor": "Trade Marketing",
+            "decision": [
+              "Confirm ready"
+            ],
+            "field_permissions": {
+              "Proposal": "ReadOnly",
+              "Principal Agreement": "ReadOnly",
+              "Retail Partner Agreement": "ReadOnly",
+              "Plan": "ReadOnly",
+              "Routing": "ReadOnly",
+              "Funds Decision": "ReadOnly",
+              "Authority Decision": "ReadOnly",
+              "Terms": "ReadOnly",
+              "Acceptance": "ReadOnly",
+              "Execution": "Editable",
+              "Settlement": "ReadOnly",
+              "Review": "ReadOnly"
+            },
+            "note": "Completes when PG Store Readiness rows are confirmed and variances reconciled (BR12/BR16)."
           },
           {
             "name": "Execution",
-            "actor": "Trade Marketing"
+            "actor": "Trade Marketing",
+            "decision": [
+              "Close execution"
+            ],
+            "field_permissions": {
+              "Proposal": "ReadOnly",
+              "Principal Agreement": "ReadOnly",
+              "Retail Partner Agreement": "ReadOnly",
+              "Plan": "ReadOnly",
+              "Routing": "ReadOnly",
+              "Funds Decision": "ReadOnly",
+              "Authority Decision": "ReadOnly",
+              "Terms": "ReadOnly",
+              "Acceptance": "ReadOnly",
+              "Execution": "Editable",
+              "Settlement": "ReadOnly",
+              "Review": "ReadOnly"
+            },
+            "note": "Visits/evidence on dataforms; completes when the execution window closes."
           },
           {
             "name": "Claim and Settlement",
-            "actor": "Claims Analyst"
+            "actor": "Claims Analyst",
+            "decision": [
+              "Settled"
+            ],
+            "field_permissions": {
+              "Proposal": "ReadOnly",
+              "Principal Agreement": "ReadOnly",
+              "Retail Partner Agreement": "ReadOnly",
+              "Plan": "ReadOnly",
+              "Routing": "ReadOnly",
+              "Funds Decision": "ReadOnly",
+              "Authority Decision": "ReadOnly",
+              "Terms": "ReadOnly",
+              "Acceptance": "ReadOnly",
+              "Execution": "Editable",
+              "Settlement": "Editable",
+              "Review": "ReadOnly"
+            },
+            "note": "Waits on PG Claim items and the PG Claim Pack; BR6 per claim line. Summer Chill sits here in the seed."
           },
           {
             "name": "Review",
-            "actor": "Trade Marketing"
+            "actor": "Trade Marketing",
+            "decision": [
+              "Close review"
+            ],
+            "field_permissions": {
+              "Proposal": "ReadOnly",
+              "Principal Agreement": "ReadOnly",
+              "Retail Partner Agreement": "ReadOnly",
+              "Plan": "ReadOnly",
+              "Routing": "ReadOnly",
+              "Funds Decision": "ReadOnly",
+              "Authority Decision": "ReadOnly",
+              "Terms": "ReadOnly",
+              "Acceptance": "ReadOnly",
+              "Execution": "ReadOnly",
+              "Settlement": "ReadOnly",
+              "Review": "Editable"
+            },
+            "note": "Scorecard to PG Scorecard; completion triggers Next-Cycle Planner (BR11)."
           },
           {
-            "name": "Closed"
+            "name": "Closed",
+            "note": "Explicit terminal (compiles as EndEvent, no assignee)."
           }
         ]
       }
@@ -1642,19 +1890,64 @@
         "steps": [
           {
             "name": "Change Request",
-            "actor": "Trade Marketing"
+            "actor": "Trade Marketing",
+            "decision": [
+              "Submit"
+            ],
+            "field_permissions": {
+              "Change": "Editable",
+              "Routing": "Editable",
+              "Funds Decision": "ReadOnly",
+              "Authority Decision": "ReadOnly",
+              "Apply": "ReadOnly"
+            },
+            "note": "StartEvent. The UI writes Authority Required (0/1) and Required Authority Level for the change before submit (no Build step here, so Routing is editable at Start)."
           },
           {
             "name": "Funds Approval",
-            "actor": "Commercial Finance"
+            "actor": "Commercial Finance",
+            "decision": [
+              "Approve",
+              "Send back"
+            ],
+            "field_permissions": {
+              "Change": "ReadOnly",
+              "Routing": "ReadOnly",
+              "Funds Decision": "Editable",
+              "Authority Decision": "ReadOnly",
+              "Apply": "ReadOnly"
+            }
           },
           {
             "name": "Authority Approval",
-            "actor": "Approver"
+            "actor": "Approver",
+            "condition": "Authority_Required = 1",
+            "decision": [
+              "Approve",
+              "Send back"
+            ],
+            "field_permissions": {
+              "Change": "ReadOnly",
+              "Routing": "ReadOnly",
+              "Funds Decision": "ReadOnly",
+              "Authority Decision": "Editable",
+              "Apply": "ReadOnly"
+            }
           },
           {
             "name": "Apply Change",
-            "actor": "Trade Marketing"
+            "actor": "Trade Marketing",
+            "decision": [
+              "Apply"
+            ],
+            "field_permissions": {
+              "Change": "ReadOnly",
+              "Routing": "ReadOnly",
+              "Funds Decision": "ReadOnly",
+              "Authority Decision": "ReadOnly",
+              "Apply": "Editable"
+            },
+            "note": "Flips proposed PG Promotion Line rows Active / superseded rows Superseded (dataform writes)."
           },
           {
             "name": "Closed"
@@ -1715,19 +2008,61 @@
         "steps": [
           {
             "name": "Intake",
-            "actor": "Claims Analyst"
+            "actor": "Claims Analyst",
+            "decision": [
+              "Submit"
+            ],
+            "field_permissions": {
+              "Intake": "Editable",
+              "Validation": "ReadOnly",
+              "Write-off Decision": "ReadOnly",
+              "Settlement": "ReadOnly"
+            },
+            "note": "StartEvent; Claim Intake agent creates + submits in the analyst's session. Retail Partner never initiates (uploads PG Claim Document)."
           },
           {
             "name": "Validation",
-            "actor": "Claims Analyst"
+            "actor": "Claims Analyst",
+            "decision": [
+              "Complete validation"
+            ],
+            "field_permissions": {
+              "Intake": "ReadOnly",
+              "Validation": "Editable",
+              "Write-off Decision": "ReadOnly",
+              "Settlement": "ReadOnly"
+            },
+            "note": "Per-line accept/dispute/write-off on PG Claim Line; disputes open PG Dispute cards. UI writes Write-off Amount (0 when none) before submit."
           },
           {
             "name": "Write-off Approval",
-            "actor": "Commercial Finance"
+            "actor": "Commercial Finance",
+            "condition": "Write_off_Amount > 0",
+            "decision": [
+              "Approve",
+              "Send back"
+            ],
+            "field_permissions": {
+              "Intake": "ReadOnly",
+              "Validation": "ReadOnly",
+              "Write-off Decision": "Editable",
+              "Settlement": "ReadOnly"
+            },
+            "note": "BR8 second key (controller answer #5: Commercial Finance)."
           },
           {
             "name": "Settlement",
-            "actor": "Claims Analyst"
+            "actor": "Claims Analyst",
+            "decision": [
+              "Settled"
+            ],
+            "field_permissions": {
+              "Intake": "ReadOnly",
+              "Validation": "ReadOnly",
+              "Write-off Decision": "ReadOnly",
+              "Settlement": "Editable"
+            },
+            "note": "Completes when every line is final; credit notes in PG Settlement."
           },
           {
             "name": "Closed"
@@ -1779,19 +2114,58 @@
         "steps": [
           {
             "name": "Prepare",
-            "actor": "Claims Analyst"
+            "actor": "Claims Analyst",
+            "decision": [
+              "Submit"
+            ],
+            "field_permissions": {
+              "Pack": "Editable",
+              "Principal Confirmation": "ReadOnly",
+              "Statement of Account": "ReadOnly",
+              "Payment": "ReadOnly"
+            },
+            "note": "StartEvent (Draft by Principal Reporter agent; analyst submits)."
           },
           {
             "name": "Principal Confirmation",
-            "actor": "Principal"
+            "actor": "Principal",
+            "decision": [
+              "Confirm",
+              "Send back"
+            ],
+            "field_permissions": {
+              "Pack": "ReadOnly",
+              "Principal Confirmation": "Editable",
+              "Statement of Account": "ReadOnly",
+              "Payment": "ReadOnly"
+            },
+            "note": "A disputed pack also opens a PG Dispute card (Counterparty = Principal)."
           },
           {
             "name": "Statement of Account",
-            "actor": "Claims Analyst"
+            "actor": "Claims Analyst",
+            "decision": [
+              "Issue"
+            ],
+            "field_permissions": {
+              "Pack": "ReadOnly",
+              "Principal Confirmation": "ReadOnly",
+              "Statement of Account": "Editable",
+              "Payment": "ReadOnly"
+            }
           },
           {
             "name": "Payment Confirmation",
-            "actor": "Principal"
+            "actor": "Principal",
+            "decision": [
+              "Confirm payment"
+            ],
+            "field_permissions": {
+              "Pack": "ReadOnly",
+              "Principal Confirmation": "ReadOnly",
+              "Statement of Account": "ReadOnly",
+              "Payment": "Editable"
+            }
           },
           {
             "name": "Closed"
@@ -1840,7 +2214,91 @@
           "name": "Written Off",
           "category": "Closed"
         }
-      ]
+      ],
+      "caseflow": {
+        "statuses": [
+          {
+            "name": "Raised",
+            "category": "NotStarted",
+            "is_initial": true
+          },
+          {
+            "name": "With Counterparty",
+            "category": "InProgress"
+          },
+          {
+            "name": "Responded",
+            "category": "InProgress"
+          },
+          {
+            "name": "Resolved",
+            "category": "Closed",
+            "is_terminal": true
+          },
+          {
+            "name": "Written Off",
+            "category": "Closed",
+            "is_terminal": true
+          }
+        ],
+        "transitions": [
+          {
+            "from": "Raised",
+            "to": "With Counterparty",
+            "trigger": "manual",
+            "by": "Claims Analyst",
+            "note": "dispute letter sent; SLA clock starts"
+          },
+          {
+            "from": "Raised",
+            "to": "Resolved",
+            "trigger": "manual",
+            "by": "Claims Analyst",
+            "note": "withdrawn before sending"
+          },
+          {
+            "from": "With Counterparty",
+            "to": "Responded",
+            "trigger": "manual",
+            "by": "Retail Partner | Principal",
+            "note": "counterparty replies / uploads counter-evidence"
+          },
+          {
+            "from": "With Counterparty",
+            "to": "Resolved",
+            "trigger": "manual",
+            "by": "Claims Analyst",
+            "note": "counterparty accepts in full"
+          },
+          {
+            "from": "With Counterparty",
+            "to": "Written Off",
+            "trigger": "manual",
+            "by": "Claims Analyst",
+            "guard": "write-off approved on the PG Claim (BR8)"
+          },
+          {
+            "from": "Responded",
+            "to": "With Counterparty",
+            "trigger": "manual",
+            "by": "Claims Analyst",
+            "note": "another round"
+          },
+          {
+            "from": "Responded",
+            "to": "Resolved",
+            "trigger": "manual",
+            "by": "Claims Analyst"
+          },
+          {
+            "from": "Responded",
+            "to": "Written Off",
+            "trigger": "manual",
+            "by": "Claims Analyst",
+            "guard": "write-off approved on the PG Claim (BR8)"
+          }
+        ]
+      }
     },
     {
       "name": "PG ERP Invoice",
@@ -4845,5 +5303,157 @@
       "PG AI Settings is Admin-only; PG Policy readable by internal roles.",
       "Retail Partner never initiates PG Claim — it uploads a PG Claim Document; the intake agent creates the claim."
     ]
+  },
+  "workflow_meta": {
+    "sections_contract": {
+      "note": "field_permissions are keyed on SECTION names (cascade to member fields). kf-data-architect must place every header field of these processes in one of these sections, named exactly.",
+      "PG Promotion": [
+        "Proposal",
+        "Principal Agreement",
+        "Retail Partner Agreement",
+        "Plan",
+        "Routing",
+        "Funds Decision",
+        "Authority Decision",
+        "Terms",
+        "Acceptance",
+        "Execution",
+        "Settlement",
+        "Review"
+      ],
+      "PG Plan Change": [
+        "Change",
+        "Routing",
+        "Funds Decision",
+        "Authority Decision",
+        "Apply"
+      ],
+      "PG Envelope Request": [
+        "Request",
+        "Principal Decision",
+        "Activation"
+      ],
+      "PG Claim": [
+        "Intake",
+        "Validation",
+        "Write-off Decision",
+        "Settlement"
+      ],
+      "PG Claim Pack": [
+        "Pack",
+        "Principal Confirmation",
+        "Statement of Account",
+        "Payment"
+      ]
+    },
+    "helper_fields_requested": [
+      {
+        "flow": "PG Promotion",
+        "field": "Authority Required",
+        "type": "Number",
+        "section": "Routing",
+        "values": "0|1, default 0",
+        "written_by": "UI/services from PG Authority Matrix before Build submit"
+      },
+      {
+        "flow": "PG Promotion",
+        "field": "Required Authority Level",
+        "type": "Number",
+        "section": "Routing",
+        "written_by": "same"
+      },
+      {
+        "flow": "PG Plan Change",
+        "field": "Authority Required",
+        "type": "Number",
+        "section": "Routing",
+        "values": "0|1, default 0",
+        "written_by": "UI before Change Request submit"
+      },
+      {
+        "flow": "PG Plan Change",
+        "field": "Required Authority Level",
+        "type": "Number",
+        "section": "Routing"
+      },
+      {
+        "flow": "PG Claim",
+        "field": "Write-off Amount",
+        "type": "Number",
+        "section": "Validation",
+        "values": ">= 0, never blank (UI writes 0)",
+        "written_by": "UI before Validation submit"
+      },
+      {
+        "flow": "PG Dispute",
+        "field": "SLA Due Date",
+        "type": "Date",
+        "written_by": "services on Raised->With Counterparty = today + PG Policy dispute SLA days (BR10)"
+      },
+      {
+        "flow": "PG Dispute",
+        "field": "Escalated",
+        "type": "Number",
+        "values": "0|1",
+        "written_by": "Deadline Shepherd on breach"
+      }
+    ],
+    "conditions": [
+      {
+        "flow": "PG Promotion",
+        "step": "Authority Approval",
+        "condition": "Authority_Required = 1",
+        "why": "Number '=' code — the safest compiled comparison (research/13 Q6)"
+      },
+      {
+        "flow": "PG Plan Change",
+        "step": "Authority Approval",
+        "condition": "Authority_Required = 1"
+      },
+      {
+        "flow": "PG Claim",
+        "step": "Write-off Approval",
+        "condition": "Write_off_Amount > 0",
+        "why": "'>' routes only with the apply-ir.mjs comparison-Category fix (Q6); fallback: a Write-off Required 0/1 helper with '='"
+      }
+    ],
+    "slas": [
+      {
+        "applies_to": "PG Dispute (With Counterparty, Responded)",
+        "rule": "BR10",
+        "mechanism": "SLA Due Date field on the card + Deadline Shepherd agent; NOT native SLA (builder-only per CAFM; engine cannot emit it)",
+        "on_breach": "set Escalated = 1, notify Trade Marketing (KAM) and Claims Analyst"
+      },
+      {
+        "applies_to": "PG Store Readiness confirmation window (dataform)",
+        "rule": "BR12",
+        "mechanism": "Deadline Shepherd reminder then lock (services); no native SLA",
+        "on_breach": "window locked"
+      }
+    ],
+    "no_other_slas": "No other time limits are stated in the BRD; process steps carry no native SLA (master §4.6).",
+    "notifications": [
+      {
+        "on": "step-entry (every process step)",
+        "to": "step role",
+        "template": "native Kissflow task assignment"
+      },
+      {
+        "on": "PG Dispute Raised -> With Counterparty",
+        "to": "Retail Partner or Principal (per Counterparty)",
+        "template": "Dispute {DSP-n} on {claim line / pack} needs your response by {SLA Due Date}."
+      },
+      {
+        "on": "PG Dispute SLA breach",
+        "to": "Trade Marketing (KAM), Claims Analyst",
+        "template": "Dispute {DSP-n} is past its SLA ({SLA Due Date}); escalated."
+      },
+      {
+        "on": "PG Promotion Review completed",
+        "to": "Trade Marketing",
+        "template": "Next-Cycle Planner drafted the next promotion from {PRM-n}'s scorecard."
+      }
+    ],
+    "board_actor_note": "Kissflow boards do not restrict transitions by role; 'by' is the intended actor, enforced in the custom UI. Board members needed: Claims Analyst, Retail Partner, Principal, Trade Marketing (+ Executive read) — security designer's grant."
   }
 }

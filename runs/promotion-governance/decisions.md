@@ -181,3 +181,41 @@ engine-gap memory. Ids below are `ARCH-nn` so later stages can cite them.
 - **Ref:** ARCH-25. `app.name` stays "Promotion Management - POC" (the live shell); the product name "Promotion Governance" goes in the description. Renaming the Kissflow app is Thomas's call.
 - **Why:** apply-ir.mjs requires `app.id` to equal the .env app; validation-gate diffs flag an `app` name change.
 - **Status:** proposed
+
+## Stage 2 — workflow (`/author-plan` wave 2, agent **kf-workflow-designer**, 2026-09-25)
+
+Source of truth: `slices/workflow.json`, merged into `forms[].workflow` (5 Processes), `PG Dispute.caseflow`
+and top-level `workflow_meta`. Every process ends in an explicit `Closed` terminal; no Rejected steps
+(native reject/send-back with mandatory comment on every step). Ids `WF-nn`.
+
+### Step field permissions are keyed on SECTIONS — contract for kf-data-architect
+- **Ref:** WF-01. Each process header field must sit in exactly one of these sections (exact names): **PG Promotion** Proposal · Principal Agreement · Retail Partner Agreement · Plan · Routing · Funds Decision · Authority Decision · Terms · Acceptance · Execution · Settlement · Review. **PG Plan Change** Change · Routing · Funds Decision · Authority Decision · Apply. **PG Envelope Request** Request · Principal Decision · Activation. **PG Claim** Intake · Validation · Write-off Decision · Settlement. **PG Claim Pack** Pack · Principal Confirmation · Statement of Account · Payment. Every step sets every section explicitly (Editable where the step's actor writes, ReadOnly elsewhere); decision sections are ReadOnly at Start; Plan and Routing are ReadOnly from Funds Approval onward (BR4 header lock).
+- **Why:** a section key cascades to its fields, so the matrix survives field churn and the data slice keeps full control of field names; the validator rejects keys that are not a field/section (`STEP_PERM_FIELD_MISSING`) once fields land. Do not give a field the same name as one of these sections (`PERM_KEY_AMBIGUOUS`).
+- **Alternatives:** per-field keys (couples this slice to every field rename); rely on defaults (Editable at Start, ReadOnly after — later actors could write nothing).
+- **Status:** proposed
+
+### Routing helper fields requested from kf-data-architect
+- **Ref:** WF-02. PG Promotion and PG Plan Change: `Authority Required` Number 0/1 (default 0) + `Required Authority Level` Number, both in section **Routing**. PG Claim: `Write-off Amount` Number ≥ 0, never blank, in section **Validation**. PG Dispute: `SLA Due Date` Date and `Escalated` Number 0/1.
+- **Why:** conditions compile only against Number fields on the item itself (research/13 Q6). Conditions: `Authority_Required = 1` (Promotion, Plan Change — `=` on a Number code is the safest form) and `Write_off_Amount > 0` (Claim — `>` routes only through `tooling/kf/apply-ir.mjs`'s comparison fix). A blank helper is untested, so the UI always writes 0.
+- **Alternatives:** `Planned_Spend > threshold` in the condition (hard-codes the matrix into metadata; the matrix is amount × mechanic × tier); a `Write-off Required` 0/1 helper with `=` (fallback if `>` misbehaves after apply).
+- **Status:** proposed
+
+### Plan Change writes its routing helper at Start
+- **Ref:** WF-03. On PG Plan Change the Routing section is Editable at Change Request because Funds Approval follows directly; on PG Promotion it is written at Build.
+- **Why:** a process field is writable only at steps where it is Editable (ARCH-07); the helper must exist before the step that reads it. Trade-off: the initiator could edit it in the native form; the services layer recomputes it before submit.
+- **Status:** proposed
+
+### Dispute SLA (BR10) — due-date field + agent, not native SLA
+- **Ref:** WF-04. Services set `SLA Due Date` when the card moves Raised → With Counterparty (today + PG Policy dispute-SLA days); the Deadline Shepherd reminds, and on breach sets `Escalated = 1` and notifies Trade Marketing (KAM) and the Claims Analyst. No native SLA on any step; the BRD states no other time limits (BR12 windows are dataform deadlines handled by the same agent).
+- **Why:** native SLA/escalation is builder-only (CAFM) and the engine cannot emit it; the due date must also be readable by the custom UI's SLA clock.
+- **Status:** proposed
+
+### Dispute board transitions restricted to the designed graph
+- **Ref:** WF-05. Raised → With Counterparty | Resolved (withdrawn); With Counterparty → Responded | Resolved | Written Off; Responded → With Counterparty (another round) | Resolved | Written Off. Resolved and Written Off are terminal. Written Off requires the write-off to be approved on the PG Claim (BR8) — enforced in the UI, since board transitions carry no role or guard.
+- **Why:** keeps the SLA story honest (a card cannot skip "With Counterparty" back to "Raised") while letting a dispute go several rounds (Act 3).
+- **Alternatives:** free movement (board default).
+- **Status:** proposed
+
+### Same-actor adjacent steps kept on purpose
+- **Ref:** WF-06. Claim Intake → Validation (both Claims Analyst): Intake is the agent-created StartEvent that issues the CLM number; Validation is the human's work. Stock Readiness → Execution (both Trade Marketing): separated by the execution-window wait and they drive the lifecycle spine.
+- **Status:** proposed
