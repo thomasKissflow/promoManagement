@@ -17,6 +17,28 @@ export function writeStored(key: string, value: string): void {
   }
 }
 
+export function removeStored(key: string): void {
+  try {
+    window.localStorage.removeItem(key);
+  } catch {
+    // Nothing stored, nothing to remove.
+  }
+}
+
+/** A string key-value store. The demo clock and demo services take one, so tests inject memoryStore(). */
+export interface KeyValueStore {
+  get(key: string): string | null;
+  set(key: string, value: string): void;
+  remove(key: string): void;
+}
+
+export const browserStore: KeyValueStore = { get: readStored, set: writeStored, remove: removeStored };
+
+export function memoryStore(initial: Record<string, string> = {}): KeyValueStore {
+  const m = new Map(Object.entries(initial));
+  return { get: (k) => m.get(k) ?? null, set: (k, v) => void m.set(k, v), remove: (k) => void m.delete(k) };
+}
+
 export function usePersistentFlag(key: string, initial: boolean): [boolean, (v: boolean) => void] {
   const [value, setValue] = useState<boolean>(() => {
     const stored = readStored(key);
