@@ -22,6 +22,7 @@
 | `node engine/cli.mjs build … --no-pages --out <scratch>/kf-build-out` | 309 artifacts, 2 integrations, 2 `ORPHAN_ENTITY` | **8 roles, 55 lists, 31 forms, 5 processes, 1 case + caseflow, 212 permissions, 0 integrations; 0 errors, 0 warnings** |
 | Compiled-blob check (scratchpad `check-build.mjs`) | — | See below |
 | `node tooling/kf/apply-v1.mjs --dry-run --offline` | — | 8 roles, 55 lists (259 items), 37 flows (31 Form, 5 Process, 1 Case), 212 grants, 5 step-permission targets, 0 automations |
+| `node tooling/kf/apply-v1.mjs` (online dry-run, read-only GETs only) | — | Pre-flight scanned 1750 account flows: **0 conflicts**. Plan: 37 flows create, 55 lists create, 8 roles create; API user `UsATUIj4RC2p` via `api/verify` (member of 0/8, since the roles do not exist yet). 150 GETs, **55 Cloudflare challenges** (see the rate-limit risk below) |
 
 **Compiled-blob check results:**
 - PG Dispute's first field is `Dispute_Title` (Text, Required), and there is no Summary field.
@@ -33,6 +34,10 @@
 - Permission entities per process: Promotion 1093, Claim 166, Claim Pack 136, Plan Change 95, Envelope Request **85** (81 + 4: the new `Envelope Allocation` field on 4 activities).
 - The Envelope Allocation QueryDefinition points at `PG_Envelope_Allocation_A00`, LookupField `Allocation_Title`, with no AutoFill.
 - PG AI Settings has no `Secret Value` field.
+
+**Rate-limit risk for the Phase 5 apply.** Cloudflare now challenges this IP about once every 3 requests, even at 4 requests per second. The paced dry-run needed about 18 minutes for 150 GETs. The mock rehearsal shows `--apply` makes about 1,300 requests, so at the current throttle it would take hours.
+- **Recommendation:** re-check with one GET first, and run `--apply` only once challenges have stopped; raise `--gap` (for example 1000 ms) if they reappear.
+- **Safety:** the runner pauses on each challenge and aborts after 4 in a row. Every step can be re-run: pre-flight reclassifies what already exists as an update.
 
 ## Critical
 
