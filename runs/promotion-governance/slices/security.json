@@ -3,7 +3,7 @@
     "by": "kf-security-designer",
     "stage": "2 (/author-plan)",
     "date": "2026-09-25",
-    "summary": "206 grants over 37 flows x 8 app roles; built-in Admin holds everything natively (not in permissions[]). 5 processes each have exactly one designated initiator; 10 step-actor grants make reviewers platform co-initiators (UI-gated).",
+    "summary": "212 grants over 37 flows x 8 app roles; built-in Admin holds everything natively (not in permissions[]). 5 processes each have exactly one designated initiator; 10 step-actor grants make reviewers platform co-initiators (UI-gated).",
     "grant_semantics": {
       "Process": "Editable -> Member [InitiateItems] (can raise AND act); ReadOnly -> Member [View] (engine flowGrant; read-only worklist, cannot raise). Step actors MUST be Editable (research/13 Q3/Q8: step submit needs membership).",
       "Form": "Editable -> Member [Delete]; ReadOnly -> Viewer []",
@@ -48,7 +48,8 @@
         "PG Agent Run": "my",
         "PG AI Output": "my",
         "PG Activity Log": "my",
-        "PG AI Conversation": "my"
+        "PG AI Conversation": "my",
+        "PG AI Settings": "all"
       },
       "Trade Marketing": {
         "PG Principal": "all",
@@ -80,7 +81,8 @@
         "PG Agent Run": "my",
         "PG AI Output": "my",
         "PG Activity Log": "my",
-        "PG AI Conversation": "my"
+        "PG AI Conversation": "my",
+        "PG AI Settings": "all"
       },
       "Approver": {
         "PG Principal": "all",
@@ -103,7 +105,8 @@
         "PG Scorecard": "all",
         "PG AI Output": "my",
         "PG Activity Log": "my",
-        "PG AI Conversation": "my"
+        "PG AI Conversation": "my",
+        "PG AI Settings": "all"
       },
       "Claims Analyst": {
         "PG Principal": "all",
@@ -137,7 +140,8 @@
         "PG Agent Run": "my",
         "PG AI Output": "my",
         "PG Activity Log": "my",
-        "PG AI Conversation": "my"
+        "PG AI Conversation": "my",
+        "PG AI Settings": "all"
       },
       "Executive": {
         "PG Principal": "all",
@@ -175,7 +179,8 @@
         "PG Agent Run": "all",
         "PG AI Output": "all",
         "PG Activity Log": "all",
-        "PG AI Conversation": "my"
+        "PG AI Conversation": "my",
+        "PG AI Settings": "all"
       },
       "Principal": {
         "PG Principal": "own-party",
@@ -217,7 +222,8 @@
         "PG Agent Run": "my",
         "PG AI Output": "my",
         "PG Activity Log": "my",
-        "PG AI Conversation": "my"
+        "PG AI Conversation": "my",
+        "PG AI Settings": "all"
       },
       "Retail Partner": {
         "PG Brand": "all",
@@ -358,18 +364,18 @@
       "PG Support Envelope": {
         "flowType": "Form",
         "Commercial Finance": "Editable",
-        "Trade Marketing": "ReadOnly",
+        "Trade Marketing": "Editable",
         "Approver": "ReadOnly",
-        "Claims Analyst": "ReadOnly",
+        "Claims Analyst": "Editable",
         "Executive": "ReadOnly",
         "Principal": "ReadOnly"
       },
       "PG Envelope Allocation": {
         "flowType": "Form",
         "Commercial Finance": "Editable",
-        "Trade Marketing": "ReadOnly",
+        "Trade Marketing": "Editable",
         "Approver": "ReadOnly",
-        "Claims Analyst": "ReadOnly",
+        "Claims Analyst": "Editable",
         "Executive": "ReadOnly",
         "Principal": "ReadOnly"
       },
@@ -556,7 +562,13 @@
         "Retail Partner": "Editable"
       },
       "PG AI Settings": {
-        "flowType": "Form"
+        "flowType": "Form",
+        "Trade Marketing": "ReadOnly",
+        "Commercial Finance": "ReadOnly",
+        "Approver": "ReadOnly",
+        "Field Merchandiser": "ReadOnly",
+        "Claims Analyst": "ReadOnly",
+        "Executive": "ReadOnly"
       }
     },
     "initiators": {
@@ -1016,7 +1028,13 @@
         "Retail Partner"
       ],
       "PG AI Settings": [
-        "Admin (built-in)"
+        "Admin (built-in)",
+        "Trade Marketing",
+        "Commercial Finance",
+        "Approver",
+        "Field Merchandiser",
+        "Claims Analyst",
+        "Executive"
       ]
     },
     "co_initiators": [
@@ -1590,8 +1608,9 @@
     {
       "role": "Trade Marketing",
       "model": "PG Support Envelope",
-      "level": "ReadOnly",
-      "scope": "all"
+      "level": "Editable",
+      "scope": "all",
+      "intent": "I3: services write envelope positions from this role's session (flow-level write; the UI limits which fields)"
     },
     {
       "role": "Approver",
@@ -1602,8 +1621,9 @@
     {
       "role": "Claims Analyst",
       "model": "PG Support Envelope",
-      "level": "ReadOnly",
-      "scope": "all"
+      "level": "Editable",
+      "scope": "all",
+      "intent": "I3: services write envelope positions from this role's session (flow-level write; the UI limits which fields)"
     },
     {
       "role": "Executive",
@@ -1626,8 +1646,9 @@
     {
       "role": "Trade Marketing",
       "model": "PG Envelope Allocation",
-      "level": "ReadOnly",
-      "scope": "all"
+      "level": "Editable",
+      "scope": "all",
+      "intent": "I3: services write envelope positions from this role's session (flow-level write; the UI limits which fields)"
     },
     {
       "role": "Approver",
@@ -1638,8 +1659,9 @@
     {
       "role": "Claims Analyst",
       "model": "PG Envelope Allocation",
-      "level": "ReadOnly",
-      "scope": "all"
+      "level": "Editable",
+      "scope": "all",
+      "intent": "I3: services write envelope positions from this role's session (flow-level write; the UI limits which fields)"
     },
     {
       "role": "Executive",
@@ -2349,6 +2371,48 @@
       "model": "PG AI Conversation",
       "level": "Editable",
       "scope": "my"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG AI Settings",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "I7: agents read prompts/model ids/policies; no secret is stored in this flow"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG AI Settings",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "I7: agents read prompts/model ids/policies; no secret is stored in this flow"
+    },
+    {
+      "role": "Approver",
+      "model": "PG AI Settings",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "I7: agents read prompts/model ids/policies; no secret is stored in this flow"
+    },
+    {
+      "role": "Field Merchandiser",
+      "model": "PG AI Settings",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "I7: agents read prompts/model ids/policies; no secret is stored in this flow"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG AI Settings",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "I7: agents read prompts/model ids/policies; no secret is stored in this flow"
+    },
+    {
+      "role": "Executive",
+      "model": "PG AI Settings",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "I7: agents read prompts/model ids/policies; no secret is stored in this flow"
     }
   ]
 }

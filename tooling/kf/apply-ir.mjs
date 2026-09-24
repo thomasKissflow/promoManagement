@@ -13,10 +13,14 @@
 //   · comparison fix     every draft PUT re-homes infix > < >= <= != nodes from Category "Boolean" to the
 //                        operand category; as emitted, "Amount > 50000" fails every submit with 01088
 //                        "Function is not implemented" (Phase 3 probe Q6; see patch-comparisons.mjs)
+//   · skipListItems      (optional Set of server list ids) PASS 1b does not re-POST items the caller already
+//                        wrote and read back (tooling/kf/apply-v1.mjs lists step); answered 208, not a write
 // Secrets: reads .env into process.env for the engine; prints nothing secret.
 //
-// usage (library):  import { applyInto, fixStepPerms } from "./apply-ir.mjs";
+// usage (library):  import { applyInto, fixStepPerms, stepPermsStatus } from "./apply-ir.mjs";
 //                   const rep = await applyInto(ir, { stateDir, allowRolePut: true });
+//                   await fixStepPerms(processId, { publish: false, fixComparisons: true });
+//                   const s = await stepPermsStatus(processId);   // {permissions, backrefs, booleanComparisons, conditions}
 // usage (CLI):      node tooling/kf/apply-ir.mjs <ir.json> --state <dir> [--check] [--fix-step-perms] [--no-role-put]
 //   --check          validate only (engine validateIR), no writes
 //   --no-role-put    block applyIR's automatic "add the app creator to every role" (PUT /app_role/…)
@@ -41,7 +45,7 @@ const { validateIR } = await import(join(ENGINE, "ir.mjs"));
 export const APP = env.KF_APP_ID;
 
 /** Engine client with the page_size fix and the app-level write guard. */
-export function guardedClient({ allowRolePut = true, blocked = [], fixComparisons = true, patched = [] } = {}) {
+export function guardedClient({ allowRolePut = true, blocked = [], fixComparisons = true, patched = [], skipListItems = null } = {}) {
   const base = clientFromEnv();
   const acc = base.acc;
   const isAppLevelWrite = (method, path) =>
@@ -68,11 +72,16 @@ export function guardedClient({ allowRolePut = true, blocked = [], fixComparison
     if (fixComparisons && blob) { const n = fixComparisonCategory(blob); if (n) patched.push(`${id}: ${n} comparison node(s)`); }
     return base.putDraft(type, id, blob);
   };
-  return { ...base, call, putDraft };
+  // PASS 1b calls base.putListItems (its own inner call), so a caller-written list is skipped here
+  const putListItems = (id, items) => {
+    if (skipListItems?.has(id)) { blocked.push(`list items ${id} (already written + read back by caller)`); return Promise.resolve({ status: 208, body: { skippedBy: "apply-ir skipListItems" } }); }
+    return base.putListItems(id, items);
+  };
+  return { ...base, call, putDraft, putListItems };
 }
 
 /** Validate + apply `ir` into APP. Returns the engine report plus `blocked` (guarded calls). */
-export async function applyInto(ir, { stateDir, allowRolePut = true, checkOnly = false, ignore = ["NO_WORKFLOW"] } = {}) {
+export async function applyInto(ir, { stateDir, allowRolePut = true, checkOnly = false, ignore = ["NO_WORKFLOW"], skipListItems = null } = {}) {
   if (!stateDir) throw new Error("stateDir is required (holds apply-state.json + id-map.json)");
   if (ir.app?.id && ir.app.id !== APP) throw new Error(`IR app id ${ir.app.id} is not the .env app ${APP}`);
   ir = normalizeIR({ ...ir, app: { ...(ir.app || {}), id: APP } });
@@ -86,7 +95,7 @@ export async function applyInto(ir, { stateDir, allowRolePut = true, checkOnly =
   const prior = existsSync(idMapFile) ? JSON.parse(readFileSync(idMapFile, "utf8")) : { app: APP, genToServer: {} };
   if (prior.app && prior.app !== APP) throw new Error(`id-map points at ${prior.app}, expected ${APP}`);
   const blocked = [], patched = [];
-  const client = guardedClient({ allowRolePut, blocked, patched });
+  const client = guardedClient({ allowRolePut, blocked, patched, skipListItems });
   const rep = await applyIR(ir, { client, stateFile: join(stateDir, "apply-state.json"), aiPages: false, pageMode: "none", reuse: { appId: APP, genToServer: prior.genToServer || {} }, prodFirst: false });
   rep.blocked = blocked;
   rep.comparisonsPatched = patched;
@@ -94,8 +103,9 @@ export async function applyInto(ir, { stateDir, allowRolePut = true, checkOnly =
   return { ok: !rep.errors?.length, report: rep };
 }
 
-/** Add missing Column::Permission back-refs on a process draft, PUT, publish. Idempotent. */
-export async function fixStepPerms(processId, { publish = true, backupDir } = {}) {
+/** Add missing Column::Permission back-refs on a process draft (and, with fixComparisons, re-home Boolean
+ *  comparison nodes in the same draft), PUT once, optionally publish. Idempotent. */
+export async function fixStepPerms(processId, { publish = true, backupDir, fixComparisons = false } = {}) {
   const c = clientFromEnv();
   const d = (await c.call("GET", `/metadata/2/${c.acc}/process/${processId}/draft`)).body;
   if (!d || !d.Root) return { processId, error: "draft unreadable" };
@@ -108,10 +118,25 @@ export async function fixStepPerms(processId, { publish = true, backupDir } = {}
     const refs = (col["Column::Permission"] ||= []);
     if (!refs.includes(p.Id)) { refs.push(p.Id); added++; }
   }
-  if (!added) return { processId, permissions: perms.length, added: 0, put: "skipped (already linked)" };
+  const cmpFixed = fixComparisons ? fixComparisonCategory(d) : 0;
+  if (!added && !cmpFixed) return { processId, permissions: perms.length, added: 0, cmpFixed: 0, put: "skipped (already linked)" };
   const put = await c.call("PUT", `/metadata/2/${c.acc}/process/${processId}/draft`, d);
   const pub = publish && put.status < 300 ? await c.call("POST", `/metadata/2/${c.acc}/process/${processId}/publish`, {}) : { status: null };
-  return { processId, permissions: perms.length, added, put: put.status, publish: pub.status, ...(put.status >= 300 ? { error: JSON.stringify(put.body).slice(0, 200) } : {}) };
+  return { processId, permissions: perms.length, added, cmpFixed, put: put.status, publish: pub.status, ...(put.status >= 300 ? { error: JSON.stringify(put.body).slice(0, 200) } : {}) };
+}
+
+/** READ-ONLY: step-permission and condition health of a process draft (C3 read-back). */
+export async function stepPermsStatus(processId) {
+  const c = clientFromEnv();
+  const r = await c.call("GET", `/metadata/2/${c.acc}/process/${processId}/draft`);
+  const d = r.body;
+  if (r.status >= 300 || !d?.Root) return { processId, status: r.status, error: "draft unreadable" };
+  const perms = Object.values(d).filter((o) => o && o.Kind === "Permission" && o.Activity && o.Column);
+  const backrefs = perms.filter((p) => (d[p.Column]?.["Column::Permission"] || []).includes(p.Id)).length;
+  const booleanComparisons = Object.values(d).filter((n) => n && n.Kind === "Node" && n.Syntax === "Infix" && /^(>|<|>=|<=|!=)$/.test(n.Value) && n.Category === "Boolean").length;
+  const conditions = Object.values(d).filter((a) => a && a.Kind === "Activity" && a["Activity::Expression"]?.length).map((a) => `${a.Name}: ${d[a["Activity::Expression"][0]]?.ExpressionStr ?? "?"}`);
+  const mandatory = perms.filter((p) => p.Permission === "Mandatory").length;
+  return { processId, status: r.status, permissions: perms.length, backrefs, booleanComparisons, conditions, mandatory };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

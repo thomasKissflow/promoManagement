@@ -1,9 +1,14 @@
 {
-  "automations": [
+  "automations": [],
+  "integration_notes": [
     {
       "id": "auto-idp-claim-autofill",
       "name": "Claim document → IDP autofill a new claim (native showcase)",
-      "source": { "flow": "PG Claim Document", "on": "created", "event": "created" },
+      "source": {
+        "flow": "PG Claim Document",
+        "on": "created",
+        "event": "created"
+      },
       "action": {
         "type": "create",
         "target_flow": "PG Claim",
@@ -18,13 +23,27 @@
         },
         "condition": "PG Claim Document.Document File is attached (the IDP action's document input, config not a field_map entry). IDP Autofill only writes simple-typed fields (research/13 Q9) — it cannot resolve the Promotion/Retail Partner Reference fields or route by confidence; those stay with the in-page Claim Intake Agent (G1, F7). Record locator: n/a — this action CREATES a new PG Claim item. This is an ALTERNATE input path to G1, not additive — Thomas turns on at most one of the two so a document is never read twice."
       },
-      "channel": "internal",
-      "rationale": "AI-CATALOGUE F7 'Claim document reader' explicitly allows 'AI (or Kissflow native extraction if verified)'; research/12-connector-metadata.json confirms an IDP connector with 'Autofill a process form' (creates a new item from a document, simple field types only, needs an access key Thomas enters in the builder per research/13 Q9). Native-first per product/AI-CATALOGUE §0.7."
+      "channel": "builder",
+      "rationale": "AI-CATALOGUE F7 'Claim document reader' explicitly allows 'AI (or Kissflow native extraction if verified)'; research/12-connector-metadata.json confirms an IDP connector with 'Autofill a process form' (creates a new item from a document, simple field types only, needs an access key Thomas enters in the builder per research/13 Q9). Native-first per product/AI-CATALOGUE §0.7.",
+      "original_channel": "internal",
+      "status": "documentation only: never applied by tooling (C2). The engine has no dataform connector and no IDP/Gemini step; an API apply would leave empty integration shells.",
+      "manual_steps": [
+        "In the Kissflow builder (Integrations > Connections), Thomas creates an 'IDP connector' connection with his own Kissflow access key (account id, domain, key id, secret). Nobody else enters credentials; no script creates this connection.",
+        "In app Promotion_Management_POC_A00 create an integration named 'PG Claim Document -> IDP autofill PG Claim (showcase)'. Trigger: Kissflow Dataform connector 'item added' on PG Claim Document (PG_Claim_Document_A00).",
+        "Action: IDP connector 'Autofill a process form' -> PG Claim (PG_Claim_A00). Attachment = trigger field 'Document File'. Fields to autofill: Claimed Total, Line Count, Claim Period From, Claim Period To, Retailer Document Number, Claim Language, Claim Format (simple types only; Promotion and Retail Partner references stay with the Claim Intake agent). Note: this action creates AND submits the claim, so it lands past Intake with a CLM number.",
+        "Save the integration INACTIVE (leave the toggle off).",
+        "Choose ONE document-reading path before switching anything on: native (turn this integration on and switch off the in-page Claim Intake auto-read in PG Policy) OR agent (leave this integration off). Never both, or each document is read twice and two claims are created.",
+        "After saving, run `node tooling/kf/apply-v1.mjs --audit` and check that no role grant changed (a CAFM tenant saw member roles flip to DataAdmin after integrations were created)."
+      ]
     },
     {
       "id": "auto-gemini-evidence-vision",
       "name": "Evidence photo → Gemini image analysis (native showcase)",
-      "source": { "flow": "PG Evidence", "on": "created", "event": "created" },
+      "source": {
+        "flow": "PG Evidence",
+        "on": "created",
+        "event": "created"
+      },
       "action": {
         "type": "update",
         "target_flow": "PG Evidence",
@@ -39,13 +58,28 @@
         },
         "condition": "PG Evidence.Photo is attached. Record locator: the triggering item's own id — this action runs 'Analyze image' (Gemini connector) then updates the SAME record that fired the trigger (single-integration 1 trigger + 2 actions, master §4.8). Geofence Check and Window Check stay Rules (code, not this integration, per F6); Evidence Verdict is computed in-page by rules that combine this AI output with the geofence/timestamp check — this integration does not set Evidence Verdict. Alternate/parallel path to the in-page shelf-photo check (F6) — Thomas runs one or the other, not both, to avoid a double AI call per photo."
       },
-      "channel": "internal",
-      "rationale": "AI-CATALOGUE F6 'Shelf photo check' tags vision output 'AI (vision) + rules'; research/12 lists a subscribed Gemini connector with 'Analyze image'. Native showcase of the vision call per product/AI-CATALOGUE §0.7 ('Kissflow-native first where verified')."
+      "channel": "builder",
+      "rationale": "AI-CATALOGUE F6 'Shelf photo check' tags vision output 'AI (vision) + rules'; research/12 lists a subscribed Gemini connector with 'Analyze image'. Native showcase of the vision call per product/AI-CATALOGUE §0.7 ('Kissflow-native first where verified').",
+      "original_channel": "internal",
+      "status": "documentation only: never applied by tooling (C2). The engine has no dataform connector and no IDP/Gemini step; an API apply would leave empty integration shells.",
+      "manual_steps": [
+        "In the builder (Integrations > Connections), Thomas creates a Gemini connection with his Gemini API key. The key is not stored in PG AI Settings (I7/O2).",
+        "Create an integration named 'PG Evidence photo -> Gemini image check (showcase)'. Trigger: Kissflow Dataform connector 'item added' on PG Evidence (PG_Evidence_A00).",
+        "Action 1: Gemini 'Analyze image' on trigger field 'Photo'; prompt asks for display_present, price_tag_shows_promo_price, skus_visible_count, confidence and a one-line note, as JSON.",
+        "Action 2: Kissflow Dataform 'Update an item' on PG Evidence, record = the trigger item's _id. Map Display Check and Price Check to exactly Pass / Fail / Partial / Not Checked (PG Check Result list values), SKUs Visible, AI Confidence, AI Note, AI Model (the model id from PG AI Settings) and AI Generated At. Never map Evidence Verdict, Geofence Check or Window Check (rules, computed in the page).",
+        "Save the integration INACTIVE.",
+        "Choose ONE vision path: native (turn this on and switch off the in-page shelf-photo check F6) OR agent (leave this off). Never both, or every photo is analysed twice.",
+        "After saving, run `node tooling/kf/apply-v1.mjs --audit` and confirm the grants are unchanged."
+      ]
     },
     {
       "id": "auto-dispute-resolution-notify",
       "name": "Dispute reaches a Closed-category status → notify (external, flagged only)",
-      "source": { "flow": "PG Dispute", "on": "Resolved", "event": "completed" },
+      "source": {
+        "flow": "PG Dispute",
+        "on": "Resolved",
+        "event": "completed"
+      },
       "action": {
         "type": "notify",
         "target_flow": "PG Dispute",
@@ -54,8 +88,18 @@
         },
         "condition": "Also fires on the Case's other Closed-category status, 'Written Off' (caseflow.statuses in app-spec.json marks both terminal). Notify channel is Email or Microsoft Teams — EXTERNAL systems per reference/INTEGRATION-CATALOG.md; the engine does not build this. Recorded so the integration layer can wire it later once a connection is provisioned."
       },
-      "channel": "external",
-      "rationale": "BR10 dispute resolution SLA; a dispute closing (Resolved or Written Off) is the natural notify-the-owner moment, but Email/Teams are external channels — flagged, not authored, per the task's INTERNAL-only authoring rule."
+      "channel": "builder",
+      "rationale": "BR10 dispute resolution SLA; a dispute closing (Resolved or Written Off) is the natural notify-the-owner moment, but Email/Teams are external channels — flagged, not authored, per the task's INTERNAL-only authoring rule.",
+      "original_channel": "external",
+      "status": "documentation only: never applied by tooling (C2). The engine has no dataform connector and no IDP/Gemini step; an API apply would leave empty integration shells.",
+      "manual_steps": [
+        "External channel (Email or Microsoft Teams): in the builder Thomas creates the Teams or Email connection himself.",
+        "Create an integration named 'PG Dispute closed -> notify owner'. Trigger: the Kissflow Board connector event for a PG Dispute (PG_Dispute_A00) card entering Resolved or Written Off. Confirm the trigger exists in the builder first; if it does not, keep this notification in the UI/agent layer.",
+        "Action: send a message to the dispute owner (Dispute Owner Name) with the Dispute Title, PGD number and Resolution Note.",
+        "Save the integration INACTIVE.",
+        "Choose ONE notify path: this integration OR the in-page/agent notification (Deadline Shepherd). Never both, or the owner gets two messages.",
+        "After saving, run `node tooling/kf/apply-v1.mjs --audit` and confirm the grants are unchanged."
+      ]
     }
   ]
 }

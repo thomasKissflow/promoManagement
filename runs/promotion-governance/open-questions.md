@@ -54,4 +54,9 @@ Defaults applied so the pipeline is not blocked; each is a `proposed` entry in `
 
 ## Stage 2 — integration (kf-integration-analyst, 2026-09-25)
 
-8. **PG Envelope Request has no reference field to PG Envelope Allocation.** The Activation step's note ("Sets PG Support Envelope / PG Envelope Allocation rows Active/Approved") implies a Reallocation-type request should update a specific Allocation row, but there is no field on PG Envelope Request to locate which Allocation row — needed from kf-data-architect if this is ever pulled out of the UI/services layer and into a native connector. Not blocking: the step is already annotated "(dataform writes)", i.e. UI/services owns it today.
+8. **Resolved 2026-09-25 (controller, decisions GATE-05):** PG Envelope Request now carries an optional Reference `Envelope Allocation` (lookup: the allocation's title, AutoFill off). Original question: **PG Envelope Request has no reference field to PG Envelope Allocation.** The Activation step's note ("Sets PG Support Envelope / PG Envelope Allocation rows Active/Approved") implies a Reallocation-type request should update a specific Allocation row, but there is no field on PG Envelope Request to locate which Allocation row — needed from kf-data-architect if this is ever pulled out of the UI/services layer and into a native connector. Not blocking: the step is already annotated "(dataform writes)", i.e. UI/services owns it today.
+
+## Phase 4 gate close (2026-09-25)
+
+9. **O2, where the Gemini key lives** (design spec §8/§11). PG AI Settings is now readable by the 6 internal roles (decisions GATE-04), so it can no longer hold the key. If you approve storing the key in Kissflow for the POC, it needs a separate Admin-only flow. If not, the key stays in the builder's Gemini connection and the in-page path needs another key source.
+   **Default applied:** no secret is stored in Kissflow; PG AI Settings holds prompts, model ids and policies only.

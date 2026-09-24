@@ -105,7 +105,9 @@
             "Acceptance": "ReadOnly",
             "Execution": "ReadOnly",
             "Settlement": "ReadOnly",
-            "Review": "ReadOnly"
+            "Review": "ReadOnly",
+            "Authority Required": "Mandatory",
+            "Required Authority Level": "Mandatory"
           },
           "note": "Lines live on PG Promotion Line. Before submit the UI writes Planned Spend, Authority Required (0/1) and Required Authority Level from PG Authority Matrix (BR2/BR3); Budget Guardian hold blocks submit in the UI."
         },
@@ -366,7 +368,8 @@
             "Intake": "ReadOnly",
             "Validation": "Editable",
             "Write-off Decision": "ReadOnly",
-            "Settlement": "ReadOnly"
+            "Settlement": "ReadOnly",
+            "Write-off Amount": "Mandatory"
           },
           "note": "Per-line accept/dispute/write-off on PG Claim Line; disputes open PG Dispute cards. UI writes Write-off Amount (0 when none) before submit."
         },
@@ -480,7 +483,9 @@
             "Routing": "Editable",
             "Funds Decision": "ReadOnly",
             "Authority Decision": "ReadOnly",
-            "Apply": "ReadOnly"
+            "Apply": "ReadOnly",
+            "Authority Required": "Mandatory",
+            "Required Authority Level": "Mandatory"
           },
           "note": "StartEvent. The UI writes Authority Required (0/1) and Required Authority Level for the change before submit (no Build step here, so Routing is editable at Start)."
         },
@@ -618,6 +623,20 @@
           "trigger": "manual",
           "by": "Claims Analyst",
           "guard": "write-off approved on the PG Claim (BR8)"
+        },
+        {
+          "from": "Resolved",
+          "to": "Reopened",
+          "trigger": "manual",
+          "by": "Claims Analyst",
+          "note": "M2: terminal; only a reopen leaves it (system Reopened status)"
+        },
+        {
+          "from": "Written Off",
+          "to": "Reopened",
+          "trigger": "manual",
+          "by": "Claims Analyst",
+          "note": "M2: terminal; only a reopen leaves it (system Reopened status)"
         }
       ]
     }
@@ -671,14 +690,18 @@
         "type": "Number",
         "section": "Routing",
         "values": "0|1, default 0",
-        "written_by": "UI/services from PG Authority Matrix before Build submit"
+        "written_by": "UI/services from PG Authority Matrix before Build submit",
+        "mandatory_at": "Build",
+        "default": "none emitted: engine buildForm has no DefaultValue support; services/UI write 0 (I1)"
       },
       {
         "flow": "PG Promotion",
         "field": "Required Authority Level",
         "type": "Number",
         "section": "Routing",
-        "written_by": "same"
+        "written_by": "same",
+        "mandatory_at": "Build",
+        "default": "none emitted: engine buildForm has no DefaultValue support; services/UI write 0 (I1)"
       },
       {
         "flow": "PG Plan Change",
@@ -686,13 +709,17 @@
         "type": "Number",
         "section": "Routing",
         "values": "0|1, default 0",
-        "written_by": "UI before Change Request submit"
+        "written_by": "UI before Change Request submit",
+        "mandatory_at": "Change Request",
+        "default": "none emitted: engine buildForm has no DefaultValue support; services/UI write 0 (I1)"
       },
       {
         "flow": "PG Plan Change",
         "field": "Required Authority Level",
         "type": "Number",
-        "section": "Routing"
+        "section": "Routing",
+        "mandatory_at": "Change Request",
+        "default": "none emitted: engine buildForm has no DefaultValue support; services/UI write 0 (I1)"
       },
       {
         "flow": "PG Claim",
@@ -700,7 +727,9 @@
         "type": "Number",
         "section": "Validation",
         "values": ">= 0, never blank (UI writes 0)",
-        "written_by": "UI before Validation submit"
+        "written_by": "UI before Validation submit",
+        "mandatory_at": "Validation",
+        "default": "none emitted: engine buildForm has no DefaultValue support; services/UI write 0 (I1)"
       },
       {
         "flow": "PG Dispute",
@@ -759,12 +788,12 @@
       {
         "on": "PG Dispute Raised -> With Counterparty",
         "to": "Retail Partner or Principal (per Counterparty)",
-        "template": "Dispute {DSP-n} on {claim line / pack} needs your response by {SLA Due Date}."
+        "template": "Dispute {PGD-n} on {claim line / pack} needs your response by {SLA Due Date}."
       },
       {
         "on": "PG Dispute SLA breach",
         "to": "Trade Marketing (KAM), Claims Analyst",
-        "template": "Dispute {DSP-n} is past its SLA ({SLA Due Date}); escalated."
+        "template": "Dispute {PGD-n} is past its SLA ({SLA Due Date}); escalated."
       },
       {
         "on": "PG Promotion Review completed",

@@ -97,8 +97,8 @@ engine-gap memory. Ids below are `ARCH-nn` so later stages can cite them.
 - **Status:** proposed
 
 ### Disputes — one Board for both counterparties, status "With Counterparty"
-- **Ref:** ARCH-11. Raised → With Counterparty → Responded → Resolved | Written Off; board Prefix DSP; a Counterparty field says Retail Partner or Principal; the custom UI labels the column "With retailer" / "With principal", so the approved experience is unchanged.
-- **Why:** J-CA4 covers disputes from both sides with one SLA (BR10); the approved label "With retailer" is wrong for claim-pack disputes. SequenceNumber on a Case is plan-gated (CASE_SEQUENCE_NUMBER), so the board Prefix numbers cards (Q7 showed `ZPB-0001`). Built with the append pattern (applyIR drops Summary, Q7).
+- **Ref:** ARCH-11. Raised → With Counterparty → Responded → Resolved | Written Off; board Prefix PGD (revised 2026-09-25, verifier M1: engine `createFlow` derives the case prefix from the name and ignores the IR's `DSP`; no product doc used `DSP-`); a Counterparty field says Retail Partner or Principal; the custom UI labels the column "With retailer" / "With principal", so the approved experience is unchanged.
+- **Why:** J-CA4 covers disputes from both sides with one SLA (BR10); the approved label "With retailer" is wrong for claim-pack disputes. SequenceNumber on a Case is plan-gated (CASE_SEQUENCE_NUMBER), so the board Prefix numbers cards (Q7 showed `ZPB-0001`). Built through applyIR with the authored `Dispute Title` (DATA-06 revised, C1); the q7 append pattern is no longer needed.
 - **Alternatives:** keep "With Retailer" and handle principal disputes only via Claim Pack send-back (no SLA tracking for them).
 - **Status:** proposed
 
@@ -168,7 +168,7 @@ engine-gap memory. Ids below are `ARCH-nn` so later stages can cite them.
 - **Status:** proposed
 
 ### AI configuration split — PG AI Settings (Admin-only) vs PG Policy (readable)
-- **Ref:** ARCH-23. PG AI Settings holds model ids, key status, daily cap and self-test (and the Gemini key if O2 is approved). PG Policy holds tolerances, the evidence gate, STP limit, dispute SLA, budget warn/hold and per-agent on/off as key/value rows.
+- **Ref:** ARCH-23. PG AI Settings holds model ids, key status, daily cap and self-test. Revised 2026-09-25 (verifier I7): it is now ReadOnly for the 6 internal roles and holds **no secret**; the Gemini key is not stored in Kissflow until O2 is answered (see "PG AI Settings readable" below). PG Policy holds tolerances, the evidence gate, STP limit, dispute SLA, budget warn/hold and per-agent on/off as key/value rows.
 - **Why:** agents and analysts must read guard-rails ("settled because confidence ≥ policy") without read access to a secret.
 - **Status:** proposed
 
@@ -196,7 +196,7 @@ and top-level `workflow_meta`. Every process ends in an explicit `Closed` termin
 
 ### Routing helper fields requested from kf-data-architect
 - **Ref:** WF-02. PG Promotion and PG Plan Change: `Authority Required` Number 0/1 (default 0) + `Required Authority Level` Number, both in section **Routing**. PG Claim: `Write-off Amount` Number ≥ 0, never blank, in section **Validation**. PG Dispute: `SLA Due Date` Date and `Escalated` Number 0/1.
-- **Why:** conditions compile only against Number fields on the item itself (research/13 Q6). Conditions: `Authority_Required = 1` (Promotion, Plan Change — `=` on a Number code is the safest form) and `Write_off_Amount > 0` (Claim — `>` routes only through `tooling/kf/apply-ir.mjs`'s comparison fix). A blank helper is untested, so the UI always writes 0.
+- **Why:** conditions compile only against Number fields on the item itself (research/13 Q6). Conditions: `Authority_Required = 1` (Promotion, Plan Change — `=` on a Number code is the safest form) and `Write_off_Amount > 0` (Claim — `>` routes only through `tooling/kf/apply-ir.mjs`'s comparison fix). A blank helper is untested, so the UI always writes 0. Revised 2026-09-25 (verifier I1): each helper is also **Mandatory** at the step that writes it (see "Routing helpers are Mandatory" below).
 - **Alternatives:** `Planned_Spend > threshold` in the condition (hard-codes the matrix into metadata; the matrix is amount × mechanic × tier); a `Write-off Required` 0/1 helper with `=` (fallback if `>` misbehaves after apply).
 - **Status:** proposed
 
@@ -211,7 +211,7 @@ and top-level `workflow_meta`. Every process ends in an explicit `Closed` termin
 - **Status:** proposed
 
 ### Dispute board transitions restricted to the designed graph
-- **Ref:** WF-05. Raised → With Counterparty | Resolved (withdrawn); With Counterparty → Responded | Resolved | Written Off; Responded → With Counterparty (another round) | Resolved | Written Off. Resolved and Written Off are terminal. Written Off requires the write-off to be approved on the PG Claim (BR8) — enforced in the UI, since board transitions carry no role or guard.
+- **Ref:** WF-05. Raised → With Counterparty | Resolved (withdrawn); With Counterparty → Responded | Resolved | Written Off; Responded → With Counterparty (another round) | Resolved | Written Off. Resolved and Written Off are terminal: since 2026-09-25 (verifier M2) each carries one explicit transition to the system Reopened status, so the compiled board lets them move only to Reopened instead of anywhere. Written Off requires the write-off to be approved on the PG Claim (BR8) — enforced in the UI, since board transitions carry no role or guard.
 - **Why:** keeps the SLA story honest (a card cannot skip "With Counterparty" back to "Raised") while letting a dispute go several rounds (Act 3).
 - **Alternatives:** free movement (board default).
 - **Status:** proposed
@@ -251,9 +251,10 @@ Slice source of truth: `runs/current/slices/data.json`, generated by `tooling/kf
 - **Why:** Q6: conditions route reliably only on Number `=`; a bare Boolean works as an IF condition (CAFM), but Boolean REST writes have not been probed on this tenant.
 - **Status:** proposed
 
-### PG Dispute has no authored title field
-- **Ref:** DATA-06. The board's starter `Summary` (kept by the q7-board append pattern) is the card title, so no field repeats it; nothing references PG Dispute.
-- **Status:** proposed
+### PG Dispute title — an authored, required "Dispute Title" as the first field (revised)
+- **Ref:** DATA-06 (revised 2026-09-25 for verifier C1). The apply path is applyIR through `tooling/kf/apply-v1.mjs`. applyIR REPLACES the case `Model::Field`, so the starter `Summary`, `Description` and `Attachment` fields are orphaned (research/13 Q7). The card title is therefore an authored required Text field, `Dispute Title`, placed first on PG Dispute. It is never named "Summary", which would collide with the orphaned starter field. Nothing references PG Dispute, so no lookup elsewhere changes.
+- **Superseded:** the original DATA-06 said the starter `Summary`, kept by the q7-board append pattern, was the card title.
+- **Status:** accepted by controller
 
 ### Security — step actors Editable (co-initiators), readers ReadOnly on processes
 - **Ref:** SEC-01. Every process step actor gets Editable (Member + InitiateItems); pure readers (Executive everywhere, Field Merchandiser on PG Promotion) get ReadOnly, which the engine lowers to Member ["View"]. Designated initiators: Trade Marketing (Promotion, Plan Change), Commercial Finance (Envelope Request), Claims Analyst (Claim, Claim Pack). Ten co-initiator grants result: Principal on Envelope Request, Promotion, Claim Pack; Commercial Finance on Promotion, Plan Change, Claim; Approver on Promotion, Plan Change; Claims Analyst and Retail Partner on Promotion.
@@ -292,4 +293,67 @@ Slice source of truth: `runs/current/slices/data.json`, generated by `tooling/kf
 
 ### External steps hide internal decision sections — accepted
 - **Why:** external parties must not see internal funds/authority reasoning; custom UI already scopes, this makes native Kissflow consistent
+- **Status:** accepted by controller
+
+## Phase 4 gate close — controller rulings on `verification.md` and `coherence.md` (2026-09-25)
+
+Implemented in `app-spec.json` and in `slices/data.json` (via `tooling/kf/gen-data-slice.py`), `slices/workflow.json`, `slices/security.json` and `slices/automations.json`. The item-by-item response is in `verification-response.md`.
+
+### Native showcases and the dispute notify move to `integration_notes` (builder only)
+- **Ref:** GATE-01 (verifier C2). `automations` is `[]`. The IDP claim autofill, the Gemini evidence vision and the external dispute notify are kept as documentation under the top-level key `integration_notes`, each with `channel: "builder"` and exact `manual_steps` for Thomas: create the IDP and Gemini connections with his own keys in the builder, build each integration INACTIVE, choose the native or the agent path so nothing runs twice, then re-run `node tooling/kf/apply-v1.mjs --audit`.
+- **Why:** the engine has no dataform connector and no IDP or Gemini step. An API apply would throw after `POST …/integration` and leave empty integration shells, might mint a system connection, and risks the CAFM grant flip.
+- **Also:** `tooling/kf/apply-v1.mjs` strips `automations` again before applyIR and refuses to run if any integration artifact would be built.
+- **Status:** accepted by controller
+
+### Routing helpers are Mandatory at the step that writes them
+- **Ref:** GATE-02 (verifier I1). `Authority Required` and `Required Authority Level` are Mandatory at PG Promotion "Build" and at PG Plan Change "Change Request"; `Write-off Amount` is Mandatory at PG Claim "Validation". The field-level override wins over the section cascade in `addWorkflow`, and the compiled blobs carry the Mandatory Permission entities (2 / 2 / 1).
+- **Default 0:** not added. The engine has no default-value support (`buildForm` emits no DefaultValue), so a `default` key would be a silent no-op. Services and the UI still write 0.
+- **Still to prove live:** the post-publish smoke test (submit once with a blank helper and once with 0 or 1) stays a Phase 5 check.
+- **Status:** accepted by controller
+
+### Trade Marketing and Claims Analyst may write envelope positions
+- **Ref:** GATE-03 (verifier I3). Trade Marketing and Claims Analyst are Editable (Form Member `["Delete"]`) on PG Support Envelope and PG Envelope Allocation, because services write positions from their sessions:
+  - Trade Marketing: Pending Commitments at Build submit, Budget Guard State.
+  - Claims Analyst: Claimed / Settled Amount when the Straight-Through Settler runs.
+- **Trade-off:** the grant is flow-level. Either role can create, edit or delete any envelope or allocation row, and any field of it, over the API. The custom UI and services limit which fields they touch; Commercial Finance stays the only designated creator.
+- **Status:** accepted by controller
+
+### PG AI Settings readable by internal roles; no secret stored
+- **Ref:** GATE-04 (verifier I7). PG AI Settings is ReadOnly (Form Viewer) for the 6 internal roles: Trade Marketing, Commercial Finance, Approver, Field Merchandiser, Claims Analyst and Executive. Admin writes it. Grants go from 206 to 212.
+- **No secret:** no secret, and no Gemini key, is stored there until Thomas answers O2 (design spec §8/§11). The flow holds prompts, model ids and policies only. The `Secret Value` field was removed from the data slice so the key cannot land in a readable flow by habit. If O2 = yes, the key goes to a separate Admin-only flow designed then, never PG AI Settings.
+- **Consequence:** `Calls Today` and the self-test fields stay Admin-written. Non-admin sessions cannot increment the counter, so a daily cap for single-role users must be derived from PG AI Output / PG Agent Run rows, which every internal role writes. This is deferred to the services build.
+- **Status:** accepted by controller
+
+### PG Envelope Request references the allocation it targets
+- **Ref:** GATE-05 (coherence J-CF2/J-CF4, open question 8). PG Envelope Request has a Reference `Envelope Allocation` to PG Envelope Allocation, in the Request section (Editable at Request, ReadOnly afterwards). The lookup display is the allocation's title (`Allocation Title`; the form has no code field). AutoFill is off. The field is optional, because a New Envelope request may create several allocation rows, and those reference the envelope.
+- **Status:** accepted by controller
+
+### Gate waiver: page-derived findings and the automations floor
+- **Ref:** GATE-06 (verifier I5). `engine gate` stays exit 1 by design in Custom-UI mode (ARCH-21, `pages: []`). Waived:
+  - `FORM_NO_UI` (13): mandatory references with no native page.
+  - `PERM_INERT` (198): grants reached by no page card.
+  - `NO_PAGES`.
+  - `AUTOMATIONS_MISSING` (new, a direct consequence of GATE-01). The app's automated behaviour is carried by the UI/agent layer (Deadline Shepherd, Evidence Chaser, Budget Guardian, Straight-Through Settler) and by the three inactive builder integrations in `integration_notes`.
+- **The real requirement behind FORM_NO_UI stays:** the 13 flows no app role may create (11 masters, PG ERP Invoice, PG Sell-Out) are seeded as Admin, and "masters seeded and read back" is an exit criterion of the seeding step.
+- **Status:** accepted by controller
+
+### Minor one-line IR fixes
+- **Ref:** GATE-07. Applied:
+  - M1: PG Dispute prefix `PGD`, matching what `createFlow` derives. Notification templates now read `{PGD-n}`.
+  - M2: explicit `Resolved → Reopened` and `Written Off → Reopened` transitions, so the terminal statuses no longer move freely.
+- **Handled in the runner:** M3 (the guard's board-page error is expected) and M4 (one automatic applyIR re-run).
+- **Deferred:** M5–M8 (see `verification-response.md`).
+- **Status:** accepted by controller
+
+### Apply path — `tooling/kf/apply-v1.mjs`
+- **Ref:** GATE-08 (verifier C3, I2, I6). One runner, dry-run by default. `--apply` runs in this order:
+  1. Exact-id pre-flight, plus an account-wide name diff; abort on anything owned by another app.
+  2. Roles by normalised name.
+  3. Lists and items, read back.
+  4. applyIR (reuse app, automations/pages/permissions stripped, list items not re-posted, creator role PUT blocked), then a flow read-back.
+  5. Per process, always: fixStepPerms plus the comparison fix, a read-back of Permission entities against Column::Permission back-refs (fail loudly), then publish.
+  6. Sequential grants with 423/429 retry, a read-back audit, one regrant pass.
+  7. The API user in all 8 roles, verified with the per-role GET.
+  8. `runs/current/apply-report.json`.
+- **Retry policy:** `tooling/kf/client.mjs` now retries 5xx only for GET; writes retry only on 423/429 (final-review ruling).
 - **Status:** accepted by controller

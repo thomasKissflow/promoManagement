@@ -179,8 +179,10 @@ form("PG Policy", [
     B("Is Enabled"), S("Honesty Tag", "PG AI Tag"), TA("Policy Description"), DT("Last Changed At"),
 ])
 form("PG AI Settings", [
+    # I7 (controller, 2026-09-25): readable by every internal role, so NO secret lives here -- the
+    # "Secret Value" field was removed; prompts / model ids / policies only until O2 is answered.
     T("Setting Name", required=True), T("Setting Key", required=True), T("Setting Value"), N("Numeric Value"),
-    T("Secret Value"), B("Is Enabled"), N("Calls Today"),
+    B("Is Enabled"), N("Calls Today"),
     DT("Last Self-Test At"), S("Self-Test Result", "PG Self-Test Result"), TA("Setting Notes"),
 ])
 
@@ -221,6 +223,9 @@ form("PG Envelope Request",
         T("Request Title", required=True), SEQ("Request Number", "ENR-"),
         S("Request Type", "PG Request Type", required=True),
         R("Support Envelope", "PG Support Envelope", extra=["Envelope Reference"], required=True),
+        # coherence J-CF2/J-CF4, open question 8 (controller): the allocation row this request targets or
+        # produced; lookup = the allocation's title; AutoFill off (never set anywhere in this slice)
+        R("Envelope Allocation", "PG Envelope Allocation"),
         T("Principal Name"), N("Requested Amount", required=True), N("Current Cap"), N("Proposed Cap"),
         N("Requested Support Rate Pct"), D("Requested Period Start"), D("Requested Period End"),
         TA("Justification"), TA("Three-Party Objective"),
@@ -440,6 +445,9 @@ form("PG Claim Pack Line", [
     S("Pack Line Status", "PG Pack Line Status"),
 ])
 form("PG Dispute", [
+    # C1 (controller): applyIR REPLACES the case Model::Field, so the starter "Summary" is orphaned --
+    # the card title must be an authored field, first, and never named "Summary".
+    T("Dispute Title", required=True),
     R("Promotion", "PG Promotion", extra=["Promotion Reference"], required=True),
     R("Claim", "PG Claim", extra=["Claim Reference"]),
     R("Claim Line", "PG Claim Line"),

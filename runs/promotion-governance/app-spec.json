@@ -3124,6 +3124,20 @@
           ]
         },
         {
+          "id": "Envelope_Allocation",
+          "name": "Envelope Allocation",
+          "type": "Reference",
+          "section": "Request",
+          "ref": "PG Envelope Allocation",
+          "lookup": [
+            {
+              "name": "Allocation Title",
+              "id": "Allocation_Title",
+              "type": "Text"
+            }
+          ]
+        },
+        {
           "id": "Principal_Name",
           "name": "Principal Name",
           "type": "Text",
@@ -3881,7 +3895,9 @@
               "Acceptance": "ReadOnly",
               "Execution": "ReadOnly",
               "Settlement": "ReadOnly",
-              "Review": "ReadOnly"
+              "Review": "ReadOnly",
+              "Authority Required": "Mandatory",
+              "Required Authority Level": "Mandatory"
             },
             "note": "Lines live on PG Promotion Line. Before submit the UI writes Planned Spend, Authority Required (0/1) and Required Authority Level from PG Authority Matrix (BR2/BR3); Budget Guardian hold blocks submit in the UI."
           },
@@ -4409,7 +4425,9 @@
               "Routing": "Editable",
               "Funds Decision": "ReadOnly",
               "Authority Decision": "ReadOnly",
-              "Apply": "ReadOnly"
+              "Apply": "ReadOnly",
+              "Authority Required": "Mandatory",
+              "Required Authority Level": "Mandatory"
             },
             "note": "StartEvent. The UI writes Authority Required (0/1) and Required Authority Level for the change before submit (no Build step here, so Routing is editable at Start)."
           },
@@ -5307,7 +5325,8 @@
               "Intake": "ReadOnly",
               "Validation": "Editable",
               "Write-off Decision": "ReadOnly",
-              "Settlement": "ReadOnly"
+              "Settlement": "ReadOnly",
+              "Write-off Amount": "Mandatory"
             },
             "note": "Per-line accept/dispute/write-off on PG Claim Line; disputes open PG Dispute cards. UI writes Write-off Amount (0 when none) before submit."
           },
@@ -6199,12 +6218,18 @@
       "name": "PG Dispute",
       "flowType": "Case",
       "description": "Disputes over a claim line (retail partner) or a claim pack (principal), with SLA due date and evidence.",
-      "prefix": "DSP",
+      "prefix": "PGD",
       "from_entity": [
         "ent-dispute"
       ],
       "rationale": "Status tracking a person moves (no fixed routing) \u2014 a Board, as approved. Card numbers come from the board Prefix (SequenceNumber on a Case is plan-gated).",
       "fields": [
+        {
+          "id": "Dispute_Title",
+          "name": "Dispute Title",
+          "type": "Text",
+          "required": true
+        },
         {
           "id": "Promotion",
           "name": "Promotion",
@@ -6498,6 +6523,20 @@
             "trigger": "manual",
             "by": "Claims Analyst",
             "guard": "write-off approved on the PG Claim (BR8)"
+          },
+          {
+            "from": "Resolved",
+            "to": "Reopened",
+            "trigger": "manual",
+            "by": "Claims Analyst",
+            "note": "M2: terminal; only a reopen leaves it (system Reopened status)"
+          },
+          {
+            "from": "Written Off",
+            "to": "Reopened",
+            "trigger": "manual",
+            "by": "Claims Analyst",
+            "note": "M2: terminal; only a reopen leaves it (system Reopened status)"
           }
         ]
       }
@@ -7425,11 +7464,11 @@
     {
       "name": "PG AI Settings",
       "flowType": "Form",
-      "description": "Admin-only AI configuration: model ids, key status, daily call cap, self-test result.",
+      "description": "AI configuration read by internal roles: prompts, model ids, policies, daily call cap, self-test result. Holds no secret (no API key).",
       "from_entity": [
         "ent-ai-settings"
       ],
-      "rationale": "Holds the POC Gemini key if O2 is approved (CAFM D65) \u2014 must stay Admin-only, so policy knobs live in PG Policy instead.",
+      "rationale": "I7 (controller 2026-09-25): readable by the 6 internal roles so single-role agent sessions can read model ids and caps; therefore it holds NO secret. The Gemini key is not stored in Kissflow until Thomas answers O2; if O2 = yes it goes to a separate Admin-only flow, never here.",
       "fields": [
         {
           "id": "Setting_Name",
@@ -7452,11 +7491,6 @@
           "id": "Numeric_Value",
           "name": "Numeric Value",
           "type": "Number"
-        },
-        {
-          "id": "Secret_Value",
-          "name": "Secret Value",
-          "type": "Text"
         },
         {
           "id": "Is_Enabled",
@@ -7966,8 +8000,9 @@
     {
       "role": "Trade Marketing",
       "model": "PG Support Envelope",
-      "level": "ReadOnly",
-      "scope": "all"
+      "level": "Editable",
+      "scope": "all",
+      "intent": "I3: services write envelope positions from this role's session (flow-level write; the UI limits which fields)"
     },
     {
       "role": "Approver",
@@ -7978,8 +8013,9 @@
     {
       "role": "Claims Analyst",
       "model": "PG Support Envelope",
-      "level": "ReadOnly",
-      "scope": "all"
+      "level": "Editable",
+      "scope": "all",
+      "intent": "I3: services write envelope positions from this role's session (flow-level write; the UI limits which fields)"
     },
     {
       "role": "Executive",
@@ -8002,8 +8038,9 @@
     {
       "role": "Trade Marketing",
       "model": "PG Envelope Allocation",
-      "level": "ReadOnly",
-      "scope": "all"
+      "level": "Editable",
+      "scope": "all",
+      "intent": "I3: services write envelope positions from this role's session (flow-level write; the UI limits which fields)"
     },
     {
       "role": "Approver",
@@ -8014,8 +8051,9 @@
     {
       "role": "Claims Analyst",
       "model": "PG Envelope Allocation",
-      "level": "ReadOnly",
-      "scope": "all"
+      "level": "Editable",
+      "scope": "all",
+      "intent": "I3: services write envelope positions from this role's session (flow-level write; the UI limits which fields)"
     },
     {
       "role": "Executive",
@@ -8725,6 +8763,48 @@
       "model": "PG AI Conversation",
       "level": "Editable",
       "scope": "my"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG AI Settings",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "I7: agents read prompts/model ids/policies; no secret is stored in this flow"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG AI Settings",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "I7: agents read prompts/model ids/policies; no secret is stored in this flow"
+    },
+    {
+      "role": "Approver",
+      "model": "PG AI Settings",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "I7: agents read prompts/model ids/policies; no secret is stored in this flow"
+    },
+    {
+      "role": "Field Merchandiser",
+      "model": "PG AI Settings",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "I7: agents read prompts/model ids/policies; no secret is stored in this flow"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG AI Settings",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "I7: agents read prompts/model ids/policies; no secret is stored in this flow"
+    },
+    {
+      "role": "Executive",
+      "model": "PG AI Settings",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "I7: agents read prompts/model ids/policies; no secret is stored in this flow"
     }
   ],
   "pages": [],
@@ -9896,8 +9976,8 @@
           "Resolved",
           "Written Off"
         ],
-        "prefix": "DSP",
-        "rationale": "Status tracking a person moves (no fixed routing) \u2014 a Board, as approved. Card numbers come from the board Prefix (SequenceNumber on a Case is plan-gated)."
+        "prefix": "PGD",
+        "rationale": "Status tracking a person moves (no fixed routing) \u2014 a Board, as approved. Card numbers come from the board Prefix (SequenceNumber on a Case is plan-gated). Prefix PGD: engine createFlow derives it from the name and ignores an IR prefix (verifier M1, accepted)."
       },
       {
         "id": "PG_ERP_Invoice_A00",
@@ -10042,7 +10122,7 @@
         ],
         "rules": [],
         "child_tables": [],
-        "rationale": "Holds the POC Gemini key if O2 is approved (CAFM D65) \u2014 must stay Admin-only, so policy knobs live in PG Policy instead."
+        "rationale": "I7 (controller 2026-09-25): readable by the 6 internal roles so single-role agent sessions can read model ids and caps; therefore it holds NO secret. The Gemini key is not stored in Kissflow until Thomas answers O2; if O2 = yes it goes to a separate Admin-only flow, never here."
       }
     ],
     "er_map": [
@@ -10697,7 +10777,7 @@
         "PG Settlement (CN)",
         "PG Support Envelope (ENV)"
       ],
-      "note": "Process numbers issue at first StartEvent submit (blank in Draft \u2014 UI shows 'Draft'); dataform numbers issue on create (probe Q3). PG Dispute uses the board Prefix DSP (SequenceNumber on a Case is plan-gated, CASE_SEQUENCE_NUMBER). Prefix literals are the data-architect's call."
+      "note": "Process numbers issue at first StartEvent submit (blank in Draft \u2014 UI shows 'Draft'); dataform numbers issue on create (probe Q3). PG Dispute uses the board Prefix PGD, which engine createFlow derives from the flow name (verifier M1; SequenceNumber on a Case is plan-gated, CASE_SEQUENCE_NUMBER). Prefix literals are the data-architect's call."
     },
     "step_conditions": [
       {
@@ -11593,7 +11673,7 @@
         "wave": 10,
         "stage": "board",
         "items": [
-          "PG Dispute (append pattern tooling/kf/probe/q7-board.mjs: case shell Prefix DSP -> append fields -> caseflow statuses -> Kanban caseview -> explicit case members)"
+          "PG Dispute (via tooling/kf/apply-v1.mjs -> applyIR, case shell Prefix PGD; authored first field 'Dispute Title' replaces the orphaned starter Summary (C1) -> caseflow statuses -> explicit case members; no Kanban page, Custom UI)"
         ],
         "why": "applyIR's board path drops Summary (probe Q7); board references need the real idmap."
       },
@@ -11645,7 +11725,7 @@
       "LESSONS \u00a718: every role Editable on a Process gets InitiateItems \u2014 reviewer and external roles (Commercial Finance, Approver, Principal, Retail Partner, Claims Analyst on Promotion) become co-initiators; the custom UI gates '+ New'.",
       "Executive read access to processes implies InitiateItems (no read-only process membership) \u2014 gate in UI; record the trade-off.",
       "External-party row scoping (a Principal sees only its principal; a Retail Partner only its account) is enforced by services via PG Person in the POC; native row-level report scoping exists (owner Q3) but the engine has not learned it; the Portal is the production answer (D7).",
-      "PG AI Settings is Admin-only; PG Policy readable by internal roles.",
+      "PG AI Settings is Admin-written and ReadOnly for the 6 internal roles (I7); it holds no secret. PG Policy readable by internal roles.",
       "Retail Partner never initiates PG Claim \u2014 it uploads a PG Claim Document; the intake agent creates the claim."
     ]
   },
@@ -11698,14 +11778,18 @@
         "type": "Number",
         "section": "Routing",
         "values": "0|1, default 0",
-        "written_by": "UI/services from PG Authority Matrix before Build submit"
+        "written_by": "UI/services from PG Authority Matrix before Build submit",
+        "mandatory_at": "Build",
+        "default": "none emitted: engine buildForm has no DefaultValue support; services/UI write 0 (I1)"
       },
       {
         "flow": "PG Promotion",
         "field": "Required Authority Level",
         "type": "Number",
         "section": "Routing",
-        "written_by": "same"
+        "written_by": "same",
+        "mandatory_at": "Build",
+        "default": "none emitted: engine buildForm has no DefaultValue support; services/UI write 0 (I1)"
       },
       {
         "flow": "PG Plan Change",
@@ -11713,13 +11797,17 @@
         "type": "Number",
         "section": "Routing",
         "values": "0|1, default 0",
-        "written_by": "UI before Change Request submit"
+        "written_by": "UI before Change Request submit",
+        "mandatory_at": "Change Request",
+        "default": "none emitted: engine buildForm has no DefaultValue support; services/UI write 0 (I1)"
       },
       {
         "flow": "PG Plan Change",
         "field": "Required Authority Level",
         "type": "Number",
-        "section": "Routing"
+        "section": "Routing",
+        "mandatory_at": "Change Request",
+        "default": "none emitted: engine buildForm has no DefaultValue support; services/UI write 0 (I1)"
       },
       {
         "flow": "PG Claim",
@@ -11727,7 +11815,9 @@
         "type": "Number",
         "section": "Validation",
         "values": ">= 0, never blank (UI writes 0)",
-        "written_by": "UI before Validation submit"
+        "written_by": "UI before Validation submit",
+        "mandatory_at": "Validation",
+        "default": "none emitted: engine buildForm has no DefaultValue support; services/UI write 0 (I1)"
       },
       {
         "flow": "PG Dispute",
@@ -11786,12 +11876,12 @@
       {
         "on": "PG Dispute Raised -> With Counterparty",
         "to": "Retail Partner or Principal (per Counterparty)",
-        "template": "Dispute {DSP-n} on {claim line / pack} needs your response by {SLA Due Date}."
+        "template": "Dispute {PGD-n} on {claim line / pack} needs your response by {SLA Due Date}."
       },
       {
         "on": "PG Dispute SLA breach",
         "to": "Trade Marketing (KAM), Claims Analyst",
-        "template": "Dispute {DSP-n} is past its SLA ({SLA Due Date}); escalated."
+        "template": "Dispute {PGD-n} is past its SLA ({SLA Due Date}); escalated."
       },
       {
         "on": "PG Promotion Review completed",
@@ -11805,7 +11895,7 @@
     "by": "kf-security-designer",
     "stage": "2 (/author-plan)",
     "date": "2026-09-25",
-    "summary": "206 grants over 37 flows x 8 app roles; built-in Admin holds everything natively (not in permissions[]). 5 processes each have exactly one designated initiator; 10 step-actor grants make reviewers platform co-initiators (UI-gated).",
+    "summary": "212 grants over 37 flows x 8 app roles; built-in Admin holds everything natively (not in permissions[]). 5 processes each have exactly one designated initiator; 10 step-actor grants make reviewers platform co-initiators (UI-gated).",
     "grant_semantics": {
       "Process": "Editable -> Member [InitiateItems] (can raise AND act); ReadOnly -> Member [View] (engine flowGrant; read-only worklist, cannot raise). Step actors MUST be Editable (research/13 Q3/Q8: step submit needs membership).",
       "Form": "Editable -> Member [Delete]; ReadOnly -> Viewer []",
@@ -11850,7 +11940,8 @@
         "PG Agent Run": "my",
         "PG AI Output": "my",
         "PG Activity Log": "my",
-        "PG AI Conversation": "my"
+        "PG AI Conversation": "my",
+        "PG AI Settings": "all"
       },
       "Trade Marketing": {
         "PG Principal": "all",
@@ -11882,7 +11973,8 @@
         "PG Agent Run": "my",
         "PG AI Output": "my",
         "PG Activity Log": "my",
-        "PG AI Conversation": "my"
+        "PG AI Conversation": "my",
+        "PG AI Settings": "all"
       },
       "Approver": {
         "PG Principal": "all",
@@ -11905,7 +11997,8 @@
         "PG Scorecard": "all",
         "PG AI Output": "my",
         "PG Activity Log": "my",
-        "PG AI Conversation": "my"
+        "PG AI Conversation": "my",
+        "PG AI Settings": "all"
       },
       "Claims Analyst": {
         "PG Principal": "all",
@@ -11939,7 +12032,8 @@
         "PG Agent Run": "my",
         "PG AI Output": "my",
         "PG Activity Log": "my",
-        "PG AI Conversation": "my"
+        "PG AI Conversation": "my",
+        "PG AI Settings": "all"
       },
       "Executive": {
         "PG Principal": "all",
@@ -11977,7 +12071,8 @@
         "PG Agent Run": "all",
         "PG AI Output": "all",
         "PG Activity Log": "all",
-        "PG AI Conversation": "my"
+        "PG AI Conversation": "my",
+        "PG AI Settings": "all"
       },
       "Principal": {
         "PG Principal": "own-party",
@@ -12019,7 +12114,8 @@
         "PG Agent Run": "my",
         "PG AI Output": "my",
         "PG Activity Log": "my",
-        "PG AI Conversation": "my"
+        "PG AI Conversation": "my",
+        "PG AI Settings": "all"
       },
       "Retail Partner": {
         "PG Brand": "all",
@@ -12160,18 +12256,18 @@
       "PG Support Envelope": {
         "flowType": "Form",
         "Commercial Finance": "Editable",
-        "Trade Marketing": "ReadOnly",
+        "Trade Marketing": "Editable",
         "Approver": "ReadOnly",
-        "Claims Analyst": "ReadOnly",
+        "Claims Analyst": "Editable",
         "Executive": "ReadOnly",
         "Principal": "ReadOnly"
       },
       "PG Envelope Allocation": {
         "flowType": "Form",
         "Commercial Finance": "Editable",
-        "Trade Marketing": "ReadOnly",
+        "Trade Marketing": "Editable",
         "Approver": "ReadOnly",
-        "Claims Analyst": "ReadOnly",
+        "Claims Analyst": "Editable",
         "Executive": "ReadOnly",
         "Principal": "ReadOnly"
       },
@@ -12358,7 +12454,13 @@
         "Retail Partner": "Editable"
       },
       "PG AI Settings": {
-        "flowType": "Form"
+        "flowType": "Form",
+        "Trade Marketing": "ReadOnly",
+        "Commercial Finance": "ReadOnly",
+        "Approver": "ReadOnly",
+        "Field Merchandiser": "ReadOnly",
+        "Claims Analyst": "ReadOnly",
+        "Executive": "ReadOnly"
       }
     },
     "initiators": {
@@ -12818,7 +12920,13 @@
         "Retail Partner"
       ],
       "PG AI Settings": [
-        "Admin (built-in)"
+        "Admin (built-in)",
+        "Trade Marketing",
+        "Commercial Finance",
+        "Approver",
+        "Field Merchandiser",
+        "Claims Analyst",
+        "Executive"
       ]
     },
     "co_initiators": [
@@ -12885,7 +12993,7 @@
     ],
     "external_party_isolation": "Kissflow grants here are FLOW-level, not row-level: a Principal or Retail Partner holding a grant can read EVERY row of that flow through the API/report (e.g. Palmgate could list Halden's and other retailers' claims). In the POC isolation is enforced only by the custom UI filtering on PG Person organisation (own-party). Production: Kissflow Portal for external parties and/or native row-level report scoping (owner-confirmed to exist, engine shape unlearned). OPEN RISK \u2014 do not present the POC as tenant-isolated.",
     "pg_person_exposure": "Every role (incl. externals) reads PG Person because the UI resolves the persona's organisation/authority from it; externals therefore can read the whole cast directory. Accepted for the POC (fictional cast); production moves scoping server-side.",
-    "admin": "Built-in Admin (Thomas, member of every role for the demo) writes all masters, PG Authority Matrix, PG Policy, PG Person, PG AI Settings, ERP Invoice / Sell-Out seed data. PG AI Settings has NO app-role grant (Admin-only).",
+    "admin": "Built-in Admin (Thomas, member of every role for the demo) writes all masters, PG Authority Matrix, PG Policy, PG Person, PG AI Settings, ERP Invoice / Sell-Out seed data. PG AI Settings: Admin writes; the 6 internal roles read it (I7, controller 2026-09-25). It holds prompts, model ids and policies only: NO secret (no Gemini key) is stored there until Thomas answers O2 (design spec section 8/11).",
     "agent_sessions": {
       "rule": "Agents act under the signed-in session (AI-CATALOGUE \u00a72); an agent may only perform writes the session's role is granted, otherwise it skips and logs 'skipped: no rights'.",
       "placement": {
@@ -12896,7 +13004,8 @@
         "Evidence Chaser": "Trade Marketing or Field Merchandiser session (both Editable on PG Store Visit)",
         "Deadline Shepherd": "readiness lock in Trade Marketing session (Editable on PG Store Readiness); dispute SLA/Escalated writes in Claims Analyst session (only CA is Editable on PG Dispute internally)"
       },
-      "log_writers": "PG Activity Log + PG AI Output: all 8 roles Editable except Executive (ReadOnly); PG Agent Run: TM, CF, FM, CA Editable; Executive ReadOnly; PG AI Conversation: all 8 Editable (scope my)."
+      "log_writers": "PG Activity Log + PG AI Output: all 8 roles Editable except Executive (ReadOnly); PG Agent Run: TM, CF, FM, CA Editable; Executive ReadOnly; PG AI Conversation: all 8 Editable (scope my).",
+      "envelope_positions": "I3: Trade Marketing and Claims Analyst are Editable on PG Support Envelope and PG Envelope Allocation so services can write Pending Commitments / Budget Guard State (TM sessions) and Claimed / Settled Amount (CA sessions). Trade-off: the grant is flow-level, so either role can write any field of any envelope row over the API; the custom UI and services limit which fields they touch."
     },
     "step_field_overrides_proposed": {
       "owner": "kf-workflow-designer (forms[].workflow is not merged by security in this wave)",
@@ -12909,12 +13018,13 @@
       "case_transitions": "PASS \u2014 Claims Analyst, Retail Partner, Principal all Member on PG Dispute",
       "journey_writes": "PASS \u2014 every journey write target has an Editable grant for that journey's role",
       "journey_reads": "PASS \u2014 every journey read/path flow is granted to the journey's role",
-      "readers": "PASS \u2014 every flow has >=1 reader (PG AI Settings: Admin only, by decision)",
+      "readers": "PASS \u2014 every flow has >=1 reader (PG AI Settings: 6 internal roles ReadOnly since I7)",
       "dataform_creators": "PASS \u2014 masters created by Admin; every transactional dataform has an Editable app role",
       "perm_inert": "No PERM_INERT emitted: pages [] by design (Custom UI) and the coherence pass skips page-reach checks; grants are reached by the custom UI + step actors."
     }
   },
-  "automations": [
+  "automations": [],
+  "integration_notes": [
     {
       "id": "auto-idp-claim-autofill",
       "name": "Claim document \u2192 IDP autofill a new claim (native showcase)",
@@ -12937,8 +13047,18 @@
         },
         "condition": "PG Claim Document.Document File is attached (the IDP action's document input, config not a field_map entry). IDP Autofill only writes simple-typed fields (research/13 Q9) \u2014 it cannot resolve the Promotion/Retail Partner Reference fields or route by confidence; those stay with the in-page Claim Intake Agent (G1, F7). Record locator: n/a \u2014 this action CREATES a new PG Claim item. This is an ALTERNATE input path to G1, not additive \u2014 Thomas turns on at most one of the two so a document is never read twice."
       },
-      "channel": "internal",
-      "rationale": "AI-CATALOGUE F7 'Claim document reader' explicitly allows 'AI (or Kissflow native extraction if verified)'; research/12-connector-metadata.json confirms an IDP connector with 'Autofill a process form' (creates a new item from a document, simple field types only, needs an access key Thomas enters in the builder per research/13 Q9). Native-first per product/AI-CATALOGUE \u00a70.7."
+      "channel": "builder",
+      "rationale": "AI-CATALOGUE F7 'Claim document reader' explicitly allows 'AI (or Kissflow native extraction if verified)'; research/12-connector-metadata.json confirms an IDP connector with 'Autofill a process form' (creates a new item from a document, simple field types only, needs an access key Thomas enters in the builder per research/13 Q9). Native-first per product/AI-CATALOGUE \u00a70.7.",
+      "original_channel": "internal",
+      "status": "documentation only: never applied by tooling (C2). The engine has no dataform connector and no IDP/Gemini step; an API apply would leave empty integration shells.",
+      "manual_steps": [
+        "In the Kissflow builder (Integrations > Connections), Thomas creates an 'IDP connector' connection with his own Kissflow access key (account id, domain, key id, secret). Nobody else enters credentials; no script creates this connection.",
+        "In app Promotion_Management_POC_A00 create an integration named 'PG Claim Document -> IDP autofill PG Claim (showcase)'. Trigger: Kissflow Dataform connector 'item added' on PG Claim Document (PG_Claim_Document_A00).",
+        "Action: IDP connector 'Autofill a process form' -> PG Claim (PG_Claim_A00). Attachment = trigger field 'Document File'. Fields to autofill: Claimed Total, Line Count, Claim Period From, Claim Period To, Retailer Document Number, Claim Language, Claim Format (simple types only; Promotion and Retail Partner references stay with the Claim Intake agent). Note: this action creates AND submits the claim, so it lands past Intake with a CLM number.",
+        "Save the integration INACTIVE (leave the toggle off).",
+        "Choose ONE document-reading path before switching anything on: native (turn this integration on and switch off the in-page Claim Intake auto-read in PG Policy) OR agent (leave this integration off). Never both, or each document is read twice and two claims are created.",
+        "After saving, run `node tooling/kf/apply-v1.mjs --audit` and check that no role grant changed (a CAFM tenant saw member roles flip to DataAdmin after integrations were created)."
+      ]
     },
     {
       "id": "auto-gemini-evidence-vision",
@@ -12962,8 +13082,19 @@
         },
         "condition": "PG Evidence.Photo is attached. Record locator: the triggering item's own id \u2014 this action runs 'Analyze image' (Gemini connector) then updates the SAME record that fired the trigger (single-integration 1 trigger + 2 actions, master \u00a74.8). Geofence Check and Window Check stay Rules (code, not this integration, per F6); Evidence Verdict is computed in-page by rules that combine this AI output with the geofence/timestamp check \u2014 this integration does not set Evidence Verdict. Alternate/parallel path to the in-page shelf-photo check (F6) \u2014 Thomas runs one or the other, not both, to avoid a double AI call per photo."
       },
-      "channel": "internal",
-      "rationale": "AI-CATALOGUE F6 'Shelf photo check' tags vision output 'AI (vision) + rules'; research/12 lists a subscribed Gemini connector with 'Analyze image'. Native showcase of the vision call per product/AI-CATALOGUE \u00a70.7 ('Kissflow-native first where verified')."
+      "channel": "builder",
+      "rationale": "AI-CATALOGUE F6 'Shelf photo check' tags vision output 'AI (vision) + rules'; research/12 lists a subscribed Gemini connector with 'Analyze image'. Native showcase of the vision call per product/AI-CATALOGUE \u00a70.7 ('Kissflow-native first where verified').",
+      "original_channel": "internal",
+      "status": "documentation only: never applied by tooling (C2). The engine has no dataform connector and no IDP/Gemini step; an API apply would leave empty integration shells.",
+      "manual_steps": [
+        "In the builder (Integrations > Connections), Thomas creates a Gemini connection with his Gemini API key. The key is not stored in PG AI Settings (I7/O2).",
+        "Create an integration named 'PG Evidence photo -> Gemini image check (showcase)'. Trigger: Kissflow Dataform connector 'item added' on PG Evidence (PG_Evidence_A00).",
+        "Action 1: Gemini 'Analyze image' on trigger field 'Photo'; prompt asks for display_present, price_tag_shows_promo_price, skus_visible_count, confidence and a one-line note, as JSON.",
+        "Action 2: Kissflow Dataform 'Update an item' on PG Evidence, record = the trigger item's _id. Map Display Check and Price Check to exactly Pass / Fail / Partial / Not Checked (PG Check Result list values), SKUs Visible, AI Confidence, AI Note, AI Model (the model id from PG AI Settings) and AI Generated At. Never map Evidence Verdict, Geofence Check or Window Check (rules, computed in the page).",
+        "Save the integration INACTIVE.",
+        "Choose ONE vision path: native (turn this on and switch off the in-page shelf-photo check F6) OR agent (leave this off). Never both, or every photo is analysed twice.",
+        "After saving, run `node tooling/kf/apply-v1.mjs --audit` and confirm the grants are unchanged."
+      ]
     },
     {
       "id": "auto-dispute-resolution-notify",
@@ -12981,8 +13112,18 @@
         },
         "condition": "Also fires on the Case's other Closed-category status, 'Written Off' (caseflow.statuses in app-spec.json marks both terminal). Notify channel is Email or Microsoft Teams \u2014 EXTERNAL systems per reference/INTEGRATION-CATALOG.md; the engine does not build this. Recorded so the integration layer can wire it later once a connection is provisioned."
       },
-      "channel": "external",
-      "rationale": "BR10 dispute resolution SLA; a dispute closing (Resolved or Written Off) is the natural notify-the-owner moment, but Email/Teams are external channels \u2014 flagged, not authored, per the task's INTERNAL-only authoring rule."
+      "channel": "builder",
+      "rationale": "BR10 dispute resolution SLA; a dispute closing (Resolved or Written Off) is the natural notify-the-owner moment, but Email/Teams are external channels \u2014 flagged, not authored, per the task's INTERNAL-only authoring rule.",
+      "original_channel": "external",
+      "status": "documentation only: never applied by tooling (C2). The engine has no dataform connector and no IDP/Gemini step; an API apply would leave empty integration shells.",
+      "manual_steps": [
+        "External channel (Email or Microsoft Teams): in the builder Thomas creates the Teams or Email connection himself.",
+        "Create an integration named 'PG Dispute closed -> notify owner'. Trigger: the Kissflow Board connector event for a PG Dispute (PG_Dispute_A00) card entering Resolved or Written Off. Confirm the trigger exists in the builder first; if it does not, keep this notification in the UI/agent layer.",
+        "Action: send a message to the dispute owner (Dispute Owner Name) with the Dispute Title, PGD number and Resolution Note.",
+        "Save the integration INACTIVE.",
+        "Choose ONE notify path: this integration OR the in-page/agent notification (Deadline Shepherd). Never both, or the owner gets two messages.",
+        "After saving, run `node tooling/kf/apply-v1.mjs --audit` and confirm the grants are unchanged."
+      ]
     }
   ]
 }

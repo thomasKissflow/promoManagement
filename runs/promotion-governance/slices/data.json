@@ -1308,11 +1308,6 @@
      "type": "Number"
     },
     {
-     "id": "Secret_Value",
-     "name": "Secret Value",
-     "type": "Text"
-    },
-    {
      "id": "Is_Enabled",
      "name": "Is Enabled",
      "type": "Boolean"
@@ -1730,6 +1725,20 @@
       {
        "name": "Envelope Reference",
        "id": "Envelope_Reference",
+       "type": "Text"
+      }
+     ]
+    },
+    {
+     "id": "Envelope_Allocation",
+     "name": "Envelope Allocation",
+     "type": "Reference",
+     "section": "Request",
+     "ref": "PG Envelope Allocation",
+     "lookup": [
+      {
+       "name": "Allocation Title",
+       "id": "Allocation_Title",
        "type": "Text"
       }
      ]
@@ -4196,6 +4205,12 @@
   {
    "name": "PG Dispute",
    "fields": [
+    {
+     "id": "Dispute_Title",
+     "name": "Dispute Title",
+     "type": "Text",
+     "required": true
+    },
     {
      "id": "Promotion",
      "name": "Promotion",
