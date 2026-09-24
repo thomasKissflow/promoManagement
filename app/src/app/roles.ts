@@ -98,9 +98,9 @@ export const ROLES: Record<RoleKey, RoleMeta> = {
     key: "principal", label: "Principal", person: "Daniel Brooks", title: "Regional Trade Lead", org: "Halden Beverages", side: "external", device: "desktop", landing: "overview",
     nav: [
       p("overview", "Overview", HandCoins, "command", "story"),
-      p("claim-packs", "Claim packs", Package, "queue", "story"),
       p("envelope-requests", "Envelope requests", Landmark, "queue", "depth"),
       p("promotions", "Promotions", CalendarRange, "calendar", "depth"),
+      p("claim-packs", "Claim packs", Package, "queue", "story"),
       p("statements", "Statements", FileText, "directory", "depth")
     ]
   },
@@ -108,20 +108,20 @@ export const ROLES: Record<RoleKey, RoleMeta> = {
     key: "retail", label: "Retail Partner", person: "Faisal Qureshi", title: "Claims Desk Lead", org: "Palmgate Hypermarkets", side: "external", device: "desktop", landing: "desk",
     nav: [
       p("desk", "Desk", Inbox, "queue", "story"),
-      p("disputes", "Disputes", Gavel, "master-detail", "story"),
       p("terms", "Terms", FileText, "queue", "depth"),
       p("readiness", "Readiness", ClipboardCheck, "queue", "depth"),
       p("claims", "Claims", Receipt, "queue", "depth"),
+      p("disputes", "Disputes", Gavel, "master-detail", "story"),
       p("credit-notes", "Credit notes", CircleDollarSign, "directory", "extra")
     ]
   },
   admin: {
     key: "admin", label: "Admin", person: "Leena Varghese", title: "Platform Admin", org: DISTRIBUTOR, side: "setup", device: "desktop", landing: "agents",
     nav: [
-      p("agents", "Agent console", Bot, "operations", "story"),
-      p("authority", "Authority matrix", Scale, "directory", "depth"),
       p("masters", "Masters", Database, "directory", "depth"),
+      p("authority", "Authority matrix", Scale, "directory", "depth"),
       p("policies", "Policies", SlidersHorizontal, "record", "depth"),
+      p("agents", "Agent console", Bot, "operations", "story"),
       p("ai", "AI settings", Settings, "record", "depth"),
       p("integrations", "Integrations", Plug, "operations", "depth"),
       p("data", "Data", Layers, "directory", "extra")
