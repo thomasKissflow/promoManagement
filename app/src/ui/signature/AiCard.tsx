@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { useNow } from "@/services/clock-context";
 import { aiFooter, type AiState } from "./geometry";
 
 export interface AiCardProps {
@@ -19,6 +20,7 @@ export interface AiCardProps {
 
 /** AI output only (teal is reserved for it). Full hairline border, no side stripe. */
 export function AiCard({ title, tag = "AI", state, children, basis, model, generatedAt, rulesVerdict, sources, now, connectsIn, className }: AiCardProps) {
+  const clockNow = useNow();
   const showBody = state === "ready" || state === "stale";
   return (
     <section className={cn("rounded-panel border border-ai-border bg-ai-soft p-3 text-sm", className)} aria-label={`${tag}: ${title}`}>
@@ -31,7 +33,7 @@ export function AiCard({ title, tag = "AI", state, children, basis, model, gener
       {state === "preview" && <p className="leading-relaxed text-ink">This is where the model&apos;s explanation appears once AI is connected. Nothing shown here is AI output yet.</p>}
       {state === "unavailable" && <p className="leading-relaxed text-ink">The model can&apos;t be reached. The computed facts on this screen are unaffected.</p>}
       <footer className="mt-2 flex flex-wrap items-center gap-x-3 text-xs text-muted">
-        <span>{aiFooter({ state, model, basis, generatedAt, now: now ?? Date.now(), connectsIn })}</span>
+        <span>{aiFooter({ state, model, basis, generatedAt, now: now ?? clockNow, connectsIn })}</span>
         {sources !== undefined && showBody && (
           <details className="group">
             <summary className="cursor-pointer text-ai hover:underline">Sources</summary>

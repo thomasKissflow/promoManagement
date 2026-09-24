@@ -6,6 +6,7 @@ import { NotFound } from "@/shell/NotFound";
 import { PagePlaceholder } from "@/shell/PagePlaceholder";
 import { RecordPlaceholder } from "@/shell/RecordPlaceholder";
 import { Shell } from "@/shell/Shell";
+import { ServicesProvider } from "@/services/provider";
 import { ErrorBoundary } from "@/ui/ErrorBoundary";
 import { PageSkeleton } from "@/ui/Skeleton";
 import { PAGES, RECORD_PAGES } from "./pages";
@@ -14,6 +15,7 @@ import { SessionProvider, useSession } from "./session";
 
 const Gallery = lazy(() => import("@/dev/Gallery"));
 const Throw = lazy(() => import("@/dev/Throw"));
+const DataPage = lazy(() => import("@/dev/DataPage"));
 
 function Home() {
   const { role } = useSession();
@@ -76,18 +78,21 @@ function RoleRoute() {
 export function App() {
   return (
     <SessionProvider>
-      <Tooltip.Provider delayDuration={300}>
-        <HashRouter>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/dev/gallery" element={<PresenterOnly><DevRoute><Gallery /></DevRoute></PresenterOnly>} />
-            <Route path="/dev/throw" element={<PresenterOnly><DevRoute><Throw /></DevRoute></PresenterOnly>} />
-            <Route path="/:role/:page" element={<RoleRoute />} />
-            <Route path="/:role/:page/:id" element={<RoleRoute />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </HashRouter>
-      </Tooltip.Provider>
+      <ServicesProvider>
+        <Tooltip.Provider delayDuration={300}>
+          <HashRouter>
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/dev/gallery" element={<PresenterOnly><DevRoute><Gallery /></DevRoute></PresenterOnly>} />
+              <Route path="/dev/data" element={<PresenterOnly><DevRoute><DataPage /></DevRoute></PresenterOnly>} />
+              <Route path="/dev/throw" element={<PresenterOnly><DevRoute><Throw /></DevRoute></PresenterOnly>} />
+              <Route path="/:role/:page" element={<RoleRoute />} />
+              <Route path="/:role/:page/:id" element={<RoleRoute />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </HashRouter>
+        </Tooltip.Provider>
+      </ServicesProvider>
     </SessionProvider>
   );
 }

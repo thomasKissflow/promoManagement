@@ -1,11 +1,40 @@
 import { ROLES, TIER_LABEL, type NavPage, type RoleKey } from "@/app/roles";
+import { useWorldSummary } from "@/services/hooks";
 import { EmptyState } from "@/ui/EmptyState";
+import { ErrorState } from "@/ui/ErrorState";
+import { Skeleton } from "@/ui/Skeleton";
+import { StatusChip } from "@/ui/StatusChip";
+import { PLACEHOLDER_SCOPE, placeholderStats } from "./placeholderStats";
 
-/** Honest scaffold: the shell is real, the screen arrives in a later Phase 2 plan. */
+/** Live counts from the services seam, so the data layer is visibly real before the screens are. */
+function LiveCounts({ role }: { role: RoleKey }) {
+  const summary = useWorldSummary(PLACEHOLDER_SCOPE[role]);
+  if (summary.isPending) return <Skeleton className="h-16 w-full" />;
+  if (summary.isError) return <ErrorState compact title="Live counts could not load" body="The rest of this page still works. Reload to try again." onAction={() => void summary.refetch()} actionLabel="Try again" />;
+  return (
+    <section aria-label="Live counts" className="rounded-panel border border-border p-4">
+      <div className="mb-3 flex items-center gap-2">
+        <h2 className="text-sm font-semibold">Live from your records</h2>
+        <StatusChip tone="neutral">Demo data</StatusChip>
+      </div>
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {placeholderStats(role, summary.data).map((s) => (
+          <div key={s.label} className="min-w-0">
+            <dt className="truncate text-xs text-muted">{s.label}</dt>
+            <dd className="text-lg font-semibold tabular-nums">{s.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+/** Honest scaffold: the shell and data are real, the screen arrives in a later Phase 2 plan. */
 export function PagePlaceholder({ role, page }: { role: RoleKey; page: NavPage }) {
   return (
-    <div className="p-6">
-      <EmptyState icon={<page.icon />} title={`${page.label} is built in a later Phase 2 plan`} body={`${ROLES[role].label} · ${page.archetype} page · ${TIER_LABEL[page.tier]}. The navigation, design system and shell around it are live.`} />
+    <div className="space-y-4 p-6">
+      <EmptyState icon={<page.icon />} title={`${page.label} is built in a later Phase 2 plan`} body={`${ROLES[role].label} · ${page.archetype} page · ${TIER_LABEL[page.tier]}. The navigation, design system, shell and data behind it are live.`} />
+      <LiveCounts role={role} />
     </div>
   );
 }
