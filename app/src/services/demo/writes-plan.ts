@@ -1,0 +1,175 @@
+// Demo writes for envelopes and promotions. Rules that need maths (authority routing, envelope headroom) are
+// decided by the 2C engines and passed in; these writes only enforce state transitions and plain data rules.
+import type { Actor, ApprovalEntry, Promotion, PromotionLine, PromotionStage, World } from "@/domain/types";
+import type { DraftInput, EnvelopesApi, LineInput, PromotionsApi } from "../contracts";
+import { aed, copyOf, human, invalid, log, must, nextNumber, refuse } from "./support";
+import type { DemoStore } from "./store";
+
+const AFTER_APPROVAL: PromotionStage[] = ["publish", "readiness", "execute", "claim", "settle", "review", "closed"];
+
+function buildLines(promotionId: string, lines: LineInput[]): PromotionLine[] {
+  if (lines.length === 0) invalid("A promotion needs at least one line.");
+  return lines.map((l, i) => {
+    if (!(l.plannedQty >= 0) || !(l.unitRate >= 0)) invalid("Line quantities and rates must be zero or more.");
+    return { id: `${promotionId}-L${i + 1}`, promotionId, plannedSpend: l.plannedQty * l.unitRate, ...l };
+  });
+}
+
+function applyLines(w: World, p: Promotion, lines: PromotionLine[]): void {
+  w.promotionLines = [...w.promotionLines.filter((l) => l.promotionId !== p.id), ...lines];
+  p.plannedSpend = lines.reduce((a, l) => a + l.plannedSpend, 0);
+  p.mechanicIds = [...new Set(lines.map((l) => l.mechanicId))];
+}
+
+/** BR1: an approved envelope must cover the brand and the whole window. */
+function checkEnvelope(w: World, envelopeId: string, brandId: string, start: string, end: string): void {
+  const env = must(w.supportEnvelopes.find((e) => e.id === envelopeId), `Envelope ${envelopeId}`);
+  if (env.status !== "approved" || !env.brandIds.includes(brandId) || start < env.periodStart || end > env.periodEnd) invalid(`${env.name} does not cover this brand and window.`);
+}
+
+export function envelopeWrites(s: DemoStore): Pick<EnvelopesApi, "createRequest" | "submitRequest" | "decideRequest"> {
+  return {
+    createRequest: async (input, by) =>
+      s.write(["envelopeRequests"], (w) => {
+        must(w.principals.find((p) => p.id === input.principalId), `Principal ${input.principalId}`);
+        if (input.kind === "top_up") must(w.supportEnvelopes.find((e) => e.id === input.envelopeId), `Envelope ${input.envelopeId ?? ""}`);
+        if (!(input.amount > 0)) invalid("The amount must be more than zero.");
+        const id = nextNumber(w.envelopeRequests.map((r) => r.id), `ER-${s.nowIso().slice(0, 4)}-`, 3);
+        const r = { ...input, id, status: "draft" as const, submittedAt: null, decidedById: null, decidedAt: null, note: null };
+        w.envelopeRequests.push(r);
+        log(w, s.nowIso(), by, "envelopeRequest.created", { kind: "envelopeRequest", id }, `Drafted ${input.name} for ${aed(input.amount)}`);
+        return copyOf(r);
+      }),
+    submitRequest: async (id, by) =>
+      s.write(["envelopeRequests"], (w) => {
+        const r = must(w.envelopeRequests.find((x) => x.id === id), `Envelope request ${id}`);
+        if (r.status !== "draft") refuse("Only a draft request can be submitted.");
+        r.status = "pending";
+        r.submittedAt = s.nowIso();
+        log(w, s.nowIso(), by, "envelopeRequest.submitted", { kind: "envelopeRequest", id }, `Sent ${r.name} to the principal`);
+        return copyOf(r);
+      }),
+    decideRequest: async (id, input) =>
+      s.write(["envelopeRequests", "supportEnvelopes"], (w) => {
+        const r = must(w.envelopeRequests.find((x) => x.id === id), `Envelope request ${id}`);
+        if (r.status !== "pending") refuse("Only a pending request can be decided.");
+        const now = s.nowIso();
+        if (input.decision === "approved" && r.kind === "top_up") {
+          must(w.supportEnvelopes.find((e) => e.id === r.envelopeId), `Envelope ${r.envelopeId ?? ""}`).cap += r.amount;
+        } else if (input.decision === "approved") {
+          const fy = `FY${r.periodStart.slice(2, 4)}`;
+          const budget = w.tradeBudgets.find((b) => b.principalId === r.principalId && b.fiscalYear === fy) ?? must(w.tradeBudgets.find((b) => b.principalId === r.principalId), `Trade budget for ${r.principalId}`);
+          const envelopeId = `env-${id.toLowerCase()}`;
+          const categoryIds = [...new Set(w.brands.filter((b) => r.brandIds.includes(b.id)).map((b) => b.categoryId))];
+          w.supportEnvelopes.push({ id: envelopeId, name: r.name, principalId: r.principalId, brandIds: r.brandIds, categoryIds, tradeBudgetId: budget.id, periodStart: r.periodStart, periodEnd: r.periodEnd, supportRatePct: 0.06, cap: r.amount, status: "approved", approvedById: input.byPersonId, approvedAt: now, reportingCadence: "per_promotion" });
+          r.envelopeId = envelopeId;
+        }
+        r.status = input.decision;
+        r.decidedById = input.byPersonId;
+        r.decidedAt = now;
+        r.note = input.note ?? null;
+        log(w, now, human(input.byPersonId), `envelopeRequest.${input.decision}`, { kind: "envelopeRequest", id }, `${input.decision === "approved" ? "Approved" : "Rejected"} ${r.name}`, r.note);
+        return copyOf(r);
+      })
+  };
+}
+
+export function promotionWrites(s: DemoStore): Omit<PromotionsApi, "list" | "get" | "lines"> {
+  const find = (w: World, id: string) => must(w.promotions.find((p) => p.id === id), `Promotion ${id}`);
+  const approval = (w: World, id: string, entry: Omit<ApprovalEntry, "at">, next: Partial<Promotion>, action: string, summary: string) => {
+    const p = find(w, id);
+    p.approvals.push({ ...entry, at: s.nowIso() });
+    Object.assign(p, next);
+    log(w, s.nowIso(), human(entry.byId), action, { kind: "promotion", id }, summary, entry.note);
+    return copyOf(p);
+  };
+  const pendingStep = (p: Promotion): "funds" | "authority" => {
+    if (p.status === "pending_funds") return "funds";
+    if (p.status === "pending_authority") return "authority";
+    return refuse(`${p.name} is not awaiting approval.`);
+  };
+  return {
+    createDraft: async (input: DraftInput, by: Actor) =>
+      s.write(["promotions", "promotionLines"], (w) => {
+        const brand = must(w.brands.find((b) => b.id === input.brandId), `Brand ${input.brandId}`);
+        must(w.retailPartners.find((r) => r.id === input.partnerId), `Retail partner ${input.partnerId}`);
+        if (input.end < input.start) invalid("The window ends before it starts.");
+        checkEnvelope(w, input.envelopeId, brand.id, input.start, input.end);
+        const id = nextNumber(w.promotions.map((p) => p.id), `PRM-${input.start.slice(0, 4)}-`);
+        const now = s.nowIso();
+        const p: Promotion = {
+          id, name: input.name, principalId: brand.principalId, brandId: brand.id, partnerId: input.partnerId, envelopeId: input.envelopeId, ownerId: input.ownerId,
+          seasonalWindowId: input.seasonalWindowId, start: input.start, end: input.end, stage: "proposal", status: "draft", origin: input.origin ?? "manual",
+          sourceRecommendationId: input.sourceRecommendationId ?? null, objective: input.objective, successMetric: input.successMetric, partnerCommitment: null,
+          proposalAgreedAt: null, storeIds: input.storeIds ?? w.stores.filter((st) => st.partnerId === input.partnerId).map((st) => st.id), mechanicIds: [],
+          plannedSpend: 0, requestedSpend: null, submittedAt: null, approvals: [], revision: 0, createdAt: now
+        };
+        w.promotions.push(p);
+        applyLines(w, p, buildLines(id, input.lines));
+        log(w, now, by, "promotion.created", { kind: "promotion", id }, `Created ${p.name} at ${aed(p.plannedSpend)}`);
+        return copyOf(p);
+      }),
+    updateDraft: async (id, patch, by) =>
+      s.write(["promotions", "promotionLines"], (w) => {
+        const p = find(w, id);
+        if (p.status !== "draft" && p.status !== "sent_back") refuse(`${p.name} is locked. A change needs an authorised revision.`);
+        const { lines, agreeProposal, ...fields } = patch;
+        Object.assign(p, fields);
+        if (fields.envelopeId !== undefined || fields.start !== undefined || fields.end !== undefined) checkEnvelope(w, p.envelopeId, p.brandId, p.start, p.end);
+        if (lines !== undefined) applyLines(w, p, buildLines(id, lines));
+        if (agreeProposal === true) {
+          p.proposalAgreedAt = s.nowIso();
+          if (p.stage === "proposal") p.stage = "budget";
+        }
+        log(w, s.nowIso(), by, "promotion.updated", { kind: "promotion", id }, `Updated ${p.name}: ${aed(p.plannedSpend)}`);
+        return copyOf(p);
+      }),
+    submit: async (id, by) =>
+      s.write(["promotions"], (w) => {
+        const p = find(w, id);
+        if (p.status !== "draft" && p.status !== "sent_back") refuse(`${p.name} has already been submitted.`);
+        if (!(p.plannedSpend > 0)) invalid("Add at least one line with spend before submitting.");
+        p.status = "pending_funds";
+        p.stage = "approve";
+        p.requestedSpend = p.requestedSpend ?? p.plannedSpend;
+        p.submittedAt = s.nowIso();
+        log(w, s.nowIso(), by, "promotion.submitted", { kind: "promotion", id }, `Submitted ${p.name} for funds approval at ${aed(p.plannedSpend)}`);
+        return copyOf(p);
+      }),
+    approveFunds: async (id, input) =>
+      s.write(["promotions"], (w) => {
+        const p = find(w, id);
+        if (p.status !== "pending_funds") refuse(`${p.name} is not awaiting the funds step.`);
+        const next: Partial<Promotion> = input.next === "authority" ? { status: "pending_authority" } : { status: "approved", stage: "publish" };
+        return approval(w, id, { step: "funds", decision: input.note ? "approved_with_note" : "approved", byId: input.byPersonId, note: input.note ?? null }, next, "promotion.funds_approved", input.next === "authority" ? "Funds approved; routed to the authority step" : "Funds approved; promotion approved");
+      }),
+    approveAuthority: async (id, input) =>
+      s.write(["promotions"], (w) => {
+        const p = find(w, id);
+        if (p.status !== "pending_authority") refuse(`${p.name} is not awaiting the authority step.`);
+        return approval(w, id, { step: "authority", decision: input.note ? "approved_with_note" : "approved", byId: input.byPersonId, note: input.note ?? null }, { status: "approved", stage: "publish" }, "promotion.authority_approved", "Authority approved; plan locked");
+      }),
+    sendBack: async (id, input) =>
+      s.write(["promotions"], (w) => {
+        if (input.note.trim() === "") invalid("Say what needs to change.");
+        const step = pendingStep(find(w, id));
+        return approval(w, id, { step, decision: "sent_back", byId: input.byPersonId, note: input.note }, { status: "sent_back", stage: "build" }, "promotion.sent_back", `Sent back at the ${step} step`);
+      }),
+    reject: async (id, input) =>
+      s.write(["promotions"], (w) => {
+        if (input.note.trim() === "") invalid("Give the reason for rejecting.");
+        const step = pendingStep(find(w, id));
+        return approval(w, id, { step, decision: "rejected", byId: input.byPersonId, note: input.note }, { status: "rejected" }, "promotion.rejected", `Rejected at the ${step} step`);
+      }),
+    advance: async (id, to, by) =>
+      s.write(["promotions"], (w) => {
+        const p = find(w, id);
+        if (p.status !== "approved") refuse(`${p.name} must be approved before it moves on.`);
+        if (AFTER_APPROVAL.indexOf(to) <= AFTER_APPROVAL.indexOf(p.stage)) refuse(`${p.name} is already past ${to}.`);
+        p.stage = to;
+        if (to === "closed") p.status = "closed";
+        log(w, s.nowIso(), by, "promotion.advanced", { kind: "promotion", id }, `Moved ${p.name} to ${to}`);
+        return copyOf(p);
+      })
+  };
+}

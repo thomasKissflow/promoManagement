@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { memoryStore } from "@/lib/storage";
 import { DAY_MS } from "@/lib/time";
-import { DEMO_DESIGN_NOW } from "@/seed/constants";
+import { DEMO_DESIGN_NOW, SEED_VERSION } from "@/seed/constants";
 import { createDemoStore, SNAPSHOT_KEY } from "./store";
 
 const now = () => Date.parse(DEMO_DESIGN_NOW);
@@ -45,6 +45,13 @@ describe("demo store", () => {
         throw new Error("refused");
       })
     ).toThrow("refused");
+    expect(store.world().promotions.find((p) => p.id === "PRM-2026-0142")?.name).toBe("Summer Chill");
+  });
+  it("ignores a saved snapshot whose version does not match the current seed", () => {
+    const storage = memoryStore({
+      [SNAPSHOT_KEY]: JSON.stringify({ version: SEED_VERSION + 1, offsetMs: 0, collections: { promotions: [{ id: "PRM-2026-0142", name: "Stale from an old build" }] } })
+    });
+    const store = createDemoStore({ storage, offsetMs: 0, now });
     expect(store.world().promotions.find((p) => p.id === "PRM-2026-0142")?.name).toBe("Summer Chill");
   });
   it("resets to the seed, clears the snapshot and tells every listener", () => {
