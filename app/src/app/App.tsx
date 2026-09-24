@@ -29,6 +29,12 @@ function DevRoute({ children }: { children: ReactNode }) {
   );
 }
 
+/** Dev routes exist for the presenter only; a real user hitting them directly sees a normal 404. */
+function PresenterOnly({ children }: { children: ReactNode }) {
+  const { presenter } = useSession();
+  return presenter ? <>{children}</> : <NotFound />;
+}
+
 function RoleRoute() {
   const params = useParams();
   const location = useLocation();
@@ -70,8 +76,8 @@ export function App() {
         <HashRouter>
           <Routes>
             <Route path="/" element={<Home />} />
-            <Route path="/dev/gallery" element={<DevRoute><Gallery /></DevRoute>} />
-            <Route path="/dev/throw" element={<DevRoute><Throw /></DevRoute>} />
+            <Route path="/dev/gallery" element={<PresenterOnly><DevRoute><Gallery /></DevRoute></PresenterOnly>} />
+            <Route path="/dev/throw" element={<PresenterOnly><DevRoute><Throw /></DevRoute></PresenterOnly>} />
             <Route path="/:role/:page" element={<RoleRoute />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

@@ -8,3 +8,8 @@ test("a screen that throws shows the designed error state, not a blank page", as
   await expect(alert.getByRole("button", { name: "Reload" })).toBeVisible();
   await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
 });
+
+test("dev routes are hidden from real users", async ({ page }) => {
+  await page.goto("/?dev=0#/dev/gallery");
+  await expect(page.getByText("That page doesn't exist")).toBeVisible();
+});
