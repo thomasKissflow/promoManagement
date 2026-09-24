@@ -1,0 +1,31 @@
+import { defineConfig } from "vitest/config";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+import path from "node:path";
+import { writeFileSync } from "node:fs";
+
+// Kissflow Custom UI hosting conventions (master.md §6.12): relative base, a single React copy,
+// and manifest.json at the root of the zip.
+export default defineConfig({
+  plugins: [
+    react(),
+    tailwindcss(),
+    {
+      name: "emit-kf-manifest",
+      writeBundle() {
+        writeFileSync(
+          path.resolve(__dirname, "dist/manifest.json"),
+          JSON.stringify({ Category: "Application", Framework: "React" }, null, 2)
+        );
+      }
+    }
+  ],
+  base: "",
+  resolve: {
+    dedupe: ["react", "react-dom", "react-router-dom"],
+    alias: { "@": path.resolve(__dirname, "src") }
+  },
+  build: { target: "es2022", chunkSizeWarningLimit: 1500 },
+  server: { port: 5192, host: "127.0.0.1", strictPort: true },
+  test: { environment: "node", include: ["src/**/*.test.ts"] }
+});
