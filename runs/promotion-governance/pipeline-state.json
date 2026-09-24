@@ -1,0 +1,10 @@
+{
+  "passed": {
+    "verify": {
+      "verdict": "PASS",
+      "at": "2026-09-24T19:21:53.731Z",
+      "detail": "valid + coherent",
+      "inputs": "2802cb066fea1170b8583bd286486ceb33bb5e18a938649c2ed423917a1341dd"
+    }
+  }
+}

@@ -581,7 +581,13 @@
         "id": "ent-principal",
         "name": "Principal",
         "description": "The external brand owner who funds trade support through the Distributor and receives evidence-backed claims for it.",
-        "key_attributes": ["name", "brand(s) owned", "country/market", "primary trade/finance contact", "reporting expectations"],
+        "key_attributes": [
+          "name",
+          "brand(s) owned",
+          "country/market",
+          "primary trade/finance contact",
+          "reporting expectations"
+        ],
         "relationships": [
           "A Principal owns many Brands",
           "A Principal agrees many Support Envelopes with the Distributor",
@@ -593,7 +599,11 @@
         "id": "ent-brand",
         "name": "Brand",
         "description": "A brand owned by a Principal, sold under one or more categories.",
-        "key_attributes": ["name", "Principal", "category(ies)"],
+        "key_attributes": [
+          "name",
+          "Principal",
+          "category(ies)"
+        ],
         "relationships": [
           "A Brand belongs to one Principal",
           "A Brand has many SKUs",
@@ -605,7 +615,10 @@
         "id": "ent-category",
         "name": "Category",
         "description": "A product category used for budget allocation and reporting.",
-        "key_attributes": ["name", "parent category (optional)"],
+        "key_attributes": [
+          "name",
+          "parent category (optional)"
+        ],
         "relationships": [
           "A Category groups SKUs",
           "A Support Envelope allocates support by Category"
@@ -616,7 +629,14 @@
         "id": "ent-sku",
         "name": "SKU",
         "description": "An individual stock-keeping unit sold under a Brand.",
-        "key_attributes": ["barcode", "UOM", "unit cost", "list price", "brand", "category"],
+        "key_attributes": [
+          "barcode",
+          "UOM",
+          "unit cost",
+          "list price",
+          "brand",
+          "category"
+        ],
         "relationships": [
           "A SKU belongs to one Brand and one Category",
           "A Promotion Line targets one SKU",
@@ -628,7 +648,12 @@
         "id": "ent-retail-partner",
         "name": "Retail Partner",
         "description": "The external retail group the Distributor runs promotions through.",
-        "key_attributes": ["group/banner name", "format", "claim format (e.g. PDF deduction note, Excel claim)", "tier"],
+        "key_attributes": [
+          "group/banner name",
+          "format",
+          "claim format (e.g. PDF deduction note, Excel claim)",
+          "tier"
+        ],
         "relationships": [
           "A Retail Partner has many Stores",
           "A Retail Partner is party to many Promotions",
@@ -640,7 +665,13 @@
         "id": "ent-store",
         "name": "Store",
         "description": "An individual outlet belonging to a Retail Partner where promotions execute.",
-        "key_attributes": ["retail partner", "city", "geo location", "channel", "tier"],
+        "key_attributes": [
+          "retail partner",
+          "city",
+          "geo location",
+          "channel",
+          "tier"
+        ],
         "relationships": [
           "A Store belongs to one Retail Partner",
           "A Promotion Line targets a Store (or the whole partner)",
@@ -652,7 +683,11 @@
         "id": "ent-mechanic",
         "name": "Mechanic",
         "description": "The promotional mechanism (e.g. price-off, free goods, display, listing) with its own claim-calculation rule.",
-        "key_attributes": ["name (price-off, free goods, display, listing, ...)", "claim-calculation rule", "typical tolerance"],
+        "key_attributes": [
+          "name (price-off, free goods, display, listing, ...)",
+          "claim-calculation rule",
+          "typical tolerance"
+        ],
         "relationships": [
           "A Promotion uses one Mechanic",
           "A Mechanic's claim-calculation rule governs how its Claim Lines are validated"
@@ -663,7 +698,11 @@
         "id": "ent-seasonal-window",
         "name": "Seasonal Window",
         "description": "A named seasonal demand window used for the promo calendar and forecasting.",
-        "key_attributes": ["name (e.g. Ramadan, Eid, back to school)", "start/end date", "typical demand uplift"],
+        "key_attributes": [
+          "name (e.g. Ramadan, Eid, back to school)",
+          "start/end date",
+          "typical demand uplift"
+        ],
         "relationships": [
           "A promo calendar has many Seasonal Windows",
           "A Promotion can align to a Seasonal Window"
@@ -674,7 +713,12 @@
         "id": "ent-authority-matrix",
         "name": "Authority Matrix",
         "description": "The configurable table of approval-authority thresholds by amount, mechanic and account tier.",
-        "key_attributes": ["amount threshold", "mechanic", "account tier", "required approver level"],
+        "key_attributes": [
+          "amount threshold",
+          "mechanic",
+          "account tier",
+          "required approver level"
+        ],
         "relationships": [
           "The Authority Matrix governs the authority step of every Promotion's approval"
         ],
@@ -684,7 +728,12 @@
         "id": "ent-tolerances-and-policies",
         "name": "Tolerances & Policies",
         "description": "Configured tolerance values and agent guard-rail policies.",
-        "key_attributes": ["claim-calc tolerance per mechanic", "straight-through settlement value limit", "agent confidence thresholds", "dispute resolution SLA"],
+        "key_attributes": [
+          "claim-calc tolerance per mechanic",
+          "straight-through settlement value limit",
+          "agent confidence thresholds",
+          "dispute resolution SLA"
+        ],
         "relationships": [
           "Tolerances & Policies govern claim-line matching and agent autonomy"
         ],
@@ -694,7 +743,12 @@
         "id": "ent-trade-budget",
         "name": "Trade Budget",
         "description": "The annual trade budget set per Principal, brand and category.",
-        "key_attributes": ["Principal", "brand/category", "period (annual)", "amount"],
+        "key_attributes": [
+          "Principal",
+          "brand/category",
+          "period (annual)",
+          "amount"
+        ],
         "relationships": [
           "A Trade Budget funds one or more Support Envelopes"
         ],
@@ -704,7 +758,14 @@
         "id": "ent-support-envelope",
         "name": "Support Envelope",
         "description": "The Principal-approved cap on support for a brand/category/period, against which promotions commit and draw down.",
-        "key_attributes": ["Principal", "brand/category", "support rate", "cap", "period", "expected reporting"],
+        "key_attributes": [
+          "Principal",
+          "brand/category",
+          "support rate",
+          "cap",
+          "period",
+          "expected reporting"
+        ],
         "lifecycle": "Requested -> Approved by Principal -> Active (tracking committed vs available) -> Exhausted or Expired -> Closed.",
         "relationships": [
           "A Support Envelope is agreed with one Principal",
@@ -718,7 +779,11 @@
         "id": "ent-commitment",
         "name": "Commitment (derived)",
         "description": "The live committed-vs-available position of an envelope, derived from its approved and pending promotions.",
-        "key_attributes": ["envelope", "committed amount (approved + pending)", "available amount (cap - committed)"],
+        "key_attributes": [
+          "envelope",
+          "committed amount (approved + pending)",
+          "available amount (cap - committed)"
+        ],
         "relationships": [
           "A Commitment is derived from a Support Envelope's Promotions",
           "Commercial Finance checks Commitment before every approval"
@@ -729,7 +794,15 @@
         "id": "ent-promotion",
         "name": "Promotion",
         "description": "The central work record: a single promotional activity for a Principal's brand at one or more Retail Partners/stores, from proposal through review.",
-        "key_attributes": ["number (e.g. PRM-2026-0142)", "objective", "success metric", "mechanic", "accounts/stores in scope", "spend plan", "forecast"],
+        "key_attributes": [
+          "number (e.g. PRM-2026-0142)",
+          "objective",
+          "success metric",
+          "mechanic",
+          "accounts/stores in scope",
+          "spend plan",
+          "forecast"
+        ],
         "lifecycle": "Draft -> Agreed (proposal) -> Pending Budget -> Budget Approved -> Review (build) -> Pending Approval (funds step) -> Pending Approval (authority step) -> Approved -> Scheduled (terms accepted) -> Stock-Ready -> In Execution -> Claimed -> Settled -> Closed (reviewed). Approval steps may instead return Sent back; once Approved the plan is locked, and a change needs an authorised Revision or a separate Top-up.",
         "relationships": [
           "A Promotion belongs to one Principal/Brand and draws against one Support Envelope",
@@ -744,7 +817,13 @@
         "id": "ent-promotion-line",
         "name": "Promotion Line",
         "description": "A single SKU x store (or partner-wide) plan line within a Promotion.",
-        "key_attributes": ["SKU", "store or partner", "planned quantity", "planned spend", "average sales (baseline reference)"],
+        "key_attributes": [
+          "SKU",
+          "store or partner",
+          "planned quantity",
+          "planned spend",
+          "average sales (baseline reference)"
+        ],
         "relationships": [
           "A Promotion Line belongs to one Promotion",
           "A Promotion Line targets one SKU and one Store (or partner-wide)",
@@ -756,7 +835,14 @@
         "id": "ent-trade-terms",
         "name": "Trade Terms",
         "description": "The bilingual (EN/AR) document generated per promotion, in the retail partner's format, that the Retail Partner accepts.",
-        "key_attributes": ["promotion", "retail partner", "mechanic/period/space terms", "language", "acceptance status", "accepted date"],
+        "key_attributes": [
+          "promotion",
+          "retail partner",
+          "mechanic/period/space terms",
+          "language",
+          "acceptance status",
+          "accepted date"
+        ],
         "relationships": [
           "Trade Terms belong to one Promotion and one Retail Partner"
         ],
@@ -766,7 +852,15 @@
         "id": "ent-store-readiness",
         "name": "Store Readiness",
         "description": "The light stock check per promotion/store before execution: planned quantity vs ERP stock, shortfall flag, confirmed received quantity and variance.",
-        "key_attributes": ["promotion", "store", "planned quantity", "ERP stock at check time", "shortfall flag", "confirmed received quantity", "variance (short/excess)"],
+        "key_attributes": [
+          "promotion",
+          "store",
+          "planned quantity",
+          "ERP stock at check time",
+          "shortfall flag",
+          "confirmed received quantity",
+          "variance (short/excess)"
+        ],
         "lifecycle": "Checked -> Shortfall Flagged (optional) -> Confirmed by Retail Partner -> (if variance) Re-dispatched/Adjusted -> Ready.",
         "relationships": [
           "Store Readiness belongs to one Promotion Line/Store",
@@ -778,7 +872,13 @@
         "id": "ent-store-execution",
         "name": "Store Execution (Visit)",
         "description": "A Field Merchandiser's visit to a store to set up/confirm a promotion's display and capture evidence.",
-        "key_attributes": ["promotion", "store", "visit date/time", "checklist status", "completion %"],
+        "key_attributes": [
+          "promotion",
+          "store",
+          "visit date/time",
+          "checklist status",
+          "completion %"
+        ],
         "lifecycle": "Scheduled -> Visited (checklist in progress) -> Evidence Captured -> AI-Verified -> Complete, or Exception (missing/rejected evidence) -> nudged by Evidence Chaser -> Complete or Escalated -> Locked at claim-window close.",
         "relationships": [
           "A Store Execution belongs to one Promotion and one Store",
@@ -791,7 +891,14 @@
         "id": "ent-evidence",
         "name": "Evidence",
         "description": "The geotagged, AI-checked photo proof of execution at a store.",
-        "key_attributes": ["store execution", "photo(s)", "geolocation", "timestamp", "AI verdict/confidence", "SKUs/pricing/planogram notes"],
+        "key_attributes": [
+          "store execution",
+          "photo(s)",
+          "geolocation",
+          "timestamp",
+          "AI verdict/confidence",
+          "SKUs/pricing/planogram notes"
+        ],
         "relationships": [
           "Evidence belongs to one Store Execution",
           "Evidence is the basis of the evidence gate for a Claim Line"
@@ -802,7 +909,14 @@
         "id": "ent-deduction-claim",
         "name": "Deduction / Claim (downstream)",
         "description": "The Retail Partner's deduction or claim document against a promotion, received in its own format and normalised into lines.",
-        "key_attributes": ["promotion", "retail partner", "source document(s)", "format (PDF/Excel/image)", "language", "total claimed amount"],
+        "key_attributes": [
+          "promotion",
+          "retail partner",
+          "source document(s)",
+          "format (PDF/Excel/image)",
+          "language",
+          "total claimed amount"
+        ],
         "lifecycle": "Received/Intake -> Lines Created (Claim Intake Agent) -> Lines Matched -> Evidence Gate Checked per line -> Accepted / Disputed / Written Off per line -> Settled.",
         "relationships": [
           "A Deduction/Claim belongs to one Promotion and one Retail Partner",
@@ -814,7 +928,14 @@
         "id": "ent-claim-line",
         "name": "Claim Line",
         "description": "A single normalised line within a Deduction/Claim, matched and validated against the plan and evidence.",
-        "key_attributes": ["deduction/claim", "promotion line reference", "SKU", "claimed quantity/amount", "calculated (expected) amount per mechanic rule", "match confidence"],
+        "key_attributes": [
+          "deduction/claim",
+          "promotion line reference",
+          "SKU",
+          "claimed quantity/amount",
+          "calculated (expected) amount per mechanic rule",
+          "match confidence"
+        ],
         "lifecycle": "Submitted -> Matched (auto or manual, with confidence) -> Accepted, Disputed, or Written Off -> (if Disputed) Resolved or Escalated -> Recovered/Settled or Written Off (final).",
         "relationships": [
           "A Claim Line belongs to one Deduction/Claim",
@@ -827,7 +948,12 @@
         "id": "ent-match-result",
         "name": "Match Result",
         "description": "The system/AI's comparison of a Claim Line against the plan, execution evidence and ERP invoice, with a confidence score and explanation.",
-        "key_attributes": ["claim line", "matched against (plan/execution/ERP invoice)", "confidence score", "mismatch explanation"],
+        "key_attributes": [
+          "claim line",
+          "matched against (plan/execution/ERP invoice)",
+          "confidence score",
+          "mismatch explanation"
+        ],
         "relationships": [
           "A Match Result is produced for one Claim Line",
           "A low-confidence Match Result routes to the Exception Queue Worker agent, then to the Claims Analyst"
@@ -838,7 +964,13 @@
         "id": "ent-dispute",
         "name": "Dispute",
         "description": "A raised disagreement over a Claim Line or a Claim Pack, tracked against a resolution SLA.",
-        "key_attributes": ["claim line or claim pack", "raised by (Retail Partner/Principal/Claims Analyst)", "reason", "resolution SLA due date", "resolution outcome"],
+        "key_attributes": [
+          "claim line or claim pack",
+          "raised by (Retail Partner/Principal/Claims Analyst)",
+          "reason",
+          "resolution SLA due date",
+          "resolution outcome"
+        ],
         "lifecycle": "Raised -> Under Resolution (SLA clock running) -> Resolved or Escalated (past SLA) -> Closed.",
         "relationships": [
           "A Dispute is raised against one Claim Line or one Claim Pack"
@@ -849,7 +981,13 @@
         "id": "ent-settlement",
         "name": "Settlement",
         "description": "The finalised settlement of one or more Claim Lines, either straight-through or human-approved.",
-        "key_attributes": ["claim line(s)", "settlement amount", "credit note/settlement document", "ERP posting request status", "settled by (agent or analyst)"],
+        "key_attributes": [
+          "claim line(s)",
+          "settlement amount",
+          "credit note/settlement document",
+          "ERP posting request status",
+          "settled by (agent or analyst)"
+        ],
         "lifecycle": "Draft (proposed) -> Straight-Through Approved (agent, under threshold) or Human-Approved -> Credit Note/Posting Requested -> Settled.",
         "relationships": [
           "A Settlement finalises one or more Claim Lines",
@@ -861,7 +999,13 @@
         "id": "ent-claim-pack",
         "name": "Claim Pack (upstream)",
         "description": "The evidence-backed package sent to the Principal proving what its support bought.",
-        "key_attributes": ["promotion(s)", "principal", "evidence links", "statement of account", "confirmation status"],
+        "key_attributes": [
+          "promotion(s)",
+          "principal",
+          "evidence links",
+          "statement of account",
+          "confirmation status"
+        ],
         "lifecycle": "Compiled (Principal Reporter agent) -> Submitted to Principal -> Confirmed or Disputed -> Statement of Account Issued -> Payment Confirmed -> Closed.",
         "relationships": [
           "A Claim Pack is built from one or more Promotions' plan, execution and evidence",
@@ -874,7 +1018,12 @@
         "id": "ent-payment-confirmation",
         "name": "Payment Confirmation",
         "description": "Proof of payment against a confirmed statement of account.",
-        "key_attributes": ["claim pack / statement of account", "amount", "payment proof reference", "confirmed date"],
+        "key_attributes": [
+          "claim pack / statement of account",
+          "amount",
+          "payment proof reference",
+          "confirmed date"
+        ],
         "relationships": [
           "A Payment Confirmation closes one Claim Pack's statement of account"
         ],
@@ -884,7 +1033,12 @@
         "id": "ent-performance-actuals",
         "name": "Performance Actuals",
         "description": "Sell-in, sell-out and baseline figures for a promotion, used to judge whether the uplift was real.",
-        "key_attributes": ["promotion", "sell-in", "sell-out", "baseline (pre-promotion trend)"],
+        "key_attributes": [
+          "promotion",
+          "sell-in",
+          "sell-out",
+          "baseline (pre-promotion trend)"
+        ],
         "relationships": [
           "Performance Actuals belong to one Promotion",
           "Performance Actuals feed the Effectiveness Scorecard's uplift baseline"
@@ -895,7 +1049,14 @@
         "id": "ent-effectiveness-scorecard",
         "name": "Effectiveness Scorecard",
         "description": "The closed-promotion scorecard: baselined uplift, effectiveness score and an AI narrative.",
-        "key_attributes": ["promotion", "mechanic", "account", "baselined uplift", "effectiveness score", "AI narrative"],
+        "key_attributes": [
+          "promotion",
+          "mechanic",
+          "account",
+          "baselined uplift",
+          "effectiveness score",
+          "AI narrative"
+        ],
         "relationships": [
           "An Effectiveness Scorecard is produced for one Promotion at Review",
           "An Effectiveness Scorecard feeds a Next-Cycle Recommendation",
@@ -907,7 +1068,11 @@
         "id": "ent-next-cycle-recommendation",
         "name": "Next-Cycle Recommendation",
         "description": "The agent-drafted recommendation for the next promotion, derived from a closed scorecard.",
-        "key_attributes": ["source scorecard", "recommended mechanic/account/terms", "confidence/rationale"],
+        "key_attributes": [
+          "source scorecard",
+          "recommended mechanic/account/terms",
+          "confidence/rationale"
+        ],
         "relationships": [
           "A Next-Cycle Recommendation is drafted from one Effectiveness Scorecard by the Next-Cycle Planner agent",
           "A Next-Cycle Recommendation can seed a new Promotion proposal, pending human approval"
@@ -918,7 +1083,16 @@
         "id": "ent-agent-run",
         "name": "Agent Run",
         "description": "The append-only log of one autonomous agent action: what it did, why, its confidence, and the outcome.",
-        "key_attributes": ["agent name", "trigger", "inputs", "action taken", "confidence", "outcome", "escalated to (if any)", "timestamp"],
+        "key_attributes": [
+          "agent name",
+          "trigger",
+          "inputs",
+          "action taken",
+          "confidence",
+          "outcome",
+          "escalated to (if any)",
+          "timestamp"
+        ],
         "relationships": [
           "An Agent Run is produced by any of the eight named agents acting on a Promotion, Claim, Dispute, Settlement or Store Execution",
           "Agent Runs feed the append-only activity log"
@@ -929,7 +1103,13 @@
         "id": "ent-ai-conversation",
         "name": "AI Conversation",
         "description": "A copilot chat/voice session (ask-your-data, with charts, and the ability to take actions).",
-        "key_attributes": ["user", "persona", "query", "response (chart/text/action taken)", "timestamp"],
+        "key_attributes": [
+          "user",
+          "persona",
+          "query",
+          "response (chart/text/action taken)",
+          "timestamp"
+        ],
         "relationships": [
           "An AI Conversation is held by one user (any persona) against the governance data"
         ],
@@ -939,7 +1119,12 @@
         "id": "ent-ai-settings",
         "name": "AI Settings",
         "description": "Admin-configured settings for which AI features and agents are on, their guard-rails, and honesty labelling.",
-        "key_attributes": ["feature/agent", "on/off", "guard-rail parameters", "honesty tag (AI/Rules/AI+Rules)"],
+        "key_attributes": [
+          "feature/agent",
+          "on/off",
+          "guard-rail parameters",
+          "honesty tag (AI/Rules/AI+Rules)"
+        ],
         "relationships": [
           "AI Settings govern every AI feature and Agent Run",
           "AI Settings are configured by the Admin"
@@ -951,111 +1136,3714 @@
       {
         "id": "BR1",
         "statement": "No promotion can be drafted against a Principal unless an approved Support Envelope covers its brand, category and period.",
-        "applies_to": ["entity:ent-support-envelope", "entity:ent-promotion", "journey:J-CF1", "journey:J-PR1"],
+        "applies_to": [
+          "entity:ent-support-envelope",
+          "entity:ent-promotion",
+          "journey:J-CF1",
+          "journey:J-PR1"
+        ],
         "evidence": "brd.md §6 BR1 'nothing drafts outside an approved envelope' (DECK slide 9)"
       },
       {
         "id": "BR2",
         "statement": "Every promotion is checked against live committed vs available on its envelope before approval. Committed = approved + pending promotions; available = envelope cap minus committed.",
-        "applies_to": ["entity:ent-commitment", "entity:ent-support-envelope", "journey:J-CF3", "journey:J-CF4"],
+        "applies_to": [
+          "entity:ent-commitment",
+          "entity:ent-support-envelope",
+          "journey:J-CF3",
+          "journey:J-CF4"
+        ],
         "evidence": "brd.md §6 BR2 (DECK slides 8-10)"
       },
       {
         "id": "BR3",
         "statement": "Approval follows the authority matrix (amount x mechanic x account tier) in two steps: a funds step (Commercial Finance), then an authority step (Approver, at the level the matrix requires). Thresholds are configurable; demo values are illustrative.",
-        "applies_to": ["entity:ent-authority-matrix", "journey:J-CF3", "journey:J-AP1"],
+        "applies_to": [
+          "entity:ent-authority-matrix",
+          "journey:J-CF3",
+          "journey:J-AP1"
+        ],
         "evidence": "brd.md §6 BR3 (DECK slide 9)"
       },
       {
         "id": "BR4",
         "statement": "Once approved, a promotion's plan is locked. Only execution actuals are editable. A change needs an authorised revision, and extra quantity is a separate top-up request.",
-        "applies_to": ["entity:ent-promotion", "journey:J-TM2"],
+        "applies_to": [
+          "entity:ent-promotion",
+          "journey:J-TM2"
+        ],
         "evidence": "brd.md §6 BR4 (SCOPE-A LSP)"
       },
       {
         "id": "BR5",
         "statement": "Every promotion, claim and settlement has a human-readable number (e.g. PRM-2026-0142).",
-        "applies_to": ["entity:ent-promotion", "entity:ent-deduction-claim", "entity:ent-settlement"],
+        "applies_to": [
+          "entity:ent-promotion",
+          "entity:ent-deduction-claim",
+          "entity:ent-settlement"
+        ],
         "evidence": "brd.md §6 BR5 (SCOPE-A)"
       },
       {
         "id": "BR6",
         "statement": "No payout without evidence. A claim line cannot settle unless its promotion's execution evidence meets the gate (store coverage >= threshold, photos verified).",
-        "applies_to": ["entity:ent-claim-line", "entity:ent-evidence", "entity:ent-store-execution", "journey:J-CA1", "journey:J-FM1"],
+        "applies_to": [
+          "entity:ent-claim-line",
+          "entity:ent-evidence",
+          "entity:ent-store-execution",
+          "journey:J-CA1",
+          "journey:J-FM1"
+        ],
         "evidence": "brd.md §6 BR6 (DECK slides 9-10)"
       },
       {
         "id": "BR7",
         "statement": "Claims are validated line by line. A disputed or rejected line returns to the submitter with a reason and can be resubmitted.",
-        "applies_to": ["entity:ent-claim-line", "journey:J-CA1"],
+        "applies_to": [
+          "entity:ent-claim-line",
+          "journey:J-CA1"
+        ],
         "evidence": "brd.md §6 BR7 (SCOPE-A)"
       },
       {
         "id": "BR8",
         "statement": "Every claim line ends as Recovered/Settled, Disputed, or Written off. A write-off needs approval.",
-        "applies_to": ["entity:ent-claim-line", "journey:J-CA1"],
+        "applies_to": [
+          "entity:ent-claim-line",
+          "journey:J-CA1"
+        ],
         "evidence": "brd.md §6 BR8 (BRAIN concept 3)"
       },
       {
         "id": "BR9",
         "statement": "High-confidence matches under a value limit may be settled straight through by an agent. Everything else goes to a human.",
-        "applies_to": ["entity:ent-settlement", "journey:J-CA3"],
+        "applies_to": [
+          "entity:ent-settlement",
+          "journey:J-CA3"
+        ],
         "evidence": "brd.md §6 BR9 (BRAIN)"
       },
       {
         "id": "BR10",
         "statement": "Disputes have a resolution SLA.",
-        "applies_to": ["entity:ent-dispute", "journey:J-CA4"],
+        "applies_to": [
+          "entity:ent-dispute",
+          "journey:J-CA4"
+        ],
         "evidence": "brd.md §6 BR10 (DECK slide 7)"
       },
       {
         "id": "BR11",
         "statement": "A promotion must be reviewed before the next proposal for the same Retail Partner + mechanic is approved.",
-        "applies_to": ["entity:ent-effectiveness-scorecard", "journey:J-TM6", "journey:J-TM1"],
+        "applies_to": [
+          "entity:ent-effectiveness-scorecard",
+          "journey:J-TM6",
+          "journey:J-TM1"
+        ],
         "evidence": "brd.md §6 BR11 (DECK pilot metric '80%+ evaluated before next cycle')"
       },
       {
         "id": "BR12",
         "statement": "Store quantities are >= 0, never blank. Confirmation windows lock at their deadline, with a reminder beforehand.",
-        "applies_to": ["entity:ent-store-readiness", "journey:J-RP2"],
+        "applies_to": [
+          "entity:ent-store-readiness",
+          "journey:J-RP2"
+        ],
         "evidence": "brd.md §6 BR12 (SCOPE-B)"
       },
       {
         "id": "BR13",
         "statement": "Each mechanic has its own claim calculation (e.g. price-off = units sold x discount per unit; free goods = free units x unit cost; display = fee x stores x weeks; listing = fixed fee per SKU per store). Claims are validated against it with a tolerance.",
-        "applies_to": ["entity:ent-mechanic", "entity:ent-claim-line", "entity:ent-tolerances-and-policies", "journey:J-CA1"],
+        "applies_to": [
+          "entity:ent-mechanic",
+          "entity:ent-claim-line",
+          "entity:ent-tolerances-and-policies",
+          "journey:J-CA1"
+        ],
         "evidence": "brd.md §6 BR13 (SCOPE-A mechanic heads, ASSUMPTION on formulas)"
       },
       {
         "id": "BR14",
         "statement": "Every action on a promotion, claim or settlement is kept in an append-only activity log (who or which agent, what, when, why).",
-        "applies_to": ["entity:ent-agent-run", "entity:ent-promotion", "entity:ent-deduction-claim", "entity:ent-settlement"],
+        "applies_to": [
+          "entity:ent-agent-run",
+          "entity:ent-promotion",
+          "entity:ent-deduction-claim",
+          "entity:ent-settlement"
+        ],
         "evidence": "brd.md §6 BR14 (DECK slide 5 'immutable evidence', worded 'append-only' per CAFM D19)"
       },
       {
         "id": "BR15",
         "statement": "Kissflow is not the system of record for balances, priced documents or postings -- an ERP (simulated in the POC) owns those, and Kissflow only reads its masters/stock/invoices and sends requests (orders, postings, credit notes) that the ERP validates.",
-        "applies_to": ["entity:ent-promotion", "entity:ent-settlement", "entity:ent-claim-pack"],
+        "applies_to": [
+          "entity:ent-promotion",
+          "entity:ent-settlement",
+          "entity:ent-claim-pack"
+        ],
         "evidence": "brd.md §2 ERP boundary; research/01-source-hackathon-deck.md boundary rule 'Kissflow owns the objective, decisions, handoffs, evidence; ERP keeps every balance, priced document and posting'"
       },
       {
         "id": "BR16",
         "statement": "A store's confirmed-receipt variance (short or excess against the confirmed quantity) must be reconciled -- re-dispatched or documented as an adjustment -- before that store's readiness is treated as confirmed.",
-        "applies_to": ["entity:ent-store-readiness", "journey:J-RP2", "journey:J-TM4"],
+        "applies_to": [
+          "entity:ent-store-readiness",
+          "journey:J-RP2",
+          "journey:J-TM4"
+        ],
         "evidence": "research/04-source-nesto-srs.md Store Receiver step 7 receipt variance; research/05-domain-synthesis.md business rule 11"
       },
       {
         "id": "BR17",
         "statement": "An autonomous agent may act alone only within its configured policy (e.g. a confidence threshold or a value limit); anything outside that policy escalates to the named human role, and every action -- human or agent -- is recorded to the append-only activity log with actor, confidence and reasoning (extends BR14).",
-        "applies_to": ["entity:ent-agent-run", "entity:ent-ai-settings", "journey:J-CA1", "journey:J-CA3", "journey:J-FM2"],
+        "applies_to": [
+          "entity:ent-agent-run",
+          "entity:ent-ai-settings",
+          "journey:J-CA1",
+          "journey:J-CA3",
+          "journey:J-FM2"
+        ],
         "evidence": "brd.md §8 honesty rule and agent table; research/07-ai-and-agents.md §B agent table + §C honesty guard-rails"
       },
       {
         "id": "BR18",
         "statement": "A promotion cannot move to Scheduled until the Retail Partner has accepted its trade terms and committed the agreed slots/quantities.",
-        "applies_to": ["entity:ent-promotion", "entity:ent-trade-terms", "journey:J-TM3", "journey:J-RP1"],
+        "applies_to": [
+          "entity:ent-promotion",
+          "entity:ent-trade-terms",
+          "journey:J-TM3",
+          "journey:J-RP1"
+        ],
         "evidence": "brd.md §5 stage 5 Publish"
       }
+    ]
+  },
+  "app": {
+    "name": "Promotion Management - POC",
+    "id": "Promotion_Management_POC_A00",
+    "description": "Promotion Governance: FMCG trade-promotion governance POC (fictional GCC data). The distributor runs it; principal and retail partner act as app roles. Backend for a React Custom UI."
+  },
+  "roles": [
+    {
+      "id": "trade-marketing",
+      "name": "Trade Marketing",
+      "description": "Distributor trade marketing and KAMs: propose, build, publish, run and review promotions."
+    },
+    {
+      "id": "commercial-finance",
+      "name": "Commercial Finance",
+      "description": "Budget controller: trade budgets, support envelopes, funds step, write-off approval."
+    },
+    {
+      "id": "approver",
+      "name": "Approver",
+      "description": "Authority step at the level the authority matrix requires (Head of Sales, GM, FD)."
+    },
+    {
+      "id": "field-merchandiser",
+      "name": "Field Merchandiser",
+      "description": "Store visits and photo evidence that release the claim."
+    },
+    {
+      "id": "claims-analyst",
+      "name": "Claims Analyst",
+      "description": "Validate deductions line by line, dispute, settle, and send claim packs to principals."
+    },
+    {
+      "id": "executive",
+      "name": "Executive",
+      "description": "Oversight only: governance cockpit, drill to proof. No approval actions."
+    },
+    {
+      "id": "principal",
+      "name": "Principal",
+      "description": "External brand owner: agrees proposals, approves envelopes, confirms claim packs and payment."
+    },
+    {
+      "id": "retail-partner",
+      "name": "Retail Partner",
+      "description": "External retail group: agrees proposals, accepts terms, confirms store quantities, raises deductions."
+    }
+  ],
+  "lists": [],
+  "forms": [
+    {
+      "name": "PG Principal",
+      "flowType": "Form",
+      "description": "Brand owner master: funds support envelopes, receives claim packs.",
+      "from_entity": [
+        "ent-principal"
+      ],
+      "rationale": "Reference master with no lifecycle; every money record hangs off it.",
+      "fields": []
+    },
+    {
+      "name": "PG Category",
+      "flowType": "Form",
+      "description": "Product category master used for envelope allocation, coverage checks and reporting.",
+      "from_entity": [
+        "ent-category"
+      ],
+      "rationale": "Referenced by SKU, Brand, Budget, Allocation and Promotion — a Form (not a List) so it can carry attributes; parent category kept as a soft key (no self-reference).",
+      "fields": []
+    },
+    {
+      "name": "PG Brand",
+      "flowType": "Form",
+      "description": "Brand master, owned by one principal.",
+      "from_entity": [
+        "ent-brand"
+      ],
+      "rationale": "Reference master; N:1 Principal.",
+      "fields": []
+    },
+    {
+      "name": "PG SKU",
+      "flowType": "Form",
+      "description": "SKU master: barcode, UOM, unit cost, list price; belongs to a brand and category.",
+      "from_entity": [
+        "ent-sku"
+      ],
+      "rationale": "Reference master targeted by promotion lines, claim lines, sell-out and ERP invoices.",
+      "fields": []
+    },
+    {
+      "name": "PG Retail Partner",
+      "flowType": "Form",
+      "description": "Retail group master: format, tier, claim format and terms template.",
+      "from_entity": [
+        "ent-retail-partner"
+      ],
+      "rationale": "Reference master; its tier feeds the authority matrix (BR3) and its claim format drives intake.",
+      "fields": []
+    },
+    {
+      "name": "PG Store",
+      "flowType": "Form",
+      "description": "Store master: retail partner, city, channel, tier, latitude/longitude, assigned merchandiser.",
+      "from_entity": [
+        "ent-store"
+      ],
+      "rationale": "Reference master; geotag as two Number fields because Geolocation is not REST-writable on this tenant (probe Q4).",
+      "fields": []
+    },
+    {
+      "name": "PG Mechanic",
+      "flowType": "Form",
+      "description": "Mechanic library: price-off, free goods, display, listing, with claim-calc rule code and tolerance.",
+      "from_entity": [
+        "ent-mechanic"
+      ],
+      "rationale": "Master with per-mechanic claim-calc rule (BR13); referenced by promotion lines, the authority matrix and scorecards.",
+      "fields": []
+    },
+    {
+      "name": "PG Seasonal Window",
+      "flowType": "Form",
+      "description": "Seasonal demand windows (Ramadan, Eid, National Day, back to school) with dates and typical uplift.",
+      "from_entity": [
+        "ent-seasonal-window"
+      ],
+      "rationale": "Master feeding the promo calendar and the forecast; dates may be refreshed from the calendar integration.",
+      "fields": []
+    },
+    {
+      "name": "PG Authority Matrix",
+      "flowType": "Form",
+      "description": "Approval authority rows: amount band x mechanic x account tier -> required approver level.",
+      "from_entity": [
+        "ent-authority-matrix"
+      ],
+      "rationale": "Native decision tables are plan-gated (LESSONS §14) — a dataform matrix read by domain/ which writes the routing helper before submit.",
+      "fields": []
+    },
+    {
+      "name": "PG Policy",
+      "flowType": "Form",
+      "description": "Governance tolerances and agent guard-rails as key/value rows: evidence gate, STP limit, dispute SLA, budget warn/hold, per-agent on/off.",
+      "from_entity": [
+        "ent-tolerances-and-policies",
+        "ent-ai-settings"
+      ],
+      "rationale": "Readable by internal roles and agents; kept apart from PG AI Settings so no secret sits next to policy (BR17 guard-rails).",
+      "fields": []
+    },
+    {
+      "name": "PG Person",
+      "flowType": "Form",
+      "description": "Directory of the fictional cast: role, organisation (distributor, principal, retail partner), authority level, managed account.",
+      "from_entity": [],
+      "rationale": "Not a domain entity: needed for approver authority level (BR3 with one Approver role), merchandiser routes, KAM ownership and external-party data scoping in the custom UI.",
+      "fields": []
+    },
+    {
+      "name": "PG Trade Budget",
+      "flowType": "Form",
+      "description": "Annual trade budget per principal, brand and category.",
+      "from_entity": [
+        "ent-trade-budget"
+      ],
+      "rationale": "Plan-of-record with no approval journey (J-CF1 sets it) — a Form.",
+      "fields": []
+    },
+    {
+      "name": "PG Support Envelope",
+      "flowType": "Form",
+      "description": "Principal-approved support cap per period, with live committed, claimed, settled and available positions (Numbers written by the services layer).",
+      "from_entity": [
+        "ent-support-envelope",
+        "ent-commitment"
+      ],
+      "rationale": "Long-lived money record updated continuously by UI/agents — dataform writes work at any time, process fields only at their step. Approval lives in PG Envelope Request.",
+      "fields": []
+    },
+    {
+      "name": "PG Envelope Allocation",
+      "flowType": "Form",
+      "description": "Per-category (optionally per-brand) allocation of an envelope, with requested, approved, committed and available amounts.",
+      "from_entity": [
+        "ent-support-envelope",
+        "ent-commitment"
+      ],
+      "rationale": "Repeating sub-record of the envelope (allocated by category, J-CF2) — a separate dataform per probe Q1; BR1 coverage = an Approved allocation exists.",
+      "fields": []
+    },
+    {
+      "name": "PG Envelope Request",
+      "flowType": "Process",
+      "description": "Support request to a principal: new envelope, top-up or category reallocation. Commercial Finance -> Principal approval -> activation.",
+      "from_entity": [
+        "ent-support-envelope"
+      ],
+      "rationale": "Multi-actor approval (CF raises, Principal approves) — a Process from day one (LESSONS §1).",
+      "fields": [],
+      "workflow": {
+        "steps": [
+          {
+            "name": "Request",
+            "actor": "Commercial Finance"
+          },
+          {
+            "name": "Principal Approval",
+            "actor": "Principal"
+          },
+          {
+            "name": "Activation",
+            "actor": "Commercial Finance"
+          },
+          {
+            "name": "Closed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PG Promotion",
+      "flowType": "Process",
+      "description": "The promotion from three-party proposal to review. One principal, one retail partner, one envelope. Steps are the lifecycle; plan fields lock after approval.",
+      "from_entity": [
+        "ent-promotion",
+        "ent-trade-terms",
+        "ent-next-cycle-recommendation"
+      ],
+      "rationale": "Routed, multi-role lifecycle with a two-key approval — Process. One item spans the whole lifecycle so _current_step drives the lifecycle spine and native step permissions lock the plan (BR4).",
+      "fields": [],
+      "workflow": {
+        "steps": [
+          {
+            "name": "Proposal",
+            "actor": "Trade Marketing"
+          },
+          {
+            "name": "Three-Party Agreement",
+            "branches": [
+              {
+                "name": "Principal Arm",
+                "steps": [
+                  {
+                    "name": "Principal Agreement",
+                    "actor": "Principal"
+                  }
+                ]
+              },
+              {
+                "name": "Retail Partner Arm",
+                "steps": [
+                  {
+                    "name": "Retail Partner Agreement",
+                    "actor": "Retail Partner"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Build",
+            "actor": "Trade Marketing"
+          },
+          {
+            "name": "Funds Approval",
+            "actor": "Commercial Finance"
+          },
+          {
+            "name": "Authority Approval",
+            "actor": "Approver"
+          },
+          {
+            "name": "Publish Terms",
+            "actor": "Trade Marketing"
+          },
+          {
+            "name": "Terms Acceptance",
+            "actor": "Retail Partner"
+          },
+          {
+            "name": "Stock Readiness",
+            "actor": "Trade Marketing"
+          },
+          {
+            "name": "Execution",
+            "actor": "Trade Marketing"
+          },
+          {
+            "name": "Claim and Settlement",
+            "actor": "Claims Analyst"
+          },
+          {
+            "name": "Review",
+            "actor": "Trade Marketing"
+          },
+          {
+            "name": "Closed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PG Promotion Line",
+      "flowType": "Form",
+      "description": "One plan line: SKU x store (or partner-wide) x mechanic, planned quantity and spend, actuals. References its promotion.",
+      "from_entity": [
+        "ent-promotion-line"
+      ],
+      "rationale": "Repeating sub-record of a Process — process child-table rows are not REST-writable here (probe Q1), the separate line dataform is (Q2). Plan lock (BR4) is enforced by services, native locks cover the promotion header only.",
+      "fields": []
+    },
+    {
+      "name": "PG Plan Change",
+      "flowType": "Process",
+      "description": "Authorised revision or top-up of a locked promotion plan, and Budget Guardian reallocations. Funds step, conditional authority step, then applied.",
+      "from_entity": [
+        "ent-promotion"
+      ],
+      "rationale": "BR4 needs an approved change on a locked plan; D10 makes it a variant of build/approve — same two keys, own small Process so the parent promotion never leaves its step.",
+      "fields": [],
+      "workflow": {
+        "steps": [
+          {
+            "name": "Change Request",
+            "actor": "Trade Marketing"
+          },
+          {
+            "name": "Funds Approval",
+            "actor": "Commercial Finance"
+          },
+          {
+            "name": "Authority Approval",
+            "actor": "Approver"
+          },
+          {
+            "name": "Apply Change",
+            "actor": "Trade Marketing"
+          },
+          {
+            "name": "Closed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PG Store Readiness",
+      "flowType": "Form",
+      "description": "Per promotion line and store: planned qty, ERP stock at check, shortfall, confirmed qty, received qty, variance, window lock.",
+      "from_entity": [
+        "ent-store-readiness"
+      ],
+      "rationale": "Many rows per promotion, states set on each row by RP/TM/Deadline Shepherd — a Form. Kept apart from PG Promotion Line so the Retail Partner edits readiness without write access to the plan.",
+      "fields": []
+    },
+    {
+      "name": "PG Store Visit",
+      "flowType": "Form",
+      "description": "A merchandiser visit to a store for a promotion: checklist, completion, execution issue, nudges and re-plans.",
+      "from_entity": [
+        "ent-store-execution"
+      ],
+      "rationale": "High-volume task rows, batch-written and referenced by evidence; the custom UI renders the route, so no native Kanban is needed and Form references to a Case are unproven here. Execution issues are fields on the visit.",
+      "fields": []
+    },
+    {
+      "name": "PG Evidence",
+      "flowType": "Form",
+      "description": "Geotagged shelf photo with AI verdict chips, confidence, geofence result and human override.",
+      "from_entity": [
+        "ent-evidence"
+      ],
+      "rationale": "Evidence-of-record that gates money (BR6); latitude/longitude as Numbers (probe Q4); AI verdict stored on the row.",
+      "fields": []
+    },
+    {
+      "name": "PG Claim Document",
+      "flowType": "Form",
+      "description": "Incoming deduction or claim document (partner upload or simulated inbox) with extraction status and confidence, linked to the claim it produced.",
+      "from_entity": [
+        "ent-deduction-claim"
+      ],
+      "rationale": "The Claims Inbox and the Claim Intake agent start from a document, not a claim; the Retail Partner raises a deduction by uploading here (no claim-process initiation rights needed); it is also the trigger form for the native IDP showcase (probe Q9).",
+      "fields": []
+    },
+    {
+      "name": "PG Claim",
+      "flowType": "Process",
+      "description": "Downstream deduction or claim from a retail partner: intake, line-by-line validation, conditional write-off approval, settlement.",
+      "from_entity": [
+        "ent-deduction-claim"
+      ],
+      "rationale": "Routed validation with a second-key write-off approval (BR8) — Process.",
+      "fields": [],
+      "workflow": {
+        "steps": [
+          {
+            "name": "Intake",
+            "actor": "Claims Analyst"
+          },
+          {
+            "name": "Validation",
+            "actor": "Claims Analyst"
+          },
+          {
+            "name": "Write-off Approval",
+            "actor": "Commercial Finance"
+          },
+          {
+            "name": "Settlement",
+            "actor": "Claims Analyst"
+          },
+          {
+            "name": "Closed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PG Claim Line",
+      "flowType": "Form",
+      "description": "Normalised claim line: promotion line, SKU, store, claimed vs expected amount, match confidence, line status, settlement.",
+      "from_entity": [
+        "ent-claim-line"
+      ],
+      "rationale": "Repeating sub-record of a Process — separate dataform (probe Q1/Q2); line status moves independently of the claim step (some lines settle straight through while others are disputed).",
+      "fields": []
+    },
+    {
+      "name": "PG Match Result",
+      "flowType": "Form",
+      "description": "One match run for a claim line: plan, evidence and ERP invoice checks, computed confidence, AI explanation.",
+      "from_entity": [
+        "ent-match-result"
+      ],
+      "rationale": "Kept separate from the claim line so every re-match by the Exception Queue Worker is auditable (BR14, BR17).",
+      "fields": []
+    },
+    {
+      "name": "PG Settlement",
+      "flowType": "Form",
+      "description": "Credit note / settlement document for one or more claim lines, settled by agent or analyst, with simulated ERP posting status.",
+      "from_entity": [
+        "ent-settlement"
+      ],
+      "rationale": "Document-of-record produced by an approved decision; approval lives in the claim step and the STP policy. Many straight-through settlements per claim cannot each be a routed item.",
+      "fields": []
+    },
+    {
+      "name": "PG Claim Pack",
+      "flowType": "Process",
+      "description": "Upstream evidence-backed claim to a principal: prepared (agent draft), principal confirmation, statement of account, payment confirmation.",
+      "from_entity": [
+        "ent-claim-pack",
+        "ent-payment-confirmation"
+      ],
+      "rationale": "Routed between Claims Analyst and Principal with confirmations — Process. Payment proof and statement of account are fields on its later steps.",
+      "fields": [],
+      "workflow": {
+        "steps": [
+          {
+            "name": "Prepare",
+            "actor": "Claims Analyst"
+          },
+          {
+            "name": "Principal Confirmation",
+            "actor": "Principal"
+          },
+          {
+            "name": "Statement of Account",
+            "actor": "Claims Analyst"
+          },
+          {
+            "name": "Payment Confirmation",
+            "actor": "Principal"
+          },
+          {
+            "name": "Closed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PG Claim Pack Line",
+      "flowType": "Form",
+      "description": "One promotion inside a claim pack: spend by mechanic, evidence coverage, uplift, amount claimed.",
+      "from_entity": [
+        "ent-claim-pack"
+      ],
+      "rationale": "Monthly cadence (D10) puts several promotions in one pack — a separate line dataform (probe Q1).",
+      "fields": []
+    },
+    {
+      "name": "PG Dispute",
+      "flowType": "Case",
+      "description": "Disputes over a claim line (retail partner) or a claim pack (principal), with SLA due date and evidence.",
+      "prefix": "DSP",
+      "from_entity": [
+        "ent-dispute"
+      ],
+      "rationale": "Status tracking a person moves (no fixed routing) — a Board, as approved. Card numbers come from the board Prefix (SequenceNumber on a Case is plan-gated).",
+      "fields": [],
+      "statuses": [
+        {
+          "name": "Raised",
+          "category": "NotStarted"
+        },
+        {
+          "name": "With Counterparty",
+          "category": "InProgress"
+        },
+        {
+          "name": "Responded",
+          "category": "InProgress"
+        },
+        {
+          "name": "Resolved",
+          "category": "Closed"
+        },
+        {
+          "name": "Written Off",
+          "category": "Closed"
+        }
+      ]
+    },
+    {
+      "name": "PG ERP Invoice",
+      "flowType": "Form",
+      "description": "SIMULATED ERP sell-in invoice lines (partner, store, SKU, qty, value, promo code) used for the triple match and sell-in actuals.",
+      "from_entity": [
+        "ent-performance-actuals"
+      ],
+      "rationale": "External system-of-record facts (BR15), labelled simulated; links to the promotion by soft key (promo number), as a real ERP would.",
+      "fields": []
+    },
+    {
+      "name": "PG Sell-Out",
+      "flowType": "Form",
+      "description": "SIMULATED weekly retailer sell-out per store and SKU: baseline, forecast and uplift input.",
+      "from_entity": [
+        "ent-performance-actuals"
+      ],
+      "rationale": "Fact table feeding forecast (F1), claim sanity checks and the review baseline (F10).",
+      "fields": []
+    },
+    {
+      "name": "PG Scorecard",
+      "flowType": "Form",
+      "description": "Closed-promotion review per mechanic and overall: baseline, incremental volume, cannibalisation, dip, ROI, AI verdict.",
+      "from_entity": [
+        "ent-effectiveness-scorecard",
+        "ent-performance-actuals"
+      ],
+      "rationale": "Written once at Review by domain/ + AI; read by the cockpit, the Next-Cycle Planner and BR11 checks.",
+      "fields": []
+    },
+    {
+      "name": "PG Agent Run",
+      "flowType": "Form",
+      "description": "Append-only log of one agent run: agent, trigger, inputs, actions, records touched, policy applied, confidence, outcome, escalation, undo ref.",
+      "from_entity": [
+        "ent-agent-run"
+      ],
+      "rationale": "Agents are not roles (D6); every run is a record (BR17). Also carries nudges (target person) shown in the merchandiser's Today view.",
+      "fields": []
+    },
+    {
+      "name": "PG AI Output",
+      "flowType": "Form",
+      "description": "Stored AI output for any record: feature, model, time, basis, JSON output, narrative, tag (AI / AI + rules), confidence.",
+      "from_entity": [],
+      "rationale": "AI output is stored on the record (spec §3) without depending on process step permissions — a process header field is writable only at its step.",
+      "fields": []
+    },
+    {
+      "name": "PG Activity Log",
+      "flowType": "Form",
+      "description": "Append-only who/what/when/why entries for promotions, claims and settlements, human or agent.",
+      "from_entity": [
+        "ent-agent-run"
+      ],
+      "rationale": "BR14 across humans and agents; the Promotion 360 Activity tab reads it. Never updated or deleted.",
+      "fields": []
+    },
+    {
+      "name": "PG AI Conversation",
+      "flowType": "Form",
+      "description": "Copilot and voice sessions: user, persona, question, answer, chart spec, actions taken.",
+      "from_entity": [
+        "ent-ai-conversation"
+      ],
+      "rationale": "Stores F11/F12 output; serves the Executive copilot journey.",
+      "fields": []
+    },
+    {
+      "name": "PG AI Settings",
+      "flowType": "Form",
+      "description": "Admin-only AI configuration: model ids, key status, daily call cap, self-test result.",
+      "from_entity": [
+        "ent-ai-settings"
+      ],
+      "rationale": "Holds the POC Gemini key if O2 is approved (CAFM D65) — must stay Admin-only, so policy knobs live in PG Policy instead.",
+      "fields": []
+    }
+  ],
+  "childTables": [],
+  "permissions": [],
+  "pages": [],
+  "architecture": {
+    "by": "kf-architect",
+    "stage": "2 (/author-plan)",
+    "date": "2026-09-25",
+    "summary": "37 flows: 5 Processes, 1 Board, 31 Dataforms; 8 app roles + built-in Admin; 67 reference edges + 7 soft keys; no embedded child tables; no native pages (Custom UI).",
+    "experience": {
+      "surface": "Custom UI (React zip, D9)",
+      "native_pages": "none — pages: [] and app nav untouched; apply with pageMode none via tooling/kf/apply-ir.mjs"
+    },
+    "naming": {
+      "rule": "Every flow and every list is prefixed 'PG ' (Promotion Governance). Expected ids are PG_<Name>_A00.",
+      "why": "LESSONS §5/§9 — flow names are account-global and applyIR adopts an existing same-named flow on FlowNameAlreadyExists; a prefix keeps every flow ours.",
+      "lists_rule": "PG <Name> for every option list; never Status/Type/Priority/Category/Currency."
+    },
+    "roles": [
+      {
+        "id": "trade-marketing",
+        "name": "Trade Marketing"
+      },
+      {
+        "id": "commercial-finance",
+        "name": "Commercial Finance"
+      },
+      {
+        "id": "approver",
+        "name": "Approver"
+      },
+      {
+        "id": "field-merchandiser",
+        "name": "Field Merchandiser"
+      },
+      {
+        "id": "claims-analyst",
+        "name": "Claims Analyst"
+      },
+      {
+        "id": "executive",
+        "name": "Executive"
+      },
+      {
+        "id": "principal",
+        "name": "Principal"
+      },
+      {
+        "id": "retail-partner",
+        "name": "Retail Partner"
+      }
+    ],
+    "builtin_roles": [
+      {
+        "name": "Admin",
+        "use": "setup persona (masters, matrix, policies, AI settings, agent console) — reused, not authored (D6, CAFM D61)"
+      },
+      {
+        "name": "User",
+        "use": "default role, left untouched"
+      }
+    ],
+    "persona_role_map": [
+      {
+        "persona": "trade-marketing",
+        "role": "Trade Marketing",
+        "note": "KAM view folded in (D6)"
+      },
+      {
+        "persona": "commercial-finance",
+        "role": "Commercial Finance"
+      },
+      {
+        "persona": "approver",
+        "role": "Approver",
+        "note": "all authority tiers (D10); level from PG Person"
+      },
+      {
+        "persona": "field-merchandiser",
+        "role": "Field Merchandiser"
+      },
+      {
+        "persona": "claims-analyst",
+        "role": "Claims Analyst"
+      },
+      {
+        "persona": "executive",
+        "role": "Executive",
+        "note": "oversight only (D10)"
+      },
+      {
+        "persona": "principal",
+        "role": "Principal",
+        "note": "external party as app role (D7, no Portal)"
+      },
+      {
+        "persona": "retail-partner",
+        "role": "Retail Partner",
+        "note": "external party as app role (D7, no Portal)"
+      },
+      {
+        "persona": "admin",
+        "role": "Admin (built-in)"
+      }
+    ],
+    "agents_are_not_roles": "The eight agents act with the signed-in user's session (D6, AI-CATALOGUE §2) and log PG Agent Run records; the page's user therefore needs the rights the agent's writes require.",
+    "entity_map": [
+      {
+        "entity": "ent-principal",
+        "name": "Principal",
+        "flows": [
+          "PG Principal"
+        ]
+      },
+      {
+        "entity": "ent-brand",
+        "name": "Brand",
+        "flows": [
+          "PG Brand"
+        ]
+      },
+      {
+        "entity": "ent-category",
+        "name": "Category",
+        "flows": [
+          "PG Category"
+        ]
+      },
+      {
+        "entity": "ent-sku",
+        "name": "SKU",
+        "flows": [
+          "PG SKU"
+        ]
+      },
+      {
+        "entity": "ent-retail-partner",
+        "name": "Retail Partner",
+        "flows": [
+          "PG Retail Partner"
+        ]
+      },
+      {
+        "entity": "ent-store",
+        "name": "Store",
+        "flows": [
+          "PG Store"
+        ]
+      },
+      {
+        "entity": "ent-mechanic",
+        "name": "Mechanic",
+        "flows": [
+          "PG Mechanic"
+        ]
+      },
+      {
+        "entity": "ent-seasonal-window",
+        "name": "Seasonal Window",
+        "flows": [
+          "PG Seasonal Window"
+        ]
+      },
+      {
+        "entity": "ent-authority-matrix",
+        "name": "Authority Matrix",
+        "flows": [
+          "PG Authority Matrix"
+        ]
+      },
+      {
+        "entity": "ent-tolerances-and-policies",
+        "name": "Tolerances & Policies",
+        "flows": [
+          "PG Policy"
+        ]
+      },
+      {
+        "entity": "ent-trade-budget",
+        "name": "Trade Budget",
+        "flows": [
+          "PG Trade Budget"
+        ]
+      },
+      {
+        "entity": "ent-support-envelope",
+        "name": "Support Envelope",
+        "flows": [
+          "PG Support Envelope",
+          "PG Envelope Allocation",
+          "PG Envelope Request"
+        ]
+      },
+      {
+        "entity": "ent-commitment",
+        "name": "Commitment (derived)",
+        "flows": [
+          "PG Support Envelope",
+          "PG Envelope Allocation"
+        ],
+        "derived": "derived: Number positions on PG Support Envelope + PG Envelope Allocation, computed by domain/ (probe Q5)"
+      },
+      {
+        "entity": "ent-promotion",
+        "name": "Promotion",
+        "flows": [
+          "PG Promotion",
+          "PG Plan Change"
+        ]
+      },
+      {
+        "entity": "ent-promotion-line",
+        "name": "Promotion Line",
+        "flows": [
+          "PG Promotion Line"
+        ]
+      },
+      {
+        "entity": "ent-trade-terms",
+        "name": "Trade Terms",
+        "flows": [
+          "PG Promotion"
+        ]
+      },
+      {
+        "entity": "ent-store-readiness",
+        "name": "Store Readiness",
+        "flows": [
+          "PG Store Readiness"
+        ]
+      },
+      {
+        "entity": "ent-store-execution",
+        "name": "Store Execution (Visit)",
+        "flows": [
+          "PG Store Visit"
+        ]
+      },
+      {
+        "entity": "ent-evidence",
+        "name": "Evidence",
+        "flows": [
+          "PG Evidence"
+        ]
+      },
+      {
+        "entity": "ent-deduction-claim",
+        "name": "Deduction / Claim (downstream)",
+        "flows": [
+          "PG Claim Document",
+          "PG Claim"
+        ]
+      },
+      {
+        "entity": "ent-claim-line",
+        "name": "Claim Line",
+        "flows": [
+          "PG Claim Line"
+        ]
+      },
+      {
+        "entity": "ent-match-result",
+        "name": "Match Result",
+        "flows": [
+          "PG Match Result"
+        ]
+      },
+      {
+        "entity": "ent-dispute",
+        "name": "Dispute",
+        "flows": [
+          "PG Dispute"
+        ]
+      },
+      {
+        "entity": "ent-settlement",
+        "name": "Settlement",
+        "flows": [
+          "PG Settlement"
+        ]
+      },
+      {
+        "entity": "ent-claim-pack",
+        "name": "Claim Pack (upstream)",
+        "flows": [
+          "PG Claim Pack",
+          "PG Claim Pack Line"
+        ]
+      },
+      {
+        "entity": "ent-payment-confirmation",
+        "name": "Payment Confirmation",
+        "flows": [
+          "PG Claim Pack"
+        ]
+      },
+      {
+        "entity": "ent-performance-actuals",
+        "name": "Performance Actuals",
+        "flows": [
+          "PG ERP Invoice",
+          "PG Sell-Out",
+          "PG Scorecard"
+        ]
+      },
+      {
+        "entity": "ent-effectiveness-scorecard",
+        "name": "Effectiveness Scorecard",
+        "flows": [
+          "PG Scorecard"
+        ]
+      },
+      {
+        "entity": "ent-next-cycle-recommendation",
+        "name": "Next-Cycle Recommendation",
+        "flows": [
+          "PG Promotion"
+        ]
+      },
+      {
+        "entity": "ent-agent-run",
+        "name": "Agent Run",
+        "flows": [
+          "PG Agent Run",
+          "PG Activity Log"
+        ]
+      },
+      {
+        "entity": "ent-ai-conversation",
+        "name": "AI Conversation",
+        "flows": [
+          "PG AI Conversation"
+        ]
+      },
+      {
+        "entity": "ent-ai-settings",
+        "name": "AI Settings",
+        "flows": [
+          "PG Policy",
+          "PG AI Settings"
+        ]
+      },
+      {
+        "entity": "(none)",
+        "name": "Directory / logs added by architecture",
+        "flows": [
+          "PG Person",
+          "PG AI Output"
+        ]
+      }
+    ],
+    "flows": [
+      {
+        "id": "PG_Principal_A00",
+        "name": "PG Principal",
+        "type": "Form",
+        "tier": "story",
+        "from_entity": [
+          "ent-principal"
+        ],
+        "journeys": [
+          "J-AD1",
+          "J-CF1",
+          "J-PR1"
+        ],
+        "rules": [
+          "BR1"
+        ],
+        "child_tables": [],
+        "rationale": "Reference master with no lifecycle; every money record hangs off it."
+      },
+      {
+        "id": "PG_Category_A00",
+        "name": "PG Category",
+        "type": "Form",
+        "tier": "story",
+        "from_entity": [
+          "ent-category"
+        ],
+        "journeys": [
+          "J-AD1",
+          "J-CF2"
+        ],
+        "rules": [
+          "BR1"
+        ],
+        "child_tables": [],
+        "rationale": "Referenced by SKU, Brand, Budget, Allocation and Promotion — a Form (not a List) so it can carry attributes; parent category kept as a soft key (no self-reference)."
+      },
+      {
+        "id": "PG_Brand_A00",
+        "name": "PG Brand",
+        "type": "Form",
+        "tier": "story",
+        "from_entity": [
+          "ent-brand"
+        ],
+        "journeys": [
+          "J-AD1",
+          "J-TM2"
+        ],
+        "rules": [
+          "BR1"
+        ],
+        "child_tables": [],
+        "rationale": "Reference master; N:1 Principal."
+      },
+      {
+        "id": "PG_SKU_A00",
+        "name": "PG SKU",
+        "type": "Form",
+        "tier": "story",
+        "from_entity": [
+          "ent-sku"
+        ],
+        "journeys": [
+          "J-AD1",
+          "J-TM2",
+          "J-CA1"
+        ],
+        "rules": [
+          "BR13"
+        ],
+        "child_tables": [],
+        "rationale": "Reference master targeted by promotion lines, claim lines, sell-out and ERP invoices."
+      },
+      {
+        "id": "PG_Retail_Partner_A00",
+        "name": "PG Retail Partner",
+        "type": "Form",
+        "tier": "story",
+        "from_entity": [
+          "ent-retail-partner"
+        ],
+        "journeys": [
+          "J-AD1",
+          "J-RP1",
+          "J-RP3"
+        ],
+        "rules": [
+          "BR3"
+        ],
+        "child_tables": [],
+        "rationale": "Reference master; its tier feeds the authority matrix (BR3) and its claim format drives intake."
+      },
+      {
+        "id": "PG_Store_A00",
+        "name": "PG Store",
+        "type": "Form",
+        "tier": "story",
+        "from_entity": [
+          "ent-store"
+        ],
+        "journeys": [
+          "J-AD1",
+          "J-FM1",
+          "J-RP2"
+        ],
+        "rules": [
+          "BR6"
+        ],
+        "child_tables": [],
+        "rationale": "Reference master; geotag as two Number fields because Geolocation is not REST-writable on this tenant (probe Q4)."
+      },
+      {
+        "id": "PG_Mechanic_A00",
+        "name": "PG Mechanic",
+        "type": "Form",
+        "tier": "story",
+        "from_entity": [
+          "ent-mechanic"
+        ],
+        "journeys": [
+          "J-AD1",
+          "J-TM2",
+          "J-CA1"
+        ],
+        "rules": [
+          "BR13"
+        ],
+        "child_tables": [],
+        "rationale": "Master with per-mechanic claim-calc rule (BR13); referenced by promotion lines, the authority matrix and scorecards."
+      },
+      {
+        "id": "PG_Seasonal_Window_A00",
+        "name": "PG Seasonal Window",
+        "type": "Form",
+        "tier": "story",
+        "from_entity": [
+          "ent-seasonal-window"
+        ],
+        "journeys": [
+          "J-CF1",
+          "J-TM1",
+          "J-TM2"
+        ],
+        "rules": [],
+        "child_tables": [],
+        "rationale": "Master feeding the promo calendar and the forecast; dates may be refreshed from the calendar integration."
+      },
+      {
+        "id": "PG_Authority_Matrix_A00",
+        "name": "PG Authority Matrix",
+        "type": "Form",
+        "tier": "story",
+        "from_entity": [
+          "ent-authority-matrix"
+        ],
+        "journeys": [
+          "J-AP1",
+          "J-AD1"
+        ],
+        "rules": [
+          "BR3"
+        ],
+        "child_tables": [],
+        "rationale": "Native decision tables are plan-gated (LESSONS §14) — a dataform matrix read by domain/ which writes the routing helper before submit."
+      },
+      {
+        "id": "PG_Policy_A00",
+        "name": "PG Policy",
+        "type": "Form",
+        "tier": "story",
+        "from_entity": [
+          "ent-tolerances-and-policies",
+          "ent-ai-settings"
+        ],
+        "journeys": [
+          "J-AD1",
+          "J-CA3",
+          "J-CA4"
+        ],
+        "rules": [
+          "BR6",
+          "BR9",
+          "BR10",
+          "BR13",
+          "BR17"
+        ],
+        "child_tables": [],
+        "rationale": "Readable by internal roles and agents; kept apart from PG AI Settings so no secret sits next to policy (BR17 guard-rails)."
+      },
+      {
+        "id": "PG_Person_A00",
+        "name": "PG Person",
+        "type": "Form",
+        "tier": "story",
+        "from_entity": [],
+        "journeys": [
+          "J-AP1",
+          "J-FM1",
+          "J-FM2",
+          "J-PR1",
+          "J-RP2"
+        ],
+        "rules": [
+          "BR3"
+        ],
+        "child_tables": [],
+        "rationale": "Not a domain entity: needed for approver authority level (BR3 with one Approver role), merchandiser routes, KAM ownership and external-party data scoping in the custom UI."
+      },
+      {
+        "id": "PG_Trade_Budget_A00",
+        "name": "PG Trade Budget",
+        "type": "Form",
+        "tier": "depth",
+        "from_entity": [
+          "ent-trade-budget"
+        ],
+        "journeys": [
+          "J-CF1"
+        ],
+        "rules": [],
+        "child_tables": [],
+        "rationale": "Plan-of-record with no approval journey (J-CF1 sets it) — a Form."
+      },
+      {
+        "id": "PG_Support_Envelope_A00",
+        "name": "PG Support Envelope",
+        "type": "Form",
+        "tier": "story",
+        "from_entity": [
+          "ent-support-envelope",
+          "ent-commitment"
+        ],
+        "journeys": [
+          "J-CF1",
+          "J-CF3",
+          "J-CF4",
+          "J-PR1"
+        ],
+        "rules": [
+          "BR1",
+          "BR2"
+        ],
+        "child_tables": [
+          {
+            "child": "PG Envelope Allocation",
+            "mode": "separate_dataform",
+            "ref_field": "Support Envelope",
+            "why": "process/form child-table rows are not REST-writable on this tenant (probe Q1); separate dataform + Reference is verified (Q2)"
+          }
+        ],
+        "rationale": "Long-lived money record updated continuously by UI/agents — dataform writes work at any time, process fields only at their step. Approval lives in PG Envelope Request."
+      },
+      {
+        "id": "PG_Envelope_Allocation_A00",
+        "name": "PG Envelope Allocation",
+        "type": "Form",
+        "tier": "story",
+        "from_entity": [
+          "ent-support-envelope",
+          "ent-commitment"
+        ],
+        "journeys": [
+          "J-CF2",
+          "J-CF4",
+          "J-PR1"
+        ],
+        "rules": [
+          "BR1",
+          "BR2"
+        ],
+        "child_tables": [],
+        "rationale": "Repeating sub-record of the envelope (allocated by category, J-CF2) — a separate dataform per probe Q1; BR1 coverage = an Approved allocation exists."
+      },
+      {
+        "id": "PG_Envelope_Request_A00",
+        "name": "PG Envelope Request",
+        "type": "Process",
+        "tier": "depth",
+        "from_entity": [
+          "ent-support-envelope"
+        ],
+        "journeys": [
+          "J-CF1",
+          "J-CF2",
+          "J-PR1"
+        ],
+        "rules": [
+          "BR1"
+        ],
+        "child_tables": [],
+        "workflow_skeleton": [
+          {
+            "step": "Request",
+            "owner": "Commercial Finance",
+            "note": "StartEvent. CF creates the PG Support Envelope row at status Requested (+ allocation rows) first, then raises this request referencing it."
+          },
+          {
+            "step": "Principal Approval",
+            "owner": "Principal",
+            "note": "Principal approves or sends back (native reject/send-back)."
+          },
+          {
+            "step": "Activation",
+            "owner": "Commercial Finance",
+            "note": "CF's action sets the envelope and allocations Active/Approved (dataform writes)."
+          },
+          {
+            "step": "Closed",
+            "owner": "(terminal)"
+          }
+        ],
+        "rationale": "Multi-actor approval (CF raises, Principal approves) — a Process from day one (LESSONS §1)."
+      },
+      {
+        "id": "PG_Promotion_A00",
+        "name": "PG Promotion",
+        "type": "Process",
+        "tier": "story",
+        "from_entity": [
+          "ent-promotion",
+          "ent-trade-terms",
+          "ent-next-cycle-recommendation"
+        ],
+        "journeys": [
+          "J-TM1",
+          "J-TM2",
+          "J-TM3",
+          "J-TM4",
+          "J-TM5",
+          "J-TM6",
+          "J-CF3",
+          "J-AP1",
+          "J-PR2",
+          "J-RP1"
+        ],
+        "rules": [
+          "BR1",
+          "BR2",
+          "BR3",
+          "BR4",
+          "BR5",
+          "BR11",
+          "BR18"
+        ],
+        "child_tables": [
+          {
+            "child": "PG Promotion Line",
+            "mode": "separate_dataform",
+            "ref_field": "Promotion",
+            "why": "process/form child-table rows are not REST-writable on this tenant (probe Q1); separate dataform + Reference is verified (Q2)"
+          },
+          {
+            "child": "PG Store Readiness",
+            "mode": "separate_dataform",
+            "ref_field": "Promotion",
+            "why": "process/form child-table rows are not REST-writable on this tenant (probe Q1); separate dataform + Reference is verified (Q2)"
+          },
+          {
+            "child": "PG Store Visit",
+            "mode": "separate_dataform",
+            "ref_field": "Promotion",
+            "why": "process/form child-table rows are not REST-writable on this tenant (probe Q1); separate dataform + Reference is verified (Q2)"
+          },
+          {
+            "child": "PG Evidence",
+            "mode": "separate_dataform",
+            "ref_field": "Promotion",
+            "why": "process/form child-table rows are not REST-writable on this tenant (probe Q1); separate dataform + Reference is verified (Q2)"
+          },
+          {
+            "child": "PG Claim Pack Line",
+            "mode": "separate_dataform",
+            "ref_field": "Promotion",
+            "why": "process/form child-table rows are not REST-writable on this tenant (probe Q1); separate dataform + Reference is verified (Q2)"
+          }
+        ],
+        "workflow_skeleton": [
+          {
+            "step": "Proposal",
+            "owner": "Trade Marketing",
+            "note": "StartEvent (Draft). Objective, success metric, principal, retail partner, envelope (BR1 gate in UI), window. Next-Cycle Planner may pre-create this draft."
+          },
+          {
+            "step": "Three-Party Agreement",
+            "owner": "Principal || Retail Partner",
+            "note": "Native Parallel (probe Q6 verified fork/join): Principal and Retail Partner agree objective, support rate, slots."
+          },
+          {
+            "step": "Build",
+            "owner": "Trade Marketing",
+            "note": "Lines are written to PG Promotion Line. Before submit the UI writes Planned Spend and the Number routing helpers (Authority Required, Required Authority Level) — BR2 check and Budget Guardian hold block submit in the UI."
+          },
+          {
+            "step": "Funds Approval",
+            "owner": "Commercial Finance",
+            "note": "Always runs (BR3 funds key)."
+          },
+          {
+            "step": "Authority Approval",
+            "owner": "Approver",
+            "note": "CONDITIONAL — runs when the matrix requires it (Number helper, e.g. Authority Required = 1). Condition authored by kf-workflow-designer; apply only via tooling/kf/apply-ir.mjs (comparison fix, probe Q6)."
+          },
+          {
+            "step": "Publish Terms",
+            "owner": "Trade Marketing",
+            "note": "TM generates bilingual terms (F5) into the Terms section. Plan fields are ReadOnly from here on (BR4)."
+          },
+          {
+            "step": "Terms Acceptance",
+            "owner": "Retail Partner",
+            "note": "Retail Partner accepts and commits slots (BR18 gate). Simulated ERP order recorded on completion."
+          },
+          {
+            "step": "Stock Readiness",
+            "owner": "Trade Marketing",
+            "note": "TM completes once PG Store Readiness rows are confirmed and variances reconciled (BR12, BR16)."
+          },
+          {
+            "step": "Execution",
+            "owner": "Trade Marketing",
+            "note": "Visits/evidence live in PG Store Visit/PG Evidence; TM completes when the execution window closes."
+          },
+          {
+            "step": "Claim and Settlement",
+            "owner": "Claims Analyst",
+            "note": "Downstream PG Claim items and the upstream PG Claim Pack resolve; evidence gate BR6 enforced per claim line."
+          },
+          {
+            "step": "Review",
+            "owner": "Trade Marketing",
+            "note": "Scorecard written to PG Scorecard (F10). Completion triggers the Next-Cycle Planner (BR11)."
+          },
+          {
+            "step": "Closed",
+            "owner": "(terminal)"
+          }
+        ],
+        "rationale": "Routed, multi-role lifecycle with a two-key approval — Process. One item spans the whole lifecycle so _current_step drives the lifecycle spine and native step permissions lock the plan (BR4)."
+      },
+      {
+        "id": "PG_Promotion_Line_A00",
+        "name": "PG Promotion Line",
+        "type": "Form",
+        "tier": "story",
+        "from_entity": [
+          "ent-promotion-line"
+        ],
+        "journeys": [
+          "J-TM2",
+          "J-CA1",
+          "J-RP2"
+        ],
+        "rules": [
+          "BR4",
+          "BR12",
+          "BR13"
+        ],
+        "child_tables": [
+          {
+            "child": "PG Store Readiness",
+            "mode": "separate_dataform",
+            "ref_field": "Promotion Line",
+            "why": "process/form child-table rows are not REST-writable on this tenant (probe Q1); separate dataform + Reference is verified (Q2)"
+          },
+          {
+            "child": "PG Claim Line",
+            "mode": "separate_dataform",
+            "ref_field": "Promotion Line",
+            "why": "process/form child-table rows are not REST-writable on this tenant (probe Q1); separate dataform + Reference is verified (Q2)"
+          }
+        ],
+        "rationale": "Repeating sub-record of a Process — process child-table rows are not REST-writable here (probe Q1), the separate line dataform is (Q2). Plan lock (BR4) is enforced by services, native locks cover the promotion header only."
+      },
+      {
+        "id": "PG_Plan_Change_A00",
+        "name": "PG Plan Change",
+        "type": "Process",
+        "tier": "extra",
+        "from_entity": [
+          "ent-promotion"
+        ],
+        "journeys": [
+          "J-TM2",
+          "J-CF3",
+          "J-CF4",
+          "J-AP1"
+        ],
+        "rules": [
+          "BR4",
+          "BR2",
+          "BR3"
+        ],
+        "child_tables": [],
+        "workflow_skeleton": [
+          {
+            "step": "Change Request",
+            "owner": "Trade Marketing",
+            "note": "StartEvent. Change Type = Revision | Top-up | Reallocation. Proposed lines are PG Promotion Line rows with a Proposed status linked to this change."
+          },
+          {
+            "step": "Funds Approval",
+            "owner": "Commercial Finance"
+          },
+          {
+            "step": "Authority Approval",
+            "owner": "Approver",
+            "note": "CONDITIONAL on the same Number routing helper as the promotion."
+          },
+          {
+            "step": "Apply Change",
+            "owner": "Trade Marketing",
+            "note": "TM's action flips proposed lines to Active and superseded ones to Superseded (dataform writes)."
+          },
+          {
+            "step": "Closed",
+            "owner": "(terminal)"
+          }
+        ],
+        "rationale": "BR4 needs an approved change on a locked plan; D10 makes it a variant of build/approve — same two keys, own small Process so the parent promotion never leaves its step."
+      },
+      {
+        "id": "PG_Store_Readiness_A00",
+        "name": "PG Store Readiness",
+        "type": "Form",
+        "tier": "story",
+        "from_entity": [
+          "ent-store-readiness"
+        ],
+        "journeys": [
+          "J-TM4",
+          "J-RP2"
+        ],
+        "rules": [
+          "BR12",
+          "BR16"
+        ],
+        "child_tables": [],
+        "rationale": "Many rows per promotion, states set on each row by RP/TM/Deadline Shepherd — a Form. Kept apart from PG Promotion Line so the Retail Partner edits readiness without write access to the plan."
+      },
+      {
+        "id": "PG_Store_Visit_A00",
+        "name": "PG Store Visit",
+        "type": "Form",
+        "tier": "story",
+        "from_entity": [
+          "ent-store-execution"
+        ],
+        "journeys": [
+          "J-FM1",
+          "J-FM2",
+          "J-TM5"
+        ],
+        "rules": [
+          "BR6"
+        ],
+        "child_tables": [
+          {
+            "child": "PG Evidence",
+            "mode": "separate_dataform",
+            "ref_field": "Store Visit",
+            "why": "process/form child-table rows are not REST-writable on this tenant (probe Q1); separate dataform + Reference is verified (Q2)"
+          }
+        ],
+        "rationale": "High-volume task rows, batch-written and referenced by evidence; the custom UI renders the route, so no native Kanban is needed and Form references to a Case are unproven here. Execution issues are fields on the visit."
+      },
+      {
+        "id": "PG_Evidence_A00",
+        "name": "PG Evidence",
+        "type": "Form",
+        "tier": "story",
+        "from_entity": [
+          "ent-evidence"
+        ],
+        "journeys": [
+          "J-FM1",
+          "J-CA1",
+          "J-PR3"
+        ],
+        "rules": [
+          "BR6"
+        ],
+        "child_tables": [],
+        "rationale": "Evidence-of-record that gates money (BR6); latitude/longitude as Numbers (probe Q4); AI verdict stored on the row."
+      },
+      {
+        "id": "PG_Claim_Document_A00",
+        "name": "PG Claim Document",
+        "type": "Form",
+        "tier": "story",
+        "from_entity": [
+          "ent-deduction-claim"
+        ],
+        "journeys": [
+          "J-RP3",
+          "J-CA1"
+        ],
+        "rules": [
+          "BR7"
+        ],
+        "child_tables": [],
+        "rationale": "The Claims Inbox and the Claim Intake agent start from a document, not a claim; the Retail Partner raises a deduction by uploading here (no claim-process initiation rights needed); it is also the trigger form for the native IDP showcase (probe Q9)."
+      },
+      {
+        "id": "PG_Claim_A00",
+        "name": "PG Claim",
+        "type": "Process",
+        "tier": "story",
+        "from_entity": [
+          "ent-deduction-claim"
+        ],
+        "journeys": [
+          "J-CA1",
+          "J-CA3",
+          "J-RP3"
+        ],
+        "rules": [
+          "BR5",
+          "BR6",
+          "BR7",
+          "BR8",
+          "BR9"
+        ],
+        "child_tables": [
+          {
+            "child": "PG Claim Line",
+            "mode": "separate_dataform",
+            "ref_field": "Claim",
+            "why": "process/form child-table rows are not REST-writable on this tenant (probe Q1); separate dataform + Reference is verified (Q2)"
+          }
+        ],
+        "workflow_skeleton": [
+          {
+            "step": "Intake",
+            "owner": "Claims Analyst",
+            "note": "StartEvent. The Claim Intake agent (acting as the signed-in user) creates the claim + PG Claim Line rows from a PG Claim Document and submits; SequenceNumber issues here (probe Q3)."
+          },
+          {
+            "step": "Validation",
+            "owner": "Claims Analyst",
+            "note": "Matching (PG Match Result), exception queue, per-line accept/dispute/write-off; disputes go to the PG Dispute board. UI writes the Write-off Amount Number before submit."
+          },
+          {
+            "step": "Write-off Approval",
+            "owner": "Commercial Finance",
+            "note": "CONDITIONAL — runs when Write-off Amount > 0 (BR8)."
+          },
+          {
+            "step": "Settlement",
+            "owner": "Claims Analyst",
+            "note": "Completes when every line is final (Settled/Recovered, Disputed-resolved, Written off); credit notes in PG Settlement."
+          },
+          {
+            "step": "Closed",
+            "owner": "(terminal)"
+          }
+        ],
+        "rationale": "Routed validation with a second-key write-off approval (BR8) — Process."
+      },
+      {
+        "id": "PG_Claim_Line_A00",
+        "name": "PG Claim Line",
+        "type": "Form",
+        "tier": "story",
+        "from_entity": [
+          "ent-claim-line"
+        ],
+        "journeys": [
+          "J-CA1",
+          "J-CA3"
+        ],
+        "rules": [
+          "BR6",
+          "BR7",
+          "BR8",
+          "BR13"
+        ],
+        "child_tables": [
+          {
+            "child": "PG Match Result",
+            "mode": "separate_dataform",
+            "ref_field": "Claim Line",
+            "why": "process/form child-table rows are not REST-writable on this tenant (probe Q1); separate dataform + Reference is verified (Q2)"
+          }
+        ],
+        "rationale": "Repeating sub-record of a Process — separate dataform (probe Q1/Q2); line status moves independently of the claim step (some lines settle straight through while others are disputed)."
+      },
+      {
+        "id": "PG_Match_Result_A00",
+        "name": "PG Match Result",
+        "type": "Form",
+        "tier": "story",
+        "from_entity": [
+          "ent-match-result"
+        ],
+        "journeys": [
+          "J-CA1"
+        ],
+        "rules": [
+          "BR6",
+          "BR13"
+        ],
+        "child_tables": [],
+        "rationale": "Kept separate from the claim line so every re-match by the Exception Queue Worker is auditable (BR14, BR17)."
+      },
+      {
+        "id": "PG_Settlement_A00",
+        "name": "PG Settlement",
+        "type": "Form",
+        "tier": "story",
+        "from_entity": [
+          "ent-settlement"
+        ],
+        "journeys": [
+          "J-CA3",
+          "J-RP3"
+        ],
+        "rules": [
+          "BR5",
+          "BR9",
+          "BR15"
+        ],
+        "child_tables": [],
+        "rationale": "Document-of-record produced by an approved decision; approval lives in the claim step and the STP policy. Many straight-through settlements per claim cannot each be a routed item."
+      },
+      {
+        "id": "PG_Claim_Pack_A00",
+        "name": "PG Claim Pack",
+        "type": "Process",
+        "tier": "story",
+        "from_entity": [
+          "ent-claim-pack",
+          "ent-payment-confirmation"
+        ],
+        "journeys": [
+          "J-CA2",
+          "J-PR3"
+        ],
+        "rules": [
+          "BR5",
+          "BR6"
+        ],
+        "child_tables": [
+          {
+            "child": "PG Claim Pack Line",
+            "mode": "separate_dataform",
+            "ref_field": "Claim Pack",
+            "why": "process/form child-table rows are not REST-writable on this tenant (probe Q1); separate dataform + Reference is verified (Q2)"
+          }
+        ],
+        "workflow_skeleton": [
+          {
+            "step": "Prepare",
+            "owner": "Claims Analyst",
+            "note": "StartEvent (Draft). The Principal Reporter agent drafts; the analyst submits; number issues at submit."
+          },
+          {
+            "step": "Principal Confirmation",
+            "owner": "Principal",
+            "note": "Confirm, or send back with reason; a dispute also opens a PG Dispute card routed to the KAM."
+          },
+          {
+            "step": "Statement of Account",
+            "owner": "Claims Analyst"
+          },
+          {
+            "step": "Payment Confirmation",
+            "owner": "Principal",
+            "note": "Principal confirms the statement and uploads payment proof."
+          },
+          {
+            "step": "Closed",
+            "owner": "(terminal)"
+          }
+        ],
+        "rationale": "Routed between Claims Analyst and Principal with confirmations — Process. Payment proof and statement of account are fields on its later steps."
+      },
+      {
+        "id": "PG_Claim_Pack_Line_A00",
+        "name": "PG Claim Pack Line",
+        "type": "Form",
+        "tier": "depth",
+        "from_entity": [
+          "ent-claim-pack"
+        ],
+        "journeys": [
+          "J-CA2",
+          "J-PR3"
+        ],
+        "rules": [
+          "BR6"
+        ],
+        "child_tables": [],
+        "rationale": "Monthly cadence (D10) puts several promotions in one pack — a separate line dataform (probe Q1)."
+      },
+      {
+        "id": "PG_Dispute_A00",
+        "name": "PG Dispute",
+        "type": "Case",
+        "tier": "story",
+        "from_entity": [
+          "ent-dispute"
+        ],
+        "journeys": [
+          "J-CA4",
+          "J-RP3",
+          "J-CA2"
+        ],
+        "rules": [
+          "BR8",
+          "BR10"
+        ],
+        "child_tables": [],
+        "statuses": [
+          "Raised",
+          "With Counterparty",
+          "Responded",
+          "Resolved",
+          "Written Off"
+        ],
+        "prefix": "DSP",
+        "rationale": "Status tracking a person moves (no fixed routing) — a Board, as approved. Card numbers come from the board Prefix (SequenceNumber on a Case is plan-gated)."
+      },
+      {
+        "id": "PG_ERP_Invoice_A00",
+        "name": "PG ERP Invoice",
+        "type": "Form",
+        "tier": "story",
+        "from_entity": [
+          "ent-performance-actuals"
+        ],
+        "journeys": [
+          "J-CA1",
+          "J-TM6"
+        ],
+        "rules": [
+          "BR15"
+        ],
+        "child_tables": [],
+        "rationale": "External system-of-record facts (BR15), labelled simulated; links to the promotion by soft key (promo number), as a real ERP would."
+      },
+      {
+        "id": "PG_Sell_Out_A00",
+        "name": "PG Sell-Out",
+        "type": "Form",
+        "tier": "story",
+        "from_entity": [
+          "ent-performance-actuals"
+        ],
+        "journeys": [
+          "J-TM2",
+          "J-TM6",
+          "J-CA1"
+        ],
+        "rules": [],
+        "child_tables": [],
+        "rationale": "Fact table feeding forecast (F1), claim sanity checks and the review baseline (F10)."
+      },
+      {
+        "id": "PG_Scorecard_A00",
+        "name": "PG Scorecard",
+        "type": "Form",
+        "tier": "story",
+        "from_entity": [
+          "ent-effectiveness-scorecard",
+          "ent-performance-actuals"
+        ],
+        "journeys": [
+          "J-TM6",
+          "J-EX1",
+          "J-PR3"
+        ],
+        "rules": [
+          "BR11"
+        ],
+        "child_tables": [],
+        "rationale": "Written once at Review by domain/ + AI; read by the cockpit, the Next-Cycle Planner and BR11 checks."
+      },
+      {
+        "id": "PG_Agent_Run_A00",
+        "name": "PG Agent Run",
+        "type": "Form",
+        "tier": "story",
+        "from_entity": [
+          "ent-agent-run"
+        ],
+        "journeys": [
+          "J-FM2",
+          "J-CA1",
+          "J-CA3",
+          "J-CF4",
+          "J-EX1"
+        ],
+        "rules": [
+          "BR14",
+          "BR17"
+        ],
+        "child_tables": [],
+        "rationale": "Agents are not roles (D6); every run is a record (BR17). Also carries nudges (target person) shown in the merchandiser's Today view."
+      },
+      {
+        "id": "PG_AI_Output_A00",
+        "name": "PG AI Output",
+        "type": "Form",
+        "tier": "story",
+        "from_entity": [],
+        "journeys": [
+          "J-TM2",
+          "J-CF3",
+          "J-AP1",
+          "J-CA1",
+          "J-TM6"
+        ],
+        "rules": [
+          "BR17"
+        ],
+        "child_tables": [],
+        "rationale": "AI output is stored on the record (spec §3) without depending on process step permissions — a process header field is writable only at its step."
+      },
+      {
+        "id": "PG_Activity_Log_A00",
+        "name": "PG Activity Log",
+        "type": "Form",
+        "tier": "story",
+        "from_entity": [
+          "ent-agent-run"
+        ],
+        "journeys": [
+          "J-TM5",
+          "J-CA1",
+          "J-EX1"
+        ],
+        "rules": [
+          "BR14"
+        ],
+        "child_tables": [],
+        "rationale": "BR14 across humans and agents; the Promotion 360 Activity tab reads it. Never updated or deleted."
+      },
+      {
+        "id": "PG_AI_Conversation_A00",
+        "name": "PG AI Conversation",
+        "type": "Form",
+        "tier": "story",
+        "from_entity": [
+          "ent-ai-conversation"
+        ],
+        "journeys": [
+          "J-EX1"
+        ],
+        "rules": [],
+        "child_tables": [],
+        "rationale": "Stores F11/F12 output; serves the Executive copilot journey."
+      },
+      {
+        "id": "PG_AI_Settings_A00",
+        "name": "PG AI Settings",
+        "type": "Form",
+        "tier": "depth",
+        "from_entity": [
+          "ent-ai-settings"
+        ],
+        "journeys": [
+          "J-AD1"
+        ],
+        "rules": [],
+        "child_tables": [],
+        "rationale": "Holds the POC Gemini key if O2 is approved (CAFM D65) — must stay Admin-only, so policy knobs live in PG Policy instead."
+      }
+    ],
+    "er_map": [
+      {
+        "from": "PG Brand",
+        "to": "PG Principal",
+        "cardinality": "N:1",
+        "ref_holder": "PG Brand",
+        "field_intent": "Principal",
+        "optional": false
+      },
+      {
+        "from": "PG Brand",
+        "to": "PG Category",
+        "cardinality": "N:1",
+        "ref_holder": "PG Brand",
+        "field_intent": "Category",
+        "optional": true,
+        "note": "primary category"
+      },
+      {
+        "from": "PG SKU",
+        "to": "PG Brand",
+        "cardinality": "N:1",
+        "ref_holder": "PG SKU",
+        "field_intent": "Brand",
+        "optional": false
+      },
+      {
+        "from": "PG SKU",
+        "to": "PG Category",
+        "cardinality": "N:1",
+        "ref_holder": "PG SKU",
+        "field_intent": "Category",
+        "optional": false
+      },
+      {
+        "from": "PG Person",
+        "to": "PG Principal",
+        "cardinality": "N:1",
+        "ref_holder": "PG Person",
+        "field_intent": "Principal",
+        "optional": true,
+        "note": "external principal users"
+      },
+      {
+        "from": "PG Person",
+        "to": "PG Retail Partner",
+        "cardinality": "N:1",
+        "ref_holder": "PG Person",
+        "field_intent": "Retail Partner",
+        "optional": true,
+        "note": "external partner users, or the account a KAM manages"
+      },
+      {
+        "from": "PG Store",
+        "to": "PG Retail Partner",
+        "cardinality": "N:1",
+        "ref_holder": "PG Store",
+        "field_intent": "Retail Partner",
+        "optional": false
+      },
+      {
+        "from": "PG Store",
+        "to": "PG Person",
+        "cardinality": "N:1",
+        "ref_holder": "PG Store",
+        "field_intent": "Assigned Merchandiser",
+        "optional": true
+      },
+      {
+        "from": "PG Authority Matrix",
+        "to": "PG Mechanic",
+        "cardinality": "N:1",
+        "ref_holder": "PG Authority Matrix",
+        "field_intent": "Mechanic",
+        "optional": true,
+        "note": "blank = any mechanic"
+      },
+      {
+        "from": "PG Trade Budget",
+        "to": "PG Principal",
+        "cardinality": "N:1",
+        "ref_holder": "PG Trade Budget",
+        "field_intent": "Principal",
+        "optional": false
+      },
+      {
+        "from": "PG Trade Budget",
+        "to": "PG Brand",
+        "cardinality": "N:1",
+        "ref_holder": "PG Trade Budget",
+        "field_intent": "Brand",
+        "optional": true
+      },
+      {
+        "from": "PG Trade Budget",
+        "to": "PG Category",
+        "cardinality": "N:1",
+        "ref_holder": "PG Trade Budget",
+        "field_intent": "Category",
+        "optional": true
+      },
+      {
+        "from": "PG Support Envelope",
+        "to": "PG Principal",
+        "cardinality": "N:1",
+        "ref_holder": "PG Support Envelope",
+        "field_intent": "Principal",
+        "optional": false
+      },
+      {
+        "from": "PG Support Envelope",
+        "to": "PG Trade Budget",
+        "cardinality": "N:1",
+        "ref_holder": "PG Support Envelope",
+        "field_intent": "Trade Budget",
+        "optional": true
+      },
+      {
+        "from": "PG Envelope Allocation",
+        "to": "PG Support Envelope",
+        "cardinality": "N:1",
+        "ref_holder": "PG Envelope Allocation",
+        "field_intent": "Support Envelope",
+        "optional": false
+      },
+      {
+        "from": "PG Envelope Allocation",
+        "to": "PG Category",
+        "cardinality": "N:1",
+        "ref_holder": "PG Envelope Allocation",
+        "field_intent": "Category",
+        "optional": false
+      },
+      {
+        "from": "PG Envelope Allocation",
+        "to": "PG Brand",
+        "cardinality": "N:1",
+        "ref_holder": "PG Envelope Allocation",
+        "field_intent": "Brand",
+        "optional": true
+      },
+      {
+        "from": "PG Envelope Request",
+        "to": "PG Support Envelope",
+        "cardinality": "N:1",
+        "ref_holder": "PG Envelope Request",
+        "field_intent": "Support Envelope",
+        "optional": false,
+        "note": "envelope row exists (status Requested) before the request, so no write-back and no cycle"
+      },
+      {
+        "from": "PG Promotion",
+        "to": "PG Principal",
+        "cardinality": "N:1",
+        "ref_holder": "PG Promotion",
+        "field_intent": "Principal",
+        "optional": false
+      },
+      {
+        "from": "PG Promotion",
+        "to": "PG Brand",
+        "cardinality": "N:1",
+        "ref_holder": "PG Promotion",
+        "field_intent": "Primary Brand",
+        "optional": true
+      },
+      {
+        "from": "PG Promotion",
+        "to": "PG Category",
+        "cardinality": "N:1",
+        "ref_holder": "PG Promotion",
+        "field_intent": "Primary Category",
+        "optional": false,
+        "note": "BR1 coverage check against envelope allocations"
+      },
+      {
+        "from": "PG Promotion",
+        "to": "PG Retail Partner",
+        "cardinality": "N:1",
+        "ref_holder": "PG Promotion",
+        "field_intent": "Retail Partner",
+        "optional": false,
+        "note": "exactly one retail partner per promotion"
+      },
+      {
+        "from": "PG Promotion",
+        "to": "PG Support Envelope",
+        "cardinality": "N:1",
+        "ref_holder": "PG Promotion",
+        "field_intent": "Support Envelope",
+        "optional": false,
+        "note": "BR1: required, Active envelope"
+      },
+      {
+        "from": "PG Promotion",
+        "to": "PG Seasonal Window",
+        "cardinality": "N:1",
+        "ref_holder": "PG Promotion",
+        "field_intent": "Seasonal Window",
+        "optional": true
+      },
+      {
+        "from": "PG Promotion",
+        "to": "PG Person",
+        "cardinality": "N:1",
+        "ref_holder": "PG Promotion",
+        "field_intent": "Owner",
+        "optional": true,
+        "note": "trade marketer / KAM"
+      },
+      {
+        "from": "PG Promotion Line",
+        "to": "PG Promotion",
+        "cardinality": "N:1",
+        "ref_holder": "PG Promotion Line",
+        "field_intent": "Promotion",
+        "optional": false,
+        "note": "Form -> Process item reference, probe Q2 verified"
+      },
+      {
+        "from": "PG Promotion Line",
+        "to": "PG SKU",
+        "cardinality": "N:1",
+        "ref_holder": "PG Promotion Line",
+        "field_intent": "SKU",
+        "optional": false
+      },
+      {
+        "from": "PG Promotion Line",
+        "to": "PG Store",
+        "cardinality": "N:1",
+        "ref_holder": "PG Promotion Line",
+        "field_intent": "Store",
+        "optional": true,
+        "note": "blank = partner-wide line"
+      },
+      {
+        "from": "PG Promotion Line",
+        "to": "PG Mechanic",
+        "cardinality": "N:1",
+        "ref_holder": "PG Promotion Line",
+        "field_intent": "Mechanic",
+        "optional": false,
+        "note": "mechanic mix lives on lines"
+      },
+      {
+        "from": "PG Promotion Line",
+        "to": "PG Plan Change",
+        "cardinality": "N:1",
+        "ref_holder": "PG Promotion Line",
+        "field_intent": "Plan Change",
+        "optional": true,
+        "note": "set on proposed lines of a revision/top-up"
+      },
+      {
+        "from": "PG Plan Change",
+        "to": "PG Promotion",
+        "cardinality": "N:1",
+        "ref_holder": "PG Plan Change",
+        "field_intent": "Promotion",
+        "optional": false,
+        "note": "Process -> Process reference"
+      },
+      {
+        "from": "PG Store Readiness",
+        "to": "PG Promotion",
+        "cardinality": "N:1",
+        "ref_holder": "PG Store Readiness",
+        "field_intent": "Promotion",
+        "optional": false
+      },
+      {
+        "from": "PG Store Readiness",
+        "to": "PG Promotion Line",
+        "cardinality": "N:1",
+        "ref_holder": "PG Store Readiness",
+        "field_intent": "Promotion Line",
+        "optional": false,
+        "note": "1:1 in practice"
+      },
+      {
+        "from": "PG Store Readiness",
+        "to": "PG Store",
+        "cardinality": "N:1",
+        "ref_holder": "PG Store Readiness",
+        "field_intent": "Store",
+        "optional": false
+      },
+      {
+        "from": "PG Store Visit",
+        "to": "PG Promotion",
+        "cardinality": "N:1",
+        "ref_holder": "PG Store Visit",
+        "field_intent": "Promotion",
+        "optional": false
+      },
+      {
+        "from": "PG Store Visit",
+        "to": "PG Store",
+        "cardinality": "N:1",
+        "ref_holder": "PG Store Visit",
+        "field_intent": "Store",
+        "optional": false
+      },
+      {
+        "from": "PG Store Visit",
+        "to": "PG Person",
+        "cardinality": "N:1",
+        "ref_holder": "PG Store Visit",
+        "field_intent": "Merchandiser",
+        "optional": true
+      },
+      {
+        "from": "PG Evidence",
+        "to": "PG Store Visit",
+        "cardinality": "N:1",
+        "ref_holder": "PG Evidence",
+        "field_intent": "Store Visit",
+        "optional": false
+      },
+      {
+        "from": "PG Evidence",
+        "to": "PG Promotion",
+        "cardinality": "N:1",
+        "ref_holder": "PG Evidence",
+        "field_intent": "Promotion",
+        "optional": false,
+        "note": "denormalised for the evidence gate"
+      },
+      {
+        "from": "PG Evidence",
+        "to": "PG Store",
+        "cardinality": "N:1",
+        "ref_holder": "PG Evidence",
+        "field_intent": "Store",
+        "optional": false,
+        "note": "denormalised for the geofence check"
+      },
+      {
+        "from": "PG Claim Document",
+        "to": "PG Retail Partner",
+        "cardinality": "N:1",
+        "ref_holder": "PG Claim Document",
+        "field_intent": "Retail Partner",
+        "optional": true
+      },
+      {
+        "from": "PG Claim Document",
+        "to": "PG Claim",
+        "cardinality": "N:1",
+        "ref_holder": "PG Claim Document",
+        "field_intent": "Claim",
+        "optional": true,
+        "note": "written by the intake agent after it creates the claim (dataform update, always allowed)"
+      },
+      {
+        "from": "PG Claim",
+        "to": "PG Promotion",
+        "cardinality": "N:1",
+        "ref_holder": "PG Claim",
+        "field_intent": "Promotion",
+        "optional": false,
+        "note": "Process -> Process reference"
+      },
+      {
+        "from": "PG Claim",
+        "to": "PG Retail Partner",
+        "cardinality": "N:1",
+        "ref_holder": "PG Claim",
+        "field_intent": "Retail Partner",
+        "optional": false
+      },
+      {
+        "from": "PG Settlement",
+        "to": "PG Claim",
+        "cardinality": "N:1",
+        "ref_holder": "PG Settlement",
+        "field_intent": "Claim",
+        "optional": false
+      },
+      {
+        "from": "PG Claim Line",
+        "to": "PG Claim",
+        "cardinality": "N:1",
+        "ref_holder": "PG Claim Line",
+        "field_intent": "Claim",
+        "optional": false,
+        "note": "Form -> Process item reference, probe Q2 pattern"
+      },
+      {
+        "from": "PG Claim Line",
+        "to": "PG Promotion Line",
+        "cardinality": "N:1",
+        "ref_holder": "PG Claim Line",
+        "field_intent": "Promotion Line",
+        "optional": true,
+        "note": "set when matched"
+      },
+      {
+        "from": "PG Claim Line",
+        "to": "PG SKU",
+        "cardinality": "N:1",
+        "ref_holder": "PG Claim Line",
+        "field_intent": "SKU",
+        "optional": true
+      },
+      {
+        "from": "PG Claim Line",
+        "to": "PG Store",
+        "cardinality": "N:1",
+        "ref_holder": "PG Claim Line",
+        "field_intent": "Store",
+        "optional": true
+      },
+      {
+        "from": "PG Claim Line",
+        "to": "PG Settlement",
+        "cardinality": "N:1",
+        "ref_holder": "PG Claim Line",
+        "field_intent": "Settlement",
+        "optional": true,
+        "note": "set when settled; one settlement finalises many lines"
+      },
+      {
+        "from": "PG Match Result",
+        "to": "PG Claim Line",
+        "cardinality": "N:1",
+        "ref_holder": "PG Match Result",
+        "field_intent": "Claim Line",
+        "optional": false
+      },
+      {
+        "from": "PG Claim Pack",
+        "to": "PG Principal",
+        "cardinality": "N:1",
+        "ref_holder": "PG Claim Pack",
+        "field_intent": "Principal",
+        "optional": false
+      },
+      {
+        "from": "PG Claim Pack",
+        "to": "PG Promotion",
+        "cardinality": "N:1",
+        "ref_holder": "PG Claim Pack",
+        "field_intent": "Promotion",
+        "optional": true,
+        "note": "per-promotion cadence; monthly packs use lines"
+      },
+      {
+        "from": "PG Claim Pack Line",
+        "to": "PG Claim Pack",
+        "cardinality": "N:1",
+        "ref_holder": "PG Claim Pack Line",
+        "field_intent": "Claim Pack",
+        "optional": false
+      },
+      {
+        "from": "PG Claim Pack Line",
+        "to": "PG Promotion",
+        "cardinality": "N:1",
+        "ref_holder": "PG Claim Pack Line",
+        "field_intent": "Promotion",
+        "optional": false
+      },
+      {
+        "from": "PG Dispute",
+        "to": "PG Promotion",
+        "cardinality": "N:1",
+        "ref_holder": "PG Dispute",
+        "field_intent": "Promotion",
+        "optional": false
+      },
+      {
+        "from": "PG Dispute",
+        "to": "PG Claim",
+        "cardinality": "N:1",
+        "ref_holder": "PG Dispute",
+        "field_intent": "Claim",
+        "optional": true
+      },
+      {
+        "from": "PG Dispute",
+        "to": "PG Claim Line",
+        "cardinality": "N:1",
+        "ref_holder": "PG Dispute",
+        "field_intent": "Claim Line",
+        "optional": true,
+        "note": "retail-partner disputes"
+      },
+      {
+        "from": "PG Dispute",
+        "to": "PG Claim Pack",
+        "cardinality": "N:1",
+        "ref_holder": "PG Dispute",
+        "field_intent": "Claim Pack",
+        "optional": true,
+        "note": "principal disputes"
+      },
+      {
+        "from": "PG Sell-Out",
+        "to": "PG Store",
+        "cardinality": "N:1",
+        "ref_holder": "PG Sell-Out",
+        "field_intent": "Store",
+        "optional": false
+      },
+      {
+        "from": "PG Sell-Out",
+        "to": "PG SKU",
+        "cardinality": "N:1",
+        "ref_holder": "PG Sell-Out",
+        "field_intent": "SKU",
+        "optional": false
+      },
+      {
+        "from": "PG ERP Invoice",
+        "to": "PG Retail Partner",
+        "cardinality": "N:1",
+        "ref_holder": "PG ERP Invoice",
+        "field_intent": "Retail Partner",
+        "optional": false
+      },
+      {
+        "from": "PG ERP Invoice",
+        "to": "PG Store",
+        "cardinality": "N:1",
+        "ref_holder": "PG ERP Invoice",
+        "field_intent": "Store",
+        "optional": false
+      },
+      {
+        "from": "PG ERP Invoice",
+        "to": "PG SKU",
+        "cardinality": "N:1",
+        "ref_holder": "PG ERP Invoice",
+        "field_intent": "SKU",
+        "optional": false
+      },
+      {
+        "from": "PG Scorecard",
+        "to": "PG Promotion",
+        "cardinality": "N:1",
+        "ref_holder": "PG Scorecard",
+        "field_intent": "Promotion",
+        "optional": false
+      },
+      {
+        "from": "PG Scorecard",
+        "to": "PG Mechanic",
+        "cardinality": "N:1",
+        "ref_holder": "PG Scorecard",
+        "field_intent": "Mechanic",
+        "optional": true,
+        "note": "blank = overall row"
+      },
+      {
+        "from": "PG Activity Log",
+        "to": "PG Agent Run",
+        "cardinality": "N:1",
+        "ref_holder": "PG Activity Log",
+        "field_intent": "Agent Run",
+        "optional": true,
+        "note": "agent actions only"
+      }
+    ],
+    "soft_keys": [
+      {
+        "from": "PG Agent Run",
+        "to": "any record",
+        "keys": [
+          "Record Type",
+          "Record Id",
+          "Record Number"
+        ],
+        "why": "one log spans six+ flows; a Reference targets one flow only"
+      },
+      {
+        "from": "PG AI Output",
+        "to": "any record",
+        "keys": [
+          "Record Type",
+          "Record Id",
+          "Record Number"
+        ],
+        "why": "same — AI output for promotions, claims, lines, evidence, scorecards"
+      },
+      {
+        "from": "PG Activity Log",
+        "to": "any record",
+        "keys": [
+          "Record Type",
+          "Record Id",
+          "Record Number"
+        ],
+        "why": "same — BR14 timeline across flows"
+      },
+      {
+        "from": "PG Promotion",
+        "to": "PG Promotion",
+        "keys": [
+          "Source Promotion Number",
+          "Source Promotion Id"
+        ],
+        "why": "next-cycle lineage; avoids a self-Reference on a process (unverified on this tenant)"
+      },
+      {
+        "from": "PG ERP Invoice",
+        "to": "PG Promotion",
+        "keys": [
+          "Promo Code"
+        ],
+        "why": "ERP boundary (BR15): the ERP carries the promotion number, not a Kissflow link"
+      },
+      {
+        "from": "PG Category",
+        "to": "PG Category",
+        "keys": [
+          "Parent Category"
+        ],
+        "why": "optional hierarchy without a self-Reference"
+      },
+      {
+        "from": "PG AI Conversation",
+        "to": "PG Person",
+        "keys": [
+          "Persona",
+          "User"
+        ],
+        "why": "session owner; persona-level, no drill needed"
+      }
+    ],
+    "child_table_policy": "No embedded child tables anywhere (engine childTables: []). Every repeating sub-record is a sibling dataform with a Reference to its parent.",
+    "derived_values": {
+      "rule": "No native aggregates or cross-flow formulas in any read path (probe Q5). domain/ computes; services write plain Number fields.",
+      "written_numbers": [
+        "PG Support Envelope / PG Envelope Allocation: Committed, Claimed, Settled, Available (BR2)",
+        "PG Promotion: Planned Spend, Authority Required, Required Authority Level (routing helpers written before Build submit), Evidence Coverage, Claimed, Settled",
+        "PG Claim: Claimed Total, Write-off Amount (routing helper written before Validation submit)",
+        "PG Store Visit / PG Promotion: store coverage for the evidence gate (BR6)"
+      ],
+      "step_scope_rule": "A process header field is writable only at the steps where it is Editable. Values written outside that window (positions, AI output, logs, nudges) live on dataforms."
+    },
+    "record_numbers": {
+      "sequence_number": [
+        "PG Promotion (PRM)",
+        "PG Claim (CLM)",
+        "PG Claim Pack (CPK)",
+        "PG Envelope Request (ENR)",
+        "PG Plan Change (CHG)",
+        "PG Settlement (CN)",
+        "PG Support Envelope (ENV)"
+      ],
+      "note": "Process numbers issue at first StartEvent submit (blank in Draft — UI shows 'Draft'); dataform numbers issue on create (probe Q3). PG Dispute uses the board Prefix DSP (SequenceNumber on a Case is plan-gated, CASE_SEQUENCE_NUMBER). Prefix literals are the data-architect's call."
+    },
+    "step_conditions": [
+      {
+        "flow": "PG Promotion",
+        "step": "Authority Approval",
+        "intent": "runs when the authority matrix requires an authority approval (Number helper set by domain/ before Build submit)"
+      },
+      {
+        "flow": "PG Plan Change",
+        "step": "Authority Approval",
+        "intent": "same helper, computed for the change"
+      },
+      {
+        "flow": "PG Claim",
+        "step": "Write-off Approval",
+        "intent": "runs when Write-off Amount > 0 (BR8)"
+      }
+    ],
+    "tenant_constraints": [
+      {
+        "id": "Q1",
+        "fact": "Process child-table rows not REST-writable",
+        "tier": "reproduced",
+        "class": "impossibility-claim (challengeable; SDK initForm path untested)",
+        "applied": "all line records are separate dataforms"
+      },
+      {
+        "id": "Q2",
+        "fact": "Line dataform + Reference to a process item works (batch create/update, list, q= search)",
+        "tier": "reproduced",
+        "applied": "Promotion Line, Claim Line, Claim Pack Line, Readiness, Visit, Evidence"
+      },
+      {
+        "id": "Q3",
+        "fact": "SequenceNumber works (dataform on create, process at first submit)",
+        "tier": "reproduced",
+        "applied": "record_numbers"
+      },
+      {
+        "id": "Q4",
+        "fact": "Geolocation REST input format unknown",
+        "tier": "reproduced",
+        "class": "impossibility-claim (format unknown, not proven impossible)",
+        "applied": "Latitude/Longitude Number fields on Store and Evidence"
+      },
+      {
+        "id": "Q5",
+        "fact": "Cross-flow aggregates never observable over REST",
+        "tier": "reproduced",
+        "class": "impossibility-claim (UI render untested)",
+        "applied": "derived_values"
+      },
+      {
+        "id": "Q6",
+        "fact": "Conditions + parallel route correctly only with the comparison-node Category fix (apply-ir.mjs)",
+        "tier": "reproduced",
+        "applied": "conditional authority/write-off steps; parallel agreement step"
+      },
+      {
+        "id": "Q7",
+        "fact": "Boards work; applyIR drops Summary; statuses from caseflow draft",
+        "tier": "reproduced",
+        "applied": "PG Dispute via append pattern"
+      },
+      {
+        "id": "Q8",
+        "fact": "Roles + Users[] + sequential grants work",
+        "tier": "reproduced",
+        "applied": "build wave 1/11"
+      },
+      {
+        "id": "CAFM",
+        "fact": "Currency values arrive as text and Currency formulas return null",
+        "tier": "reproduced",
+        "applied": "money = Number (AED)"
+      },
+      {
+        "id": "CAFM",
+        "fact": "Last step compiles as EndEvent; lookup AutoFill on process refs written after Start is refused",
+        "tier": "reproduced",
+        "applied": "explicit Closed terminal on every process; AutoFill off on late-written process references (data-architect)"
+      }
+    ],
+    "lists_plan": {
+      "owner": "kf-data-architect (names, items, population)",
+      "indicative": [
+        "PG Account Tier",
+        "PG Store Channel",
+        "PG Claim Format",
+        "PG Language",
+        "PG Envelope Status",
+        "PG Request Type",
+        "PG Allocation Status",
+        "PG Promotion Origin",
+        "PG Change Type",
+        "PG Line Status",
+        "PG Readiness Status",
+        "PG Visit Status",
+        "PG Issue Type",
+        "PG Evidence Verdict",
+        "PG Document Status",
+        "PG Claim Line Status",
+        "PG Dispute Reason",
+        "PG Counterparty",
+        "PG Settlement Route",
+        "PG ERP Posting Status",
+        "PG Pack Cadence",
+        "PG Agent",
+        "PG AI Tag",
+        "PG Run Outcome",
+        "PG Actor Type",
+        "PG Record Type",
+        "PG Org Type",
+        "PG Authority Level",
+        "PG Claim Calc Rule",
+        "PG Policy Scope"
+      ]
+    },
+    "journey_flow_map": [
+      {
+        "journey": "J-TM1",
+        "role": "Trade Marketing",
+        "path": [
+          {
+            "flow": "PG Promotion",
+            "at": [
+              "Proposal",
+              "Three-Party Agreement"
+            ]
+          }
+        ],
+        "reads": [
+          "PG Support Envelope",
+          "PG Envelope Allocation",
+          "PG Seasonal Window",
+          "PG Scorecard"
+        ],
+        "writes": [
+          "PG AI Output",
+          "PG Agent Run",
+          "PG Activity Log"
+        ],
+        "agents": [
+          "Next-Cycle Planner"
+        ]
+      },
+      {
+        "journey": "J-TM2",
+        "role": "Trade Marketing",
+        "path": [
+          {
+            "flow": "PG Promotion",
+            "at": [
+              "Build"
+            ]
+          }
+        ],
+        "reads": [
+          "PG SKU",
+          "PG Store",
+          "PG Mechanic",
+          "PG Sell-Out",
+          "PG Envelope Allocation",
+          "PG Authority Matrix"
+        ],
+        "writes": [
+          "PG Promotion Line",
+          "PG AI Output",
+          "PG Activity Log"
+        ],
+        "agents": [
+          "Budget Guardian"
+        ],
+        "variants": [
+          {
+            "flow": "PG Plan Change",
+            "at": [
+              "Change Request",
+              "Apply Change"
+            ]
+          }
+        ]
+      },
+      {
+        "journey": "J-TM3",
+        "role": "Trade Marketing",
+        "path": [
+          {
+            "flow": "PG Promotion",
+            "at": [
+              "Publish Terms",
+              "Terms Acceptance"
+            ]
+          }
+        ],
+        "reads": [
+          "PG Retail Partner",
+          "PG Promotion Line"
+        ],
+        "writes": [
+          "PG AI Output",
+          "PG Activity Log"
+        ],
+        "agents": []
+      },
+      {
+        "journey": "J-TM4",
+        "role": "Trade Marketing",
+        "path": [
+          {
+            "flow": "PG Promotion",
+            "at": [
+              "Stock Readiness"
+            ]
+          }
+        ],
+        "reads": [
+          "PG Store Readiness"
+        ],
+        "writes": [
+          "PG Store Readiness",
+          "PG Activity Log"
+        ],
+        "agents": [
+          "Deadline Shepherd"
+        ]
+      },
+      {
+        "journey": "J-TM5",
+        "role": "Trade Marketing",
+        "path": [
+          {
+            "flow": "PG Promotion",
+            "at": [
+              "Execution"
+            ]
+          }
+        ],
+        "reads": [
+          "PG Store Visit",
+          "PG Evidence",
+          "PG Agent Run"
+        ],
+        "writes": [
+          "PG Activity Log"
+        ],
+        "agents": [
+          "Evidence Chaser"
+        ]
+      },
+      {
+        "journey": "J-TM6",
+        "role": "Trade Marketing",
+        "path": [
+          {
+            "flow": "PG Promotion",
+            "at": [
+              "Review",
+              "Closed"
+            ]
+          },
+          {
+            "flow": "PG Promotion",
+            "at": [
+              "Proposal (new Draft by agent)"
+            ]
+          }
+        ],
+        "reads": [
+          "PG Sell-Out",
+          "PG ERP Invoice",
+          "PG Promotion Line"
+        ],
+        "writes": [
+          "PG Scorecard",
+          "PG AI Output"
+        ],
+        "agents": [
+          "Next-Cycle Planner"
+        ]
+      },
+      {
+        "journey": "J-CF1",
+        "role": "Commercial Finance",
+        "path": [
+          {
+            "flow": "PG Envelope Request",
+            "at": [
+              "Request",
+              "Principal Approval",
+              "Activation",
+              "Closed"
+            ]
+          }
+        ],
+        "reads": [
+          "PG Seasonal Window"
+        ],
+        "writes": [
+          "PG Trade Budget",
+          "PG Support Envelope",
+          "PG Envelope Allocation"
+        ],
+        "agents": []
+      },
+      {
+        "journey": "J-CF2",
+        "role": "Commercial Finance",
+        "path": [
+          {
+            "flow": "PG Envelope Request",
+            "at": [
+              "Request",
+              "Principal Approval",
+              "Activation"
+            ]
+          }
+        ],
+        "reads": [
+          "PG Promotion"
+        ],
+        "writes": [
+          "PG Envelope Allocation"
+        ],
+        "agents": []
+      },
+      {
+        "journey": "J-CF3",
+        "role": "Commercial Finance",
+        "path": [
+          {
+            "flow": "PG Promotion",
+            "at": [
+              "Funds Approval"
+            ]
+          }
+        ],
+        "reads": [
+          "PG Support Envelope",
+          "PG Envelope Allocation",
+          "PG Promotion Line",
+          "PG AI Output",
+          "PG Agent Run"
+        ],
+        "writes": [
+          "PG AI Output"
+        ],
+        "agents": [
+          "Budget Guardian"
+        ],
+        "variants": [
+          {
+            "flow": "PG Plan Change",
+            "at": [
+              "Funds Approval"
+            ]
+          }
+        ]
+      },
+      {
+        "journey": "J-CF4",
+        "role": "Commercial Finance",
+        "path": [
+          {
+            "flow": "PG Support Envelope",
+            "at": [
+              "live position"
+            ]
+          },
+          {
+            "flow": "PG Plan Change",
+            "at": [
+              "Change Request (Reallocation)",
+              "Funds Approval"
+            ]
+          }
+        ],
+        "reads": [
+          "PG Envelope Allocation",
+          "PG Agent Run"
+        ],
+        "writes": [
+          "PG Envelope Request"
+        ],
+        "agents": [
+          "Budget Guardian"
+        ]
+      },
+      {
+        "journey": "J-AP1",
+        "role": "Approver",
+        "path": [
+          {
+            "flow": "PG Promotion",
+            "at": [
+              "Authority Approval (conditional)"
+            ]
+          }
+        ],
+        "reads": [
+          "PG Authority Matrix",
+          "PG Person",
+          "PG AI Output",
+          "PG Promotion Line"
+        ],
+        "writes": [
+          "PG AI Output"
+        ],
+        "agents": [],
+        "variants": [
+          {
+            "flow": "PG Plan Change",
+            "at": [
+              "Authority Approval (conditional)"
+            ]
+          }
+        ]
+      },
+      {
+        "journey": "J-FM1",
+        "role": "Field Merchandiser",
+        "path": [
+          {
+            "flow": "PG Store Visit",
+            "at": [
+              "Scheduled",
+              "Visited",
+              "Complete"
+            ]
+          }
+        ],
+        "reads": [
+          "PG Store",
+          "PG Promotion Line"
+        ],
+        "writes": [
+          "PG Evidence",
+          "PG AI Output"
+        ],
+        "agents": []
+      },
+      {
+        "journey": "J-FM2",
+        "role": "Field Merchandiser",
+        "path": [
+          {
+            "flow": "PG Store Visit",
+            "at": [
+              "nudged task",
+              "Complete or Escalated"
+            ]
+          }
+        ],
+        "reads": [
+          "PG Agent Run"
+        ],
+        "writes": [
+          "PG Evidence"
+        ],
+        "agents": [
+          "Evidence Chaser"
+        ]
+      },
+      {
+        "journey": "J-CA1",
+        "role": "Claims Analyst",
+        "path": [
+          {
+            "flow": "PG Claim Document",
+            "at": [
+              "received",
+              "extracted"
+            ]
+          },
+          {
+            "flow": "PG Claim",
+            "at": [
+              "Intake",
+              "Validation",
+              "Write-off Approval (conditional)"
+            ]
+          },
+          {
+            "flow": "PG Dispute",
+            "at": [
+              "Raised",
+              "With Counterparty"
+            ]
+          }
+        ],
+        "reads": [
+          "PG Promotion Line",
+          "PG Evidence",
+          "PG ERP Invoice",
+          "PG Mechanic",
+          "PG Policy"
+        ],
+        "writes": [
+          "PG Claim Line",
+          "PG Match Result",
+          "PG AI Output",
+          "PG Agent Run"
+        ],
+        "agents": [
+          "Claim Intake",
+          "Exception Queue Worker"
+        ]
+      },
+      {
+        "journey": "J-CA2",
+        "role": "Claims Analyst",
+        "path": [
+          {
+            "flow": "PG Claim Pack",
+            "at": [
+              "Prepare",
+              "Principal Confirmation",
+              "Statement of Account",
+              "Payment Confirmation",
+              "Closed"
+            ]
+          }
+        ],
+        "reads": [
+          "PG Evidence",
+          "PG Scorecard",
+          "PG Promotion Line"
+        ],
+        "writes": [
+          "PG Claim Pack Line",
+          "PG AI Output",
+          "PG Agent Run"
+        ],
+        "agents": [
+          "Principal Reporter"
+        ]
+      },
+      {
+        "journey": "J-CA3",
+        "role": "Claims Analyst",
+        "path": [
+          {
+            "flow": "PG Claim",
+            "at": [
+              "Settlement",
+              "Closed"
+            ]
+          },
+          {
+            "flow": "PG Promotion",
+            "at": [
+              "Claim and Settlement"
+            ]
+          }
+        ],
+        "reads": [
+          "PG Policy",
+          "PG Match Result",
+          "PG Evidence"
+        ],
+        "writes": [
+          "PG Settlement",
+          "PG Claim Line",
+          "PG Agent Run"
+        ],
+        "agents": [
+          "Straight-Through Settler"
+        ]
+      },
+      {
+        "journey": "J-CA4",
+        "role": "Claims Analyst",
+        "path": [
+          {
+            "flow": "PG Dispute",
+            "at": [
+              "Raised",
+              "With Counterparty",
+              "Responded",
+              "Resolved | Written Off"
+            ]
+          }
+        ],
+        "reads": [
+          "PG Evidence",
+          "PG Policy"
+        ],
+        "writes": [
+          "PG AI Output",
+          "PG Agent Run"
+        ],
+        "agents": [
+          "Deadline Shepherd"
+        ]
+      },
+      {
+        "journey": "J-EX1",
+        "role": "Executive",
+        "path": [],
+        "reads": [
+          "PG Promotion",
+          "PG Support Envelope",
+          "PG Claim",
+          "PG Claim Line",
+          "PG Settlement",
+          "PG Dispute",
+          "PG Scorecard",
+          "PG Agent Run",
+          "PG Evidence"
+        ],
+        "writes": [
+          "PG AI Conversation"
+        ],
+        "agents": []
+      },
+      {
+        "journey": "J-PR1",
+        "role": "Principal",
+        "path": [
+          {
+            "flow": "PG Envelope Request",
+            "at": [
+              "Principal Approval"
+            ]
+          }
+        ],
+        "reads": [
+          "PG Support Envelope",
+          "PG Envelope Allocation"
+        ],
+        "writes": [],
+        "agents": []
+      },
+      {
+        "journey": "J-PR2",
+        "role": "Principal",
+        "path": [
+          {
+            "flow": "PG Promotion",
+            "at": [
+              "Three-Party Agreement: Principal Agreement"
+            ]
+          }
+        ],
+        "reads": [
+          "PG Support Envelope"
+        ],
+        "writes": [],
+        "agents": []
+      },
+      {
+        "journey": "J-PR3",
+        "role": "Principal",
+        "path": [
+          {
+            "flow": "PG Claim Pack",
+            "at": [
+              "Principal Confirmation",
+              "Payment Confirmation"
+            ]
+          }
+        ],
+        "reads": [
+          "PG Claim Pack Line",
+          "PG Evidence",
+          "PG Scorecard"
+        ],
+        "writes": [],
+        "agents": [
+          "Principal Reporter"
+        ]
+      },
+      {
+        "journey": "J-RP1",
+        "role": "Retail Partner",
+        "path": [
+          {
+            "flow": "PG Promotion",
+            "at": [
+              "Three-Party Agreement: Retail Partner Agreement",
+              "Terms Acceptance"
+            ]
+          }
+        ],
+        "reads": [
+          "PG Promotion Line"
+        ],
+        "writes": [],
+        "agents": []
+      },
+      {
+        "journey": "J-RP2",
+        "role": "Retail Partner",
+        "path": [
+          {
+            "flow": "PG Store Readiness",
+            "at": [
+              "Checked",
+              "Confirmed",
+              "Received",
+              "Locked"
+            ]
+          }
+        ],
+        "reads": [
+          "PG Promotion Line"
+        ],
+        "writes": [
+          "PG Store Readiness"
+        ],
+        "agents": [
+          "Deadline Shepherd"
+        ]
+      },
+      {
+        "journey": "J-RP3",
+        "role": "Retail Partner",
+        "path": [
+          {
+            "flow": "PG Claim Document",
+            "at": [
+              "uploaded"
+            ]
+          },
+          {
+            "flow": "PG Dispute",
+            "at": [
+              "With Counterparty",
+              "Responded"
+            ]
+          }
+        ],
+        "reads": [
+          "PG Claim",
+          "PG Claim Line",
+          "PG Settlement"
+        ],
+        "writes": [
+          "PG Claim Document",
+          "PG Evidence (counter-evidence)"
+        ],
+        "agents": [
+          "Claim Intake"
+        ]
+      },
+      {
+        "journey": "J-AD1",
+        "role": "Admin (built-in)",
+        "path": [],
+        "reads": [],
+        "writes": [
+          "PG Principal",
+          "PG Category",
+          "PG Brand",
+          "PG SKU",
+          "PG Retail Partner",
+          "PG Store",
+          "PG Mechanic",
+          "PG Seasonal Window",
+          "PG Authority Matrix",
+          "PG Policy",
+          "PG Person",
+          "PG AI Settings"
+        ],
+        "agents": []
+      }
+    ],
+    "coverage": {
+      "entities": "32/32 mapped (1 derived: ent-commitment)",
+      "journeys": "25/25 mapped",
+      "flows_serving_a_journey": "37/37"
+    },
+    "build_order": [
+      {
+        "wave": 0,
+        "stage": "preflight",
+        "items": [
+          "App Promotion_Management_POC_A00 (reuse, stays Draft)",
+          "apply path = tooling/kf/apply-ir.mjs (reuse app, page guard, page_size=200, comparison-node fix, fixStepPerms)",
+          "probe leftovers ZZ Probe * noted (Thomas decides cleanup)"
+        ],
+        "why": "Probe Q6/Q8 + findings §5: engine defects are fixed only in the wrapper."
+      },
+      {
+        "wave": 1,
+        "stage": "roles",
+        "items": [
+          "Trade Marketing",
+          "Commercial Finance",
+          "Approver",
+          "Field Merchandiser",
+          "Claims Analyst",
+          "Executive",
+          "Principal",
+          "Retail Partner"
+        ],
+        "why": "Roles first (canonical order); then Users[] on every role incl. the API user, verified by per-role GET — a step role without a member blocks StartEvent submit (probe Q3/Q8)."
+      },
+      {
+        "wave": 2,
+        "stage": "lists",
+        "items": [
+          "PG … option lists (kf-data-architect names and populates them)"
+        ],
+        "why": "Selects bind to populated lists (LESSONS §15); lists precede every form."
+      },
+      {
+        "wave": 3,
+        "stage": "independent masters + settings + logs",
+        "items": [
+          "PG Principal",
+          "PG Category",
+          "PG Retail Partner",
+          "PG Mechanic",
+          "PG Seasonal Window",
+          "PG Policy",
+          "PG AI Settings",
+          "PG Agent Run",
+          "PG AI Output",
+          "PG AI Conversation"
+        ],
+        "why": "No outgoing references."
+      },
+      {
+        "wave": 4,
+        "stage": "dependent masters",
+        "items": [
+          "PG Brand",
+          "PG Person",
+          "PG Authority Matrix",
+          "PG SKU",
+          "PG Store",
+          "PG Activity Log"
+        ],
+        "why": "Brand->Principal/Category; Person->Principal/Retail Partner; Store->Person; SKU->Brand; Activity Log->Agent Run."
+      },
+      {
+        "wave": 5,
+        "stage": "money + facts",
+        "items": [
+          "PG Trade Budget",
+          "PG Support Envelope",
+          "PG Envelope Allocation",
+          "PG Sell-Out",
+          "PG ERP Invoice"
+        ],
+        "why": "Referenced by the processes; facts only need masters."
+      },
+      {
+        "wave": 6,
+        "stage": "core processes",
+        "items": [
+          "PG Envelope Request",
+          "PG Promotion"
+        ],
+        "why": "Referenced by every satellite; StartEvent submit smoke test right after publish (a broken condition blocks all submits, probe Q6)."
+      },
+      {
+        "wave": 7,
+        "stage": "promotion satellites",
+        "items": [
+          "PG Plan Change",
+          "PG Promotion Line",
+          "PG Store Readiness",
+          "PG Store Visit",
+          "PG Evidence",
+          "PG Scorecard"
+        ],
+        "why": "Plan Change before Promotion Line (line->Plan Change); Readiness->Line; Evidence->Visit."
+      },
+      {
+        "wave": 8,
+        "stage": "downstream claims",
+        "items": [
+          "PG Claim",
+          "PG Claim Document",
+          "PG Settlement",
+          "PG Claim Line",
+          "PG Match Result"
+        ],
+        "why": "Settlement before Claim Line (line->Settlement); Match Result->Claim Line."
+      },
+      {
+        "wave": 9,
+        "stage": "upstream claims",
+        "items": [
+          "PG Claim Pack",
+          "PG Claim Pack Line"
+        ],
+        "why": "Pack line->Pack."
+      },
+      {
+        "wave": 10,
+        "stage": "board",
+        "items": [
+          "PG Dispute (append pattern tooling/kf/probe/q7-board.mjs: case shell Prefix DSP -> append fields -> caseflow statuses -> Kanban caseview -> explicit case members)"
+        ],
+        "why": "applyIR's board path drops Summary (probe Q7); board references need the real idmap."
+      },
+      {
+        "wave": 11,
+        "stage": "permissions + step permissions",
+        "items": [
+          "flow grants (sequential, read back, re-grant pass for 423)",
+          "per-step field permissions (kf-workflow-designer)",
+          "fixStepPerms back-refs on every process",
+          "comparison-node fix on every draft PUT"
+        ],
+        "why": "Roles and steps must exist first; engine omits Column::Permission back-refs (CAFM root cause)."
+      },
+      {
+        "wave": 12,
+        "stage": "automations",
+        "items": [
+          "kf-integration-analyst: >=2 stitches, e.g. native IDP autofill from PG Claim Document (showcase), dispute/nudge notifications"
+        ],
+        "why": "Integrations ship IsActive:false; a human turns them on."
+      },
+      {
+        "wave": 13,
+        "stage": "experience",
+        "items": [
+          "NO native pages (pages: [], nav untouched)",
+          "Custom UI component create/upload/publish in Phase 6 (probe Q10)"
+        ],
+        "why": "The React Custom UI is the only surface (D9)."
+      },
+      {
+        "wave": 14,
+        "stage": "seed + walkthrough",
+        "items": [
+          "deterministic seed world (masters -> money -> promotions -> lines -> execution -> claims)",
+          "scripted step walks per process (API user in every step role, probe Q6)"
+        ],
+        "why": "Every write read back; nothing deleted."
+      }
+    ],
+    "handoff": [
+      "kf-data-architect",
+      "kf-workflow-designer",
+      "kf-security-designer",
+      "kf-experience-designer (derives dashboards; no native pages)"
+    ],
+    "security_notes_for_designer": [
+      "LESSONS §18: every role Editable on a Process gets InitiateItems — reviewer and external roles (Commercial Finance, Approver, Principal, Retail Partner, Claims Analyst on Promotion) become co-initiators; the custom UI gates '+ New'.",
+      "Executive read access to processes implies InitiateItems (no read-only process membership) — gate in UI; record the trade-off.",
+      "External-party row scoping (a Principal sees only its principal; a Retail Partner only its account) is enforced by services via PG Person in the POC; native row-level report scoping exists (owner Q3) but the engine has not learned it; the Portal is the production answer (D7).",
+      "PG AI Settings is Admin-only; PG Policy readable by internal roles.",
+      "Retail Partner never initiates PG Claim — it uploads a PG Claim Document; the intake agent creates the claim."
     ]
   }
 }

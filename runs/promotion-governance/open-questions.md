@@ -38,3 +38,16 @@ domain ones.
    architect/workflow-design stage decide whether a revision needs its own steps or just a
    conditional branch on the existing approval flow. Confirm this is the right level of domain detail
    (vs. wanting explicit Revision/Top-up journeys named now).
+
+## Stage 2 — architecture (kf-architect, 2026-09-25)
+
+Defaults applied so the pipeline is not blocked; each is a `proposed` entry in `decisions.md`.
+
+5. **Write-off approver (BR8)** — the BRD says a write-off needs approval but names no one.
+   **Default applied:** Commercial Finance approves, in a conditional step on PG Claim (ARCH-10). Say
+   if it should be the Approver instead, or tiered by amount.
+6. **One retail partner per promotion** — multi-account campaigns become several promotions
+   (ARCH-04), so trade terms, acceptance and the three-party agreement stay one step each.
+   **Default applied:** yes. Confirm the demo never needs one promotion across two retailers.
+7. **Kissflow app name** — the shell is "Promotion Management - POC"; the product is
+   "Promotion Governance" (ARCH-25). **Default applied:** keep the shell name. Rename is Thomas's call.

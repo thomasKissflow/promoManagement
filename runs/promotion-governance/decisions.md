@@ -23,3 +23,161 @@ are downstream/architecture concerns).
 Output: `runs/current/app-spec.json` (`domain` object only — personas, journeys, entities,
 business_rules, summary), validated shape-clean except the expected `NO_APP_NAME` (domain-only
 blackboard spec, no `app` section yet — that is the architect's job next).
+
+## Stage 2 — architecture (`/author-plan`, agent **kf-architect**, 2026-09-25)
+
+Slice written: `app-spec.json#architecture` plus the lowered engine skeleton (`app`, `roles`,
+`forms[]` with `flowType` + rationale, `childTables: []`, `lists: []`, `permissions: []`,
+`pages: []`). 37 flows (5 Processes, 1 Board, 31 Dataforms), 8 app roles + built-in Admin,
+67 reference edges + 7 soft keys, 25/25 journeys and 32/32 entities mapped. Inputs: the design
+spec, BRD, EXPERIENCE, AI-CATALOGUE, DECISIONS D5–D14, `research/13` probes (Q1–Q10), CAFM
+engine-gap memory. Ids below are `ARCH-nn` so later stages can cite them.
+
+### Flow naming — every flow and list carries the "PG " prefix
+- **Ref:** ARCH-01. Expected ids `PG_<Name>_A00` (e.g. `PG_Promotion_A00`); the services layer binds to these.
+- **Why:** flow names are account-global (LESSONS §5) and `applyIR` PASS 1 *adopts* any same-named flow found via account-wide explore when it hits `FlowNameAlreadyExists` (engine/client.mjs) — an unprefixed "Store", "Category" or "Promotion" could silently bind us to another app's flow on this shared tenant.
+- **Alternatives:** prefix only generic masters (inconsistent ids, residual risk on names like "Evidence"); rely on the engine's auto-rename fallback (non-deterministic ids).
+- **Status:** proposed
+
+### Promotion — one full-lifecycle Process, 12 steps
+- **Ref:** ARCH-02. Proposal → Three-Party Agreement (parallel: Principal ∥ Retail Partner) → Build → Funds Approval (CF) → Authority Approval (Approver, conditional) → Publish Terms → Terms Acceptance (RP) → Stock Readiness → Execution → Claim and Settlement (CA) → Review → Closed (explicit terminal, CAFM).
+- **Why:** `_current_step` then drives the lifecycle spine directly (custom Status fields are never auto-set — memory 2026-07-30); native step permissions lock the plan header after approval (BR4); the "Kissflow under the hood" side trip shows Summer Chill at a real step (Claim and Settlement). Parallel fork/join and conditions are verified live (Q6).
+- **Alternatives:** process ends at Approved with later stages on a Stage select or a board (loses native lock + step history, and the side trip shows a completed item); separate processes per stage (fragmented record).
+- **Status:** proposed
+
+### Three-party agreement and budget — agreement is a Promotion step; budget approval is envelope-level only
+- **Ref:** ARCH-03. Principal and Retail Partner each act in the parallel Agreement step (J-PR2, J-RP1, J-TM1). No per-promotion principal budget approval: Stage 2 is the Envelope Request (brief decision), and the promotion's Funds step checks envelope headroom (BR1/BR2). This answers spec §4's open question "does a large promotion need its own principal approval": no — the principal already agrees each proposal's objective and support rate.
+- **Why:** journeys require both external parties to act inside the flow; keeping budget at envelope level avoids a second principal hop per promotion.
+- **Alternatives:** agreement as checkbox fields set by Trade Marketing (weaker governance, no external action); a conditional principal budget step for promotions above a threshold (more hops, not in any journey).
+- **Status:** proposed
+
+### Promotion scope — one principal, one retail partner, one envelope; mechanic lives on the line
+- **Ref:** ARCH-04. Mechanic is a reference on PG Promotion Line (N:1), not on the promotion; multi-account campaigns are several promotions.
+- **Why:** the storyline promotions mix mechanics (price-off + display; + free-goods bundle) while trade terms, acceptance and the three-party agreement are per retail partner. The authority matrix uses the strictest mechanic in the mix (domain/ rule).
+- **Alternatives:** multi-retailer promotions (terms/acceptance per partner cannot be one process step); mechanic on the promotion (contradicts the storyline).
+- **Status:** proposed
+
+### Repeating records — separate PG line dataforms, never child tables
+- **Ref:** ARCH-05. PG Promotion Line, PG Claim Line, PG Claim Pack Line, PG Envelope Allocation, PG Store Readiness, PG Store Visit, PG Evidence, PG Match Result each hold a Reference to their parent; engine `childTables: []`.
+- **Why:** process child-table rows are not REST-writable on this tenant (Q1); a line dataform referencing the process item is verified end to end (Q2) and lets lines carry their own status and actuals.
+- **Relies on:** `[impossibility]`-class claim Q1, `[tier:reproduced]` (SDK `initForm().getTable().addRow` and the admin PUT route untested) — challengeable; the design does not need it reversed.
+- **Alternatives:** embedded child tables (unwritable, unseedable).
+- **Status:** proposed
+
+### Derived money and totals — plain Number fields written by the services layer
+- **Ref:** ARCH-06. Envelope Committed/Claimed/Settled/Available, promotion Planned Spend and Evidence Coverage, claim Write-off Amount etc. are computed in `domain/` and written as Numbers; routing helpers are written before the StartEvent/step submit that needs them.
+- **Why:** native cross-flow aggregates publish but are never returned by REST (Q5); step conditions read the item's own fields (Q6).
+- **Relies on:** `[impossibility]`-class claim Q5, `[tier:reproduced]` (native UI render untested).
+- **Alternatives:** native aggregates (invisible to UI, agents and conditions).
+- **Status:** proposed
+
+### Process header fields are step-scoped — continuously written data lives on dataforms
+- **Ref:** ARCH-07. AI outputs (PG AI Output), logs (PG Activity Log, PG Agent Run), nudges, envelope positions and line actuals are dataform rows; process header fields are written only at the steps where they are Editable.
+- **Why:** a process field is writable only at its step (CAFM Q42/step-permission root cause); dataform batch updates work at any time (Q2). Keeps agents from failing with `PermissionDeniedToUpdate`.
+- **Alternatives:** write AI output onto process headers (fails outside the step window).
+- **Status:** proposed
+
+### Envelope funding — Support Envelope + Envelope Allocation dataforms, Envelope Request process
+- **Ref:** ARCH-08. Commercial Finance creates the envelope row at status Requested (plus allocation rows by category), then raises PG Envelope Request (Request → Principal Approval → Activation → Closed) referencing it; Activation flips the dataform rows Active/Approved. Request types: New envelope, Top-up, Reallocation.
+- **Why:** no reference write-back into a process after its start step and no Form↔Process cycle; allocation by category serves J-CF2/J-PR1 and makes BR1 coverage checkable.
+- **Alternatives:** envelope as the Process itself (running positions then only writable at a step); Activation writes a new envelope ref back into the request (autofill/step-permission traps, CAFM).
+- **Status:** proposed
+
+### Authority routing — one Approver role, conditional authority step, level enforced in services
+- **Ref:** ARCH-09. The Authority Approval step is assigned to the Approver role and runs only when `domain/` (reading PG Authority Matrix) sets the Number helper before Build submit. The required approver level is a Number on the promotion; the custom UI routes to approvers whose PG Person authority level is high enough and blocks lower levels.
+- **Why:** D6/D10 fix a single Approver role covering all tiers; the engine only emits AppRole assignees (field-based assignees need the builder UI, CAFM).
+- **Trade-off:** natively every Approver member sees every authority item; level enforcement is service-layer, not platform.
+- **Alternatives:** one role per authority level (breaks D6); field-based assignee set by hand in the builder (not rebuildable from IR).
+- **Status:** proposed
+
+### Claims — intake document dataform + Claim process; settlement is a dataform; write-off approved by Commercial Finance
+- **Ref:** ARCH-10. PG Claim Document (upload/simulated inbox) → Claim Intake agent creates PG Claim (Intake → Validation → Write-off Approval [conditional, Commercial Finance] → Settlement → Closed) + PG Claim Line rows. PG Settlement (credit note, SequenceNumber) is written per settled batch of lines, by the Straight-Through Settler or the analyst.
+- **Why:** the Inbox screen and the intake agent start from a document; the Retail Partner raises a deduction by uploading, so it needs no claim-process initiation rights; the document form is the trigger for the native IDP showcase (Q9). Lines settle independently of the claim step (Act 2), so settlements cannot each be routed items. BR8 names no approver: Commercial Finance is the finance control distinct from the analyst.
+- **Alternatives:** Retail Partner initiates PG Claim directly (co-initiator rights, no inbox state); Settlement as a Process (floods queues, duplicates the claim step); Approver as write-off approver (heavier for small lines).
+- **Status:** proposed
+
+### Disputes — one Board for both counterparties, status "With Counterparty"
+- **Ref:** ARCH-11. Raised → With Counterparty → Responded → Resolved | Written Off; board Prefix DSP; a Counterparty field says Retail Partner or Principal; the custom UI labels the column "With retailer" / "With principal", so the approved experience is unchanged.
+- **Why:** J-CA4 covers disputes from both sides with one SLA (BR10); the approved label "With retailer" is wrong for claim-pack disputes. SequenceNumber on a Case is plan-gated (CASE_SEQUENCE_NUMBER), so the board Prefix numbers cards (Q7 showed `ZPB-0001`). Built with the append pattern (applyIR drops Summary, Q7).
+- **Alternatives:** keep "With Retailer" and handle principal disputes only via Claim Pack send-back (no SLA tracking for them).
+- **Status:** proposed
+
+### Claim Pack — Process plus a pack-line dataform; payment confirmation folded in
+- **Ref:** ARCH-12. Prepare (agent draft, analyst submits) → Principal Confirmation → Statement of Account → Payment Confirmation → Closed; PG Claim Pack Line holds one row per promotion. Statement of account and payment proof are fields on the later steps (ent-payment-confirmation).
+- **Why:** D10 keeps both per-promotion and monthly cadence, so a pack can span promotions (child rows → dataform per Q1); payment proof is a confirmation step, not a separate record lifecycle.
+- **Alternatives:** separate Payment Confirmation form (an extra record with no workflow of its own).
+- **Status:** proposed
+
+### Trade terms — folded into the Promotion process
+- **Ref:** ARCH-13. A Terms section on PG Promotion, produced at Publish Terms and accepted at Terms Acceptance (BR18); generated text is also stored in PG AI Output.
+- **Why:** 1:1 with the promotion under ARCH-04, and its lifecycle *is* those two steps; native step permissions give the lock and the actor.
+- **Alternatives:** separate PG Trade Terms form (would need its own acceptance state that duplicates the step).
+- **Status:** proposed
+
+### Revision and top-up — PG Plan Change process
+- **Ref:** ARCH-14. Change Request → Funds Approval → Authority Approval (conditional) → Apply Change → Closed; Change Type Revision | Top-up | Reallocation (Budget Guardian's "move 40K from a low-performing line" is a Reallocation on the donor promotion). Proposed lines are PG Promotion Line rows linked to the change.
+- **Why:** BR4 needs an authorised change on a locked plan; D10 makes it a variant of build/approve — same two keys, and the parent promotion never leaves its step. Built last among processes (extra tier, side trip).
+- **Alternatives:** a new Promotion item per revision (duplicates lines and re-runs the whole lifecycle); no model (the side trip could not write a real record).
+- **Status:** proposed
+
+### Plan lock on lines — enforced by services, not the platform
+- **Ref:** ARCH-15. Native step permissions lock only the promotion header. PG Promotion Line rows stay writable by any role with edit rights on that dataform, so the services layer refuses plan edits after approval and logs them; actuals stay editable.
+- **Why:** a separate dataform (ARCH-05) has no per-step permissions.
+- **Alternatives:** none viable on this tenant while child tables are unwritable.
+- **Status:** proposed
+
+### Next-cycle recommendation — a Draft PG Promotion created by the agent
+- **Ref:** ARCH-16. The Next-Cycle Planner creates a Draft promotion (Origin = Next-Cycle Planner, Source Promotion soft key) with lines, plus its rationale in PG AI Output.
+- **Why:** Act 5/6 open the draft and submit it; no extra entity.
+- **Risk:** process Drafts are visible only to their creator. That is fine in the POC (agents run in the signed-in session), but in production the planner must create the draft as the owning trade marketer or hand it off.
+- **Alternatives:** a PG Recommendation form the TM converts (extra entity and a second step for the user).
+- **Status:** proposed
+
+### Execution issues — fields on PG Store Visit, no extra board
+- **Ref:** ARCH-17. Issue type, note, status and fix-by live on the visit. The Issues page (◆) is a filtered view.
+- **Why:** Act 9 raises one issue per visit, and a board adds build cost (append pattern, members) for a depth-tier page.
+- **Alternatives:** a PG Execution Issue board (upgrade if visits need several independently tracked issues).
+- **Status:** proposed
+
+### Logs and AI output — soft keys, not References
+- **Ref:** ARCH-18. PG Agent Run, PG AI Output and PG Activity Log point at any record through Record Type + Record Id + Record Number; the custom UI handles drill-through. They are append-only (BR14).
+- **Why:** a Reference targets one flow, and these span six or more.
+- **Alternatives:** one reference field per target flow (sparse, 6+ fields, breaks with each new flow).
+- **Status:** proposed
+
+### People and external scoping — PG Person directory; scoping in services for the POC
+- **Ref:** ARCH-19. PG Person maps the fictional cast to role, organisation (Principal / Retail Partner), authority level and managed account. A Principal sees only its principal and a Retail Partner only its account, enforced by services.
+- **Why:** needed for ARCH-09, merchandiser routes and role switching; native row-level report scoping exists (owner Q3) but the engine has not learned it, and the Portal is the production answer (D7).
+- **Alternatives:** User fields only (the cast are not real Kissflow users).
+- **Status:** proposed
+
+### Roles — 8 app roles plus built-in Admin; agents are not roles; co-initiator trade-off named
+- **Ref:** ARCH-20. Trade Marketing, Commercial Finance, Approver, Field Merchandiser, Claims Analyst, Executive, Principal, Retail Partner; Admin reused, User untouched. Every role that acts on a process step gets InitiateItems (LESSONS §18), and Executive read access to processes implies it too, so the custom UI gates "+ New". The app will hold 11 roles (with ZZ Probe Role), so the page_size=200 wrapper fix is mandatory.
+- **Why:** D6/D10; LESSONS §18; CAFM duplicate-role bug.
+- **Status:** proposed
+
+### Experience — Custom UI only, no native pages
+- **Ref:** ARCH-21. `pages: []`, app nav untouched, apply only through `tooling/kf/apply-ir.mjs` (pageMode none, page/nav/app-publish guard). The experience designer derives dashboards for the custom UI, not Kissflow pages.
+- **Why:** D9 approach A; applyIR otherwise creates Kanban pages and rewrites and publishes the app nav (research/13 findings §5).
+- **Status:** proposed
+
+### Money, geotags and numbers
+- **Ref:** ARCH-22. Money is Number (AED), never Currency; store and evidence geotags are Latitude/Longitude Numbers; SequenceNumber on PG Promotion, PG Claim, PG Claim Pack, PG Envelope Request, PG Plan Change (issued at first submit, so the UI shows "Draft" before that) and PG Settlement, PG Support Envelope (issued on create).
+- **Why:** CAFM (Currency values arrive as "3.5 AED" text, Currency formulas return null); Q4; Q3; BR5.
+- **Relies on:** Q4 `[tier:reproduced]` — the Geolocation input format is unknown, not proven impossible; revisit after one UI-set value is read back.
+- **Status:** proposed
+
+### AI configuration split — PG AI Settings (Admin-only) vs PG Policy (readable)
+- **Ref:** ARCH-23. PG AI Settings holds model ids, key status, daily cap and self-test (and the Gemini key if O2 is approved). PG Policy holds tolerances, the evidence gate, STP limit, dispute SLA, budget warn/hold and per-agent on/off as key/value rows.
+- **Why:** agents and analysts must read guard-rails ("settled because confidence ≥ policy") without read access to a secret.
+- **Status:** proposed
+
+### Simulated facts — ERP invoices and sell-out are dataforms linked by soft key
+- **Ref:** ARCH-24. PG ERP Invoice (sell-in, labelled simulated) carries the promotion number as text; PG Sell-Out is weekly per store × SKU. Performance actuals are computed from them and summarised on PG Scorecard.
+- **Why:** BR15 ERP boundary (a real ERP would not hold a Kissflow link); these feed the triple match (F8), forecast (F1) and uplift (F10).
+- **Status:** proposed
+
+### App identity — reuse Promotion_Management_POC_A00 under its current name
+- **Ref:** ARCH-25. `app.name` stays "Promotion Management - POC" (the live shell); the product name "Promotion Governance" goes in the description. Renaming the Kissflow app is Thomas's call.
+- **Why:** apply-ir.mjs requires `app.id` to equal the .env app; validation-gate diffs flag an `app` name change.
+- **Status:** proposed
