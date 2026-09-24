@@ -1,0 +1,116 @@
+/* Promotion Governance design tokens — product/DESIGN-DIRECTION.md §4. OKLCH only.
+   Light on the bare root selector; dark under prefers-color-scheme (unless light is forced) and
+   again under data-theme="dark". tokens.test.ts keeps both dark blocks identical and checks
+   every text/background pair against WCAG AA. The rail is graphite in both themes (shell B). */
+:root {
+  color-scheme: light;
+  --bg: oklch(1 0 0);
+  --surface: oklch(0.978 0.003 262);
+  --rail-light: oklch(0.962 0.005 262);
+  --border: oklch(0.915 0.006 262);
+  --ink: oklch(0.22 0.018 262);
+  --muted: oklch(0.53 0.018 262);
+  --rail: oklch(0.25 0.015 262);
+  --rail-ink: oklch(0.97 0.004 262);
+  --rail-muted: oklch(0.74 0.014 262);
+  --rail-active: oklch(0.33 0.016 262);
+  --rail-accent: oklch(0.76 0.14 348);
+  --primary: oklch(0.47 0.19 348);
+  --primary-hover: oklch(0.42 0.18 348);
+  --on-primary: oklch(1 0 0);
+  --primary-soft: oklch(0.965 0.022 348);
+  --proof: oklch(0.52 0.125 152);
+  --proof-soft: oklch(0.968 0.03 152);
+  --attention: oklch(0.74 0.15 75);
+  --attention-ink: oklch(0.48 0.1 62);
+  --on-attention: oklch(0.22 0.018 262);
+  --attention-soft: oklch(0.972 0.04 88);
+  --critical: oklch(0.555 0.19 30);
+  --critical-ink: oklch(0.5 0.18 30);
+  --critical-soft: oklch(0.968 0.025 30);
+  --ai: oklch(0.52 0.095 212);
+  --on-ai: oklch(1 0 0);
+  --ai-soft: oklch(0.972 0.018 212);
+  --ai-border: oklch(0.85 0.05 212);
+  --chart-1: oklch(0.58 0.16 255);
+  --chart-2: oklch(0.52 0.18 348);
+  --chart-3: oklch(0.7 0.15 55);
+  --chart-4: oklch(0.58 0.13 150);
+  --chart-5: oklch(0.56 0.02 262);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: oklch(0.17 0.012 262);
+    --surface: oklch(0.205 0.012 262);
+    --rail-light: oklch(0.23 0.012 262);
+    --border: oklch(0.31 0.012 262);
+    --ink: oklch(0.94 0.006 262);
+    --muted: oklch(0.73 0.012 262);
+    --rail: oklch(0.13 0.01 262);
+    --rail-ink: oklch(0.96 0.004 262);
+    --rail-muted: oklch(0.72 0.014 262);
+    --rail-active: oklch(0.24 0.014 262);
+    --rail-accent: oklch(0.76 0.14 348);
+    --primary: oklch(0.68 0.18 348);
+    --primary-hover: oklch(0.73 0.16 348);
+    --on-primary: oklch(0.17 0.012 262);
+    --primary-soft: oklch(0.28 0.06 348);
+    --proof: oklch(0.74 0.14 152);
+    --proof-soft: oklch(0.27 0.05 152);
+    --attention: oklch(0.78 0.14 75);
+    --attention-ink: oklch(0.83 0.12 80);
+    --on-attention: oklch(0.17 0.012 262);
+    --attention-soft: oklch(0.29 0.05 75);
+    --critical: oklch(0.68 0.18 30);
+    --critical-ink: oklch(0.76 0.15 32);
+    --critical-soft: oklch(0.29 0.06 30);
+    --ai: oklch(0.76 0.1 212);
+    --on-ai: oklch(0.17 0.012 262);
+    --ai-soft: oklch(0.27 0.04 212);
+    --ai-border: oklch(0.42 0.06 212);
+    --chart-1: oklch(0.7 0.14 255);
+    --chart-2: oklch(0.7 0.16 348);
+    --chart-3: oklch(0.78 0.13 55);
+    --chart-4: oklch(0.72 0.13 150);
+    --chart-5: oklch(0.7 0.02 262);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: oklch(0.17 0.012 262);
+  --surface: oklch(0.205 0.012 262);
+  --rail-light: oklch(0.23 0.012 262);
+  --border: oklch(0.31 0.012 262);
+  --ink: oklch(0.94 0.006 262);
+  --muted: oklch(0.73 0.012 262);
+  --rail: oklch(0.13 0.01 262);
+  --rail-ink: oklch(0.96 0.004 262);
+  --rail-muted: oklch(0.72 0.014 262);
+  --rail-active: oklch(0.24 0.014 262);
+  --rail-accent: oklch(0.76 0.14 348);
+  --primary: oklch(0.68 0.18 348);
+  --primary-hover: oklch(0.73 0.16 348);
+  --on-primary: oklch(0.17 0.012 262);
+  --primary-soft: oklch(0.28 0.06 348);
+  --proof: oklch(0.74 0.14 152);
+  --proof-soft: oklch(0.27 0.05 152);
+  --attention: oklch(0.78 0.14 75);
+  --attention-ink: oklch(0.83 0.12 80);
+  --on-attention: oklch(0.17 0.012 262);
+  --attention-soft: oklch(0.29 0.05 75);
+  --critical: oklch(0.68 0.18 30);
+  --critical-ink: oklch(0.76 0.15 32);
+  --critical-soft: oklch(0.29 0.06 30);
+  --ai: oklch(0.76 0.1 212);
+  --on-ai: oklch(0.17 0.012 262);
+  --ai-soft: oklch(0.27 0.04 212);
+  --ai-border: oklch(0.42 0.06 212);
+  --chart-1: oklch(0.7 0.14 255);
+  --chart-2: oklch(0.7 0.16 348);
+  --chart-3: oklch(0.78 0.13 55);
+  --chart-4: oklch(0.72 0.13 150);
+  --chart-5: oklch(0.7 0.02 262);
+}
