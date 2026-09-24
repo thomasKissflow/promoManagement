@@ -45,9 +45,9 @@
                     "Principal Agreement": "Editable",
                     "Retail Partner Agreement": "ReadOnly",
                     "Plan": "ReadOnly",
-                    "Routing": "ReadOnly",
-                    "Funds Decision": "ReadOnly",
-                    "Authority Decision": "ReadOnly",
+                    "Routing": "Hidden",
+                    "Funds Decision": "Hidden",
+                    "Authority Decision": "Hidden",
                     "Terms": "ReadOnly",
                     "Acceptance": "ReadOnly",
                     "Execution": "ReadOnly",
@@ -72,14 +72,14 @@
                     "Principal Agreement": "ReadOnly",
                     "Retail Partner Agreement": "Editable",
                     "Plan": "ReadOnly",
-                    "Routing": "ReadOnly",
-                    "Funds Decision": "ReadOnly",
-                    "Authority Decision": "ReadOnly",
+                    "Routing": "Hidden",
+                    "Funds Decision": "Hidden",
+                    "Authority Decision": "Hidden",
                     "Terms": "ReadOnly",
                     "Acceptance": "ReadOnly",
                     "Execution": "ReadOnly",
                     "Settlement": "ReadOnly",
-                    "Review": "ReadOnly"
+                    "Review": "Hidden"
                   }
                 }
               ]
@@ -190,14 +190,14 @@
             "Principal Agreement": "ReadOnly",
             "Retail Partner Agreement": "ReadOnly",
             "Plan": "ReadOnly",
-            "Routing": "ReadOnly",
-            "Funds Decision": "ReadOnly",
-            "Authority Decision": "ReadOnly",
+            "Routing": "Hidden",
+            "Funds Decision": "Hidden",
+            "Authority Decision": "Hidden",
             "Terms": "ReadOnly",
             "Acceptance": "Editable",
             "Execution": "ReadOnly",
             "Settlement": "ReadOnly",
-            "Review": "ReadOnly"
+            "Review": "Hidden"
           },
           "note": "BR18: accept terms + commit slots; completion = Scheduled."
         },
@@ -721,7 +721,7 @@
         "flow": "PG Promotion",
         "step": "Authority Approval",
         "condition": "Authority_Required = 1",
-        "why": "Number '=' code — the safest compiled comparison (research/13 Q6)"
+        "why": "Number '=' code \u2014 the safest compiled comparison (research/13 Q6)"
       },
       {
         "flow": "PG Plan Change",
@@ -749,7 +749,7 @@
         "on_breach": "window locked"
       }
     ],
-    "no_other_slas": "No other time limits are stated in the BRD; process steps carry no native SLA (master §4.6).",
+    "no_other_slas": "No other time limits are stated in the BRD; process steps carry no native SLA (master \u00a74.6).",
     "notifications": [
       {
         "on": "step-entry (every process step)",
@@ -772,6 +772,6 @@
         "template": "Next-Cycle Planner drafted the next promotion from {PRM-n}'s scorecard."
       }
     ],
-    "board_actor_note": "Kissflow boards do not restrict transitions by role; 'by' is the intended actor, enforced in the custom UI. Board members needed: Claims Analyst, Retail Partner, Principal, Trade Marketing (+ Executive read) — security designer's grant."
+    "board_actor_note": "Kissflow boards do not restrict transitions by role; 'by' is the intended actor, enforced in the custom UI. Board members needed: Claims Analyst, Retail Partner, Principal, Trade Marketing (+ Executive read) \u2014 security designer's grant."
   }
 }

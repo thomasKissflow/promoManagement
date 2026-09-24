@@ -3821,9 +3821,9 @@
                       "Principal Agreement": "Editable",
                       "Retail Partner Agreement": "ReadOnly",
                       "Plan": "ReadOnly",
-                      "Routing": "ReadOnly",
-                      "Funds Decision": "ReadOnly",
-                      "Authority Decision": "ReadOnly",
+                      "Routing": "Hidden",
+                      "Funds Decision": "Hidden",
+                      "Authority Decision": "Hidden",
                       "Terms": "ReadOnly",
                       "Acceptance": "ReadOnly",
                       "Execution": "ReadOnly",
@@ -3848,14 +3848,14 @@
                       "Principal Agreement": "ReadOnly",
                       "Retail Partner Agreement": "Editable",
                       "Plan": "ReadOnly",
-                      "Routing": "ReadOnly",
-                      "Funds Decision": "ReadOnly",
-                      "Authority Decision": "ReadOnly",
+                      "Routing": "Hidden",
+                      "Funds Decision": "Hidden",
+                      "Authority Decision": "Hidden",
                       "Terms": "ReadOnly",
                       "Acceptance": "ReadOnly",
                       "Execution": "ReadOnly",
                       "Settlement": "ReadOnly",
-                      "Review": "ReadOnly"
+                      "Review": "Hidden"
                     }
                   }
                 ]
@@ -3966,14 +3966,14 @@
               "Principal Agreement": "ReadOnly",
               "Retail Partner Agreement": "ReadOnly",
               "Plan": "ReadOnly",
-              "Routing": "ReadOnly",
-              "Funds Decision": "ReadOnly",
-              "Authority Decision": "ReadOnly",
+              "Routing": "Hidden",
+              "Funds Decision": "Hidden",
+              "Authority Decision": "Hidden",
               "Terms": "ReadOnly",
               "Acceptance": "Editable",
               "Execution": "ReadOnly",
               "Settlement": "ReadOnly",
-              "Review": "ReadOnly"
+              "Review": "Hidden"
             },
             "note": "BR18: accept terms + commit slots; completion = Scheduled."
           },
