@@ -1,0 +1,2354 @@
+{
+  "security": {
+    "by": "kf-security-designer",
+    "stage": "2 (/author-plan)",
+    "date": "2026-09-25",
+    "summary": "206 grants over 37 flows x 8 app roles; built-in Admin holds everything natively (not in permissions[]). 5 processes each have exactly one designated initiator; 10 step-actor grants make reviewers platform co-initiators (UI-gated).",
+    "grant_semantics": {
+      "Process": "Editable -> Member [InitiateItems] (can raise AND act); ReadOnly -> Member [View] (engine flowGrant; read-only worklist, cannot raise). Step actors MUST be Editable (research/13 Q3/Q8: step submit needs membership).",
+      "Form": "Editable -> Member [Delete]; ReadOnly -> Viewer []",
+      "Case": "Editable -> Member [] (Claims Analyst -> Admin via intent 'board coordinator'); ReadOnly -> Viewer []",
+      "report": "every grant also gives report View on ALL items (master 4.7) — scope below is a convention, not enforced"
+    },
+    "scope_vocabulary": {
+      "all": "every record",
+      "my-team": "records of the KAM portfolio / accounts the user manages (PG Person.managed account) — Trade Marketing",
+      "my": "records the signed-in persona created or is assigned (visit route, own AI conversations, own agent runs)",
+      "own-party": "records whose Principal (brand owner) or Retail Partner equals the persona's organisation in PG Person. Lowered to engine scope 'my' in permissions[] (engine accepts all|my|my-team only); the custom UI must filter by party, not by creator."
+    },
+    "data_scope": {
+      "Commercial Finance": {
+        "PG Principal": "all",
+        "PG Category": "all",
+        "PG Brand": "all",
+        "PG SKU": "all",
+        "PG Retail Partner": "all",
+        "PG Mechanic": "all",
+        "PG Seasonal Window": "all",
+        "PG Authority Matrix": "all",
+        "PG Policy": "all",
+        "PG Person": "all",
+        "PG Trade Budget": "all",
+        "PG Support Envelope": "all",
+        "PG Envelope Allocation": "all",
+        "PG Envelope Request": "all",
+        "PG Promotion": "all",
+        "PG Promotion Line": "all",
+        "PG Plan Change": "all",
+        "PG Claim": "all",
+        "PG Claim Line": "all",
+        "PG Match Result": "all",
+        "PG Settlement": "all",
+        "PG Claim Pack": "all",
+        "PG Claim Pack Line": "all",
+        "PG Dispute": "all",
+        "PG ERP Invoice": "all",
+        "PG Sell-Out": "all",
+        "PG Scorecard": "all",
+        "PG Agent Run": "my",
+        "PG AI Output": "my",
+        "PG Activity Log": "my",
+        "PG AI Conversation": "my"
+      },
+      "Trade Marketing": {
+        "PG Principal": "all",
+        "PG Category": "all",
+        "PG Brand": "all",
+        "PG SKU": "all",
+        "PG Retail Partner": "all",
+        "PG Store": "all",
+        "PG Mechanic": "all",
+        "PG Seasonal Window": "all",
+        "PG Authority Matrix": "all",
+        "PG Policy": "all",
+        "PG Person": "all",
+        "PG Support Envelope": "all",
+        "PG Envelope Allocation": "all",
+        "PG Promotion": "my-team",
+        "PG Promotion Line": "my-team",
+        "PG Plan Change": "my-team",
+        "PG Store Readiness": "my-team",
+        "PG Store Visit": "my-team",
+        "PG Evidence": "my-team",
+        "PG Claim": "my-team",
+        "PG Claim Line": "my-team",
+        "PG Settlement": "my-team",
+        "PG Dispute": "my-team",
+        "PG ERP Invoice": "my-team",
+        "PG Sell-Out": "my-team",
+        "PG Scorecard": "my-team",
+        "PG Agent Run": "my",
+        "PG AI Output": "my",
+        "PG Activity Log": "my",
+        "PG AI Conversation": "my"
+      },
+      "Approver": {
+        "PG Principal": "all",
+        "PG Category": "all",
+        "PG Brand": "all",
+        "PG SKU": "all",
+        "PG Retail Partner": "all",
+        "PG Store": "all",
+        "PG Mechanic": "all",
+        "PG Seasonal Window": "all",
+        "PG Authority Matrix": "all",
+        "PG Policy": "all",
+        "PG Person": "all",
+        "PG Support Envelope": "all",
+        "PG Envelope Allocation": "all",
+        "PG Promotion": "all",
+        "PG Promotion Line": "all",
+        "PG Plan Change": "all",
+        "PG Evidence": "all",
+        "PG Scorecard": "all",
+        "PG AI Output": "my",
+        "PG Activity Log": "my",
+        "PG AI Conversation": "my"
+      },
+      "Claims Analyst": {
+        "PG Principal": "all",
+        "PG Category": "all",
+        "PG Brand": "all",
+        "PG SKU": "all",
+        "PG Retail Partner": "all",
+        "PG Store": "all",
+        "PG Mechanic": "all",
+        "PG Seasonal Window": "all",
+        "PG Authority Matrix": "all",
+        "PG Policy": "all",
+        "PG Person": "all",
+        "PG Support Envelope": "all",
+        "PG Envelope Allocation": "all",
+        "PG Promotion": "all",
+        "PG Promotion Line": "all",
+        "PG Store Visit": "all",
+        "PG Evidence": "all",
+        "PG Claim Document": "all",
+        "PG Claim": "all",
+        "PG Claim Line": "all",
+        "PG Match Result": "all",
+        "PG Settlement": "all",
+        "PG Claim Pack": "all",
+        "PG Claim Pack Line": "all",
+        "PG Dispute": "all",
+        "PG ERP Invoice": "all",
+        "PG Sell-Out": "all",
+        "PG Scorecard": "all",
+        "PG Agent Run": "my",
+        "PG AI Output": "my",
+        "PG Activity Log": "my",
+        "PG AI Conversation": "my"
+      },
+      "Executive": {
+        "PG Principal": "all",
+        "PG Category": "all",
+        "PG Brand": "all",
+        "PG SKU": "all",
+        "PG Retail Partner": "all",
+        "PG Store": "all",
+        "PG Mechanic": "all",
+        "PG Seasonal Window": "all",
+        "PG Authority Matrix": "all",
+        "PG Policy": "all",
+        "PG Person": "all",
+        "PG Trade Budget": "all",
+        "PG Support Envelope": "all",
+        "PG Envelope Allocation": "all",
+        "PG Envelope Request": "all",
+        "PG Promotion": "all",
+        "PG Promotion Line": "all",
+        "PG Plan Change": "all",
+        "PG Store Readiness": "all",
+        "PG Store Visit": "all",
+        "PG Evidence": "all",
+        "PG Claim Document": "all",
+        "PG Claim": "all",
+        "PG Claim Line": "all",
+        "PG Match Result": "all",
+        "PG Settlement": "all",
+        "PG Claim Pack": "all",
+        "PG Claim Pack Line": "all",
+        "PG Dispute": "all",
+        "PG ERP Invoice": "all",
+        "PG Sell-Out": "all",
+        "PG Scorecard": "all",
+        "PG Agent Run": "all",
+        "PG AI Output": "all",
+        "PG Activity Log": "all",
+        "PG AI Conversation": "my"
+      },
+      "Principal": {
+        "PG Principal": "own-party",
+        "PG Category": "all",
+        "PG Brand": "own-party",
+        "PG SKU": "own-party",
+        "PG Retail Partner": "all",
+        "PG Store": "all",
+        "PG Mechanic": "all",
+        "PG Seasonal Window": "all",
+        "PG Person": "own-party",
+        "PG Support Envelope": "own-party",
+        "PG Envelope Allocation": "own-party",
+        "PG Envelope Request": "own-party",
+        "PG Promotion": "own-party",
+        "PG Promotion Line": "own-party",
+        "PG Evidence": "own-party",
+        "PG Claim Pack": "own-party",
+        "PG Claim Pack Line": "own-party",
+        "PG Dispute": "own-party",
+        "PG Scorecard": "own-party",
+        "PG AI Output": "own-party",
+        "PG Activity Log": "own-party",
+        "PG AI Conversation": "my"
+      },
+      "Field Merchandiser": {
+        "PG Brand": "all",
+        "PG SKU": "all",
+        "PG Retail Partner": "all",
+        "PG Store": "my",
+        "PG Mechanic": "all",
+        "PG Policy": "all",
+        "PG Person": "all",
+        "PG Promotion": "my",
+        "PG Promotion Line": "my",
+        "PG Store Readiness": "my",
+        "PG Store Visit": "my",
+        "PG Evidence": "my",
+        "PG Agent Run": "my",
+        "PG AI Output": "my",
+        "PG Activity Log": "my",
+        "PG AI Conversation": "my"
+      },
+      "Retail Partner": {
+        "PG Brand": "all",
+        "PG SKU": "all",
+        "PG Retail Partner": "own-party",
+        "PG Store": "own-party",
+        "PG Mechanic": "all",
+        "PG Person": "own-party",
+        "PG Promotion": "own-party",
+        "PG Promotion Line": "own-party",
+        "PG Store Readiness": "own-party",
+        "PG Evidence": "own-party",
+        "PG Claim Document": "own-party",
+        "PG Claim": "own-party",
+        "PG Claim Line": "own-party",
+        "PG Settlement": "own-party",
+        "PG Dispute": "own-party",
+        "PG AI Output": "own-party",
+        "PG Activity Log": "own-party",
+        "PG AI Conversation": "my"
+      }
+    },
+    "matrix": {
+      "PG Principal": {
+        "flowType": "Form",
+        "Commercial Finance": "ReadOnly",
+        "Trade Marketing": "ReadOnly",
+        "Approver": "ReadOnly",
+        "Claims Analyst": "ReadOnly",
+        "Executive": "ReadOnly",
+        "Principal": "ReadOnly"
+      },
+      "PG Category": {
+        "flowType": "Form",
+        "Commercial Finance": "ReadOnly",
+        "Trade Marketing": "ReadOnly",
+        "Approver": "ReadOnly",
+        "Claims Analyst": "ReadOnly",
+        "Executive": "ReadOnly",
+        "Principal": "ReadOnly"
+      },
+      "PG Brand": {
+        "flowType": "Form",
+        "Commercial Finance": "ReadOnly",
+        "Trade Marketing": "ReadOnly",
+        "Approver": "ReadOnly",
+        "Field Merchandiser": "ReadOnly",
+        "Claims Analyst": "ReadOnly",
+        "Executive": "ReadOnly",
+        "Principal": "ReadOnly",
+        "Retail Partner": "ReadOnly"
+      },
+      "PG SKU": {
+        "flowType": "Form",
+        "Commercial Finance": "ReadOnly",
+        "Trade Marketing": "ReadOnly",
+        "Approver": "ReadOnly",
+        "Field Merchandiser": "ReadOnly",
+        "Claims Analyst": "ReadOnly",
+        "Executive": "ReadOnly",
+        "Principal": "ReadOnly",
+        "Retail Partner": "ReadOnly"
+      },
+      "PG Retail Partner": {
+        "flowType": "Form",
+        "Commercial Finance": "ReadOnly",
+        "Trade Marketing": "ReadOnly",
+        "Approver": "ReadOnly",
+        "Field Merchandiser": "ReadOnly",
+        "Claims Analyst": "ReadOnly",
+        "Executive": "ReadOnly",
+        "Principal": "ReadOnly",
+        "Retail Partner": "ReadOnly"
+      },
+      "PG Store": {
+        "flowType": "Form",
+        "Trade Marketing": "ReadOnly",
+        "Approver": "ReadOnly",
+        "Field Merchandiser": "ReadOnly",
+        "Claims Analyst": "ReadOnly",
+        "Executive": "ReadOnly",
+        "Principal": "ReadOnly",
+        "Retail Partner": "ReadOnly"
+      },
+      "PG Mechanic": {
+        "flowType": "Form",
+        "Commercial Finance": "ReadOnly",
+        "Trade Marketing": "ReadOnly",
+        "Approver": "ReadOnly",
+        "Field Merchandiser": "ReadOnly",
+        "Claims Analyst": "ReadOnly",
+        "Executive": "ReadOnly",
+        "Principal": "ReadOnly",
+        "Retail Partner": "ReadOnly"
+      },
+      "PG Seasonal Window": {
+        "flowType": "Form",
+        "Commercial Finance": "ReadOnly",
+        "Trade Marketing": "ReadOnly",
+        "Approver": "ReadOnly",
+        "Claims Analyst": "ReadOnly",
+        "Executive": "ReadOnly",
+        "Principal": "ReadOnly"
+      },
+      "PG Authority Matrix": {
+        "flowType": "Form",
+        "Commercial Finance": "ReadOnly",
+        "Trade Marketing": "ReadOnly",
+        "Approver": "ReadOnly",
+        "Claims Analyst": "ReadOnly",
+        "Executive": "ReadOnly"
+      },
+      "PG Policy": {
+        "flowType": "Form",
+        "Commercial Finance": "ReadOnly",
+        "Trade Marketing": "ReadOnly",
+        "Approver": "ReadOnly",
+        "Field Merchandiser": "ReadOnly",
+        "Claims Analyst": "ReadOnly",
+        "Executive": "ReadOnly"
+      },
+      "PG Person": {
+        "flowType": "Form",
+        "Commercial Finance": "ReadOnly",
+        "Trade Marketing": "ReadOnly",
+        "Approver": "ReadOnly",
+        "Field Merchandiser": "ReadOnly",
+        "Claims Analyst": "ReadOnly",
+        "Executive": "ReadOnly",
+        "Principal": "ReadOnly",
+        "Retail Partner": "ReadOnly"
+      },
+      "PG Trade Budget": {
+        "flowType": "Form",
+        "Commercial Finance": "Editable",
+        "Executive": "ReadOnly"
+      },
+      "PG Support Envelope": {
+        "flowType": "Form",
+        "Commercial Finance": "Editable",
+        "Trade Marketing": "ReadOnly",
+        "Approver": "ReadOnly",
+        "Claims Analyst": "ReadOnly",
+        "Executive": "ReadOnly",
+        "Principal": "ReadOnly"
+      },
+      "PG Envelope Allocation": {
+        "flowType": "Form",
+        "Commercial Finance": "Editable",
+        "Trade Marketing": "ReadOnly",
+        "Approver": "ReadOnly",
+        "Claims Analyst": "ReadOnly",
+        "Executive": "ReadOnly",
+        "Principal": "ReadOnly"
+      },
+      "PG Envelope Request": {
+        "flowType": "Process",
+        "Commercial Finance": "Editable+Initiator",
+        "Principal": "Editable (step actor; co-initiator by platform)",
+        "Executive": "ReadOnly"
+      },
+      "PG Promotion": {
+        "flowType": "Process",
+        "Trade Marketing": "Editable+Initiator",
+        "Commercial Finance": "Editable (step actor; co-initiator by platform)",
+        "Approver": "Editable (step actor; co-initiator by platform)",
+        "Claims Analyst": "Editable (step actor; co-initiator by platform)",
+        "Principal": "Editable (step actor; co-initiator by platform)",
+        "Retail Partner": "Editable (step actor; co-initiator by platform)",
+        "Field Merchandiser": "ReadOnly",
+        "Executive": "ReadOnly"
+      },
+      "PG Promotion Line": {
+        "flowType": "Form",
+        "Trade Marketing": "Editable",
+        "Commercial Finance": "ReadOnly",
+        "Approver": "ReadOnly",
+        "Field Merchandiser": "ReadOnly",
+        "Claims Analyst": "ReadOnly",
+        "Executive": "ReadOnly",
+        "Principal": "ReadOnly",
+        "Retail Partner": "ReadOnly"
+      },
+      "PG Plan Change": {
+        "flowType": "Process",
+        "Trade Marketing": "Editable+Initiator",
+        "Commercial Finance": "Editable (step actor; co-initiator by platform)",
+        "Approver": "Editable (step actor; co-initiator by platform)",
+        "Executive": "ReadOnly"
+      },
+      "PG Store Readiness": {
+        "flowType": "Form",
+        "Trade Marketing": "Editable",
+        "Retail Partner": "Editable",
+        "Field Merchandiser": "ReadOnly",
+        "Executive": "ReadOnly"
+      },
+      "PG Store Visit": {
+        "flowType": "Form",
+        "Field Merchandiser": "Editable",
+        "Trade Marketing": "Editable",
+        "Claims Analyst": "ReadOnly",
+        "Executive": "ReadOnly"
+      },
+      "PG Evidence": {
+        "flowType": "Form",
+        "Field Merchandiser": "Editable",
+        "Retail Partner": "Editable",
+        "Trade Marketing": "ReadOnly",
+        "Approver": "ReadOnly",
+        "Claims Analyst": "ReadOnly",
+        "Executive": "ReadOnly",
+        "Principal": "ReadOnly"
+      },
+      "PG Claim Document": {
+        "flowType": "Form",
+        "Retail Partner": "Editable",
+        "Claims Analyst": "Editable",
+        "Executive": "ReadOnly"
+      },
+      "PG Claim": {
+        "flowType": "Process",
+        "Claims Analyst": "Editable+Initiator",
+        "Commercial Finance": "Editable (step actor; co-initiator by platform)",
+        "Trade Marketing": "ReadOnly",
+        "Executive": "ReadOnly",
+        "Retail Partner": "ReadOnly"
+      },
+      "PG Claim Line": {
+        "flowType": "Form",
+        "Claims Analyst": "Editable",
+        "Commercial Finance": "ReadOnly",
+        "Trade Marketing": "ReadOnly",
+        "Executive": "ReadOnly",
+        "Retail Partner": "ReadOnly"
+      },
+      "PG Match Result": {
+        "flowType": "Form",
+        "Claims Analyst": "Editable",
+        "Commercial Finance": "ReadOnly",
+        "Executive": "ReadOnly"
+      },
+      "PG Settlement": {
+        "flowType": "Form",
+        "Claims Analyst": "Editable",
+        "Commercial Finance": "ReadOnly",
+        "Trade Marketing": "ReadOnly",
+        "Executive": "ReadOnly",
+        "Retail Partner": "ReadOnly"
+      },
+      "PG Claim Pack": {
+        "flowType": "Process",
+        "Claims Analyst": "Editable+Initiator",
+        "Principal": "Editable (step actor; co-initiator by platform)",
+        "Commercial Finance": "ReadOnly",
+        "Executive": "ReadOnly"
+      },
+      "PG Claim Pack Line": {
+        "flowType": "Form",
+        "Claims Analyst": "Editable",
+        "Principal": "ReadOnly",
+        "Commercial Finance": "ReadOnly",
+        "Executive": "ReadOnly"
+      },
+      "PG Dispute": {
+        "flowType": "Case",
+        "Claims Analyst": "Editable",
+        "Retail Partner": "Editable",
+        "Principal": "Editable",
+        "Trade Marketing": "ReadOnly",
+        "Commercial Finance": "ReadOnly",
+        "Executive": "ReadOnly"
+      },
+      "PG ERP Invoice": {
+        "flowType": "Form",
+        "Claims Analyst": "ReadOnly",
+        "Commercial Finance": "ReadOnly",
+        "Trade Marketing": "ReadOnly",
+        "Executive": "ReadOnly"
+      },
+      "PG Sell-Out": {
+        "flowType": "Form",
+        "Trade Marketing": "ReadOnly",
+        "Commercial Finance": "ReadOnly",
+        "Claims Analyst": "ReadOnly",
+        "Executive": "ReadOnly"
+      },
+      "PG Scorecard": {
+        "flowType": "Form",
+        "Trade Marketing": "Editable",
+        "Commercial Finance": "ReadOnly",
+        "Approver": "ReadOnly",
+        "Claims Analyst": "ReadOnly",
+        "Executive": "ReadOnly",
+        "Principal": "ReadOnly"
+      },
+      "PG Agent Run": {
+        "flowType": "Form",
+        "Trade Marketing": "Editable",
+        "Commercial Finance": "Editable",
+        "Field Merchandiser": "Editable",
+        "Claims Analyst": "Editable",
+        "Executive": "ReadOnly"
+      },
+      "PG AI Output": {
+        "flowType": "Form",
+        "Trade Marketing": "Editable",
+        "Commercial Finance": "Editable",
+        "Approver": "Editable",
+        "Field Merchandiser": "Editable",
+        "Claims Analyst": "Editable",
+        "Principal": "Editable",
+        "Retail Partner": "Editable",
+        "Executive": "ReadOnly"
+      },
+      "PG Activity Log": {
+        "flowType": "Form",
+        "Trade Marketing": "Editable",
+        "Commercial Finance": "Editable",
+        "Approver": "Editable",
+        "Field Merchandiser": "Editable",
+        "Claims Analyst": "Editable",
+        "Principal": "Editable",
+        "Retail Partner": "Editable",
+        "Executive": "ReadOnly"
+      },
+      "PG AI Conversation": {
+        "flowType": "Form",
+        "Trade Marketing": "Editable",
+        "Commercial Finance": "Editable",
+        "Approver": "Editable",
+        "Field Merchandiser": "Editable",
+        "Claims Analyst": "Editable",
+        "Executive": "Editable",
+        "Principal": "Editable",
+        "Retail Partner": "Editable"
+      },
+      "PG AI Settings": {
+        "flowType": "Form"
+      }
+    },
+    "initiators": {
+      "PG Principal": [
+        "Admin (built-in)"
+      ],
+      "PG Category": [
+        "Admin (built-in)"
+      ],
+      "PG Brand": [
+        "Admin (built-in)"
+      ],
+      "PG SKU": [
+        "Admin (built-in)"
+      ],
+      "PG Retail Partner": [
+        "Admin (built-in)"
+      ],
+      "PG Store": [
+        "Admin (built-in)"
+      ],
+      "PG Mechanic": [
+        "Admin (built-in)"
+      ],
+      "PG Seasonal Window": [
+        "Admin (built-in)"
+      ],
+      "PG Authority Matrix": [
+        "Admin (built-in)"
+      ],
+      "PG Policy": [
+        "Admin (built-in)"
+      ],
+      "PG Person": [
+        "Admin (built-in)"
+      ],
+      "PG Trade Budget": [
+        "Commercial Finance"
+      ],
+      "PG Support Envelope": [
+        "Commercial Finance"
+      ],
+      "PG Envelope Allocation": [
+        "Commercial Finance"
+      ],
+      "PG Envelope Request": [
+        "Commercial Finance"
+      ],
+      "PG Promotion": [
+        "Trade Marketing"
+      ],
+      "PG Promotion Line": [
+        "Trade Marketing"
+      ],
+      "PG Plan Change": [
+        "Trade Marketing"
+      ],
+      "PG Store Readiness": [
+        "Trade Marketing",
+        "Retail Partner"
+      ],
+      "PG Store Visit": [
+        "Field Merchandiser",
+        "Trade Marketing"
+      ],
+      "PG Evidence": [
+        "Field Merchandiser",
+        "Retail Partner"
+      ],
+      "PG Claim Document": [
+        "Retail Partner",
+        "Claims Analyst"
+      ],
+      "PG Claim": [
+        "Claims Analyst"
+      ],
+      "PG Claim Line": [
+        "Claims Analyst"
+      ],
+      "PG Match Result": [
+        "Claims Analyst"
+      ],
+      "PG Settlement": [
+        "Claims Analyst"
+      ],
+      "PG Claim Pack": [
+        "Claims Analyst"
+      ],
+      "PG Claim Pack Line": [
+        "Claims Analyst"
+      ],
+      "PG Dispute": [
+        "Claims Analyst",
+        "Retail Partner",
+        "Principal"
+      ],
+      "PG ERP Invoice": [
+        "Admin (built-in)"
+      ],
+      "PG Sell-Out": [
+        "Admin (built-in)"
+      ],
+      "PG Scorecard": [
+        "Trade Marketing"
+      ],
+      "PG Agent Run": [
+        "Trade Marketing",
+        "Commercial Finance",
+        "Field Merchandiser",
+        "Claims Analyst"
+      ],
+      "PG AI Output": [
+        "Trade Marketing",
+        "Commercial Finance",
+        "Approver",
+        "Field Merchandiser",
+        "Claims Analyst",
+        "Principal",
+        "Retail Partner"
+      ],
+      "PG Activity Log": [
+        "Trade Marketing",
+        "Commercial Finance",
+        "Approver",
+        "Field Merchandiser",
+        "Claims Analyst",
+        "Principal",
+        "Retail Partner"
+      ],
+      "PG AI Conversation": [
+        "Trade Marketing",
+        "Commercial Finance",
+        "Approver",
+        "Field Merchandiser",
+        "Claims Analyst",
+        "Executive",
+        "Principal",
+        "Retail Partner"
+      ],
+      "PG AI Settings": [
+        "Admin (built-in)"
+      ]
+    },
+    "readers": {
+      "PG Principal": [
+        "Admin (built-in)",
+        "Commercial Finance",
+        "Trade Marketing",
+        "Approver",
+        "Claims Analyst",
+        "Executive",
+        "Principal"
+      ],
+      "PG Category": [
+        "Admin (built-in)",
+        "Commercial Finance",
+        "Trade Marketing",
+        "Approver",
+        "Claims Analyst",
+        "Executive",
+        "Principal"
+      ],
+      "PG Brand": [
+        "Admin (built-in)",
+        "Commercial Finance",
+        "Trade Marketing",
+        "Approver",
+        "Field Merchandiser",
+        "Claims Analyst",
+        "Executive",
+        "Principal",
+        "Retail Partner"
+      ],
+      "PG SKU": [
+        "Admin (built-in)",
+        "Commercial Finance",
+        "Trade Marketing",
+        "Approver",
+        "Field Merchandiser",
+        "Claims Analyst",
+        "Executive",
+        "Principal",
+        "Retail Partner"
+      ],
+      "PG Retail Partner": [
+        "Admin (built-in)",
+        "Commercial Finance",
+        "Trade Marketing",
+        "Approver",
+        "Field Merchandiser",
+        "Claims Analyst",
+        "Executive",
+        "Principal",
+        "Retail Partner"
+      ],
+      "PG Store": [
+        "Admin (built-in)",
+        "Trade Marketing",
+        "Approver",
+        "Field Merchandiser",
+        "Claims Analyst",
+        "Executive",
+        "Principal",
+        "Retail Partner"
+      ],
+      "PG Mechanic": [
+        "Admin (built-in)",
+        "Commercial Finance",
+        "Trade Marketing",
+        "Approver",
+        "Field Merchandiser",
+        "Claims Analyst",
+        "Executive",
+        "Principal",
+        "Retail Partner"
+      ],
+      "PG Seasonal Window": [
+        "Admin (built-in)",
+        "Commercial Finance",
+        "Trade Marketing",
+        "Approver",
+        "Claims Analyst",
+        "Executive",
+        "Principal"
+      ],
+      "PG Authority Matrix": [
+        "Admin (built-in)",
+        "Commercial Finance",
+        "Trade Marketing",
+        "Approver",
+        "Claims Analyst",
+        "Executive"
+      ],
+      "PG Policy": [
+        "Admin (built-in)",
+        "Commercial Finance",
+        "Trade Marketing",
+        "Approver",
+        "Field Merchandiser",
+        "Claims Analyst",
+        "Executive"
+      ],
+      "PG Person": [
+        "Admin (built-in)",
+        "Commercial Finance",
+        "Trade Marketing",
+        "Approver",
+        "Field Merchandiser",
+        "Claims Analyst",
+        "Executive",
+        "Principal",
+        "Retail Partner"
+      ],
+      "PG Trade Budget": [
+        "Admin (built-in)",
+        "Commercial Finance",
+        "Executive"
+      ],
+      "PG Support Envelope": [
+        "Admin (built-in)",
+        "Commercial Finance",
+        "Trade Marketing",
+        "Approver",
+        "Claims Analyst",
+        "Executive",
+        "Principal"
+      ],
+      "PG Envelope Allocation": [
+        "Admin (built-in)",
+        "Commercial Finance",
+        "Trade Marketing",
+        "Approver",
+        "Claims Analyst",
+        "Executive",
+        "Principal"
+      ],
+      "PG Envelope Request": [
+        "Admin (built-in)",
+        "Commercial Finance",
+        "Principal",
+        "Executive"
+      ],
+      "PG Promotion": [
+        "Admin (built-in)",
+        "Trade Marketing",
+        "Commercial Finance",
+        "Approver",
+        "Claims Analyst",
+        "Principal",
+        "Retail Partner",
+        "Field Merchandiser",
+        "Executive"
+      ],
+      "PG Promotion Line": [
+        "Admin (built-in)",
+        "Trade Marketing",
+        "Commercial Finance",
+        "Approver",
+        "Field Merchandiser",
+        "Claims Analyst",
+        "Executive",
+        "Principal",
+        "Retail Partner"
+      ],
+      "PG Plan Change": [
+        "Admin (built-in)",
+        "Trade Marketing",
+        "Commercial Finance",
+        "Approver",
+        "Executive"
+      ],
+      "PG Store Readiness": [
+        "Admin (built-in)",
+        "Trade Marketing",
+        "Retail Partner",
+        "Field Merchandiser",
+        "Executive"
+      ],
+      "PG Store Visit": [
+        "Admin (built-in)",
+        "Field Merchandiser",
+        "Trade Marketing",
+        "Claims Analyst",
+        "Executive"
+      ],
+      "PG Evidence": [
+        "Admin (built-in)",
+        "Field Merchandiser",
+        "Retail Partner",
+        "Trade Marketing",
+        "Approver",
+        "Claims Analyst",
+        "Executive",
+        "Principal"
+      ],
+      "PG Claim Document": [
+        "Admin (built-in)",
+        "Retail Partner",
+        "Claims Analyst",
+        "Executive"
+      ],
+      "PG Claim": [
+        "Admin (built-in)",
+        "Claims Analyst",
+        "Commercial Finance",
+        "Trade Marketing",
+        "Executive",
+        "Retail Partner"
+      ],
+      "PG Claim Line": [
+        "Admin (built-in)",
+        "Claims Analyst",
+        "Commercial Finance",
+        "Trade Marketing",
+        "Executive",
+        "Retail Partner"
+      ],
+      "PG Match Result": [
+        "Admin (built-in)",
+        "Claims Analyst",
+        "Commercial Finance",
+        "Executive"
+      ],
+      "PG Settlement": [
+        "Admin (built-in)",
+        "Claims Analyst",
+        "Commercial Finance",
+        "Trade Marketing",
+        "Executive",
+        "Retail Partner"
+      ],
+      "PG Claim Pack": [
+        "Admin (built-in)",
+        "Claims Analyst",
+        "Principal",
+        "Commercial Finance",
+        "Executive"
+      ],
+      "PG Claim Pack Line": [
+        "Admin (built-in)",
+        "Claims Analyst",
+        "Principal",
+        "Commercial Finance",
+        "Executive"
+      ],
+      "PG Dispute": [
+        "Admin (built-in)",
+        "Claims Analyst",
+        "Retail Partner",
+        "Principal",
+        "Trade Marketing",
+        "Commercial Finance",
+        "Executive"
+      ],
+      "PG ERP Invoice": [
+        "Admin (built-in)",
+        "Claims Analyst",
+        "Commercial Finance",
+        "Trade Marketing",
+        "Executive"
+      ],
+      "PG Sell-Out": [
+        "Admin (built-in)",
+        "Trade Marketing",
+        "Commercial Finance",
+        "Claims Analyst",
+        "Executive"
+      ],
+      "PG Scorecard": [
+        "Admin (built-in)",
+        "Trade Marketing",
+        "Commercial Finance",
+        "Approver",
+        "Claims Analyst",
+        "Executive",
+        "Principal"
+      ],
+      "PG Agent Run": [
+        "Admin (built-in)",
+        "Trade Marketing",
+        "Commercial Finance",
+        "Field Merchandiser",
+        "Claims Analyst",
+        "Executive"
+      ],
+      "PG AI Output": [
+        "Admin (built-in)",
+        "Trade Marketing",
+        "Commercial Finance",
+        "Approver",
+        "Field Merchandiser",
+        "Claims Analyst",
+        "Principal",
+        "Retail Partner",
+        "Executive"
+      ],
+      "PG Activity Log": [
+        "Admin (built-in)",
+        "Trade Marketing",
+        "Commercial Finance",
+        "Approver",
+        "Field Merchandiser",
+        "Claims Analyst",
+        "Principal",
+        "Retail Partner",
+        "Executive"
+      ],
+      "PG AI Conversation": [
+        "Admin (built-in)",
+        "Trade Marketing",
+        "Commercial Finance",
+        "Approver",
+        "Field Merchandiser",
+        "Claims Analyst",
+        "Executive",
+        "Principal",
+        "Retail Partner"
+      ],
+      "PG AI Settings": [
+        "Admin (built-in)"
+      ]
+    },
+    "co_initiators": [
+      {
+        "role": "Principal",
+        "flow": "PG Envelope Request",
+        "reason": "step actor needs Member+InitiateItems to act on its step",
+        "mitigation": "custom UI shows '+ New' only to the designated initiator; services reject a StartEvent submit whose signed-in persona is not the initiator role"
+      },
+      {
+        "role": "Commercial Finance",
+        "flow": "PG Promotion",
+        "reason": "step actor needs Member+InitiateItems to act on its step",
+        "mitigation": "custom UI shows '+ New' only to the designated initiator; services reject a StartEvent submit whose signed-in persona is not the initiator role"
+      },
+      {
+        "role": "Approver",
+        "flow": "PG Promotion",
+        "reason": "step actor needs Member+InitiateItems to act on its step",
+        "mitigation": "custom UI shows '+ New' only to the designated initiator; services reject a StartEvent submit whose signed-in persona is not the initiator role"
+      },
+      {
+        "role": "Claims Analyst",
+        "flow": "PG Promotion",
+        "reason": "step actor needs Member+InitiateItems to act on its step",
+        "mitigation": "custom UI shows '+ New' only to the designated initiator; services reject a StartEvent submit whose signed-in persona is not the initiator role"
+      },
+      {
+        "role": "Principal",
+        "flow": "PG Promotion",
+        "reason": "step actor needs Member+InitiateItems to act on its step",
+        "mitigation": "custom UI shows '+ New' only to the designated initiator; services reject a StartEvent submit whose signed-in persona is not the initiator role"
+      },
+      {
+        "role": "Retail Partner",
+        "flow": "PG Promotion",
+        "reason": "step actor needs Member+InitiateItems to act on its step",
+        "mitigation": "custom UI shows '+ New' only to the designated initiator; services reject a StartEvent submit whose signed-in persona is not the initiator role"
+      },
+      {
+        "role": "Commercial Finance",
+        "flow": "PG Plan Change",
+        "reason": "step actor needs Member+InitiateItems to act on its step",
+        "mitigation": "custom UI shows '+ New' only to the designated initiator; services reject a StartEvent submit whose signed-in persona is not the initiator role"
+      },
+      {
+        "role": "Approver",
+        "flow": "PG Plan Change",
+        "reason": "step actor needs Member+InitiateItems to act on its step",
+        "mitigation": "custom UI shows '+ New' only to the designated initiator; services reject a StartEvent submit whose signed-in persona is not the initiator role"
+      },
+      {
+        "role": "Commercial Finance",
+        "flow": "PG Claim",
+        "reason": "step actor needs Member+InitiateItems to act on its step",
+        "mitigation": "custom UI shows '+ New' only to the designated initiator; services reject a StartEvent submit whose signed-in persona is not the initiator role"
+      },
+      {
+        "role": "Principal",
+        "flow": "PG Claim Pack",
+        "reason": "step actor needs Member+InitiateItems to act on its step",
+        "mitigation": "custom UI shows '+ New' only to the designated initiator; services reject a StartEvent submit whose signed-in persona is not the initiator role"
+      }
+    ],
+    "external_party_isolation": "Kissflow grants here are FLOW-level, not row-level: a Principal or Retail Partner holding a grant can read EVERY row of that flow through the API/report (e.g. Palmgate could list Halden's and other retailers' claims). In the POC isolation is enforced only by the custom UI filtering on PG Person organisation (own-party). Production: Kissflow Portal for external parties and/or native row-level report scoping (owner-confirmed to exist, engine shape unlearned). OPEN RISK — do not present the POC as tenant-isolated.",
+    "pg_person_exposure": "Every role (incl. externals) reads PG Person because the UI resolves the persona's organisation/authority from it; externals therefore can read the whole cast directory. Accepted for the POC (fictional cast); production moves scoping server-side.",
+    "admin": "Built-in Admin (Thomas, member of every role for the demo) writes all masters, PG Authority Matrix, PG Policy, PG Person, PG AI Settings, ERP Invoice / Sell-Out seed data. PG AI Settings has NO app-role grant (Admin-only).",
+    "agent_sessions": {
+      "rule": "Agents act under the signed-in session (AI-CATALOGUE §2); an agent may only perform writes the session's role is granted, otherwise it skips and logs 'skipped: no rights'.",
+      "placement": {
+        "Claim Intake (G1)": "Retail Partner upload writes PG Claim Document only; the claim creation (PG Claim initiate + Claim Lines + Agent Run) runs when a Claims Analyst session picks up unprocessed documents (Inbox). Retail Partner never initiates PG Claim.",
+        "Exception Queue Worker, Straight-Through Settler, Principal Reporter": "Claims Analyst session",
+        "Budget Guardian": "Trade Marketing (builder) and Commercial Finance (funds control) sessions",
+        "Next-Cycle Planner": "Trade Marketing session (TM is the PG Promotion initiator)",
+        "Evidence Chaser": "Trade Marketing or Field Merchandiser session (both Editable on PG Store Visit)",
+        "Deadline Shepherd": "readiness lock in Trade Marketing session (Editable on PG Store Readiness); dispute SLA/Escalated writes in Claims Analyst session (only CA is Editable on PG Dispute internally)"
+      },
+      "log_writers": "PG Activity Log + PG AI Output: all 8 roles Editable except Executive (ReadOnly); PG Agent Run: TM, CF, FM, CA Editable; Executive ReadOnly; PG AI Conversation: all 8 Editable (scope my)."
+    },
+    "step_field_overrides_proposed": {
+      "owner": "kf-workflow-designer (forms[].workflow is not merged by security in this wave)",
+      "proposal": "On external steps hide internal sections: PG Promotion / Principal Agreement, Retail Partner Agreement, Terms Acceptance -> Routing, Funds Decision, Authority Decision = Hidden; Retail Partner steps additionally Review = Hidden. Existing field_permissions cover every section on every actor step (checked)."
+    },
+    "seeding": "After apply: add test users and the API user to all 8 roles (PUT /app_role Users[]), verify per-role UserCount; grants sequential with 423 retry and read-back (research/13 Q8).",
+    "checks": {
+      "step_actor_access": "PASS — every step actor (incl. parallel arms) holds Editable on its process",
+      "process_initiators": "PASS — Promotion: Trade Marketing; Plan Change: Trade Marketing; Envelope Request: Commercial Finance; Claim: Claims Analyst; Claim Pack: Claims Analyst",
+      "case_transitions": "PASS — Claims Analyst, Retail Partner, Principal all Member on PG Dispute",
+      "journey_writes": "PASS — every journey write target has an Editable grant for that journey's role",
+      "journey_reads": "PASS — every journey read/path flow is granted to the journey's role",
+      "readers": "PASS — every flow has >=1 reader (PG AI Settings: Admin only, by decision)",
+      "dataform_creators": "PASS — masters created by Admin; every transactional dataform has an Editable app role",
+      "perm_inert": "No PERM_INERT emitted: pages [] by design (Custom UI) and the coherence pass skips page-reach checks; grants are reached by the custom UI + step actors."
+    }
+  },
+  "permissions": [
+    {
+      "role": "Commercial Finance",
+      "model": "PG Principal",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG Principal",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Approver",
+      "model": "PG Principal",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Principal",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Principal",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Principal",
+      "model": "PG Principal",
+      "level": "ReadOnly",
+      "scope": "my"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Category",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG Category",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Approver",
+      "model": "PG Category",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Category",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Category",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Principal",
+      "model": "PG Category",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Brand",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG Brand",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Approver",
+      "model": "PG Brand",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Field Merchandiser",
+      "model": "PG Brand",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Brand",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Brand",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Principal",
+      "model": "PG Brand",
+      "level": "ReadOnly",
+      "scope": "my"
+    },
+    {
+      "role": "Retail Partner",
+      "model": "PG Brand",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG SKU",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG SKU",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Approver",
+      "model": "PG SKU",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Field Merchandiser",
+      "model": "PG SKU",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG SKU",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Executive",
+      "model": "PG SKU",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Principal",
+      "model": "PG SKU",
+      "level": "ReadOnly",
+      "scope": "my"
+    },
+    {
+      "role": "Retail Partner",
+      "model": "PG SKU",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Retail Partner",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG Retail Partner",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Approver",
+      "model": "PG Retail Partner",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Field Merchandiser",
+      "model": "PG Retail Partner",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Retail Partner",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Retail Partner",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Principal",
+      "model": "PG Retail Partner",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Retail Partner",
+      "model": "PG Retail Partner",
+      "level": "ReadOnly",
+      "scope": "my"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG Store",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Approver",
+      "model": "PG Store",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Field Merchandiser",
+      "model": "PG Store",
+      "level": "ReadOnly",
+      "scope": "my"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Store",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Store",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Principal",
+      "model": "PG Store",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Retail Partner",
+      "model": "PG Store",
+      "level": "ReadOnly",
+      "scope": "my"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Mechanic",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG Mechanic",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Approver",
+      "model": "PG Mechanic",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Field Merchandiser",
+      "model": "PG Mechanic",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Mechanic",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Mechanic",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Principal",
+      "model": "PG Mechanic",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Retail Partner",
+      "model": "PG Mechanic",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Seasonal Window",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG Seasonal Window",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Approver",
+      "model": "PG Seasonal Window",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Seasonal Window",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Seasonal Window",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Principal",
+      "model": "PG Seasonal Window",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Authority Matrix",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG Authority Matrix",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Approver",
+      "model": "PG Authority Matrix",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Authority Matrix",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Authority Matrix",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Policy",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG Policy",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Approver",
+      "model": "PG Policy",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Field Merchandiser",
+      "model": "PG Policy",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Policy",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Policy",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Person",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG Person",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Approver",
+      "model": "PG Person",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Field Merchandiser",
+      "model": "PG Person",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Person",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Person",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Principal",
+      "model": "PG Person",
+      "level": "ReadOnly",
+      "scope": "my"
+    },
+    {
+      "role": "Retail Partner",
+      "model": "PG Person",
+      "level": "ReadOnly",
+      "scope": "my"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Trade Budget",
+      "level": "Editable",
+      "scope": "all"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Trade Budget",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Support Envelope",
+      "level": "Editable",
+      "scope": "all"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG Support Envelope",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Approver",
+      "model": "PG Support Envelope",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Support Envelope",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Support Envelope",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Principal",
+      "model": "PG Support Envelope",
+      "level": "ReadOnly",
+      "scope": "my"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Envelope Allocation",
+      "level": "Editable",
+      "scope": "all"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG Envelope Allocation",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Approver",
+      "model": "PG Envelope Allocation",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Envelope Allocation",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Envelope Allocation",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Principal",
+      "model": "PG Envelope Allocation",
+      "level": "ReadOnly",
+      "scope": "my"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Envelope Request",
+      "level": "Editable",
+      "scope": "all"
+    },
+    {
+      "role": "Principal",
+      "model": "PG Envelope Request",
+      "level": "Editable",
+      "scope": "my"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Envelope Request",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG Promotion",
+      "level": "Editable",
+      "scope": "my-team"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Promotion",
+      "level": "Editable",
+      "scope": "all"
+    },
+    {
+      "role": "Approver",
+      "model": "PG Promotion",
+      "level": "Editable",
+      "scope": "all"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Promotion",
+      "level": "Editable",
+      "scope": "all"
+    },
+    {
+      "role": "Principal",
+      "model": "PG Promotion",
+      "level": "Editable",
+      "scope": "my"
+    },
+    {
+      "role": "Retail Partner",
+      "model": "PG Promotion",
+      "level": "Editable",
+      "scope": "my"
+    },
+    {
+      "role": "Field Merchandiser",
+      "model": "PG Promotion",
+      "level": "ReadOnly",
+      "scope": "my"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Promotion",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG Promotion Line",
+      "level": "Editable",
+      "scope": "my-team"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Promotion Line",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Approver",
+      "model": "PG Promotion Line",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Field Merchandiser",
+      "model": "PG Promotion Line",
+      "level": "ReadOnly",
+      "scope": "my"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Promotion Line",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Promotion Line",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Principal",
+      "model": "PG Promotion Line",
+      "level": "ReadOnly",
+      "scope": "my"
+    },
+    {
+      "role": "Retail Partner",
+      "model": "PG Promotion Line",
+      "level": "ReadOnly",
+      "scope": "my"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG Plan Change",
+      "level": "Editable",
+      "scope": "my-team"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Plan Change",
+      "level": "Editable",
+      "scope": "all"
+    },
+    {
+      "role": "Approver",
+      "model": "PG Plan Change",
+      "level": "Editable",
+      "scope": "all"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Plan Change",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG Store Readiness",
+      "level": "Editable",
+      "scope": "my-team"
+    },
+    {
+      "role": "Retail Partner",
+      "model": "PG Store Readiness",
+      "level": "Editable",
+      "scope": "my"
+    },
+    {
+      "role": "Field Merchandiser",
+      "model": "PG Store Readiness",
+      "level": "ReadOnly",
+      "scope": "my"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Store Readiness",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Field Merchandiser",
+      "model": "PG Store Visit",
+      "level": "Editable",
+      "scope": "my"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG Store Visit",
+      "level": "Editable",
+      "scope": "my-team"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Store Visit",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Store Visit",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Field Merchandiser",
+      "model": "PG Evidence",
+      "level": "Editable",
+      "scope": "my"
+    },
+    {
+      "role": "Retail Partner",
+      "model": "PG Evidence",
+      "level": "Editable",
+      "scope": "my"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG Evidence",
+      "level": "ReadOnly",
+      "scope": "my-team"
+    },
+    {
+      "role": "Approver",
+      "model": "PG Evidence",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Evidence",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Evidence",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Principal",
+      "model": "PG Evidence",
+      "level": "ReadOnly",
+      "scope": "my"
+    },
+    {
+      "role": "Retail Partner",
+      "model": "PG Claim Document",
+      "level": "Editable",
+      "scope": "my"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Claim Document",
+      "level": "Editable",
+      "scope": "all"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Claim Document",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Claim",
+      "level": "Editable",
+      "scope": "all"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Claim",
+      "level": "Editable",
+      "scope": "all"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG Claim",
+      "level": "ReadOnly",
+      "scope": "my-team"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Claim",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Retail Partner",
+      "model": "PG Claim",
+      "level": "ReadOnly",
+      "scope": "my"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Claim Line",
+      "level": "Editable",
+      "scope": "all"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Claim Line",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG Claim Line",
+      "level": "ReadOnly",
+      "scope": "my-team"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Claim Line",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Retail Partner",
+      "model": "PG Claim Line",
+      "level": "ReadOnly",
+      "scope": "my"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Match Result",
+      "level": "Editable",
+      "scope": "all"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Match Result",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Match Result",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Settlement",
+      "level": "Editable",
+      "scope": "all"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Settlement",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG Settlement",
+      "level": "ReadOnly",
+      "scope": "my-team"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Settlement",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Retail Partner",
+      "model": "PG Settlement",
+      "level": "ReadOnly",
+      "scope": "my"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Claim Pack",
+      "level": "Editable",
+      "scope": "all"
+    },
+    {
+      "role": "Principal",
+      "model": "PG Claim Pack",
+      "level": "Editable",
+      "scope": "my"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Claim Pack",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Claim Pack",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Claim Pack Line",
+      "level": "Editable",
+      "scope": "all"
+    },
+    {
+      "role": "Principal",
+      "model": "PG Claim Pack Line",
+      "level": "ReadOnly",
+      "scope": "my"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Claim Pack Line",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Claim Pack Line",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Dispute",
+      "level": "Editable",
+      "scope": "all",
+      "intent": "board coordinator (case Admin)"
+    },
+    {
+      "role": "Retail Partner",
+      "model": "PG Dispute",
+      "level": "Editable",
+      "scope": "my"
+    },
+    {
+      "role": "Principal",
+      "model": "PG Dispute",
+      "level": "Editable",
+      "scope": "my"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG Dispute",
+      "level": "ReadOnly",
+      "scope": "my-team"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Dispute",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Dispute",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG ERP Invoice",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG ERP Invoice",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG ERP Invoice",
+      "level": "ReadOnly",
+      "scope": "my-team"
+    },
+    {
+      "role": "Executive",
+      "model": "PG ERP Invoice",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG Sell-Out",
+      "level": "ReadOnly",
+      "scope": "my-team"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Sell-Out",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Sell-Out",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Sell-Out",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG Scorecard",
+      "level": "Editable",
+      "scope": "my-team"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Scorecard",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Approver",
+      "model": "PG Scorecard",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Scorecard",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Scorecard",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Principal",
+      "model": "PG Scorecard",
+      "level": "ReadOnly",
+      "scope": "my"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG Agent Run",
+      "level": "Editable",
+      "scope": "my"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Agent Run",
+      "level": "Editable",
+      "scope": "my"
+    },
+    {
+      "role": "Field Merchandiser",
+      "model": "PG Agent Run",
+      "level": "Editable",
+      "scope": "my"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Agent Run",
+      "level": "Editable",
+      "scope": "my"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Agent Run",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG AI Output",
+      "level": "Editable",
+      "scope": "my"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG AI Output",
+      "level": "Editable",
+      "scope": "my"
+    },
+    {
+      "role": "Approver",
+      "model": "PG AI Output",
+      "level": "Editable",
+      "scope": "my"
+    },
+    {
+      "role": "Field Merchandiser",
+      "model": "PG AI Output",
+      "level": "Editable",
+      "scope": "my"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG AI Output",
+      "level": "Editable",
+      "scope": "my"
+    },
+    {
+      "role": "Principal",
+      "model": "PG AI Output",
+      "level": "Editable",
+      "scope": "my"
+    },
+    {
+      "role": "Retail Partner",
+      "model": "PG AI Output",
+      "level": "Editable",
+      "scope": "my"
+    },
+    {
+      "role": "Executive",
+      "model": "PG AI Output",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG Activity Log",
+      "level": "Editable",
+      "scope": "my"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Activity Log",
+      "level": "Editable",
+      "scope": "my"
+    },
+    {
+      "role": "Approver",
+      "model": "PG Activity Log",
+      "level": "Editable",
+      "scope": "my"
+    },
+    {
+      "role": "Field Merchandiser",
+      "model": "PG Activity Log",
+      "level": "Editable",
+      "scope": "my"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Activity Log",
+      "level": "Editable",
+      "scope": "my"
+    },
+    {
+      "role": "Principal",
+      "model": "PG Activity Log",
+      "level": "Editable",
+      "scope": "my"
+    },
+    {
+      "role": "Retail Partner",
+      "model": "PG Activity Log",
+      "level": "Editable",
+      "scope": "my"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Activity Log",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG AI Conversation",
+      "level": "Editable",
+      "scope": "my"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG AI Conversation",
+      "level": "Editable",
+      "scope": "my"
+    },
+    {
+      "role": "Approver",
+      "model": "PG AI Conversation",
+      "level": "Editable",
+      "scope": "my"
+    },
+    {
+      "role": "Field Merchandiser",
+      "model": "PG AI Conversation",
+      "level": "Editable",
+      "scope": "my"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG AI Conversation",
+      "level": "Editable",
+      "scope": "my"
+    },
+    {
+      "role": "Executive",
+      "model": "PG AI Conversation",
+      "level": "Editable",
+      "scope": "my"
+    },
+    {
+      "role": "Principal",
+      "model": "PG AI Conversation",
+      "level": "Editable",
+      "scope": "my"
+    },
+    {
+      "role": "Retail Partner",
+      "model": "PG AI Conversation",
+      "level": "Editable",
+      "scope": "my"
+    }
+  ]
+}
