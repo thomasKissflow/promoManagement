@@ -68,3 +68,9 @@ Defaults applied so the pipeline is not blocked; each is a `proposed` entry in `
     - **Default applied:** the IR model. Support Envelope stays required, and the seed adds the Requested row `env-er-2026-017` for ER-2026-017.
     - **What this means for the services:** they must flip that row at Activation instead of creating a new one, and every envelope list or total must filter on status.
     - **The alternative:** make the reference optional (one line), which matches the UI.
+
+## Phase 5 gap check (2026-09-25)
+
+11. **Simulated ERP stock in Kissflow** (decisions GATE-25). Phase 6 plans to read readiness stock "from the ERP dataform", but no flow holds the simulated stock table (14 store × brand figures plus a per-tier default). A new dataform needs grants, which were outside this session's authorisation.
+    **Default applied:** not persisted. The UI keeps `simulatedErpStock()`, and each readiness row stores the figure it read (`ERP Stock Quantity`, `Stock Checked At`). Approve a "PG ERP Stock" dataform plus Viewer grants if Phase 6 must read it from Kissflow.
+12. **UI-only list** (GATE-24). Confirm that approver history, submit and create times, and the other items there may be read from PG Activity Log and the related rows in Phase 6, rather than stored on each record.

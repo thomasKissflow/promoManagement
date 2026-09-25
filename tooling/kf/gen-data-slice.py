@@ -48,7 +48,9 @@ LISTS = {
     "PG Variance Resolution": ["None", "Re-dispatch", "Adjustment"],
     "PG Visit Status": ["Scheduled", "In Progress", "Evidence Captured", "AI Verified", "Complete", "Exception",
                         "Missed", "Escalated", "Locked"],
-    "PG Issue Type": ["None", "Price Tag", "Missing Display", "Out of Stock", "Planogram", "Other"],
+    # GATE-19 (Phase 5 gap check): "Missing SKUs" is the UI's third exception check (EvidenceCheck "skus");
+    # appended, the six original items are unchanged
+    "PG Issue Type": ["None", "Price Tag", "Missing Display", "Out of Stock", "Planogram", "Other", "Missing SKUs"],
     "PG Issue Status": ["Open", "Fix Promised", "Fixed", "Escalated", "Closed"],
     "PG Evidence Verdict": ["Pending", "Verified", "Rejected", "Needs Review"],
     "PG Check Result": ["Pass", "Fail", "Partial", "Not Checked"],
@@ -85,6 +87,8 @@ LISTS = {
     "PG Data Source": ["Retailer EPOS (simulated)", "Distributor ERP (simulated)", "Syndicated (simulated)", "Manual"],
     "PG Conversation Mode": ["Text", "Voice"],
     "PG Self-Test Result": ["Pass", "Fail", "Not Run"],
+    # GATE-22 (Phase 5 gap check): the AiCard state (AiOutput.state) so a preview or stale text never reads as live
+    "PG AI State": ["Ready", "Preview", "Stale", "Unavailable"],
 }
 
 # ---------------------------------------------------------------- field helpers
@@ -145,6 +149,7 @@ form("PG Retail Partner", [
     T("Claims Contact Name"), E("Claims Contact Email"), N("Store Count"),
     N("Request Over-Approval Pct"), N("Dispute Rate Pct"),
     TA("Terms Template"), B("Is Active"),
+    T("Retail Group"),  # GATE-23: RetailPartner.group (appended: fields added to a live flow go last)
 ])
 form("PG Person", [
     T("Person Name", required=True), E("Person Email"), S("Persona", "PG Persona", required=True),
@@ -165,6 +170,7 @@ form("PG Mechanic", [
     S("Claim Calc Rule", "PG Claim Calc Rule", required=True), TA("Claim Calc Description"),
     N("Tolerance Pct"), N("Tolerance Amount"), N("Authority Strictness Rank"),
     B("Requires Photo Evidence"), B("Is Active"),
+    T("Short Name"),  # GATE-23: Mechanic.shortName, the UI's chip label
 ])
 form("PG Seasonal Window", [
     T("Window Name", required=True), T("Window Code"),
@@ -211,6 +217,7 @@ form("PG Support Envelope", [
     S("Budget Guard State", "PG Budget Guard"), T("Categories Covered"),
     TA("Expected Reporting"), D("Principal Approved On"), T("Approval Request Number"),
     DT("Positions Updated At"),
+    T("Brand Codes"),  # GATE-18: SupportEnvelope.brandIds as comma-separated Brand Codes (checkEnvelope reads them)
 ])
 form("PG Envelope Allocation", [
     T("Allocation Title", required=True),
@@ -240,6 +247,11 @@ form("PG Envelope Request",
         TA("Principal Decision Note"), D("Principal Decided On"), N("Approved Amount"),
     ]) + sec("Activation", [
         TA("Activation Note"), D("Activated On"),
+    ]) + sec("Request", [
+        # GATE-18 (Phase 5 gap check): appended to the live Request section (Editable at the Request StartEvent).
+        # The display number convention (SequenceNumber + writable "<X> Reference") was missing here; brands feed
+        # decideRequest's new envelope.
+        T("Request Reference"), T("Brand Codes"),
     ]))
 
 # ---------------------------------------------------------------- promotion
@@ -287,6 +299,14 @@ form("PG Promotion",
     ]) + sec("Review", [
         N("Actual Spend"), N("Actual Volume"), N("Baselined Uplift Pct"), N("Trade ROI"),
         D("Reviewed On"), T("Next-Cycle Draft Id"),
+    ]) + sec("Plan", [
+        # GATE-16/17 (Phase 5 gap check): appended to the live Plan section, Editable at Proposal and Build -- exactly
+        # where the UI scopes stores and where the Budget Guardian may hold a plan in progress (Promotion.hold)
+        TA("Store Codes"), B("On Hold"), T("Held By"), DT("Held At"), TA("Hold Reason"),
+    ]) + sec("Routing", [
+        N("Requested Spend"),  # GATE-17: the amount first submitted to funds (written at the Build submit)
+    ]) + sec("Terms", [
+        DT("Terms Generated At"),  # GATE-20: generateTerms at Publish Terms; sent = Terms Published On
     ]))
 form("PG Plan Change",
     sec("Change", [
@@ -321,6 +341,7 @@ form("PG Promotion Line", [
     F("Quantity Variance", "Actual_Quantity - Planned_Quantity"),
     F("Spend Variance", "Actual_Spend - Planned_Spend"),
     TA("Line Reason"),
+    N("Unit Rate"), N("Target Quantity"),  # GATE-21: PromotionLine.unitRate (every mechanic) and targetQty
 ])
 form("PG Store Readiness", [
     T("Readiness Title", required=True),
@@ -334,6 +355,7 @@ form("PG Store Readiness", [
     S("Variance Resolution", "PG Variance Resolution"),
     DT("Confirmation Deadline"), DT("Confirmed At"), DT("Reminder Sent At"), B("Window Locked"),
     TA("Readiness Notes"),
+    DT("Stock Checked At"), DT("Received At"),  # GATE-20: ERP stock check time (openReadiness), receipt time
 ])
 form("PG Store Visit", [
     T("Visit Title", required=True),
@@ -345,6 +367,9 @@ form("PG Store Visit", [
     N("Checklist Total"), N("Checklist Done"), N("Completion Pct"),
     S("Issue Type", "PG Issue Type"), TA("Issue Note"), S("Issue Status", "PG Issue Status"), DT("Fix By"),
     TA("Voice Transcript"), N("Nudge Count"), DT("Last Nudged At"),
+    # GATE-19 (Phase 5 gap check): planned time of day (scheduleVisit), the checklist items, and the field
+    # updates / agent nudges as ordered JSON lists (the scalar Issue_* / Nudge_* fields keep the latest one)
+    DT("Scheduled For"), TA("Checklist JSON"), T("Issue Owner"), TA("Updates JSON"), TA("Nudges JSON"),
 ])
 form("PG Evidence", [
     T("Evidence Title", required=True),
@@ -359,7 +384,10 @@ form("PG Evidence", [
     N("SKUs Visible"), N("SKUs Expected"), N("AI Confidence"), TA("AI Note"),
     S("Evidence Verdict", "PG Evidence Verdict", required=True),
     S("Override Verdict", "PG Evidence Verdict"), TA("Override Reason"), T("Override By Name"),
-] + ai_meta())
+] + ai_meta() + [
+    # GATE-22: who checked the photo (AI or rules; blank while pending) and the illustrative shelf spec
+    S("Check Source", "PG AI Tag"), TA("Illustration JSON"),
+])
 
 # ---------------------------------------------------------------- claims (downstream)
 form("PG Claim",
@@ -402,6 +430,7 @@ form("PG Settlement", [
     TA("E-Invoice JSON"), S("ERP Posting Status", "PG ERP Posting Status"),
     T("ERP Posting Reference"), DT("Posted At"), T("Idempotency Key"),
     B("Reversed"), TA("Reversal Reason"),
+    TA("Allocations JSON"),  # GATE-21: per-line settled amounts [{lineId, amount}]
 ])
 form("PG Claim Line", [
     T("Claim Line Title", required=True), N("Line Order"),
@@ -419,6 +448,9 @@ form("PG Claim Line", [
     N("Accepted Amount"), N("Disputed Amount"), N("Recovered Amount"), N("Written Off Amount"),
     TA("Decision Reason"), S("Decided By", "PG Actor Type"), T("Decided By Name"), DT("Decided At"),
     R("Settlement", "PG Settlement", extra=["Credit Note Reference"]),
+    # GATE-21: the retailer's own line reference (duplicate rule), the plan lines and stores a line claims
+    # (comma-separated soft keys; the single references stay for one-to-one lines), and the line period
+    T("Retailer Line Reference"), TA("Promotion Line Refs"), TA("Store Codes"), D("Period From"), D("Period To"),
 ])
 form("PG Match Result", [
     T("Match Title", required=True),
@@ -471,7 +503,9 @@ form("PG Dispute", [
     TA("Letter Text English"), TA("Letter Text Arabic"), DT("Letter Sent At"),
     TA("Counterparty Response"), DT("Responded At"),
     S("Resolution Outcome", "PG Resolution Outcome"), DT("Resolved At"), TA("Resolution Note"),
-] + ai_meta())
+] + ai_meta() + [
+    TA("Store Codes"), TA("Thread JSON"),  # GATE-21: disputed stores and the full message thread
+])
 
 # ---------------------------------------------------------------- facts + review
 form("PG ERP Invoice", [
@@ -521,6 +555,7 @@ form("PG Agent Run", [
     S("AI Tag", "PG AI Tag"), T("AI Model"), N("Tokens In"), N("Tokens Out"),
     B("Is Nudge"), T("Nudge Target Email"), TA("Nudge Message"), S("Nudge Language", "PG Language"),
     S("Nudge Status", "PG Nudge Status"),
+    N("Tokens Total"), TA("Records Touched JSON"),  # GATE-22: the UI's single token total; every record touched
 ])
 form("PG AI Output", [
     T("Output Title", required=True), S("AI Feature", "PG AI Feature", required=True),
@@ -529,6 +564,7 @@ form("PG AI Output", [
     S("Rules Verdict", "PG Brief Verdict"), S("AI Recommendation", "PG Brief Verdict"),
     N("Confidence"), TA("Sources"), T("AI Model"), DT("Generated At"), N("Tokens In"), N("Tokens Out"),
     B("Is Current"), T("Supersedes Id"), T("Generated By Name"),
+    S("AI State", "PG AI State"),  # GATE-22
 ])
 form("PG Activity Log", [
     T("Log Title", required=True), DT("Occurred At", required=True),

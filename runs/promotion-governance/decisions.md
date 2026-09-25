@@ -430,3 +430,121 @@ The offline seeding pipeline (`tooling/kf/seed/*.mjs`, ff45032) found 4,877 vali
   - PRM-2026-0156 (sent back, stops at Build): Funds Decision Note is on PG Activity Log ACT-0087 as `Reason` (promotion.funds_sent_back). The send-back is not replayed, because no REST send-back route is verified.
   - DN-PG-2291 (stops at Validation): Settled Amount (277,400) is on PG Settlement STL-2026-0318. Recovered Amount and Written Off Amount (both 0) are on its 5 PG Claim Line rows.
 - **Status:** accepted by controller
+
+## Phase 5 gap check — what the UI persists vs the live IR (2026-09-25)
+
+**Scope:** since the IR at 0ee671f, the UI's domain and services (main checkout, `phase-2-ui`, read only) gained `Promotion.hold`, a chosen agreement day, `StoreVisit.updates` and `.nudges`, trade-terms generate and send, policy edits, and a simulated ERP stock table outside the World (commits 7f374f0, d7c5857, 31ba62b, 321b898, 97a932c). Phase 6 hydrates a whole `World` from Kissflow (`docs/superpowers/plans/2026-09-25-phase-6-scope.md`), so every World collection was compared with its flow, field by field, including the gaps the seeding dry-run had only listed (`validation.json → seedFieldsNotWritten`).
+
+**Rule applied:** add a field when a screen, engine or agent reads the value and nothing persisted can give it back. Otherwise it is UI-only for the POC, with the reason recorded. List-valued sub-records on dataforms go to one `… JSON` Textarea, which is the IR's existing pattern (`Inputs JSON`, `Extraction JSON`, `Output JSON`); the scalar fields keep the latest value for native views.
+
+**Change:** only additive. 34 new optional fields on 14 flows, one new list (`PG AI State`) and one new item (`PG Issue Type` + "Missing SKUs"). Every new field is appended after its section's live fields, so no layout row moves. On processes the fields sit in sections that already exist, so no step permission, section, workflow, grant or role changed. Applied with `tooling/kf/apply-delta.mjs` (below). The seed seeds every new field that has seed data (`mapping.mjs`); validation is still PASS with 0 errors and 0 warnings.
+
+### PG Promotion: the Budget Guardian's hold
+- **Ref:** GATE-16.
+- **Change:** four fields in section Plan: `On Hold` (Boolean), `Held By` (Text: a person's or an agent's name), `Held At` (DateTime), `Hold Reason` (Textarea).
+- **Why Plan:** the UI holds only a plan in progress (draft or sent back), and Plan is Editable at exactly Proposal and Build. A release clears `On Hold`. The hold and release are also PG Activity Log rows (`promotion.held` / `promotion.hold_released`) and a Budget Guardian PG Agent Run with its `release_hold` undo.
+- **Seed:** none held.
+- **Status:** applied
+
+### PG Promotion: scope and requested spend
+- **Ref:** GATE-17.
+- **Change:** `Store Codes` (Textarea, section Plan): the scope as comma-separated Store Codes. `openReadiness` opens one readiness row per scoped store and the builder edits the scope. Also `Requested Spend` (Number, section Routing): the amount first submitted to funds, read by Funds control, Promotion 360, the trade workspace and the funds-risk engine. It is written at the Build submit.
+- **Status:** applied
+
+### Display number and brands on envelope requests and envelopes
+- **Ref:** GATE-18.
+- **Change:**
+  - PG Envelope Request, section Request (Editable at the Request StartEvent): `Request Reference` (Text; the "<X> Reference" convention was missing here) and `Brand Codes` (Text). `decideRequest` copies the brands onto the envelope.
+  - PG Support Envelope: `Brand Codes` (Text). `checkEnvelope` refuses a promotion whose brand the envelope does not cover.
+- **Seed:** the request's business key is now `Request_Reference` (ER-2026-017), not its title.
+- **Status:** applied
+
+### PG Store Visit: field updates, nudges, planned time, checklist
+- **Ref:** GATE-19.
+- **Change:**
+  - `Scheduled For` (DateTime). `scheduleVisit` plans a time of day; `Planned Date` keeps the day.
+  - `Checklist JSON` (Textarea): a visit can carry its own checklist.
+  - `Issue Owner` (Text).
+  - `Updates JSON` and `Nudges JSON` (Textarea): the ordered `updates[]` and `nudges[]`.
+- **Existing fields carry the latest one:** `Issue Type` / `Issue Status` / `Fix By` / `Issue Owner` for the latest exception, and `Nudge Count` / `Last Nudged At` for the nudges.
+- **List:** PG Issue Type gains "Missing SKUs" for the UI's third exception check (`skus`). "Missing Display" and "Price Tag" map the other two.
+- **Seed:** the seed has no updates or nudges; the services add them. This also revises GATE-14's "Planned Date stays a Date": it does, and the planned instant is now kept beside it.
+- **Status:** applied
+
+### Trade terms, the agreement day, and readiness times
+- **Ref:** GATE-20.
+- **Change:**
+  - PG Promotion `Terms Generated At` (DateTime, section Terms, written at Publish Terms).
+  - PG Store Readiness `Stock Checked At` (DateTime; when the simulated ERP stock was read) and `Received At` (DateTime).
+- **Derived, not stored:** the terms status. Draft is Publish Terms with `Terms Generated At` set; sent is `Terms Published On`; accepted is `Terms Accepted On`. "declined" is never written by the services.
+- **Already covered:** the agreement day the builder now chooses. `Principal Agreed On` and `Retail Partner Agreed On` are Dates, and the UI records a day (`dubaiDayStart`), so no change.
+- **Status:** applied
+
+### Plan lines, claim lines, settlements, disputes, the next-cycle decision
+- **Ref:** GATE-21.
+- **Change:**
+  - PG Promotion Line: `Unit Rate` (every mechanic, including loyalty co-op, which had no rate field) and `Target Quantity` (the bounce predictor, and readiness' planned cases).
+  - PG Claim Line: `Retailer Line Reference` (the duplicate rule), `Promotion Line Refs` and `Store Codes` (every plan line and store a line claims; the single references stay for one-to-one lines), `Period From` and `Period To`.
+  - PG Settlement: `Allocations JSON` (per-line settled amounts, which every "settled" figure is summed from).
+  - PG Dispute: `Store Codes` and `Thread JSON` (the full message thread).
+- **No new field:** the Next-Cycle Planner's stored decision (scorecard, time, run, proposed mix) goes into the existing `Output JSON` of its rationale PG AI Output row.
+- **Status:** applied (board fields appended to the PG Dispute model only; the caseflow and its statuses were not touched)
+
+### AI honesty and the agent log
+- **Ref:** GATE-22.
+- **Change:**
+  - PG AI Output `AI State` (Select, new list PG AI State: Ready / Preview / Stale / Unavailable), so a preview or stale text never reads as live. `Is Current` stays.
+  - PG Evidence `Check Source` (Select, PG AI Tag: AI or Rules; blank while pending). Act 9's simulated photos are a rules check (01b3509) and must not show as AI. Also `Illustration JSON`: the illustrative shelf spec, never a real photo.
+  - PG Agent Run `Tokens Total` (the UI keeps one total) and `Records Touched JSON` (every record a run touched; the screens find runs by record).
+- **Status:** applied
+
+### Master labels
+- **Ref:** GATE-23.
+- **Change:** PG Retail Partner `Retail Group` and PG Mechanic `Short Name`, both read by the screens.
+- **Status:** applied
+
+### UI-only for the POC (not persisted in Kissflow), with the reason
+- **Ref:** GATE-24.
+- **Every World id:** the seeding ledger `seed/live-ledger.json` (business id ↔ Kissflow item id) is Phase 6's id map. The `… Reference` fields and titles carry the ids too.
+- **Derived from other flows:**
+  - `Promotion.mechanicIds` comes from its lines.
+  - `ClaimLine.promotionId` comes via the claim.
+  - `ClaimLine.mechanicId`: `Claimed Mechanic` holds the unique mechanic name.
+  - `Dispute.partnerId` / `principalId` come via the claim or pack.
+  - `Dispute.letterId`, `ClaimPack.narrativeId` and `Scorecard.verdictId` are the PG AI Output rows with that `Record Id`.
+  - `ClaimPack.draftedBy` / `draftedAt` are the Principal Reporter's PG Agent Run.
+  - `MatchResult.agentDecision`: straight-through is Claim Line `Decided By` = Agent; escalated is the Exception Queue Worker's escalated run.
+  - `Scorecard.status`: final ⇔ `Reviewed On` is set.
+  - `TradeTerms.id` / `partnerId` / `status` (GATE-20).
+- **History the PG Activity Log already holds (actor, action, instant, note):**
+  - `Promotion.approvals` (approver and decision code; the item keeps notes and dates), `submittedAt`, `createdAt`, `revision`;
+  - EnvelopeRequest `requestedById` / `decidedById` / `submittedAt`;
+  - ClaimPack `submittedAt` / `confirmedById`; Scorecard `finalisedById`; PaymentConfirmation `recordedById`.
+- **Not read by any screen:** `SeasonalWindow.kind`, `SupportEnvelope.approvedById`, `Scorecard.createdAt`, `CreditNote.issuedAt` / `status` / `language` / `format`, `MatchResult.erpInvoiceIds` / `evidenceIds` (runtime inputs; `matchClaimLine()` recomputes from the world).
+- **Files, not data:** `PaymentConfirmation.proofDocumentName`. `Payment Proof` is an Attachment and a name is not a file.
+- **Already covered, no change:**
+  - Policy edits: `updatePolicy` writes `Numeric Value` and `Is Enabled` on the agent's PG Policy rows, and the Guardian's warn and hold shares also go on the `policy.envelopeWarnPct` / `envelopeHoldPct` rows, in the same write (`Last Changed At` exists).
+  - The chosen agreement day (GATE-20).
+  - `recordVisit`'s past `visitedAt` (`Visited At`).
+- **Status:** decided (controller may overrule any line)
+
+### Simulated ERP stock stays outside Kissflow in Phase 5
+- **Ref:** GATE-25.
+- **Finding:** `app/src/seed/execution.ts` `simulatedErpStock` (14 store × brand figures plus a per-tier default) is not a World collection, because the ERP is outside Kissflow. Accepting terms reads it once per store. The reading is persisted: PG Store Readiness `ERP Stock Quantity` plus the new `Stock Checked At`.
+- **Not done:** persisting the table itself. It needs a new dataform (for example "PG ERP Stock", `Is Simulated`) and grants for the roles that accept terms. That is outside this session's authorisation (additive field and list changes only; no grant changes).
+- **Open for the controller:** Phase 6's carry "replace the simulated ERP stock table with a read from the ERP dataform" needs that flow first (open question 11).
+- **Status:** open
+
+### Apply path for additive changes: `tooling/kf/apply-delta.mjs`
+- **Why not `apply-v1.mjs --apply`:** a full re-apply would re-POST 55 list item sets, re-publish every process, re-run the Dispute caseflow swap and re-POST 212 grants. That is hundreds of writes under the tenant's Cloudflare limit, and it touches grants.
+- **What the runner does:** it rebuilds the live IR (git 4d2ee72) and the new IR with the engine, exactly as `applyIR` does.
+  - **Gates:** the base must hash to `apply-state.json`'s manifest for all 37 flows, and it did. The diff must be append-only: new entities, and arrays that only gain ids; no removal and no scalar change.
+  - **Merge:** it 3-way merges the new entities onto each live draft, which keeps the live C3 back-refs and the comparison fix.
+  - **Per changed process:** PUT the draft, fixStepPerms, gate the read-back, publish, read back.
+  - **Afterwards:** it updates the manifest hash, so a later `apply-v1.mjs` run skips those flows.
+- **Result (2026-09-25 10:43–10:48 UTC, `apply-delta-report.json`):**
+  - 2 list operations were written and read back (PG Issue Type 7/7; PG AI State created, 4/4).
+  - 14 flows got draft 200 and publish 200, with every new field in the model and resolved.
+  - C3: PG Envelope Request 93/93 and PG Promotion 1,184/1,184 Permission entities linked.
+  - 88 requests at a 3 s gap, with 0 Cloudflare challenges.
+- **Status:** applied

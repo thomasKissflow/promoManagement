@@ -256,7 +256,8 @@
     "Missing Display",
     "Out of Stock",
     "Planogram",
-    "Other"
+    "Other",
+    "Missing SKUs"
    ]
   },
   {
@@ -546,6 +547,15 @@
     "Pass",
     "Fail",
     "Not Run"
+   ]
+  },
+  {
+   "name": "PG AI State",
+   "items": [
+    "Ready",
+    "Preview",
+    "Stale",
+    "Unavailable"
    ]
   }
  ],
@@ -851,6 +861,11 @@
      "id": "Is_Active",
      "name": "Is Active",
      "type": "Boolean"
+    },
+    {
+     "id": "Retail_Group",
+     "name": "Retail Group",
+     "type": "Text"
     }
    ]
   },
@@ -1091,6 +1106,11 @@
      "id": "Is_Active",
      "name": "Is Active",
      "type": "Boolean"
+    },
+    {
+     "id": "Short_Name",
+     "name": "Short Name",
+     "type": "Text"
     }
    ]
   },
@@ -1577,6 +1597,11 @@
      "id": "Positions_Updated_At",
      "name": "Positions Updated At",
      "type": "DateTime"
+    },
+    {
+     "id": "Brand_Codes",
+     "name": "Brand Codes",
+     "type": "Text"
     }
    ]
   },
@@ -1831,6 +1856,18 @@
      "name": "Activated On",
      "type": "Date",
      "section": "Activation"
+    },
+    {
+     "id": "Request_Reference",
+     "name": "Request Reference",
+     "type": "Text",
+     "section": "Request"
+    },
+    {
+     "id": "Brand_Codes",
+     "name": "Brand Codes",
+     "type": "Text",
+     "section": "Request"
     }
    ]
   },
@@ -2348,6 +2385,48 @@
      "name": "Next-Cycle Draft Id",
      "type": "Text",
      "section": "Review"
+    },
+    {
+     "id": "Store_Codes",
+     "name": "Store Codes",
+     "type": "Textarea",
+     "section": "Plan"
+    },
+    {
+     "id": "On_Hold",
+     "name": "On Hold",
+     "type": "Boolean",
+     "section": "Plan"
+    },
+    {
+     "id": "Held_By",
+     "name": "Held By",
+     "type": "Text",
+     "section": "Plan"
+    },
+    {
+     "id": "Held_At",
+     "name": "Held At",
+     "type": "DateTime",
+     "section": "Plan"
+    },
+    {
+     "id": "Hold_Reason",
+     "name": "Hold Reason",
+     "type": "Textarea",
+     "section": "Plan"
+    },
+    {
+     "id": "Requested_Spend",
+     "name": "Requested Spend",
+     "type": "Number",
+     "section": "Routing"
+    },
+    {
+     "id": "Terms_Generated_At",
+     "name": "Terms Generated At",
+     "type": "DateTime",
+     "section": "Terms"
     }
    ]
   },
@@ -2660,6 +2739,16 @@
      "id": "Line_Reason",
      "name": "Line Reason",
      "type": "Textarea"
+    },
+    {
+     "id": "Unit_Rate",
+     "name": "Unit Rate",
+     "type": "Number"
+    },
+    {
+     "id": "Target_Quantity",
+     "name": "Target Quantity",
+     "type": "Number"
     }
    ]
   },
@@ -2793,6 +2882,16 @@
      "id": "Readiness_Notes",
      "name": "Readiness Notes",
      "type": "Textarea"
+    },
+    {
+     "id": "Stock_Checked_At",
+     "name": "Stock Checked At",
+     "type": "DateTime"
+    },
+    {
+     "id": "Received_At",
+     "name": "Received At",
+     "type": "DateTime"
     }
    ]
   },
@@ -2929,6 +3028,31 @@
      "id": "Last_Nudged_At",
      "name": "Last Nudged At",
      "type": "DateTime"
+    },
+    {
+     "id": "Scheduled_For",
+     "name": "Scheduled For",
+     "type": "DateTime"
+    },
+    {
+     "id": "Checklist_JSON",
+     "name": "Checklist JSON",
+     "type": "Textarea"
+    },
+    {
+     "id": "Issue_Owner",
+     "name": "Issue Owner",
+     "type": "Text"
+    },
+    {
+     "id": "Updates_JSON",
+     "name": "Updates JSON",
+     "type": "Textarea"
+    },
+    {
+     "id": "Nudges_JSON",
+     "name": "Nudges JSON",
+     "type": "Textarea"
     }
    ]
   },
@@ -3110,6 +3234,17 @@
      "id": "AI_Generated_At",
      "name": "AI Generated At",
      "type": "DateTime"
+    },
+    {
+     "id": "Check_Source",
+     "name": "Check Source",
+     "type": "Select",
+     "referredList": "PG AI Tag"
+    },
+    {
+     "id": "Illustration_JSON",
+     "name": "Illustration JSON",
+     "type": "Textarea"
     }
    ]
   },
@@ -3574,6 +3709,11 @@
      "id": "Reversal_Reason",
      "name": "Reversal Reason",
      "type": "Textarea"
+    },
+    {
+     "id": "Allocations_JSON",
+     "name": "Allocations JSON",
+     "type": "Textarea"
     }
    ]
   },
@@ -3809,6 +3949,31 @@
        "type": "Text"
       }
      ]
+    },
+    {
+     "id": "Retailer_Line_Reference",
+     "name": "Retailer Line Reference",
+     "type": "Text"
+    },
+    {
+     "id": "Promotion_Line_Refs",
+     "name": "Promotion Line Refs",
+     "type": "Textarea"
+    },
+    {
+     "id": "Store_Codes",
+     "name": "Store Codes",
+     "type": "Textarea"
+    },
+    {
+     "id": "Period_From",
+     "name": "Period From",
+     "type": "Date"
+    },
+    {
+     "id": "Period_To",
+     "name": "Period To",
+     "type": "Date"
     }
    ]
   },
@@ -4402,6 +4567,16 @@
      "id": "AI_Generated_At",
      "name": "AI Generated At",
      "type": "DateTime"
+    },
+    {
+     "id": "Store_Codes",
+     "name": "Store Codes",
+     "type": "Textarea"
+    },
+    {
+     "id": "Thread_JSON",
+     "name": "Thread JSON",
+     "type": "Textarea"
     }
    ]
   },
@@ -4967,6 +5142,16 @@
      "name": "Nudge Status",
      "type": "Select",
      "referredList": "PG Nudge Status"
+    },
+    {
+     "id": "Tokens_Total",
+     "name": "Tokens Total",
+     "type": "Number"
+    },
+    {
+     "id": "Records_Touched_JSON",
+     "name": "Records Touched JSON",
+     "type": "Textarea"
     }
    ]
   },
@@ -5079,6 +5264,12 @@
      "id": "Generated_By_Name",
      "name": "Generated By Name",
      "type": "Text"
+    },
+    {
+     "id": "AI_State",
+     "name": "AI State",
+     "type": "Select",
+     "referredList": "PG AI State"
     }
    ]
   },
