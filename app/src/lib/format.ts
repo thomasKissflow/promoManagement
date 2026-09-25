@@ -60,9 +60,14 @@ export function formatDateAr(iso: string): string {
   return `${p.d} ${MONTHS_AR[p.mo - 1]} ${p.y}`;
 }
 
+/**
+ * Date and time in Dubai. A value at exactly 00:00 is read as a calendar day, not a time: a Kissflow Date field keeps no
+ * time of day, so it shows as the day alone rather than a made-up midnight.
+ */
 export function formatDateTime(iso: string): string {
   const p = dubaiParts(iso);
-  return `${p.d} ${MONTHS[p.mo - 1]} ${p.y}, ${p.h}:${p.mi}`;
+  const day = `${p.d} ${MONTHS[p.mo - 1]} ${p.y}`;
+  return p.h === "00" && p.mi === "00" ? day : `${day}, ${p.h}:${p.mi}`;
 }
 
 export function relativeTime(iso: string, nowMs: number): string {

@@ -142,4 +142,17 @@ describe("rows left out of the world", () => {
     expect(world.activity.map((a) => a.id)).not.toContain("ACT-9999");
     expect(ids.statusIds.get("Raised")).toBe("Status_x1");
   });
+  it("dates a scorecard with no activity row from its first AI output (the verdict written when the review opens), else the promotion's end", () => {
+    const raw = sample();
+    raw.scorecard = [
+      { _id: "kSc1", Scorecard_Title: "SC-PRM-2026-0131 · Spring Water Summer Stack", Promotion: r("kPrm"), Scorecard_Scope: "Overall" },
+      { _id: "kSc2", Scorecard_Title: "SC-PRM-2026-0132 · Spring Water Summer Stack", Promotion: r("kPrm"), Scorecard_Scope: "Overall" }
+    ];
+    raw.aiOutput = [
+      { _id: "kAi1", Output_Title: "AI-RV-SC-PRM-2026-0131 · F10 Review Verdict", AI_Feature: "F10 Review Verdict", Record_Type: "Scorecard", Record_Number: "SC-PRM-2026-0131", AI_Tag: "AI + rules", Output_Text: "Verdict", Generated_At: "2026-08-03T22:30:00Z" }
+    ];
+    const { world } = inverse(raw);
+    expect(world.scorecards.find((s) => s.id === "SC-PRM-2026-0131")?.createdAt).toBe("2026-08-04T02:30:00+04:00");
+    expect(world.scorecards.find((s) => s.id === "SC-PRM-2026-0132")?.createdAt).toBe("2026-07-31T00:00:00+04:00");
+  });
 });

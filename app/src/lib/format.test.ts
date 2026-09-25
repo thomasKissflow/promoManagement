@@ -27,6 +27,10 @@ describe("dates (Asia/Dubai)", () => {
   it("formats a date", () => expect(formatDate("2026-09-24T05:00:00Z")).toBe("24 Sep 2026"));
   it("shifts to Dubai time across midnight UTC", () => expect(formatDate("2026-09-23T21:30:00Z")).toBe("24 Sep 2026"));
   it("formats date and time", () => expect(formatDateTime("2026-09-24T10:05:00Z")).toBe("24 Sep 2026, 14:05"));
+  it("shows a calendar day (a Kissflow Date field) without a made-up midnight", () => {
+    expect(formatDateTime("2026-08-19T00:00:00+04:00")).toBe("19 Aug 2026");
+    expect(formatDateTime("2026-08-19T00:01:00+04:00")).toBe("19 Aug 2026, 00:01");
+  });
   it("formats the Arabic side of a bilingual document in Dubai time", () => expect(formatDateAr("2027-02-07T21:30:00Z")).toBe("8 فبراير 2027"));
 });
 

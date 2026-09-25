@@ -54,7 +54,7 @@ export const RECONSTRUCTED: readonly string[] = [
   "creditNotes: one per settlement, issued at the settlement instant",
   "claimPacks.draftedBy / draftedAt / submittedAt / confirmedById: the claimPack.* activity rows and the Principal Reporter's run",
   "paymentConfirmations.proofDocumentName: blank (Payment_Proof is an attachment, not seeded); recordedById: the claimPack.paid activity row, else the first Claims Analyst",
-  "scorecards.createdAt: the earliest scorecard activity row, else the promotion's end; finalisedById: the scorecard.finalised row, else the owner",
+  "scorecards.createdAt: the earliest scorecard activity row, else its earliest AI output, else the promotion's end; finalisedById: the scorecard.finalised row, else the owner",
   "evidence.override.check / at: the evidence.overridden activity row, else the first non-passing check and the capture time",
   "agentRuns.outcome of an undone run: done (Kissflow stores Undone instead)"
 ];
@@ -750,13 +750,17 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean } = {}): In
   }
 
   // ── learning ──────────────────────────────────────────────────────────────────────────────────────────────────
+  // A scorecard has no created field: its first activity row, else its first AI output (the review verdict is written
+  // when the review opens), else the promotion's end date.
+  const firstAiOn = (r: RecordRef): string | null =>
+    w.aiOutputs.filter((o) => o.recordRef.kind === r.kind && o.recordRef.id === r.id && o.generatedAt !== "").map((o) => o.generatedAt).sort()[0] ?? null;
   for (const { id, row } of all("scorecard")) {
     const promotionId = ref(row.Promotion, "promotion") ?? "";
     const finalised = lastAct(id, ["scorecard.finalised"]);
     const reviewedOn = date(row.Reviewed_On);
     const final = reviewedOn !== null || finalised !== null;
     w.scorecards.push({
-      id, promotionId, status: final ? "final" : "draft", createdAt: activityFor(id, () => true)[0]?.at ?? promotion(promotionId)?.end ?? "", finalisedAt: final ? (finalised?.at ?? reviewedOn) : null,
+      id, promotionId, status: final ? "final" : "draft", createdAt: activityFor(id, () => true)[0]?.at ?? firstAiOn({ kind: "scorecard", id }) ?? promotion(promotionId)?.end ?? "", finalisedAt: final ? (finalised?.at ?? reviewedOn) : null,
       finalisedById: final ? (humanOf(finalised) ?? promotion(promotionId)?.ownerId ?? null) : null, verdictId: aiOutputFor("review_verdict", { kind: "scorecard", id })?.id ?? null
     } satisfies Scorecard);
   }
