@@ -26,7 +26,8 @@ export function executionWrites(s: DemoStore): Omit<ExecutionApi, "terms" | "rea
       s.write(["storeReadiness"], (w) => {
         wholeQty(input.confirmedQty);
         const r = must(w.storeReadiness.find((x) => x.id === id), `Readiness ${id}`);
-        if (s.nowIso() > r.confirmBy) refuse("The confirmation window has closed.");
+        // Closed at the deadline itself, the instant the Deadline Shepherd (2C) locks the window.
+        if (s.nowIso() >= r.confirmBy) refuse("The confirmation window has closed.");
         r.confirmedQty = input.confirmedQty;
         r.confirmedAt = s.nowIso();
         log(w, s.nowIso(), human(input.byPersonId), "readiness.confirmed", { kind: "storeReadiness", id }, `Confirmed ${input.confirmedQty} cases`);

@@ -10,6 +10,8 @@ import type { DemoStore } from "./store";
 const OPEN = new Set<Dispute["status"]>(["raised", "with_retailer", "responded"]);
 /** A pack still in play (not yet confirmed, paid or withdrawn): a promotion sits in at most one of these. */
 const LIVE_PACK = new Set<ClaimPack["status"]>(["draft", "submitted", "disputed"]);
+/** Money compared in whole fils, so float noise from sums and differences (168,000 − 122,181.82) never refuses an exact amount. */
+const fils = (x: number) => Math.round(x * 100);
 
 function refreshClaimStatus(w: World, claimId: string): void {
   const c = must(w.claims.find((x) => x.id === claimId), `Claim ${claimId}`);
@@ -61,7 +63,7 @@ export function claimWrites(s: DemoStore): Pick<ClaimsApi, "ingestDocument" | "r
         const claim = must(w.claims.find((c) => c.id === line.claimId), `Claim ${line.claimId}`);
         if (claim.status === "void") refuse(`${claim.id} is void.`);
         const open = undecidedAmount(line);
-        if (!(input.amount > 0) || input.amount > open) invalid(`The amount must be more than zero and at most the undecided ${formatAed(open)}.`);
+        if (!(input.amount > 0) || fils(input.amount) > fils(open)) invalid(`The amount must be more than zero and at most the undecided ${formatAed(open)}.`);
         const now = s.nowIso();
         let dispute: Dispute | null = null;
         if (input.action === "accept") line.acceptedAmount = roundMoney(line.acceptedAmount + input.amount);
@@ -123,7 +125,6 @@ export function disputeWrites(s: DemoStore): Omit<DisputesApi, "list" | "get"> {
       s.write(["disputes", "claimLines", "claims", "claimPacks"], (w) => {
         const d = open(w, id);
         const parts = [input.recovered, input.accepted, input.writtenOff];
-        const fils = (x: number) => Math.round(x * 100);
         if (parts.some((x) => !(x >= 0)) || fils(parts.reduce((a, b) => a + b, 0)) !== fils(d.amount)) invalid(`Recovered, accepted and written off must add up to ${formatAed(d.amount)}.`);
         if (d.claimLineId !== null) {
           const line = must(w.claimLines.find((l) => l.id === d.claimLineId), `Claim line ${d.claimLineId}`);
@@ -156,7 +157,7 @@ export function settlementWrites(s: DemoStore): Omit<SettlementsApi, "list" | "c
         for (const a of input.allocations) {
           const line = must(w.claimLines.find((l) => l.id === a.lineId && l.claimId === claim.id), `Line ${a.lineId} on ${claim.id}`);
           const room = line.acceptedAmount - settledAmount(w, line.id);
-          if (!(a.amount > 0) || a.amount > room) invalid(`${line.id} has ${formatAed(room)} accepted and not yet settled.`);
+          if (!(a.amount > 0) || fils(a.amount) > fils(room)) invalid(`${line.id} has ${formatAed(room)} accepted and not yet settled.`);
         }
         const now = s.nowIso();
         const year = now.slice(0, 4);

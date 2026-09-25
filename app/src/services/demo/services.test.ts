@@ -13,6 +13,9 @@ const faisal: Actor = { kind: "human", personId: "ps-faisal" };
 function make(storage: KeyValueStore = memoryStore()): DemoServices {
   return createDemoServices({ clock: { now: () => Date.parse(DEMO_DESIGN_NOW), worldOffsetMs: 0 }, storage });
 }
+function makeAt(iso: string): DemoServices {
+  return createDemoServices({ clock: { now: () => Date.parse(iso), worldOffsetMs: 0 }, storage: memoryStore() });
+}
 function intact(svc: DemoServices): void {
   expect(integrityErrors(svc.debugWorld())).toEqual([]);
 }
@@ -147,6 +150,17 @@ describe("demo services: execution", () => {
   });
 });
 
+describe("demo services: the readiness lock matches the Deadline Shepherd", () => {
+  it("refuses a confirmation at the deadline itself (the Shepherd locks at the deadline) and takes one a second before", async () => {
+    const confirmBy = make().debugWorld().storeReadiness.find((r) => r.id === "RD-2026-0153-jvc")?.confirmBy;
+    expect(confirmBy).toBe("2026-09-27T18:00:00+04:00");
+    await expect(makeAt("2026-09-27T18:00:00+04:00").execution.confirmReadiness("RD-2026-0153-jvc", { byPersonId: "ps-faisal", confirmedQty: 900 })).rejects.toMatchObject({ code: "invalid_state", message: "The confirmation window has closed." });
+    const early = makeAt("2026-09-27T17:59:59+04:00");
+    expect((await early.execution.confirmReadiness("RD-2026-0153-jvc", { byPersonId: "ps-faisal", confirmedQty: 900 })).confirmedQty).toBe(900);
+    intact(early);
+  });
+});
+
 describe("demo services: claims, disputes and settlements", () => {
   it("runs Acts 2–3: 58,800 disputed, 46,800 recovered, 12,000 accepted on new evidence, then settles and closes", async () => {
     const svc = make();
@@ -168,6 +182,24 @@ describe("demo services: claims, disputes and settlements", () => {
     const { settlement, creditNote } = await svc.settlements.approve({ claimId: "DN-PG-2291", allocations: [{ lineId: l4.id, amount: l4.acceptedAmount }], by: mariam });
     expect([settlement.amount, creditNote.amount, settlement.erpPosting]).toEqual([144_000, 144_000, "queued"]);
     expect((await svc.claims.get("DN-PG-2291"))?.status).toBe("closed");
+    intact(svc);
+  });
+  it("compares the money guards in fils: on an uneven split (11 stores, 3 blocked) the proven share and the rest both go through", async () => {
+    const svc = make();
+    const claimed = 168_000;
+    const accepted = Math.round(((claimed * 8) / 11) * 100) / 100;
+    const rest = Math.round((claimed - accepted) * 100) / 100;
+    // 168,000 − 122,181.82 is 45,818.17999… as a float: the raw guards would refuse the 45,818.18 a person types.
+    expect([accepted, rest, claimed - accepted < rest]).toEqual([122_181.82, 45_818.18, true]);
+    await svc.claims.decideLine({ lineId: "DN-PG-2291-L4", action: "accept", amount: accepted, by: mariam });
+    const { dispute } = await svc.claims.decideLine({ lineId: "DN-PG-2291-L4", action: "dispute", amount: rest, by: mariam, dispute: { reason: "missing_evidence", slaDays: 10 } });
+    if (dispute === null) throw new Error("dispute missing");
+    await svc.settlements.approve({ claimId: "DN-PG-2291", allocations: [{ lineId: "DN-PG-2291-L4", amount: accepted }], by: mariam });
+    // Palmgate proves the 3 stores: the dispute closes as accepted, and the rest is settled against the new room.
+    await svc.disputes.resolve(dispute.id, { byPersonId: "ps-mariam", recovered: 0, accepted: rest, writtenOff: 0 });
+    const { settlement } = await svc.settlements.approve({ claimId: "DN-PG-2291", allocations: [{ lineId: "DN-PG-2291-L4", amount: rest }], by: mariam });
+    expect(settlement.amount).toBe(rest);
+    await refusedWith(svc.settlements.approve({ claimId: "DN-PG-2291", allocations: [{ lineId: "DN-PG-2291-L4", amount: 0.01 }], by: mariam }), "invalid_input");
     intact(svc);
   });
   it("refuses a settlement that names a line twice, so two allocations can never over-pay it", async () => {
