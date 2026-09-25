@@ -115,11 +115,12 @@ export function shelfScene(seed: string, opts: ShelfOptions): ShelfScene {
  * The AiCard footer. A preview that carries a stored text (the scope's "stored or illustrative text") says so and names
  * its basis, so a reader never takes it for a live model call.
  */
-export function aiFooter(p: { state: AiState; model?: string; basis?: string; generatedAt?: string; now: number; connectsIn?: string; stored?: boolean }): string {
+export function aiFooter(p: { state: AiState; model?: string; basis?: string; generatedAt?: string; now: number; connectsIn?: string; stored?: boolean; illustrative?: boolean }): string {
   if (p.state === "preview") {
     const head = `AI preview · connects in ${p.connectsIn ?? "Phase 7"}`;
     if (p.stored !== true) return head;
-    return [head, "stored text", ...(p.basis !== undefined ? [`basis: ${p.basis}`] : [])].join(" · ");
+    // An illustrative text is written by code from the computed facts to show what the model will write: never model output.
+    return [head, p.illustrative === true ? "illustrative text written from the computed facts, not model output" : "stored text", ...(p.basis !== undefined ? [`basis: ${p.basis}`] : [])].join(" · ");
   }
   if (p.state === "unavailable") return "AI unavailable · showing computed facts only";
   const parts = [p.model ?? "Gemini"];

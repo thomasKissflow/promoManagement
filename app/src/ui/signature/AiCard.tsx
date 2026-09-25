@@ -15,11 +15,13 @@ export interface AiCardProps {
   sources?: ReactNode;
   now?: number;
   connectsIn?: string;
+  /** A preview whose text is illustrative, written by code from the computed facts (2E scope), not a stored model output. */
+  illustrative?: boolean;
   className?: string;
 }
 
 /** AI output only (teal is reserved for it). Full hairline border, no side stripe. */
-export function AiCard({ title, tag = "AI", state, children, basis, model, generatedAt, rulesVerdict, sources, now, connectsIn, className }: AiCardProps) {
+export function AiCard({ title, tag = "AI", state, children, basis, model, generatedAt, rulesVerdict, sources, now, connectsIn, illustrative, className }: AiCardProps) {
   const clockNow = useNow();
   // A preview may carry a stored or illustrative text (2E scope): it shows, and the footer says it is stored.
   const storedPreview = state === "preview" && children !== undefined;
@@ -35,7 +37,7 @@ export function AiCard({ title, tag = "AI", state, children, basis, model, gener
       {state === "preview" && !storedPreview && <p className="leading-relaxed text-ink">This is where the model&apos;s explanation appears once AI is connected. Nothing shown here is AI output yet.</p>}
       {state === "unavailable" && <p className="leading-relaxed text-ink">The model can&apos;t be reached. The computed facts on this screen are unaffected.</p>}
       <footer className="mt-2 flex flex-wrap items-center gap-x-3 text-xs text-muted">
-        <span>{aiFooter({ state, model, basis, generatedAt, now: now ?? clockNow, connectsIn, stored: storedPreview })}</span>
+        <span>{aiFooter({ state, model, basis, generatedAt, now: now ?? clockNow, connectsIn, stored: storedPreview, illustrative })}</span>
         {sources !== undefined && showBody && (
           <details className="group">
             <summary className="cursor-pointer text-ai hover:underline">Sources</summary>
