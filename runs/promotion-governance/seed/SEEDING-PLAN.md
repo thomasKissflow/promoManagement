@@ -1,13 +1,29 @@
-# Phase 5 seeding plan: dry run (offline)
+# Phase 5 seeding plan
 
-**Status (2026-09-25):** the pipeline is built and runs end to end without calling Kissflow. It produces 34 payload files with **5,599 rows** in dependency order.
+**Status (2026-09-25, after the gap check):**
+- **IR v1.1 is live.** 34 additive fields and the PG AI State list were added (decisions GATE-16 to GATE-25; `tooling/kf/apply-delta.mjs`). The audit is clean.
+- **The seed is re-exported and rebuilt.** 34 payload files hold **5,599 rows**. Validation is **PASS with 0 errors and 0 warnings** against the live IR.
+- **The live runner `tooling/kf/seed/seed-live.mjs` is built and trialled** on 130 rows (the "Live run" section below).
+- **The full run is not done.** The controller runs it. One blocker must be ruled on first (the "Blocker" section).
 
-**Validation: PASS, with 0 errors and 0 warnings** (`build-payloads.mjs --strict` exits 0).
+The rest of this section records the offline dry run that came before (ff45032 → 9f42546).
+
+**Offline validation: PASS, with 0 errors and 0 warnings** (`build-payloads.mjs --strict` exits 0).
 - **Before the fix:** the first dry-run (ff45032) failed with 4,877 errors from **5 root causes**, plus 8 `step.scope` warnings and one type mismatch.
 - **The fix:** the controller ruled on each one. The IR, its slices and the map were fixed offline (decisions GATE-09 to GATE-15).
 - **Info items:** 8 `step.scope.accepted` (listed below) and 3 `flow.empty`.
 
 No Kissflow call was made, `.env` was never read, and nothing in the main checkout was written.
+
+## Date frame: Kissflow holds the design-date world
+
+- **The seed is the unshifted world.** `export-seed.mjs` calls `buildSeedWorld()` and never shifts it. Every instant sits around the design instant `DEMO_DESIGN_NOW = 2026-09-24T09:00:00+04:00`. The UI's `SEED_VERSION` is unchanged (25261817), and the re-export on 2026-09-25 is byte-identical to the committed `seed-world.json` and `derived.json`.
+- **The demo UI re-dates at runtime.** `app/src/demo/clock.ts` `worldOffsetMs()` takes the whole Dubai days between the design day and today, and `app/src/seed/shift.ts` `shiftWorld()` moves every canonical Dubai ISO string by that offset. Gaps and times of day survive.
+- **Phase 6 must apply the same whole-day offset on read, and un-shift on write,** so Kissflow stays in one time frame. To prepare a hydrated `World` for `shiftWorld`:
+  - a Kissflow **Date** (`YYYY-MM-DD`, a Dubai calendar day) becomes `YYYY-MM-DDT00:00:00+04:00`;
+  - a **DateTime** (stored UTC, no milliseconds) becomes canonical Dubai `+04:00`;
+  - the **`… JSON` fields** (`Checklist JSON`, `Updates JSON`, `Nudges JSON`, `Thread JSON`, `Allocations JSON`, `Records Touched JSON`, `Output JSON`, `Inputs JSON`) already hold canonical Dubai ISO strings, so `shiftWorld` moves them once they are parsed.
+- **Whole days keep Date fields exact.** A shifted Date is still a calendar day, never a half day.
 
 ## How to run
 
@@ -59,6 +75,25 @@ node tooling/kf/seed/build-payloads.mjs --strict   # same, exits 1 while validat
 | agentRuns, aiOutputs, activity | 3 dataforms | 162 | soft keys: Record_Type, Record_Id (`$kfId`) and Record_Number |
 | erpInvoices, sellOut | PG ERP Invoice, PG Sell-Out | 936 + 3,744 | **seeded** (blueprint ARCH-24: simulated facts are dataforms labelled `Is_Simulated`). Both are per retail partner, with Store left blank (GATE-09 / GATE-10) |
 | aiConversations | — | 0 | **not seeded**: the seed has 0 records; the copilot writes them at runtime |
+
+**Fields added by the gap check (GATE-16 to GATE-23), and what the map writes into them:**
+- **PG Promotion** (24 rows):
+  - `Store Codes` (the scope; 24 rows) and the hold fields `On Hold`, `Held By`, `Held At`, `Hold Reason` (none held in the seed), all in Plan;
+  - `Requested Spend` (Routing, 21 rows);
+  - `Terms Generated At` (Terms, 15 rows).
+- **PG Envelope Request:** `Request Reference` (now its business key) and `Brand Codes`. **PG Support Envelope:** `Brand Codes`.
+- **PG Promotion Line:** `Unit Rate` (244 rows) and `Target Quantity` (176).
+- **PG Store Readiness:** `Stock Checked At` (42) and `Received At` (28).
+- **PG Store Visit:** `Scheduled For`, `Checklist JSON` (86 each). `Updates JSON` / `Nudges JSON` and the latest `Issue …` / `Nudge …` values are mapped; the seed has none.
+- **PG Evidence:** `Check Source` (AI or Rules) and `Illustration JSON` (79 each).
+- **PG Claim Line:** `Retailer Line Reference`, `Promotion Line Refs`, `Period From`, `Period To` (26 each), `Store Codes` (5).
+- **PG Settlement:** `Allocations JSON` (14).
+- **PG Dispute:** `Thread JSON` (5) and `Store Codes` (1).
+- **PG Agent Run:** `Tokens Total` (24) and `Records Touched JSON` (37).
+- **PG AI Output:** `AI State` (7). The next-cycle recommendation rides in its rationale row's `Output JSON` (1).
+- **PG Retail Partner:** `Retail Group`. **PG Mechanic:** `Short Name`.
+
+`validation.json → seedFieldsNotWritten` now lists only what the map deliberately leaves out: ids kept in titles or references, and the fields GATE-24 rules UI-only. The one exception is `erpInvoices.principalId`, which is derivable.
 
 **Flows left empty (no seed source):** PG Envelope Allocation, PG Plan Change and PG AI Conversation.
 
@@ -142,6 +177,8 @@ Conditional steps are evaluated from the payload:
 
 ## Scope estimate for the live step
 
+*Offline estimate from the dry run at `--gap 1500`. The live figure at `--gap 3000` is in "Full run" below.*
+
 **About 940 sequential requests** (re-computed after the fix: unchanged). The extra envelope row fits in the same Support Envelope batch, and `Committed_Slots` is written in step updates that already happen. At `--gap 1500` that is about 24 minutes of pacing, excluding retries and Cloudflare cool-downs.
 
 | Kind | Requests | Basis |
@@ -154,29 +191,95 @@ Conditional steps are evaluated from the payload:
 | Board | 1 + 9 | caseflow draft read for status ids; one move per hop |
 | Read-back | 105 | every flow read back once (dataform pages; one GET per process item and per card) |
 
-## What's left for the live step (not built here)
+## Live run: `tooling/kf/seed/seed-live.mjs`
 
-`tooling/kf/seed/seed-live.mjs` should:
+### What the runner does
+- **Dry run by default.** With no flag it only checks the preconditions and reads live counts. `--offline` uses no network at all. `--apply` writes.
+- **Preconditions:**
+  - `validation.json` must be PASS;
+  - every payload flow must have a server id in `runs/current/apply-state/id-map.json`;
+  - the API user must be a member of every role that acts on a selected process step (per-role GET).
+- **Phase A, create,** in payload order: masters, then parents, then children.
+  - **Dataform:** the runner reads the flow (`allitems/list`, pages of 200) and adopts rows that already exist by business key. It then batch-creates the rest with `POST /form/2/{acc}/{flow}/batch` (rows `_is_created: true`, 50 per call, sequential) and takes the ids from the echo.
+  - **Process item:** created with its StartEvent fields, then the StartEvent is submitted.
+  - **Board card:** the list is read by key first, then the card is created.
+  - **Dependencies:** a row whose reference target is not seeded yet waits and is reported.
+- **Phase B, walk.** Each process item goes to its target step as the API user, who is a member of every role. At each step:
+  - `GET …/{item}/{aiid}?_response_type=full` gives `_current_context[]`;
+  - the step's Editable fields are written with `POST …/{item}/{aiid}`;
+  - the step is submitted with `POST …/{aiid}/submit`.
+  At the target the fields are written and the item stops. Board cards move along `BOARD_PATH`.
+- **When a walk fails:** an item that cannot reach its target (a refused write or submit, an unexpected step, or a reject, since REST reject is unverified) is **left where it is and reported**. Nothing is deleted.
+- **Phase C, read-back:**
+  - **Every flow:** the live count against the ledger, and every ledger id found live.
+  - **Field values:** a sample per dataform (`--sample`, default 5) and every process item and card. References are compared by `_id`, numbers to ±0.01, instants by time value, Selects by exact string. That last check catches Selects silently dropped at create (master §3.5).
+  - **Hidden sections:** a process item's sections Hidden at its current step are not compared (`hiddenAtStep`).
+- **Ledger `seed/live-ledger.json`.** It maps business id → Kissflow item id, plus each process item's activity instance, the steps it has submitted and its walk state.
+  - It is saved after every write, so a crash or stop loses nothing.
+  - **It is also Phase 6's id map. Never delete it.**
+  - A process create or card create is marked `pending` before the call. A re-run looks for a pending item in myitems or on the board list before creating anything. `--retry-pending` is the manual override.
+- **Rate limit.** Requests start at least `--gap` ms apart (default 3000). A Cloudflare challenge pauses all traffic for 30 s × the streak. After 4 challenges in a row the run stops with exit 3 and the ledger saved. Writes retry only on 423/429. A 5xx write is never replayed: the flow is re-read and matched by key first.
+- **Report** `seed/live-report.json`: per flow (selected, adopted, created, waiting, failed, verify), per process item (target, reached, walk, error) and per card.
 
-1. **Default to dry run.** `--apply` writes.
-   - Reuse `apply-v1.mjs`'s global pacing and Cloudflare cool-down wrapper.
-   - Use `tooling/kf/client.mjs`, which retries GETs on 423/429/5xx and writes on 423/429 **only**.
-   - A write that answered 5xx may have committed, so read back and decide; never replay it blindly.
-2. **Preconditions:**
-   - the live v1 apply has run (pending Thomas's approval);
-   - flow ids are taken from `runs/current/apply-state/id-map.json`, not from the expected `slug_A00` names in the payloads;
-   - lists are populated;
-   - the API user is in all 8 roles (per-role GET verified);
-   - gaps 1–5 are fixed and `build-payloads.mjs --strict` passes. **Done on 2026-09-25** (GATE-09 to GATE-15). The live v1 apply must use this fixed IR, so re-run the online dry-run first.
-3. **Ledger:** keep a local ledger `(flow, seedId) → Kissflow _id`.
-   - Fill it from the create echoes, and on re-run from the pre-read, matched on each flow's `key`.
-   - Resolve `{$ref}` to `{_id}` and `{$kfId}` to the id string just before each write.
-   - Every write is sequential; creates are never parallel.
-4. **Phase A:** create every row in payload order.
-5. **Phase B:** walk the process items (update, then submit per step), then move the board cards. The soft keys written in step walks only need their targets to exist.
-6. **Read back:** check counts per flow and spot-check field values. Also watch for Selects silently dropped at create (master §3.5).
-7. **Unverified route:** the REST Reject for PRM-2026-0168. Probe it on a `[TEST]` item first; if it fails, leave the item at Funds Approval with its note.
-8. **Test items are rejected, never deleted.** A bad or test item is titled `[TEST]` and rejected through the workflow (process) or moved to a closed status (board). Nothing is deleted without Thomas's explicit OK.
+### Trial, 2026-09-25 (`--apply` on a small subset; logs in `runs/promotion-governance/logs/seed-trial*.log`)
+**Rows created:** 130 created, all read back. 0 Cloudflare challenges.
+
+| Flow | Created | Read back |
+|---|---|---|
+| PG Principal | 3 | 3/3 live, sample 0 mismatches |
+| PG Category | 9 | 9/9, 0 |
+| PG Retail Partner | 3 | 3/3, 0 |
+| PG Mechanic | 8 | 8/8, 0 |
+| PG Seasonal Window | 14 | 14/14, 0 |
+| PG Brand | 6 | 6/6, 0 |
+| PG SKU | 24 | 24/24, 0 |
+| PG Person | 18 | 18/18, 0 |
+| PG Store | 28 | 28/28, 0 |
+| PG Trade Budget | 6 | 6/6, 0 |
+| PG Support Envelope | 7 | 7/7, 0 (includes the Requested row `env-er-2026-017`) |
+| PG Promotion | 1 (PRM-2026-0153) | fields 0 mismatches; **not at target** (see Blocker) |
+| PG Promotion Line | 1 (PRM-2026-0153-L1, a dataform child of the process item) | 1/1, 0 |
+| PG Envelope Request | 1 (ER-2026-004) | **walked to Closed**: Request → Principal Approval (2 fields written) → Activation → Completed; 0 mismatches |
+
+**PRM-2026-0153** (target: Stock Readiness):
+- It was created with its Proposal and Plan fields and submitted.
+- Both parallel arms, Principal Agreement and Retail Partner Agreement, were written and submitted.
+- At Build the update was refused (next section). **The item is left at Build.**
+
+**Re-run check:** an offline run on the same selection finds every row in the ledger (0 writes).
+
+### Blocker: step-level "Mandatory" fields cannot be written over REST
+- **The error:** at PG Promotion Build, `POST …/{item}/{aiid}` answered `400 PermissionDeniedToUpdate` for `Authority_Required` and `Required_Authority_Level`. These are the only two fields whose Build Permission is `Mandatory` (GATE-02). In the same call, the Editable `Required_Authority_Label` and `Requested_Spend` were fine, and the whole update was rejected.
+- **Other fields in the same state:** `Write_off_Amount` is Mandatory at PG Claim Validation. PG Plan Change's two routing helpers are Mandatory at its request step.
+- **Impact on the full run:** 21 of 24 promotions stop at Build (every target past Proposal). All 12 claims stop at Validation. Their dataform children are still created. The Custom UI's Build and Validation writes in Phase 6 would hit the same refusal.
+- **Not done:** step permissions were not changed. That is outside this session's authorisation, so no workaround was used (no admin route).
+- **Proposed fix, needing the controller's approval:**
+  - set those 5 Permission entities to `Editable` (PG Promotion Build ×2, PG Plan Change ×2, PG Claim Validation ×1), with the same edit in the IR;
+  - the UI keeps enforcing the value, and always writes 0 when none.
+  - After the fix, re-run the same command: blocked walks resume from the item's current step.
+
+### Full run (the controller runs it)
+From the backend worktree, in the background:
+
+```
+node tooling/kf/seed/seed-live.mjs --apply --gap 3000 > runs/promotion-governance/logs/seed-full.log 2>&1; echo "exit $?" >> runs/promotion-governance/logs/seed-full.log
+```
+
+- **Scope:** the command seeds every payload flow. The 130 trial rows are already in the ledger and are skipped.
+- **Expected duration:** about 934 requests (571 writes) in total. That covers every remaining create and walk, plus the read-back (one list read per dataform page, one GET per process item and card). At `--gap 3000` that is about **47–50 minutes**, plus 30 s per Cloudflare pause. Today's runs hit 0 challenges in about 340 requests at that gap.
+- **Before the Blocker is fixed:** fewer requests, because walks stop at Build and Validation.
+- **Dry run first (read-only, a few minutes):** `node tooling/kf/seed/seed-live.mjs`
+- **Resume:** re-run the same command.
+  - The ledger skips done rows.
+  - Adopts rows that exist live but are not in the ledger.
+  - Resumes each walk from the item's current step.
+  - Exit 3 means Cloudflare stopped the run: wait about 15 minutes and re-run.
+  - Exit 1 means a flow failed or a walk blocked: read `seed/live-report.json`, fix the cause, and re-run.
+- **Partial runs:**
+  - `--only "PG Claim,PG Claim Line"` or `--only 24,27` selects flows;
+  - `--ids "PG Promotion:PRM-2026-0142"` restricts one flow to named rows;
+  - `--phase walk` or `--phase verify` runs one phase alone.
+- **Never delete** `seed/live-ledger.json`. A bad seeded record is corrected in place or rejected through its workflow, never deleted.
 
 ## Open questions
 
@@ -190,9 +293,9 @@ Conditional steps are evaluated from the payload:
 - **Requested envelope vs the UI** (GATE-13):
   - Kissflow now holds a Requested envelope `env-er-2026-017` (cap AED 2.6M, commitments 0) that the UI world does not have. The UI creates the envelope only on approval (`decideRequest`).
   - The Kissflow services must flip that row at Activation, and every envelope list or total must filter on status. Otherwise it would read as 2.6M available.
-- **Small IR additions** would stop data loss (listed in `seedFieldsNotWritten`):
-  - Promotion Line has no target quantity or generic unit rate;
-  - Claim Line has only single-valued plan-line and store references, and no retailer line reference (which the duplicate rule uses);
-  - Envelope Request has no reference field for the ER id;
-  - Evidence has nowhere to store the illustration spec.
-- **Dispute threads** could go to board card notes (`POST …/{item}/note`), but that shape is unverified.
+- **Resolved by the gap check (GATE-16 to GATE-23):** the small IR additions listed here before, which covered Promotion Line target and rate, Claim Line references, the ER reference and the evidence illustration. Dispute threads now go to `Thread JSON`, not to card notes.
+- **Open:**
+  - the Mandatory blocker above;
+  - simulated ERP stock (GATE-25, open question 11);
+  - the REST reject (PRM-2026-0168, and the withdrawn and void items, are left at their reject step and reported);
+  - whether a board card needs the starter `Summary` (the runner retries once with `Summary` on a 4xx that names it; the card create shape is untested on PG Dispute).

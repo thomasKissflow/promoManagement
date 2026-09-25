@@ -1,0 +1,741 @@
+{
+ "app": "Promotion_Management_POC_A00",
+ "createdAt": "2026-09-25T10:56:01.126Z",
+ "note": "business id (seed id) → Kissflow item id + walk progress; written by seed-live.mjs after every write. Never delete it: it is the seeding idempotency guard and Phase 6's id map.",
+ "flows": {
+  "PG Principal": {
+   "flowId": "PG_Principal_A00",
+   "rows": {
+    "pr-halden": {
+     "id": "PkEFtjlTbnvA",
+     "via": "batch",
+     "at": "2026-09-25T10:56:28.298Z"
+    },
+    "pr-orchardline": {
+     "id": "PkEFtjlU5AGb",
+     "via": "batch",
+     "at": "2026-09-25T10:56:28.298Z"
+    },
+    "pr-verdalia": {
+     "id": "PkEFtjlUHjpn",
+     "via": "batch",
+     "at": "2026-09-25T10:56:28.298Z"
+    }
+   }
+  },
+  "PG Category": {
+   "flowId": "PG_Category_A00",
+   "rows": {
+    "cat-beverages": {
+     "id": "PkEFtjrnpdB4",
+     "via": "batch",
+     "at": "2026-09-25T10:56:34.304Z"
+    },
+    "cat-snacks": {
+     "id": "PkEFtjro6PwK",
+     "via": "batch",
+     "at": "2026-09-25T10:56:34.304Z"
+    },
+    "cat-personal-care": {
+     "id": "PkEFtjroAb8O",
+     "via": "batch",
+     "at": "2026-09-25T10:56:34.304Z"
+    },
+    "cat-juices": {
+     "id": "PkEFtjroIzWW",
+     "via": "batch",
+     "at": "2026-09-25T10:56:34.304Z"
+    },
+    "cat-water": {
+     "id": "PkEFtjroNBh_",
+     "via": "batch",
+     "at": "2026-09-25T10:56:34.304Z"
+    },
+    "cat-crisps": {
+     "id": "PkEFtjroRNtd",
+     "via": "batch",
+     "at": "2026-09-25T10:56:34.304Z"
+    },
+    "cat-bars": {
+     "id": "PkEFtjroV_5h",
+     "via": "batch",
+     "at": "2026-09-25T10:56:34.304Z"
+    },
+    "cat-hair": {
+     "id": "PkEFtjroxvR9",
+     "via": "batch",
+     "at": "2026-09-25T10:56:34.304Z"
+    },
+    "cat-body": {
+     "id": "PkEFtjrp6JoH",
+     "via": "batch",
+     "at": "2026-09-25T10:56:34.304Z"
+    }
+   }
+  },
+  "PG Retail Partner": {
+   "flowId": "PG_Retail_Partner_A00",
+   "rows": {
+    "rp-palmgate": {
+     "id": "PkEFtjy8zvnp",
+     "via": "batch",
+     "at": "2026-09-25T10:56:40.290Z"
+    },
+    "rp-dunefresh": {
+     "id": "PkEFtjy9TI9H",
+     "via": "batch",
+     "at": "2026-09-25T10:56:40.290Z"
+    },
+    "rp-souqline": {
+     "id": "PkEFtjy9afXP",
+     "via": "batch",
+     "at": "2026-09-25T10:56:40.290Z"
+    }
+   }
+  },
+  "PG Mechanic": {
+   "flowId": "PG_Mechanic_A00",
+   "rows": {
+    "mech-price-off": {
+     "id": "PkEFtk4VkOuT",
+     "via": "batch",
+     "at": "2026-09-25T10:56:46.344Z"
+    },
+    "mech-foc": {
+     "id": "PkEFtk4W5Mrm",
+     "via": "batch",
+     "at": "2026-09-25T10:56:46.344Z"
+    },
+    "mech-qps": {
+     "id": "PkEFtk4WDkFu",
+     "via": "batch",
+     "at": "2026-09-25T10:56:46.344Z"
+    },
+    "mech-display": {
+     "id": "PkEFtk4WM8d2",
+     "via": "batch",
+     "at": "2026-09-25T10:56:46.344Z"
+    },
+    "mech-listing": {
+     "id": "PkEFtk4WQKp6",
+     "via": "batch",
+     "at": "2026-09-25T10:56:46.344Z"
+    },
+    "mech-flyer": {
+     "id": "PkEFtk4Wg6aM",
+     "via": "batch",
+     "at": "2026-09-25T10:56:46.344Z"
+    },
+    "mech-sampling": {
+     "id": "PkEFtk4WoUyU",
+     "via": "batch",
+     "at": "2026-09-25T10:56:46.344Z"
+    },
+    "mech-loyalty": {
+     "id": "PkEFtk4WsgAY",
+     "via": "batch",
+     "at": "2026-09-25T10:56:46.344Z"
+    }
+   }
+  },
+  "PG Seasonal Window": {
+   "flowId": "PG_Seasonal_Window_A00",
+   "rows": {
+    "sw-bts-2025": {
+     "id": "PkEFtkAq0rqx",
+     "via": "batch",
+     "at": "2026-09-25T10:56:52.364Z"
+    },
+    "sw-national-day-2025": {
+     "id": "PkEFtkAqQ20L",
+     "via": "batch",
+     "at": "2026-09-25T10:56:52.364Z"
+    },
+    "sw-festival-2025": {
+     "id": "PkEFtkAqYQOT",
+     "via": "batch",
+     "at": "2026-09-25T10:56:52.364Z"
+    },
+    "sw-ramadan-2026": {
+     "id": "PkEFtkAqbb_X",
+     "via": "batch",
+     "at": "2026-09-25T10:56:52.364Z"
+    },
+    "sw-eid-fitr-2026": {
+     "id": "PkEFtkAqjzxe",
+     "via": "batch",
+     "at": "2026-09-25T10:56:52.364Z"
+    },
+    "sw-eid-adha-2026": {
+     "id": "PkEFtkAqsOLm",
+     "via": "batch",
+     "at": "2026-09-25T10:56:52.364Z"
+    },
+    "sw-summer-2026": {
+     "id": "PkEFtkAr0liu",
+     "via": "batch",
+     "at": "2026-09-25T10:56:52.364Z"
+    },
+    "sw-bts-2026": {
+     "id": "PkEFtkAr9A72",
+     "via": "batch",
+     "at": "2026-09-25T10:56:52.364Z"
+    },
+    "sw-national-day-2026": {
+     "id": "PkEFtkArDMJ6",
+     "via": "batch",
+     "at": "2026-09-25T10:56:52.364Z"
+    },
+    "sw-festival-2026": {
+     "id": "PkEFtkArLjgE",
+     "via": "batch",
+     "at": "2026-09-25T10:56:52.364Z"
+    },
+    "sw-ramadan-2027": {
+     "id": "PkEFtkArYKGQ",
+     "via": "batch",
+     "at": "2026-09-25T10:56:52.364Z"
+    },
+    "sw-eid-fitr-2027": {
+     "id": "PkEFtkArfhdY",
+     "via": "batch",
+     "at": "2026-09-25T10:56:52.364Z"
+    },
+    "sw-summer-2027": {
+     "id": "PkEFtkArsIDj",
+     "via": "batch",
+     "at": "2026-09-25T10:56:52.364Z"
+    },
+    "sw-bts-2027": {
+     "id": "PkEFtkAs0far",
+     "via": "batch",
+     "at": "2026-09-25T10:56:52.364Z"
+    }
+   }
+  },
+  "PG Brand": {
+   "flowId": "PG_Brand_A00",
+   "rows": {
+    "br-halden-chill": {
+     "id": "PkEFtkHBOCLF",
+     "via": "batch",
+     "at": "2026-09-25T10:56:58.330Z"
+    },
+    "br-halden-spring": {
+     "id": "PkEFtkHC38Fs",
+     "via": "batch",
+     "at": "2026-09-25T10:56:58.330Z"
+    },
+    "br-orchard-crisps": {
+     "id": "PkEFtkHCFhp4",
+     "via": "batch",
+     "at": "2026-09-25T10:56:58.330Z"
+    },
+    "br-orchard-bars": {
+     "id": "PkEFtkHCWUaK",
+     "via": "batch",
+     "at": "2026-09-25T10:56:58.330Z"
+    },
+    "br-verdalia-botanics": {
+     "id": "PkEFtkHCi4AW",
+     "via": "batch",
+     "at": "2026-09-25T10:56:58.330Z"
+    },
+    "br-verdalia-pure": {
+     "id": "PkEFtkHCudjh",
+     "via": "batch",
+     "at": "2026-09-25T10:56:58.330Z"
+    }
+   }
+  },
+  "PG SKU": {
+   "flowId": "PG_SKU_A00",
+   "rows": {
+    "sku-hc-or15": {
+     "id": "PkEFtkNWyd9T",
+     "via": "batch",
+     "at": "2026-09-25T10:57:04.468Z"
+    },
+    "sku-hc-lm15": {
+     "id": "PkEFtkNXlxSE",
+     "via": "batch",
+     "at": "2026-09-25T10:57:04.468Z"
+    },
+    "sku-hc-ap15": {
+     "id": "PkEFtkNY2jDU",
+     "via": "batch",
+     "at": "2026-09-25T10:57:04.468Z"
+    },
+    "sku-hc-or1": {
+     "id": "PkEFtkNYNhAn",
+     "via": "batch",
+     "at": "2026-09-25T10:57:04.468Z"
+    },
+    "sku-hc-mg1": {
+     "id": "PkEFtkNYhf87",
+     "via": "batch",
+     "at": "2026-09-25T10:57:04.468Z"
+    },
+    "sku-hs-500": {
+     "id": "PkEFtkNZ2d5R",
+     "via": "batch",
+     "at": "2026-09-25T10:57:04.468Z"
+    },
+    "sku-hs-15": {
+     "id": "PkEFtkNZFDec",
+     "via": "batch",
+     "at": "2026-09-25T10:57:04.468Z"
+    },
+    "sku-hs-sp330": {
+     "id": "PkEFtkNZVzQs",
+     "via": "batch",
+     "at": "2026-09-25T10:57:04.468Z"
+    },
+    "sku-oc-ss150": {
+     "id": "PkEFtkNZllC8",
+     "via": "batch",
+     "at": "2026-09-25T10:57:04.468Z"
+    },
+    "sku-oc-cl150": {
+     "id": "PkEFtkN_AvLW",
+     "via": "batch",
+     "at": "2026-09-25T10:57:04.468Z"
+    },
+    "sku-oc-co150": {
+     "id": "PkEFtkN__5Ut",
+     "via": "batch",
+     "at": "2026-09-25T10:57:04.468Z"
+    },
+    "sku-oc-ss45": {
+     "id": "PkEFtkN_u3SD",
+     "via": "batch",
+     "at": "2026-09-25T10:57:04.468Z"
+    },
+    "sku-ob-oh": {
+     "id": "PkEFtkNaF1PX",
+     "via": "batch",
+     "at": "2026-09-25T10:57:04.468Z"
+    },
+    "sku-ob-da": {
+     "id": "PkEFtkNaZzMq",
+     "via": "batch",
+     "at": "2026-09-25T10:57:04.468Z"
+    },
+    "sku-ob-cc": {
+     "id": "PkEFtkNatxKA",
+     "via": "batch",
+     "at": "2026-09-25T10:57:04.468Z"
+    },
+    "sku-ob-pp": {
+     "id": "PkEFtkNbEvHU",
+     "via": "batch",
+     "at": "2026-09-25T10:57:04.468Z"
+    },
+    "sku-vb-ash": {
+     "id": "PkEFtkNbVh2j",
+     "via": "batch",
+     "at": "2026-09-25T10:57:04.468Z"
+    },
+    "sku-vb-aco": {
+     "id": "PkEFtkNblTnz",
+     "via": "batch",
+     "at": "2026-09-25T10:57:04.468Z"
+    },
+    "sku-vb-rsh": {
+     "id": "PkEFtkNc2F_F",
+     "via": "batch",
+     "at": "2026-09-25T10:57:04.468Z"
+    },
+    "sku-vb-oil": {
+     "id": "PkEFtkNcRPic",
+     "via": "batch",
+     "at": "2026-09-25T10:57:04.468Z"
+    },
+    "sku-vp-oud": {
+     "id": "PkEFtkNchBUs",
+     "via": "batch",
+     "at": "2026-09-25T10:57:04.468Z"
+    },
+    "sku-vp-alo": {
+     "id": "PkEFtkNd29SC",
+     "via": "batch",
+     "at": "2026-09-25T10:57:04.468Z"
+    },
+    "sku-vp-olv": {
+     "id": "PkEFtkNdN7PW",
+     "via": "batch",
+     "at": "2026-09-25T10:57:04.468Z"
+    },
+    "sku-vp-hw": {
+     "id": "PkEFtkNdctAl",
+     "via": "batch",
+     "at": "2026-09-25T10:57:04.468Z"
+    }
+   }
+  },
+  "PG Person": {
+   "flowId": "PG_Person_A00",
+   "rows": {
+    "ps-hessa": {
+     "id": "PkEFtkTr6sjh",
+     "via": "batch",
+     "at": "2026-09-25T10:57:10.367Z"
+    },
+    "ps-mariam": {
+     "id": "PkEFtkTrW2t5",
+     "via": "batch",
+     "at": "2026-09-25T10:57:10.367Z"
+    },
+    "ps-sara": {
+     "id": "PkEFtkTr_F59",
+     "via": "batch",
+     "at": "2026-09-25T10:57:10.367Z"
+    },
+    "ps-rania": {
+     "id": "PkEFtkTrhcTH",
+     "via": "batch",
+     "at": "2026-09-25T10:57:10.367Z"
+    },
+    "ps-omar": {
+     "id": "PkEFtkTrloeL",
+     "via": "batch",
+     "at": "2026-09-25T10:57:10.367Z"
+    },
+    "ps-arjun": {
+     "id": "PkEFtkTruD2T",
+     "via": "batch",
+     "at": "2026-09-25T10:57:10.367Z"
+    },
+    "ps-tariq": {
+     "id": "PkEFtkTryPEX",
+     "via": "batch",
+     "at": "2026-09-25T10:57:10.367Z"
+    },
+    "ps-nadia": {
+     "id": "PkEFtkTsAyni",
+     "via": "batch",
+     "at": "2026-09-25T10:57:10.367Z"
+    },
+    "ps-joel": {
+     "id": "PkEFtkTsJNBq",
+     "via": "batch",
+     "at": "2026-09-25T10:57:10.367Z"
+    },
+    "ps-priya": {
+     "id": "PkEFtkTsNZNu",
+     "via": "batch",
+     "at": "2026-09-25T10:57:10.367Z"
+    },
+    "ps-imran": {
+     "id": "PkEFtkTsVwl2",
+     "via": "batch",
+     "at": "2026-09-25T10:57:10.367Z"
+    },
+    "ps-daniel": {
+     "id": "PkEFtkTsdL9A",
+     "via": "batch",
+     "at": "2026-09-25T10:57:10.367Z"
+    },
+    "ps-claire": {
+     "id": "PkEFtkTsyJ6U",
+     "via": "batch",
+     "at": "2026-09-25T10:57:10.367Z"
+    },
+    "ps-lina": {
+     "id": "PkEFtkTt6gUb",
+     "via": "batch",
+     "at": "2026-09-25T10:57:10.367Z"
+    },
+    "ps-faisal": {
+     "id": "PkEFtkTtJH3n",
+     "via": "batch",
+     "at": "2026-09-25T10:57:10.367Z"
+    },
+    "ps-ahmed": {
+     "id": "PkEFtkTt_2p3",
+     "via": "batch",
+     "at": "2026-09-25T10:57:10.367Z"
+    },
+    "ps-vikram": {
+     "id": "PkEFtkTtpoaJ",
+     "via": "batch",
+     "at": "2026-09-25T10:57:10.367Z"
+    },
+    "ps-leena": {
+     "id": "PkEFtkTu2PAV",
+     "via": "batch",
+     "at": "2026-09-25T10:57:10.367Z"
+    }
+   }
+  },
+  "PG Store": {
+   "flowId": "PG_Store_A00",
+   "rows": {
+    "st-pg-al-barsha": {
+     "id": "PkEFtk_CU3Hh",
+     "via": "batch",
+     "at": "2026-09-25T10:57:16.466Z"
+    },
+    "st-pg-mirdif": {
+     "id": "PkEFtk_D8zCL",
+     "via": "batch",
+     "at": "2026-09-25T10:57:16.466Z"
+    },
+    "st-pg-silicon-oasis": {
+     "id": "PkEFtk_DLZlX",
+     "via": "batch",
+     "at": "2026-09-25T10:57:16.466Z"
+    },
+    "st-pg-motor-city": {
+     "id": "PkEFtk_DTx9e",
+     "via": "batch",
+     "at": "2026-09-25T10:57:16.466Z"
+    },
+    "st-pg-al-qusais": {
+     "id": "PkEFtk_DfXiq",
+     "via": "batch",
+     "at": "2026-09-25T10:57:16.466Z"
+    },
+    "st-pg-deira": {
+     "id": "PkEFtk_Ds7J2",
+     "via": "batch",
+     "at": "2026-09-25T10:57:16.466Z"
+    },
+    "st-pg-jvc": {
+     "id": "PkEFtk_E4gsE",
+     "via": "batch",
+     "at": "2026-09-25T10:57:16.466Z"
+    },
+    "st-pg-marina": {
+     "id": "PkEFtk_EHHSQ",
+     "via": "batch",
+     "at": "2026-09-25T10:57:16.466Z"
+    },
+    "st-pg-al-nahda": {
+     "id": "PkEFtk_EY3Df",
+     "via": "batch",
+     "at": "2026-09-25T10:57:16.466Z"
+    },
+    "st-pg-al-majaz": {
+     "id": "PkEFtk_Ejcmr",
+     "via": "batch",
+     "at": "2026-09-25T10:57:16.466Z"
+    },
+    "st-pg-khalifa-city": {
+     "id": "PkEFtk_EwDN3",
+     "via": "batch",
+     "at": "2026-09-25T10:57:16.466Z"
+    },
+    "st-pg-al-reem": {
+     "id": "PkEFtk_F8mwF",
+     "via": "batch",
+     "at": "2026-09-25T10:57:16.466Z"
+    },
+    "st-pg-al-ain": {
+     "id": "PkEFtk_FPZhV",
+     "via": "batch",
+     "at": "2026-09-25T10:57:16.466Z"
+    },
+    "st-pg-rak": {
+     "id": "PkEFtk_Fb9Hg",
+     "via": "batch",
+     "at": "2026-09-25T10:57:16.466Z"
+    },
+    "st-df-jumeirah": {
+     "id": "PkEFtk_Fniqs",
+     "via": "batch",
+     "at": "2026-09-25T10:57:16.466Z"
+    },
+    "st-df-karama": {
+     "id": "PkEFtk_G0JR4",
+     "via": "batch",
+     "at": "2026-09-25T10:57:16.466Z"
+    },
+    "st-df-arabian-ranches": {
+     "id": "PkEFtk_GLHOO",
+     "via": "batch",
+     "at": "2026-09-25T10:57:16.466Z"
+    },
+    "st-df-al-warqa": {
+     "id": "PkEFtk_GXqx_",
+     "via": "batch",
+     "at": "2026-09-25T10:57:16.466Z"
+    },
+    "st-df-business-bay": {
+     "id": "PkEFtk_Gncip",
+     "via": "batch",
+     "at": "2026-09-25T10:57:16.466Z"
+    },
+    "st-df-al-khan": {
+     "id": "PkEFtk_H0DJ1",
+     "via": "batch",
+     "at": "2026-09-25T10:57:16.466Z"
+    },
+    "st-df-ajman": {
+     "id": "PkEFtk_HGz4H",
+     "via": "batch",
+     "at": "2026-09-25T10:57:16.466Z"
+    },
+    "st-df-khalidiyah": {
+     "id": "PkEFtk_Hf9De",
+     "via": "batch",
+     "at": "2026-09-25T10:57:16.466Z"
+    },
+    "st-df-mussafah": {
+     "id": "PkEFtk_I07Ay",
+     "via": "batch",
+     "at": "2026-09-25T10:57:16.466Z"
+    },
+    "st-sq-al-quoz": {
+     "id": "PkEFtk_ICgkA",
+     "via": "batch",
+     "at": "2026-09-25T10:57:16.466Z"
+    },
+    "st-sq-ras-al-khor": {
+     "id": "PkEFtk_IPHKM",
+     "via": "batch",
+     "at": "2026-09-25T10:57:16.466Z"
+    },
+    "st-sq-sharjah-industrial": {
+     "id": "PkEFtk_IaqtY",
+     "via": "batch",
+     "at": "2026-09-25T10:57:16.466Z"
+    },
+    "st-sq-mina": {
+     "id": "PkEFtk_InRTj",
+     "via": "batch",
+     "at": "2026-09-25T10:57:16.466Z"
+    },
+    "st-sq-ajman-industrial": {
+     "id": "PkEFtk_J012v",
+     "via": "batch",
+     "at": "2026-09-25T10:57:16.466Z"
+    }
+   }
+  },
+  "PG Trade Budget": {
+   "flowId": "PG_Trade_Budget_A00",
+   "rows": {
+    "tb-halden-fy26": {
+     "id": "PkEFtkfYnktg",
+     "via": "batch",
+     "at": "2026-09-25T10:57:22.383Z"
+    },
+    "tb-halden-fy27": {
+     "id": "PkEFtkfZPVcG",
+     "via": "batch",
+     "at": "2026-09-25T10:57:22.383Z"
+    },
+    "tb-orchardline-fy26": {
+     "id": "PkEFtkfZfHOW",
+     "via": "batch",
+     "at": "2026-09-25T10:57:22.383Z"
+    },
+    "tb-orchardline-fy27": {
+     "id": "PkEFtkf_0FLp",
+     "via": "batch",
+     "at": "2026-09-25T10:57:22.383Z"
+    },
+    "tb-verdalia-fy26": {
+     "id": "PkEFtkf_XmsL",
+     "via": "batch",
+     "at": "2026-09-25T10:57:22.383Z"
+    },
+    "tb-verdalia-fy27": {
+     "id": "PkEFtkfaTVZE",
+     "via": "batch",
+     "at": "2026-09-25T10:57:22.383Z"
+    }
+   }
+  },
+  "PG Support Envelope": {
+   "flowId": "PG_Support_Envelope_A00",
+   "rows": {
+    "env-hal-fy26h2": {
+     "id": "PkEFtklulQZt",
+     "via": "batch",
+     "at": "2026-09-25T10:57:28.690Z"
+    },
+    "env-hal-fy27h1": {
+     "id": "PkEFtklvxu12",
+     "via": "batch",
+     "at": "2026-09-25T10:57:28.690Z"
+    },
+    "env-orc-fy26h2": {
+     "id": "PkEFtklwVSYY",
+     "via": "batch",
+     "at": "2026-09-25T10:57:28.690Z"
+    },
+    "env-orc-fy27h1": {
+     "id": "PkEFtklx2053",
+     "via": "batch",
+     "at": "2026-09-25T10:57:28.690Z"
+    },
+    "env-ver-fy26h2": {
+     "id": "PkEFtklxZYbZ",
+     "via": "batch",
+     "at": "2026-09-25T10:57:28.690Z"
+    },
+    "env-ver-fy27h1": {
+     "id": "PkEFtkly6694",
+     "via": "batch",
+     "at": "2026-09-25T10:57:28.690Z"
+    },
+    "env-er-2026-017": {
+     "id": "PkEFtklyZSUW",
+     "via": "batch",
+     "at": "2026-09-25T10:57:28.690Z"
+    }
+   }
+  },
+  "PG Promotion": {
+   "flowId": "PG_Promotion_A00",
+   "rows": {
+    "PRM-2026-0153": {
+     "id": "PkEFtkpOmFbC",
+     "aiid": "PkEFtlHce8PB",
+     "via": "create",
+     "at": "2026-09-25T10:57:31.765Z",
+     "done": [
+      "Proposal",
+      "Principal Agreement",
+      "Retail Partner Agreement"
+     ],
+     "startSubmitted": true,
+     "reached": "Retail Partner Agreement",
+     "walk": "blocked",
+     "error": "update at Build: {\"status\":400,\"type\":\"PermissionDeniedToUpdate\",\"message\":\"You don't have permission to update the following fields: {\\\"PG_Promotion_A00\\\": [\\\"Authority_Required\\\", \\\"Required_Authority_Level\\\"]}.\",\"args\":{\"fields\":\"{\\\"PG_Promotion_A00\\\": [\\\"Authority_Required\\\", \\\"Required_Authority_Level\\\"]}\"}}"
+    }
+   }
+  },
+  "PG Promotion Line": {
+   "flowId": "PG_Promotion_Line_A00",
+   "rows": {
+    "PRM-2026-0153-L1": {
+     "id": "PkEFtkyZvNHr",
+     "via": "batch",
+     "at": "2026-09-25T10:57:40.410Z"
+    }
+   }
+  },
+  "PG Envelope Request": {
+   "flowId": "PG_Envelope_Request_A00",
+   "rows": {
+    "ER-2026-004": {
+     "id": "PkEFtoCyw9HM",
+     "aiid": "PkEFtoPg2CwZ",
+     "via": "create",
+     "done": [
+      "Request",
+      "Principal Approval",
+      "Activation"
+     ],
+     "startSubmitted": true,
+     "reached": "Closed",
+     "walk": "complete"
+    }
+   }
+  }
+ },
+ "updatedAt": "2026-09-25T11:01:16.849Z"
+}

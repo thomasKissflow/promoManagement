@@ -1,0 +1,121 @@
+{
+ "mode": "apply",
+ "phase": "all",
+ "startedAt": "2026-09-25T11:00:40.688Z",
+ "app": "Promotion_Management_POC_A00",
+ "gap": 3000,
+ "only": [
+  "PG Envelope Request"
+ ],
+ "ids": {
+  "PG Envelope Request": [
+   "ER-2026-004"
+  ]
+ },
+ "limit": null,
+ "flows": {
+  "PG Envelope Request": {
+   "flowId": "PG_Envelope_Request_A00",
+   "family": "process",
+   "selected": 1,
+   "inLedgerBefore": 0,
+   "adopted": 0,
+   "created": 1,
+   "skippedDeps": [],
+   "failed": [],
+   "verify": {
+    "expected": 1,
+    "inLedger": 1,
+    "items": [
+     {
+      "seedId": "ER-2026-004",
+      "target": "Closed",
+      "at": "Closed",
+      "status": "Completed",
+      "atTarget": true,
+      "checked": 13,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     }
+    ],
+    "liveCount": 1,
+    "fieldMismatches": 0,
+    "ok": true
+   }
+  }
+ },
+ "processes": [
+  {
+   "flow": "PG Envelope Request",
+   "seedId": "ER-2026-004",
+   "target": {
+    "step": "Closed",
+    "action": "stop",
+    "why": "approved and in use (its envelope exists): activation assumed done"
+   },
+   "id": "PkEFtoCyw9HM",
+   "walk": "complete",
+   "reached": "Closed",
+   "done": [
+    "Request",
+    "Principal Approval",
+    "Activation"
+   ]
+  }
+ ],
+ "boards": [],
+ "errors": [],
+ "ok": true,
+ "preconditions": {
+  "validation": "PASS",
+  "payloadRows": 5599,
+  "flowIdsUnmapped": [],
+  "apiUser": {
+   "_id": "UsATUIj4RC2p",
+   "Name": "Thomas"
+  },
+  "roles": [
+   {
+    "role": "Commercial Finance",
+    "member": true
+   },
+   {
+    "role": "Principal",
+    "member": true
+   }
+  ]
+ },
+ "summary": {
+  "flows": 1,
+  "created": 1,
+  "adopted": 0,
+  "waitingOnDependencies": 0,
+  "failed": 0,
+  "processesAtTarget": 1,
+  "processesBlocked": 0,
+  "verifyNotOk": []
+ },
+ "finishedAt": "2026-09-25T11:01:16.851Z",
+ "pacing": {
+  "requests": 13,
+  "writes": 5,
+  "challenges": 0,
+  "consecutive": 0
+ },
+ "ledger": {
+  "PG Principal": 3,
+  "PG Category": 9,
+  "PG Retail Partner": 3,
+  "PG Mechanic": 8,
+  "PG Seasonal Window": 14,
+  "PG Brand": 6,
+  "PG SKU": 24,
+  "PG Person": 18,
+  "PG Store": 28,
+  "PG Trade Budget": 6,
+  "PG Support Envelope": 7,
+  "PG Promotion": 1,
+  "PG Promotion Line": 1,
+  "PG Envelope Request": 1
+ }
+}

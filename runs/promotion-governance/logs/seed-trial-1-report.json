@@ -1,0 +1,614 @@
+{
+ "mode": "apply",
+ "phase": "all",
+ "startedAt": "2026-09-25T10:56:01.127Z",
+ "app": "Promotion_Management_POC_A00",
+ "gap": 3000,
+ "only": [
+  "PG Principal",
+  "PG Category",
+  "PG Retail Partner",
+  "PG Mechanic",
+  "PG Seasonal Window",
+  "PG Brand",
+  "PG SKU",
+  "PG Person",
+  "PG Store",
+  "PG Trade Budget",
+  "PG Support Envelope",
+  "PG Promotion",
+  "PG Promotion Line"
+ ],
+ "ids": {
+  "PG Promotion": [
+   "PRM-2026-0153"
+  ],
+  "PG Promotion Line": [
+   "PRM-2026-0153-L1"
+  ]
+ },
+ "limit": null,
+ "flows": {
+  "PG Principal": {
+   "flowId": "PG_Principal_A00",
+   "family": "form",
+   "selected": 3,
+   "inLedgerBefore": 0,
+   "adopted": 0,
+   "created": 3,
+   "skippedDeps": [],
+   "failed": [],
+   "liveBefore": 0,
+   "verify": {
+    "expected": 3,
+    "inLedger": 3,
+    "liveCount": 3,
+    "ledgerIdsFoundLive": 3,
+    "sample": [
+     {
+      "seedId": "pr-halden",
+      "mismatches": []
+     },
+     {
+      "seedId": "pr-orchardline",
+      "mismatches": []
+     },
+     {
+      "seedId": "pr-verdalia",
+      "mismatches": []
+     }
+    ],
+    "fieldMismatches": 0,
+    "ok": true
+   }
+  },
+  "PG Category": {
+   "flowId": "PG_Category_A00",
+   "family": "form",
+   "selected": 9,
+   "inLedgerBefore": 0,
+   "adopted": 0,
+   "created": 9,
+   "skippedDeps": [],
+   "failed": [],
+   "liveBefore": 0,
+   "verify": {
+    "expected": 9,
+    "inLedger": 9,
+    "liveCount": 9,
+    "ledgerIdsFoundLive": 9,
+    "sample": [
+     {
+      "seedId": "cat-beverages",
+      "mismatches": []
+     },
+     {
+      "seedId": "cat-body",
+      "mismatches": []
+     },
+     {
+      "seedId": "cat-snacks",
+      "mismatches": []
+     },
+     {
+      "seedId": "cat-juices",
+      "mismatches": []
+     },
+     {
+      "seedId": "cat-crisps",
+      "mismatches": []
+     }
+    ],
+    "fieldMismatches": 0,
+    "ok": true
+   }
+  },
+  "PG Retail Partner": {
+   "flowId": "PG_Retail_Partner_A00",
+   "family": "form",
+   "selected": 3,
+   "inLedgerBefore": 0,
+   "adopted": 0,
+   "created": 3,
+   "skippedDeps": [],
+   "failed": [],
+   "liveBefore": 0,
+   "verify": {
+    "expected": 3,
+    "inLedger": 3,
+    "liveCount": 3,
+    "ledgerIdsFoundLive": 3,
+    "sample": [
+     {
+      "seedId": "rp-palmgate",
+      "mismatches": []
+     },
+     {
+      "seedId": "rp-dunefresh",
+      "mismatches": []
+     },
+     {
+      "seedId": "rp-souqline",
+      "mismatches": []
+     }
+    ],
+    "fieldMismatches": 0,
+    "ok": true
+   }
+  },
+  "PG Mechanic": {
+   "flowId": "PG_Mechanic_A00",
+   "family": "form",
+   "selected": 8,
+   "inLedgerBefore": 0,
+   "adopted": 0,
+   "created": 8,
+   "skippedDeps": [],
+   "failed": [],
+   "liveBefore": 0,
+   "verify": {
+    "expected": 8,
+    "inLedger": 8,
+    "liveCount": 8,
+    "ledgerIdsFoundLive": 8,
+    "sample": [
+     {
+      "seedId": "mech-price-off",
+      "mismatches": []
+     },
+     {
+      "seedId": "mech-loyalty",
+      "mismatches": []
+     },
+     {
+      "seedId": "mech-foc",
+      "mismatches": []
+     },
+     {
+      "seedId": "mech-display",
+      "mismatches": []
+     },
+     {
+      "seedId": "mech-listing",
+      "mismatches": []
+     }
+    ],
+    "fieldMismatches": 0,
+    "ok": true
+   }
+  },
+  "PG Seasonal Window": {
+   "flowId": "PG_Seasonal_Window_A00",
+   "family": "form",
+   "selected": 14,
+   "inLedgerBefore": 0,
+   "adopted": 0,
+   "created": 14,
+   "skippedDeps": [],
+   "failed": [],
+   "liveBefore": 0,
+   "verify": {
+    "expected": 14,
+    "inLedger": 14,
+    "liveCount": 14,
+    "ledgerIdsFoundLive": 14,
+    "sample": [
+     {
+      "seedId": "sw-bts-2025",
+      "mismatches": []
+     },
+     {
+      "seedId": "sw-bts-2027",
+      "mismatches": []
+     },
+     {
+      "seedId": "sw-festival-2025",
+      "mismatches": []
+     },
+     {
+      "seedId": "sw-eid-adha-2026",
+      "mismatches": []
+     },
+     {
+      "seedId": "sw-national-day-2026",
+      "mismatches": []
+     }
+    ],
+    "fieldMismatches": 0,
+    "ok": true
+   }
+  },
+  "PG Brand": {
+   "flowId": "PG_Brand_A00",
+   "family": "form",
+   "selected": 6,
+   "inLedgerBefore": 0,
+   "adopted": 0,
+   "created": 6,
+   "skippedDeps": [],
+   "failed": [],
+   "liveBefore": 0,
+   "verify": {
+    "expected": 6,
+    "inLedger": 6,
+    "liveCount": 6,
+    "ledgerIdsFoundLive": 6,
+    "sample": [
+     {
+      "seedId": "br-halden-chill",
+      "mismatches": []
+     },
+     {
+      "seedId": "br-verdalia-pure",
+      "mismatches": []
+     },
+     {
+      "seedId": "br-halden-spring",
+      "mismatches": []
+     },
+     {
+      "seedId": "br-orchard-crisps",
+      "mismatches": []
+     },
+     {
+      "seedId": "br-orchard-bars",
+      "mismatches": []
+     }
+    ],
+    "fieldMismatches": 0,
+    "ok": true
+   }
+  },
+  "PG SKU": {
+   "flowId": "PG_SKU_A00",
+   "family": "form",
+   "selected": 24,
+   "inLedgerBefore": 0,
+   "adopted": 0,
+   "created": 24,
+   "skippedDeps": [],
+   "failed": [],
+   "liveBefore": 0,
+   "verify": {
+    "expected": 24,
+    "inLedger": 24,
+    "liveCount": 24,
+    "ledgerIdsFoundLive": 24,
+    "sample": [
+     {
+      "seedId": "sku-hc-or15",
+      "mismatches": []
+     },
+     {
+      "seedId": "sku-vp-hw",
+      "mismatches": []
+     },
+     {
+      "seedId": "sku-hc-mg1",
+      "mismatches": []
+     },
+     {
+      "seedId": "sku-oc-cl150",
+      "mismatches": []
+     },
+     {
+      "seedId": "sku-ob-cc",
+      "mismatches": []
+     }
+    ],
+    "fieldMismatches": 0,
+    "ok": true
+   }
+  },
+  "PG Person": {
+   "flowId": "PG_Person_A00",
+   "family": "form",
+   "selected": 18,
+   "inLedgerBefore": 0,
+   "adopted": 0,
+   "created": 18,
+   "skippedDeps": [],
+   "failed": [],
+   "liveBefore": 0,
+   "verify": {
+    "expected": 18,
+    "inLedger": 18,
+    "liveCount": 18,
+    "ledgerIdsFoundLive": 18,
+    "sample": [
+     {
+      "seedId": "ps-hessa",
+      "mismatches": []
+     },
+     {
+      "seedId": "ps-leena",
+      "mismatches": []
+     },
+     {
+      "seedId": "ps-rania",
+      "mismatches": []
+     },
+     {
+      "seedId": "ps-nadia",
+      "mismatches": []
+     },
+     {
+      "seedId": "ps-imran",
+      "mismatches": []
+     }
+    ],
+    "fieldMismatches": 0,
+    "ok": true
+   }
+  },
+  "PG Store": {
+   "flowId": "PG_Store_A00",
+   "family": "form",
+   "selected": 28,
+   "inLedgerBefore": 0,
+   "adopted": 0,
+   "created": 28,
+   "skippedDeps": [],
+   "failed": [],
+   "liveBefore": 0,
+   "verify": {
+    "expected": 28,
+    "inLedger": 28,
+    "liveCount": 28,
+    "ledgerIdsFoundLive": 28,
+    "sample": [
+     {
+      "seedId": "st-pg-al-barsha",
+      "mismatches": []
+     },
+     {
+      "seedId": "st-sq-ajman-industrial",
+      "mismatches": []
+     },
+     {
+      "seedId": "st-pg-deira",
+      "mismatches": []
+     },
+     {
+      "seedId": "st-pg-al-reem",
+      "mismatches": []
+     },
+     {
+      "seedId": "st-df-arabian-ranches",
+      "mismatches": []
+     }
+    ],
+    "fieldMismatches": 0,
+    "ok": true
+   }
+  },
+  "PG Trade Budget": {
+   "flowId": "PG_Trade_Budget_A00",
+   "family": "form",
+   "selected": 6,
+   "inLedgerBefore": 0,
+   "adopted": 0,
+   "created": 6,
+   "skippedDeps": [],
+   "failed": [],
+   "liveBefore": 0,
+   "verify": {
+    "expected": 6,
+    "inLedger": 6,
+    "liveCount": 6,
+    "ledgerIdsFoundLive": 6,
+    "sample": [
+     {
+      "seedId": "tb-halden-fy26",
+      "mismatches": []
+     },
+     {
+      "seedId": "tb-verdalia-fy27",
+      "mismatches": []
+     },
+     {
+      "seedId": "tb-halden-fy27",
+      "mismatches": []
+     },
+     {
+      "seedId": "tb-orchardline-fy26",
+      "mismatches": []
+     },
+     {
+      "seedId": "tb-orchardline-fy27",
+      "mismatches": []
+     }
+    ],
+    "fieldMismatches": 0,
+    "ok": true
+   }
+  },
+  "PG Support Envelope": {
+   "flowId": "PG_Support_Envelope_A00",
+   "family": "form",
+   "selected": 7,
+   "inLedgerBefore": 0,
+   "adopted": 0,
+   "created": 7,
+   "skippedDeps": [],
+   "failed": [],
+   "liveBefore": 0,
+   "verify": {
+    "expected": 7,
+    "inLedger": 7,
+    "liveCount": 7,
+    "ledgerIdsFoundLive": 7,
+    "sample": [
+     {
+      "seedId": "env-hal-fy26h2",
+      "mismatches": []
+     },
+     {
+      "seedId": "env-er-2026-017",
+      "mismatches": []
+     },
+     {
+      "seedId": "env-hal-fy27h1",
+      "mismatches": []
+     },
+     {
+      "seedId": "env-orc-fy26h2",
+      "mismatches": []
+     },
+     {
+      "seedId": "env-ver-fy26h2",
+      "mismatches": []
+     }
+    ],
+    "fieldMismatches": 0,
+    "ok": true
+   }
+  },
+  "PG Promotion": {
+   "flowId": "PG_Promotion_A00",
+   "family": "process",
+   "selected": 1,
+   "inLedgerBefore": 0,
+   "adopted": 0,
+   "created": 1,
+   "skippedDeps": [],
+   "failed": [],
+   "verify": {
+    "expected": 1,
+    "inLedger": 1,
+    "items": [
+     {
+      "seedId": "PRM-2026-0153",
+      "target": "Stock Readiness",
+      "at": "Build",
+      "status": "InProgress",
+      "atTarget": false,
+      "checked": 20,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     }
+    ],
+    "liveCount": 1,
+    "fieldMismatches": 0,
+    "ok": false
+   }
+  },
+  "PG Promotion Line": {
+   "flowId": "PG_Promotion_Line_A00",
+   "family": "form",
+   "selected": 1,
+   "inLedgerBefore": 0,
+   "adopted": 0,
+   "created": 1,
+   "skippedDeps": [],
+   "failed": [],
+   "liveBefore": 0,
+   "verify": {
+    "expected": 1,
+    "inLedger": 1,
+    "liveCount": 1,
+    "ledgerIdsFoundLive": 1,
+    "sample": [
+     {
+      "seedId": "PRM-2026-0153-L1",
+      "mismatches": []
+     }
+    ],
+    "fieldMismatches": 0,
+    "ok": true
+   }
+  }
+ },
+ "processes": [
+  {
+   "flow": "PG Promotion",
+   "seedId": "PRM-2026-0153",
+   "target": {
+    "step": "Stock Readiness",
+    "action": "stop",
+    "why": "stock readiness"
+   },
+   "id": "PkEFtkpOmFbC",
+   "walk": "blocked",
+   "reached": "Retail Partner Agreement",
+   "done": [
+    "Proposal",
+    "Principal Agreement",
+    "Retail Partner Agreement"
+   ],
+   "error": "update at Build: {\"status\":400,\"type\":\"PermissionDeniedToUpdate\",\"message\":\"You don't have permission to update the following fields: {\\\"PG_Promotion_A00\\\": [\\\"Authority_Required\\\", \\\"Required_Authority_Level\\\"]}.\",\"args\":{\"fields\":\"{\\\"PG_Promotion_A00\\\": [\\\"Authority_Required\\\", \\\"Required_Authority_Level\\\"]}\"}}"
+  }
+ ],
+ "boards": [],
+ "errors": [],
+ "ok": false,
+ "preconditions": {
+  "validation": "PASS",
+  "payloadRows": 5599,
+  "flowIdsUnmapped": [],
+  "apiUser": {
+   "_id": "UsATUIj4RC2p",
+   "Name": "Thomas"
+  },
+  "roles": [
+   {
+    "role": "Trade Marketing",
+    "member": true
+   },
+   {
+    "role": "Principal",
+    "member": true
+   },
+   {
+    "role": "Retail Partner",
+    "member": true
+   },
+   {
+    "role": "Commercial Finance",
+    "member": true
+   },
+   {
+    "role": "Approver",
+    "member": true
+   },
+   {
+    "role": "Claims Analyst",
+    "member": true
+   }
+  ]
+ },
+ "summary": {
+  "flows": 13,
+  "created": 128,
+  "adopted": 0,
+  "waitingOnDependencies": 0,
+  "failed": 0,
+  "processesAtTarget": 0,
+  "processesBlocked": 1,
+  "verifyNotOk": [
+   "PG_Promotion_A00"
+  ]
+ },
+ "finishedAt": "2026-09-25T10:58:43.327Z",
+ "pacing": {
+  "requests": 55,
+  "writes": 43,
+  "challenges": 0,
+  "consecutive": 0
+ },
+ "ledger": {
+  "PG Principal": 3,
+  "PG Category": 9,
+  "PG Retail Partner": 3,
+  "PG Mechanic": 8,
+  "PG Seasonal Window": 14,
+  "PG Brand": 6,
+  "PG SKU": 24,
+  "PG Person": 18,
+  "PG Store": 28,
+  "PG Trade Budget": 6,
+  "PG Support Envelope": 7,
+  "PG Promotion": 1,
+  "PG Promotion Line": 1
+ }
+}

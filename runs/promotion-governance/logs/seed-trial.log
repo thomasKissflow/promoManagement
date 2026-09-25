@@ -1,0 +1,30 @@
+10:56:22 apply: 13 flow(s), 128 row(s) selected; phase all; gap 3000 ms
+10:56:28 PG Principal: batch 1/1 → 3 created
+10:56:34 PG Category: batch 1/1 → 9 created
+10:56:40 PG Retail Partner: batch 1/1 → 3 created
+10:56:46 PG Mechanic: batch 1/1 → 8 created
+10:56:52 PG Seasonal Window: batch 1/1 → 14 created
+10:56:58 PG Brand: batch 1/1 → 6 created
+10:57:04 PG SKU: batch 1/1 → 24 created
+10:57:10 PG Person: batch 1/1 → 18 created
+10:57:16 PG Store: batch 1/1 → 28 created
+10:57:22 PG Trade Budget: batch 1/1 → 6 created
+10:57:28 PG Support Envelope: batch 1/1 → 7 created
+10:57:34 PG Promotion: created 1, adopted 0, waiting 0, failed 0
+10:57:40 PG Promotion Line: batch 1/1 → 1 created
+10:58:04 PG Promotion PRM-2026-0153: blocked at Retail Partner Agreement — update at Build: {"status":400,"type":"PermissionDeniedToUpdate","message":"You don't have permission to update the following fields: {\"PG_Promotion_A00\": [\"Authority_Required\", \"Required_Authority_Level\"]}.","args":{"fields":"{\"PG_Promotion_A00\": [\"Authority_Required\", \"Required_Authority_Level\"]}"}}
+10:58:07 verify PG Principal: 3/3 in ledger, live 3, ledger ids live 3, 0 field mismatch(es) → OK
+10:58:10 verify PG Category: 9/9 in ledger, live 9, ledger ids live 9, 0 field mismatch(es) → OK
+10:58:13 verify PG Retail Partner: 3/3 in ledger, live 3, ledger ids live 3, 0 field mismatch(es) → OK
+10:58:16 verify PG Mechanic: 8/8 in ledger, live 8, ledger ids live 8, 0 field mismatch(es) → OK
+10:58:19 verify PG Seasonal Window: 14/14 in ledger, live 14, ledger ids live 14, 0 field mismatch(es) → OK
+10:58:22 verify PG Brand: 6/6 in ledger, live 6, ledger ids live 6, 0 field mismatch(es) → OK
+10:58:25 verify PG SKU: 24/24 in ledger, live 24, ledger ids live 24, 0 field mismatch(es) → OK
+10:58:28 verify PG Person: 18/18 in ledger, live 18, ledger ids live 18, 0 field mismatch(es) → OK
+10:58:31 verify PG Store: 28/28 in ledger, live 28, ledger ids live 28, 0 field mismatch(es) → OK
+10:58:34 verify PG Trade Budget: 6/6 in ledger, live 6, ledger ids live 6, 0 field mismatch(es) → OK
+10:58:37 verify PG Support Envelope: 7/7 in ledger, live 7, ledger ids live 7, 0 field mismatch(es) → OK
+10:58:40 verify PG Promotion: 1/1 in ledger, live 1, 0 field mismatch(es), at target 0/1 → CHECK
+10:58:43 verify PG Promotion Line: 1/1 in ledger, live 1, ledger ids live 1, 0 field mismatch(es) → OK
+10:58:43 summary {"flows":13,"created":128,"adopted":0,"waitingOnDependencies":0,"failed":0,"processesAtTarget":0,"processesBlocked":1,"verifyNotOk":["PG_Promotion_A00"]}
+exit 1

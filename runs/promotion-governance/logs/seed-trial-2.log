@@ -1,0 +1,6 @@
+11:00:49 apply: 1 flow(s), 1 row(s) selected; phase all; gap 3000 ms
+11:00:55 PG Envelope Request: created 1, adopted 0, waiting 0, failed 0
+11:01:13 PG Envelope Request ER-2026-004: complete at Closed
+11:01:16 verify PG Envelope Request: 1/1 in ledger, live 1, 0 field mismatch(es), at target 1/1 → OK
+11:01:16 summary {"flows":1,"created":1,"adopted":0,"waitingOnDependencies":0,"failed":0,"processesAtTarget":1,"processesBlocked":0,"verifyNotOk":[]}
+exit 0

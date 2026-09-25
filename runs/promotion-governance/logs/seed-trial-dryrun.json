@@ -1,0 +1,846 @@
+{
+ "mode": "dry-run",
+ "phase": "all",
+ "startedAt": "2026-09-25T10:54:55.681Z",
+ "app": "Promotion_Management_POC_A00",
+ "gap": 3000,
+ "only": [
+  "PG Principal",
+  "PG Category",
+  "PG Retail Partner",
+  "PG Mechanic",
+  "PG Seasonal Window",
+  "PG Brand",
+  "PG SKU",
+  "PG Person",
+  "PG Store",
+  "PG Trade Budget",
+  "PG Support Envelope",
+  "PG Promotion",
+  "PG Promotion Line"
+ ],
+ "ids": {
+  "PG Promotion": [
+   "PRM-2026-0153"
+  ],
+  "PG Promotion Line": [
+   "PRM-2026-0153-L1"
+  ]
+ },
+ "limit": null,
+ "flows": {
+  "PG Principal": {
+   "flowId": "PG_Principal_A00",
+   "family": "form",
+   "selected": 3,
+   "inLedgerBefore": 0,
+   "adopted": 0,
+   "created": 0,
+   "skippedDeps": [],
+   "failed": [],
+   "liveBefore": 0,
+   "wouldCreate": 3,
+   "batches": 1
+  },
+  "PG Category": {
+   "flowId": "PG_Category_A00",
+   "family": "form",
+   "selected": 9,
+   "inLedgerBefore": 0,
+   "adopted": 0,
+   "created": 0,
+   "skippedDeps": [],
+   "failed": [],
+   "liveBefore": 0,
+   "wouldCreate": 9,
+   "batches": 1
+  },
+  "PG Retail Partner": {
+   "flowId": "PG_Retail_Partner_A00",
+   "family": "form",
+   "selected": 3,
+   "inLedgerBefore": 0,
+   "adopted": 0,
+   "created": 0,
+   "skippedDeps": [],
+   "failed": [],
+   "liveBefore": 0,
+   "wouldCreate": 3,
+   "batches": 1
+  },
+  "PG Mechanic": {
+   "flowId": "PG_Mechanic_A00",
+   "family": "form",
+   "selected": 8,
+   "inLedgerBefore": 0,
+   "adopted": 0,
+   "created": 0,
+   "skippedDeps": [],
+   "failed": [],
+   "liveBefore": 0,
+   "wouldCreate": 8,
+   "batches": 1
+  },
+  "PG Seasonal Window": {
+   "flowId": "PG_Seasonal_Window_A00",
+   "family": "form",
+   "selected": 14,
+   "inLedgerBefore": 0,
+   "adopted": 0,
+   "created": 0,
+   "skippedDeps": [],
+   "failed": [],
+   "liveBefore": 0,
+   "wouldCreate": 14,
+   "batches": 1
+  },
+  "PG Brand": {
+   "flowId": "PG_Brand_A00",
+   "family": "form",
+   "selected": 6,
+   "inLedgerBefore": 0,
+   "adopted": 0,
+   "created": 0,
+   "skippedDeps": [
+    {
+     "seedId": "br-halden-chill",
+     "missing": {
+      "flow": "PG Principal",
+      "seedId": "pr-halden"
+     }
+    },
+    {
+     "seedId": "br-halden-spring",
+     "missing": {
+      "flow": "PG Principal",
+      "seedId": "pr-halden"
+     }
+    },
+    {
+     "seedId": "br-orchard-crisps",
+     "missing": {
+      "flow": "PG Principal",
+      "seedId": "pr-orchardline"
+     }
+    },
+    {
+     "seedId": "br-orchard-bars",
+     "missing": {
+      "flow": "PG Principal",
+      "seedId": "pr-orchardline"
+     }
+    },
+    {
+     "seedId": "br-verdalia-botanics",
+     "missing": {
+      "flow": "PG Principal",
+      "seedId": "pr-verdalia"
+     }
+    },
+    {
+     "seedId": "br-verdalia-pure",
+     "missing": {
+      "flow": "PG Principal",
+      "seedId": "pr-verdalia"
+     }
+    }
+   ],
+   "failed": [],
+   "liveBefore": 0,
+   "wouldCreate": 0,
+   "batches": 0
+  },
+  "PG SKU": {
+   "flowId": "PG_SKU_A00",
+   "family": "form",
+   "selected": 24,
+   "inLedgerBefore": 0,
+   "adopted": 0,
+   "created": 0,
+   "skippedDeps": [
+    {
+     "seedId": "sku-hc-or15",
+     "missing": {
+      "flow": "PG Brand",
+      "seedId": "br-halden-chill"
+     }
+    },
+    {
+     "seedId": "sku-hc-lm15",
+     "missing": {
+      "flow": "PG Brand",
+      "seedId": "br-halden-chill"
+     }
+    },
+    {
+     "seedId": "sku-hc-ap15",
+     "missing": {
+      "flow": "PG Brand",
+      "seedId": "br-halden-chill"
+     }
+    },
+    {
+     "seedId": "sku-hc-or1",
+     "missing": {
+      "flow": "PG Brand",
+      "seedId": "br-halden-chill"
+     }
+    },
+    {
+     "seedId": "sku-hc-mg1",
+     "missing": {
+      "flow": "PG Brand",
+      "seedId": "br-halden-chill"
+     }
+    },
+    {
+     "seedId": "sku-hs-500",
+     "missing": {
+      "flow": "PG Brand",
+      "seedId": "br-halden-spring"
+     }
+    },
+    {
+     "seedId": "sku-hs-15",
+     "missing": {
+      "flow": "PG Brand",
+      "seedId": "br-halden-spring"
+     }
+    },
+    {
+     "seedId": "sku-hs-sp330",
+     "missing": {
+      "flow": "PG Brand",
+      "seedId": "br-halden-spring"
+     }
+    },
+    {
+     "seedId": "sku-oc-ss150",
+     "missing": {
+      "flow": "PG Brand",
+      "seedId": "br-orchard-crisps"
+     }
+    },
+    {
+     "seedId": "sku-oc-cl150",
+     "missing": {
+      "flow": "PG Brand",
+      "seedId": "br-orchard-crisps"
+     }
+    },
+    {
+     "seedId": "sku-oc-co150",
+     "missing": {
+      "flow": "PG Brand",
+      "seedId": "br-orchard-crisps"
+     }
+    },
+    {
+     "seedId": "sku-oc-ss45",
+     "missing": {
+      "flow": "PG Brand",
+      "seedId": "br-orchard-crisps"
+     }
+    },
+    {
+     "seedId": "sku-ob-oh",
+     "missing": {
+      "flow": "PG Brand",
+      "seedId": "br-orchard-bars"
+     }
+    },
+    {
+     "seedId": "sku-ob-da",
+     "missing": {
+      "flow": "PG Brand",
+      "seedId": "br-orchard-bars"
+     }
+    },
+    {
+     "seedId": "sku-ob-cc",
+     "missing": {
+      "flow": "PG Brand",
+      "seedId": "br-orchard-bars"
+     }
+    },
+    {
+     "seedId": "sku-ob-pp",
+     "missing": {
+      "flow": "PG Brand",
+      "seedId": "br-orchard-bars"
+     }
+    },
+    {
+     "seedId": "sku-vb-ash",
+     "missing": {
+      "flow": "PG Brand",
+      "seedId": "br-verdalia-botanics"
+     }
+    },
+    {
+     "seedId": "sku-vb-aco",
+     "missing": {
+      "flow": "PG Brand",
+      "seedId": "br-verdalia-botanics"
+     }
+    },
+    {
+     "seedId": "sku-vb-rsh",
+     "missing": {
+      "flow": "PG Brand",
+      "seedId": "br-verdalia-botanics"
+     }
+    },
+    {
+     "seedId": "sku-vb-oil",
+     "missing": {
+      "flow": "PG Brand",
+      "seedId": "br-verdalia-botanics"
+     }
+    },
+    {
+     "seedId": "sku-vp-oud",
+     "missing": {
+      "flow": "PG Brand",
+      "seedId": "br-verdalia-pure"
+     }
+    },
+    {
+     "seedId": "sku-vp-alo",
+     "missing": {
+      "flow": "PG Brand",
+      "seedId": "br-verdalia-pure"
+     }
+    },
+    {
+     "seedId": "sku-vp-olv",
+     "missing": {
+      "flow": "PG Brand",
+      "seedId": "br-verdalia-pure"
+     }
+    },
+    {
+     "seedId": "sku-vp-hw",
+     "missing": {
+      "flow": "PG Brand",
+      "seedId": "br-verdalia-pure"
+     }
+    }
+   ],
+   "failed": [],
+   "liveBefore": 0,
+   "wouldCreate": 0,
+   "batches": 0
+  },
+  "PG Person": {
+   "flowId": "PG_Person_A00",
+   "family": "form",
+   "selected": 18,
+   "inLedgerBefore": 0,
+   "adopted": 0,
+   "created": 0,
+   "skippedDeps": [
+    {
+     "seedId": "ps-daniel",
+     "missing": {
+      "flow": "PG Principal",
+      "seedId": "pr-halden"
+     }
+    },
+    {
+     "seedId": "ps-claire",
+     "missing": {
+      "flow": "PG Principal",
+      "seedId": "pr-orchardline"
+     }
+    },
+    {
+     "seedId": "ps-lina",
+     "missing": {
+      "flow": "PG Principal",
+      "seedId": "pr-verdalia"
+     }
+    },
+    {
+     "seedId": "ps-faisal",
+     "missing": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    {
+     "seedId": "ps-ahmed",
+     "missing": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-dunefresh"
+     }
+    },
+    {
+     "seedId": "ps-vikram",
+     "missing": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-souqline"
+     }
+    }
+   ],
+   "failed": [],
+   "liveBefore": 0,
+   "wouldCreate": 12,
+   "batches": 1
+  },
+  "PG Store": {
+   "flowId": "PG_Store_A00",
+   "family": "form",
+   "selected": 28,
+   "inLedgerBefore": 0,
+   "adopted": 0,
+   "created": 0,
+   "skippedDeps": [
+    {
+     "seedId": "st-pg-al-barsha",
+     "missing": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    {
+     "seedId": "st-pg-mirdif",
+     "missing": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    {
+     "seedId": "st-pg-silicon-oasis",
+     "missing": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    {
+     "seedId": "st-pg-motor-city",
+     "missing": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    {
+     "seedId": "st-pg-al-qusais",
+     "missing": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    {
+     "seedId": "st-pg-deira",
+     "missing": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    {
+     "seedId": "st-pg-jvc",
+     "missing": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    {
+     "seedId": "st-pg-marina",
+     "missing": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    {
+     "seedId": "st-pg-al-nahda",
+     "missing": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    {
+     "seedId": "st-pg-al-majaz",
+     "missing": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    {
+     "seedId": "st-pg-khalifa-city",
+     "missing": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    {
+     "seedId": "st-pg-al-reem",
+     "missing": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    {
+     "seedId": "st-pg-al-ain",
+     "missing": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    {
+     "seedId": "st-pg-rak",
+     "missing": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    {
+     "seedId": "st-df-jumeirah",
+     "missing": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-dunefresh"
+     }
+    },
+    {
+     "seedId": "st-df-karama",
+     "missing": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-dunefresh"
+     }
+    },
+    {
+     "seedId": "st-df-arabian-ranches",
+     "missing": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-dunefresh"
+     }
+    },
+    {
+     "seedId": "st-df-al-warqa",
+     "missing": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-dunefresh"
+     }
+    },
+    {
+     "seedId": "st-df-business-bay",
+     "missing": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-dunefresh"
+     }
+    },
+    {
+     "seedId": "st-df-al-khan",
+     "missing": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-dunefresh"
+     }
+    },
+    {
+     "seedId": "st-df-ajman",
+     "missing": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-dunefresh"
+     }
+    },
+    {
+     "seedId": "st-df-khalidiyah",
+     "missing": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-dunefresh"
+     }
+    },
+    {
+     "seedId": "st-df-mussafah",
+     "missing": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-dunefresh"
+     }
+    },
+    {
+     "seedId": "st-sq-al-quoz",
+     "missing": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-souqline"
+     }
+    },
+    {
+     "seedId": "st-sq-ras-al-khor",
+     "missing": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-souqline"
+     }
+    },
+    {
+     "seedId": "st-sq-sharjah-industrial",
+     "missing": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-souqline"
+     }
+    },
+    {
+     "seedId": "st-sq-mina",
+     "missing": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-souqline"
+     }
+    },
+    {
+     "seedId": "st-sq-ajman-industrial",
+     "missing": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-souqline"
+     }
+    }
+   ],
+   "failed": [],
+   "liveBefore": 0,
+   "wouldCreate": 0,
+   "batches": 0
+  },
+  "PG Trade Budget": {
+   "flowId": "PG_Trade_Budget_A00",
+   "family": "form",
+   "selected": 6,
+   "inLedgerBefore": 0,
+   "adopted": 0,
+   "created": 0,
+   "skippedDeps": [
+    {
+     "seedId": "tb-halden-fy26",
+     "missing": {
+      "flow": "PG Principal",
+      "seedId": "pr-halden"
+     }
+    },
+    {
+     "seedId": "tb-halden-fy27",
+     "missing": {
+      "flow": "PG Principal",
+      "seedId": "pr-halden"
+     }
+    },
+    {
+     "seedId": "tb-orchardline-fy26",
+     "missing": {
+      "flow": "PG Principal",
+      "seedId": "pr-orchardline"
+     }
+    },
+    {
+     "seedId": "tb-orchardline-fy27",
+     "missing": {
+      "flow": "PG Principal",
+      "seedId": "pr-orchardline"
+     }
+    },
+    {
+     "seedId": "tb-verdalia-fy26",
+     "missing": {
+      "flow": "PG Principal",
+      "seedId": "pr-verdalia"
+     }
+    },
+    {
+     "seedId": "tb-verdalia-fy27",
+     "missing": {
+      "flow": "PG Principal",
+      "seedId": "pr-verdalia"
+     }
+    }
+   ],
+   "failed": [],
+   "liveBefore": 0,
+   "wouldCreate": 0,
+   "batches": 0
+  },
+  "PG Support Envelope": {
+   "flowId": "PG_Support_Envelope_A00",
+   "family": "form",
+   "selected": 7,
+   "inLedgerBefore": 0,
+   "adopted": 0,
+   "created": 0,
+   "skippedDeps": [
+    {
+     "seedId": "env-hal-fy26h2",
+     "missing": {
+      "flow": "PG Principal",
+      "seedId": "pr-halden"
+     }
+    },
+    {
+     "seedId": "env-hal-fy27h1",
+     "missing": {
+      "flow": "PG Principal",
+      "seedId": "pr-halden"
+     }
+    },
+    {
+     "seedId": "env-orc-fy26h2",
+     "missing": {
+      "flow": "PG Principal",
+      "seedId": "pr-orchardline"
+     }
+    },
+    {
+     "seedId": "env-orc-fy27h1",
+     "missing": {
+      "flow": "PG Principal",
+      "seedId": "pr-orchardline"
+     }
+    },
+    {
+     "seedId": "env-ver-fy26h2",
+     "missing": {
+      "flow": "PG Principal",
+      "seedId": "pr-verdalia"
+     }
+    },
+    {
+     "seedId": "env-ver-fy27h1",
+     "missing": {
+      "flow": "PG Principal",
+      "seedId": "pr-verdalia"
+     }
+    },
+    {
+     "seedId": "env-er-2026-017",
+     "missing": {
+      "flow": "PG Principal",
+      "seedId": "pr-halden"
+     }
+    }
+   ],
+   "failed": [],
+   "liveBefore": 0,
+   "wouldCreate": 0,
+   "batches": 0
+  },
+  "PG Promotion": {
+   "flowId": "PG_Promotion_A00",
+   "family": "process",
+   "selected": 1,
+   "inLedgerBefore": 0,
+   "adopted": 0,
+   "created": 0,
+   "skippedDeps": [
+    {
+     "seedId": "PRM-2026-0153",
+     "missing": {
+      "flow": "PG Principal",
+      "seedId": "pr-orchardline"
+     }
+    }
+   ],
+   "failed": []
+  },
+  "PG Promotion Line": {
+   "flowId": "PG_Promotion_Line_A00",
+   "family": "form",
+   "selected": 1,
+   "inLedgerBefore": 0,
+   "adopted": 0,
+   "created": 0,
+   "skippedDeps": [
+    {
+     "seedId": "PRM-2026-0153-L1",
+     "missing": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0153"
+     }
+    }
+   ],
+   "failed": [],
+   "liveBefore": 0,
+   "wouldCreate": 0,
+   "batches": 0
+  }
+ },
+ "processes": [
+  {
+   "flow": "PG Promotion",
+   "seedId": "PRM-2026-0153",
+   "target": {
+    "step": "Stock Readiness",
+    "action": "stop",
+    "why": "stock readiness"
+   },
+   "walk": "not created"
+  }
+ ],
+ "boards": [],
+ "errors": [],
+ "ok": true,
+ "preconditions": {
+  "validation": "PASS",
+  "payloadRows": 5599,
+  "flowIdsUnmapped": [],
+  "apiUser": {
+   "_id": "UsATUIj4RC2p",
+   "Name": "Thomas"
+  },
+  "roles": [
+   {
+    "role": "Trade Marketing",
+    "member": true
+   },
+   {
+    "role": "Principal",
+    "member": true
+   },
+   {
+    "role": "Retail Partner",
+    "member": true
+   },
+   {
+    "role": "Commercial Finance",
+    "member": true
+   },
+   {
+    "role": "Approver",
+    "member": true
+   },
+   {
+    "role": "Claims Analyst",
+    "member": true
+   }
+  ]
+ },
+ "estimate": {
+  "requests": 63,
+  "writes": 29
+ },
+ "summary": {
+  "flows": 13,
+  "created": 0,
+  "adopted": 0,
+  "waitingOnDependencies": 79,
+  "failed": 0,
+  "processesAtTarget": 0,
+  "processesBlocked": 0,
+  "verifyNotOk": []
+ },
+ "finishedAt": "2026-09-25T10:55:52.864Z",
+ "pacing": {
+  "requests": 20,
+  "writes": 12,
+  "challenges": 0,
+  "consecutive": 0
+ },
+ "ledger": {
+  "PG Principal": 0,
+  "PG Category": 0,
+  "PG Retail Partner": 0,
+  "PG Mechanic": 0,
+  "PG Seasonal Window": 0,
+  "PG Brand": 0,
+  "PG SKU": 0,
+  "PG Person": 0,
+  "PG Store": 0,
+  "PG Trade Budget": 0,
+  "PG Support Envelope": 0,
+  "PG Promotion": 0,
+  "PG Promotion Line": 0
+ }
+}

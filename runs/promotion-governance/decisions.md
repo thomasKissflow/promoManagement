@@ -548,3 +548,9 @@ The offline seeding pipeline (`tooling/kf/seed/*.mjs`, ff45032) found 4,877 vali
   - C3: PG Envelope Request 93/93 and PG Promotion 1,184/1,184 Permission entities linked.
   - 88 requests at a 3 s gap, with 0 Cloudflare challenges.
 - **Status:** applied
+
+### Live seeding runner and trial
+- **Ref:** Phase 5 step 4 (`tooling/kf/seed/seed-live.mjs`; SEEDING-PLAN "Live run").
+- **Runner:** dry run by default; `--apply` writes. It works in dependency order: dataform batches of 50, process items created at the StartEvent and walked step by step as the API user, board cards moved. A ledger saved after every write makes it resumable, and it adopts rows by key after a crash or a 5xx. Every flow's count is read back, plus a sample of field values. It is paced (`--gap`, Cloudflare stop), writes a report, and never deletes.
+- **Trial (2026-09-25):** 130 rows, all read back with 0 field mismatches: 11 master and money dataforms, 1 promotion line, PRM-2026-0153 and ER-2026-004. ER-2026-004 was walked Request → Principal Approval → Activation → Closed. PRM-2026-0153 passed the parallel agreement arms and is **left at Build** (open question 13: the Mandatory routing helpers refuse REST writes).
+- **Status:** full run pending (controller); blocker pending a ruling
