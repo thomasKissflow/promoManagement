@@ -5,7 +5,8 @@ import { lazy, type ComponentType, type LazyExoticComponent } from "react";
  * registry.test.ts checks every key names a real nav page.
  */
 export const PAGES: Record<string, LazyExoticComponent<ComponentType>> = {
-  "executive/cockpit": lazy(() => import("@/screens/executive/Cockpit"))
+  "executive/cockpit": lazy(() => import("@/screens/executive/Cockpit")),
+  "claims/desk": lazy(() => import("@/screens/claims/Desk"))
 };
 
 /**

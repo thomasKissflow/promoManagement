@@ -1,13 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { trackErrors } from "./helpers";
 
-test("the Claims Analyst's placeholder shows live counts from the services seam", async ({ page }) => {
+test("a placeholder landing shows live counts from the services seam", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/?as=claims#/");
+  await page.goto("/?as=finance#/");
   const live = page.getByRole("region", { name: "Live counts" });
   await expect(live).toBeVisible();
   await expect(live.getByText("Demo data")).toBeVisible();
-  await expect(live.locator("div").filter({ hasText: "Exceptions" }).getByRole("definition")).toHaveText("2");
+  await expect(live.locator("div").filter({ hasText: "Awaiting the funds step" }).getByRole("definition")).toHaveText("2");
   expect(errors).toEqual([]);
 });
 
