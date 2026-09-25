@@ -56,6 +56,18 @@ describe("upliftReview attribution rules", () => {
     const per = Object.fromEntries(upliftReview(w, "PRM-2026-0142").byMechanic.map((m) => [m.mechanicId, m.casesPerThousand]));
     expect(per).toEqual({ "mech-discount": 15.97, "mech-display": 21.35 });
   });
+  it("treats a zero list price as zero price depth: price-off gets no credit and every number stays finite", () => {
+    const w = buildSeedWorld();
+    for (const s of w.skus) if (["sku-hc-or15", "sku-hc-lm15", "sku-hc-ap15"].includes(s.id)) s.listPrice = 0;
+    const plan = w.promotionLines.find((l) => l.id === "PRM-2026-0142-L3");
+    if (plan === undefined) throw new Error("seed");
+    Object.assign(plan, { unitRate: 0, plannedSpend: 0 });
+    const r = upliftReview(w, "PRM-2026-0142");
+    const numbers = [r.baselineUnits, r.netIncrementalUnits, r.incrementalMargin, r.roi, ...r.byMechanic.flatMap((m) => [m.incrementalUnits, m.incrementalMargin, m.roi, m.casesPerThousand])];
+    expect(numbers.every(Number.isFinite)).toBe(true);
+    const by = Object.fromEntries(r.byMechanic.map((m) => [m.mechanicId, m.incrementalUnits]));
+    expect([by["mech-price-off"], by["mech-display"]]).toEqual([0, r.netIncrementalUnits]);
+  });
   it("returns an empty review for a promotion with no sell-out yet", () => {
     const r = upliftReview(buildSeedWorld(), "PRM-2027-0007");
     expect([r.windowWeeks.length, r.baselineUnits, r.netIncrementalUnits, r.upliftPct]).toEqual([0, 0, 0, 0]);

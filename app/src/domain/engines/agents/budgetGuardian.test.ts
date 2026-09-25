@@ -27,6 +27,15 @@ describe("reallocation candidates for Ramadan Hydration", () => {
     ]);
     expect(c.some((x) => x.partnerId === "rp-palmgate")).toBe(false);
   });
+  it("still offers a line that only a void claim names", () => {
+    const w2 = buildSeedWorld();
+    const claim = w2.claims.find((c) => c.id === "DF-CLM-0612");
+    const line = w2.claimLines.find((l) => l.claimId === "DF-CLM-0612");
+    if (claim === undefined || line === undefined) throw new Error("seed");
+    w2.claims.push({ ...structuredClone(claim), id: "DF-VOID-1", status: "void" });
+    w2.claimLines.push({ ...structuredClone(line), id: "DF-VOID-1-L1", claimId: "DF-VOID-1", promotionId: "PRM-2026-0158", promotionLineIds: ["PRM-2026-0158-L12"] });
+    expect(reallocationCandidates(w2, "PRM-2027-0007", NOW)[0].lineId).toBe("PRM-2026-0158-L12");
+  });
   it("puts measured mechanics after unproven ones, lowest return first", () => {
     const c = reallocationCandidates(w, "PRM-2027-0007", NOW);
     const measured = c.filter((x) => x.casesPerThousand !== null).map((x) => x.casesPerThousand as number);

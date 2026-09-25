@@ -32,6 +32,15 @@ describe("learned returns", () => {
       { mechanicId: "mech-foc", casesPerThousand: 10.94, source: "principal", promotionIds: ["PRM-2026-0145"] }
     ]);
   });
+  it("learns nothing (source none, no promotions) when no review exists yet", () => {
+    const early = "2026-07-01T00:00:00+04:00";
+    expect(reviewablePromotionIds(buildSeedWorld(), early)).toEqual([]);
+    expect(learnReturns(buildSeedWorld(), "PRM-2027-0007", early)).toEqual([
+      { mechanicId: "mech-display", casesPerThousand: 0, source: "none", promotionIds: [] },
+      { mechanicId: "mech-price-off", casesPerThousand: 0, source: "none", promotionIds: [] },
+      { mechanicId: "mech-foc", casesPerThousand: 0, source: "none", promotionIds: [] }
+    ]);
+  });
   it("falls back from comparable to the brand owner, then to the whole portfolio", () => {
     const r = learnReturns(buildSeedWorld(), "PRM-2026-0174", NOW);
     expect(r.map((x) => [x.mechanicId, x.source, x.promotionIds])).toEqual([

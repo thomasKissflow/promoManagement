@@ -1,10 +1,13 @@
 // Budget Guardian (G6, rules half): warns at ≥ warn share, holds new drafts above the hold share, and proposes a
 // reallocation from an unspent, low-evidence line. The explanation is AI; the decision and the numbers are here.
-import type { AgentPolicy, Id, World } from "@/domain/types";
-import { round } from "../common";
+import { AGENTS, type AgentPolicy, type Id, type World } from "@/domain/types";
+import { n, pct, round } from "../common";
 import { isCommitting, type EnvelopePosition } from "../envelope";
 import { learnReturns, type ForecastWorld } from "../forecast";
-import { policyValue, SWITCHED_OFF, type DecisionBase } from "./policy";
+import { POLICY_DEFAULTS, policyValue, SWITCHED_OFF, type DecisionBase } from "./policy";
+
+/** A proposed reallocation is rounded to the nearest AED 10,000. */
+export const REALLOCATION_STEP = 10_000;
 
 export interface ReallocationCandidate {
   lineId: Id;
@@ -34,10 +37,12 @@ export function reallocationEffect(position: EnvelopePosition, amount: number): 
  * draft's (support is not taken from the same retailer). Ranked: unproven mechanics first, then the lowest measured
  * return, then the largest spend.
  */
-export function reallocationCandidates(w: ForecastWorld & Pick<World, "claimLines">, draftId: Id, asOf: string): ReallocationCandidate[] {
+export function reallocationCandidates(w: ForecastWorld & Pick<World, "claims" | "claimLines">, draftId: Id, asOf: string): ReallocationCandidate[] {
   const draft = w.promotions.find((p) => p.id === draftId);
   if (draft === undefined) throw new Error(`promotion ${draftId} not found`);
-  const claimed = new Set(w.claimLines.flatMap((l) => l.promotionLineIds));
+  // A plan line is spent once a live claim names it; a void claim's lines do not count.
+  const liveClaims = new Set(w.claims.filter((c) => c.status !== "void").map((c) => c.id));
+  const claimed = new Set(w.claimLines.filter((l) => liveClaims.has(l.claimId)).flatMap((l) => l.promotionLineIds));
   const out: ReallocationCandidate[] = [];
   for (const p of w.promotions.filter((x) => x.id !== draft.id && x.envelopeId === draft.envelopeId && isCommitting(x) && x.start > asOf && x.partnerId !== draft.partnerId)) {
     const returns = learnReturns(w, p.id, asOf);
@@ -51,22 +56,22 @@ export function reallocationCandidates(w: ForecastWorld & Pick<World, "claimLine
 }
 
 export function budgetGuardian(i: { position: EnvelopePosition; candidates: readonly ReallocationCandidate[]; policy: AgentPolicy; step?: number }): GuardianDecision {
-  const warnPct = policyValue(i.policy, "warnPct", 0.9);
-  const holdPct = policyValue(i.policy, "holdPct", 1);
-  const maxLineCutShare = policyValue(i.policy, "maxLineCutShare", 0.6);
-  const step = i.step ?? 10_000;
+  const warnPct = policyValue(i.policy, "warnPct", POLICY_DEFAULTS.budget_guardian.warnPct);
+  const holdPct = policyValue(i.policy, "holdPct", POLICY_DEFAULTS.budget_guardian.holdPct);
+  const maxLineCutShare = policyValue(i.policy, "maxLineCutShare", POLICY_DEFAULTS.budget_guardian.maxLineCutShare);
+  const step = i.step ?? REALLOCATION_STEP;
   const used = i.position.utilisationWithPreview;
   const base = { envelopeId: i.position.envelopeId, utilisationWithPlan: round(used, 4), policyApplied: { warnPct, holdPct, maxLineCutShare } };
   if (!i.policy.enabled) return { ...base, outcome: "skipped", action: "none", proposal: null, reasons: [SWITCHED_OFF], escalatedTo: null };
-  if (used < warnPct) return { ...base, outcome: "skipped", action: "none", proposal: null, reasons: [`The envelope stays at ${Math.round(used * 100)}% of its cap.`], escalatedTo: null };
+  if (used < warnPct) return { ...base, outcome: "skipped", action: "none", proposal: null, reasons: [`The envelope stays at ${pct(used)}% of its cap.`], escalatedTo: null };
   const action = used > holdPct ? "hold" : "warn";
   const top = i.candidates[0];
-  // Never more than maxLineCutShare of the line (the activity must stay executable) nor more than brings the envelope back
-  // to the warn share; rounded to the nearest step and never above the line.
+  // 60% of the line (maxLineCutShare, so the activity stays executable) or what brings the envelope back to the warn
+  // share, whichever is smaller, rounded to the nearest AED 10,000 (at most half a step more) and never above the line.
   const needed = i.position.committedWithPreview - warnPct * i.position.cap;
   const amount = top === undefined ? 0 : Math.min(top.spend, round(Math.min(top.spend * maxLineCutShare, needed) / step) * step);
   const proposal = top === undefined || amount <= 0 ? null : { lineId: top.lineId, promotionId: top.promotionId, amount, utilisationAfter: reallocationEffect(i.position, amount).utilisationAfter };
-  const reasons = [action === "hold" ? `Held: this plan takes the envelope to ${Math.round(used * 100)}% of its cap.` : `This plan takes the envelope to ${Math.round(used * 100)}% of its cap.`];
-  if (proposal !== null) reasons.push(`Moving AED ${proposal.amount.toLocaleString("en-US")} from ${proposal.lineId} brings it to ${Math.round(proposal.utilisationAfter * 1000) / 10}%.`);
-  return { ...base, outcome: "escalated", action, proposal, reasons, escalatedTo: "finance" };
+  const reasons = [action === "hold" ? `Held: this plan takes the envelope to ${pct(used)}% of its cap.` : `This plan takes the envelope to ${pct(used)}% of its cap.`];
+  if (proposal !== null) reasons.push(`Moving AED ${n(proposal.amount)} from ${proposal.lineId} brings it to ${n(round(proposal.utilisationAfter * 100, 1))}%.`);
+  return { ...base, outcome: "escalated", action, proposal, reasons, escalatedTo: AGENTS.budget_guardian.escalatesTo };
 }

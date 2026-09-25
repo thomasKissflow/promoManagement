@@ -49,6 +49,12 @@ describe("evidenceGate", () => {
     const g = evidenceGate({ proof: "photo", claimedAmount: 140_000, storeIds: sc.storeIds, verified: new Set(sc.storeIds.slice(0, 13)), threshold: 0.9, hasProof: false });
     expect(g).toMatchObject({ meetsThreshold: true, heldAmount: 10_000, passed: false, state: "warn" });
   });
+  it("holds the blocked share with one rounding, so held and proven add up to the claim in fils", () => {
+    const g = evidenceGate({ proof: "photo", claimedAmount: 100, storeIds: ["st-a", "st-b", "st-c"], verified: new Set(["st-a"]), threshold: 0.9, hasProof: false });
+    expect([g.heldAmount, g.provenAmount, g.perStoreAmount]).toEqual([66.67, 33.33, 33.33]);
+    expect(Math.round(g.heldAmount * 100) + Math.round(g.provenAmount * 100)).toBe(10_000);
+    expect(g.coverage).toBe(1 / 3);
+  });
   it("passes non-photo proof when it exists and holds the whole line when it does not", () => {
     expect(evidenceGate({ proof: "sell_out", claimedAmount: 99_400, storeIds: [], verified: new Set(), threshold: 0.9, hasProof: true })).toMatchObject({ passed: true, heldAmount: 0, state: "pass", coverage: 1 });
     expect(evidenceGate({ proof: "erp_invoice", claimedAmount: 28_000, storeIds: [], verified: new Set(), threshold: 0.9, hasProof: false })).toMatchObject({ passed: false, heldAmount: 28_000, state: "fail" });

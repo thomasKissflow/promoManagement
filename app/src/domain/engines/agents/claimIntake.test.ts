@@ -24,6 +24,12 @@ describe("claimIntakeDecision", () => {
     expect(claimIntakeDecision({ ...base, intakeConfidence: 0.94, promotionId: null }).reasons).toEqual(["No promotion could be identified from the reference and period."]);
     expect(claimIntakeDecision({ ...base, intakeConfidence: 0.94, documentTotal: 468_000 })).toMatchObject({ action: "escalate", totalsDifference: 200, reasons: ["The lines add up to AED 468,200; the document says AED 468,000."] });
   });
+  it("carries the intake confidence for the Agent Run record", () => {
+    const base = { promotionId: "PRM-2026-0142", documentTotal: 100, lineAmounts: [100], policy: policy() };
+    expect(claimIntakeDecision({ ...base, intakeConfidence: 0.94 }).confidence).toBe(0.94);
+    expect(claimIntakeDecision({ ...base, intakeConfidence: 0.8 })).toMatchObject({ confidence: 0.8, escalatedTo: "claims" });
+    expect(claimIntakeDecision({ ...base, intakeConfidence: null }).confidence).toBeNull();
+  });
   it("skips when switched off and trusts manual entry (no confidence)", () => {
     const base = { intakeConfidence: null, promotionId: "PRM-2026-0142", documentTotal: 100, lineAmounts: [100] };
     expect(claimIntakeDecision({ ...base, policy: policy() }).action).toBe("create");

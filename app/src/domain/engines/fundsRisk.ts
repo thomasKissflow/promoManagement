@@ -11,6 +11,9 @@ export const FUNDS_RISK_SCALE = { inflationMax: 0.5, headroomFrom: 0.8, headroom
 
 export type RiskBand = "low" | "medium" | "high";
 
+/** Band floors on the 0–100 score: low below 34, medium from 34, high from 67. */
+export const RISK_BANDS = { medium: 34, high: 67 } as const;
+
 export interface FundsRiskInput {
   /** Σ requested ÷ Σ approved − 1 over the partner's decided promotions, e.g. 0.18. */
   requestInflation: number;
@@ -30,7 +33,7 @@ export interface FundsRisk {
 }
 
 export function riskBand(score: number): RiskBand {
-  return score >= 67 ? "high" : score >= 34 ? "medium" : "low";
+  return score >= RISK_BANDS.high ? "high" : score >= RISK_BANDS.medium ? "medium" : "low";
 }
 
 export function fundsRiskScore(i: FundsRiskInput): FundsRisk {

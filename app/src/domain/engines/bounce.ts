@@ -1,5 +1,6 @@
 // Bounce predictor (F3, Rules): what would get a submission sent back, checked before submit.
 import type { Id, World } from "@/domain/types";
+import { n } from "./common";
 import { isFreeGoodsMechanic, isSkuMechanic, isStoreTargetedMechanic, mechanicIdsWhere } from "./mechanics";
 
 export type BounceWorld = Pick<World, "promotions" | "promotionLines" | "skus" | "mechanics">;
@@ -25,6 +26,8 @@ export interface BounceReport {
 /** A plan above 2× (or below a quarter of) the peer median is an outlier. */
 export const OUTLIER_HIGH = 2;
 export const OUTLIER_LOW = 0.25;
+/** The spend check needs at least this many decided peers (same brand owner × partner, else the partner). */
+export const MIN_PEERS = 3;
 
 const REQUIRED: Array<{ field: "objective" | "successMetric" | "partnerCommitment" | "proposalAgreedAt"; label: string; severity: BounceFlag["severity"] }> = [
   { field: "objective", label: "objective", severity: "blocking" },
@@ -60,10 +63,10 @@ export function predictBounce(w: BounceWorld, promotionId: Id): BounceReport {
   for (const s of storesWithoutTargets) flags.push({ code: "store_without_target", severity: "blocking", message: "This store has no sell-out target.", refs: [s] });
 
   const peersOf = (sameOwner: boolean) => w.promotions.filter((x) => x.id !== p.id && x.partnerId === p.partnerId && (!sameOwner || x.principalId === p.principalId) && (x.status === "approved" || x.status === "closed"));
-  const peers = peersOf(true).length >= 3 ? peersOf(true) : peersOf(false);
-  if (peers.length >= 3) {
+  const peers = peersOf(true).length >= MIN_PEERS ? peersOf(true) : peersOf(false);
+  if (peers.length >= MIN_PEERS) {
     const med = median(peers.map((x) => x.plannedSpend));
-    if (p.plannedSpend > OUTLIER_HIGH * med || p.plannedSpend < OUTLIER_LOW * med) flags.push({ code: "spend_outlier", severity: "advisory", message: `Planned spend is far from the AED ${med.toLocaleString("en-US")} median of similar promotions.`, refs: peers.map((x) => x.id) });
+    if (p.plannedSpend > OUTLIER_HIGH * med || p.plannedSpend < OUTLIER_LOW * med) flags.push({ code: "spend_outlier", severity: "advisory", message: `Planned spend is far from the AED ${n(med)} median of similar promotions.`, refs: peers.map((x) => x.id) });
   }
 
   for (const l of lines) {

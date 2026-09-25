@@ -1,5 +1,5 @@
 // Straight-Through Settler (G3, Rules): settles a matched line only when every policy condition holds.
-import type { AgentPolicy, Id } from "@/domain/types";
+import { AGENTS, type AgentPolicy, type Id } from "@/domain/types";
 import type { Anomaly } from "../anomalies";
 import { n } from "../common";
 import type { LineMatch } from "../matching";
@@ -36,6 +36,6 @@ export function settleOrEscalate(i: SettlerInput): SettlerDecision {
   if (i.match.checks.plan !== "pass") reasons.push("The plan check did not pass.");
   if (i.match.checks.amount !== "pass") reasons.push("The claimed amount is outside tolerance.");
   for (const a of i.anomalies) reasons.push(a.message);
-  if (reasons.length > 0) return { ...base, outcome: "escalated", action: "escalate", amount: 0, reasons, escalatedTo: "claims" };
+  if (reasons.length > 0) return { ...base, outcome: "escalated", action: "escalate", amount: 0, reasons, escalatedTo: AGENTS.straight_through_settler.escalatesTo };
   return { ...base, outcome: "done", action: "settle", amount: i.undecidedAmount, reasons: [`Confidence ${i.match.confidence.toFixed(2)}, evidence complete, AED ${n(i.undecidedAmount)} within the AED ${n(valueLimit)} limit.`], escalatedTo: null };
 }

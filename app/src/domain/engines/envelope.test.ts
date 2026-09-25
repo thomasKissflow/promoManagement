@@ -54,6 +54,15 @@ describe("envelopePosition", () => {
     expect(Math.round(pos.utilisation * 100)).toBe(72);
     expect(Math.round(pos.utilisationWithPreview * 100)).toBe(97);
   });
+  it("rounds money to the fils but leaves utilisation unrounded (tone, the Guardian and the verdict decide on it)", () => {
+    const w = buildSeedWorld();
+    const committing = w.promotions.filter((p) => p.envelopeId === "env-hal-fy26h2" && isCommitting(p));
+    committing.forEach((p, i) => (p.plannedSpend = i === 0 ? 0.1 : i === 1 ? 0.2 : 0));
+    const pos = envelopePosition(envelope(w, "env-hal-fy26h2"), w, { preview: 0.1 });
+    expect([pos.committed, pos.available, pos.preview, pos.committedWithPreview, pos.availableWithPreview]).toEqual([0.3, 1_799_999.7, 0.1, 0.4, 1_799_999.6]);
+    expect(pos.utilisation).toBe(0.3 / 1_800_000);
+    expect(pos.utilisationWithPreview).toBe(0.4 / 1_800_000);
+  });
   it("turns critical when a preview takes the envelope over its cap", () => {
     const w = buildSeedWorld();
     const pos = envelopePosition(envelope(w, "env-hal-fy27h1"), w, { preview: 680_001 });

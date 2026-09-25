@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { World } from "@/domain/types";
 import { buildSeedWorld } from "@/seed/world";
 import { caughtBeforePayment, claimCycle, evidenceCoverage, exceptionQueue, overClaimsByPartner, pilotMetrics, PILOT_TARGETS, reviewedBeforeNext, valueAtRisk } from "./cockpit";
 import { matchClaimLine } from "./matching";
@@ -68,5 +69,36 @@ describe("exceptions and over-claims", () => {
   it("shows Palmgate over-claimed most: AED 69,000 caught or at risk", () => {
     expect(overClaimsByPartner(w)).toEqual([{ partnerId: "rp-palmgate", amount: 69_000 }, { partnerId: "rp-souqline", amount: 6_000 }, { partnerId: "rp-dunefresh", amount: 3_400 }]);
     expect(overClaimsByPartner(w, { from: "2026-09-01T00:00:00+04:00" })).toEqual([{ partnerId: "rp-palmgate", amount: 58_800 }, { partnerId: "rp-souqline", amount: 6_000 }, { partnerId: "rp-dunefresh", amount: 0 }]);
+  });
+});
+
+describe("cockpit edges", () => {
+  it("ignores a void claim's line disputes and conceded amounts in caught before payment", () => {
+    const w = buildSeedWorld();
+    const claim = w.claims.find((c) => c.id === "DN-PG-2291");
+    const line = w.claimLines.find((l) => l.id === "DN-PG-2291-L5");
+    const dispute = w.disputes.find((d) => d.id === "DSP-2026-030");
+    if (claim === undefined || line === undefined || dispute === undefined) throw new Error("seed");
+    w.claims.push({ ...structuredClone(claim), id: "PG-VOID-1", status: "void" });
+    w.claimLines.push({ ...structuredClone(line), id: "PG-VOID-1-L1", claimId: "PG-VOID-1", recoveredAmount: 5_000, writtenOffAmount: 1_000 });
+    w.disputes.push({ ...structuredClone(dispute), id: "DSP-VOID-1", claimId: "PG-VOID-1", claimLineId: "PG-VOID-1-L1", partnerId: "rp-palmgate", amount: 6_000 });
+    expect(caughtBeforePayment(w)).toEqual({ caught: 19_600, recovered: 8_000, writtenOff: 3_400, disputeIds: ["DSP-2026-024", "DSP-2026-027", "DSP-2026-028", "DSP-2026-030"] });
+  });
+  it("does not count a proposal created on a promotion's last day as its next cycle (the last day is inside the window)", () => {
+    const w = buildSeedWorld();
+    const next = w.promotions.find((p) => p.id === "PRM-2026-0161");
+    if (next === undefined) throw new Error("seed");
+    next.createdAt = "2026-08-10T10:00:00+04:00";
+    const r = reviewedBeforeNext(w, NOW);
+    expect(r.due.map((d) => d.promotionId)).toEqual(["PRM-2026-0131", "PRM-2026-0133", "PRM-2026-0135"]);
+    expect(r.share).toBe(1);
+  });
+  it("on an empty world: no claim cycle, evidence coverage 1 (nothing claimed, nothing held), nothing caught, nothing due", () => {
+    // Current behaviour, documented: coverage reads 1 with nothing claimed. M13 (plan 2D) decides whether it becomes null.
+    const w = buildSeedWorld() as unknown as Record<string, unknown>;
+    for (const k of Object.keys(w)) if (Array.isArray(w[k])) w[k] = [];
+    const empty = w as unknown as World;
+    expect(pilotMetrics(empty, NOW)).toEqual({ claimCycleDays: null, evidenceCoverage: 1, caughtBeforePayment: 0, reviewedBeforeNext: null, recovered: 0 });
+    expect([exceptionQueue(empty), overClaimsByPartner(empty), claimCycle(empty).openClaimIds]).toEqual([[], [], []]);
   });
 });

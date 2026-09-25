@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildSeedWorld } from "@/seed/world";
-import { authorityForPromotion } from "./authority";
+import { authorityForPromotion, routeAuthority } from "./authority";
 import { predictBounce, type BounceReport } from "./bounce";
 import { envelopeWithPlan, type EnvelopePosition } from "./envelope";
 import { fundsRiskForPromotion, fundsRiskScore } from "./fundsRisk";
@@ -44,6 +44,12 @@ describe("rulesVerdict", () => {
     const negative = fundsRiskScore({ requestInflation: -0.1, utilisationAfter: 1, disputeRate: 0.05 });
     expect([negative.band, negative.facts.requestInflationPct]).toEqual(["medium", -10]);
     expect(rulesVerdict({ envelope: at(0.5), risk: negative, bounce: clean, authority, partnerName: "Palmgate" }).notes).toEqual(["Funds risk is medium (50/100)."]);
+  });
+  it("notes an authority fallback: no rule matched, so it goes to the General Manager", () => {
+    const low = fundsRiskScore({ requestInflation: 0, utilisationAfter: 0.5, disputeRate: 0 });
+    const fallback = routeAuthority({ amount: 149_999.5, mechanicIds: [], partnerTier: "key" }, w.authorityRules);
+    expect(fallback.fallback).toBe(true);
+    expect(rulesVerdict({ envelope: at(0.5), risk: low, bounce: clean, authority: fallback, partnerName: "Palmgate" })).toMatchObject({ verdict: "approve_with_note", holds: [], notes: ["No authority rule matched; routed to the General Manager."] });
   });
   it("holds on high funds risk", () => {
     const high = fundsRiskScore({ requestInflation: 0.5, utilisationAfter: 1, disputeRate: 0 });

@@ -30,10 +30,14 @@ describe("predictBounce", () => {
   });
   it("catches mechanic mismatches: a SKU of another brand, free goods off unit cost, display with no store", () => {
     const w = buildSeedWorld();
-    const lines = w.promotionLines.filter((l) => l.promotionId === "PRM-2027-0007");
-    lines[14].skuId = "sku-oc-ss150";
-    lines[17].unitRate = 39;
-    lines[0].storeId = null;
+    const line = (id: string) => {
+      const l = w.promotionLines.find((x) => x.id === id);
+      if (l === undefined) throw new Error(id);
+      return l;
+    };
+    line("PRM-2027-0007-L15").skuId = "sku-oc-ss150";
+    line("PRM-2027-0007-L18").unitRate = 39;
+    line("PRM-2027-0007-L1").storeId = null;
     const codes = predictBounce(w, "PRM-2027-0007").flags.filter((f) => f.code === "mechanic_mismatch").map((f) => [f.message, f.refs[0]]);
     expect(codes).toEqual([
       ["Display support is planned per store.", "PRM-2027-0007-L1"],

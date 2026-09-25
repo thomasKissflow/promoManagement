@@ -16,6 +16,23 @@ describe("claimPackFigures", () => {
   it("gives the Summer Chill draft a live AED 300,200 (price-off settled so far), fully evidenced", () => {
     expect(claimPackFigures(w, "CP-2026-014")).toEqual({ claimPackId: "CP-2026-014", amount: 300_200, byMechanic: [{ mechanicId: "mech-price-off", amount: 300_200 }], evidenceCoverage: 1, meetsCoveragePolicy: true, settlementIds: ["STL-2026-0306", "STL-2026-0318"] });
   });
+  it("rounds the pack amount to the fils", () => {
+    const w2 = buildSeedWorld();
+    const stl = (id: string, lineId: string, amount: number) => ({ id, claimId: "DN-PG-2291", allocations: [{ lineId, amount }], amount, approvedBy: { kind: "human" as const, personId: "ps-mariam" }, approvedAt: NOW_ISO, status: "approved" as const, erpPosting: "queued" as const, creditNoteId: `CN-${id}` });
+    w2.settlements = [stl("STL-A", "DN-PG-2291-L4", 0.1), stl("STL-B", "DN-PG-2291-L1", 0.2)];
+    const f = claimPackFigures(w2, "CP-2026-014");
+    expect([f.amount, f.evidenceCoverage]).toEqual([0.3, 1]);
+  });
+  it("leaves out the lines of a void claim, even when a settlement names one", () => {
+    const w2 = buildSeedWorld();
+    const claim = w2.claims.find((c) => c.id === "DN-PG-2291");
+    const line = w2.claimLines.find((l) => l.id === "DN-PG-2291-L4");
+    if (claim === undefined || line === undefined) throw new Error("seed");
+    w2.claims.push({ ...structuredClone(claim), id: "PG-VOID-1", status: "void" });
+    w2.claimLines.push({ ...structuredClone(line), id: "PG-VOID-1-L1", claimId: "PG-VOID-1", acceptedAmount: 5_000 });
+    w2.settlements.push({ id: "STL-V", claimId: "PG-VOID-1", allocations: [{ lineId: "PG-VOID-1-L1", amount: 5_000 }], amount: 5_000, approvedBy: { kind: "human", personId: "ps-mariam" }, approvedAt: NOW_ISO, status: "approved", erpPosting: "queued", creditNoteId: "CN-V" });
+    expect(claimPackFigures(w2, "CP-2026-014")).toMatchObject({ amount: 300_200, settlementIds: ["STL-2026-0306", "STL-2026-0318"] });
+  });
   it("counts only the evidenced part of a settled line", () => {
     const w2 = buildSeedWorld();
     w2.settlements.push({ id: "STL-T", claimId: "DN-PG-2291", allocations: [{ lineId: "DN-PG-2291-L4", amount: 168_000 }], amount: 168_000, approvedBy: { kind: "human", personId: "ps-mariam" }, approvedAt: NOW_ISO, status: "approved", erpPosting: "queued", creditNoteId: "CN-T" });

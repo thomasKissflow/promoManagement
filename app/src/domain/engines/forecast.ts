@@ -10,6 +10,11 @@ export type ForecastWorld = UpliftWorld;
 /** How far the learned return comes from: the same brand owner × partner, the same brand owner, or anywhere. */
 export type ReturnSource = "comparable" | "principal" | "portfolio" | "none";
 
+/** A last-year baseline needs at least this many weeks of sell-out in last year's window; otherwise the clean run-rate is used. */
+export const MIN_HISTORY_WEEKS = 2;
+/** Last year's window is the same dates 364 days (52 weeks) earlier, so the weekdays line up. */
+export const YEAR_OFFSET_DAYS = 364;
+
 /** Half-width of the range around the point forecast, by how close the evidence is. */
 export const FORECAST_RANGE: Record<ReturnSource, number> = { comparable: 0.2, principal: 0.3, portfolio: 0.4, none: 0 };
 
@@ -21,7 +26,7 @@ export interface LearnedReturn {
   promotionIds: Id[];
 }
 
-export interface Range {
+export interface ForecastRange {
   low: number;
   point: number;
   high: number;
@@ -41,14 +46,14 @@ export interface Forecast {
     /** Point incremental ÷ baseline, from the learned returns (the "last cycle" driver). */
     lastCycle: number;
   };
-  byMechanic: Array<{ mechanicId: Id; spend: number; casesPerThousand: number; source: ReturnSource; incremental: Range }>;
-  incrementalUnits: Range;
-  volume: Range;
-  upliftPct: Range;
+  byMechanic: Array<{ mechanicId: Id; spend: number; casesPerThousand: number; source: ReturnSource; incremental: ForecastRange }>;
+  incrementalUnits: ForecastRange;
+  volume: ForecastRange;
+  upliftPct: ForecastRange;
   spend: number;
-  incrementalRevenue: Range;
-  incrementalMargin: Range;
-  roi: Range;
+  incrementalRevenue: ForecastRange;
+  incrementalMargin: ForecastRange;
+  roi: ForecastRange;
 }
 
 /**
@@ -101,9 +106,9 @@ export function learnReturns(w: ForecastWorld, promotionId: Id, asOf: string): L
   });
 }
 
-const range = (point: number, r: number): Range => ({ low: round(point * (1 - r), 2), point: round(point, 2), high: round(point * (1 + r), 2) });
-const addRanges = (xs: Range[]): Range => ({ low: round(sum(xs.map((x) => x.low)), 2), point: round(sum(xs.map((x) => x.point)), 2), high: round(sum(xs.map((x) => x.high)), 2) });
-const scale = (x: Range, k: number): Range => ({ low: round(x.low * k, 2), point: round(x.point * k, 2), high: round(x.high * k, 2) });
+const range = (point: number, r: number): ForecastRange => ({ low: round(point * (1 - r), 2), point: round(point, 2), high: round(point * (1 + r), 2) });
+const addRanges = (xs: ForecastRange[]): ForecastRange => ({ low: round(sum(xs.map((x) => x.low)), 2), point: round(sum(xs.map((x) => x.point)), 2), high: round(sum(xs.map((x) => x.high)), 2) });
+const scale = (x: ForecastRange, k: number): ForecastRange => ({ low: round(x.low * k, 2), point: round(x.point * k, 2), high: round(x.high * k, 2) });
 
 export function forecastPromotion(w: ForecastWorld, promotionId: Id, opts: { asOf: string; weatherFactor?: number; returns?: LearnedReturn[] }): Forecast {
   const p = w.promotions.find((x) => x.id === promotionId);
@@ -112,16 +117,16 @@ export function forecastPromotion(w: ForecastWorld, promotionId: Id, opts: { asO
   const skuIds = [...new Set(lines.filter((l) => l.skuId !== null).map((l) => l.skuId as Id))];
   const rows = w.sellOut.filter((r) => r.partnerId === p.partnerId && skuIds.includes(r.skuId) && r.weekStart < opts.asOf);
   const weeks = [...new Set(w.sellOut.filter((r) => r.partnerId === p.partnerId).map((r) => r.weekStart))].sort();
-  // Window length in Mondays; last year's window is the same dates 364 days earlier (same weekdays).
+  // Window length in Mondays; last year's window is the same dates YEAR_OFFSET_DAYS earlier (same weekdays).
   const windowWeeks = mondaysIn(p.start, p.end).length;
-  const lyStart = addDays(p.start, -364);
-  const lyEnd = addDays(p.end, -364);
+  const lyStart = addDays(p.start, -YEAR_OFFSET_DAYS);
+  const lyEnd = addDays(p.end, -YEAR_OFFSET_DAYS);
   const lyWeeks = weeks.filter((wk) => weekInWindow(wk, lyStart, lyEnd) && wk < opts.asOf);
   // Clean run-rate: every week before asOf in which none of these SKUs was on promotion at this partner.
   const promoted = w.promotions.filter((x) => x.id !== p.id && x.partnerId === p.partnerId && (x.status === "approved" || x.status === "closed") && w.promotionLines.some((l) => l.promotionId === x.id && l.skuId !== null && skuIds.includes(l.skuId)));
   const recentWeeks = weeks.filter((wk) => wk < opts.asOf && !promoted.some((x) => weekInWindow(wk, x.start, x.end)));
   const perWeek = (ws: string[]) => (ws.length === 0 ? 0 : sum(rows.filter((r) => ws.includes(r.weekStart)).map((r) => r.units)) / ws.length);
-  const baselineSource: Forecast["baselineSource"] = lyWeeks.length >= 2 ? "last_year" : "recent";
+  const baselineSource: Forecast["baselineSource"] = lyWeeks.length >= MIN_HISTORY_WEEKS ? "last_year" : "recent";
   const recent = perWeek(recentWeeks);
   const seasonal = baselineSource === "last_year" ? perWeek(lyWeeks) : recent;
   const weather = opts.weatherFactor ?? 1;

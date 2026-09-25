@@ -1,6 +1,6 @@
 // Envelope maths (BR1, BR2). Committed, claimed, settled and available are never stored; they are derived here.
 import { COMMITTING_STATUSES, type EnvelopeTone, type Id, type Policy, type Promotion, type SupportEnvelope, type World } from "@/domain/types";
-import { sum } from "./common";
+import { round, sum } from "./common";
 
 export type EnvelopeWorld = Pick<World, "promotions" | "claims" | "claimLines" | "settlements">;
 
@@ -15,6 +15,7 @@ export interface EnvelopePosition {
   settled: number;
   /** cap − committed (negative when over-committed). */
   available: number;
+  /** committed ÷ cap, unrounded: the tone, the Budget Guardian and the rules verdict compare it with their thresholds. */
   utilisation: number;
   /** A plan being built, not yet committing (0 when none). */
   preview: number;
@@ -57,11 +58,12 @@ export function envelopePosition(env: SupportEnvelope, w: EnvelopeWorld, opts: {
   const liveClaims = new Set(w.claims.filter((c) => c.status !== "void").map((c) => c.id));
   const lines = w.claimLines.filter((l) => l.promotionId !== null && promoIds.has(l.promotionId) && liveClaims.has(l.claimId));
   const lineIds = new Set(lines.map((l) => l.id));
-  const committed = sum(committing.map((p) => p.plannedSpend));
-  const claimed = sum(lines.map((l) => l.claimedAmount - l.recoveredAmount));
-  const settled = sum(w.settlements.filter((s) => s.status !== "reversed").flatMap((s) => s.allocations).filter((a) => lineIds.has(a.lineId)).map((a) => a.amount));
-  const preview = Math.max(0, opts.preview ?? 0);
-  const withPreview = committed + preview;
+  // Money rounds to the fils; the utilisation shares stay unrounded (rounding them would move threshold decisions).
+  const committed = round(sum(committing.map((p) => p.plannedSpend)), 2);
+  const claimed = round(sum(lines.map((l) => l.claimedAmount - l.recoveredAmount)), 2);
+  const settled = round(sum(w.settlements.filter((s) => s.status !== "reversed").flatMap((s) => s.allocations).filter((a) => lineIds.has(a.lineId)).map((a) => a.amount)), 2);
+  const preview = round(Math.max(0, opts.preview ?? 0), 2);
+  const withPreview = round(committed + preview, 2);
   const utilisationWithPreview = env.cap > 0 ? withPreview / env.cap : 0;
   return {
     envelopeId: env.id,
@@ -69,11 +71,11 @@ export function envelopePosition(env: SupportEnvelope, w: EnvelopeWorld, opts: {
     committed,
     claimed,
     settled,
-    available: env.cap - committed,
+    available: round(env.cap - committed, 2),
     utilisation: env.cap > 0 ? committed / env.cap : 0,
     preview,
     committedWithPreview: withPreview,
-    availableWithPreview: env.cap - withPreview,
+    availableWithPreview: round(env.cap - withPreview, 2),
     utilisationWithPreview,
     tone: envelopeTone(utilisationWithPreview, opts.thresholds),
     committingPromotionIds: committing.map((p) => p.id)

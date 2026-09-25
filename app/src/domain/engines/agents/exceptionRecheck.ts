@@ -4,7 +4,7 @@
 // "done" means resolved for re-settlement, not settled: the runtime must call settleOrEscalate with decision.match /
 // decision.anomalies in the same run. The value limit, minConfidence and the evidence gate therefore stay enforced in
 // one place, the Settler (BR9).
-import type { AgentPolicy, ClaimLine, Id, World } from "@/domain/types";
+import { AGENTS, type AgentPolicy, type ClaimLine, type Id, type World } from "@/domain/types";
 import { lineAnomalies, type Anomaly, type AnomalyWorld } from "../anomalies";
 import { n, round } from "../common";
 import { confidenceFrom, matchClaimLine, type LineMatch, type MatchWorld } from "../matching";
@@ -44,7 +44,7 @@ export function exceptionRecheck(w: ExceptionWorld, lineId: Id, policy: AgentPol
   if (!policy.enabled) return { ...base, outcome: "skipped", resolution: null, promotionLineIds: [], confidence: first.confidence, match: first, anomalies: firstAnomalies, reasons: [SWITCHED_OFF], escalatedTo: null };
 
   const dup = firstAnomalies.find((a) => a.kind === "duplicate");
-  if (dup !== undefined) return { ...base, duplicateOfLineId: dup.relatedLineId, outcome: "escalated", resolution: null, promotionLineIds: [], confidence: first.confidence, match: first, anomalies: firstAnomalies, reasons: [dup.message], escalatedTo: "claims" };
+  if (dup !== undefined) return { ...base, duplicateOfLineId: dup.relatedLineId, outcome: "escalated", resolution: null, promotionLineIds: [], confidence: first.confidence, match: first, anomalies: firstAnomalies, reasons: [dup.message], escalatedTo: AGENTS.exception_worker.escalatesTo };
 
   // Alternate keys: when no plan line is linked, re-match against the plan lines found by SKU or store.
   const reasons: string[] = [];
@@ -78,5 +78,5 @@ export function exceptionRecheck(w: ExceptionWorld, lineId: Id, policy: AgentPol
     if (reasons.length === 0) reasons.push("Every check passes without re-keying or a wider tolerance.");
     return { ...base, outcome: "done", resolution, promotionLineIds: alternates, confidence, match, anomalies: blocking, reasons, escalatedTo: null };
   }
-  return { ...base, outcome: "escalated", resolution: null, promotionLineIds: [], confidence, match, anomalies: blocking, reasons: [...m.reasons, ...anomalies.map((a) => a.message)], escalatedTo: "claims" };
+  return { ...base, outcome: "escalated", resolution: null, promotionLineIds: [], confidence, match, anomalies: blocking, reasons: [...m.reasons, ...anomalies.map((a) => a.message)], escalatedTo: AGENTS.exception_worker.escalatesTo };
 }

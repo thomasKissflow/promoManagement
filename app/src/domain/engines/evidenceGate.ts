@@ -3,6 +3,9 @@ import type { CheckState, ClaimCalcRule, Evidence, EvidenceCheck, Id, Promotion,
 import { round } from "./common";
 import { capturedInWindow } from "./geofence";
 
+/** Policy.evidenceCoverageThreshold when no policy record is at hand. */
+export const DEFAULT_EVIDENCE_COVERAGE_THRESHOLD = 0.9;
+
 /** A verdict after any human override of that check. */
 export function effectiveState(e: Evidence, check: EvidenceCheck): CheckState | null {
   if (e.override !== null && e.override.check === check) return e.override.state;
@@ -63,7 +66,8 @@ export function evidenceGate(i: EvidenceGateInput): EvidenceGateResult {
   const blocked = required.filter((s) => !i.verified.has(s));
   const coverage = required.length === 0 ? 0 : verified.length / required.length;
   const perStoreAmount = required.length === 0 ? 0 : round(i.claimedAmount / required.length, 2);
-  const heldAmount = required.length === 0 ? i.claimedAmount : round(perStoreAmount * blocked.length, 2);
+  // One rounding of the blocked share (not a rounded per-store amount times the stores), so held + proven = claimed in fils.
+  const heldAmount = required.length === 0 ? i.claimedAmount : round((i.claimedAmount * blocked.length) / required.length, 2);
   return {
     proof: i.proof,
     requiredStoreIds: required,

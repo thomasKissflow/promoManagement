@@ -60,7 +60,8 @@ describe("Thread 1 · Summer Chill in the money half", () => {
     const matches = matchClaim(w, "DN-PG-2291");
     const decisions = matches.map((m) => settleOrEscalate({ match: m, anomalies: lineAnomalies(w, m.claimLineId), undecidedAmount: undecidedAmount(find(w.claimLines, m.claimLineId)), policy: agentPolicy(w, "straight_through_settler") }));
     expect(decisions.map((d) => d.action)).toEqual(["settle", "settle", "settle", "escalate", "escalate"]);
-    for (const m of matches.slice(0, 3)) expect(m.confidence).toBeGreaterThanOrEqual(0.9);
+    expect(matches.slice(0, 3).map((m) => m.confidence)).toEqual([1, 1, 1]);
+    expect(decisions.slice(0, 3).map((d) => d.amount)).toEqual([99_400, 78_000, 100_000]);
     expect(decisions.reduce((a, d) => a + d.amount, 0)).toBe(277_400);
   });
   it("Act 2: the evidence gate holds AED 36,000 for 3 stores and the duplicate of DN-PG-2244 is caught: AED 58,800 at risk", () => {
@@ -81,16 +82,15 @@ describe("Thread 1 · Summer Chill in the money half", () => {
     expect(evidenceCoverage(w).share).toBe(0.9693);
     expect(caughtBeforePayment(w).caught).toBe(19_600);
     expect(reviewedBeforeNext(w, NOW).share).toBe(0.75);
-    expect(overClaimsByPartner(w)[0]).toEqual({ partnerId: "rp-palmgate", amount: 69_000 });
+    expect(overClaimsByPartner(w)).toEqual([{ partnerId: "rp-palmgate", amount: 69_000 }, { partnerId: "rp-souqline", amount: 6_000 }, { partnerId: "rp-dunefresh", amount: 3_400 }]);
   });
   it("Act 1: overnight the Settler policy settles 9 lines for AED 486,000", () => {
     const w = beforeOvernight();
     const lines = w.claimLines.filter((l) => OVERNIGHT.includes(l.claimId) && !["DN-PG-2291-L4", "DN-PG-2291-L5"].includes(l.id));
-    const decide = (l: ClaimLine) => settleOrEscalate({ match: matchClaimLine(w, l.id), anomalies: lineAnomalies(w, l.id), undecidedAmount: undecidedAmount(l), policy: agentPolicy(w, "straight_through_settler") });
-    const settled = lines.filter((l) => decide(l).action === "settle");
+    const decisions = lines.map((l: ClaimLine) => settleOrEscalate({ match: matchClaimLine(w, l.id), anomalies: lineAnomalies(w, l.id), undecidedAmount: undecidedAmount(l), policy: agentPolicy(w, "straight_through_settler") }));
     expect(lines).toHaveLength(9);
-    expect(settled.map((l) => l.id)).toEqual(lines.map((l) => l.id));
-    expect(settled.reduce((a, l) => a + l.claimedAmount, 0)).toBe(486_000);
+    expect(decisions.map((d) => [d.claimLineId, d.action, d.confidence])).toEqual(lines.map((l) => [l.id, "settle", 1]));
+    expect(decisions.reduce((a, d) => a + d.amount, 0)).toBe(486_000);
   });
   it("Act 1: every seeded Settler run stores the confidence code computes: the lowest match confidence over the lines it settled", () => {
     const w = buildSeedWorld();
@@ -117,50 +117,66 @@ describe("Thread 1 · Summer Chill in the money half", () => {
   });
   it("Act 5: the lift was real but uneven: +33.9% over a seasonal baseline, net of the 1L range and a dip; display beat price-off per dirham", () => {
     const r = upliftReview(buildSeedWorld(), "PRM-2026-0142");
-    expect([r.upliftPct, r.cannibalisedSkuIds, r.cannibalisedUnits > 0, r.dipUnits > 0, r.netIncrementalUnits]).toEqual([0.3394, ["sku-hc-or1", "sku-hc-mg1"], true, true, 7_610.96]);
+    expect([r.upliftPct, r.baselineUnits, r.cannibalisedSkuIds, r.cannibalisedUnits, r.dipUnits, r.netIncrementalUnits]).toEqual([0.3394, 32_477.47, ["sku-hc-or1", "sku-hc-mg1"], 2_551.27, 860.3, 7_610.96]);
     const per = Object.fromEntries(r.byMechanic.map((m) => [m.mechanicId, m.casesPerThousand]));
     expect(per).toEqual({ "mech-price-off": 15.97, "mech-display": 21.35 });
   });
 });
 
-describe("Thread 2 · Ramadan Hydration 2027 in the front half", () => {
+/** A fresh seed world per test, with Ramadan Hydration and its envelope "with this plan". */
+function ramadan() {
   const w = buildSeedWorld();
   const rh = find(w.promotions, "PRM-2027-0007");
-  const env = envelopeWithPlan(rh, w.supportEnvelopes, w);
+  return { w, rh, env: envelopeWithPlan(rh, w.supportEnvelopes, w) };
+}
 
+describe("Thread 2 · Ramadan Hydration 2027 in the front half", () => {
   it("Act 6: the plan takes Halden FY27 H1 from 1,720,000 to 2,330,000 of 2,400,000: 97%", () => {
+    const { env } = ramadan();
     expect([env.committed, env.committedWithPreview, env.cap, Math.round(env.utilisationWithPreview * 100), env.tone]).toEqual([1_720_000, 2_330_000, 2_400_000, 97, "attention"]);
   });
   it("Act 6: the Budget Guardian warns and proposes moving 40K from the New Year flyer at Dunefresh, which keeps the envelope below 96%", () => {
+    const { w, rh, env } = ramadan();
     const d = budgetGuardian({ position: env, candidates: reallocationCandidates(w, rh.id, NOW), policy: agentPolicy(w, "budget_guardian") });
     expect([d.action, d.escalatedTo, d.proposal?.lineId, d.proposal?.amount]).toEqual(["warn", "finance", "PRM-2026-0158-L12", 40_000]);
+    expect(d.proposal?.utilisationAfter).toBeCloseTo(0.9542, 4);
     const moved = reallocationEffect(env, d.proposal?.amount ?? 0);
     expect(moved.committedAfter).toBe(2_290_000);
-    expect(moved.utilisationAfter).toBeLessThan(0.96);
+    expect(moved.utilisationAfter).toBeCloseTo(0.9542, 4);
   });
   it("Act 6: the bounce predictor flags the 2 stores without targets; the forecast gives a range, its drivers and a pre-event P&L", () => {
+    const { w, rh } = ramadan();
     expect(predictBounce(w, rh.id).storesWithoutTargets).toEqual(["st-pg-al-ain", "st-pg-rak"]);
     const f = forecastPromotion(w, rh.id, { asOf: NOW });
-    expect([f.baselineSource, f.drivers.season, f.drivers.lastCycle, f.incrementalUnits.low, f.incrementalUnits.high, f.roi.point]).toEqual(["last_year", 0.1469, 0.4638, 8_059.09, 12_526.23, -0.7241]);
+    expect([f.baselineSource, f.baselineUnits, f.drivers.season, f.drivers.lastCycle]).toEqual(["last_year", 22_191, 0.1469, 0.4638]);
+    // The engine returns cases to 2 decimals: the story's point of 10,293 is 10,292.66.
+    expect([f.incrementalUnits.low, f.incrementalUnits.point, f.incrementalUnits.high, Math.round(f.incrementalUnits.point), f.roi.point]).toEqual([8_059.09, 10_292.66, 12_526.23, 10_293, -0.7241]);
     expect(learnReturns(w, rh.id, NOW).map((r) => [r.mechanicId, r.source])).toEqual([["mech-display", "comparable"], ["mech-price-off", "comparable"], ["mech-foc", "principal"]]);
   });
   it("Act 7: 610K at a strategic account needs the General Manager; Palmgate ran 18% above approved; the rules verdict is Approve with note", () => {
+    const { w, rh, env } = ramadan();
     const authority = authorityForPromotion(rh, w);
     expect([authority.requiredLevel, authority.approverTitle, authority.authorityRequired, authority.next]).toEqual([2, "General Manager", 1, "authority"]);
     const risk = fundsRiskForPromotion(w, rh.id);
-    expect([risk.facts.requestInflationPct, risk.band]).toEqual([18, "medium"]);
+    expect([risk.facts.requestInflationPct, risk.score, risk.band]).toEqual([18, 51, "medium"]);
     const fixed = structuredClone(w);
     const p = find(fixed.promotions, rh.id);
     Object.assign(p, { partnerCommitment: "14 gondola ends", proposalAgreedAt: "2026-09-24T11:00:00+04:00" });
     for (const l of fixed.promotionLines) if (l.promotionId === rh.id && l.mechanicId === "mech-display" && l.targetQty === null) l.targetQty = 600;
     expect(rulesVerdict({ envelope: env, risk, bounce: predictBounce(fixed, rh.id), authority, partnerName: "Palmgate" }).label).toBe("Approve with note");
   });
-  it("Act 8: the Deadline Shepherd lists, reminds at T−1h and locks the window; 2 stores are short of ERP stock", () => {
+  it("Act 8: the Deadline Shepherd lists 5 non-responders, reminds at T−1h and locks the window escalating Dubai Marina; Al Nahda and Al Ain are 180 cases short", () => {
+    const { w } = ramadan();
     const pol = agentPolicy(w, "deadline_shepherd");
-    expect(["2026-09-24T06:02:00+04:00", "2026-09-27T17:00:00+04:00", "2026-09-27T18:00:00+04:00"].map((t) => deadlineShepherd("PRM-2026-0153", w, t, pol).action)).toEqual(["list", "remind", "lock"]);
-    expect(w.storeReadiness.filter((r) => r.promotionId === "PRM-2026-0153").map(readinessPosition).filter((r) => r.stockShortfall > 0)).toHaveLength(2);
+    const [list, remind, lock] = ["2026-09-24T06:02:00+04:00", "2026-09-27T17:00:00+04:00", "2026-09-27T18:00:00+04:00"].map((t) => deadlineShepherd("PRM-2026-0153", w, t, pol));
+    expect([list.action, remind.action, lock.action]).toEqual(["list", "remind", "lock"]);
+    expect(list.nonResponderStoreIds).toHaveLength(5);
+    expect([lock.escalatedTo, lock.criticalMissingStoreIds.map((s) => find(w.stores, s).name)]).toEqual(["trade", ["Palmgate Dubai Marina"]]);
+    const short = w.storeReadiness.filter((r) => r.promotionId === "PRM-2026-0153").map(readinessPosition).filter((r) => r.stockShortfall > 0);
+    expect(short.map((r) => [find(w.stores, r.storeId).name, r.stockShortfall])).toEqual([["Palmgate Al Nahda", 180], ["Palmgate Al Ain", 180]]);
   });
   it("Act 9: 12 of 14 stores verified, 1 price issue, 1 not yet visited; the Al Barsha photo is inside the geofence; Mirdif was nudged", () => {
+    const { w } = ramadan();
     const hair = find(w.promotions, "PRM-2026-0149");
     expect(executionStatus(hair, w.evidence, w.storeVisits).text).toBe("12 of 14 stores verified; 1 price issue; 1 store not yet visited");
     expect(geofenceCheck(find(w.evidence, "EV-2026-0142-al-barsha"), find(w.stores, "st-pg-al-barsha"), w.policies[0].geofenceRadiusM).verdict).toBe("inside");

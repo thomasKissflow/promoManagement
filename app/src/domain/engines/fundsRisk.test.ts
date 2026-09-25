@@ -26,6 +26,13 @@ describe("funds risk on the seed", () => {
     expect([d.disputed, d.claimed]).toEqual([10_200, 842_450]);
     expect(d.rate).toBeCloseTo(0.0121, 4);
   });
+  it("reads no inflation for a partner with no request history", () => {
+    expect(requestHistory(w, "rp-unknown")).toEqual({ requested: 0, approved: 0, ratio: 1, promotionIds: [] });
+    const w2 = buildSeedWorld();
+    for (const p of w2.promotions) if (p.partnerId === "rp-palmgate" && p.id !== "PRM-2027-0007") p.requestedSpend = null;
+    expect(requestHistory(w2, "rp-palmgate", "PRM-2027-0007").promotionIds).toEqual([]);
+    expect(fundsRiskForPromotion(w2, "PRM-2027-0007")).toMatchObject({ score: 37, band: "medium", components: { inflation: 0 }, facts: { requestInflationPct: 0 } });
+  });
   it("scores Ramadan Hydration 51 of 100 (medium) with the facts the AI line quotes", () => {
     expect(fundsRiskForPromotion(w, "PRM-2027-0007")).toEqual({ score: 51, band: "medium", components: { inflation: 0.36, headroom: 0.8542, disputes: 0.1211 }, facts: { requestInflationPct: 18, utilisationAfterPct: 97, disputeRatePct: 1 } });
   });

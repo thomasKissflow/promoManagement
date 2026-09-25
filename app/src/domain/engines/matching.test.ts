@@ -56,6 +56,11 @@ describe("matchClaimLine on other seed lines", () => {
     expect(matchClaimLine(w, "SQ-DN-3307-L1")).toMatchObject({ confidence: 1, invoicedQty: 9_650 });
     expect(matchClaimLine(w, "DF-CLM-0614-L1")).toMatchObject({ confidence: 1, soldQty: null });
   });
+  it("fails the ERP check on a non-SKU line when the partner bought nothing from the brand owner in the period", () => {
+    const w2 = buildSeedWorld();
+    w2.erpInvoices = w2.erpInvoices.filter((i) => i.partnerId !== "rp-dunefresh");
+    expect(matchClaimLine(w2, "DF-CLM-0614-L1")).toMatchObject({ checks: { plan: "pass", evidence: "pass", erp: "fail", amount: "pass" }, confidence: 0.8, reasons: ["ERP: no sell-in invoice from this brand owner in the claim period."] });
+  });
   it("marks a period outside the promotion window as a plan warning", () => {
     const w2 = buildSeedWorld();
     const l = w2.claimLines.find((x) => x.id === "DF-CLM-0614-L1");

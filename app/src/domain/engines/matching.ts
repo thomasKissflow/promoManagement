@@ -4,7 +4,7 @@ import type { CheckState, ClaimLine, Id, Policy, World } from "@/domain/types";
 import { findDuplicateOf } from "./anomalies";
 import { calculateClaim, planTotals, type ClaimCalcResult } from "./claimCalc";
 import { CHECK_SCORE, n, periodsOverlap, round, sum, weekInWindow } from "./common";
-import { evidenceGate, verifiedStoreIds, type EvidenceGateResult } from "./evidenceGate";
+import { DEFAULT_EVIDENCE_COVERAGE_THRESHOLD, evidenceGate, verifiedStoreIds, type EvidenceGateResult } from "./evidenceGate";
 
 export type MatchWorld = Pick<World, "promotions" | "promotionLines" | "mechanics" | "evidence" | "sellOut" | "erpInvoices" | "claims" | "claimLines" | "policies">;
 
@@ -12,6 +12,9 @@ const PROOF_NOUN = { photo: "photo", sell_out: "sell-out", erp_invoice: "ERP inv
 
 /** Stated weights of the confidence formula (sum to 1). A check scores pass 1, warn 0.5, fail 0. */
 export const CONFIDENCE_WEIGHTS = { plan: 0.3, evidence: 0.3, erp: 0.2, amount: 0.2 } as const;
+
+/** ERP check on a SKU line: sell-in covering at least this share of the claimed cases (but not all) is a warning, less is a fail. */
+export const ERP_WARN_SHARE = 0.9;
 
 export interface MatchChecks {
   plan: CheckState;
@@ -98,18 +101,19 @@ export function matchClaimLine(w: MatchWorld, lineId: Id, policy?: Policy): Line
   const verified = promo === undefined ? new Set<Id>() : verifiedStoreIds(w.evidence, promo);
   const scope = line.storeIds.length > 0 ? line.storeIds : (promo?.storeIds ?? []);
   const hasProof = proof === "sell_out" ? (sold ?? 0) > 0 : proof === "erp_invoice" ? (invoiced ?? 0) > 0 : proof === "document" ? claim.sourceDocumentName !== "" : false;
-  const gate = evidenceGate({ proof, claimedAmount: line.claimedAmount, storeIds: scope, verified, threshold: pol?.evidenceCoverageThreshold ?? 0.9, hasProof });
+  const gate = evidenceGate({ proof, claimedAmount: line.claimedAmount, storeIds: scope, verified, threshold: pol?.evidenceCoverageThreshold ?? DEFAULT_EVIDENCE_COVERAGE_THRESHOLD, hasProof });
   if (gate.state !== "pass") {
     reasons.push(proof === "photo" ? `Evidence: ${gate.verifiedStoreIds.length} of ${gate.requiredStoreIds.length} stores verified; ${gate.blockedStoreIds.length} blocked (AED ${n(gate.heldAmount)} held).` : `Evidence: no ${PROOF_NOUN[proof]} for the claim period.`);
   }
 
   let erp: CheckState;
   if (invoiced !== null) {
-    erp = invoiced >= line.claimedQty ? "pass" : invoiced >= 0.9 * line.claimedQty ? "warn" : "fail";
+    erp = invoiced >= line.claimedQty ? "pass" : invoiced >= ERP_WARN_SHARE * line.claimedQty ? "warn" : "fail";
     if (erp !== "pass") reasons.push(`ERP: ${n(invoiced)} cases invoiced for ${n(line.claimedQty)} claimed.`);
   } else {
     const traded = promo !== undefined && w.erpInvoices.some((i) => i.partnerId === claim.partnerId && i.principalId === promo.principalId && i.invoiceDate.slice(0, 7) >= line.periodStart.slice(0, 7) && i.invoiceDate.slice(0, 7) <= line.periodEnd.slice(0, 7));
-    erp = traded ? "pass" : "warn";
+    // A non-SKU line is backed by trade: no sell-in from this brand owner in the period at all fails the check.
+    erp = traded ? "pass" : "fail";
     if (!traded) reasons.push("ERP: no sell-in invoice from this brand owner in the claim period.");
   }
 

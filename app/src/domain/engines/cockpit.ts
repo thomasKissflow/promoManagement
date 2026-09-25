@@ -1,5 +1,6 @@
 // The four pilot metrics on the Executive cockpit (BRD §11), computed from records only.
 import type { AgentPolicy, Id, Promotion, World } from "@/domain/types";
+import { addDays } from "@/lib/time";
 import { defaultAgentPolicy } from "./agents/policy";
 import { settleOrEscalate } from "./agents/settler";
 import { lineAnomalies } from "./anomalies";
@@ -136,12 +137,16 @@ export interface CaughtBeforePayment {
   disputeIds: Id[];
 }
 
-export function caughtBeforePayment(w: Pick<World, "claimLines" | "disputes">): CaughtBeforePayment {
-  const lineDisputes = w.disputes.filter((d) => d.claimLineId !== null);
+/** Line disputes and conceded amounts on live claims (a void claim's lines never count). */
+export function caughtBeforePayment(w: Pick<World, "claims" | "claimLines" | "disputes">): CaughtBeforePayment {
+  const live = new Set(w.claims.filter((c) => c.status !== "void").map((c) => c.id));
+  const lines = w.claimLines.filter((l) => live.has(l.claimId));
+  const lineIds = new Set(lines.map((l) => l.id));
+  const lineDisputes = w.disputes.filter((d) => d.claimLineId !== null && lineIds.has(d.claimLineId));
   return {
     caught: sum(lineDisputes.map((d) => d.amount)),
-    recovered: sum(w.claimLines.map((l) => l.recoveredAmount)),
-    writtenOff: sum(w.claimLines.map((l) => l.writtenOffAmount)),
+    recovered: sum(lines.map((l) => l.recoveredAmount)),
+    writtenOff: sum(lines.map((l) => l.writtenOffAmount)),
     disputeIds: lineDisputes.map((d) => d.id)
   };
 }
@@ -156,7 +161,7 @@ const finalApprovalAt = (p: Promotion): string | null => (p.status === "approved
 
 /**
  * BR11 as a metric: for each promotion that has ended, its next cycle is the first later proposal for the same retail
- * partner sharing a mechanic, created after it ended and since approved. It counts as reviewed in time when its
+ * partner sharing a mechanic, created after its last day and since approved. It counts as reviewed in time when its
  * scorecard was finalised no later than that approval.
  */
 export function reviewedBeforeNext(w: Pick<World, "promotions" | "scorecards">, asOf: string): ReviewedBeforeNext {
@@ -164,7 +169,7 @@ export function reviewedBeforeNext(w: Pick<World, "promotions" | "scorecards">, 
   const due: ReviewedBeforeNext["due"] = [];
   for (const p of ended) {
     const next = w.promotions
-      .filter((q) => q.id !== p.id && q.partnerId === p.partnerId && q.createdAt > p.end && q.mechanicIds.some((m) => p.mechanicIds.includes(m)))
+      .filter((q) => q.id !== p.id && q.partnerId === p.partnerId && q.createdAt >= addDays(p.end, 1) && q.mechanicIds.some((m) => p.mechanicIds.includes(m)))
       .map((q) => ({ q, at: finalApprovalAt(q) }))
       .filter((x): x is { q: Promotion; at: string } => x.at !== null && x.at <= asOf)
       .sort((a, b) => a.at.localeCompare(b.at))[0];

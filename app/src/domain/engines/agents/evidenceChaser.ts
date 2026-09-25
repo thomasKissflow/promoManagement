@@ -1,8 +1,8 @@
 // Evidence Chaser (G7, Rules): for promotions in market, chases stores with no photo before the window closes.
-import type { AgentPolicy, Id, Promotion, StoreVisit, World } from "@/domain/types";
+import { AGENTS, type AgentPolicy, type Id, type Promotion, type StoreVisit, type World } from "@/domain/types";
 import { addDays, dubaiDayIndex } from "@/lib/time";
 import { isPhotoMechanic, mechanicIdsWhere } from "../mechanics";
-import { policyValue, SWITCHED_OFF, type DecisionBase } from "./policy";
+import { POLICY_DEFAULTS, policyValue, SWITCHED_OFF, type DecisionBase } from "./policy";
 
 export type ChaseAction = "nudge" | "replan" | "escalate" | "none";
 
@@ -18,8 +18,8 @@ export interface ChaserDecision extends DecisionBase {
 const days = (k: number): string => `${k} ${k === 1 ? "day" : "days"}`;
 
 export function evidenceChaser(p: Promotion, w: ChaserWorld, asOf: string, policy: AgentPolicy): ChaserDecision {
-  const chaseDays = policyValue(policy, "chaseDaysBefore", 5);
-  const escalateDays = policyValue(policy, "escalateDaysBefore", 2);
+  const chaseDays = policyValue(policy, "chaseDaysBefore", POLICY_DEFAULTS.evidence_chaser.chaseDaysBefore);
+  const escalateDays = policyValue(policy, "escalateDaysBefore", POLICY_DEFAULTS.evidence_chaser.escalateDaysBefore);
   const daysLeft = dubaiDayIndex(Date.parse(p.end)) - dubaiDayIndex(Date.parse(asOf));
   const base = { promotionId: p.id, daysLeft, policyApplied: { chaseDaysBefore: chaseDays, escalateDaysBefore: escalateDays } };
   if (!policy.enabled) return { ...base, outcome: "skipped", stores: [], reasons: [SWITCHED_OFF], escalatedTo: null };
@@ -44,5 +44,5 @@ export function evidenceChaser(p: Promotion, w: ChaserWorld, asOf: string, polic
   const escalate = stores.some((s) => s.action === "escalate");
   const acted = stores.filter((s) => s.action !== "none");
   const storeName = (id: Id) => w.stores.find((s) => s.id === id)?.name ?? id;
-  return { ...base, outcome: acted.length === 0 ? "skipped" : escalate ? "escalated" : "done", stores, reasons: acted.length === 0 ? ["Every store has a photo or a visit in time."] : acted.map((s) => `${storeName(s.storeId)}: ${s.reason}`), escalatedTo: escalate ? "trade" : null };
+  return { ...base, outcome: acted.length === 0 ? "skipped" : escalate ? "escalated" : "done", stores, reasons: acted.length === 0 ? ["Every store has a photo or a visit in time."] : acted.map((s) => `${storeName(s.storeId)}: ${s.reason}`), escalatedTo: escalate ? AGENTS.evidence_chaser.escalatesTo : null };
 }

@@ -8,9 +8,9 @@ import { isPriceOffMechanic, mechanicIdsWhere } from "./mechanics";
 export type UpliftWorld = Pick<World, "sellOut" | "skus" | "categories" | "promotions" | "promotionLines" | "mechanics">;
 
 export interface UpliftOptions {
-  /** Weeks before the window used for the baseline (default 8). */
+  /** Weeks before the window used for the baseline (default UPLIFT_PRE_WEEKS). */
   preWeeks?: number;
-  /** Weeks after the window checked for a dip (default 2). */
+  /** Weeks after the window checked for a dip (default UPLIFT_POST_WEEKS). */
   postWeeks?: number;
   /** Volume response to price depth for price-off attribution (default PRICE_OFF_ELASTICITY). */
   priceElasticity?: number;
@@ -18,6 +18,9 @@ export interface UpliftOptions {
 
 /** Stated model constant: each 1% of price reduction is expected to lift volume by 1.2%. */
 export const PRICE_OFF_ELASTICITY = 1.2;
+/** Weeks of sell-out before the window that make the baseline, and weeks after it checked for a post-promo dip. */
+export const UPLIFT_PRE_WEEKS = 8;
+export const UPLIFT_POST_WEEKS = 2;
 
 /**
  * How much of a window the partner's sell-out covers: the Mondays it should have, and whether it has every one.
@@ -104,8 +107,8 @@ function promotedAt(w: UpliftWorld, partnerId: Id, from: string, to: string): Se
 export function upliftReview(w: UpliftWorld, promotionId: Id, opts: UpliftOptions = {}): UpliftReview {
   const p = w.promotions.find((x) => x.id === promotionId);
   if (p === undefined) throw new Error(`promotion ${promotionId} not found`);
-  const preN = opts.preWeeks ?? 8;
-  const postN = opts.postWeeks ?? 2;
+  const preN = opts.preWeeks ?? UPLIFT_PRE_WEEKS;
+  const postN = opts.postWeeks ?? UPLIFT_POST_WEEKS;
   const elasticity = opts.priceElasticity ?? PRICE_OFF_ELASTICITY;
   const lines = w.promotionLines.filter((l) => l.promotionId === p.id);
   const rows = w.sellOut.filter((r) => r.partnerId === p.partnerId);
@@ -178,7 +181,9 @@ export function upliftReview(w: UpliftWorld, promotionId: Id, opts: UpliftOption
   const priceCredit = sum(lines.filter((l) => priceOff.has(l.mechanicId) && l.skuId !== null).map((l) => {
     const s = skus.find((x) => x.skuId === l.skuId);
     const sku = skuById.get(l.skuId as Id);
-    return s === undefined || sku === undefined ? 0 : Math.min(Math.max(0, s.incrementalUnits), s.baselineUnits * elasticity * (l.unitRate / sku.listPrice));
+    // A SKU with no list price has no price depth to credit.
+    const depth = sku !== undefined && sku.listPrice > 0 ? l.unitRate / sku.listPrice : 0;
+    return s === undefined || sku === undefined ? 0 : Math.min(Math.max(0, s.incrementalUnits), s.baselineUnits * elasticity * depth);
   }));
   const grossPos = Math.max(0, grossIncrementalUnits);
   const priceShare = priceMechs.length === 0 ? 0 : otherSpend > 0 ? Math.min(grossPos, priceCredit) : grossPos;
