@@ -12,6 +12,7 @@ import { recordHref } from "../shared/links";
 import { SavedNote } from "../shared/SavedNote";
 import { useWrite } from "../shared/useWrite";
 import { packResolveProposal, type PackResolveProposal, type PackView } from "./claimPack.logic";
+import { useDataSourceLabel } from "@/services/hooks";
 
 const input = "h-11 w-full rounded-control border border-border bg-bg px-2 text-sm sm:h-8";
 
@@ -88,6 +89,7 @@ function ConfirmOrDispute({ v }: { v: PackView }) {
 }
 
 function RecordPayment({ v }: { v: PackView }) {
+  const dataSource = useDataSourceLabel();
   const ids = { ref: useId(), file: useId() };
   const [reference, setReference] = useState("");
   const [file, setFile] = useState("");
@@ -103,7 +105,7 @@ function RecordPayment({ v }: { v: PackView }) {
         Payment proof
       </label>
       <input id={ids.file} type="file" accept=".pdf,image/*" onChange={(e) => setFile(e.target.files?.[0]?.name ?? "")} className="block w-full text-sm file:me-2 file:h-9 file:rounded-control file:border file:border-border file:bg-bg file:px-3" />
-      <p className="text-xs text-muted">Demo data: only the file name is kept.</p>
+      <p className="text-xs text-muted">{dataSource === "Demo data" ? "Demo data: only the file name is kept." : "Only the file name is kept; the proof file is not uploaded to Kissflow."}</p>
       <div className="flex flex-wrap items-center gap-2">
         <Button variant="primary" disabled={reference.trim() === "" || file === ""} loading={write.pending} onClick={() => void write.run(undefined).catch(() => undefined)}>
           Record payment

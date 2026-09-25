@@ -6,7 +6,7 @@ import { AGENTS } from "@/domain/types";
 import { formatAed, formatDateTime, formatPct } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { useAsOf } from "@/services/clock-context";
-import { useWorldSlice } from "@/services/hooks";
+import { useDataSourceLabel, useWorldSlice } from "@/services/hooks";
 import { ButtonLink } from "@/ui/ButtonLink";
 import { EmptyState } from "@/ui/EmptyState";
 import { Panel } from "@/ui/Panel";
@@ -252,6 +252,7 @@ function Alert({ a }: { a: GuardianAlert }) {
 
 /** Commercial Finance's landing (Act 7): is every brand owner's envelope under control, and what waits on the funds step. */
 export default function FundsControl() {
+  const dataSource = useDataSourceLabel();
   const slice = useWorldSlice(FUNDS_KEYS);
   const asOf = useAsOf();
   const view = useMemo(() => (slice.data === undefined ? undefined : fundsView(slice.data, asOf)), [slice.data, asOf]);
@@ -264,7 +265,7 @@ export default function FundsControl() {
             meta={`Every envelope by brand owner and period, computed from the records as of ${formatDateTime(asOf)}, Dubai time`}
             chips={
               <>
-                <StatusChip>Demo data</StatusChip>
+                <StatusChip>{dataSource}</StatusChip>
                 <RulesChip label="Positions computed by rules" />
               </>
             }

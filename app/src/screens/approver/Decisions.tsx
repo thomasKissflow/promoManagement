@@ -7,7 +7,7 @@ import type { StageKey } from "@/domain/types";
 import { formatAed, formatDate, formatDays, relativeTime } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { useAsOf, useNow } from "@/services/clock-context";
-import { useWorldSlice } from "@/services/hooks";
+import { useDataSourceLabel, useWorldSlice } from "@/services/hooks";
 import { EmptyState } from "@/ui/EmptyState";
 import { Panel } from "@/ui/Panel";
 import { PageSkeleton } from "@/ui/Skeleton";
@@ -205,6 +205,7 @@ function useAuthorityWrite() {
 
 /** Decisions (Act 7): the Approver's queue, and beside it the rules verdict and the approval brief for the one open. */
 export default function Decisions({ id }: { id?: string }) {
+  const dataSource = useDataSourceLabel();
   const slice = useWorldSlice(APPROVAL_KEYS);
   const asOf = useAsOf();
   const [pinned, setPinned] = useState<string | null>(null);
@@ -221,7 +222,7 @@ export default function Decisions({ id }: { id?: string }) {
             meta={`${v.me.name} · ${v.me.title}, authority level ${v.me.level}. The authority matrix routes each plan by value, mechanic and account.`}
             chips={
               <>
-                <StatusChip>Demo data</StatusChip>
+                <StatusChip>{dataSource}</StatusChip>
                 <RulesChip label="Routing and verdicts by rules" />
               </>
             }

@@ -5,7 +5,7 @@ import { pagePath } from "@/app/roles";
 import { AGENTS, type AgentRun } from "@/domain/types";
 import { formatAed, formatDate, formatDateTime, formatDays, formatPct, relativeTime } from "@/lib/format";
 import { useAsOf, useNow } from "@/services/clock-context";
-import { useWorldSlice } from "@/services/hooks";
+import { useDataSourceLabel, useWorldSlice } from "@/services/hooks";
 import { Button } from "@/ui/Button";
 import { ButtonLink } from "@/ui/ButtonLink";
 import { DataTable } from "@/ui/DataTable";
@@ -452,6 +452,7 @@ function Pipeline({ v }: { v: WorkspaceView }) {
 
 /** Trade Marketing's landing (Act 5): what needs a decision, the pipeline, live execution and the windows ahead. */
 export default function Workspace() {
+  const dataSource = useDataSourceLabel();
   const slice = useWorldSlice(WORKSPACE_KEYS);
   const asOf = useAsOf();
   const view = useMemo(() => (slice.data === undefined ? undefined : workspaceView(slice.data, asOf)), [slice.data, asOf]);
@@ -464,7 +465,7 @@ export default function Workspace() {
         meta={`Trade Marketing with the key account view · computed from the records as of ${formatDateTime(asOf)}, Dubai time`}
         chips={
           <>
-            <StatusChip>Demo data</StatusChip>
+            <StatusChip>{dataSource}</StatusChip>
             <RulesChip label="Counts and checks by rules" />
           </>
         }

@@ -4,9 +4,11 @@ import { useNavigate } from "react-router-dom";
 import { pagePath } from "@/app/roles";
 import { useSession } from "@/app/session";
 import { StatusChip } from "@/ui/StatusChip";
+import { useDataSourceLabel } from "@/services/hooks";
 
 /** The agents run their rules on demo data (2F): Run now in the Agent console and the presenter's run all; live against Kissflow in Phase 8. */
 export function AgentsIndicator() {
+  const dataSource = useDataSourceLabel();
   const { role, presenter } = useSession();
   const navigate = useNavigate();
   const canOpen = role === "admin" || presenter;
@@ -15,7 +17,7 @@ export function AgentsIndicator() {
       <Popover.Trigger className="inline-flex h-7 items-center gap-1.5 rounded-control border border-border px-2 text-sm hover:bg-surface" aria-label="Agents: on demo data">
         <Bot className="size-3.5" aria-hidden />
         <span className="hidden sm:inline">Agents</span>
-        <StatusChip tone="neutral" className="hidden sm:inline-flex">Demo data</StatusChip>
+        <StatusChip tone="neutral" className="hidden sm:inline-flex">{dataSource}</StatusChip>
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content align="end" sideOffset={6} aria-label="Agents" className="z-50 w-80 rounded-panel border border-border bg-bg p-3 text-sm text-ink shadow-popover">

@@ -7,7 +7,7 @@ import { AGENTS, type StageKey } from "@/domain/types";
 import { formatAed, formatDate, formatDays, relativeTime } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { useAsOf, useNow } from "@/services/clock-context";
-import { useWorldSlice } from "@/services/hooks";
+import { useDataSourceLabel, useWorldSlice } from "@/services/hooks";
 import { EmptyState } from "@/ui/EmptyState";
 import { Panel } from "@/ui/Panel";
 import { PageSkeleton } from "@/ui/Skeleton";
@@ -224,6 +224,7 @@ function useFundsWrite() {
 
 /** Approvals, the funds step (Act 7): the queue, and beside it the promotion open at /finance/approvals/:id or the largest. */
 export default function Approvals({ id }: { id?: string }) {
+  const dataSource = useDataSourceLabel();
   const slice = useWorldSlice(FUNDS_KEYS);
   const asOf = useAsOf();
   // The promotion decided here stays open after the write, even when it came in as the default selection.
@@ -241,7 +242,7 @@ export default function Approvals({ id }: { id?: string }) {
             meta="Largest first. Envelope impact, funds risk and the route are computed now; the authority matrix decides where an approval goes next."
             chips={
               <>
-                <StatusChip>Demo data</StatusChip>
+                <StatusChip>{dataSource}</StatusChip>
                 <RulesChip label="Figures computed by rules" />
               </>
             }

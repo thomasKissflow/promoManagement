@@ -5,7 +5,7 @@ import { pagePath } from "@/app/roles";
 import { AGENTS } from "@/domain/types";
 import { formatAed, formatDateTime, formatPct, relativeTime } from "@/lib/format";
 import { useAsOf, useNow, useRealAsOf } from "@/services/clock-context";
-import { useWorldSlice } from "@/services/hooks";
+import { useDataSourceLabel, useWorldSlice } from "@/services/hooks";
 import { BarList } from "@/ui/charts/BarList";
 import { ColumnAxis, ColumnChart } from "@/ui/charts/ColumnChart";
 import { EmptyState } from "@/ui/EmptyState";
@@ -107,6 +107,7 @@ function Envelopes({ v }: { v: CockpitView }) {
 }
 
 export default function Cockpit() {
+  const dataSource = useDataSourceLabel();
   const slice = useWorldSlice(COCKPIT_KEYS);
   const asOf = useAsOf();
   const realAsOf = useRealAsOf();
@@ -120,7 +121,7 @@ export default function Cockpit() {
         meta={`Computed from the records as of ${formatDateTime(asOf)}, Dubai time`}
         chips={
           <>
-            <StatusChip>Demo data</StatusChip>
+            <StatusChip>{dataSource}</StatusChip>
             <RulesChip label="Figures computed by rules" />
           </>
         }

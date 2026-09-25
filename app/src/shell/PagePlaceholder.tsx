@@ -1,7 +1,7 @@
 import { scopeFor } from "@/app/identity";
 import { ROLES, TIER_LABEL, type NavPage, type RoleKey } from "@/app/roles";
 import type { SummaryScope } from "@/services/contracts";
-import { usePeople, useWorldSummary } from "@/services/hooks";
+import { useDataSourceLabel, usePeople, useWorldSummary } from "@/services/hooks";
 import { EmptyState } from "@/ui/EmptyState";
 import { ErrorState } from "@/ui/ErrorState";
 import { Skeleton } from "@/ui/Skeleton";
@@ -10,6 +10,7 @@ import { LIVE_COUNTS_ERROR, placeholderStats } from "./placeholderStats";
 
 /** Live counts from the services seam, so the data layer is visibly real before the screens are. */
 function LiveCounts({ role, scope }: { role: RoleKey; scope: SummaryScope }) {
+  const dataSource = useDataSourceLabel();
   const summary = useWorldSummary(scope);
   if (summary.isPending) return <Skeleton className="h-16 w-full" />;
   if (summary.isError) return <ErrorState compact title={LIVE_COUNTS_ERROR.title} body={LIVE_COUNTS_ERROR.body} onAction={() => void summary.refetch()} actionLabel={LIVE_COUNTS_ERROR.actionLabel} />;
@@ -17,7 +18,7 @@ function LiveCounts({ role, scope }: { role: RoleKey; scope: SummaryScope }) {
     <section aria-label="Live counts" className="rounded-panel border border-border p-4">
       <div className="mb-3 flex items-center gap-2">
         <h2 className="text-sm font-semibold">Live from your records</h2>
-        <StatusChip tone="neutral">Demo data</StatusChip>
+        <StatusChip tone="neutral">{dataSource}</StatusChip>
       </div>
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {placeholderStats(role, summary.data).map((s) => (

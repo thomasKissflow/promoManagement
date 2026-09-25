@@ -9,6 +9,11 @@ import { useServices } from "./provider";
 
 type Arg<F> = F extends (arg: infer A) => unknown ? A : never;
 
+/** The honest source label for the screens' chips: "Kissflow data" when the Kissflow services are live. */
+export function useDataSourceLabel(): "Kissflow data" | "Demo data" {
+  return useServices().kind === "kissflow" ? "Kissflow data" : "Demo data";
+}
+
 export function useWorldSummary(scope?: SummaryScope) {
   const s = useServices();
   return useQuery({ queryKey: ["summary", scope ?? {}], queryFn: () => s.summary(scope) });

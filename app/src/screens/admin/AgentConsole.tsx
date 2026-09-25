@@ -9,7 +9,7 @@ import { cn } from "@/lib/cn";
 import { errorMessage } from "@/lib/errors";
 import { formatDateTime, formatPct, relativeTime } from "@/lib/format";
 import { useAsOf, useNow } from "@/services/clock-context";
-import { useWorldSlice } from "@/services/hooks";
+import { useDataSourceLabel, useWorldSlice } from "@/services/hooks";
 import { Button } from "@/ui/Button";
 import { Panel } from "@/ui/Panel";
 import { PageSkeleton } from "@/ui/Skeleton";
@@ -366,6 +366,7 @@ function Body({ v }: { v: ConsoleView }) {
 
 /** Admin · Agent console (★ side trip): the eight agents' policies, their runs on the demo data, and Run now. */
 export default function AgentConsole() {
+  const dataSource = useDataSourceLabel();
   const slice = useWorldSlice(CONSOLE_KEYS);
   const asOf = useAsOf();
   const view = useMemo(() => (slice.data === undefined ? undefined : consoleView(slice.data, asOf)), [slice.data, asOf]);
@@ -374,7 +375,7 @@ export default function AgentConsole() {
       <ScreenHeader
         title="Agent console"
         meta="Eight agents run their rules on the demo data with your session. Each run is logged with its reason and the policy at the time."
-        chips={<StatusChip>Demo data</StatusChip>}
+        chips={<StatusChip>{dataSource}</StatusChip>}
       />
       <RunAll />
       <Loaded slice={{ ...slice, data: view }} label="The agents" skeleton={<PageSkeleton />}>
