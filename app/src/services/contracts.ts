@@ -86,6 +86,8 @@ export type DraftPatch = Partial<Pick<Promotion, "name" | "start" | "end" | "obj
   lines?: LineInput[];
   /** Records the three-party agreement. */
   agreeProposal?: boolean;
+  /** With agreeProposal: the day the three parties agreed (a date input through dubaiDayStart); defaults to now, never later. */
+  agreedAt?: string;
 };
 
 export type EnvelopeRequestInput = Pick<EnvelopeRequest, "kind" | "principalId" | "envelopeId" | "name" | "amount" | "brandIds" | "periodStart" | "periodEnd" | "objective" | "requestedById">;

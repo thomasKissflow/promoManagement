@@ -62,6 +62,15 @@ describe("demo services: promotions", () => {
     await refusedWith(svc.promotions.updateDraft("PRM-2027-0007", { name: "late change" }, rania), "invalid_state");
     intact(svc);
   });
+  it("records the three-party agreement on the day the builder's date input names, never a later one", async () => {
+    const svc = make();
+    await refusedWith(svc.promotions.updateDraft("PRM-2027-0007", { agreeProposal: true, agreedAt: "2026-09-24" }, rania), "invalid_input");
+    await expect(svc.promotions.updateDraft("PRM-2027-0007", { agreeProposal: true, agreedAt: "2026-09-25T00:00:00+04:00" }, rania)).rejects.toMatchObject({ code: "invalid_input", message: "The agreement date cannot be in the future." });
+    expect((await svc.promotions.get("PRM-2027-0007"))?.proposalAgreedAt).toBeNull();
+    const p = await svc.promotions.updateDraft("PRM-2027-0007", { agreeProposal: true, agreedAt: "2026-09-22T00:00:00+04:00" }, rania);
+    expect([p.proposalAgreedAt, p.stage]).toEqual(["2026-09-22T00:00:00+04:00", "budget"]);
+    intact(svc);
+  });
   it("rebuilds replaced lines: doubling quantities doubles line and promotion spend, ids restart at L1", async () => {
     const svc = make();
     const lines = await svc.promotions.lines("PRM-2026-0172");

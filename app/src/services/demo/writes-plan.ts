@@ -123,7 +123,7 @@ export function promotionWrites(s: DemoStore): Omit<PromotionsApi, "list" | "get
       s.write(["promotions", "promotionLines"], (w) => {
         const p = find(w, id);
         if (p.status !== "draft" && p.status !== "sent_back") refuse(`${p.name} is locked. A change needs an authorised revision.`);
-        const { lines, agreeProposal, ...fields } = patch;
+        const { lines, agreeProposal, agreedAt, ...fields } = patch;
         if (fields.start !== undefined) mustIso(fields.start, "start date");
         if (fields.end !== undefined) mustIso(fields.end, "end date");
         Object.assign(p, fields);
@@ -131,7 +131,9 @@ export function promotionWrites(s: DemoStore): Omit<PromotionsApi, "list" | "get
         if (fields.envelopeId !== undefined || fields.start !== undefined || fields.end !== undefined) checkEnvelope(w, p.envelopeId, p.brandId, p.start, p.end);
         if (lines !== undefined) applyLines(w, p, buildLines(id, lines));
         if (agreeProposal === true) {
-          p.proposalAgreedAt = s.nowIso();
+          const when = agreedAt === undefined ? s.nowIso() : mustIso(agreedAt, "agreement date");
+          if (when > s.nowIso()) invalid("The agreement date cannot be in the future.");
+          p.proposalAgreedAt = when;
           if (p.stage === "proposal") p.stage = "budget";
         }
         log(w, s.nowIso(), by, "promotion.updated", { kind: "promotion", id }, `Updated ${p.name}: ${formatAed(p.plannedSpend)}`);
