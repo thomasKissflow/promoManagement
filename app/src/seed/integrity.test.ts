@@ -28,6 +28,10 @@ describe("seed world integrity", () => {
     expect(errorsAfter((w) => (find(w.promotions, "PRM-2026-0142").start = "2026-07-01"))).toEqual(["promotions/PRM-2026-0142.start is not a canonical Dubai date (2026-07-01)"]);
     expect(errorsAfter((w) => (find(w.evidence, "EV-2026-0142-al-barsha").capturedAt = "2026-07-03T06:20:00Z"))).toEqual(["evidence/EV-2026-0142-al-barsha.capturedAt is not a canonical Dubai date (2026-07-03T06:20:00Z)"]);
     expect(errorsAfter((w) => (find(w.disputes, "DSP-2026-027").thread[0].at = "2026-09-10 10:30"))).toEqual(["disputes/DSP-2026-027.thread[0].at is not a canonical Dubai date (2026-09-10 10:30)"]);
+    expect(errorsAfter((w) => (find(w.evidence, "EV-2026-0142-al-barsha").capturedAt = "2026-07-03T06:20:00.000Z"))).toEqual(["evidence/EV-2026-0142-al-barsha.capturedAt is not a canonical Dubai date (2026-07-03T06:20:00.000Z)"]);
+  });
+  it("treats free text that merely starts with a date as prose, not a malformed date", () => {
+    expect(errorsAfter((w) => (find(w.disputes, "DSP-2026-027").thread[0].body = "2026-10-01 works for the revisit"))).toEqual([]);
   });
   it("catches claim-line amounts that are negative or decide more than was claimed", () => {
     expect(errorsAfter((w) => (find(w.claimLines, "DN-PG-2291-L4").writtenOffAmount = -1))).toEqual(["claim line DN-PG-2291-L4 has a negative or missing written-off amount"]);

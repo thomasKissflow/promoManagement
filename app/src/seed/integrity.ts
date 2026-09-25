@@ -3,8 +3,12 @@
 import { COLLECTION_KEYS, RECORD_KIND_COLLECTION, type Actor, type CollectionKey, type RecordRef, type World } from "@/domain/types";
 import { CANONICAL_ISO } from "@/lib/time";
 
-/** Anything that starts like a date must be a canonical Dubai timestamp (shiftWorld re-dates only those). */
-const LOOKS_LIKE_DATE = /^\d{4}-\d{2}-\d{2}/;
+/**
+ * A string that IS a date or timestamp (bare date, space or T separated time, optional seconds, fraction and zone)
+ * must be canonical Dubai form, because shiftWorld re-dates only those. Anchored at both ends, so free text that
+ * merely starts with a date ("2026-10-01 works for the revisit") is prose, not a malformed date.
+ */
+const LOOKS_LIKE_DATE = /^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/;
 const OPEN_DISPUTE = new Set(["raised", "with_retailer", "responded"]);
 /** Money compared in whole fils, so float noise from sums (0.1 + 0.2) never counts as a mismatch. */
 const fils = (x: number) => Math.round(x * 100);
