@@ -6,7 +6,8 @@ import { lazy, type ComponentType, type LazyExoticComponent } from "react";
  */
 export const PAGES: Record<string, LazyExoticComponent<ComponentType>> = {
   "executive/cockpit": lazy(() => import("@/screens/executive/Cockpit")),
-  "claims/desk": lazy(() => import("@/screens/claims/Desk"))
+  "claims/desk": lazy(() => import("@/screens/claims/Desk")),
+  "claims/inbox": lazy(() => import("@/screens/claims/Inbox"))
 };
 
 /**
