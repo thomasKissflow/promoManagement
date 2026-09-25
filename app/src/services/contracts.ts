@@ -1,13 +1,12 @@
 // The services seam (spec §3). Screens (2D/2E) and agents (2F) read and write ONLY through these interfaces.
 // The demo implementation (services/demo) and the Kissflow implementation (Phase 6) both satisfy them.
 import type {
-  Actor, AgentKey, AgentPolicy, AgentRun, AiOutput, AiOutputKind, ActivityEntry, AuthorityRule, Brand, Category, Claim, ClaimLine, ClaimPack,
+  Actor, AgentKey, AgentPolicy, AgentRun, AiOutput, AiOutputKind, ActivityEntry, AuthorityRule, Brand, Category, CheckState, Claim, ClaimLine, ClaimPack,
   ClaimPackStatus, CollectionKey, CreditNote, Dispute, DisputeReason, DisputeStatus, EnvelopeRequest, EnvelopeRequestStatus, ErpInvoice, Evidence,
   EvidenceCheck, Mechanic, MatchResult, NextCycleRecommendation, PaymentConfirmation, Person, Policy, Principal, Promotion, PromotionLine,
   PromotionStage, PromotionStatus, RecordRef, RetailPartner, RoleKey, Scorecard, SeasonalWindow, SellOutWeek, Settlement, Sku, Store,
-  StoreReadiness, StoreVisit, SupportEnvelope, TradeBudget, TradeTerms
+  StoreReadiness, StoreVisit, SupportEnvelope, TradeBudget, TradeTerms, UndoKind
 } from "@/domain/types";
-import type { CheckState } from "@/ui/signature/geometry";
 
 export type ServiceErrorCode = "not_found" | "invalid_state" | "invalid_input";
 
@@ -20,6 +19,12 @@ export class ServiceError extends Error {
     this.code = code;
   }
 }
+
+/**
+ * The agent undo kinds that agents.undo() can compensate (2F shows Undo only for these). "discard_draft" works on a
+ * promotion or a claim pack. Any other kind is refused with "This action has no automatic undo yet." and changes nothing.
+ */
+export const SUPPORTED_UNDO_KINDS: ReadonlySet<UndoKind> = new Set<UndoKind>(["void_claim", "reverse_settlement", "discard_draft"]);
 
 export interface ServicesChange {
   collections: CollectionKey[];
@@ -77,7 +82,7 @@ export interface DraftInput {
 }
 
 export type DraftPatch = Partial<Pick<Promotion, "name" | "start" | "end" | "objective" | "successMetric" | "partnerCommitment" | "storeIds" | "seasonalWindowId" | "envelopeId">> & {
-  /** Replaces every line; plannedSpend and mechanicIds are recomputed. */
+  /** Replaces every line, built from the LineInput fields only: ids restart at L1; plannedSpend and mechanicIds are recomputed. */
   lines?: LineInput[];
   /** Records the three-party agreement. */
   agreeProposal?: boolean;
@@ -247,7 +252,7 @@ export interface AgentsApi {
   updatePolicy(id: string, input: { byPersonId: string; enabled?: boolean; values?: Record<string, number> }): Promise<AgentPolicy>;
   /** Idempotent: a second run with the same idempotencyKey returns the first. */
   logRun(input: Omit<AgentRun, "id" | "undoneAt">): Promise<AgentRun>;
-  /** Marks the run undone and applies its compensating action where one exists. Nothing is deleted. */
+  /** Applies the run's compensating action and marks it undone (SUPPORTED_UNDO_KINDS); any other kind is refused. Nothing is deleted. */
   undo(runId: string, input: { byPersonId: string }): Promise<AgentRun>;
 }
 

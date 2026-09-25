@@ -1,18 +1,23 @@
 // Demo writes for stored AI outputs, reviews, agent runs and policies, and the raw activity log.
-import { RECORD_KIND_COLLECTION, type RecordRef, type World } from "@/domain/types";
+import { RECORD_KIND_COLLECTION, type ClaimLine, type Dispute, type RecordRef, type World } from "@/domain/types";
 import type { ActivityApi, AgentsApi, LearningApi } from "../contracts";
-import { copyOf, human, log, must, nextNumber, refuse } from "./support";
+import { copyOf, human, log, must, mustIso, nextNumber, refuse } from "./support";
 import type { DemoStore } from "./store";
 
 function resolves(w: World, ref: RecordRef): boolean {
   return (w[RECORD_KIND_COLLECTION[ref.kind]] as Array<{ id: string }>).some((r) => r.id === ref.id);
 }
 
+/** For undo kinds with no compensating action yet (SUPPORTED_UNDO_KINDS lists the ones that work). */
+const NO_UNDO = "This action has no automatic undo yet.";
+const OPEN_DISPUTE = new Set<Dispute["status"]>(["raised", "with_retailer", "responded"]);
+
 export function learningWrites(s: DemoStore): Pick<LearningApi, "saveAiOutput" | "finaliseScorecard"> {
   return {
     saveAiOutput: async (input, by) =>
       s.write(["aiOutputs"], (w) => {
         if (!resolves(w, input.recordRef)) must(undefined, `${input.recordRef.kind} ${input.recordRef.id}`);
+        mustIso(input.generatedAt, "generation time");
         const o = { ...input, id: nextNumber(w.aiOutputs.map((x) => x.id), "AI-N-") };
         w.aiOutputs.push(o);
         log(w, s.nowIso(), by, "ai.saved", input.recordRef, `Stored AI ${input.kind.replace(/_/g, " ")}`);
@@ -43,6 +48,7 @@ export function agentWrites(s: DemoStore): Pick<AgentsApi, "updatePolicy" | "log
       const existing = s.world().agentRuns.find((r) => r.idempotencyKey === input.idempotencyKey);
       if (existing !== undefined) return copyOf(existing);
       return s.write(["agentRuns"], (w) => {
+        mustIso(input.at, "run time");
         const run = { ...input, id: nextNumber(w.agentRuns.map((r) => r.id), "AR-N-"), undoneAt: null };
         w.agentRuns.push(run);
         log(w, s.nowIso(), { kind: "agent", agent: input.agent }, `agent.${input.outcome}`, { kind: "agentRun", id: run.id }, input.note);
@@ -54,24 +60,44 @@ export function agentWrites(s: DemoStore): Pick<AgentsApi, "updatePolicy" | "log
         const run = must(w.agentRuns.find((r) => r.id === runId), `Agent run ${runId}`);
         if (run.undo === null) refuse("This agent action cannot be undone.");
         if (run.undoneAt !== null) refuse("This agent action has already been undone.");
-        const target = run.undo.target;
-        if (run.undo.kind === "void_claim") {
-          const settled = w.settlements.some((st) => st.claimId === target.id && st.status !== "reversed");
-          if (settled) refuse("Reverse the settlements on this claim first.");
-          must(w.claims.find((c) => c.id === target.id), `Claim ${target.id}`).status = "void";
-        } else if (run.undo.kind === "reverse_settlement") {
-          const st = must(w.settlements.find((x) => x.id === target.id), `Settlement ${target.id}`);
-          if (st.status !== "approved" || st.erpPosting !== "queued") refuse(`${st.id} is already posted to the ERP; reverse it there.`);
-          st.status = "reversed";
-          must(w.creditNotes.find((c) => c.id === st.creditNoteId), `Credit note ${st.creditNoteId}`).status = "void";
-        } else if (run.undo.kind === "discard_draft" && target.kind === "promotion") {
-          const p = must(w.promotions.find((x) => x.id === target.id), `Promotion ${target.id}`);
-          if (p.status !== "draft") refuse(`${p.name} is no longer a draft.`);
-          p.status = "withdrawn";
-        } else if (run.undo.kind === "discard_draft" && target.kind === "claimPack") {
-          const pack = must(w.claimPacks.find((x) => x.id === target.id), `Claim pack ${target.id}`);
-          if (pack.status !== "draft") refuse(`${pack.id} is no longer a draft.`);
-          pack.status = "withdrawn";
+        const { kind, target } = run.undo;
+        switch (kind) {
+          case "void_claim": {
+            const claim = must(w.claims.find((c) => c.id === target.id), `Claim ${target.id}`);
+            if (w.settlements.some((st) => st.claimId === claim.id && st.status !== "reversed")) refuse("Reverse the settlements on this claim first.");
+            if (w.disputes.some((d) => d.claimId === claim.id && OPEN_DISPUTE.has(d.status))) refuse(`${claim.id} has an open dispute. Resolve it before voiding the claim.`);
+            const decided = (l: ClaimLine) => l.acceptedAmount + l.disputedAmount + l.recoveredAmount + l.writtenOffAmount > 0;
+            if (w.claimLines.some((l) => l.claimId === claim.id && decided(l))) refuse(`${claim.id} already has decisions on its lines, so it cannot be voided.`);
+            claim.status = "void";
+            break;
+          }
+          case "reverse_settlement": {
+            const st = must(w.settlements.find((x) => x.id === target.id), `Settlement ${target.id}`);
+            if (st.status !== "approved" || st.erpPosting !== "queued") refuse(`${st.id} is already posted to the ERP; reverse it there.`);
+            st.status = "reversed";
+            must(w.creditNotes.find((c) => c.id === st.creditNoteId), `Credit note ${st.creditNoteId}`).status = "void";
+            break;
+          }
+          case "discard_draft": {
+            if (target.kind === "promotion") {
+              const p = must(w.promotions.find((x) => x.id === target.id), `Promotion ${target.id}`);
+              if (p.status !== "draft") refuse(`${p.name} is no longer a draft.`);
+              p.status = "withdrawn";
+            } else if (target.kind === "claimPack") {
+              const pack = must(w.claimPacks.find((x) => x.id === target.id), `Claim pack ${target.id}`);
+              if (pack.status !== "draft") refuse(`${pack.id} is no longer a draft.`);
+              pack.status = "withdrawn";
+            } else refuse(NO_UNDO);
+            break;
+          }
+          case "reopen_line":
+          case "release_hold":
+          case "reopen_window":
+            return refuse(NO_UNDO);
+          default: {
+            const unknown: never = kind;
+            return refuse(`Unknown undo kind ${String(unknown)}.`);
+          }
         }
         run.undoneAt = s.nowIso();
         log(w, s.nowIso(), human(input.byPersonId), "agent.undone", { kind: "agentRun", id: runId }, `Undid: ${run.note}`);

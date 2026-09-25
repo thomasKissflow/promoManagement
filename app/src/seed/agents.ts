@@ -1,5 +1,6 @@
 // Agent Run records (the overnight work and earlier runs) and the append-only activity log, derived from the seed records.
 import type { ActivityEntry, Actor, AgentRun, RecordRef } from "@/domain/types";
+import { formatAed } from "@/lib/format";
 import { shiftIso } from "@/lib/time";
 import { at } from "./constants";
 import { AGENT_SETTLED_CLAIMS, claimLines, claims, matchResults } from "./claims";
@@ -51,7 +52,7 @@ const settlerRuns: AgentRun[] = claims
       outcome: "done",
       undo: { kind: "reverse_settlement", target: ref("settlement", s.id) },
       at: s.approvedAt,
-      note: `Settled AED ${s.amount.toLocaleString("en-US")} straight through`
+      note: `Settled ${formatAed(s.amount)} straight through`
     });
   });
 
@@ -70,7 +71,7 @@ const exceptionRuns: AgentRun[] = matchResults
       confidence: duplicate ? 0.99 : 0.62,
       outcome: "escalated",
       escalatedTo: "claims",
-      undo: { kind: "reopen_line", target: ref("claimLine", m.claimLineId) },
+      undo: null, // reopening a line has no automatic undo yet (services SUPPORTED_UNDO_KINDS), so the console offers none
       model: MODEL,
       tokens: 900,
       at: shiftIso(m.matchedAt, 4 * HOUR),
@@ -142,13 +143,13 @@ const log = (at_: string, actor: Actor, action: string, recordRef: RecordRef, su
 for (const p of promotions) {
   const r = ref("promotion", p.id);
   log(p.createdAt, p.origin === "agent" ? { kind: "agent", agent: "next_cycle_planner" } : human(p.ownerId), "promotion.created", r, `Created ${p.name}`);
-  if (p.submittedAt !== null) log(p.submittedAt, human(p.ownerId), "promotion.submitted", r, `Submitted for funds approval at AED ${(p.requestedSpend ?? p.plannedSpend).toLocaleString("en-US")}`);
+  if (p.submittedAt !== null) log(p.submittedAt, human(p.ownerId), "promotion.submitted", r, `Submitted for funds approval at ${formatAed(p.requestedSpend ?? p.plannedSpend)}`);
   for (const a of p.approvals) log(a.at, human(a.byId), `promotion.${a.step}_${a.decision}`, r, `${a.step === "funds" ? "Funds" : "Authority"} step: ${a.decision.replace(/_/g, " ")}`, a.note);
 }
-for (const c of claims) log(c.receivedAt, { kind: "agent", agent: "claim_intake" }, "claim.received", ref("claim", c.id), `Received ${c.id} for AED ${c.documentTotal.toLocaleString("en-US")}`);
-for (const s of settlements) log(s.approvedAt, s.approvedBy, "settlement.approved", ref("settlement", s.id), `Settled AED ${s.amount.toLocaleString("en-US")} on ${s.claimId}`);
+for (const c of claims) log(c.receivedAt, { kind: "agent", agent: "claim_intake" }, "claim.received", ref("claim", c.id), `Received ${c.id} for ${formatAed(c.documentTotal)}`);
+for (const s of settlements) log(s.approvedAt, s.approvedBy, "settlement.approved", ref("settlement", s.id), `Settled ${formatAed(s.amount)} on ${s.claimId}`);
 for (const d of disputes) {
-  log(d.raisedAt, d.raisedBy, "dispute.raised", ref("dispute", d.id), `Raised a dispute for AED ${d.amount.toLocaleString("en-US")}`);
+  log(d.raisedAt, d.raisedBy, "dispute.raised", ref("dispute", d.id), `Raised a dispute for ${formatAed(d.amount)}`);
   if (d.resolvedAt !== null) log(d.resolvedAt, d.status === "written_off" ? human("ps-arjun") : human("ps-mariam"), `dispute.${d.status}`, ref("dispute", d.id), d.status === "written_off" ? "Written off" : "Resolved");
 }
 for (const p of claimPacks) {

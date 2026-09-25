@@ -1,17 +1,23 @@
 // Demo writes for envelopes and promotions. Rules that need maths (authority routing, envelope headroom) are
 // decided by the 2C engines and passed in; these writes only enforce state transitions and plain data rules.
 import type { Actor, ApprovalEntry, Promotion, PromotionLine, PromotionStage, World } from "@/domain/types";
+import { formatAed } from "@/lib/format";
 import type { DraftInput, EnvelopesApi, LineInput, PromotionsApi } from "../contracts";
-import { aed, copyOf, human, invalid, log, must, nextNumber, refuse } from "./support";
+import { copyOf, human, invalid, log, must, mustIso, nextNumber, refuse } from "./support";
 import type { DemoStore } from "./store";
 
 const AFTER_APPROVAL: PromotionStage[] = ["publish", "readiness", "execute", "claim", "settle", "review", "closed"];
 
+/**
+ * Lines are replaced wholesale. Each is built from the LineInput fields only, so an id, promotionId or stale
+ * plannedSpend a caller passes (e.g. a line read back from lines()) never survives; ids restart at L1.
+ */
 function buildLines(promotionId: string, lines: LineInput[]): PromotionLine[] {
   if (lines.length === 0) invalid("A promotion needs at least one line.");
   return lines.map((l, i) => {
     if (!(l.plannedQty >= 0) || !(l.unitRate >= 0)) invalid("Line quantities and rates must be zero or more.");
-    return { id: `${promotionId}-L${i + 1}`, promotionId, plannedSpend: l.plannedQty * l.unitRate, ...l };
+    const { mechanicId, skuId, storeId, plannedQty, unitRate, targetQty, note } = l;
+    return { mechanicId, skuId: skuId ?? null, storeId: storeId ?? null, plannedQty, unitRate, targetQty: targetQty ?? null, note: note ?? null, id: `${promotionId}-L${i + 1}`, promotionId, plannedSpend: plannedQty * unitRate };
   });
 }
 
@@ -32,12 +38,14 @@ export function envelopeWrites(s: DemoStore): Pick<EnvelopesApi, "createRequest"
     createRequest: async (input, by) =>
       s.write(["envelopeRequests"], (w) => {
         must(w.principals.find((p) => p.id === input.principalId), `Principal ${input.principalId}`);
+        mustIso(input.periodStart, "period start");
+        mustIso(input.periodEnd, "period end");
         if (input.kind === "top_up") must(w.supportEnvelopes.find((e) => e.id === input.envelopeId), `Envelope ${input.envelopeId ?? ""}`);
         if (!(input.amount > 0)) invalid("The amount must be more than zero.");
         const id = nextNumber(w.envelopeRequests.map((r) => r.id), `ER-${s.nowIso().slice(0, 4)}-`, 3);
         const r = { ...input, id, status: "draft" as const, submittedAt: null, decidedById: null, decidedAt: null, note: null };
         w.envelopeRequests.push(r);
-        log(w, s.nowIso(), by, "envelopeRequest.created", { kind: "envelopeRequest", id }, `Drafted ${input.name} for ${aed(input.amount)}`);
+        log(w, s.nowIso(), by, "envelopeRequest.created", { kind: "envelopeRequest", id }, `Drafted ${input.name} for ${formatAed(input.amount)}`);
         return copyOf(r);
       }),
     submitRequest: async (id, by) =>
@@ -93,6 +101,8 @@ export function promotionWrites(s: DemoStore): Omit<PromotionsApi, "list" | "get
       s.write(["promotions", "promotionLines"], (w) => {
         const brand = must(w.brands.find((b) => b.id === input.brandId), `Brand ${input.brandId}`);
         must(w.retailPartners.find((r) => r.id === input.partnerId), `Retail partner ${input.partnerId}`);
+        mustIso(input.start, "start date");
+        mustIso(input.end, "end date");
         if (input.end < input.start) invalid("The window ends before it starts.");
         checkEnvelope(w, input.envelopeId, brand.id, input.start, input.end);
         const id = nextNumber(w.promotions.map((p) => p.id), `PRM-${input.start.slice(0, 4)}-`);
@@ -106,7 +116,7 @@ export function promotionWrites(s: DemoStore): Omit<PromotionsApi, "list" | "get
         };
         w.promotions.push(p);
         applyLines(w, p, buildLines(id, input.lines));
-        log(w, now, by, "promotion.created", { kind: "promotion", id }, `Created ${p.name} at ${aed(p.plannedSpend)}`);
+        log(w, now, by, "promotion.created", { kind: "promotion", id }, `Created ${p.name} at ${formatAed(p.plannedSpend)}`);
         return copyOf(p);
       }),
     updateDraft: async (id, patch, by) =>
@@ -114,14 +124,17 @@ export function promotionWrites(s: DemoStore): Omit<PromotionsApi, "list" | "get
         const p = find(w, id);
         if (p.status !== "draft" && p.status !== "sent_back") refuse(`${p.name} is locked. A change needs an authorised revision.`);
         const { lines, agreeProposal, ...fields } = patch;
+        if (fields.start !== undefined) mustIso(fields.start, "start date");
+        if (fields.end !== undefined) mustIso(fields.end, "end date");
         Object.assign(p, fields);
+        if (p.end < p.start) invalid("The window ends before it starts.");
         if (fields.envelopeId !== undefined || fields.start !== undefined || fields.end !== undefined) checkEnvelope(w, p.envelopeId, p.brandId, p.start, p.end);
         if (lines !== undefined) applyLines(w, p, buildLines(id, lines));
         if (agreeProposal === true) {
           p.proposalAgreedAt = s.nowIso();
           if (p.stage === "proposal") p.stage = "budget";
         }
-        log(w, s.nowIso(), by, "promotion.updated", { kind: "promotion", id }, `Updated ${p.name}: ${aed(p.plannedSpend)}`);
+        log(w, s.nowIso(), by, "promotion.updated", { kind: "promotion", id }, `Updated ${p.name}: ${formatAed(p.plannedSpend)}`);
         return copyOf(p);
       }),
     submit: async (id, by) =>
@@ -129,11 +142,12 @@ export function promotionWrites(s: DemoStore): Omit<PromotionsApi, "list" | "get
         const p = find(w, id);
         if (p.status !== "draft" && p.status !== "sent_back") refuse(`${p.name} has already been submitted.`);
         if (!(p.plannedSpend > 0)) invalid("Add at least one line with spend before submitting.");
+        if (p.status === "sent_back") p.revision += 1;
         p.status = "pending_funds";
         p.stage = "approve";
         p.requestedSpend = p.requestedSpend ?? p.plannedSpend;
         p.submittedAt = s.nowIso();
-        log(w, s.nowIso(), by, "promotion.submitted", { kind: "promotion", id }, `Submitted ${p.name} for funds approval at ${aed(p.plannedSpend)}`);
+        log(w, s.nowIso(), by, "promotion.submitted", { kind: "promotion", id }, `Submitted ${p.name} for funds approval at ${formatAed(p.plannedSpend)}`);
         return copyOf(p);
       }),
     approveFunds: async (id, input) =>

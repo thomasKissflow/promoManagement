@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { Actor } from "@/domain/types";
+import type { Actor, AgentRun, UndoKind } from "@/domain/types";
 import { memoryStore, type KeyValueStore } from "@/lib/storage";
 import { DEMO_DESIGN_NOW } from "@/seed/constants";
 import { integrityErrors } from "@/seed/integrity";
-import { ServiceError } from "../contracts";
+import { ServiceError, SUPPORTED_UNDO_KINDS } from "../contracts";
 import { createDemoServices, type DemoServices } from "./index";
 
 const rania: Actor = { kind: "human", personId: "ps-rania" };
@@ -59,15 +59,69 @@ describe("demo services: promotions", () => {
     await refusedWith(svc.promotions.updateDraft("PRM-2027-0007", { name: "late change" }, rania), "invalid_state");
     intact(svc);
   });
+  it("rebuilds replaced lines: doubling quantities doubles line and promotion spend, ids restart at L1", async () => {
+    const svc = make();
+    const lines = await svc.promotions.lines("PRM-2026-0172");
+    expect(lines.map((l) => l.plannedSpend)).toEqual([90_000, 70_000, ...Array<number>(14).fill(5_000)]);
+    const doubled = lines.map((l) => ({ ...l, plannedQty: l.plannedQty * 2 }));
+    const p = await svc.promotions.updateDraft("PRM-2026-0172", { lines: doubled }, rania);
+    const after = await svc.promotions.lines("PRM-2026-0172");
+    expect(after.map((l) => l.plannedSpend)).toEqual(lines.map((l) => l.plannedSpend * 2));
+    expect(p.plannedSpend).toBe(460_000);
+    const reordered = await svc.promotions.updateDraft("PRM-2026-0172", { lines: [{ ...after[1], id: "PRM-2026-0142-L9", promotionId: "PRM-2026-0142", plannedSpend: 1 } as never, after[0]] }, rania);
+    expect((await svc.promotions.lines("PRM-2026-0172")).map((l) => [l.id, l.promotionId, l.plannedSpend])).toEqual([["PRM-2026-0172-L1", "PRM-2026-0172", 140_000], ["PRM-2026-0172-L2", "PRM-2026-0172", 180_000]]);
+    expect(reordered.plannedSpend).toBe(320_000);
+    expect((await svc.promotions.lines("PRM-2026-0142")).length).toBe(17);
+    await expect(svc.promotions.updateDraft("PRM-2026-0172", { end: "2027-02-01T00:00:00+04:00" }, rania)).rejects.toMatchObject({ code: "invalid_input", message: "The window ends before it starts." });
+    await expect(svc.promotions.updateDraft("PRM-2026-0172", { start: "2027-02-10" }, rania)).rejects.toMatchObject({ code: "invalid_input", message: "The start date must be a Dubai date and time such as 2026-07-01T00:00:00+04:00." });
+    intact(svc);
+  });
   it("replaces draft lines, sends back, rejects and advances only forward", async () => {
     const svc = make();
     const p = await svc.promotions.updateDraft("PRM-2026-0172", { lines: [{ mechanicId: "mech-display", skuId: null, storeId: "st-pg-al-barsha", plannedQty: 4, unitRate: 5_000, targetQty: 1_200, note: null }] }, rania);
     expect([p.plannedSpend, (await svc.promotions.lines("PRM-2026-0172")).length]).toEqual([20_000, 1]);
     expect((await svc.promotions.sendBack("PRM-2026-0170", { byPersonId: "ps-arjun", note: "Trim the flyer" })).status).toBe("sent_back");
+    expect((await svc.promotions.submit("PRM-2026-0170", rania)).revision).toBe(1);
+    expect((await svc.promotions.submit("PRM-2026-0174", rania)).revision).toBe(0);
     expect((await svc.promotions.reject("PRM-2026-0166", { byPersonId: "ps-tariq", note: "Overlaps the Ramadan plan" })).status).toBe("rejected");
     await refusedWith(svc.promotions.sendBack("PRM-2026-0163", { byPersonId: "ps-arjun", note: " " }), "invalid_input");
     expect((await svc.promotions.advance("PRM-2026-0137", "closed", rania)).status).toBe("closed");
     await refusedWith(svc.promotions.advance("PRM-2026-0149", "publish", rania), "invalid_state");
+    intact(svc);
+  });
+});
+
+describe("demo services: nothing broken is ever stored", () => {
+  const draft = { name: "Eid Juice Stack", brandId: "br-halden-chill", partnerId: "rp-dunefresh", envelopeId: "env-hal-fy27h1", ownerId: "ps-omar", start: "2027-03-10T00:00:00+04:00", end: "2027-03-20T00:00:00+04:00", seasonalWindowId: null, objective: "Eid baskets", successMetric: "Incremental cases" };
+  const line = { mechanicId: "mech-price-off", skuId: "sku-hc-or15", storeId: null, plannedQty: 5_000, unitRate: 7, targetQty: null, note: null };
+  it("refuses a draft whose lines name an unknown mechanic or SKU, and stores nothing", async () => {
+    const svc = make();
+    const before = svc.debugWorld();
+    await refusedWith(svc.promotions.createDraft({ ...draft, lines: [{ ...line, mechanicId: "mech-nope" }] }, rania), "invalid_input");
+    await expect(svc.promotions.createDraft({ ...draft, lines: [{ ...line, skuId: "sku-nope" }] }, rania)).rejects.toThrow("This change was not saved: promotion line PRM-2027-0008-L1 points to skus/sku-nope, which does not exist.");
+    const after = svc.debugWorld();
+    expect([after.promotions.length, after.promotionLines.length, after.activity.length]).toEqual([before.promotions.length, before.promotionLines.length, before.activity.length]);
+  });
+  it("refuses a date-only start with a message a form can show", async () => {
+    const svc = make();
+    await refusedWith(svc.promotions.createDraft({ ...draft, start: "2027-03-10", lines: [line] }, rania), "invalid_input");
+    await expect(svc.promotions.createDraft({ ...draft, start: "2027-03-10", lines: [line] }, rania)).rejects.toThrow("The start date must be a Dubai date and time such as 2026-07-01T00:00:00+04:00.");
+  });
+  it("refuses evidence captured with a UTC timestamp", async () => {
+    const svc = make();
+    const input = { visitId: null, promotionId: "PRM-2026-0149", storeId: "st-pg-mirdif", capturedBy: { kind: "field" as const, personId: "ps-joel" }, lat: 25.218, lng: 55.421, geofence: "inside" as const, photo: { kind: "illustration" as const, seed: "z", display: true, priceTag: "promo" as const, brandHue: 150 }, verdicts: [], source: "pending" as const, aiConfidence: null, capturedAt: "2026-09-24T05:00:00Z" };
+    await expect(svc.execution.addEvidence(input, { kind: "human", personId: "ps-joel" })).rejects.toMatchObject({ code: "invalid_input", message: "The capture time must be a Dubai date and time such as 2026-07-01T00:00:00+04:00." });
+    expect(svc.debugWorld().evidence.some((e) => e.id === "EV-N-0001")).toBe(false);
+  });
+  it("checks dates on every write that takes one", async () => {
+    const svc = make();
+    const bad = "2026-09-24";
+    await refusedWith(svc.envelopes.createRequest({ kind: "new", principalId: "pr-halden", envelopeId: null, name: "x", amount: 1, brandIds: ["br-halden-chill"], periodStart: bad, periodEnd: "2027-06-30T00:00:00+04:00", objective: "x", requestedById: "ps-arjun" }, rania), "invalid_input");
+    await refusedWith(svc.claims.ingestDocument({ documentNumber: "DF-CLM-0699", partnerId: "rp-dunefresh", principalId: "pr-halden", promotionId: null, format: "excel_claim", language: "en", channel: "partner_upload", sourceDocumentName: "x.xlsx", documentTotal: 1, intakeConfidence: null, intakeSource: "manual", lines: [{ promotionLineIds: [], mechanicId: "mech-sampling", skuId: null, storeIds: [], description: "x", retailerRef: "x", periodStart: bad, periodEnd: bad, claimedQty: 1, claimedAmount: 1 }] }, mariam), "invalid_input");
+    await refusedWith(svc.claimPacks.draft({ principalId: "pr-orchardline", promotionIds: ["PRM-2026-0137"], cadence: "monthly", periodStart: bad, periodEnd: "2026-08-31T00:00:00+04:00", narrativeId: null }, mariam), "invalid_input");
+    await refusedWith(svc.learning.saveAiOutput({ kind: "approval_brief", recordRef: { kind: "promotion", id: "PRM-2027-0007" }, tag: "AI", state: "ready", model: "m", basis: "b", generatedAt: bad, text: "t", textAr: null }, rania), "invalid_input");
+    await refusedWith(svc.agents.logRun({ agent: "evidence_chaser", trigger: { kind: "clock", event: "tick" }, inputs: {}, actions: [], recordsTouched: [], policyApplied: {}, confidence: null, outcome: "done", escalatedTo: null, undo: null, model: null, tokens: null, idempotencyKey: "k-bad-date", at: bad, note: "x" }), "invalid_input");
+    await refusedWith(svc.promotions.updateDraft("PRM-2026-0172", { end: bad }, rania), "invalid_input");
     intact(svc);
   });
 });
@@ -87,6 +141,8 @@ describe("demo services: execution", () => {
     expect(ev).toMatchObject({ id: "EV-N-0001", capturedAt: DEMO_DESIGN_NOW });
     const over = await svc.execution.overrideVerdict(ev.id, { byPersonId: "ps-rania", check: "price", state: "pass", note: "Tag fixed by 4 pm" });
     expect(over.override?.state).toBe("pass");
+    await expect(svc.execution.overrideVerdict(ev.id, { byPersonId: "ps-arjun", check: "display", state: "fail", note: "Second opinion" })).rejects.toMatchObject({ code: "invalid_state", message: "This photo already has an override." });
+    expect((await svc.execution.evidence({ promotionId: "PRM-2026-0149" })).find((e) => e.id === ev.id)?.override).toMatchObject({ byId: "ps-rania", check: "price", note: "Tag fixed by 4 pm" });
     intact(svc);
   });
 });
@@ -114,6 +170,55 @@ describe("demo services: claims, disputes and settlements", () => {
     expect((await svc.claims.get("DN-PG-2291"))?.status).toBe("closed");
     intact(svc);
   });
+  it("refuses a settlement that names a line twice, so two allocations can never over-pay it", async () => {
+    const svc = make();
+    await svc.claims.decideLine({ lineId: "DN-PG-2291-L4", action: "accept", amount: 100_000, by: mariam });
+    const twice = svc.settlements.approve({ claimId: "DN-PG-2291", allocations: [{ lineId: "DN-PG-2291-L4", amount: 80_000 }, { lineId: "DN-PG-2291-L4", amount: 80_000 }], by: mariam });
+    await expect(twice).rejects.toMatchObject({ code: "invalid_input", message: "Each line can appear once in a settlement." });
+    await refusedWith(svc.settlements.approve({ claimId: "DN-PG-2291", allocations: [{ lineId: "DN-PG-2291-L4", amount: 100_001 }], by: mariam }), "invalid_input");
+    expect((await svc.settlements.approve({ claimId: "DN-PG-2291", allocations: [{ lineId: "DN-PG-2291-L4", amount: 100_000 }], by: mariam })).settlement.amount).toBe(100_000);
+    intact(svc);
+  });
+  it("refuses to settle a void claim", async () => {
+    const svc = make();
+    await svc.claims.ingestDocument({ documentNumber: "DF-CLM-0625", partnerId: "rp-dunefresh", principalId: "pr-halden", promotionId: "PRM-2026-0147", format: "excel_claim", language: "en", channel: "partner_upload", sourceDocumentName: "DF-CLM-0625.xlsx", documentTotal: 4_000, intakeConfidence: 0.97, intakeSource: "ai", lines: [{ promotionLineIds: [], mechanicId: "mech-sampling", skuId: null, storeIds: [], description: "Sampling", retailerRef: "DF-0625-1", periodStart: "2026-08-17T00:00:00+04:00", periodEnd: "2026-09-13T00:00:00+04:00", claimedQty: 3, claimedAmount: 4_000 }] }, { kind: "agent", agent: "claim_intake" });
+    const run = await svc.agents.logRun({ agent: "claim_intake", trigger: { kind: "event", event: "document.received" }, inputs: {}, actions: [], recordsTouched: [{ kind: "claim", id: "DF-CLM-0625" }], policyApplied: {}, confidence: 0.97, outcome: "done", escalatedTo: null, undo: { kind: "void_claim", target: { kind: "claim", id: "DF-CLM-0625" } }, model: null, tokens: null, idempotencyKey: "claim_intake:DF-CLM-0625", at: DEMO_DESIGN_NOW, note: "Read DF-CLM-0625" });
+    await svc.agents.undo(run.id, { byPersonId: "ps-mariam" });
+    await expect(svc.settlements.approve({ claimId: "DF-CLM-0625", allocations: [{ lineId: "DF-CLM-0625-L1", amount: 1 }], by: mariam })).rejects.toMatchObject({ code: "invalid_state", message: "DF-CLM-0625 is void." });
+  });
+  it("resolves a dispute whose parts add up to the fils, and refuses parts that do not", async () => {
+    const svc = make();
+    const { dispute } = await svc.claims.decideLine({ lineId: "DN-PG-2291-L4", action: "dispute", amount: 0.3, by: mariam, dispute: { reason: "over_claim", slaDays: 10 } });
+    if (dispute === null) throw new Error("dispute missing");
+    await refusedWith(svc.disputes.resolve(dispute.id, { byPersonId: "ps-mariam", recovered: 0.1, accepted: 0.1, writtenOff: 0 }), "invalid_input");
+    await refusedWith(svc.disputes.resolve(dispute.id, { byPersonId: "ps-mariam", recovered: 0.4, accepted: -0.1, writtenOff: 0 }), "invalid_input");
+    const resolved = await svc.disputes.resolve(dispute.id, { byPersonId: "ps-mariam", recovered: 0.1, accepted: 0.2, writtenOff: 0 });
+    expect(resolved.status).toBe("resolved");
+    const line = (await svc.claims.lines({ claimId: "DN-PG-2291" }))[3];
+    expect([line.disputedAmount, line.recoveredAmount, line.acceptedAmount]).toEqual([0, 0.1, 0.2]);
+    intact(svc);
+  });
+  it("refuses a resolution whose recovered, accepted and written-off amounts do not add up to the dispute", async () => {
+    const svc = make();
+    await expect(svc.disputes.resolve("DSP-2026-030", { byPersonId: "ps-mariam", recovered: 5_000, accepted: 0, writtenOff: 0 })).rejects.toMatchObject({ code: "invalid_input", message: "Recovered, accepted and written off must add up to AED 6,000." });
+    await refusedWith(svc.disputes.resolve("DSP-2026-030", { byPersonId: "ps-mariam", recovered: 4_000, accepted: 2_000, writtenOff: 1 }), "invalid_input");
+    expect((await svc.disputes.get("DSP-2026-030"))?.status).toBe("raised");
+    expect((await svc.claims.lines({ claimId: "SQ-DN-3290" }))[0].disputedAmount).toBe(6_000);
+  });
+  it("refuses a bad SLA with a service error, not a RangeError", async () => {
+    const svc = make();
+    for (const slaDays of [Number.NaN, 0, -3, 1.5]) {
+      await expect(svc.claims.decideLine({ lineId: "DN-PG-2291-L4", action: "dispute", amount: 1_000, by: mariam, dispute: { reason: "over_claim", slaDays } }), String(slaDays)).rejects.toMatchObject({ code: "invalid_input", message: "The SLA must be a whole number of days, one or more." });
+    }
+    await svc.claimPacks.submit("CP-2026-014", { byPersonId: "ps-mariam", amount: 300_200 });
+    await expect(svc.claimPacks.dispute("CP-2026-014", { byPersonId: "ps-daniel", amount: 1_000, reason: "over_claim", body: "Check the display lines", slaDays: Number.NaN })).rejects.toMatchObject({ code: "invalid_input", message: "The SLA must be a whole number of days, one or more." });
+    intact(svc);
+  });
+  it("refuses a dispute response from someone who is not in the directory", async () => {
+    const svc = make();
+    await expect(svc.disputes.respond("DSP-2026-027", { by: { kind: "human", personId: "ps-nobody" }, body: "Accepted" })).rejects.toMatchObject({ code: "not_found", message: "Person ps-nobody was not found." });
+    expect((await svc.disputes.get("DSP-2026-027"))?.status).toBe("with_retailer");
+  });
   it("ingests a document, records a match, writes off, attaches a letter, posts and reverses settlements", async () => {
     const svc = make();
     const claim = await svc.claims.ingestDocument({ documentNumber: "DF-CLM-0620", partnerId: "rp-dunefresh", principalId: "pr-halden", promotionId: "PRM-2026-0147", format: "excel_claim", language: "en", channel: "partner_upload", sourceDocumentName: "DF-CLM-0620.xlsx", documentTotal: 4_000, intakeConfidence: 0.97, intakeSource: "ai", lines: [{ promotionLineIds: [], mechanicId: "mech-sampling", skuId: null, storeIds: [], description: "Sampling", retailerRef: "DF-0620-1", periodStart: "2026-08-17T00:00:00+04:00", periodEnd: "2026-09-13T00:00:00+04:00", claimedQty: 3, claimedAmount: 4_000 }] }, { kind: "agent", agent: "claim_intake" });
@@ -128,6 +233,51 @@ describe("demo services: claims, disputes and settlements", () => {
     await refusedWith(svc.settlements.reverse("STL-2026-0319", mariam), "invalid_state");
     expect((await svc.settlements.reverse("STL-2026-0320", mariam)).status).toBe("reversed");
     expect((await svc.settlements.creditNotes({ settlementId: "STL-2026-0320" }))[0].status).toBe("void");
+    intact(svc);
+  });
+});
+
+describe("demo services: landing counts stay true under every allowed flow", () => {
+  const desk = async (svc: DemoServices) => {
+    const s = await svc.summary();
+    return [s.exceptions, s.claimLinesAwaitingDecision, s.openDisputes, s.disputesPastSla];
+  };
+  const ingest = (svc: DemoServices, documentNumber: string) =>
+    svc.claims.ingestDocument({ documentNumber, partnerId: "rp-dunefresh", principalId: "pr-halden", promotionId: "PRM-2026-0147", format: "excel_claim", language: "en", channel: "partner_upload", sourceDocumentName: `${documentNumber}.xlsx`, documentTotal: 4_000, intakeConfidence: 0.97, intakeSource: "ai", lines: [{ promotionLineIds: [], mechanicId: "mech-sampling", skuId: null, storeIds: [], description: "Sampling", retailerRef: `${documentNumber}-1`, periodStart: "2026-08-17T00:00:00+04:00", periodEnd: "2026-09-13T00:00:00+04:00", claimedQty: 3, claimedAmount: 4_000 }] }, { kind: "agent", agent: "claim_intake" });
+  const match = (svc: DemoServices, claimLineId: string, agentDecision: "escalated" | "straight_through") =>
+    svc.claims.recordMatch({ claimLineId, promotionLineIds: [], erpInvoiceIds: [], evidenceIds: [], duplicateOfLineId: null, agentDecision, agentRunId: null, explanationId: null }, { kind: "agent", agent: "exception_worker" });
+  const voidRun = (svc: DemoServices, claimId: string) =>
+    svc.agents.logRun({ agent: "claim_intake", trigger: { kind: "event", event: "document.received" }, inputs: {}, actions: [], recordsTouched: [{ kind: "claim", id: claimId }], policyApplied: {}, confidence: 0.97, outcome: "done", escalatedTo: null, undo: { kind: "void_claim", target: { kind: "claim", id: claimId } }, model: null, tokens: null, idempotencyKey: `claim_intake:${claimId}`, at: DEMO_DESIGN_NOW, note: `Read ${claimId}` });
+
+  it("show the Claims Desk's live values on the seed: exceptions 2, awaiting 2, open disputes 3, past SLA 1", async () => {
+    expect(await desk(make())).toEqual([2, 2, 3, 1]);
+  });
+  it("leave lines on a void claim out of 'awaiting a decision' and 'exceptions'", async () => {
+    const svc = make();
+    await ingest(svc, "DF-CLM-0622");
+    await match(svc, "DF-CLM-0622-L1", "escalated");
+    expect(await desk(svc)).toEqual([3, 3, 3, 1]);
+    await svc.agents.undo((await voidRun(svc, "DF-CLM-0622")).id, { byPersonId: "ps-mariam" });
+    expect(await desk(svc)).toEqual([2, 2, 3, 1]);
+  });
+  it("count exceptions per line, by each line's latest match result", async () => {
+    const svc = make();
+    await match(svc, "DN-PG-2291-L4", "escalated");
+    expect((await svc.summary()).exceptions).toBe(2);
+    await match(svc, "DN-PG-2291-L5", "straight_through");
+    expect((await svc.summary()).exceptions).toBe(1);
+  });
+  it("refuse to void a claim that has a decided amount or an open dispute", async () => {
+    const svc = make();
+    await ingest(svc, "DF-CLM-0623");
+    await svc.claims.decideLine({ lineId: "DF-CLM-0623-L1", action: "accept", amount: 1_000, by: mariam });
+    const decided = await voidRun(svc, "DF-CLM-0623");
+    await expect(svc.agents.undo(decided.id, { byPersonId: "ps-mariam" })).rejects.toMatchObject({ code: "invalid_state", message: "DF-CLM-0623 already has decisions on its lines, so it cannot be voided." });
+    await ingest(svc, "DF-CLM-0624");
+    await svc.claims.decideLine({ lineId: "DF-CLM-0624-L1", action: "dispute", amount: 1_000, by: mariam, dispute: { reason: "over_claim", slaDays: 10 } });
+    const disputed = await voidRun(svc, "DF-CLM-0624");
+    await refusedWith(svc.agents.undo(disputed.id, { byPersonId: "ps-mariam" }), "invalid_state");
+    expect([(await svc.claims.get("DF-CLM-0623"))?.status, (await svc.claims.get("DF-CLM-0624"))?.status]).toEqual(["open", "open"]);
     intact(svc);
   });
 });
@@ -147,6 +297,15 @@ describe("demo services: claim packs, learning, agents, activity", () => {
     await refusedWith(svc.claimPacks.draft({ principalId: "pr-halden", promotionIds: ["PRM-2026-0137"], cadence: "monthly", periodStart: "2026-07-01T00:00:00+04:00", periodEnd: "2026-07-31T00:00:00+04:00", narrativeId: null }, mariam), "invalid_input");
     intact(svc);
   });
+  it("keeps a promotion in one live claim pack at a time", async () => {
+    const svc = make();
+    const again = { principalId: "pr-halden", promotionIds: ["PRM-2026-0142"], cadence: "per_promotion" as const, periodStart: "2026-07-01T00:00:00+04:00", periodEnd: "2026-08-31T00:00:00+04:00", narrativeId: null };
+    await expect(svc.claimPacks.draft(again, mariam)).rejects.toMatchObject({ code: "invalid_state", message: "PRM-2026-0142 is already in claim pack CP-2026-014." });
+    await svc.agents.undo("AR-PRP-CP-2026-014", { byPersonId: "ps-mariam" });
+    expect((await svc.claimPacks.draft(again, mariam)).promotionIds).toEqual(["PRM-2026-0142"]);
+    await refusedWith(svc.claimPacks.draft({ ...again, principalId: "pr-verdalia", promotionIds: ["PRM-2026-0135"], periodEnd: "2026-08-15T00:00:00+04:00" }, mariam), "invalid_state");
+    intact(svc);
+  });
   it("stores AI outputs, finalises a review, logs runs idempotently, updates a policy and undoes the planner's draft", async () => {
     const svc = make();
     const ai = await svc.learning.saveAiOutput({ kind: "approval_brief", recordRef: { kind: "promotion", id: "PRM-2027-0007" }, tag: "AI + rules", state: "ready", model: "gemini-3.8-flash", basis: "plan and envelope", generatedAt: DEMO_DESIGN_NOW, text: "Approve with note.", textAr: null }, { kind: "agent", agent: "next_cycle_planner" });
@@ -164,6 +323,44 @@ describe("demo services: claim packs, learning, agents, activity", () => {
     await refusedWith(svc.agents.undo("AR-INT-DN-PG-2291", { byPersonId: "ps-mariam" }), "invalid_state");
     intact(svc);
   });
+  it("undoes only what it can: supported kinds change state; the rest are refused and change nothing", async () => {
+    const svc = make();
+    const runWith = (kind: UndoKind, target: AgentRun["recordsTouched"][number], key: string) =>
+      svc.agents.logRun({ agent: "claim_intake", trigger: { kind: "manual", event: "test" }, inputs: {}, actions: [], recordsTouched: [target], policyApplied: {}, confidence: null, outcome: "done", escalatedTo: null, undo: { kind, target }, model: null, tokens: null, idempotencyKey: key, at: DEMO_DESIGN_NOW, note: `Test ${kind}` });
+    await svc.claims.ingestDocument({ documentNumber: "DF-CLM-0621", partnerId: "rp-dunefresh", principalId: "pr-halden", promotionId: "PRM-2026-0147", format: "excel_claim", language: "en", channel: "partner_upload", sourceDocumentName: "DF-CLM-0621.xlsx", documentTotal: 4_000, intakeConfidence: 0.97, intakeSource: "ai", lines: [{ promotionLineIds: [], mechanicId: "mech-sampling", skuId: null, storeIds: [], description: "Sampling", retailerRef: "DF-0621-1", periodStart: "2026-08-17T00:00:00+04:00", periodEnd: "2026-09-13T00:00:00+04:00", claimedQty: 3, claimedAmount: 4_000 }] }, { kind: "agent", agent: "claim_intake" });
+    const voidRun = await runWith("void_claim", { kind: "claim", id: "DF-CLM-0621" }, "t-void");
+    // Supported: each changes its target and marks the run undone.
+    expect((await svc.agents.undo(voidRun.id, { byPersonId: "ps-mariam" })).undoneAt).toBe(DEMO_DESIGN_NOW);
+    expect((await svc.claims.get("DF-CLM-0621"))?.status).toBe("void");
+    await svc.agents.undo("AR-SET-DN-PG-2291", { byPersonId: "ps-mariam" });
+    expect([(await svc.settlements.list({ claimId: "DN-PG-2291" }))[0].status, (await svc.settlements.creditNotes({ settlementId: "STL-2026-0318" }))[0].status]).toEqual(["reversed", "void"]);
+    await svc.agents.undo("AR-NCP-PRM-2026-0142", { byPersonId: "ps-rania" });
+    expect((await svc.promotions.get("PRM-2027-0007"))?.status).toBe("withdrawn");
+    await svc.agents.undo("AR-PRP-CP-2026-014", { byPersonId: "ps-mariam" });
+    expect((await svc.claimPacks.get("CP-2026-014"))?.status).toBe("withdrawn");
+    // Unsupported: refused, and neither the run, the target nor the log changes.
+    const unsupported: Array<[UndoKind, AgentRun["recordsTouched"][number]]> = [
+      ["reopen_line", { kind: "claimLine", id: "DN-PG-2291-L4" }],
+      ["release_hold", { kind: "promotion", id: "PRM-2026-0158" }],
+      ["reopen_window", { kind: "storeReadiness", id: "RD-2026-0153-jvc" }],
+      ["discard_draft", { kind: "claim", id: "DN-PG-2291" }]
+    ];
+    for (const [kind, target] of unsupported) {
+      const run = await runWith(kind, target, `t-${kind}-${target.kind}`);
+      const before = svc.debugWorld();
+      await expect(svc.agents.undo(run.id, { byPersonId: "ps-mariam" })).rejects.toMatchObject({ code: "invalid_state", message: "This action has no automatic undo yet." });
+      const after = svc.debugWorld();
+      expect(after.agentRuns.find((r) => r.id === run.id)?.undoneAt, kind).toBeNull();
+      expect(after, kind).toEqual(before);
+    }
+    expect([...SUPPORTED_UNDO_KINDS].sort()).toEqual(["discard_draft", "reverse_settlement", "void_claim"]);
+    intact(svc);
+  });
+  it("offers no seeded undo that would be refused", () => {
+    const runs = make().debugWorld().agentRuns;
+    expect(runs.filter((r) => r.undo !== null && !SUPPORTED_UNDO_KINDS.has(r.undo.kind)).map((r) => r.id)).toEqual([]);
+    expect(runs.filter((r) => r.agent === "exception_worker").map((r) => r.undo)).toEqual([null, null, null, null, null, null]);
+  });
   it("appends one activity entry per write, persists across reloads, notifies subscribers and resets to the seed", async () => {
     const storage = memoryStore();
     const svc = make(storage);
@@ -180,5 +377,6 @@ describe("demo services: claim packs, learning, agents, activity", () => {
     expect((await svc.promotions.get("PRM-2026-0174"))?.status).toBe("draft");
     expect((await make(storage).promotions.get("PRM-2026-0174"))?.status).toBe("draft");
     expect((await svc.summary()).openClaims).toBe(3);
+    intact(svc);
   });
 });

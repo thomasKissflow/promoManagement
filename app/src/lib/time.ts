@@ -9,6 +9,18 @@ export function toDubaiIso(ms: number): string {
   return `${new Date(ms + DUBAI_OFFSET_MS).toISOString().slice(0, 19)}+04:00`;
 }
 
+/** True for a canonical world timestamp that names a real instant (rejects "2026-02-30T…"). */
+export function isCanonicalIso(value: unknown): value is string {
+  return typeof value === "string" && CANONICAL_ISO.test(value) && !Number.isNaN(Date.parse(value)) && toDubaiIso(Date.parse(value)) === value;
+}
+
+/** The start of a Dubai calendar day, for date inputs: dubaiDayStart("2027-02-08") → "2027-02-08T00:00:00+04:00". */
+export function dubaiDayStart(date: string): string {
+  const iso = `${date}T00:00:00+04:00`;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !isCanonicalIso(iso)) throw new RangeError(`Not a calendar date: "${date}"`);
+  return iso;
+}
+
 export function shiftIso(iso: string, ms: number): string {
   return toDubaiIso(Date.parse(iso) + ms);
 }

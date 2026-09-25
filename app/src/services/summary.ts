@@ -1,12 +1,21 @@
 // Pure read model behind WorldSummary. Any Services implementation can compute it from a World.
-import { COLLECTION_KEYS, PROMOTION_STATUSES, type ClaimLine, type CollectionKey, type PromotionStage, type PromotionStatus, type World } from "@/domain/types";
-import { PROMOTION_STAGES } from "@/ui/signature/geometry";
+import { COLLECTION_KEYS, PROMOTION_STAGES, PROMOTION_STATUSES, type ClaimLine, type CollectionKey, type MatchResult, type PromotionStage, type PromotionStatus, type World } from "@/domain/types";
 import type { SummaryScope, WorldSummary } from "./contracts";
 
 const OPEN_DISPUTE = new Set(["raised", "with_retailer", "responded"]);
 
 export function undecidedAmount(l: ClaimLine): number {
   return l.claimedAmount - l.acceptedAmount - l.disputedAmount - l.recoveredAmount - l.writtenOffAmount;
+}
+
+/** Each claim line's most recent match result (a later record wins a tie on matchedAt). */
+export function latestMatchByLine(results: readonly MatchResult[]): Map<string, MatchResult> {
+  const latest = new Map<string, MatchResult>();
+  for (const m of results) {
+    const seen = latest.get(m.claimLineId);
+    if (seen === undefined || m.matchedAt >= seen.matchedAt) latest.set(m.claimLineId, m);
+  }
+  return latest;
 }
 
 export function summarize(w: World, nowIso: string, scope: SummaryScope = {}): WorldSummary {
@@ -20,7 +29,10 @@ export function summarize(w: World, nowIso: string, scope: SummaryScope = {}): W
   const claims = w.claims.filter((c) => okParty(c.principalId, c.partnerId));
   const claimIds = new Set(claims.map((c) => c.id));
   const lines = w.claimLines.filter((l) => claimIds.has(l.claimId));
-  const lineById = new Map(lines.map((l) => [l.id, l]));
+  const voidClaimIds = new Set(claims.filter((c) => c.status === "void").map((c) => c.id));
+  // Lines still waiting on someone: not fully decided, and not on a void claim.
+  const awaiting = lines.filter((l) => !voidClaimIds.has(l.claimId) && undecidedAmount(l) > 0);
+  const awaitingIds = new Set(awaiting.map((l) => l.id));
   const disputes = w.disputes.filter((d) => (d.claimId !== null ? claimIds.has(d.claimId) : okParty(d.principalId, d.partnerId)));
   const openDisputes = disputes.filter((d) => OPEN_DISPUTE.has(d.status));
   const today = nowIso.slice(0, 10);
@@ -39,8 +51,8 @@ export function summarize(w: World, nowIso: string, scope: SummaryScope = {}): W
     promotionsByStage: byStage,
     promotionsByStatus: byStatus,
     openClaims: claims.filter((c) => c.status === "open").length,
-    claimLinesAwaitingDecision: lines.filter((l) => undecidedAmount(l) > 0).length,
-    exceptions: w.matchResults.filter((m) => m.agentDecision === "escalated" && (lineById.get(m.claimLineId) ?? null) !== null && undecidedAmount(lineById.get(m.claimLineId) as ClaimLine) > 0).length,
+    claimLinesAwaitingDecision: awaiting.length,
+    exceptions: [...latestMatchByLine(w.matchResults).values()].filter((m) => m.agentDecision === "escalated" && awaitingIds.has(m.claimLineId)).length,
     openDisputes: openDisputes.length,
     disputesPastSla: openDisputes.filter((d) => Date.parse(d.slaDueAt) < now).length,
     settlementsQueuedForErp: w.settlements.filter((s) => claimIds.has(s.claimId) && s.status === "approved" && s.erpPosting === "queued").length,

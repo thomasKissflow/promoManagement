@@ -1,12 +1,15 @@
 // Demo writes for claims, disputes, settlements and claim packs (BR7, BR8, BR9, BR10).
-import type { Claim, ClaimLine, Dispute, World } from "@/domain/types";
+import type { Claim, ClaimLine, ClaimPack, Dispute, World } from "@/domain/types";
+import { formatAed } from "@/lib/format";
 import { addDays } from "@/lib/time";
 import type { ClaimPacksApi, ClaimsApi, DisputesApi, SettlementsApi } from "../contracts";
 import { undecidedAmount } from "../summary";
-import { aed, copyOf, human, invalid, log, must, nextNumber, refuse } from "./support";
+import { copyOf, human, invalid, log, must, mustIso, mustSlaDays, nextNumber, refuse, roundMoney } from "./support";
 import type { DemoStore } from "./store";
 
 const OPEN = new Set<Dispute["status"]>(["raised", "with_retailer", "responded"]);
+/** A pack still in play (not yet confirmed, paid or withdrawn): a promotion sits in at most one of these. */
+const LIVE_PACK = new Set<ClaimPack["status"]>(["draft", "submitted", "disputed"]);
 
 function refreshClaimStatus(w: World, claimId: string): void {
   const c = must(w.claims.find((x) => x.id === claimId), `Claim ${claimId}`);
@@ -28,6 +31,7 @@ export function claimWrites(s: DemoStore): Pick<ClaimsApi, "ingestDocument" | "r
         must(w.principals.find((p) => p.id === input.principalId), `Principal ${input.principalId}`);
         if (input.promotionId !== null) must(w.promotions.find((p) => p.id === input.promotionId), `Promotion ${input.promotionId}`);
         if (input.lines.length === 0) invalid("The document has no lines.");
+        input.lines.forEach((l, i) => (mustIso(l.periodStart, `line ${i + 1} period start`), mustIso(l.periodEnd, `line ${i + 1} period end`)));
         const claim: Claim = {
           id: input.documentNumber, partnerId: input.partnerId, principalId: input.principalId, promotionId: input.promotionId, format: input.format, language: input.language,
           channel: input.channel, sourceDocumentName: input.sourceDocumentName, receivedAt: s.nowIso(), documentTotal: input.documentTotal, intakeConfidence: input.intakeConfidence,
@@ -36,7 +40,7 @@ export function claimWrites(s: DemoStore): Pick<ClaimsApi, "ingestDocument" | "r
         const lines: ClaimLine[] = input.lines.map((l, i) => ({ ...l, id: `${claim.id}-L${i + 1}`, claimId: claim.id, lineNo: i + 1, promotionId: input.promotionId, acceptedAmount: 0, disputedAmount: 0, recoveredAmount: 0, writtenOffAmount: 0 }));
         w.claims.push(claim);
         w.claimLines.push(...lines);
-        log(w, s.nowIso(), by, "claim.received", { kind: "claim", id: claim.id }, `Read ${claim.id} into ${lines.length} lines for ${aed(claim.documentTotal)}`);
+        log(w, s.nowIso(), by, "claim.received", { kind: "claim", id: claim.id }, `Read ${claim.id} into ${lines.length} lines for ${formatAed(claim.documentTotal)}`);
         return copyOf(claim);
       }),
     recordMatch: async (input, by) =>
@@ -57,14 +61,15 @@ export function claimWrites(s: DemoStore): Pick<ClaimsApi, "ingestDocument" | "r
         const claim = must(w.claims.find((c) => c.id === line.claimId), `Claim ${line.claimId}`);
         if (claim.status === "void") refuse(`${claim.id} is void.`);
         const open = undecidedAmount(line);
-        if (!(input.amount > 0) || input.amount > open) invalid(`The amount must be more than zero and at most the undecided ${aed(open)}.`);
+        if (!(input.amount > 0) || input.amount > open) invalid(`The amount must be more than zero and at most the undecided ${formatAed(open)}.`);
         const now = s.nowIso();
         let dispute: Dispute | null = null;
-        if (input.action === "accept") line.acceptedAmount += input.amount;
-        else if (input.action === "write_off") line.writtenOffAmount += input.amount;
+        if (input.action === "accept") line.acceptedAmount = roundMoney(line.acceptedAmount + input.amount);
+        else if (input.action === "write_off") line.writtenOffAmount = roundMoney(line.writtenOffAmount + input.amount);
         else {
           const d = input.dispute ?? invalid("A dispute needs a reason and an SLA.");
-          line.disputedAmount += input.amount;
+          mustSlaDays(d.slaDays);
+          line.disputedAmount = roundMoney(line.disputedAmount + input.amount);
           dispute = {
             id: nextNumber(w.disputes.map((x) => x.id), `DSP-${now.slice(0, 4)}-`, 3), claimId: claim.id, claimLineId: line.id, claimPackId: null, partnerId: claim.partnerId, principalId: null,
             amount: input.amount, storeIds: d.storeIds ?? [], reason: d.reason, status: "raised", raisedBy: input.by, raisedAt: now, slaDueAt: addDays(now, d.slaDays),
@@ -74,7 +79,7 @@ export function claimWrites(s: DemoStore): Pick<ClaimsApi, "ingestDocument" | "r
         }
         refreshClaimStatus(w, claim.id);
         const verb = input.action === "accept" ? "Accepted" : input.action === "write_off" ? "Wrote off" : "Disputed";
-        log(w, now, input.by, `claimLine.${input.action}`, { kind: "claimLine", id: line.id }, `${verb} ${aed(input.amount)} on ${line.id}`, input.note ?? null);
+        log(w, now, input.by, `claimLine.${input.action}`, { kind: "claimLine", id: line.id }, `${verb} ${formatAed(input.amount)} on ${line.id}`, input.note ?? null);
         return { line: copyOf(line), dispute: dispute === null ? null : copyOf(dispute) };
       })
   };
@@ -100,7 +105,8 @@ export function disputeWrites(s: DemoStore): Omit<DisputesApi, "list" | "get"> {
         const d = open(w, id);
         if (input.body.trim() === "") invalid("Write a response.");
         d.thread.push({ at: s.nowIso(), actor: input.by, body: input.body, evidenceId: input.evidenceId ?? null });
-        const external = input.by.kind === "human" && w.people.find((p) => p.id === (input.by as { personId: string }).personId)?.orgKind !== "distributor";
+        const by = input.by;
+        const external = by.kind === "human" && must(w.people.find((p) => p.id === by.personId), `Person ${by.personId}`).orgKind !== "distributor";
         if (external) d.status = "responded";
         log(w, s.nowIso(), input.by, "dispute.responded", { kind: "dispute", id }, external ? "The other party responded" : "Added a note");
         return copyOf(d);
@@ -117,13 +123,14 @@ export function disputeWrites(s: DemoStore): Omit<DisputesApi, "list" | "get"> {
       s.write(["disputes", "claimLines", "claims", "claimPacks"], (w) => {
         const d = open(w, id);
         const parts = [input.recovered, input.accepted, input.writtenOff];
-        if (parts.some((x) => x < 0) || parts.reduce((a, b) => a + b, 0) !== d.amount) invalid(`Recovered, accepted and written off must add up to ${aed(d.amount)}.`);
+        const fils = (x: number) => Math.round(x * 100);
+        if (parts.some((x) => !(x >= 0)) || fils(parts.reduce((a, b) => a + b, 0)) !== fils(d.amount)) invalid(`Recovered, accepted and written off must add up to ${formatAed(d.amount)}.`);
         if (d.claimLineId !== null) {
           const line = must(w.claimLines.find((l) => l.id === d.claimLineId), `Claim line ${d.claimLineId}`);
-          line.disputedAmount -= d.amount;
-          line.recoveredAmount += input.recovered;
-          line.acceptedAmount += input.accepted;
-          line.writtenOffAmount += input.writtenOff;
+          line.disputedAmount = roundMoney(line.disputedAmount - d.amount);
+          line.recoveredAmount = roundMoney(line.recoveredAmount + input.recovered);
+          line.acceptedAmount = roundMoney(line.acceptedAmount + input.accepted);
+          line.writtenOffAmount = roundMoney(line.writtenOffAmount + input.writtenOff);
           refreshClaimStatus(w, line.claimId);
         }
         if (d.claimPackId !== null) must(w.claimPacks.find((p) => p.id === d.claimPackId), `Claim pack ${d.claimPackId}`).status = "submitted";
@@ -132,7 +139,7 @@ export function disputeWrites(s: DemoStore): Omit<DisputesApi, "list" | "get"> {
         d.outcome = { recovered: input.recovered, accepted: input.accepted, writtenOff: input.writtenOff };
         d.resolvedAt = now;
         if (input.note) d.thread.push({ at: now, actor: human(input.byPersonId), body: input.note, evidenceId: null });
-        log(w, now, human(input.byPersonId), `dispute.${d.status}`, { kind: "dispute", id }, `Closed: ${aed(input.recovered)} recovered, ${aed(input.accepted)} accepted, ${aed(input.writtenOff)} written off`, input.note ?? null);
+        log(w, now, human(input.byPersonId), `dispute.${d.status}`, { kind: "dispute", id }, `Closed: ${formatAed(input.recovered)} recovered, ${formatAed(input.accepted)} accepted, ${formatAed(input.writtenOff)} written off`, input.note ?? null);
         return copyOf(d);
       })
   };
@@ -143,11 +150,13 @@ export function settlementWrites(s: DemoStore): Omit<SettlementsApi, "list" | "c
     approve: async (input) =>
       s.write(["settlements", "creditNotes"], (w) => {
         const claim = must(w.claims.find((c) => c.id === input.claimId), `Claim ${input.claimId}`);
+        if (claim.status === "void") refuse(`${claim.id} is void.`);
         if (input.allocations.length === 0) invalid("Pick at least one line to settle.");
+        if (new Set(input.allocations.map((a) => a.lineId)).size !== input.allocations.length) invalid("Each line can appear once in a settlement.");
         for (const a of input.allocations) {
           const line = must(w.claimLines.find((l) => l.id === a.lineId && l.claimId === claim.id), `Line ${a.lineId} on ${claim.id}`);
           const room = line.acceptedAmount - settledAmount(w, line.id);
-          if (!(a.amount > 0) || a.amount > room) invalid(`${line.id} has ${aed(room)} accepted and not yet settled.`);
+          if (!(a.amount > 0) || a.amount > room) invalid(`${line.id} has ${formatAed(room)} accepted and not yet settled.`);
         }
         const now = s.nowIso();
         const year = now.slice(0, 4);
@@ -158,7 +167,7 @@ export function settlementWrites(s: DemoStore): Omit<SettlementsApi, "list" | "c
         const creditNote = { id: creditNoteId, settlementId: id, partnerId: claim.partnerId, amount, issuedAt: now, language: "en+ar" as const, format: "e_invoice_style" as const, status: "issued" as const };
         w.settlements.push(settlement);
         w.creditNotes.push(creditNote);
-        log(w, now, input.by, "settlement.approved", { kind: "settlement", id }, `Settled ${aed(amount)} on ${claim.id}; credit note ${creditNoteId} issued`);
+        log(w, now, input.by, "settlement.approved", { kind: "settlement", id }, `Settled ${formatAed(amount)} on ${claim.id}; credit note ${creditNoteId} issued`);
         return { settlement: copyOf(settlement), creditNote: copyOf(creditNote) };
       }),
     markPosted: async (id, by) =>
@@ -176,7 +185,7 @@ export function settlementWrites(s: DemoStore): Omit<SettlementsApi, "list" | "c
         if (st.status !== "approved" || st.erpPosting !== "queued") refuse(`${id} is already posted to the ERP; reverse it there.`);
         st.status = "reversed";
         must(w.creditNotes.find((c) => c.id === st.creditNoteId), `Credit note ${st.creditNoteId}`).status = "void";
-        log(w, s.nowIso(), by, "settlement.reversed", { kind: "settlement", id }, `Reversed ${aed(st.amount)}; credit note voided`);
+        log(w, s.nowIso(), by, "settlement.reversed", { kind: "settlement", id }, `Reversed ${formatAed(st.amount)}; credit note voided`);
         return copyOf(st);
       })
   };
@@ -188,7 +197,13 @@ export function claimPackWrites(s: DemoStore): Omit<ClaimPacksApi, "list" | "get
     draft: async (input, by) =>
       s.write(["claimPacks"], (w) => {
         must(w.principals.find((p) => p.id === input.principalId), `Principal ${input.principalId}`);
-        for (const pid of input.promotionIds) if (must(w.promotions.find((p) => p.id === pid), `Promotion ${pid}`).principalId !== input.principalId) invalid(`${pid} belongs to another principal.`);
+        mustIso(input.periodStart, "period start");
+        mustIso(input.periodEnd, "period end");
+        for (const pid of input.promotionIds) {
+          if (must(w.promotions.find((p) => p.id === pid), `Promotion ${pid}`).principalId !== input.principalId) invalid(`${pid} belongs to another principal.`);
+          const live = w.claimPacks.find((p) => LIVE_PACK.has(p.status) && p.promotionIds.includes(pid));
+          if (live !== undefined) refuse(`${pid} is already in claim pack ${live.id}.`);
+        }
         const now = s.nowIso();
         const pack = { ...input, id: nextNumber(w.claimPacks.map((p) => p.id), `CP-${now.slice(0, 4)}-`, 3), amount: null, status: "draft" as const, draftedBy: by, draftedAt: now, submittedAt: null, confirmedAt: null, confirmedById: null, statementNo: null };
         w.claimPacks.push(pack);
@@ -201,7 +216,7 @@ export function claimPackWrites(s: DemoStore): Omit<ClaimPacksApi, "list" | "get
         if (p.status !== "draft") refuse(`${id} has already been submitted.`);
         if (!(input.amount > 0)) invalid("The pack amount must be more than zero.");
         Object.assign(p, { status: "submitted", amount: input.amount, submittedAt: s.nowIso() });
-        log(w, s.nowIso(), human(input.byPersonId), "claimPack.submitted", { kind: "claimPack", id }, `Submitted ${id} for ${aed(input.amount)}`);
+        log(w, s.nowIso(), human(input.byPersonId), "claimPack.submitted", { kind: "claimPack", id }, `Submitted ${id} for ${formatAed(input.amount)}`);
         return copyOf(p);
       }),
     confirm: async (id, input) =>
@@ -216,7 +231,8 @@ export function claimPackWrites(s: DemoStore): Omit<ClaimPacksApi, "list" | "get
       s.write(["claimPacks", "disputes"], (w) => {
         const p = find(w, id);
         if (p.status !== "submitted") refuse(`${id} is not awaiting confirmation.`);
-        if (!(input.amount > 0) || input.amount > (p.amount ?? 0)) invalid(`The disputed amount must be between zero and ${aed(p.amount ?? 0)}.`);
+        if (!(input.amount > 0) || input.amount > (p.amount ?? 0)) invalid(`The disputed amount must be between zero and ${formatAed(p.amount ?? 0)}.`);
+        mustSlaDays(input.slaDays);
         const now = s.nowIso();
         const by = human(input.byPersonId);
         const d: Dispute = {
@@ -226,7 +242,7 @@ export function claimPackWrites(s: DemoStore): Omit<ClaimPacksApi, "list" | "get
         };
         p.status = "disputed";
         w.disputes.push(d);
-        log(w, now, by, "claimPack.disputed", { kind: "claimPack", id }, `Disputed ${aed(input.amount)} of ${id}`, input.body);
+        log(w, now, by, "claimPack.disputed", { kind: "claimPack", id }, `Disputed ${formatAed(input.amount)} of ${id}`, input.body);
         return copyOf(d);
       }),
     recordPayment: async (id, input) =>
@@ -237,7 +253,7 @@ export function claimPackWrites(s: DemoStore): Omit<ClaimPacksApi, "list" | "get
         const pay = { id: nextNumber(w.paymentConfirmations.map((x) => x.id), `PAY-${s.nowIso().slice(0, 4)}-`, 3), claimPackId: id, amount: input.amount, reference: input.reference, paidAt: s.nowIso(), proofDocumentName: input.proofDocumentName, recordedById: input.byPersonId };
         w.paymentConfirmations.push(pay);
         p.status = "paid";
-        log(w, s.nowIso(), human(input.byPersonId), "claimPack.paid", { kind: "claimPack", id }, `Payment of ${aed(input.amount)} recorded`);
+        log(w, s.nowIso(), human(input.byPersonId), "claimPack.paid", { kind: "claimPack", id }, `Payment of ${formatAed(input.amount)} recorded`);
         return copyOf(pay);
       })
   };

@@ -1,5 +1,62 @@
-// Referential integrity for a World: every id is unique and every foreign key resolves. Used by seed and service tests.
+// Integrity for a World: unique ids, every foreign key resolves, every date is canonical and the money adds up.
+// The seed tests assert it and the demo store runs it after every write, so no write can store a broken world.
 import { COLLECTION_KEYS, RECORD_KIND_COLLECTION, type Actor, type CollectionKey, type RecordRef, type World } from "@/domain/types";
+import { CANONICAL_ISO } from "@/lib/time";
+
+/** Anything that starts like a date must be a canonical Dubai timestamp (shiftWorld re-dates only those). */
+const LOOKS_LIKE_DATE = /^\d{4}-\d{2}-\d{2}/;
+const OPEN_DISPUTE = new Set(["raised", "with_retailer", "responded"]);
+/** Money compared in whole fils, so float noise from sums (0.1 + 0.2) never counts as a mismatch. */
+const fils = (x: number) => Math.round(x * 100);
+const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
+
+function dateErrors(w: World, errors: string[]): void {
+  const walk = (v: unknown, path: string): void => {
+    if (typeof v === "string") {
+      if (LOOKS_LIKE_DATE.test(v) && !CANONICAL_ISO.test(v)) errors.push(`${path} is not a canonical Dubai date (${v})`);
+    } else if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${path}[${i}]`));
+    else if (v !== null && typeof v === "object") for (const [k, x] of Object.entries(v)) walk(x, `${path}.${k}`);
+  };
+  for (const key of COLLECTION_KEYS) (w[key] as Array<{ id: string }>).forEach((r) => walk(r, `${key}/${r.id}`));
+}
+
+function moneyErrors(w: World, errors: string[]): void {
+  const settled = new Map<string, number>();
+  for (const st of w.settlements) if (st.status !== "reversed") for (const a of st.allocations) settled.set(a.lineId, (settled.get(a.lineId) ?? 0) + a.amount);
+  const openDisputed = new Map<string, number>();
+  for (const d of w.disputes) if (d.claimLineId !== null && OPEN_DISPUTE.has(d.status)) openDisputed.set(d.claimLineId, (openDisputed.get(d.claimLineId) ?? 0) + d.amount);
+
+  for (const l of w.claimLines) {
+    const amounts = { claimed: l.claimedAmount, accepted: l.acceptedAmount, disputed: l.disputedAmount, recovered: l.recoveredAmount, "written-off": l.writtenOffAmount };
+    for (const [name, x] of Object.entries(amounts)) if (!(fils(x) >= 0)) errors.push(`claim line ${l.id} has a negative or missing ${name} amount`);
+    if (fils(l.acceptedAmount + l.disputedAmount + l.recoveredAmount + l.writtenOffAmount) > fils(l.claimedAmount)) errors.push(`claim line ${l.id} decides more than its claimed amount`);
+    if (fils(settled.get(l.id) ?? 0) > fils(l.acceptedAmount)) errors.push(`claim line ${l.id} is settled beyond its accepted amount`);
+    if (fils(openDisputed.get(l.id) ?? 0) !== fils(l.disputedAmount)) errors.push(`claim line ${l.id} has a disputed amount that does not match its open disputes`);
+  }
+
+  const lineClaim = new Map(w.claimLines.map((l) => [l.id, l.claimId]));
+  const settlementAmount = new Map(w.settlements.map((st) => [st.id, st.amount]));
+  for (const st of w.settlements) {
+    if (fils(st.amount) !== fils(sum(st.allocations.map((a) => a.amount)))) errors.push(`settlement ${st.id} does not equal the sum of its allocations`);
+    for (const a of st.allocations) if (lineClaim.has(a.lineId) && lineClaim.get(a.lineId) !== st.claimId) errors.push(`settlement ${st.id} allocates to ${a.lineId}, which is not on ${st.claimId}`);
+  }
+  for (const cn of w.creditNotes) {
+    const amount = settlementAmount.get(cn.settlementId);
+    if (amount !== undefined && fils(cn.amount) !== fils(amount)) errors.push(`credit note ${cn.id} does not match the amount of ${cn.settlementId}`);
+  }
+
+  const linesOf = new Map<string, number[]>();
+  for (const l of w.promotionLines) {
+    if (fils(l.plannedSpend) !== fils(l.plannedQty * l.unitRate)) errors.push(`promotion line ${l.id} spend is not quantity × rate`);
+    linesOf.set(l.promotionId, [...(linesOf.get(l.promotionId) ?? []), l.plannedSpend]);
+  }
+  for (const p of w.promotions) if (fils(p.plannedSpend) !== fils(sum(linesOf.get(p.id) ?? []))) errors.push(`promotion ${p.id} planned spend is not the sum of its lines`);
+
+  for (const d of w.disputes) {
+    if (d.outcome !== null && fils(d.outcome.recovered + d.outcome.accepted + d.outcome.writtenOff) !== fils(d.amount)) errors.push(`dispute ${d.id} outcome does not add up to its amount`);
+    if (d.outcome === null && !OPEN_DISPUTE.has(d.status)) errors.push(`dispute ${d.id} is closed without an outcome`);
+  }
+}
 
 export function integrityErrors(w: World): string[] {
   const errors: string[] = [];
@@ -7,12 +64,12 @@ export function integrityErrors(w: World): string[] {
   for (const key of COLLECTION_KEYS) {
     const ids = (w[key] as Array<{ id: string }>).map((r) => r.id);
     const set = new Set(ids);
-    if (set.size !== ids.length) errors.push(`${key}: duplicate ids`);
+    if (set.size !== ids.length) errors.push(`${key} has duplicate ids`);
     index.set(key, set);
   }
   const has = (key: CollectionKey, id: string) => index.get(key)?.has(id) === true;
   const fk = (label: string, key: CollectionKey, id: string | null | undefined) => {
-    if (id !== null && id !== undefined && !has(key, id)) errors.push(`${label} → ${key}/${id}`);
+    if (id !== null && id !== undefined && !has(key, id)) errors.push(`${label} points to ${key}/${id}, which does not exist`);
   };
   const fks = (label: string, key: CollectionKey, ids: string[]) => ids.forEach((id) => fk(label, key, id));
   const actor = (label: string, a: Actor) => (a.kind === "human" ? fk(label, "people", a.personId) : undefined);
@@ -42,7 +99,7 @@ export function integrityErrors(w: World): string[] {
     x.approvals.forEach((a) => fk(l, "people", a.byId));
   });
   w.promotionLines.forEach((x) => {
-    const l = `line ${x.id}`;
+    const l = `promotion line ${x.id}`;
     fk(l, "promotions", x.promotionId), fk(l, "mechanics", x.mechanicId), fk(l, "skus", x.skuId), fk(l, "stores", x.storeId);
   });
   w.tradeTerms.forEach((x) => (fk(`terms ${x.id}`, "promotions", x.promotionId), fk(`terms ${x.id}`, "retailPartners", x.partnerId), fk(`terms ${x.id}`, "people", x.acceptedById)));
@@ -69,7 +126,7 @@ export function integrityErrors(w: World): string[] {
     fk(l, "claims", x.claimId), fk(l, "claimLines", x.claimLineId), fk(l, "claimPacks", x.claimPackId), fk(l, "retailPartners", x.partnerId), fk(l, "principals", x.principalId);
     fks(l, "stores", x.storeIds), actor(l, x.raisedBy), fk(l, "aiOutputs", x.letterId);
     x.thread.forEach((m) => (actor(l, m.actor), fk(l, "evidence", m.evidenceId)));
-    if ((x.claimLineId === null) === (x.claimPackId === null)) errors.push(`${l}: needs exactly one of claimLineId / claimPackId`);
+    if ((x.claimLineId === null) === (x.claimPackId === null)) errors.push(`${l} needs exactly one of a claim line or a claim pack`);
   });
   w.settlements.forEach((x) => {
     const l = `settlement ${x.id}`;
@@ -94,5 +151,7 @@ export function integrityErrors(w: World): string[] {
   w.aiOutputs.forEach((x) => recordRef(`ai output ${x.id}`, x.recordRef));
   w.activity.forEach((x) => (actor(`activity ${x.id}`, x.actor), recordRef(`activity ${x.id}`, x.recordRef)));
   w.aiConversations.forEach((x) => fk(`conversation ${x.id}`, "people", x.personId));
+  moneyErrors(w, errors);
+  dateErrors(w, errors);
   return errors;
 }

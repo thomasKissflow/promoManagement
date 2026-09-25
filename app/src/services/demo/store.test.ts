@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { memoryStore } from "@/lib/storage";
 import { DAY_MS } from "@/lib/time";
 import { DEMO_DESIGN_NOW, SEED_VERSION } from "@/seed/constants";
+import { ServiceError } from "../contracts";
 import { createDemoStore, SNAPSHOT_KEY } from "./store";
 
 const now = () => Date.parse(DEMO_DESIGN_NOW);
@@ -64,5 +65,76 @@ describe("demo store", () => {
     expect(store.world().promotions.find((p) => p.id === "PRM-2026-0142")?.name).toBe("Summer Chill");
     expect(storage.get(SNAPSHOT_KEY)).toBeNull();
     expect(heard).toBe(1);
+  });
+  it("refuses and rolls back a write that would over-pay a line (the over-allocation net)", () => {
+    const storage = memoryStore();
+    const store = createDemoStore({ storage, offsetMs: 0, now });
+    const overpay = () =>
+      store.write(["settlements", "creditNotes"], (w) => {
+        w.settlements.push({ id: "STL-2026-0400", claimId: "DN-PG-2291", allocations: [{ lineId: "DN-PG-2291-L1", amount: 80_000 }, { lineId: "DN-PG-2291-L1", amount: 80_000 }], amount: 160_000, approvedBy: { kind: "human", personId: "ps-mariam" }, approvedAt: DEMO_DESIGN_NOW, status: "approved", erpPosting: "queued", creditNoteId: "CN-2026-0500" });
+        w.creditNotes.push({ id: "CN-2026-0500", settlementId: "STL-2026-0400", partnerId: "rp-palmgate", amount: 160_000, issuedAt: DEMO_DESIGN_NOW, language: "en+ar", format: "e_invoice_style", status: "issued" });
+      });
+    expect(overpay).toThrow(ServiceError);
+    expect(overpay).toThrow("This change was not saved: claim line DN-PG-2291-L1 is settled beyond its accepted amount.");
+    expect(store.world().settlements.some((st) => st.id === "STL-2026-0400")).toBe(false);
+    expect(storage.get(SNAPSHOT_KEY)).toBeNull();
+  });
+  it("refuses a write that leaves a stale line spend (the draft-lines net)", () => {
+    const store = createDemoStore({ storage: memoryStore(), offsetMs: 0, now });
+    const stale = () =>
+      store.write(["promotionLines"], (w) => {
+        const l = w.promotionLines.find((x) => x.id === "PRM-2026-0172-L1");
+        if (l !== undefined) l.plannedQty *= 2;
+      });
+    expect(stale).toThrow("This change was not saved: promotion line PRM-2026-0172-L1 spend is not quantity × rate.");
+    expect(store.world().promotionLines.find((x) => x.id === "PRM-2026-0172-L1")?.plannedQty).toBe(10_000);
+  });
+  it("loads the seed and drops the snapshot when its collections are missing", () => {
+    const storage = memoryStore({ [SNAPSHOT_KEY]: JSON.stringify({ version: SEED_VERSION, offsetMs: 0, collections: null }) });
+    const store = createDemoStore({ storage, offsetMs: 0, now });
+    expect(store.world().promotions).toHaveLength(24);
+    expect(storage.get(SNAPSHOT_KEY)).toBeNull();
+  });
+  it("loads the seed and drops the snapshot when a saved collection is not an array", () => {
+    const storage = memoryStore({ [SNAPSHOT_KEY]: JSON.stringify({ version: SEED_VERSION, offsetMs: 0, collections: { promotions: { "PRM-2026-0142": { name: "not a list" } } } }) });
+    const store = createDemoStore({ storage, offsetMs: 0, now });
+    expect(store.world().promotions.find((p) => p.id === "PRM-2026-0142")?.name).toBe("Summer Chill");
+    expect(storage.get(SNAPSHOT_KEY)).toBeNull();
+  });
+  it("loads the seed and drops the snapshot when a saved record is malformed", () => {
+    const storage = memoryStore({ [SNAPSHOT_KEY]: JSON.stringify({ version: SEED_VERSION, offsetMs: 0, collections: { promotions: [{ id: "PRM-2026-0142", name: "half a record" }] } }) });
+    const store = createDemoStore({ storage, offsetMs: 0, now });
+    expect(store.world().promotions.find((p) => p.id === "PRM-2026-0142")?.name).toBe("Summer Chill");
+    expect(storage.get(SNAPSHOT_KEY)).toBeNull();
+  });
+  it("discards a snapshot from a different seed fingerprint", () => {
+    const storage = memoryStore({ [SNAPSHOT_KEY]: JSON.stringify({ version: SEED_VERSION ^ 1, offsetMs: 0, collections: {} }) });
+    createDemoStore({ storage, offsetMs: 0, now });
+    expect(storage.get(SNAPSHOT_KEY)).toBeNull();
+  });
+  it("saves nothing until a write, then only the collections written so far", () => {
+    const storage = memoryStore();
+    const store = createDemoStore({ storage, offsetMs: 0, now });
+    expect(storage.get(SNAPSHOT_KEY)).toBeNull();
+    const savedKeys = () => Object.keys((JSON.parse(storage.get(SNAPSHOT_KEY) ?? "{}") as { collections: Record<string, unknown> }).collections).sort();
+    store.write(["promotions"], rename("one write"));
+    expect(savedKeys()).toEqual(["activity", "promotions"]);
+    store.write(["claims"], () => undefined);
+    expect(savedKeys()).toEqual(["activity", "claims", "promotions"]);
+    // The dirty set survives a reload: a later write still saves the earlier collections.
+    createDemoStore({ storage, offsetMs: 0, now }).write(["disputes"], () => undefined);
+    expect(savedKeys()).toEqual(["activity", "claims", "disputes", "promotions"]);
+    expect(createDemoStore({ storage, offsetMs: 0, now }).world().promotions.find((p) => p.id === "PRM-2026-0142")?.name).toBe("one write");
+  });
+  it("keeps a refused write out of the dirty set", () => {
+    const storage = memoryStore();
+    const store = createDemoStore({ storage, offsetMs: 0, now });
+    expect(() =>
+      store.write(["claims"], () => {
+        throw new Error("refused");
+      })
+    ).toThrow("refused");
+    store.write(["promotions"], () => undefined);
+    expect(Object.keys((JSON.parse(storage.get(SNAPSHOT_KEY) ?? "{}") as { collections: Record<string, unknown> }).collections).sort()).toEqual(["activity", "promotions"]);
   });
 });
