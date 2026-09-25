@@ -60,11 +60,13 @@ export function lastMonths(asOf: string, n: number): string[] {
   return out;
 }
 
-function instruments(w: CockpitWorld, asOf: string, queueValue: number): InstrumentView[] {
+function instruments(w: CockpitWorld, realAsOf: string, queueValue: number): InstrumentView[] {
   const cycle = claimCycle(w);
   const coverage = evidenceCoverage(w);
   const caught = caughtBeforePayment(w);
-  const reviewed = reviewedBeforeNext(w, asOf);
+  // Real time, never the presenter fast-forward (M9/D70): otherwise Act 9's jump into Ramadan would count its own
+  // promotions as "next cycle" and drift the pilot's historical review rate.
+  const reviewed = reviewedBeforeNext(w, realAsOf);
   const threshold = w.policies[0]?.evidenceCoverageThreshold ?? 0.9;
   const days = cycle.averageDays;
   const scale = PILOT_TARGETS.claimCycleDays * 2;
@@ -109,19 +111,25 @@ function instruments(w: CockpitWorld, asOf: string, queueValue: number): Instrum
   ];
 }
 
-export function cockpitView(w: CockpitSlice, asOf: string): CockpitView {
+/**
+ * `asOf` drives execution, evidence and envelope positions: everything that should move with the presenter's Act 9
+ * fast-forward. `realAsOf` is the un-forwarded clock (M9/D70): overnight agent work, the 90-day over-claims, monthly
+ * leakage and the "reviewed before next cycle" pilot metric summarise activity from before the demo, not the live
+ * field state, so a fast-forward must not empty or misdate them.
+ */
+export function cockpitView(w: CockpitSlice, asOf: string, realAsOf: string): CockpitView {
   const queue = exceptionQueue(w);
   const queueValue = sum(queue.map((x) => x.valueAtRisk));
   const partnerName = (id: Id) => w.retailPartners.find((p) => p.id === id)?.name ?? id;
 
-  // Over-claims: the 2C engine per partner, over a rolling 90 days so the answer holds on any demo date.
-  const from = toDubaiIso(Date.parse(asOf) - 90 * DAY_MS);
+  // Over-claims: the 2C engine per partner, over a rolling 90 days of real time so the answer holds on any demo date.
+  const from = toDubaiIso(Date.parse(realAsOf) - 90 * DAY_MS);
   const atRisk = new Map(queue.map((x) => [x.claimLineId, x.valueAtRisk]));
   const claimOver = (claimId: Id) => sum(w.claimLines.filter((l) => l.claimId === claimId).map((l) => l.disputedAmount + l.recoveredAmount + l.writtenOffAmount + (atRisk.get(l.id) ?? 0)));
-  const overClaims = overClaimsByPartner(w, { from, to: asOf })
+  const overClaims = overClaimsByPartner(w, { from, to: realAsOf })
     .filter((x) => x.amount > 0)
     .map((x) => {
-      const top = w.claims.filter((c) => c.partnerId === x.partnerId && c.status !== "void" && c.receivedAt >= from && c.receivedAt <= asOf).map((c) => ({ id: c.id, amount: claimOver(c.id) })).sort((a, b) => b.amount - a.amount)[0];
+      const top = w.claims.filter((c) => c.partnerId === x.partnerId && c.status !== "void" && c.receivedAt >= from && c.receivedAt <= realAsOf).map((c) => ({ id: c.id, amount: claimOver(c.id) })).sort((a, b) => b.amount - a.amount)[0];
       return { partnerId: x.partnerId, name: partnerName(x.partnerId), amount: x.amount, topClaimId: top !== undefined && top.amount > 0 ? top.id : null };
     });
 
@@ -139,8 +147,8 @@ export function cockpitView(w: CockpitSlice, asOf: string): CockpitView {
     { key: "recovered", label: "Recovered before payment", amount: caught.recovered }
   ];
 
-  // Leakage caught per month: value stopped by line disputes, by the month each was raised.
-  const leakage = lastMonths(asOf, 6).map((month) => ({
+  // Leakage caught per month: value stopped by line disputes, by the month each was raised (real time).
+  const leakage = lastMonths(realAsOf, 6).map((month) => ({
     month,
     label: MONTHS[Number(month.slice(5, 7)) - 1],
     amount: sum(w.disputes.filter((d) => d.claimLineId !== null && d.raisedAt.slice(0, 7) === month).map((d) => d.amount))
@@ -161,5 +169,5 @@ export function cockpitView(w: CockpitSlice, asOf: string): CockpitView {
   // Return by mechanic across every reviewed promotion (uplift engine), headlined in incremental cases per AED 1,000.
   const mechanics = mechanicReturns(w, reviewablePromotionIds(w, asOf));
 
-  return { instruments: instruments(w, asOf, queueValue), overnight: overnightWork(w, asOf), overClaims, exceptions, exceptionCount: queue.length, exceptionValue: queueValue, spend, leakage, envelopes, mechanics };
+  return { instruments: instruments(w, realAsOf, queueValue), overnight: overnightWork(w, realAsOf), overClaims, exceptions, exceptionCount: queue.length, exceptionValue: queueValue, spend, leakage, envelopes, mechanics };
 }

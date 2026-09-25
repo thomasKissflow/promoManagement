@@ -103,11 +103,11 @@ describe("Trade · Execution", () => {
 describe("Close: back to the cockpit", () => {
   it("after Acts 6–9 the cockpit shows Ramadan Hydration committed inside the Halden FY27 H1 envelope", async () => {
     const d = demo();
-    const before = cockpitView(d.svc.debugWorld(), d.asOf());
+    const before = cockpitView(d.svc.debugWorld(), d.asOf(), d.asOf());
     const rowOf = (v: typeof before) => v.envelopes.flatMap((e) => e.rows).find((r) => r.envelopeId === "env-hal-fy27h1");
     await throughAct9(d);
     const w = d.svc.debugWorld();
-    const after = cockpitView(w, d.asOf());
+    const after = cockpitView(w, d.asOf(), d.asOf());
     const [b, a] = [rowOf(before), rowOf(after)];
     expect((a?.figures.committed ?? 0) - (b?.figures.committed ?? 0)).toBe(610_000);
     const env = w.supportEnvelopes.find((e) => e.id === "env-hal-fy27h1");

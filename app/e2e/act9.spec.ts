@@ -97,7 +97,11 @@ test("Act 9 · fast-forward into Ramadan, Joel captures Al Barsha on his phone, 
   await expect(rh.getByTestId("live-status")).toHaveText(SENTENCE);
   await expect(rh).toContainText("12 of 14 stores verified");
   await expect(rh).toContainText("12 simulated photos");
-  await expect(rh.getByRole("region", { name: "Latest shelf photos" })).toContainText("Simulated field activity");
+  const shelfPhotos = rh.getByRole("region", { name: "Latest shelf photos" });
+  await expect(shelfPhotos).toContainText("Simulated field activity");
+  // Simulated field activity is a rules check, never faked AI: no "AI photo check" chip on these photos (Fix 2).
+  await expect(shelfPhotos).not.toContainText("AI photo check");
+  await expect(shelfPhotos.getByText("Rules check").first()).toBeVisible();
   const issues = rh.getByRole("list", { name: "Open issues on Ramadan Hydration 2027" });
   await expect(issues.getByRole("listitem").nth(0)).toContainText("Palmgate Al Barsha");
   await expect(issues.getByRole("listitem").nth(0)).toContainText("Price tag wrong");
@@ -123,6 +127,24 @@ test("Act 9 · fast-forward into Ramadan, Joel captures Al Barsha on his phone, 
   const halden = page.getByRole("region", { name: "Halden Beverages" });
   await expect(halden.getByRole("img", { name: /^Halden FY27 H1 Support: .*Committed/ })).toBeVisible();
   await expect(halden).toContainText("97% of AED 2.4M");
+
+  // Fix 1 regression: panels keyed off real time, not the fast-forwarded clock, must not go blank after Act 9.
+  const overnight = page.getByRole("region", { name: "Overnight agent work" });
+  await expect(overnight).toContainText("Claim Intake read 6 deductions");
+  await expect(overnight).toContainText("Straight-Through Settler settled 9 lines (AED 486K)");
+  const overClaimed = page.getByRole("region", { name: "Over-claimed by retailer, last 90 days" });
+  await expect(overClaimed).not.toContainText("No over-claims in the last 90 days");
+  await expect(overClaimed).toContainText("Palmgate Hypermarkets");
+  await expect(overClaimed).toContainText("AED 69,000");
+  const leakage = page.getByRole("region", { name: "Leakage caught per month" });
+  await expect(leakage.getByText(/^AED [1-9]/).first()).toBeVisible();
+
+  // The demo-clock label carries its own reset, so the presenter can get back to real time from any screen.
+  const clockBar = page.getByRole("status", { name: "Demo clock" });
+  await expect(clockBar).toHaveText("Demo clock: fast-forwarded to 4 Mar 2027");
+  await page.getByRole("button", { name: "Back to real time" }).click();
+  await expect(clockBar).toHaveCount(0);
+
   expect(errors).toEqual([]);
 });
 

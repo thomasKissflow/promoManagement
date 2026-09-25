@@ -12,7 +12,7 @@ const NOW = DEMO_DESIGN_NOW;
 
 describe("cockpitView", () => {
   const w = buildSeedWorld();
-  const v = cockpitView(w, NOW);
+  const v = cockpitView(w, NOW, NOW);
 
   it("shows the four pilot metrics exactly as the 2C engines compute them", () => {
     const [cycle, evidence, caught, reviewed] = v.instruments;
@@ -56,10 +56,36 @@ describe("cockpitView", () => {
     await svc.claims.decideLine({ lineId: "DN-PG-2291-L4", action: "dispute", amount: 36_000, by: mariam, dispute: { reason: "missing_evidence", slaDays: 10 } });
     await svc.claims.decideLine({ lineId: "DN-PG-2291-L5", action: "dispute", amount: 22_800, by: mariam, dispute: { reason: "duplicate", slaDays: 10 } });
     const after = svc.debugWorld();
-    const moved = cockpitView(after, NOW);
+    const moved = cockpitView(after, NOW, NOW);
     expect(caughtBeforePayment(after).caught - caughtBeforePayment(w).caught).toBe(58_800);
     expect(moved.instruments[2].value).toBe(formatAed(caughtBeforePayment(after).caught, { compact: true }));
     expect(moved.exceptions).toEqual([]);
+  });
+});
+
+describe("cockpitView, the presenter's fast-forward (Act 9, M9/D70)", () => {
+  const w = buildSeedWorld();
+  /** Act 9 moves the whole app's `asOf` into Ramadan Hydration's window; `realAsOf` stays on the design instant. */
+  const FAST_FORWARDED = "2027-03-04T10:40:00+04:00";
+  const v = cockpitView(w, FAST_FORWARDED, NOW);
+
+  it("keeps overnight agent work on real time: still 6 deductions, 9 lines, AED 486,000 and 2 exceptions", () => {
+    expect(v.overnight.sentence).toBe("Claim Intake read 6 deductions · Straight-Through Settler settled 9 lines (AED 486K) · 2 sent to the exception queue");
+    expect([v.overnight.intakeClaims, v.overnight.settledLines, v.overnight.settledAmount, v.overnight.escalated]).toEqual([6, 9, 486_000, 2]);
+  });
+  it("keeps the 90-day over-claims on real time: still Palmgate 69,000, Souqline 6,000 and Dunefresh 3,400", () => {
+    expect(v.overClaims.map((o) => [o.name, o.amount])).toEqual([
+      ["Palmgate Hypermarkets", 69_000],
+      ["Souqline Cash & Carry", 6_000],
+      ["Dunefresh Supermarkets", 3_400]
+    ]);
+  });
+  it("keeps leakage per month, and the reviewed-before-next pilot metric, on real time", () => {
+    expect(v.leakage.map((m) => m.month)).toEqual(lastMonths(NOW, 6));
+    expect(v.leakage.reduce((a, m) => a + m.amount, 0)).toBe(caughtBeforePayment(w).caught);
+    const reviewed = v.instruments.find((i) => i.key === "reviewed");
+    const share = reviewedBeforeNext(w, NOW).share;
+    expect(reviewed?.value).toBe(share === null ? "Nothing due" : formatPct(share));
   });
 });
 

@@ -4,7 +4,7 @@ import { ArrowRight, CircleCheck } from "lucide-react";
 import { pagePath } from "@/app/roles";
 import { AGENTS } from "@/domain/types";
 import { formatAed, formatPct, relativeTime } from "@/lib/format";
-import { useAsOf, useNow } from "@/services/clock-context";
+import { useAsOf, useNow, useRealAsOf } from "@/services/clock-context";
 import { useWorldSlice } from "@/services/hooks";
 import { ButtonLink } from "@/ui/ButtonLink";
 import { DataTable } from "@/ui/DataTable";
@@ -129,7 +129,8 @@ function DisputesBySla({ v }: { v: DeskView }) {
 export default function Desk() {
   const slice = useWorldSlice(DESK_KEYS);
   const asOf = useAsOf();
-  const view = useMemo(() => (slice.data === undefined ? undefined : deskView(slice.data, asOf)), [slice.data, asOf]);
+  const realAsOf = useRealAsOf();
+  const view = useMemo(() => (slice.data === undefined ? undefined : deskView(slice.data, asOf, realAsOf)), [slice.data, asOf, realAsOf]);
   const state = { ...slice, data: view };
   const top = view?.exceptions[0];
   return (

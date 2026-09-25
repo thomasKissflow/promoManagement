@@ -43,7 +43,12 @@ export interface DeskView {
   overnight: OvernightWork;
 }
 
-export function deskView(w: DeskSlice, asOf: string): DeskView {
+/**
+ * `asOf` drives the live desk figures (SLA clocks, the exception queue). `realAsOf` is the un-forwarded clock
+ * (M9/D70): the overnight agent strip summarises activity from before the demo, so a presenter fast-forward must
+ * not empty or misdate it.
+ */
+export function deskView(w: DeskSlice, asOf: string, realAsOf: string): DeskView {
   const queue = exceptionQueue(w);
   const partner = (id: string) => w.retailPartners.find((p) => p.id === id)?.name ?? id;
   const exceptions = queue.map((x) => {
@@ -73,6 +78,6 @@ export function deskView(w: DeskSlice, asOf: string): DeskView {
     disputesBySla: [...open]
       .sort((a, b) => a.slaDueAt.localeCompare(b.slaDueAt))
       .map((d) => ({ dispute: d, party: d.partnerId !== null ? partner(d.partnerId) : (w.principals.find((p) => p.id === d.principalId)?.name ?? "Brand owner"), clock: slaClock(d.slaDueAt, asOf) })),
-    overnight: overnightWork(w, asOf)
+    overnight: overnightWork(w, realAsOf)
   };
 }

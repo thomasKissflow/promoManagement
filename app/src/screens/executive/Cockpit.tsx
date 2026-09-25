@@ -4,7 +4,7 @@ import { CircleCheck } from "lucide-react";
 import { pagePath } from "@/app/roles";
 import { AGENTS } from "@/domain/types";
 import { formatAed, formatDateTime, formatPct, relativeTime } from "@/lib/format";
-import { useAsOf, useNow } from "@/services/clock-context";
+import { useAsOf, useNow, useRealAsOf } from "@/services/clock-context";
 import { useWorldSlice } from "@/services/hooks";
 import { BarList } from "@/ui/charts/BarList";
 import { ColumnAxis, ColumnChart } from "@/ui/charts/ColumnChart";
@@ -109,7 +109,8 @@ function Envelopes({ v }: { v: CockpitView }) {
 export default function Cockpit() {
   const slice = useWorldSlice(COCKPIT_KEYS);
   const asOf = useAsOf();
-  const view = useMemo(() => (slice.data === undefined ? undefined : cockpitView(slice.data, asOf)), [slice.data, asOf]);
+  const realAsOf = useRealAsOf();
+  const view = useMemo(() => (slice.data === undefined ? undefined : cockpitView(slice.data, asOf, realAsOf)), [slice.data, asOf, realAsOf]);
   const state = { ...slice, data: view };
   const panelSkeleton = <Skeleton className="h-48 w-full" />;
   return (

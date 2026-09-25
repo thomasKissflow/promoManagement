@@ -8,7 +8,7 @@ import { deskView } from "./desk.logic";
 
 describe("deskView", () => {
   const w = buildSeedWorld();
-  const v = deskView(w, DEMO_DESIGN_NOW);
+  const v = deskView(w, DEMO_DESIGN_NOW, DEMO_DESIGN_NOW);
 
   it("ranks the exception queue by value at risk, straight from the engine", () => {
     expect(v.exceptions.map((x) => [x.claimLineId, x.valueAtRisk, x.confidence])).toEqual(exceptionQueue(w).map((x) => [x.claimLineId, x.valueAtRisk, x.confidence]));
@@ -33,7 +33,7 @@ describe("deskView", () => {
     await svc.claims.decideLine({ lineId: "DN-PG-2291-L4", action: "accept", amount: 132_000, by });
     await svc.claims.decideLine({ lineId: "DN-PG-2291-L4", action: "dispute", amount: 36_000, by, dispute: { reason: "missing_evidence", slaDays: 10 } });
     await svc.claims.decideLine({ lineId: "DN-PG-2291-L5", action: "dispute", amount: 22_800, by, dispute: { reason: "duplicate", slaDays: 10 } });
-    const after = deskView(svc.debugWorld(), DEMO_DESIGN_NOW);
+    const after = deskView(svc.debugWorld(), DEMO_DESIGN_NOW, DEMO_DESIGN_NOW);
     expect([after.exceptions, after.openClaimValue, after.openDisputes]).toEqual([[], 0, 5]);
     expect(after.openDisputedValue - v.openDisputedValue).toBe(58_800);
   });
