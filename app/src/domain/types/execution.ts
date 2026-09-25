@@ -44,9 +44,22 @@ export interface StoreVisit {
   visitedAt: IsoDateTime | null;
   checklist: Array<{ label: string; done: boolean }>;
   note: string | null;
+  /** Execution updates from the field (2E, Act 9), oldest first. Absent on seeded visits, which have none. */
+  updates?: VisitUpdate[];
 }
 
 export type EvidenceCheck = "display" | "skus" | "price";
+
+/** One execution update on a visit (F12: `log_execution_update`); with `issue` it also raises an exception (`raise_issue`). */
+export interface VisitUpdate {
+  at: IsoDateTime;
+  byId: Id;
+  text: string;
+  /** Typed on the phone today; spoken once voice connects (Phase 10). */
+  channel: "typed" | "voice";
+  /** The exception this update raised, e.g. a wrong price tag, with who fixes it and by when. */
+  issue: { check: EvidenceCheck; owner: string | null; dueAt: IsoDateTime | null } | null;
+}
 
 export interface EvidenceVerdict {
   check: EvidenceCheck;

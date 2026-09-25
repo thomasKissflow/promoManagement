@@ -1,5 +1,5 @@
 // Demo writes for terms, stock readiness, store visits and evidence.
-import type { Evidence, Promotion, StoreReadiness, World } from "@/domain/types";
+import type { Evidence, EvidenceCheck, Promotion, StoreReadiness, World } from "@/domain/types";
 import { addDays, dubaiDayStart, shiftIso } from "@/lib/time";
 import { READINESS_TIER_QTY, simulatedErpStock } from "@/seed/execution";
 import { READINESS_WINDOW_DAYS, type ExecutionApi } from "../contracts";
@@ -11,6 +11,8 @@ const wholeQty = (q: number) => {
 };
 
 const READINESS_CLOSES_AT_MS = 18 * 3_600_000;
+
+const ISSUE_NOUN: Record<EvidenceCheck, string> = { display: "display issue", skus: "SKU issue", price: "price issue" };
 
 export function readinessDeadline(acceptedAtIso: string): string {
   return shiftIso(addDays(dubaiDayStart(acceptedAtIso.slice(0, 10)), READINESS_WINDOW_DAYS), READINESS_CLOSES_AT_MS);
@@ -106,12 +108,47 @@ export function executionWrites(s: DemoStore): Omit<ExecutionApi, "terms" | "rea
         log(w, s.nowIso(), human(input.byPersonId), "readiness.received", { kind: "storeReadiness", id }, r.redispatchRequested ? `Received ${input.receivedQty} of ${r.plannedQty} cases; re-dispatch requested` : `Received ${input.receivedQty} cases`);
         return copyOf(r);
       }),
+    scheduleVisit: async (input, by) =>
+      s.write(["storeVisits"], (w) => {
+        const p = must(w.promotions.find((x) => x.id === input.promotionId), `Promotion ${input.promotionId}`);
+        const st = must(w.stores.find((x) => x.id === input.storeId), `Store ${input.storeId}`);
+        const rep = must(w.people.find((x) => x.id === input.merchandiserId), `Person ${input.merchandiserId}`);
+        if (p.status !== "approved") refuse(`Visits are planned only for approved promotions; ${p.name} is not approved.`);
+        if (!p.storeIds.includes(st.id)) invalid(`${st.name} is not in the scope of ${p.name}.`);
+        if (rep.role !== "field") invalid(`${rep.name} is not a field merchandiser.`);
+        mustIso(input.scheduledFor, "visit time");
+        if (w.storeVisits.some((v) => v.promotionId === p.id && v.storeId === st.id && v.status === "scheduled")) refuse(`${st.name} already has a planned visit for ${p.name}.`);
+        const base = `VS-${p.id.slice(4)}-${st.id.split("-").slice(2).join("-")}`;
+        const taken = new Set(w.storeVisits.map((v) => v.id));
+        let id = base;
+        for (let n = 2; taken.has(id); n += 1) id = `${base}-${n}`;
+        const checklist = input.checklist ?? [{ label: "Display built", done: false }, { label: "Price tags checked", done: false }, { label: "Photo captured", done: false }];
+        const v = { id, promotionId: p.id, storeId: st.id, merchandiserId: rep.id, scheduledFor: input.scheduledFor, status: "scheduled" as const, visitedAt: null, checklist: checklist.map((c) => ({ label: c.label, done: c.done })), note: input.note ?? null };
+        w.storeVisits.push(v);
+        log(w, s.nowIso(), by, "visit.scheduled", { kind: "storeVisit", id }, `Planned a visit to ${st.name} for ${p.name}`, v.note);
+        return copyOf(v);
+      }),
     recordVisit: async (id, input) =>
       s.write(["storeVisits"], (w) => {
         const v = must(w.storeVisits.find((x) => x.id === id), `Visit ${id}`);
         if (v.status === "completed") refuse("This visit is already complete.");
-        Object.assign(v, { status: "completed", visitedAt: s.nowIso(), checklist: input.checklist, note: input.note ?? v.note });
-        log(w, s.nowIso(), human(input.byPersonId), "visit.completed", { kind: "storeVisit", id }, "Visit completed");
+        const visitedAt = input.visitedAt === undefined ? s.nowIso() : mustIso(input.visitedAt, "visit time");
+        if (visitedAt > s.nowIso()) invalid("The visit time cannot be in the future.");
+        Object.assign(v, { status: "completed", visitedAt, checklist: input.checklist, note: input.note ?? v.note });
+        log(w, s.nowIso(), human(input.byPersonId), "visit.completed", { kind: "storeVisit", id }, "Visit completed", input.note ?? null);
+        return copyOf(v);
+      }),
+    logUpdate: async (visitId, input) =>
+      s.write(["storeVisits"], (w) => {
+        const v = must(w.storeVisits.find((x) => x.id === visitId), `Visit ${visitId}`);
+        const st = must(w.stores.find((x) => x.id === v.storeId), `Store ${v.storeId}`);
+        const text = input.text.trim();
+        if (text === "") invalid("Say what the update is.");
+        const issue = input.issue === null ? null : { check: input.issue.check, owner: input.issue.owner?.trim() || null, dueAt: input.issue.dueAt === null ? null : mustIso(input.issue.dueAt, "fix-by time") };
+        const update = { at: s.nowIso(), byId: input.byPersonId, text, channel: input.channel ?? "typed", issue };
+        v.updates = [...(v.updates ?? []), update];
+        const raised = issue === null ? "" : `; exception raised: ${ISSUE_NOUN[issue.check]}`;
+        log(w, s.nowIso(), human(input.byPersonId), issue === null ? "visit.update" : "visit.exception", { kind: "storeVisit", id: visitId }, `Execution update at ${st.name}${raised}`, text);
         return copyOf(v);
       }),
     addEvidence: async (input, by) =>

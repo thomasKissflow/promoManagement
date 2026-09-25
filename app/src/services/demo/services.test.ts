@@ -159,6 +159,47 @@ describe("demo services: execution", () => {
   });
 });
 
+describe("demo services: Act 9 visits and field updates", () => {
+  it("plans a visit only for an approved promotion, a store in scope and a field merchandiser, one open visit at a time", async () => {
+    const svc = make();
+    const input = { promotionId: "PRM-2026-0149", storeId: "st-pg-deira", merchandiserId: "ps-joel", scheduledFor: "2026-09-26T10:00:00+04:00" };
+    await refusedWith(svc.execution.scheduleVisit({ ...input, promotionId: "PRM-2027-0007" }, rania), "invalid_state");
+    await refusedWith(svc.execution.scheduleVisit({ ...input, storeId: "st-df-karama" }, rania), "invalid_input");
+    await refusedWith(svc.execution.scheduleVisit({ ...input, merchandiserId: "ps-rania" }, rania), "invalid_input");
+    await refusedWith(svc.execution.scheduleVisit({ ...input, scheduledFor: "2026-09-26" }, rania), "invalid_input");
+    const v = await svc.execution.scheduleVisit({ ...input, note: "Re-shoot after the price fix" }, rania);
+    // Deira already has a completed visit for this promotion, so the new one takes the next free id.
+    expect(v).toMatchObject({ id: "VS-2026-0149-deira-2", status: "scheduled", visitedAt: null, note: "Re-shoot after the price fix" });
+    expect(v.checklist.map((c) => c.done)).toEqual([false, false, false]);
+    await expect(svc.execution.scheduleVisit(input, rania)).rejects.toMatchObject({ code: "invalid_state", message: "Palmgate Deira already has a planned visit for Back to School Hair Care." });
+    intact(svc);
+  });
+  it("completes a visit at a past time, never a future one, and logs the note", async () => {
+    const svc = make();
+    await refusedWith(svc.execution.recordVisit("VS-2026-0149-mirdif", { byPersonId: "ps-joel", checklist: [], visitedAt: "2026-09-24T10:00:00+04:00" }), "invalid_input");
+    const v = await svc.execution.recordVisit("VS-2026-0149-mirdif", { byPersonId: "ps-joel", checklist: [], note: "Gondola end checked", visitedAt: "2026-09-24T08:15:00+04:00" });
+    expect([v.status, v.visitedAt]).toEqual(["completed", "2026-09-24T08:15:00+04:00"]);
+    expect((await svc.activity.list({ limit: 1 }))[0]).toMatchObject({ action: "visit.completed", note: "Gondola end checked" });
+    intact(svc);
+  });
+  it("appends execution updates; one with an issue is the exception", async () => {
+    const svc = make();
+    await refusedWith(svc.execution.logUpdate("VS-2026-0149-mirdif", { byPersonId: "ps-joel", text: " ", issue: null }), "invalid_input");
+    await refusedWith(svc.execution.logUpdate("VS-2026-0149-mirdif", { byPersonId: "ps-joel", text: "Fix by 4", issue: { check: "price", owner: null, dueAt: "16:00" } }), "invalid_input");
+    await svc.execution.logUpdate("VS-2026-0149-mirdif", { byPersonId: "ps-joel", text: "Gondola end up", issue: null });
+    const v = await svc.execution.logUpdate("VS-2026-0149-mirdif", { byPersonId: "ps-joel", text: " Price tag is wrong, store manager will fix by 4 pm ", issue: { check: "price", owner: " store manager ", dueAt: "2026-09-24T16:00:00+04:00" } });
+    expect(v.updates?.map((u) => [u.text, u.channel, u.issue])).toEqual([
+      ["Gondola end up", "typed", null],
+      ["Price tag is wrong, store manager will fix by 4 pm", "typed", { check: "price", owner: "store manager", dueAt: "2026-09-24T16:00:00+04:00" }]
+    ]);
+    expect((await svc.activity.list({ limit: 2 })).map((a) => [a.action, a.summary])).toEqual([
+      ["visit.exception", "Execution update at Palmgate Mirdif; exception raised: price issue"],
+      ["visit.update", "Execution update at Palmgate Mirdif"]
+    ]);
+    intact(svc);
+  });
+});
+
 describe("demo services: Act 8 terms and readiness on Ramadan Hydration 2027 (carry R-3)", () => {
   const RH = "PRM-2027-0007";
   async function atPublish(svc: DemoServices): Promise<void> {

@@ -97,6 +97,14 @@ const CASES: Record<string, Case> = {
     await once(() => svc.execution.recordReceipt("RD-2026-0149-al-barsha", { byPersonId: "ps-faisal", receivedQty: 1_200 }));
     await never(() => svc.execution.recordReceipt("RD-2026-0153-jvc", { byPersonId: "ps-faisal", receivedQty: 900 }));
   },
+  "execution.scheduleVisit": async (svc, once, never) => {
+    await once(() => svc.execution.scheduleVisit({ promotionId: "PRM-2026-0149", storeId: "st-pg-deira", merchandiserId: "ps-joel", scheduledFor: T("2026-09-26") }, rania));
+    await never(() => svc.execution.scheduleVisit({ promotionId: "PRM-2026-0149", storeId: "st-pg-mirdif", merchandiserId: "ps-joel", scheduledFor: T("2026-09-26") }, rania));
+  },
+  "execution.logUpdate": async (svc, once, never) => {
+    await once(() => svc.execution.logUpdate("VS-2026-0149-mirdif", { byPersonId: "ps-joel", text: "Price tag is wrong, store manager will fix by 4 pm", issue: { check: "price", owner: "store manager", dueAt: "2026-09-24T16:00:00+04:00" } }));
+    await never(() => svc.execution.logUpdate("VS-2026-0149-mirdif", { byPersonId: "ps-joel", text: "  ", issue: null }));
+  },
   "execution.recordVisit": async (svc, once, never) => {
     await once(() => svc.execution.recordVisit("VS-2026-0149-mirdif", { byPersonId: "ps-joel", checklist: [{ label: "Display built", done: true }] }));
     await never(() => svc.execution.recordVisit("VS-2026-0142-al-barsha", { byPersonId: "ps-joel", checklist: [] }));
@@ -211,7 +219,7 @@ function writeNames(): string[] {
 describe("activity log, write by write (BR14)", () => {
   it("covers every demo write", () => {
     expect(Object.keys(CASES).sort()).toEqual(writeNames());
-    expect(writeNames()).toHaveLength(40);
+    expect(writeNames()).toHaveLength(42);
   });
   for (const [name, run] of Object.entries(CASES)) {
     it(`${name}: one entry on success, none on refusal`, async () => {

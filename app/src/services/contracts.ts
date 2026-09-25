@@ -5,7 +5,7 @@ import type {
   ClaimPackStatus, CollectionKey, CreditNote, Dispute, DisputeReason, DisputeStatus, EnvelopeRequest, EnvelopeRequestStatus, ErpInvoice, Evidence,
   EvidenceCheck, Mechanic, MatchResult, NextCycleRecommendation, PaymentConfirmation, Person, Policy, Principal, Promotion, PromotionLine,
   PromotionStage, PromotionStatus, RecordRef, RetailPartner, RoleKey, Scorecard, SeasonalWindow, SellOutWeek, Settlement, Sku, Store,
-  StoreReadiness, StoreVisit, SupportEnvelope, TradeBudget, TradeTerms, UndoKind
+  StoreReadiness, StoreVisit, SupportEnvelope, TradeBudget, TradeTerms, UndoKind, VisitUpdate
 } from "@/domain/types";
 
 export type ServiceErrorCode = "not_found" | "invalid_state" | "invalid_input";
@@ -94,6 +94,25 @@ export type DraftPatch = Partial<Pick<Promotion, "name" | "start" | "end" | "obj
 };
 
 export type EnvelopeRequestInput = Pick<EnvelopeRequest, "kind" | "principalId" | "envelopeId" | "name" | "amount" | "brandIds" | "periodStart" | "periodEnd" | "objective" | "requestedById">;
+
+/** A visit to plan (2E, Act 9; the Evidence Chaser's re-plan in 2F): one open visit per promotion and store at a time. */
+export interface VisitInput {
+  promotionId: string;
+  storeId: string;
+  merchandiserId: string;
+  scheduledFor: string;
+  /** Defaults to the standard display checklist (display built, price tags checked, photo captured). */
+  checklist?: StoreVisit["checklist"];
+  note?: string | null;
+}
+
+/** An execution update from the field; `issue` also raises an exception on that check (F12 `log_execution_update` + `raise_issue`). */
+export interface VisitUpdateInput {
+  byPersonId: string;
+  text: string;
+  channel?: VisitUpdate["channel"];
+  issue: VisitUpdate["issue"];
+}
 
 export type EvidenceInput = Pick<Evidence, "visitId" | "promotionId" | "storeId" | "capturedBy" | "lat" | "lng" | "geofence" | "photo" | "verdicts" | "source" | "aiConfidence"> & { capturedAt?: string };
 
@@ -197,7 +216,12 @@ export interface ExecutionApi {
   /** BR12: a whole number ≥ 0, never blank. */
   confirmReadiness(id: string, input: { byPersonId: string; confirmedQty: number }): Promise<StoreReadiness>;
   recordReceipt(id: string, input: { byPersonId: string; receivedQty: number }): Promise<StoreReadiness>;
-  recordVisit(id: string, input: { byPersonId: string; checklist: StoreVisit["checklist"]; note?: string | null }): Promise<StoreVisit>;
+  /** A planned visit for an approved promotion, to a store in its scope, by a field merchandiser. */
+  scheduleVisit(input: VisitInput, by: Actor): Promise<StoreVisit>;
+  /** Completes a visit. `visitedAt` (canonical, never in the future) defaults to now; the note also goes on the activity entry. */
+  recordVisit(id: string, input: { byPersonId: string; checklist: StoreVisit["checklist"]; note?: string | null; visitedAt?: string }): Promise<StoreVisit>;
+  /** Appends an execution update to a visit; with `issue` it is also the exception (one write, one activity entry). */
+  logUpdate(visitId: string, input: VisitUpdateInput): Promise<StoreVisit>;
   addEvidence(input: EvidenceInput, by: Actor): Promise<Evidence>;
   overrideVerdict(evidenceId: string, input: { byPersonId: string; check: EvidenceCheck; state: CheckState; note: string }): Promise<Evidence>;
 }

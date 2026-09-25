@@ -108,7 +108,11 @@ export function integrityErrors(w: World): string[] {
   });
   w.tradeTerms.forEach((x) => (fk(`terms ${x.id}`, "promotions", x.promotionId), fk(`terms ${x.id}`, "retailPartners", x.partnerId), fk(`terms ${x.id}`, "people", x.acceptedById)));
   w.storeReadiness.forEach((x) => (fk(`readiness ${x.id}`, "promotions", x.promotionId), fk(`readiness ${x.id}`, "stores", x.storeId)));
-  w.storeVisits.forEach((x) => (fk(`visit ${x.id}`, "promotions", x.promotionId), fk(`visit ${x.id}`, "stores", x.storeId), fk(`visit ${x.id}`, "people", x.merchandiserId)));
+  w.storeVisits.forEach((x) => {
+    const l = `visit ${x.id}`;
+    fk(l, "promotions", x.promotionId), fk(l, "stores", x.storeId), fk(l, "people", x.merchandiserId);
+    x.updates?.forEach((u) => fk(l, "people", u.byId));
+  });
   w.evidence.forEach((x) => {
     const l = `evidence ${x.id}`;
     fk(l, "storeVisits", x.visitId), fk(l, "promotions", x.promotionId), fk(l, "stores", x.storeId), fk(l, "people", x.capturedBy.personId), fk(l, "people", x.override?.byId);
