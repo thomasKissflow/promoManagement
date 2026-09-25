@@ -1,44 +1,22 @@
 {
  "mode": "apply",
  "phase": "all",
- "startedAt": "2026-09-25T10:56:01.127Z",
+ "startedAt": "2026-09-25T17:31:49.834Z",
  "app": "Promotion_Management_POC_A00",
  "gap": 3000,
- "only": [
-  "PG Principal",
-  "PG Category",
-  "PG Retail Partner",
-  "PG Mechanic",
-  "PG Seasonal Window",
-  "PG Brand",
-  "PG SKU",
-  "PG Person",
-  "PG Store",
-  "PG Trade Budget",
-  "PG Support Envelope",
-  "PG Promotion",
-  "PG Promotion Line"
- ],
- "ids": {
-  "PG Promotion": [
-   "PRM-2026-0153"
-  ],
-  "PG Promotion Line": [
-   "PRM-2026-0153-L1"
-  ]
- },
+ "only": null,
+ "ids": {},
  "limit": null,
  "flows": {
   "PG Principal": {
    "flowId": "PG_Principal_A00",
    "family": "form",
    "selected": 3,
-   "inLedgerBefore": 0,
+   "inLedgerBefore": 3,
    "adopted": 0,
-   "created": 3,
+   "created": 0,
    "skippedDeps": [],
    "failed": [],
-   "liveBefore": 0,
    "verify": {
     "expected": 3,
     "inLedger": 3,
@@ -66,12 +44,11 @@
    "flowId": "PG_Category_A00",
    "family": "form",
    "selected": 9,
-   "inLedgerBefore": 0,
+   "inLedgerBefore": 9,
    "adopted": 0,
-   "created": 9,
+   "created": 0,
    "skippedDeps": [],
    "failed": [],
-   "liveBefore": 0,
    "verify": {
     "expected": 9,
     "inLedger": 9,
@@ -107,12 +84,11 @@
    "flowId": "PG_Retail_Partner_A00",
    "family": "form",
    "selected": 3,
-   "inLedgerBefore": 0,
+   "inLedgerBefore": 3,
    "adopted": 0,
-   "created": 3,
+   "created": 0,
    "skippedDeps": [],
    "failed": [],
-   "liveBefore": 0,
    "verify": {
     "expected": 3,
     "inLedger": 3,
@@ -140,12 +116,11 @@
    "flowId": "PG_Mechanic_A00",
    "family": "form",
    "selected": 8,
-   "inLedgerBefore": 0,
+   "inLedgerBefore": 8,
    "adopted": 0,
-   "created": 8,
+   "created": 0,
    "skippedDeps": [],
    "failed": [],
-   "liveBefore": 0,
    "verify": {
     "expected": 8,
     "inLedger": 8,
@@ -181,12 +156,11 @@
    "flowId": "PG_Seasonal_Window_A00",
    "family": "form",
    "selected": 14,
-   "inLedgerBefore": 0,
+   "inLedgerBefore": 14,
    "adopted": 0,
-   "created": 14,
+   "created": 0,
    "skippedDeps": [],
    "failed": [],
-   "liveBefore": 0,
    "verify": {
     "expected": 14,
     "inLedger": 14,
@@ -218,16 +192,95 @@
     "ok": true
    }
   },
+  "PG Policy": {
+   "flowId": "PG_Policy_A00",
+   "family": "form",
+   "selected": 23,
+   "inLedgerBefore": 23,
+   "adopted": 0,
+   "created": 0,
+   "skippedDeps": [],
+   "failed": [],
+   "verify": {
+    "expected": 23,
+    "inLedger": 23,
+    "liveCount": 23,
+    "ledgerIdsFoundLive": 23,
+    "sample": [
+     {
+      "seedId": "policy-default#1",
+      "mismatches": []
+     },
+     {
+      "seedId": "ap-deadline-shepherd",
+      "mismatches": []
+     },
+     {
+      "seedId": "policy-default#5",
+      "mismatches": []
+     },
+     {
+      "seedId": "policy-default#10",
+      "mismatches": []
+     },
+     {
+      "seedId": "ap-settler#1",
+      "mismatches": []
+     }
+    ],
+    "fieldMismatches": 0,
+    "ok": true
+   }
+  },
+  "PG AI Settings": {
+   "flowId": "PG_AI_Settings_A00",
+   "family": "form",
+   "selected": 10,
+   "inLedgerBefore": 10,
+   "adopted": 0,
+   "created": 0,
+   "skippedDeps": [],
+   "failed": [],
+   "verify": {
+    "expected": 10,
+    "inLedger": 10,
+    "liveCount": 10,
+    "ledgerIdsFoundLive": 10,
+    "sample": [
+     {
+      "seedId": "ai-settings#1",
+      "mismatches": []
+     },
+     {
+      "seedId": "ai-settings#10",
+      "mismatches": []
+     },
+     {
+      "seedId": "ai-settings#3",
+      "mismatches": []
+     },
+     {
+      "seedId": "ai-settings#5",
+      "mismatches": []
+     },
+     {
+      "seedId": "ai-settings#7",
+      "mismatches": []
+     }
+    ],
+    "fieldMismatches": 0,
+    "ok": true
+   }
+  },
   "PG Brand": {
    "flowId": "PG_Brand_A00",
    "family": "form",
    "selected": 6,
-   "inLedgerBefore": 0,
+   "inLedgerBefore": 6,
    "adopted": 0,
-   "created": 6,
+   "created": 0,
    "skippedDeps": [],
    "failed": [],
-   "liveBefore": 0,
    "verify": {
     "expected": 6,
     "inLedger": 6,
@@ -263,12 +316,11 @@
    "flowId": "PG_SKU_A00",
    "family": "form",
    "selected": 24,
-   "inLedgerBefore": 0,
+   "inLedgerBefore": 24,
    "adopted": 0,
-   "created": 24,
+   "created": 0,
    "skippedDeps": [],
    "failed": [],
-   "liveBefore": 0,
    "verify": {
     "expected": 24,
     "inLedger": 24,
@@ -300,16 +352,55 @@
     "ok": true
    }
   },
+  "PG Authority Matrix": {
+   "flowId": "PG_Authority_Matrix_A00",
+   "family": "form",
+   "selected": 7,
+   "inLedgerBefore": 7,
+   "adopted": 0,
+   "created": 0,
+   "skippedDeps": [],
+   "failed": [],
+   "verify": {
+    "expected": 7,
+    "inLedger": 7,
+    "liveCount": 7,
+    "ledgerIdsFoundLive": 7,
+    "sample": [
+     {
+      "seedId": "auth-1",
+      "mismatches": []
+     },
+     {
+      "seedId": "auth-5#2",
+      "mismatches": []
+     },
+     {
+      "seedId": "auth-2#1",
+      "mismatches": []
+     },
+     {
+      "seedId": "auth-2#2",
+      "mismatches": []
+     },
+     {
+      "seedId": "auth-4",
+      "mismatches": []
+     }
+    ],
+    "fieldMismatches": 0,
+    "ok": true
+   }
+  },
   "PG Person": {
    "flowId": "PG_Person_A00",
    "family": "form",
    "selected": 18,
-   "inLedgerBefore": 0,
+   "inLedgerBefore": 18,
    "adopted": 0,
-   "created": 18,
+   "created": 0,
    "skippedDeps": [],
    "failed": [],
-   "liveBefore": 0,
    "verify": {
     "expected": 18,
     "inLedger": 18,
@@ -345,12 +436,11 @@
    "flowId": "PG_Store_A00",
    "family": "form",
    "selected": 28,
-   "inLedgerBefore": 0,
+   "inLedgerBefore": 28,
    "adopted": 0,
-   "created": 28,
+   "created": 0,
    "skippedDeps": [],
    "failed": [],
-   "liveBefore": 0,
    "verify": {
     "expected": 28,
     "inLedger": 28,
@@ -386,12 +476,11 @@
    "flowId": "PG_Trade_Budget_A00",
    "family": "form",
    "selected": 6,
-   "inLedgerBefore": 0,
+   "inLedgerBefore": 6,
    "adopted": 0,
-   "created": 6,
+   "created": 0,
    "skippedDeps": [],
    "failed": [],
-   "liveBefore": 0,
    "verify": {
     "expected": 6,
     "inLedger": 6,
@@ -427,12 +516,11 @@
    "flowId": "PG_Support_Envelope_A00",
    "family": "form",
    "selected": 7,
-   "inLedgerBefore": 0,
+   "inLedgerBefore": 7,
    "adopted": 0,
-   "created": 7,
+   "created": 0,
    "skippedDeps": [],
    "failed": [],
-   "liveBefore": 0,
    "verify": {
     "expected": 7,
     "inLedger": 7,
@@ -464,53 +552,1205 @@
     "ok": true
    }
   },
-  "PG Promotion": {
-   "flowId": "PG_Promotion_A00",
-   "family": "process",
-   "selected": 1,
-   "inLedgerBefore": 0,
+  "PG ERP Invoice": {
+   "flowId": "PG_ERP_Invoice_A00",
+   "family": "form",
+   "selected": 936,
+   "inLedgerBefore": 936,
    "adopted": 0,
-   "created": 1,
+   "created": 0,
    "skippedDeps": [],
    "failed": [],
    "verify": {
-    "expected": 1,
-    "inLedger": 1,
+    "expected": 936,
+    "inLedger": 936,
+    "liveCount": 936,
+    "ledgerIdsFoundLive": 936,
+    "sample": [
+     {
+      "seedId": "INV-202509-PAL-HAL#1",
+      "mismatches": []
+     },
+     {
+      "seedId": "INV-202609-SOU-VER#8",
+      "mismatches": []
+     },
+     {
+      "seedId": "INV-202607-PAL-ORC#4",
+      "mismatches": []
+     },
+     {
+      "seedId": "INV-202604-DUN-HAL#7",
+      "mismatches": []
+     },
+     {
+      "seedId": "INV-202602-DUN-VER#2",
+      "mismatches": []
+     }
+    ],
+    "fieldMismatches": 0,
+    "ok": true
+   }
+  },
+  "PG Sell-Out": {
+   "flowId": "PG_Sell_Out_A00",
+   "family": "form",
+   "selected": 3744,
+   "inLedgerBefore": 3744,
+   "adopted": 0,
+   "created": 0,
+   "skippedDeps": [],
+   "failed": [],
+   "verify": {
+    "expected": 3744,
+    "inLedger": 3744,
+    "liveCount": 3744,
+    "ledgerIdsFoundLive": 3744,
+    "sample": [
+     {
+      "seedId": "SO-hc-or15-palmgate-2025-09-22",
+      "mismatches": []
+     },
+     {
+      "seedId": "SO-vp-hw-souqline-2026-09-14",
+      "mismatches": []
+     },
+     {
+      "seedId": "SO-hc-mg1-souqline-2026-02-09",
+      "mismatches": []
+     },
+     {
+      "seedId": "SO-oc-cl150-dunefresh-2026-07-06",
+      "mismatches": []
+     },
+     {
+      "seedId": "SO-ob-cc-dunefresh-2025-12-01",
+      "mismatches": []
+     }
+    ],
+    "fieldMismatches": 0,
+    "ok": true
+   }
+  },
+  "PG Envelope Request": {
+   "flowId": "PG_Envelope_Request_A00",
+   "family": "process",
+   "selected": 8,
+   "inLedgerBefore": 8,
+   "adopted": 0,
+   "created": 0,
+   "skippedDeps": [],
+   "failed": [],
+   "verify": {
+    "expected": 8,
+    "inLedger": 8,
     "items": [
+     {
+      "seedId": "ER-2026-004",
+      "target": "Closed",
+      "at": "Closed",
+      "status": "Completed",
+      "atTarget": true,
+      "checked": 13,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "ER-2026-005",
+      "target": "Closed",
+      "at": "Closed",
+      "status": "Completed",
+      "atTarget": true,
+      "checked": 13,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "ER-2026-006",
+      "target": "Closed",
+      "at": "Closed",
+      "status": "Completed",
+      "atTarget": true,
+      "checked": 13,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "ER-2026-011",
+      "target": "Closed",
+      "at": "Closed",
+      "status": "Completed",
+      "atTarget": true,
+      "checked": 13,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "ER-2026-013",
+      "target": "Closed",
+      "at": "Closed",
+      "status": "Completed",
+      "atTarget": true,
+      "checked": 13,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "ER-2026-014",
+      "target": "Closed",
+      "at": "Closed",
+      "status": "Completed",
+      "atTarget": true,
+      "checked": 13,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "ER-2026-017",
+      "target": "Principal Approval",
+      "at": "Principal Approval",
+      "status": "InProgress",
+      "atTarget": true,
+      "checked": 11,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "ER-2026-018",
+      "target": "Request",
+      "at": "Request",
+      "status": "Draft",
+      "atTarget": true,
+      "checked": 12,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     }
+    ],
+    "liveCount": 8,
+    "fieldMismatches": 0,
+    "ok": true
+   }
+  },
+  "PG Promotion": {
+   "flowId": "PG_Promotion_A00",
+   "family": "process",
+   "selected": 24,
+   "inLedgerBefore": 24,
+   "adopted": 0,
+   "created": 0,
+   "skippedDeps": [],
+   "failed": [],
+   "verify": {
+    "expected": 24,
+    "inLedger": 24,
+    "items": [
+     {
+      "seedId": "PRM-2026-0131",
+      "target": "Closed",
+      "at": "Closed",
+      "status": "Completed",
+      "atTarget": true,
+      "checked": 46,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "PRM-2026-0133",
+      "target": "Closed",
+      "at": "Closed",
+      "status": "Completed",
+      "atTarget": true,
+      "checked": 46,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "PRM-2026-0135",
+      "target": "Closed",
+      "at": "Closed",
+      "status": "Completed",
+      "atTarget": true,
+      "checked": 46,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "PRM-2026-0137",
+      "target": "Review",
+      "at": "Review",
+      "status": "InProgress",
+      "atTarget": true,
+      "checked": 44,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "PRM-2026-0142",
+      "target": "Claim and Settlement",
+      "at": "Claim and Settlement",
+      "status": "InProgress",
+      "atTarget": true,
+      "checked": 45,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "PRM-2026-0144",
+      "target": "Claim and Settlement",
+      "at": "Claim and Settlement",
+      "status": "InProgress",
+      "atTarget": true,
+      "checked": 42,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "PRM-2026-0145",
+      "target": "Claim and Settlement",
+      "at": "Claim and Settlement",
+      "status": "InProgress",
+      "atTarget": true,
+      "checked": 41,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "PRM-2026-0147",
+      "target": "Claim and Settlement",
+      "at": "Claim and Settlement",
+      "status": "InProgress",
+      "atTarget": true,
+      "checked": 42,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "PRM-2026-0149",
+      "target": "Execution",
+      "at": "Execution",
+      "status": "InProgress",
+      "atTarget": true,
+      "checked": 41,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "PRM-2026-0150",
+      "target": "Execution",
+      "at": "Execution",
+      "status": "InProgress",
+      "atTarget": true,
+      "checked": 35,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "PRM-2026-0151",
+      "target": "Execution",
+      "at": "Execution",
+      "status": "InProgress",
+      "atTarget": true,
+      "checked": 36,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "PRM-2026-0152",
+      "target": "Terms Acceptance",
+      "at": "Terms Acceptance",
+      "status": "InProgress",
+      "atTarget": true,
+      "checked": 23,
+      "hiddenAtStep": 7,
+      "mismatches": []
+     },
      {
       "seedId": "PRM-2026-0153",
       "target": "Stock Readiness",
+      "at": "Stock Readiness",
+      "status": "InProgress",
+      "atTarget": true,
+      "checked": 40,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "PRM-2026-0156",
+      "target": "Build",
       "at": "Build",
       "status": "InProgress",
-      "atTarget": false,
+      "atTarget": true,
+      "checked": 24,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "PRM-2026-0157",
+      "target": "Authority Approval",
+      "at": "Authority Approval",
+      "status": "InProgress",
+      "atTarget": true,
+      "checked": 24,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "PRM-2026-0158",
+      "target": "Terms Acceptance",
+      "at": "Terms Acceptance",
+      "status": "InProgress",
+      "atTarget": true,
+      "checked": 23,
+      "hiddenAtStep": 7,
+      "mismatches": []
+     },
+     {
+      "seedId": "PRM-2026-0161",
+      "target": "Publish Terms",
+      "at": "Publish Terms",
+      "status": "InProgress",
+      "atTarget": true,
+      "checked": 28,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "PRM-2026-0163",
+      "target": "Funds Approval",
+      "at": "Funds Approval",
+      "status": "InProgress",
+      "atTarget": true,
+      "checked": 23,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "PRM-2026-0166",
+      "target": "Authority Approval",
+      "at": "Authority Approval",
+      "status": "InProgress",
+      "atTarget": true,
+      "checked": 25,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "PRM-2026-0168",
+      "target": "Funds Approval",
+      "at": "Funds Approval",
+      "status": "Rejected",
+      "atTarget": true,
+      "checked": 24,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "PRM-2026-0170",
+      "target": "Funds Approval",
+      "at": "Funds Approval",
+      "status": "InProgress",
+      "atTarget": true,
+      "checked": 23,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "PRM-2026-0172",
+      "target": "Proposal",
+      "at": "Proposal",
+      "status": "Draft",
+      "atTarget": true,
+      "checked": 18,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "PRM-2026-0174",
+      "target": "Proposal",
+      "at": "Proposal",
+      "status": "Draft",
+      "atTarget": true,
+      "checked": 18,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "PRM-2027-0007",
+      "target": "Proposal",
+      "at": "Proposal",
+      "status": "Draft",
+      "atTarget": true,
       "checked": 20,
       "hiddenAtStep": 0,
       "mismatches": []
      }
     ],
-    "liveCount": 1,
+    "liveCount": 24,
     "fieldMismatches": 0,
-    "ok": false
+    "ok": true
    }
   },
   "PG Promotion Line": {
    "flowId": "PG_Promotion_Line_A00",
    "family": "form",
-   "selected": 1,
-   "inLedgerBefore": 0,
+   "selected": 244,
+   "inLedgerBefore": 244,
    "adopted": 0,
-   "created": 1,
+   "created": 0,
    "skippedDeps": [],
    "failed": [],
-   "liveBefore": 0,
    "verify": {
-    "expected": 1,
-    "inLedger": 1,
-    "liveCount": 1,
-    "ledgerIdsFoundLive": 1,
+    "expected": 244,
+    "inLedger": 244,
+    "liveCount": 244,
+    "ledgerIdsFoundLive": 244,
     "sample": [
      {
-      "seedId": "PRM-2026-0153-L1",
+      "seedId": "PRM-2026-0131-L1",
+      "mismatches": []
+     },
+     {
+      "seedId": "PRM-2027-0007-L18",
+      "mismatches": []
+     },
+     {
+      "seedId": "PRM-2026-0142-L13",
+      "mismatches": []
+     },
+     {
+      "seedId": "PRM-2026-0151-L2",
+      "mismatches": []
+     },
+     {
+      "seedId": "PRM-2026-0157-L3",
+      "mismatches": []
+     }
+    ],
+    "fieldMismatches": 0,
+    "ok": true
+   }
+  },
+  "PG Store Readiness": {
+   "flowId": "PG_Store_Readiness_A00",
+   "family": "form",
+   "selected": 42,
+   "inLedgerBefore": 42,
+   "adopted": 0,
+   "created": 0,
+   "skippedDeps": [],
+   "failed": [],
+   "verify": {
+    "expected": 42,
+    "inLedger": 42,
+    "liveCount": 42,
+    "ledgerIdsFoundLive": 42,
+    "sample": [
+     {
+      "seedId": "RD-2026-0142-al-barsha",
+      "mismatches": []
+     },
+     {
+      "seedId": "RD-2026-0153-rak",
+      "mismatches": []
+     },
+     {
+      "seedId": "RD-2026-0142-al-nahda",
+      "mismatches": []
+     },
+     {
+      "seedId": "RD-2026-0149-silicon-oasis",
+      "mismatches": []
+     },
+     {
+      "seedId": "RD-2026-0149-al-reem",
+      "mismatches": []
+     }
+    ],
+    "fieldMismatches": 0,
+    "ok": true
+   }
+  },
+  "PG Store Visit": {
+   "flowId": "PG_Store_Visit_A00",
+   "family": "form",
+   "selected": 86,
+   "inLedgerBefore": 86,
+   "adopted": 0,
+   "created": 0,
+   "skippedDeps": [],
+   "failed": [],
+   "verify": {
+    "expected": 86,
+    "inLedger": 86,
+    "liveCount": 86,
+    "ledgerIdsFoundLive": 86,
+    "sample": [
+     {
+      "seedId": "VS-2026-0131-jumeirah",
+      "mismatches": []
+     },
+     {
+      "seedId": "VS-2026-0151-ajman-industrial",
+      "mismatches": []
+     },
+     {
+      "seedId": "VS-2026-0133-al-reem",
+      "mismatches": []
+     },
+     {
+      "seedId": "VS-2026-0137-al-majaz",
+      "mismatches": []
+     },
+     {
+      "seedId": "VS-2026-0142-al-ain",
+      "mismatches": []
+     }
+    ],
+    "fieldMismatches": 0,
+    "ok": true
+   }
+  },
+  "PG Evidence": {
+   "flowId": "PG_Evidence_A00",
+   "family": "form",
+   "selected": 79,
+   "inLedgerBefore": 79,
+   "adopted": 0,
+   "created": 0,
+   "skippedDeps": [],
+   "failed": [],
+   "verify": {
+    "expected": 79,
+    "inLedger": 79,
+    "liveCount": 79,
+    "ledgerIdsFoundLive": 79,
+    "sample": [
+     {
+      "seedId": "EV-2026-0131-jumeirah",
+      "mismatches": []
+     },
+     {
+      "seedId": "EV-2026-0151-ajman-industrial",
+      "mismatches": []
+     },
+     {
+      "seedId": "EV-2026-0133-khalifa-city",
+      "mismatches": []
+     },
+     {
+      "seedId": "EV-2026-0137-marina",
+      "mismatches": []
+     },
+     {
+      "seedId": "EV-2026-0142-al-ain",
+      "mismatches": []
+     }
+    ],
+    "fieldMismatches": 0,
+    "ok": true
+   }
+  },
+  "PG Scorecard": {
+   "flowId": "PG_Scorecard_A00",
+   "family": "form",
+   "selected": 5,
+   "inLedgerBefore": 5,
+   "adopted": 0,
+   "created": 0,
+   "skippedDeps": [],
+   "failed": [],
+   "verify": {
+    "expected": 5,
+    "inLedger": 5,
+    "liveCount": 5,
+    "ledgerIdsFoundLive": 5,
+    "sample": [
+     {
+      "seedId": "SC-PRM-2026-0131",
+      "mismatches": []
+     },
+     {
+      "seedId": "SC-PRM-2026-0133",
+      "mismatches": []
+     },
+     {
+      "seedId": "SC-PRM-2026-0135",
+      "mismatches": []
+     },
+     {
+      "seedId": "SC-PRM-2026-0137",
+      "mismatches": []
+     },
+     {
+      "seedId": "SC-PRM-2026-0142",
+      "mismatches": []
+     }
+    ],
+    "fieldMismatches": 0,
+    "ok": true
+   }
+  },
+  "PG Claim": {
+   "flowId": "PG_Claim_A00",
+   "family": "process",
+   "selected": 12,
+   "inLedgerBefore": 12,
+   "adopted": 0,
+   "created": 0,
+   "skippedDeps": [],
+   "failed": [],
+   "verify": {
+    "expected": 12,
+    "inLedger": 12,
+    "items": [
+     {
+      "seedId": "DF-CLM-0588",
+      "target": "Closed",
+      "at": "Closed",
+      "status": "Completed",
+      "atTarget": true,
+      "checked": 24,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "DN-PG-2187",
+      "target": "Closed",
+      "at": "Closed",
+      "status": "Completed",
+      "atTarget": true,
+      "checked": 24,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "DN-PG-2244",
+      "target": "Closed",
+      "at": "Closed",
+      "status": "Completed",
+      "atTarget": true,
+      "checked": 24,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "DF-CLM-0590",
+      "target": "Closed",
+      "at": "Closed",
+      "status": "Completed",
+      "atTarget": true,
+      "checked": 24,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "DN-PG-2263",
+      "target": "Settlement",
+      "at": "Settlement",
+      "status": "InProgress",
+      "atTarget": true,
+      "checked": 23,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "SQ-DN-3290",
+      "target": "Settlement",
+      "at": "Settlement",
+      "status": "InProgress",
+      "atTarget": true,
+      "checked": 23,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "DN-PG-2291",
+      "target": "Validation",
+      "at": "Validation",
+      "status": "InProgress",
+      "atTarget": true,
+      "checked": 20,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "DF-CLM-0612",
+      "target": "Closed",
+      "at": "Closed",
+      "status": "Completed",
+      "atTarget": true,
+      "checked": 24,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "DF-CLM-0613",
+      "target": "Closed",
+      "at": "Closed",
+      "status": "Completed",
+      "atTarget": true,
+      "checked": 24,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "SQ-DN-3307",
+      "target": "Closed",
+      "at": "Closed",
+      "status": "Completed",
+      "atTarget": true,
+      "checked": 24,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "DF-CLM-0614",
+      "target": "Closed",
+      "at": "Closed",
+      "status": "Completed",
+      "atTarget": true,
+      "checked": 24,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "DF-CLM-0615",
+      "target": "Closed",
+      "at": "Closed",
+      "status": "Completed",
+      "atTarget": true,
+      "checked": 24,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     }
+    ],
+    "liveCount": 12,
+    "fieldMismatches": 0,
+    "ok": true
+   }
+  },
+  "PG Claim Document": {
+   "flowId": "PG_Claim_Document_A00",
+   "family": "form",
+   "selected": 12,
+   "inLedgerBefore": 12,
+   "adopted": 0,
+   "created": 0,
+   "skippedDeps": [],
+   "failed": [],
+   "verify": {
+    "expected": 12,
+    "inLedger": 12,
+    "liveCount": 12,
+    "ledgerIdsFoundLive": 12,
+    "sample": [
+     {
+      "seedId": "DF-CLM-0588",
+      "mismatches": []
+     },
+     {
+      "seedId": "DF-CLM-0615",
+      "mismatches": []
+     },
+     {
+      "seedId": "DN-PG-2244",
+      "mismatches": []
+     },
+     {
+      "seedId": "DN-PG-2263",
+      "mismatches": []
+     },
+     {
+      "seedId": "DF-CLM-0612",
+      "mismatches": []
+     }
+    ],
+    "fieldMismatches": 0,
+    "ok": true
+   }
+  },
+  "PG Settlement": {
+   "flowId": "PG_Settlement_A00",
+   "family": "form",
+   "selected": 14,
+   "inLedgerBefore": 14,
+   "adopted": 0,
+   "created": 0,
+   "skippedDeps": [],
+   "failed": [],
+   "verify": {
+    "expected": 14,
+    "inLedger": 14,
+    "liveCount": 14,
+    "ledgerIdsFoundLive": 14,
+    "sample": [
+     {
+      "seedId": "STL-2026-0301",
+      "mismatches": []
+     },
+     {
+      "seedId": "STL-2026-0323",
+      "mismatches": []
+     },
+     {
+      "seedId": "STL-2026-0305",
+      "mismatches": []
+     },
+     {
+      "seedId": "STL-2026-0311",
+      "mismatches": []
+     },
+     {
+      "seedId": "STL-2026-0318",
+      "mismatches": []
+     }
+    ],
+    "fieldMismatches": 0,
+    "ok": true
+   }
+  },
+  "PG Claim Line": {
+   "flowId": "PG_Claim_Line_A00",
+   "family": "form",
+   "selected": 26,
+   "inLedgerBefore": 26,
+   "adopted": 0,
+   "created": 0,
+   "skippedDeps": [],
+   "failed": [],
+   "verify": {
+    "expected": 26,
+    "inLedger": 26,
+    "liveCount": 26,
+    "ledgerIdsFoundLive": 26,
+    "sample": [
+     {
+      "seedId": "DF-CLM-0588-L1",
+      "mismatches": []
+     },
+     {
+      "seedId": "DF-CLM-0615-L1",
+      "mismatches": []
+     },
+     {
+      "seedId": "DN-PG-2187-L3",
+      "mismatches": []
+     },
+     {
+      "seedId": "DF-CLM-0590-L3",
+      "mismatches": []
+     },
+     {
+      "seedId": "DN-PG-2291-L1",
+      "mismatches": []
+     }
+    ],
+    "fieldMismatches": 0,
+    "ok": true
+   }
+  },
+  "PG Match Result": {
+   "flowId": "PG_Match_Result_A00",
+   "family": "form",
+   "selected": 26,
+   "inLedgerBefore": 26,
+   "adopted": 0,
+   "created": 0,
+   "skippedDeps": [],
+   "failed": [],
+   "verify": {
+    "expected": 26,
+    "inLedger": 26,
+    "liveCount": 26,
+    "ledgerIdsFoundLive": 26,
+    "sample": [
+     {
+      "seedId": "MR-DF-CLM-0588-L1",
+      "mismatches": []
+     },
+     {
+      "seedId": "MR-DF-CLM-0615-L1",
+      "mismatches": []
+     },
+     {
+      "seedId": "MR-DN-PG-2187-L3",
+      "mismatches": []
+     },
+     {
+      "seedId": "MR-DF-CLM-0590-L3",
+      "mismatches": []
+     },
+     {
+      "seedId": "MR-DN-PG-2291-L1",
+      "mismatches": []
+     }
+    ],
+    "fieldMismatches": 0,
+    "ok": true
+   }
+  },
+  "PG Claim Pack": {
+   "flowId": "PG_Claim_Pack_A00",
+   "family": "process",
+   "selected": 4,
+   "inLedgerBefore": 4,
+   "adopted": 0,
+   "created": 0,
+   "skippedDeps": [],
+   "failed": [],
+   "verify": {
+    "expected": 4,
+    "inLedger": 4,
+    "items": [
+     {
+      "seedId": "CP-2026-011",
+      "target": "Closed",
+      "at": "Closed",
+      "status": "Completed",
+      "atTarget": true,
+      "checked": 17,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "CP-2026-012",
+      "target": "Payment Confirmation",
+      "at": "Payment Confirmation",
+      "status": "InProgress",
+      "atTarget": true,
+      "checked": 14,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "CP-2026-013",
+      "target": "Principal Confirmation",
+      "at": "Principal Confirmation",
+      "status": "InProgress",
+      "atTarget": true,
+      "checked": 10,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     },
+     {
+      "seedId": "CP-2026-014",
+      "target": "Prepare",
+      "at": "Prepare",
+      "status": "Draft",
+      "atTarget": true,
+      "checked": 10,
+      "hiddenAtStep": 0,
+      "mismatches": []
+     }
+    ],
+    "liveCount": 4,
+    "fieldMismatches": 0,
+    "ok": true
+   }
+  },
+  "PG Agent Run": {
+   "flowId": "PG_Agent_Run_A00",
+   "family": "form",
+   "selected": 37,
+   "inLedgerBefore": 37,
+   "adopted": 0,
+   "created": 0,
+   "skippedDeps": [],
+   "failed": [],
+   "verify": {
+    "expected": 37,
+    "inLedger": 37,
+    "liveCount": 37,
+    "ledgerIdsFoundLive": 37,
+    "sample": [
+     {
+      "seedId": "AR-INT-DN-PG-2187",
+      "mismatches": []
+     },
+     {
+      "seedId": "AR-DS-PRM-2026-0153",
+      "mismatches": []
+     },
+     {
+      "seedId": "AR-PRP-CP-2026-011",
+      "mismatches": []
+     },
+     {
+      "seedId": "AR-PRP-CP-2026-013",
+      "mismatches": []
+     },
+     {
+      "seedId": "AR-INT-DF-CLM-0615",
+      "mismatches": []
+     }
+    ],
+    "fieldMismatches": 0,
+    "ok": true
+   }
+  },
+  "PG AI Output": {
+   "flowId": "PG_AI_Output_A00",
+   "family": "form",
+   "selected": 7,
+   "inLedgerBefore": 7,
+   "adopted": 0,
+   "created": 0,
+   "skippedDeps": [],
+   "failed": [],
+   "verify": {
+    "expected": 7,
+    "inLedger": 7,
+    "liveCount": 7,
+    "ledgerIdsFoundLive": 7,
+    "sample": [
+     {
+      "seedId": "AI-EXN-DN-PG-2291",
+      "mismatches": []
+     },
+     {
+      "seedId": "AI-CPN-CP-2026-014",
+      "mismatches": []
+     },
+     {
+      "seedId": "AI-MX-DN-PG-2291-L4",
+      "mismatches": []
+     },
+     {
+      "seedId": "AI-MX-DN-PG-2291-L5",
+      "mismatches": []
+     },
+     {
+      "seedId": "AI-RLN-PRM-2027-0007",
+      "mismatches": []
+     }
+    ],
+    "fieldMismatches": 0,
+    "ok": true
+   }
+  },
+  "PG Claim Pack Line": {
+   "flowId": "PG_Claim_Pack_Line_A00",
+   "family": "form",
+   "selected": 4,
+   "inLedgerBefore": 4,
+   "adopted": 0,
+   "created": 0,
+   "skippedDeps": [],
+   "failed": [],
+   "verify": {
+    "expected": 4,
+    "inLedger": 4,
+    "liveCount": 4,
+    "ledgerIdsFoundLive": 4,
+    "sample": [
+     {
+      "seedId": "CP-2026-011#1",
+      "mismatches": []
+     },
+     {
+      "seedId": "CP-2026-012#1",
+      "mismatches": []
+     },
+     {
+      "seedId": "CP-2026-013#1",
+      "mismatches": []
+     },
+     {
+      "seedId": "CP-2026-014#1",
+      "mismatches": []
+     }
+    ],
+    "fieldMismatches": 0,
+    "ok": true
+   }
+  },
+  "PG Dispute": {
+   "flowId": "PG_Dispute_A00",
+   "family": "case",
+   "selected": 5,
+   "inLedgerBefore": 5,
+   "adopted": 0,
+   "created": 0,
+   "skippedDeps": [],
+   "failed": [],
+   "verify": {
+    "expected": 5,
+    "inLedger": 5,
+    "items": [
+     {
+      "seedId": "DSP-2026-024",
+      "target": "Resolved",
+      "status": "Resolved",
+      "atTarget": true,
+      "mismatches": []
+     },
+     {
+      "seedId": "DSP-2026-027",
+      "target": "With Counterparty",
+      "status": "With Counterparty",
+      "atTarget": true,
+      "mismatches": []
+     },
+     {
+      "seedId": "DSP-2026-028",
+      "target": "Written Off",
+      "status": "Written Off",
+      "atTarget": true,
+      "mismatches": []
+     },
+     {
+      "seedId": "DSP-2026-029",
+      "target": "Responded",
+      "status": "Responded",
+      "atTarget": true,
+      "mismatches": []
+     },
+     {
+      "seedId": "DSP-2026-030",
+      "target": "Raised",
+      "status": "Raised",
+      "atTarget": true,
+      "mismatches": []
+     }
+    ],
+    "liveCount": 5,
+    "fieldMismatches": 0,
+    "ok": true
+   }
+  },
+  "PG Activity Log": {
+   "flowId": "PG_Activity_Log_A00",
+   "family": "form",
+   "selected": 118,
+   "inLedgerBefore": 118,
+   "adopted": 0,
+   "created": 0,
+   "skippedDeps": [],
+   "failed": [],
+   "verify": {
+    "expected": 118,
+    "inLedger": 118,
+    "liveCount": 118,
+    "ledgerIdsFoundLive": 118,
+    "sample": [
+     {
+      "seedId": "ACT-0001",
+      "mismatches": []
+     },
+     {
+      "seedId": "ACT-0118",
+      "mismatches": []
+     },
+     {
+      "seedId": "ACT-0024",
+      "mismatches": []
+     },
+     {
+      "seedId": "ACT-0048",
+      "mismatches": []
+     },
+     {
+      "seedId": "ACT-0071",
       "mismatches": []
      }
     ],
@@ -521,6 +1761,246 @@
  },
  "processes": [
   {
+   "flow": "PG Envelope Request",
+   "seedId": "ER-2026-004",
+   "target": {
+    "step": "Closed",
+    "action": "stop",
+    "why": "approved and in use (its envelope exists): activation assumed done"
+   },
+   "id": "PkEFtoCyw9HM",
+   "walk": "complete",
+   "reached": "Closed"
+  },
+  {
+   "flow": "PG Envelope Request",
+   "seedId": "ER-2026-005",
+   "target": {
+    "step": "Closed",
+    "action": "stop",
+    "why": "approved and in use (its envelope exists): activation assumed done"
+   },
+   "id": "PkEFxjyKEKvA",
+   "walk": "complete",
+   "reached": "Closed"
+  },
+  {
+   "flow": "PG Envelope Request",
+   "seedId": "ER-2026-006",
+   "target": {
+    "step": "Closed",
+    "action": "stop",
+    "why": "approved and in use (its envelope exists): activation assumed done"
+   },
+   "id": "PkEFxk4f9OEa",
+   "walk": "complete",
+   "reached": "Closed"
+  },
+  {
+   "flow": "PG Envelope Request",
+   "seedId": "ER-2026-011",
+   "target": {
+    "step": "Closed",
+    "action": "stop",
+    "why": "approved and in use (its envelope exists): activation assumed done"
+   },
+   "id": "PkEFxkB0WfiQ",
+   "walk": "complete",
+   "reached": "Closed"
+  },
+  {
+   "flow": "PG Envelope Request",
+   "seedId": "ER-2026-013",
+   "target": {
+    "step": "Closed",
+    "action": "stop",
+    "why": "approved and in use (its envelope exists): activation assumed done"
+   },
+   "id": "PkEFxkHLlODi",
+   "walk": "complete",
+   "reached": "Closed"
+  },
+  {
+   "flow": "PG Envelope Request",
+   "seedId": "ER-2026-014",
+   "target": {
+    "step": "Closed",
+    "action": "stop",
+    "why": "approved and in use (its envelope exists): activation assumed done"
+   },
+   "id": "PkEFxkNgHrXK",
+   "walk": "complete",
+   "reached": "Closed"
+  },
+  {
+   "flow": "PG Envelope Request",
+   "seedId": "ER-2026-017",
+   "target": {
+    "step": "Principal Approval",
+    "action": "stop",
+    "why": "awaiting the principal"
+   },
+   "id": "PkEFxkU1InkO",
+   "walk": "at target",
+   "reached": "Principal Approval"
+  },
+  {
+   "flow": "PG Envelope Request",
+   "seedId": "ER-2026-018",
+   "target": {
+    "step": "Request",
+    "action": "stop",
+    "why": "draft"
+   },
+   "id": "PkEFxk_NOorK",
+   "walk": "at target",
+   "reached": "Request"
+  },
+  {
+   "flow": "PG Promotion",
+   "seedId": "PRM-2026-0131",
+   "target": {
+    "step": "Closed",
+    "action": "stop",
+    "why": "closed"
+   },
+   "id": "PkEFxkcYQETv",
+   "walk": "complete",
+   "reached": "Closed"
+  },
+  {
+   "flow": "PG Promotion",
+   "seedId": "PRM-2026-0133",
+   "target": {
+    "step": "Closed",
+    "action": "stop",
+    "why": "closed"
+   },
+   "id": "PkEFxkit5Po0",
+   "walk": "complete",
+   "reached": "Closed"
+  },
+  {
+   "flow": "PG Promotion",
+   "seedId": "PRM-2026-0135",
+   "target": {
+    "step": "Closed",
+    "action": "stop",
+    "why": "closed"
+   },
+   "id": "PkEFxkpEVgS2",
+   "walk": "complete",
+   "reached": "Closed"
+  },
+  {
+   "flow": "PG Promotion",
+   "seedId": "PRM-2026-0137",
+   "target": {
+    "step": "Review",
+    "action": "stop",
+    "why": "in review"
+   },
+   "id": "PkEFxkvZwyZ_",
+   "walk": "at target",
+   "reached": "Review"
+  },
+  {
+   "flow": "PG Promotion",
+   "seedId": "PRM-2026-0142",
+   "target": {
+    "step": "Claim and Settlement",
+    "action": "stop",
+    "why": "stage claim"
+   },
+   "id": "PkEFxl1ujEbu",
+   "walk": "at target",
+   "reached": "Claim and Settlement"
+  },
+  {
+   "flow": "PG Promotion",
+   "seedId": "PRM-2026-0144",
+   "target": {
+    "step": "Claim and Settlement",
+    "action": "stop",
+    "why": "stage settle"
+   },
+   "id": "PkEFxl8Ffydu",
+   "walk": "at target",
+   "reached": "Claim and Settlement"
+  },
+  {
+   "flow": "PG Promotion",
+   "seedId": "PRM-2026-0145",
+   "target": {
+    "step": "Claim and Settlement",
+    "action": "stop",
+    "why": "stage settle"
+   },
+   "id": "PkEFxlEaPgz0",
+   "walk": "at target",
+   "reached": "Claim and Settlement"
+  },
+  {
+   "flow": "PG Promotion",
+   "seedId": "PRM-2026-0147",
+   "target": {
+    "step": "Claim and Settlement",
+    "action": "stop",
+    "why": "stage settle"
+   },
+   "id": "PkEFxlKwV3c7",
+   "walk": "at target",
+   "reached": "Claim and Settlement"
+  },
+  {
+   "flow": "PG Promotion",
+   "seedId": "PRM-2026-0149",
+   "target": {
+    "step": "Execution",
+    "action": "stop",
+    "why": "in execution"
+   },
+   "id": "PkEFxlRHwEuw",
+   "walk": "at target",
+   "reached": "Execution"
+  },
+  {
+   "flow": "PG Promotion",
+   "seedId": "PRM-2026-0150",
+   "target": {
+    "step": "Execution",
+    "action": "stop",
+    "why": "in execution"
+   },
+   "id": "PkEFxlXcDubV",
+   "walk": "at target",
+   "reached": "Execution"
+  },
+  {
+   "flow": "PG Promotion",
+   "seedId": "PRM-2026-0151",
+   "target": {
+    "step": "Execution",
+    "action": "stop",
+    "why": "in execution"
+   },
+   "id": "PkEFxlcxpuuA",
+   "walk": "at target",
+   "reached": "Execution"
+  },
+  {
+   "flow": "PG Promotion",
+   "seedId": "PRM-2026-0152",
+   "target": {
+    "step": "Terms Acceptance",
+    "action": "stop",
+    "why": "terms sent, awaiting the retail partner"
+   },
+   "id": "PkEFxljJiEMw",
+   "walk": "at target",
+   "reached": "Terms Acceptance"
+  },
+  {
    "flow": "PG Promotion",
    "seedId": "PRM-2026-0153",
    "target": {
@@ -529,19 +2009,428 @@
     "why": "stock readiness"
    },
    "id": "PkEFtkpOmFbC",
-   "walk": "blocked",
-   "reached": "Retail Partner Agreement",
+   "walk": "at target",
+   "reached": "Stock Readiness"
+  },
+  {
+   "flow": "PG Promotion",
+   "seedId": "PRM-2026-0156",
+   "target": {
+    "step": "Build",
+    "action": "stop",
+    "why": "sent back by the funds step; send-back history not replayed"
+   },
+   "id": "PkEFxlpe8e5v",
+   "walk": "at target",
+   "reached": "Build"
+  },
+  {
+   "flow": "PG Promotion",
+   "seedId": "PRM-2026-0157",
+   "target": {
+    "step": "Authority Approval",
+    "action": "stop",
+    "why": "pending authority"
+   },
+   "id": "PkEFxlvz3I4x",
+   "walk": "at target",
+   "reached": "Authority Approval"
+  },
+  {
+   "flow": "PG Promotion",
+   "seedId": "PRM-2026-0158",
+   "target": {
+    "step": "Terms Acceptance",
+    "action": "stop",
+    "why": "terms sent, awaiting the retail partner"
+   },
+   "id": "PkEFxm2Kh9g6",
+   "walk": "at target",
+   "reached": "Terms Acceptance"
+  },
+  {
+   "flow": "PG Promotion",
+   "seedId": "PRM-2026-0161",
+   "target": {
+    "step": "Publish Terms",
+    "action": "stop",
+    "why": "terms draft"
+   },
+   "id": "PkEFxm8fSBi6",
+   "walk": "at target",
+   "reached": "Publish Terms"
+  },
+  {
+   "flow": "PG Promotion",
+   "seedId": "PRM-2026-0163",
+   "target": {
+    "step": "Funds Approval",
+    "action": "stop",
+    "why": "pending funds"
+   },
+   "id": "PkEFxmF0MvHb",
+   "walk": "at target",
+   "reached": "Funds Approval"
+  },
+  {
+   "flow": "PG Promotion",
+   "seedId": "PRM-2026-0166",
+   "target": {
+    "step": "Authority Approval",
+    "action": "stop",
+    "why": "pending authority"
+   },
+   "id": "PkEFxmLMJmjP",
+   "walk": "at target",
+   "reached": "Authority Approval"
+  },
+  {
+   "flow": "PG Promotion",
+   "seedId": "PRM-2026-0168",
+   "target": {
+    "step": "Funds Approval",
+    "action": "reject",
+    "why": "funds step rejected"
+   },
+   "id": "PkEFxmRgxeTf",
+   "walk": "rejected",
+   "reached": "Funds Approval"
+  },
+  {
+   "flow": "PG Promotion",
+   "seedId": "PRM-2026-0170",
+   "target": {
+    "step": "Funds Approval",
+    "action": "stop",
+    "why": "pending funds"
+   },
+   "id": "PkEFxmY30mrj",
+   "walk": "at target",
+   "reached": "Funds Approval"
+  },
+  {
+   "flow": "PG Promotion",
+   "seedId": "PRM-2026-0172",
+   "target": {
+    "step": "Proposal",
+    "action": "stop",
+    "why": "draft, envelope check before agreement (no proposalAgreedAt): Kissflow has no separate budget step"
+   },
+   "id": "PkEFxmdNaStS",
+   "walk": "at target",
+   "reached": "Proposal"
+  },
+  {
+   "flow": "PG Promotion",
+   "seedId": "PRM-2026-0174",
+   "target": {
+    "step": "Proposal",
+    "action": "stop",
+    "why": "draft proposal"
+   },
+   "id": "PkEFxmg_BOeD",
+   "walk": "at target",
+   "reached": "Proposal"
+  },
+  {
+   "flow": "PG Promotion",
+   "seedId": "PRM-2027-0007",
+   "target": {
+    "step": "Proposal",
+    "action": "stop",
+    "why": "draft proposal"
+   },
+   "id": "PkEFxmjiTsFW",
+   "walk": "at target",
+   "reached": "Proposal"
+  },
+  {
+   "flow": "PG Claim",
+   "seedId": "DF-CLM-0588",
+   "target": {
+    "step": "Closed",
+    "action": "stop",
+    "why": "closed"
+   },
+   "id": "PkEFxnabcL4z",
+   "walk": "complete",
+   "reached": "Closed"
+  },
+  {
+   "flow": "PG Claim",
+   "seedId": "DN-PG-2187",
+   "target": {
+    "step": "Closed",
+    "action": "stop",
+    "why": "closed"
+   },
+   "id": "PkEFxngwq4R5",
+   "walk": "complete",
+   "reached": "Closed"
+  },
+  {
+   "flow": "PG Claim",
+   "seedId": "DN-PG-2244",
+   "target": {
+    "step": "Closed",
+    "action": "stop",
+    "why": "closed"
+   },
+   "id": "PkEFxnnIUw6I",
+   "walk": "complete",
+   "reached": "Closed"
+  },
+  {
+   "flow": "PG Claim",
+   "seedId": "DF-CLM-0590",
+   "target": {
+    "step": "Closed",
+    "action": "stop",
+    "why": "closed"
+   },
+   "id": "PkEFxntfb4e2",
+   "walk": "complete",
+   "reached": "Closed"
+  },
+  {
+   "flow": "PG Claim",
+   "seedId": "DN-PG-2263",
+   "target": {
+    "step": "Settlement",
+    "action": "stop",
+    "why": "every line decided; disputes or settlements open"
+   },
+   "id": "PkEFxnzz9bPa",
+   "walk": "at target",
+   "reached": "Settlement"
+  },
+  {
+   "flow": "PG Claim",
+   "seedId": "SQ-DN-3290",
+   "target": {
+    "step": "Settlement",
+    "action": "stop",
+    "why": "every line decided; disputes or settlements open"
+   },
+   "id": "PkEFxo6KKTOe",
+   "walk": "at target",
+   "reached": "Settlement"
+  },
+  {
+   "flow": "PG Claim",
+   "seedId": "DN-PG-2291",
+   "target": {
+    "step": "Validation",
+    "action": "stop",
+    "why": "AED 190800 still undecided"
+   },
+   "id": "PkEFxoCegFcj",
+   "walk": "at target",
+   "reached": "Validation",
    "done": [
-    "Proposal",
-    "Principal Agreement",
-    "Retail Partner Agreement"
-   ],
-   "error": "update at Build: {\"status\":400,\"type\":\"PermissionDeniedToUpdate\",\"message\":\"You don't have permission to update the following fields: {\\\"PG_Promotion_A00\\\": [\\\"Authority_Required\\\", \\\"Required_Authority_Level\\\"]}.\",\"args\":{\"fields\":\"{\\\"PG_Promotion_A00\\\": [\\\"Authority_Required\\\", \\\"Required_Authority_Level\\\"]}\"}}"
+    "Intake"
+   ]
+  },
+  {
+   "flow": "PG Claim",
+   "seedId": "DF-CLM-0612",
+   "target": {
+    "step": "Closed",
+    "action": "stop",
+    "why": "closed"
+   },
+   "id": "PkEFxoJ1PDMx",
+   "walk": "complete",
+   "reached": "Closed",
+   "done": [
+    "Intake",
+    "Validation",
+    "Settlement"
+   ]
+  },
+  {
+   "flow": "PG Claim",
+   "seedId": "DF-CLM-0613",
+   "target": {
+    "step": "Closed",
+    "action": "stop",
+    "why": "closed"
+   },
+   "id": "PkEFxoPMmQ46",
+   "walk": "complete",
+   "reached": "Closed",
+   "done": [
+    "Intake",
+    "Validation",
+    "Settlement"
+   ]
+  },
+  {
+   "flow": "PG Claim",
+   "seedId": "SQ-DN-3307",
+   "target": {
+    "step": "Closed",
+    "action": "stop",
+    "why": "closed"
+   },
+   "id": "PkEFxoVgh9Tx",
+   "walk": "complete",
+   "reached": "Closed",
+   "done": [
+    "Intake",
+    "Validation",
+    "Settlement"
+   ]
+  },
+  {
+   "flow": "PG Claim",
+   "seedId": "DF-CLM-0614",
+   "target": {
+    "step": "Closed",
+    "action": "stop",
+    "why": "closed"
+   },
+   "id": "PkEFxob2Hp6k",
+   "walk": "complete",
+   "reached": "Closed",
+   "done": [
+    "Intake",
+    "Validation",
+    "Settlement"
+   ]
+  },
+  {
+   "flow": "PG Claim",
+   "seedId": "DF-CLM-0615",
+   "target": {
+    "step": "Closed",
+    "action": "stop",
+    "why": "closed"
+   },
+   "id": "PkEFxohOEKuk",
+   "walk": "complete",
+   "reached": "Closed",
+   "done": [
+    "Intake",
+    "Validation",
+    "Settlement"
+   ]
+  },
+  {
+   "flow": "PG Claim Pack",
+   "seedId": "CP-2026-011",
+   "target": {
+    "step": "Closed",
+    "action": "stop",
+    "why": "paid"
+   },
+   "id": "PkEFxpD5_BbE",
+   "walk": "complete",
+   "reached": "Closed",
+   "done": [
+    "Prepare",
+    "Principal Confirmation",
+    "Statement of Account",
+    "Payment Confirmation"
+   ]
+  },
+  {
+   "flow": "PG Claim Pack",
+   "seedId": "CP-2026-012",
+   "target": {
+    "step": "Payment Confirmation",
+    "action": "stop",
+    "why": "confirmed, statement issued, awaiting payment"
+   },
+   "id": "PkEFxpJRE3HR",
+   "walk": "at target",
+   "reached": "Payment Confirmation",
+   "done": [
+    "Prepare",
+    "Principal Confirmation",
+    "Statement of Account"
+   ]
+  },
+  {
+   "flow": "PG Claim Pack",
+   "seedId": "CP-2026-013",
+   "target": {
+    "step": "Principal Confirmation",
+    "action": "stop",
+    "why": "the principal disputed it (PG Dispute card); send-back not replayed"
+   },
+   "id": "PkEFxpPlPGZx",
+   "walk": "at target",
+   "reached": "Principal Confirmation",
+   "done": [
+    "Prepare"
+   ]
+  },
+  {
+   "flow": "PG Claim Pack",
+   "seedId": "CP-2026-014",
+   "target": {
+    "step": "Prepare",
+    "action": "stop",
+    "why": "draft by the Principal Reporter"
+   },
+   "id": "PkEFxpWCmBOP",
+   "walk": "at target",
+   "reached": "Prepare"
   }
  ],
- "boards": [],
+ "boards": [
+  {
+   "flow": "PG Dispute",
+   "seedId": "DSP-2026-024",
+   "target": "Resolved",
+   "id": "PGD-0001",
+   "moves": [
+    "With Counterparty",
+    "Responded",
+    "Resolved"
+   ]
+  },
+  {
+   "flow": "PG Dispute",
+   "seedId": "DSP-2026-027",
+   "target": "With Counterparty",
+   "id": "PGD-0002",
+   "moves": [
+    "With Counterparty"
+   ]
+  },
+  {
+   "flow": "PG Dispute",
+   "seedId": "DSP-2026-028",
+   "target": "Written Off",
+   "id": "PGD-0003",
+   "moves": [
+    "With Counterparty",
+    "Responded",
+    "Written Off"
+   ]
+  },
+  {
+   "flow": "PG Dispute",
+   "seedId": "DSP-2026-029",
+   "target": "Responded",
+   "id": "PGD-0004",
+   "moves": [
+    "With Counterparty",
+    "Responded"
+   ]
+  },
+  {
+   "flow": "PG Dispute",
+   "seedId": "DSP-2026-030",
+   "target": "Raised",
+   "id": "PGD-0005",
+   "moves": []
+  }
+ ],
  "errors": [],
- "ok": false,
+ "ok": true,
  "preconditions": {
   "validation": "PASS",
   "payloadRows": 5599,
@@ -552,7 +2441,7 @@
   },
   "roles": [
    {
-    "role": "Trade Marketing",
+    "role": "Commercial Finance",
     "member": true
    },
    {
@@ -560,11 +2449,11 @@
     "member": true
    },
    {
-    "role": "Retail Partner",
+    "role": "Trade Marketing",
     "member": true
    },
    {
-    "role": "Commercial Finance",
+    "role": "Retail Partner",
     "member": true
    },
    {
@@ -578,21 +2467,19 @@
   ]
  },
  "summary": {
-  "flows": 13,
-  "created": 128,
+  "flows": 34,
+  "created": 0,
   "adopted": 0,
   "waitingOnDependencies": 0,
   "failed": 0,
-  "processesAtTarget": 0,
-  "processesBlocked": 1,
-  "verifyNotOk": [
-   "PG_Promotion_A00"
-  ]
+  "processesAtTarget": 48,
+  "processesBlocked": 0,
+  "verifyNotOk": []
  },
- "finishedAt": "2026-09-25T10:58:43.327Z",
+ "finishedAt": "2026-09-25T17:41:11.174Z",
  "pacing": {
-  "requests": 55,
-  "writes": 43,
+  "requests": 188,
+  "nonGet": 92,
   "challenges": 0,
   "consecutive": 0
  },
@@ -608,7 +2495,28 @@
   "PG Store": 28,
   "PG Trade Budget": 6,
   "PG Support Envelope": 7,
-  "PG Promotion": 1,
-  "PG Promotion Line": 1
+  "PG Promotion": 24,
+  "PG Promotion Line": 244,
+  "PG Envelope Request": 8,
+  "PG Policy": 23,
+  "PG AI Settings": 10,
+  "PG Authority Matrix": 7,
+  "PG ERP Invoice": 936,
+  "PG Sell-Out": 3744,
+  "PG Store Readiness": 42,
+  "PG Store Visit": 86,
+  "PG Evidence": 79,
+  "PG Scorecard": 5,
+  "PG Claim": 12,
+  "PG Claim Document": 12,
+  "PG Settlement": 14,
+  "PG Claim Line": 26,
+  "PG Match Result": 26,
+  "PG Claim Pack": 4,
+  "PG Agent Run": 37,
+  "PG AI Output": 7,
+  "PG Claim Pack Line": 4,
+  "PG Dispute": 5,
+  "PG Activity Log": 118
  }
 }

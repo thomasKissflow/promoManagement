@@ -58,6 +58,9 @@ const ID_MAP = join(ROOT, "runs/current/apply-state/id-map.json");
 const BATCH = 50, PAGE = 200;
 const say = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const QUOTA_WAIT_MS = Number(process.env.KF_QUOTA_WAIT_MS ?? 300_000);
+const QUOTA_MAX_WAITS = Number(process.env.KF_QUOTA_MAX_WAITS ?? 30);
+const quota = { waits: 0 };
 const J = (x) => JSON.stringify(x);
 
 // ── pacing (every request goes through global fetch) ─────────────────────────────────────────────────────────
@@ -225,6 +228,15 @@ async function createForms(p) {
     saveLedger();
     rep.created += matched;
     if (res.status < 300 && matched === chunk.length) { (rep.notes ||= []).push(`batch ${i / BATCH + 1}: echo did not line up; all ${matched} rows found by key after a re-read`); continue; }
+    // Kissflow's own quota (429 TooManyRequests, not a Cloudflare page) trips after ~18 batch creates per window: when
+    // nothing from the chunk landed, wait the window out and send the same chunk again (the ledger is already saved).
+    if (res.status === 429 && matched === 0 && quota.waits < QUOTA_MAX_WAITS) {
+      quota.waits++;
+      say(`${p.flow}: batch ${i / BATCH + 1} hit the Kissflow request quota; waiting ${QUOTA_WAIT_MS / 60_000} min (${quota.waits}/${QUOTA_MAX_WAITS}), then resending it`);
+      await sleep(QUOTA_WAIT_MS);
+      i -= BATCH;
+      continue;
+    }
     const e = { batch: i / BATCH + 1, rows: chunk.length, matchedAfterReRead: matched, response: errOf(res) };
     rep.failed.push(e);
     throw new Error(`${p.flow}: batch ${e.batch} answered ${res.status}; ${matched}/${chunk.length} rows found after a re-read — fix the cause, then re-run (the ledger is saved) ${J(e.response)}`);

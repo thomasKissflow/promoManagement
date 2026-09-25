@@ -1,0 +1,326 @@
+14:27:10 apply: 34 flow(s), 5599 row(s) selected; phase all; gap 3000 ms
+14:27:10 PG Principal: 3 row(s) already in the ledger
+14:27:10 PG Category: 9 row(s) already in the ledger
+14:27:10 PG Retail Partner: 3 row(s) already in the ledger
+14:27:10 PG Mechanic: 8 row(s) already in the ledger
+14:27:10 PG Seasonal Window: 14 row(s) already in the ledger
+14:27:16 PG Policy: batch 1/1 → 23 created
+14:27:22 PG AI Settings: batch 1/1 → 10 created
+14:27:22 PG Brand: 6 row(s) already in the ledger
+14:27:22 PG SKU: 24 row(s) already in the ledger
+14:27:28 PG Authority Matrix: batch 1/1 → 7 created
+14:27:28 PG Person: 18 row(s) already in the ledger
+14:27:28 PG Store: 28 row(s) already in the ledger
+14:27:28 PG Trade Budget: 6 row(s) already in the ledger
+14:27:28 PG Support Envelope: 7 row(s) already in the ledger
+14:27:34 PG ERP Invoice: batch 1/19 → 50 created
+14:27:37 PG ERP Invoice: batch 2/19 → 50 created
+14:27:40 PG ERP Invoice: batch 3/19 → 50 created
+14:27:43 PG ERP Invoice: batch 4/19 → 50 created
+14:27:46 PG ERP Invoice: batch 5/19 → 50 created
+14:27:49 PG ERP Invoice: batch 6/19 → 50 created
+14:27:52 PG ERP Invoice: batch 7/19 → 50 created
+14:27:55 PG ERP Invoice: batch 8/19 → 50 created
+14:27:58 PG ERP Invoice: batch 9/19 → 50 created
+14:28:01 PG ERP Invoice: batch 10/19 → 50 created
+14:28:04 PG ERP Invoice: batch 11/19 → 50 created
+14:28:07 PG ERP Invoice: batch 12/19 → 50 created
+14:28:10 PG ERP Invoice: batch 13/19 → 50 created
+14:28:13 PG ERP Invoice: batch 14/19 → 50 created
+14:28:16 PG ERP Invoice: batch 15/19 → 50 created
+FAILED: PG ERP Invoice: batch 16 answered 429; 0/50 rows found after a re-read — fix the cause, then re-run (the ledger is saved) {"status":429,"type":"TooManyRequests","message":"We are experiencing an unusual surge in the number of requests. Please try again later.","args":{}}
+exit 1
+14:34:56 apply: 34 flow(s), 5599 row(s) selected; phase all; gap 5000 ms
+14:34:56 PG Principal: 3 row(s) already in the ledger
+14:34:56 PG Category: 9 row(s) already in the ledger
+14:34:56 PG Retail Partner: 3 row(s) already in the ledger
+14:34:56 PG Mechanic: 8 row(s) already in the ledger
+14:34:56 PG Seasonal Window: 14 row(s) already in the ledger
+14:34:56 PG Policy: 23 row(s) already in the ledger
+14:34:56 PG AI Settings: 10 row(s) already in the ledger
+14:34:56 PG Brand: 6 row(s) already in the ledger
+14:34:56 PG SKU: 24 row(s) already in the ledger
+14:34:56 PG Authority Matrix: 7 row(s) already in the ledger
+14:34:56 PG Person: 18 row(s) already in the ledger
+14:34:56 PG Store: 28 row(s) already in the ledger
+14:34:56 PG Trade Budget: 6 row(s) already in the ledger
+14:34:56 PG Support Envelope: 7 row(s) already in the ledger
+14:35:21 PG ERP Invoice: batch 1/4 → 50 created
+14:35:26 PG ERP Invoice: batch 2/4 → 50 created
+14:35:31 PG ERP Invoice: batch 3/4 → 50 created
+14:35:36 PG ERP Invoice: batch 4/4 → 36 created
+14:35:46 PG Sell-Out: batch 1/75 → 50 created
+14:35:51 PG Sell-Out: batch 2/75 → 50 created
+14:35:56 PG Sell-Out: batch 3/75 → 50 created
+14:36:01 PG Sell-Out: batch 4/75 → 50 created
+14:36:06 PG Sell-Out: batch 5/75 → 50 created
+14:36:11 PG Sell-Out: batch 6/75 → 50 created
+14:36:16 PG Sell-Out: batch 7/75 → 50 created
+14:36:21 PG Sell-Out: batch 8/75 → 50 created
+14:36:26 PG Sell-Out: batch 9/75 → 50 created
+14:36:31 PG Sell-Out: batch 10/75 → 50 created
+14:36:36 PG Sell-Out: batch 11/75 → 50 created
+14:36:41 PG Sell-Out: batch 12/75 → 50 created
+14:36:46 PG Sell-Out: batch 13/75 → 50 created
+14:36:51 PG Sell-Out: batch 14/75 → 50 created
+14:36:56 PG Sell-Out: batch 15/75 → 50 created
+FAILED: PG Sell-Out: batch 16 answered 429; 0/50 rows found after a re-read — fix the cause, then re-run (the ledger is saved) {"status":429,"type":"TooManyRequests","message":"We are experiencing an unusual surge in the number of requests. Please try again later.","args":{}}
+exit 1
+14:39:20 apply: 34 flow(s), 5599 row(s) selected; phase all; gap 3000 ms
+14:39:20 PG Principal: 3 row(s) already in the ledger
+14:39:20 PG Category: 9 row(s) already in the ledger
+14:39:20 PG Retail Partner: 3 row(s) already in the ledger
+14:39:20 PG Mechanic: 8 row(s) already in the ledger
+14:39:20 PG Seasonal Window: 14 row(s) already in the ledger
+14:39:20 PG Policy: 23 row(s) already in the ledger
+14:39:20 PG AI Settings: 10 row(s) already in the ledger
+14:39:20 PG Brand: 6 row(s) already in the ledger
+14:39:20 PG SKU: 24 row(s) already in the ledger
+14:39:20 PG Authority Matrix: 7 row(s) already in the ledger
+14:39:20 PG Person: 18 row(s) already in the ledger
+14:39:20 PG Store: 28 row(s) already in the ledger
+14:39:20 PG Trade Budget: 6 row(s) already in the ledger
+14:39:20 PG Support Envelope: 7 row(s) already in the ledger
+14:39:20 PG ERP Invoice: 936 row(s) already in the ledger
+14:39:35 PG Sell-Out: batch 1/60 → 50 created
+14:39:38 PG Sell-Out: batch 2/60 → 50 created
+14:39:41 PG Sell-Out: batch 3/60 → 50 created
+14:39:44 PG Sell-Out: batch 4/60 → 50 created
+14:39:47 PG Sell-Out: batch 5/60 → 50 created
+14:39:50 PG Sell-Out: batch 6/60 → 50 created
+14:39:53 PG Sell-Out: batch 7/60 → 50 created
+14:39:56 PG Sell-Out: batch 8/60 → 50 created
+14:39:59 PG Sell-Out: batch 9/60 → 50 created
+14:40:02 PG Sell-Out: batch 10/60 → 50 created
+14:40:05 PG Sell-Out: batch 11/60 → 50 created
+14:40:08 PG Sell-Out: batch 12/60 → 50 created
+14:41:00 PG Sell-Out: batch 13 hit the Kissflow request quota; waiting 5 min (1/30), then resending it
+14:46:01 PG Sell-Out: batch 13/60 → 50 created
+14:46:04 PG Sell-Out: batch 14/60 → 50 created
+14:46:07 PG Sell-Out: batch 15/60 → 50 created
+14:46:10 PG Sell-Out: batch 16/60 → 50 created
+14:46:13 PG Sell-Out: batch 17/60 → 50 created
+14:46:16 PG Sell-Out: batch 18/60 → 50 created
+14:46:19 PG Sell-Out: batch 19/60 → 50 created
+14:46:22 PG Sell-Out: batch 20/60 → 50 created
+14:46:25 PG Sell-Out: batch 21/60 → 50 created
+14:46:28 PG Sell-Out: batch 22/60 → 50 created
+14:46:31 PG Sell-Out: batch 23/60 → 50 created
+14:46:34 PG Sell-Out: batch 24/60 → 50 created
+14:46:37 PG Sell-Out: batch 25/60 → 50 created
+14:46:40 PG Sell-Out: batch 26/60 → 50 created
+14:46:43 PG Sell-Out: batch 27/60 → 50 created
+14:47:47 PG Sell-Out: batch 28 hit the Kissflow request quota; waiting 5 min (2/30), then resending it
+14:52:48 PG Sell-Out: batch 28/60 → 50 created
+14:52:51 PG Sell-Out: batch 29/60 → 50 created
+14:52:54 PG Sell-Out: batch 30/60 → 50 created
+14:52:57 PG Sell-Out: batch 31/60 → 50 created
+14:53:00 PG Sell-Out: batch 32/60 → 50 created
+14:53:03 PG Sell-Out: batch 33/60 → 50 created
+14:53:06 PG Sell-Out: batch 34/60 → 50 created
+14:53:09 PG Sell-Out: batch 35/60 → 50 created
+14:53:12 PG Sell-Out: batch 36/60 → 50 created
+14:53:15 PG Sell-Out: batch 37/60 → 50 created
+14:53:18 PG Sell-Out: batch 38/60 → 50 created
+14:53:21 PG Sell-Out: batch 39/60 → 50 created
+14:53:24 PG Sell-Out: batch 40/60 → 50 created
+14:53:27 PG Sell-Out: batch 41/60 → 50 created
+14:53:30 PG Sell-Out: batch 42/60 → 50 created
+14:54:46 PG Sell-Out: batch 43 hit the Kissflow request quota; waiting 5 min (3/30), then resending it
+14:59:47 PG Sell-Out: batch 43/60 → 50 created
+14:59:50 PG Sell-Out: batch 44/60 → 50 created
+14:59:52 PG Sell-Out: batch 45/60 → 50 created
+14:59:55 PG Sell-Out: batch 46/60 → 50 created
+14:59:58 PG Sell-Out: batch 47/60 → 50 created
+15:00:01 PG Sell-Out: batch 48/60 → 50 created
+15:00:04 PG Sell-Out: batch 49/60 → 50 created
+15:00:07 PG Sell-Out: batch 50/60 → 50 created
+15:00:11 PG Sell-Out: batch 51/60 → 50 created
+15:00:14 PG Sell-Out: batch 52/60 → 50 created
+15:00:16 PG Sell-Out: batch 53/60 → 50 created
+15:00:19 PG Sell-Out: batch 54/60 → 50 created
+15:00:22 PG Sell-Out: batch 55/60 → 50 created
+15:00:25 PG Sell-Out: batch 56/60 → 50 created
+15:00:28 PG Sell-Out: batch 57/60 → 50 created
+15:01:57 PG Sell-Out: batch 58 hit the Kissflow request quota; waiting 5 min (4/30), then resending it
+15:06:57 PG Sell-Out: batch 58/60 → 50 created
+15:07:00 PG Sell-Out: batch 59/60 → 50 created
+15:07:03 PG Sell-Out: batch 60/60 → 44 created
+15:07:42 PG Envelope Request: created 7, adopted 0, waiting 0, failed 0
+15:09:51 PG Promotion: created 23, adopted 0, waiting 0, failed 0
+15:09:58 PG Promotion Line: batch 1/5 → 50 created
+15:10:01 PG Promotion Line: batch 2/5 → 50 created
+15:10:03 PG Promotion Line: batch 3/5 → 50 created
+15:10:07 PG Promotion Line: batch 4/5 → 50 created
+15:10:09 PG Promotion Line: batch 5/5 → 43 created
+15:10:16 PG Store Readiness: batch 1/1 → 42 created
+15:10:22 PG Store Visit: batch 1/2 → 50 created
+15:10:24 PG Store Visit: batch 2/2 → 36 created
+15:10:31 PG Evidence: batch 1/2 → 50 created
+15:10:34 PG Evidence: batch 2/2 → 29 created
+15:10:39 PG Scorecard: batch 1/1 → 5 created
+15:11:51 PG Claim: created 12, adopted 0, waiting 0, failed 0
+15:11:57 PG Claim Document: batch 1/1 → 12 created
+15:12:04 PG Settlement: batch 1/1 → 14 created
+15:12:11 PG Claim Line: batch 1/1 → 26 created
+15:12:15 PG Match Result: batch 1/1 → 26 created
+15:12:36 PG Claim Pack: created 4, adopted 0, waiting 0, failed 0
+15:12:42 PG Agent Run: batch 1/1 → 37 created
+15:12:48 PG AI Output: batch 1/1 → 7 created
+15:12:54 PG Claim Pack Line: batch 1/1 → 4 created
+15:13:12 PG Dispute: created 5, adopted 0, waiting 0
+15:13:18 PG Activity Log: batch 1/3 → 50 created
+15:13:21 PG Activity Log: batch 2/3 → 50 created
+15:13:24 PG Activity Log: batch 3/3 → 18 created
+15:13:42 PG Envelope Request ER-2026-005: complete at Closed
+15:14:00 PG Envelope Request ER-2026-006: complete at Closed
+15:14:18 PG Envelope Request ER-2026-011: complete at Closed
+15:14:36 PG Envelope Request ER-2026-013: complete at Closed
+15:14:54 PG Envelope Request ER-2026-014: complete at Closed
+15:14:57 PG Envelope Request ER-2026-017: at target at Principal Approval
+15:16:36 PG Promotion PRM-2026-0131: complete at Closed
+15:18:15 PG Promotion PRM-2026-0133: complete at Closed
+15:19:54 PG Promotion PRM-2026-0135: complete at Closed
+15:21:18 PG Promotion PRM-2026-0137: at target at Review
+15:22:42 PG Promotion PRM-2026-0142: at target at Claim and Settlement
+15:24:06 PG Promotion PRM-2026-0144: at target at Claim and Settlement
+15:25:30 PG Promotion PRM-2026-0145: at target at Claim and Settlement
+15:26:54 PG Promotion PRM-2026-0147: at target at Claim and Settlement
+15:28:09 PG Promotion PRM-2026-0149: at target at Execution
+15:29:15 PG Promotion PRM-2026-0150: at target at Execution
+15:30:22 PG Promotion PRM-2026-0151: at target at Execution
+15:31:19 PG Promotion PRM-2026-0152: at target at Terms Acceptance
+15:32:10 PG Promotion PRM-2026-0153: at target at Stock Readiness
+15:32:34 PG Promotion PRM-2026-0156: at target at Build
+15:33:13 PG Promotion PRM-2026-0157: at target at Authority Approval
+15:34:10 PG Promotion PRM-2026-0158: at target at Terms Acceptance
+15:35:01 PG Promotion PRM-2026-0161: at target at Publish Terms
+15:35:31 PG Promotion PRM-2026-0163: at target at Funds Approval
+15:36:10 PG Promotion PRM-2026-0166: at target at Authority Approval
+15:36:46 PG Promotion PRM-2026-0168: rejected at Funds Approval
+15:37:16 PG Promotion PRM-2026-0170: at target at Funds Approval
+15:37:37 PG Claim DF-CLM-0588: complete at Closed
+15:37:58 PG Claim DN-PG-2187: complete at Closed
+15:38:19 PG Claim DN-PG-2244: complete at Closed
+15:38:46 PG Claim DF-CLM-0590: complete at Closed
+FAILED: fetch failed
+exit 1
+16:50:35 apply: 34 flow(s), 5599 row(s) selected; phase all; gap 3000 ms
+16:50:35 PG Principal: 3 row(s) already in the ledger
+16:50:35 PG Category: 9 row(s) already in the ledger
+16:50:35 PG Retail Partner: 3 row(s) already in the ledger
+16:50:35 PG Mechanic: 8 row(s) already in the ledger
+16:50:35 PG Seasonal Window: 14 row(s) already in the ledger
+16:50:35 PG Policy: 23 row(s) already in the ledger
+16:50:35 PG AI Settings: 10 row(s) already in the ledger
+16:50:35 PG Brand: 6 row(s) already in the ledger
+16:50:35 PG SKU: 24 row(s) already in the ledger
+16:50:35 PG Authority Matrix: 7 row(s) already in the ledger
+16:50:35 PG Person: 18 row(s) already in the ledger
+16:50:35 PG Store: 28 row(s) already in the ledger
+16:50:35 PG Trade Budget: 6 row(s) already in the ledger
+16:50:35 PG Support Envelope: 7 row(s) already in the ledger
+16:50:35 PG ERP Invoice: 936 row(s) already in the ledger
+16:50:35 PG Sell-Out: 3744 row(s) already in the ledger
+16:50:35 PG Envelope Request: created 0, adopted 0, waiting 0, failed 0
+16:50:35 PG Promotion: created 0, adopted 0, waiting 0, failed 0
+16:50:35 PG Promotion Line: 244 row(s) already in the ledger
+16:50:35 PG Store Readiness: 42 row(s) already in the ledger
+16:50:35 PG Store Visit: 86 row(s) already in the ledger
+16:50:35 PG Evidence: 79 row(s) already in the ledger
+16:50:35 PG Scorecard: 5 row(s) already in the ledger
+16:50:35 PG Claim: created 0, adopted 0, waiting 0, failed 0
+16:50:35 PG Claim Document: 12 row(s) already in the ledger
+16:50:35 PG Settlement: 14 row(s) already in the ledger
+16:50:35 PG Claim Line: 26 row(s) already in the ledger
+16:50:35 PG Match Result: 26 row(s) already in the ledger
+16:50:35 PG Claim Pack: created 0, adopted 0, waiting 0, failed 0
+16:50:35 PG Agent Run: 37 row(s) already in the ledger
+16:50:35 PG AI Output: 7 row(s) already in the ledger
+16:50:35 PG Claim Pack Line: 4 row(s) already in the ledger
+16:50:35 PG Dispute: created 0, adopted 0, waiting 0
+16:50:35 PG Activity Log: 118 row(s) already in the ledger
+16:50:41 PG Claim DN-PG-2263: at target at Settlement
+16:50:57 PG Claim SQ-DN-3290: at target at Settlement
+FAILED: fetch failed
+exit 1
+17:32:10 apply: 34 flow(s), 5599 row(s) selected; phase all; gap 3000 ms
+17:32:10 PG Principal: 3 row(s) already in the ledger
+17:32:10 PG Category: 9 row(s) already in the ledger
+17:32:10 PG Retail Partner: 3 row(s) already in the ledger
+17:32:10 PG Mechanic: 8 row(s) already in the ledger
+17:32:10 PG Seasonal Window: 14 row(s) already in the ledger
+17:32:10 PG Policy: 23 row(s) already in the ledger
+17:32:10 PG AI Settings: 10 row(s) already in the ledger
+17:32:10 PG Brand: 6 row(s) already in the ledger
+17:32:10 PG SKU: 24 row(s) already in the ledger
+17:32:10 PG Authority Matrix: 7 row(s) already in the ledger
+17:32:10 PG Person: 18 row(s) already in the ledger
+17:32:10 PG Store: 28 row(s) already in the ledger
+17:32:10 PG Trade Budget: 6 row(s) already in the ledger
+17:32:10 PG Support Envelope: 7 row(s) already in the ledger
+17:32:10 PG ERP Invoice: 936 row(s) already in the ledger
+17:32:10 PG Sell-Out: 3744 row(s) already in the ledger
+17:32:10 PG Envelope Request: created 0, adopted 0, waiting 0, failed 0
+17:32:10 PG Promotion: created 0, adopted 0, waiting 0, failed 0
+17:32:10 PG Promotion Line: 244 row(s) already in the ledger
+17:32:10 PG Store Readiness: 42 row(s) already in the ledger
+17:32:10 PG Store Visit: 86 row(s) already in the ledger
+17:32:10 PG Evidence: 79 row(s) already in the ledger
+17:32:10 PG Scorecard: 5 row(s) already in the ledger
+17:32:10 PG Claim: created 0, adopted 0, waiting 0, failed 0
+17:32:10 PG Claim Document: 12 row(s) already in the ledger
+17:32:10 PG Settlement: 14 row(s) already in the ledger
+17:32:10 PG Claim Line: 26 row(s) already in the ledger
+17:32:10 PG Match Result: 26 row(s) already in the ledger
+17:32:10 PG Claim Pack: created 0, adopted 0, waiting 0, failed 0
+17:32:10 PG Agent Run: 37 row(s) already in the ledger
+17:32:10 PG AI Output: 7 row(s) already in the ledger
+17:32:10 PG Claim Pack Line: 4 row(s) already in the ledger
+17:32:10 PG Dispute: created 0, adopted 0, waiting 0
+17:32:10 PG Activity Log: 118 row(s) already in the ledger
+17:32:16 PG Claim DN-PG-2291: at target at Validation
+17:32:37 PG Claim DF-CLM-0612: complete at Closed
+17:32:58 PG Claim DF-CLM-0613: complete at Closed
+17:33:19 PG Claim SQ-DN-3307: complete at Closed
+17:33:40 PG Claim DF-CLM-0614: complete at Closed
+17:34:02 PG Claim DF-CLM-0615: complete at Closed
+17:34:32 PG Claim Pack CP-2026-011: complete at Closed
+17:34:53 PG Claim Pack CP-2026-012: at target at Payment Confirmation
+17:34:56 PG Claim Pack CP-2026-013: at target at Principal Confirmation
+17:35:59 verify PG Principal: 3/3 in ledger, live 3, ledger ids live 3, 0 field mismatch(es) → OK
+17:36:02 verify PG Category: 9/9 in ledger, live 9, ledger ids live 9, 0 field mismatch(es) → OK
+17:36:05 verify PG Retail Partner: 3/3 in ledger, live 3, ledger ids live 3, 0 field mismatch(es) → OK
+17:36:08 verify PG Mechanic: 8/8 in ledger, live 8, ledger ids live 8, 0 field mismatch(es) → OK
+17:36:11 verify PG Seasonal Window: 14/14 in ledger, live 14, ledger ids live 14, 0 field mismatch(es) → OK
+17:36:14 verify PG Policy: 23/23 in ledger, live 23, ledger ids live 23, 0 field mismatch(es) → OK
+17:36:17 verify PG AI Settings: 10/10 in ledger, live 10, ledger ids live 10, 0 field mismatch(es) → OK
+17:36:20 verify PG Brand: 6/6 in ledger, live 6, ledger ids live 6, 0 field mismatch(es) → OK
+17:36:23 verify PG SKU: 24/24 in ledger, live 24, ledger ids live 24, 0 field mismatch(es) → OK
+17:36:26 verify PG Authority Matrix: 7/7 in ledger, live 7, ledger ids live 7, 0 field mismatch(es) → OK
+17:36:29 verify PG Person: 18/18 in ledger, live 18, ledger ids live 18, 0 field mismatch(es) → OK
+17:36:32 verify PG Store: 28/28 in ledger, live 28, ledger ids live 28, 0 field mismatch(es) → OK
+17:36:35 verify PG Trade Budget: 6/6 in ledger, live 6, ledger ids live 6, 0 field mismatch(es) → OK
+17:36:38 verify PG Support Envelope: 7/7 in ledger, live 7, ledger ids live 7, 0 field mismatch(es) → OK
+17:36:53 verify PG ERP Invoice: 936/936 in ledger, live 936, ledger ids live 936, 0 field mismatch(es) → OK
+17:37:50 verify PG Sell-Out: 3744/3744 in ledger, live 3744, ledger ids live 3744, 0 field mismatch(es) → OK
+17:38:14 verify PG Envelope Request: 8/8 in ledger, live 8, 0 field mismatch(es), at target 8/8 → OK
+17:39:26 verify PG Promotion: 24/24 in ledger, live 24, 0 field mismatch(es), at target 24/24 → OK
+17:39:32 verify PG Promotion Line: 244/244 in ledger, live 244, ledger ids live 244, 0 field mismatch(es) → OK
+17:39:35 verify PG Store Readiness: 42/42 in ledger, live 42, ledger ids live 42, 0 field mismatch(es) → OK
+17:39:38 verify PG Store Visit: 86/86 in ledger, live 86, ledger ids live 86, 0 field mismatch(es) → OK
+17:39:41 verify PG Evidence: 79/79 in ledger, live 79, ledger ids live 79, 0 field mismatch(es) → OK
+17:39:44 verify PG Scorecard: 5/5 in ledger, live 5, ledger ids live 5, 0 field mismatch(es) → OK
+17:40:20 verify PG Claim: 12/12 in ledger, live 12, 0 field mismatch(es), at target 12/12 → OK
+17:40:23 verify PG Claim Document: 12/12 in ledger, live 12, ledger ids live 12, 0 field mismatch(es) → OK
+17:40:26 verify PG Settlement: 14/14 in ledger, live 14, ledger ids live 14, 0 field mismatch(es) → OK
+17:40:29 verify PG Claim Line: 26/26 in ledger, live 26, ledger ids live 26, 0 field mismatch(es) → OK
+17:40:32 verify PG Match Result: 26/26 in ledger, live 26, ledger ids live 26, 0 field mismatch(es) → OK
+17:40:44 verify PG Claim Pack: 4/4 in ledger, live 4, 0 field mismatch(es), at target 4/4 → OK
+17:40:47 verify PG Agent Run: 37/37 in ledger, live 37, ledger ids live 37, 0 field mismatch(es) → OK
+17:40:50 verify PG AI Output: 7/7 in ledger, live 7, ledger ids live 7, 0 field mismatch(es) → OK
+17:40:53 verify PG Claim Pack Line: 4/4 in ledger, live 4, ledger ids live 4, 0 field mismatch(es) → OK
+17:41:08 verify PG Dispute: 5/5 in ledger, live 5, 0 field mismatch(es), at target 5/5 → OK
+17:41:11 verify PG Activity Log: 118/118 in ledger, live 118, ledger ids live 118, 0 field mismatch(es) → OK
+17:41:11 summary {"flows":34,"created":0,"adopted":0,"waitingOnDependencies":0,"failed":0,"processesAtTarget":48,"processesBlocked":0,"verifyNotOk":[]}
+exit 0
