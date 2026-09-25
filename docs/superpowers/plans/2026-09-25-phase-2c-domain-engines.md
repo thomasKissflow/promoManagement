@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Project root: `/Users/thomas/Documents/Kissflow Projects/POC/Promotion Management`. The app lives in `app/`; **run every command from `app/`**. Git branch `phase-2-ui`. HEAD when this plan was written: `80d6543` (plan 2B being executed: Tasks 1–7 committed, including the controller's `COLLECTION_KEYS` fix `7136e69`). Reconciled with the 2B seed at `5a99472` (2B Task 8b, DECISIONS D18: sell-out behind every fully accepted price-off line, two scorecard dates, the Settler's stored confidence, the Budget Guardian's `maxLineCutShare`) and its fix round `cee6cc2` (Dunefresh never sells more per store than Palmgate). **2C starts only after plan 2B's Task 12 is committed** (Task 1 Step 1 checks this).
+- Project root: `/Users/thomas/Documents/Kissflow Projects/POC/Promotion Management`. The app lives in `app/`; **run every command from `app/`**. Git branch `phase-2-ui`. HEAD when this plan was written: `80d6543` (plan 2B being executed: Tasks 1–7 committed, including the controller's `COLLECTION_KEYS` fix `7136e69`). Reconciled with the 2B seed at `5a99472` (2B Task 8b, DECISIONS D18: sell-out behind every fully accepted price-off line, two scorecard dates, the Settler's stored confidence, the Budget Guardian's `maxLineCutShare`) and its fix round `cee6cc2` (Dunefresh never sells more per store than Palmgate). Re-verified against 2B's final-review fix pass at `9042a61`. **2C starts only after plan 2B's Task 12 is committed** (Task 1 Step 1 checks this).
 - Dev server: `http://127.0.0.1:5192`, `strictPort: true` (not needed by this plan: no UI work).
 - Kissflow build conventions (master.md §6.12) stay as they are: Vite `base: ""`, `resolve.dedupe`, `dist/manifest.json`, zip < 5 MB.
 - Money is AED as a plain `number`; it is formatted only by `formatAed` (`lib/format.ts`) in the UI. Engine reason strings format numbers with `n()` from `src/domain/engines/common.ts` (thousands separators, no currency symbol logic).
@@ -21,7 +21,7 @@
 - Every commit uses exactly this form (the trailer is the only attribution line; no other Co-Authored-By):
   `git -c user.name="Thomas" -c user.email="thomas@kissflow.com" commit -m "<subject>" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"`
 - Unit tests: Vitest, `environment: "node"`, files `src/**/*.test.{ts,tsx}` (2B Task 1 widened the include). No DOM in unit tests. Import alias `@/` → `app/src`.
-- **Module rules (spec §3):** `src/domain/engines/` is pure: no `window`, `localStorage`, `fetch`, `Date.now()`, `new Date()` without an argument, or `Math.random()`; it never imports `services/`, `seed/`, `demo/`, `shell/`, `app/` or React, and imports from `@/ui/…` only with `import type`. Engines may import `@/domain/types` and `@/lib/time` (pure). **Tests** may import `@/seed/world` (`buildSeedWorld()`, a fresh deep copy each call; mutate the copy freely). Task 11's `purity.test.ts` enforces this.
+- **Module rules (spec §3):** `src/domain/engines/` is pure: no `window`, `localStorage`, `fetch`, `Date.now()`, `new Date()` without an argument, or `Math.random()`; it never imports `services/`, `seed/`, `demo/`, `shell/`, `app/`, `ui/` or React. Engines import only `@/domain/types`, `@/lib/time` (pure) and each other; 2B's `src/domain/imports.test.ts` fails on any other import from `src/domain/`. **Tests** may import `@/seed/world` (`buildSeedWorld()`, a fresh deep copy each call; mutate the copy freely). Task 11's `purity.test.ts` enforces this.
 - **Time:** every "now" is an `asOf` argument in canonical Dubai form `YYYY-MM-DDTHH:mm:ss+04:00` (the demo clock's `nowIso()`); canonical strings compare chronologically, so engines compare them as strings. Window and period ends are the last day, inclusive, stored as 00:00 of that day.
 - **Conventions shared with the 2B seed (binding):** committed = `COMMITTING_STATUSES` (approved + pending + closed); a sell-out week counts toward a window when its `weekStart` falls inside it (inclusive days); the authority matrix applies the most demanding matching row.
 - **Stored facts only:** engines derive and never write. Envelope %, confidence, uplift, baseline, ROI, variance and shortfall are computed here and never stored (2B rule). Stored agent decisions (AgentRun records) are not re-derived.
@@ -34,7 +34,7 @@
 |---|---|
 | `@/domain/types` (2B Task 3) | `World`, `Id`, `Promotion` (`status`, `stage`, `plannedSpend`, `requestedSpend`, `mechanicIds`, `storeIds`, `partnerId`, `principalId`, `envelopeId`, `start`, `end`, `approvals`, `createdAt`, `partnerCommitment`, `proposalAgreedAt`, `objective`, `successMetric`, `brandId`), `PromotionLine` (`mechanicId`, `skuId`, `storeId`, `plannedQty`, `unitRate`, `plannedSpend`, `targetQty`), `SupportEnvelope` (`cap`), `COMMITTING_STATUSES`, `ClaimLine` (`claimedQty`, `claimedAmount`, `acceptedAmount`, `disputedAmount`, `recoveredAmount`, `writtenOffAmount`, `promotionLineIds`, `retailerRef`, `periodStart`, `periodEnd`, `storeIds`), `Claim` (`receivedAt`, `status`, `intakeConfidence`, `documentTotal`, `sourceDocumentName`), `Evidence` (`verdicts`, `override`, `geofence`, `source`, `capturedAt`, `lat`, `lng`), `EvidenceCheck`, `StoreVisit`, `StoreReadiness`, `Settlement` (`allocations`, `status`), `Dispute` (`claimLineId`, `amount`, `raisedAt`), `Scorecard` (`status`, `finalisedAt`), `ClaimPack`, `Mechanic.claimRule` (`formula`, `tolerancePct`, `evidence`, `qtyUnit`), `ClaimFormula`, `ClaimCalcRule`, `AuthorityRule`, `ApprovalStep`, `PartnerTier`, `Policy` (`evidenceCoverageThreshold`, `envelopeWarnPct`, `envelopeHoldPct`, `geofenceRadiusM`), `AgentPolicy` (`enabled`, `values`) |
 | `@/lib/time` (2B Task 4) | `DAY_MS`, `addDays(iso, days)`, `dubaiDayIndex(ms)` |
-| `@/ui/signature/geometry` (2A, type-only) | `CheckState` (`"pass" \| "warn" \| "fail"`), `EnvelopeTone` (`"normal" \| "attention" \| "critical"`) |
+| `@/domain/types` (moved there by 2B's final-review fix pass; `@/ui/signature/geometry` re-exports them for the UI) | `CheckState` (`"pass" \| "warn" \| "fail"`), `EnvelopeTone` (`"normal" \| "attention" \| "critical"`) |
 | `@/seed/world` (2B Task 8, tests only) | `buildSeedWorld(): World` — the unshifted seed around `DEMO_DESIGN_NOW = "2026-09-24T09:00:00+04:00"` |
 
 **The approval seam.** 2B's `promotions.approveFunds(id, { byPersonId, note, next: "authority" | "none" })` takes `next` "from the 2C authority engine". 2C produces it as `authorityForPromotion(promotion, world).next`. The same decision carries the Kissflow routing helpers of blueprint v1 (branch `phase-3-backend`, WF-02): `authorityRequired` (the Number 0/1 that `Authority_Required = 1` reads; never blank) and `requiredLevel` (`Required_Authority_Level`). Likewise `claimPacks.submit(id, { amount })` takes `claimPackFigures(world, id).amount`.
@@ -111,7 +111,7 @@ index.ts                     T11 the barrel 2D/2E/2F import from
 purity.test.ts, story.test.ts T11 spec §3 guard; story reproduction over the 2B seed
 ```
 
-**Test counts.** Plan 2B ends at **211** unit tests (206 as planned plus 5 from its Task 8b and fix round). After each 2C task the full `npx vitest run` total is: T1 228 · T2 243 · T3 255 · T4 263 · T5 270 · T6 279 · T7 293 · T8 304 · T9 318 · T10 334 · T11 **350** (139 new, all in `src/domain/engines`). Playwright is unchanged (22).
+**Test counts.** Plan 2B ends at **294** unit tests (212 after its Task 12, plus 82 from its final-review fix pass, `9042a61`). After each 2C task the full `npx vitest run` total is: T1 311 · T2 326 · T3 338 · T4 346 · T5 353 · T6 362 · T7 376 · T8 387 · T9 401 · T10 417 · T11 **433** (139 new, all in `src/domain/engines`). Playwright is unchanged (24).
 
 ---
 
@@ -122,7 +122,7 @@ purity.test.ts, story.test.ts T11 spec §3 guard; story reproduction over the 2B
 - Test: `src/domain/engines/common.test.ts`, `src/domain/engines/envelope.test.ts`, `src/domain/engines/authority.test.ts`
 
 **Interfaces:**
-- Consumes (2B): `World`, `Id`, `Policy`, `Promotion`, `SupportEnvelope`, `AuthorityRule`, `ApprovalStep`, `PartnerTier`, `COMMITTING_STATUSES` (`@/domain/types`); `DAY_MS` (`@/lib/time`); type `CheckState`, `EnvelopeTone` (`@/ui/signature/geometry`); tests use `buildSeedWorld()` (`@/seed/world`).
+- Consumes (2B): `World`, `Id`, `Policy`, `Promotion`, `SupportEnvelope`, `AuthorityRule`, `ApprovalStep`, `PartnerTier`, `COMMITTING_STATUSES` (`@/domain/types`); `DAY_MS` (`@/lib/time`); types `CheckState`, `EnvelopeTone` (`@/domain/types`); tests use `buildSeedWorld()` (`@/seed/world`).
 - Produces:
   - `common.ts`: `sum(xs: readonly number[]): number`, `round(x: number, dp = 0): number` (half away from zero), `clamp(x, lo, hi)`, `pct(share): number` (whole percent), `inWindow(iso, start, end): boolean` (end day inclusive), `weekInWindow(weekStart, start, end): boolean`, `daysBetween(a, b): number`, `periodsOverlap(aStart, aEnd, bStart, bEnd): boolean`, `CHECK_SCORE: Record<CheckState, number>` (pass 1, warn 0.5, fail 0), `n(x: number): string` ("14,200").
   - `envelope.ts`: `type EnvelopeWorld = Pick<World, "promotions" | "claims" | "claimLines" | "settlements">`; `interface EnvelopePosition { envelopeId; cap; committed; claimed; settled; available; utilisation; preview; committedWithPreview; availableWithPreview; utilisationWithPreview; tone: EnvelopeTone; committingPromotionIds: Id[] }`; `interface EnvelopeThresholds { warnPct; holdPct }`; `DEFAULT_ENVELOPE_THRESHOLDS` (0.9 / 1); `thresholdsFromPolicy(p)`; `envelopeTone(usedShare, t?)`; `isCommitting(p)`; `previewAmount(p)`; `envelopePosition(env, w, opts?: { preview?; thresholds? }): EnvelopePosition`; `envelopeWithPlan(p, envelopes, w, thresholds?): EnvelopePosition`.
@@ -131,7 +131,7 @@ purity.test.ts, story.test.ts T11 spec §3 guard; story reproduction over the 2B
 - [ ] **Step 1: Confirm plan 2B is complete**
 
 Run: `git log --oneline -8 && npx vitest run 2>&1 | tail -4`
-Expected: the log contains 2B's last task commit, `feat(app): services provider and query hooks; placeholders and /dev/data show live seed data` (later docs or fix commits are fine), and `Tests  211 passed (211)`. If the total differs, stop and report it: this plan's totals and seed values assume plan 2B as written, including its Task 8b (seed reconciliation, `5a99472`, and its fix round `cee6cc2`).
+Expected: the log contains 2B's last task commit, `feat(app): services provider and query hooks; placeholders and /dev/data show live seed data` (later docs or fix commits are fine, including the final-review fix pass `chore: final-review minors`), and `Tests  294 passed (294)`. If the total differs, stop and report it: this plan's totals and seed values assume plan 2B as written, including its Task 8b (seed reconciliation, `5a99472`, and its fix round `cee6cc2`) and its final-review fix pass (`52dd6c8`…`9042a61`).
 
 - [ ] **Step 2: Write the failing tests**
 
@@ -290,8 +290,8 @@ Expected: FAIL — `Failed to resolve import "./common"` (and `"./envelope"`, `"
 `src/domain/engines/common.ts`:
 ```ts
 // Small pure helpers shared by the 2C engines. No I/O and no clock: every "now" is passed in.
+import type { CheckState } from "@/domain/types";
 import { DAY_MS } from "@/lib/time";
-import type { CheckState } from "@/ui/signature/geometry";
 
 export const sum = (xs: readonly number[]): number => xs.reduce((a, b) => a + b, 0);
 
@@ -334,8 +334,7 @@ export const n = (x: number): string => x.toLocaleString("en-US", { maximumFract
 `src/domain/engines/envelope.ts`:
 ```ts
 // Envelope maths (BR1, BR2). Committed, claimed, settled and available are never stored; they are derived here.
-import { COMMITTING_STATUSES, type Id, type Policy, type Promotion, type SupportEnvelope, type World } from "@/domain/types";
-import type { EnvelopeTone } from "@/ui/signature/geometry";
+import { COMMITTING_STATUSES, type EnvelopeTone, type Id, type Policy, type Promotion, type SupportEnvelope, type World } from "@/domain/types";
 import { sum } from "./common";
 
 export type EnvelopeWorld = Pick<World, "promotions" | "claims" | "claimLines" | "settlements">;
@@ -490,7 +489,7 @@ export function authorityForPromotion(p: Pick<Promotion, "plannedSpend" | "mecha
 - [ ] **Step 5: Verify**
 
 Run: `npx vitest run src/domain/engines && npx vitest run && npm run typecheck`
-Expected: 17 passed in `src/domain/engines` (common 5, envelope 6, authority 6); 228 in total; typecheck clean.
+Expected: 17 passed in `src/domain/engines` (common 5, envelope 6, authority 6); 311 in total; typecheck clean.
 
 - [ ] **Step 6: Commit**
 
@@ -643,8 +642,7 @@ Arithmetic to check while typing: display 11 stores × (112 ÷ 14 = 8 weeks) × 
 `src/domain/engines/claimCalc.ts`:
 ```ts
 // Claim calculation per mechanic with tolerance (BR13). One formula per ClaimFormula; the proof decides the quantity.
-import type { ClaimFormula, PromotionLine } from "@/domain/types";
-import type { CheckState } from "@/ui/signature/geometry";
+import type { CheckState, ClaimFormula, PromotionLine } from "@/domain/types";
 import { n, round, sum } from "./common";
 
 export interface ClaimCalcInput {
@@ -826,7 +824,7 @@ export function claimAnomalies(w: AnomalyWorld, claimId: Id): Anomaly[] {
 - [ ] **Step 4: Verify**
 
 Run: `npx vitest run src/domain/engines && npx vitest run && npm run typecheck`
-Expected: 32 passed in `src/domain/engines` (claimCalc 9, anomalies 6 added); 243 in total; typecheck clean.
+Expected: 32 passed in `src/domain/engines` (claimCalc 9, anomalies 6 added); 326 in total; typecheck clean.
 
 - [ ] **Step 5: Commit**
 
@@ -1011,8 +1009,7 @@ export function capturedInWindow(capturedAt: string, p: Pick<Promotion, "start" 
 `src/domain/engines/evidenceGate.ts`:
 ```ts
 // Evidence gate (BR6 "no payout without evidence") and the execution live status (a Rules sentence, not AI).
-import type { ClaimCalcRule, Evidence, EvidenceCheck, Id, Promotion, StoreVisit } from "@/domain/types";
-import type { CheckState } from "@/ui/signature/geometry";
+import type { CheckState, ClaimCalcRule, Evidence, EvidenceCheck, Id, Promotion, StoreVisit } from "@/domain/types";
 import { round } from "./common";
 import { capturedInWindow } from "./geofence";
 
@@ -1135,7 +1132,7 @@ export function executionStatus(p: Pick<Promotion, "id" | "storeIds" | "start" |
 - [ ] **Step 4: Verify**
 
 Run: `npx vitest run src/domain/engines && npx vitest run && npm run typecheck`
-Expected: 44 passed in `src/domain/engines` (geofence 4, evidenceGate 8 added); 255 in total; typecheck clean.
+Expected: 44 passed in `src/domain/engines` (geofence 4, evidenceGate 8 added); 338 in total; typecheck clean.
 
 - [ ] **Step 5: Commit**
 
@@ -1241,8 +1238,7 @@ Confidence check while typing: display 0.3 × 1 + 0.3 × 0.5 + 0.2 × 1 + 0.2 ×
 ```ts
 // Match with confidence (F8 rules half): the triple check per claim line (plan · evidence · ERP invoice) plus the
 // mechanic's claim calculation, and a confidence computed by code from which checks pass.
-import type { ClaimLine, Id, Policy, World } from "@/domain/types";
-import type { CheckState } from "@/ui/signature/geometry";
+import type { CheckState, ClaimLine, Id, Policy, World } from "@/domain/types";
 import { findDuplicateOf } from "./anomalies";
 import { calculateClaim, planTotals, type ClaimCalcResult } from "./claimCalc";
 import { CHECK_SCORE, n, periodsOverlap, round, sum, weekInWindow } from "./common";
@@ -1373,7 +1369,7 @@ export function matchClaim(w: MatchWorld, claimId: Id, policy?: Policy): LineMat
 - [ ] **Step 4: Verify**
 
 Run: `npx vitest run src/domain/engines && npx vitest run && npm run typecheck`
-Expected: 52 passed in `src/domain/engines` (matching 8 added); 263 in total; typecheck clean.
+Expected: 52 passed in `src/domain/engines` (matching 8 added); 346 in total; typecheck clean.
 
 - [ ] **Step 5: Commit**
 
@@ -1669,7 +1665,7 @@ export function upliftReview(w: UpliftWorld, promotionId: Id, opts: UpliftOption
 - [ ] **Step 4: Verify**
 
 Run: `npx vitest run src/domain/engines && npx vitest run && npm run typecheck`
-Expected: 59 passed in `src/domain/engines` (uplift 7 added); 270 in total; typecheck clean.
+Expected: 59 passed in `src/domain/engines` (uplift 7 added); 353 in total; typecheck clean.
 
 - [ ] **Step 5: Commit**
 
@@ -1940,7 +1936,7 @@ export function forecastPromotion(w: ForecastWorld, promotionId: Id, opts: { asO
 - [ ] **Step 4: Verify**
 
 Run: `npx vitest run src/domain/engines && npx vitest run && npm run typecheck`
-Expected: 68 passed in `src/domain/engines` (forecast 9 added); 279 in total; typecheck clean.
+Expected: 68 passed in `src/domain/engines` (forecast 9 added); 362 in total; typecheck clean.
 
 - [ ] **Step 5: Commit**
 
@@ -2317,7 +2313,7 @@ export function rulesVerdict(i: RulesVerdictInput): RulesVerdictResult {
 - [ ] **Step 4: Verify**
 
 Run: `npx vitest run src/domain/engines && npx vitest run && npm run typecheck`
-Expected: 82 passed in `src/domain/engines` (fundsRisk 5, bounce 5, rulesVerdict 4 added); 293 in total; typecheck clean.
+Expected: 82 passed in `src/domain/engines` (fundsRisk 5, bounce 5, rulesVerdict 4 added); 376 in total; typecheck clean.
 
 - [ ] **Step 5: Commit**
 
@@ -2661,7 +2657,7 @@ export function claimPackFigures(w: ClaimPackWorld, claimPackId: Id, minEvidence
 - [ ] **Step 4: Verify**
 
 Run: `npx vitest run src/domain/engines && npx vitest run && npm run typecheck`
-Expected: 93 passed in `src/domain/engines` (cockpit 8, claimPack 3 added); 304 in total; typecheck clean.
+Expected: 93 passed in `src/domain/engines` (cockpit 8, claimPack 3 added); 387 in total; typecheck clean.
 
 - [ ] **Step 5: Commit**
 
@@ -3029,7 +3025,7 @@ export function exceptionRecheck(w: ExceptionWorld, lineId: Id, policy: AgentPol
 - [ ] **Step 4: Verify**
 
 Run: `npx vitest run src/domain/engines && npx vitest run && npm run typecheck`
-Expected: 107 passed in `src/domain/engines` (claimIntake 3, settler 6, exceptionRecheck 5 added); 318 in total; typecheck clean.
+Expected: 107 passed in `src/domain/engines` (claimIntake 3, settler 6, exceptionRecheck 5 added); 401 in total; typecheck clean.
 
 - [ ] **Step 5: Commit**
 
@@ -3420,7 +3416,7 @@ export function deadlineShepherd(promotionId: Id, w: Pick<World, "storeReadiness
 - [ ] **Step 4: Verify**
 
 Run: `npx vitest run src/domain/engines && npx vitest run && npm run typecheck`
-Expected: 123 passed in `src/domain/engines` (budgetGuardian 6, evidenceChaser 5, deadlineShepherd 5 added); 334 in total; typecheck clean.
+Expected: 123 passed in `src/domain/engines` (budgetGuardian 6, evidenceChaser 5, deadlineShepherd 5 added); 417 in total; typecheck clean.
 
 - [ ] **Step 5: Commit**
 
@@ -3692,7 +3688,7 @@ export * from "./agents/deadlineShepherd";
 - [ ] **Step 4: Verify**
 
 Run: `npx vitest run src/domain/engines && npx vitest run && npm run typecheck && npm run build`
-Expected: 139 passed in `src/domain/engines` (purity 2, story 14 added); 350 in total; typecheck clean; the build succeeds (nothing imports the engines yet, so the bundle size is unchanged).
+Expected: 139 passed in `src/domain/engines` (purity 2, story 14 added); 433 in total; typecheck clean; the build succeeds (nothing imports the engines yet, so the bundle size is unchanged).
 
 - [ ] **Step 5: Commit**
 
@@ -3708,7 +3704,7 @@ git -c user.name="Thomas" -c user.email="thomas@kissflow.com" commit -m "test(do
 
 **Compiled and run.** Every code block in this plan was run before it was written down, twice: (1) a copy of `app/` at `da4531c` with 2B's code applied from its plan text (Tasks 1 and 3–9: types, time helpers, the whole seed, `shiftWorld`; Tasks 2 and 10–12 touch nothing the engines read) plus these files; (2) the committed 2B code at `80d6543` (Tasks 1–7 as executed) plus 2B plan Tasks 8–9 plus these files, extracted back out of this document: `npx vitest run` 316/316 (179 from 2A/2B + 137 new), `tsc -b` clean, and the extracted engine files are byte-identical to the tested ones. The tasks were also replayed one at a time in a second copy (only Tasks 1…N present): after each task the engines suite reads 17 · 32 · 44 · 52 · 59 · 68 · 82 · 93 · 107 · 122 · 137 and typecheck is clean, so no task depends on a later one (those runs predate the reconciliation below).
 
-**Reconciled with the 2B seed (2B Task 8b, DECISIONS D18).** After 2B committed `5a99472` (Tasks 1–8 and 8b: 180 unit tests), every file this plan creates was extracted from this document into a copy of `app/` at that commit: `npx vitest run` 319/319 (180 + 139 new), `tsc -b` clean. Replayed one task at a time (only Tasks 1…N present), the engines suite reads 17 · 32 · 44 · 52 · 59 · 68 · 82 · 93 · 107 · 123 · 139 with typecheck clean after each, so no task depends on a later one. After 2B's Tasks 9–10 and the Task 8b fix round (`cee6cc2`: Dunefresh claimed cases set at a supermarket level, never above Palmgate per store; claimed amounts unchanged) the same extraction at `cee6cc2` (197 unit tests) gives 336/336 (197 + 139) with `tsc -b` clean, and the replay again reads 17 · 32 · 44 · 52 · 59 · 68 · 82 · 93 · 107 · 123 · 139; no asserted value changed. With 2B complete (211 tests) the totals are 228 … 350.
+**Reconciled with the 2B seed (2B Task 8b, DECISIONS D18).** After 2B committed `5a99472` (Tasks 1–8 and 8b: 180 unit tests), every file this plan creates was extracted from this document into a copy of `app/` at that commit: `npx vitest run` 319/319 (180 + 139 new), `tsc -b` clean. Replayed one task at a time (only Tasks 1…N present), the engines suite reads 17 · 32 · 44 · 52 · 59 · 68 · 82 · 93 · 107 · 123 · 139 with typecheck clean after each, so no task depends on a later one. After 2B's Tasks 9–10 and the Task 8b fix round (`cee6cc2`: Dunefresh claimed cases set at a supermarket level, never above Palmgate per store; claimed amounts unchanged) the same extraction at `cee6cc2` (197 unit tests) gives 336/336 (197 + 139) with `tsc -b` clean, and the replay again reads 17 · 32 · 44 · 52 · 59 · 68 · 82 · 93 · 107 · 123 · 139; no asserted value changed. **Re-verified against 2B's final-review fix pass** (`9042a61`, 294 unit tests: integrity-checked writes, a content-fingerprint `SEED_VERSION`, the seeded Exception Worker runs' `undo` set to null, and `CheckState` / `EnvelopeTone` moved into `@/domain/types`): the same extraction gives 433/433 (294 + 139) with `tsc -b` clean, after the one plan change it needed (the five engine files that imported those two types from `@/ui/signature/geometry` now import them from `@/domain/types`, which 2B's `src/domain/imports.test.ts` requires). No asserted value changed; Summer Chill's Act 5 and Ramadan's Act 6 values are identical. With 2B complete (294 tests) the totals are 311 … 433.
 
 **Spec coverage (roadmap row 2C and the brief):**
 - envelope maths, committed / claimed / settled / available, "with this plan" preview, tone thresholds → T1 `envelope.ts`
@@ -3726,7 +3722,7 @@ git -c user.name="Thomas" -c user.email="thomas@kissflow.com" commit -m "test(do
 
 **Placeholder scan:** no TBD, TODO, "similar to Task N" or undefined references; every code step is complete; every expected value was produced by running the code.
 
-**Type consistency with 2B:** field names used exactly as 2B Task 3 defines them (e.g. `ClaimLine.recoveredAmount`, `Evidence.override.check`, `AgentPolicy.values`, `Policy.evidenceCoverageThreshold`, `StoreReadiness.confirmBy`, `Scorecard.finalisedAt`, `SellOutWeek.weekStart`, `ErpInvoice.lines[].qty`); `buildSeedWorld` from `@/seed/world`; `addDays`, `dubaiDayIndex`, `DAY_MS` from `@/lib/time`; `CheckState` and `EnvelopeTone` type-only from `@/ui/signature/geometry`. Names across 2C tasks match their Interfaces blocks (`MatchWorld`, `LineMatch`, `EnvelopePosition`, `DecisionBase`, `ForecastWorld`, `learnReturns`, `claimPackFigures`, …).
+**Type consistency with 2B:** field names used exactly as 2B Task 3 defines them (e.g. `ClaimLine.recoveredAmount`, `Evidence.override.check`, `AgentPolicy.values`, `Policy.evidenceCoverageThreshold`, `StoreReadiness.confirmBy`, `Scorecard.finalisedAt`, `SellOutWeek.weekStart`, `ErpInvoice.lines[].qty`); `buildSeedWorld` from `@/seed/world`; `addDays`, `dubaiDayIndex`, `DAY_MS` from `@/lib/time`; `CheckState` and `EnvelopeTone` from `@/domain/types` (2B's final-review fix pass moved them out of `ui/`). Names across 2C tasks match their Interfaces blocks (`MatchWorld`, `LineMatch`, `EnvelopePosition`, `DecisionBase`, `ForecastWorld`, `learnReturns`, `claimPackFigures`, …).
 
 **Arithmetic verified (from the seed code in plan 2B):** 99,400 + 78,000 + 100,000 = 277,400 · 11 × 8 × 1,500 = 132,000 and 3 × 12,000 = 36,000 · 36,000 + 22,800 = 58,800 · 1,720,000 + 610,000 = 2,330,000 = 97.08% of 2,400,000 · 2,290,000 = 95.42% · 2,513,400 ÷ 2,130,000 = 1.18 · 22,800 + 277,400 + 144,000 = 444,200 · 19,600 + 58,800 = 78,400 · 8,000 + 24,000 + 22,800 = 54,800 · claim cycle 46.45 ÷ 11 = 4.22 → 4.2 · (1,431,050 − 44,000) ÷ 1,431,050 = 96.93% · Summer Chill 43,500 − 32,477.47 = 11,022.53; − 2,551.27 − 860.30 = 7,610.96 · Ramadan forecast 5,380.2 + 3,162.06 + 1,750.4 = 10,292.66 · risk 14.4 + 34.17 + 2.42 = 51 · overnight Settler 277,400 + 48,300 + 30,600 + 28,000 + 26,400 + 34,500 + 40,800 = 486,000 · Budget Guardian min(64,000 × 0.6 = 38,400, 2,330,000 − 2,160,000 = 170,000) → nearest 10,000 = 40,000 · reviewed before next 3 ÷ 4 = 0.75.
 
