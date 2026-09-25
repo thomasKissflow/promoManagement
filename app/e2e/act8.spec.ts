@@ -1,0 +1,138 @@
+import { expect, test } from "@playwright/test";
+import { atDesignInstant, expectFits, trackErrors } from "./helpers";
+import { approveRamadan, fastForwardDemoClock, submitRamadan } from "./story";
+
+test.beforeEach(async ({ page }) => atDesignInstant(page));
+
+const HOUR = 3_600_000;
+/** Accepted at the design instant (24 Sep, 09:00), the window closes 27 Sep at 18:00: 81 hours on. */
+const TO_REMINDER = 80 * HOUR;
+const TO_LOCK = 81 * HOUR;
+
+// Act 8 · "Terms and readiness", on Ramadan Hydration 2027 (carry R-3): Rania generates and sends the terms in Palmgate's
+// format, Faisal accepts and commits the gondola ends (Scheduled), the ERP stock check flags 2 stores short, a receipt
+// 24 cases short triggers a re-dispatch, and the Deadline Shepherd reminds at T−1h and locks at the deadline.
+test("Act 8 · Trade sends bilingual terms, Faisal accepts and commits the slots, readiness flags 2 stores short, and the Shepherd reminds then locks", async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors = trackErrors(page);
+  await submitRamadan(page);
+  await approveRamadan(page);
+
+  // Trade Marketing: the approved plan waits for its terms; generate, check the bilingual document, send.
+  await page.goto("/?as=trade#/trade/workspace");
+  await page.getByRole("region", { name: "Trade terms to send" }).getByRole("link", { name: /Ramadan Hydration 2027/ }).click();
+  await expect(page).toHaveURL(/#\/trade\/promotions\/PRM-2027-0007\?tab=terms$/);
+  const panel = page.getByRole("region", { name: "Trade terms" });
+  await expect(panel.getByRole("article", { name: "Trade terms TT-2027-0007" })).toContainText("Preview from the approved plan");
+  await panel.getByRole("button", { name: "Generate trade terms" }).click();
+  const doc = panel.getByRole("article", { name: "Trade terms TT-2027-0007" });
+  await expect(doc).toContainText("Draft");
+  await expect(doc).toContainText("Supplier promotion terms");
+  await expect(doc).toContainText("شروط العرض الترويجي للمورّد");
+  await expect(doc).toContainText("AED 610,000");
+  await expect(doc).toContainText("A gondola end in each of the 14 stores for 4 weeks from 8 Feb 2027");
+  await expect(doc.locator('[lang="ar"][dir="rtl"]').first()).toBeVisible();
+  await expect(doc).toContainText("من 8 فبراير 2027 إلى 9 مارس 2027");
+  await expect(doc).toContainText("AI wording · preview, connects in Phase 7");
+  await panel.getByRole("button", { name: "Send to Palmgate Hypermarkets" }).click();
+  await expect(panel).toContainText("waiting on Faisal Qureshi at Palmgate Hypermarkets");
+  await expect(page.getByRole("list", { name: "Promotion lifecycle" })).toContainText("Publish: current stage");
+
+  // Faisal: the terms on his desk, then accept and commit the gondola ends.
+  await page.goto("/?as=retail#/retail/desk");
+  await page.getByRole("region", { name: "Terms to accept" }).getByRole("link", { name: /Ramadan Hydration 2027/ }).click();
+  await expect(page).toHaveURL(/#\/retail\/terms\/TT-2027-0007$/);
+  await expect(page.getByRole("article", { name: "Trade terms TT-2027-0007" })).toContainText("Sent");
+  await page.getByLabel("Gondola-end slots you commit").fill("Gondola end in all 14 stores for the 4 weeks from 8 Feb 2027");
+  await page.getByRole("button", { name: "Accept terms and commit slots" }).click();
+  const accepted = page.getByRole("region", { name: "Terms accepted" });
+  await expect(accepted).toContainText("Ramadan Hydration 2027 is Scheduled");
+  await expect(accepted).toContainText("Order SO-2027-0007 recorded to the simulated ERP");
+  await expect(accepted).toContainText("Store quantities for 14 stores are open until 27 Sep 2026, 18:00 Dubai time");
+  await expect(page.getByRole("article", { name: "Trade terms TT-2027-0007" })).toContainText("Committed by Palmgate: Gondola end in all 14 stores for the 4 weeks from 8 Feb 2027");
+
+  // Readiness: planned cases against ERP stock, exactly 2 stores short and flagged.
+  await accepted.getByRole("link", { name: /Confirm store quantities/ }).click();
+  await expect(page).toHaveURL(/#\/retail\/readiness\/PRM-2027-0007$/);
+  const stock = page.getByRole("region", { name: "Stock check" });
+  await expect(stock).toContainText("2 stores short");
+  await expect(stock.getByRole("listitem")).toHaveCount(2);
+  await expect(stock).toContainText("Palmgate Al Ain");
+  await expect(stock).toContainText("Palmgate Ras Al Khaimah");
+  await expect(stock).toContainText("Simulated ERP");
+  const shepherd = page.getByRole("region", { name: "Deadline Shepherd" });
+  await expect(shepherd).toContainText("3 days 9 h left");
+  await expect(shepherd).toContainText("14 stores have not confirmed quantities.");
+
+  // Faisal confirms 13 stores and leaves Dubai Marina blank; a quantity is never blank and never below zero.
+  const quantities = page.getByRole("region", { name: "Store quantities" });
+  await quantities.getByLabel("Cases for Palmgate Deira").fill("-4");
+  await expect(quantities.getByRole("button", { name: /Confirm quantities for/ })).toBeDisabled();
+  await quantities.getByLabel("Cases for Palmgate Deira").fill("1200");
+  await quantities.getByLabel("Cases for Palmgate Dubai Marina").fill("");
+  await expect(quantities).toContainText("Palmgate Dubai Marina is left blank and stays open.");
+  await quantities.getByRole("button", { name: "Confirm quantities for 13 stores" }).click();
+  await expect(quantities.getByText(/Saved to the demo data/)).toBeVisible();
+  await expect(page.getByRole("region", { name: "Readiness figures" })).toContainText("13 of 14");
+  await expect(shepherd).toContainText("1 store has not confirmed quantities.");
+
+  // Receipt: Deira receives 24 cases short, which requests a re-dispatch.
+  await quantities.getByRole("tab", { name: "2 · Confirm receipt" }).click();
+  await quantities.getByLabel("Cases received at Palmgate Deira").fill("1176");
+  await quantities.getByRole("button", { name: "Confirm receipt for 13 stores" }).click();
+  const redispatch = page.getByRole("region", { name: "Re-dispatch" });
+  await expect(redispatch).toContainText("Palmgate Deira received 1,176 of 1,200 cases: 24 cases short. Re-dispatch requested from Crescent Bay.");
+
+  // Trade Marketing sees the plan Scheduled, with the Shepherd on the readiness tab.
+  await page.goto("/?as=trade#/trade/promotions/PRM-2027-0007?tab=readiness");
+  await expect(page.getByRole("heading", { level: 2, name: /Ramadan Hydration 2027/ })).toBeVisible();
+  await expect(page.getByText("Scheduled", { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole("list", { name: "Promotion lifecycle" })).toContainText("Readiness: current stage");
+
+  // The demo clock fast-forwards to T−1h: the Shepherd reminds, on the desk and on Readiness.
+  await fastForwardDemoClock(page, TO_REMINDER);
+  await page.goto("/?as=retail#/retail/desk");
+  const toConfirm = page.getByRole("region", { name: "Store quantities to confirm" });
+  await expect(toConfirm).toContainText("Reminder · closes in 1 h");
+  await expect(toConfirm).toContainText("Reminder: the window for Ramadan Hydration 2027 closes within the hour");
+  await toConfirm.getByRole("link", { name: /Ramadan Hydration 2027/ }).click();
+  await expect(page.getByRole("region", { name: "Deadline Shepherd" })).toContainText("Reminder: The window closes within 1 hour. 1 store has not confirmed quantities.");
+  await expect(page.getByRole("region", { name: "Deadline Shepherd" })).toContainText("Demo clock fast-forwarded 3 days 8 h");
+
+  // At 18:00 on 27 Sep the Shepherd locks the window and escalates Dubai Marina (tier A) to Trade Marketing, by name.
+  await fastForwardDemoClock(page, TO_LOCK);
+  const locked = page.getByRole("region", { name: "Deadline Shepherd" });
+  await expect(locked).toContainText("Window locked");
+  await expect(locked).toContainText("Window locked. 1 store has not confirmed quantities.");
+  await expect(locked).toContainText("Palmgate Dubai Marina is a tier A store.");
+  await expect(locked).toContainText("Escalated to Trade Marketing (Rania Aziz): Palmgate Dubai Marina is a tier A store and has not confirmed.");
+  await expect(locked).not.toContainText("st-pg-");
+  await page.getByRole("region", { name: "Store quantities" }).getByRole("tab", { name: "1 · Confirm quantities" }).click();
+  await expect(page.getByRole("region", { name: "Store quantities" })).toContainText("Locked, not confirmed");
+  await expect(page.getByLabel("Cases for Palmgate Dubai Marina")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Confirm quantities for/ })).toHaveCount(0);
+
+  // Faisal's screens on Ramadan work on a phone.
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ["/?as=retail#/retail/readiness/PRM-2027-0007", "/?as=retail#/retail/terms/TT-2027-0007"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 2 }).first()).toBeVisible();
+    expect({ path, ...(await expectFits(page)) }).toEqual({ path, overflowing: [], mainOverflows: false });
+  }
+  expect(errors).toEqual([]);
+});
+
+for (const width of [1280, 390]) {
+  test(`Terms, Readiness and the trade Terms tab fit a ${width}px screen`, async ({ page }) => {
+    test.setTimeout(90_000);
+    const errors = trackErrors(page);
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ["/?as=retail#/retail/terms", "/?as=retail#/retail/terms/TT-2026-0152", "/?as=retail#/retail/readiness", "/?as=retail#/retail/readiness/PRM-2026-0142", "/?as=trade#/trade/promotions/PRM-2026-0161?tab=terms", "/?as=trade#/trade/promotions/PRM-2026-0153?tab=readiness", "/?as=retail#/retail/desk"]) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 2 }).first()).toBeVisible();
+      await expect(page.locator('[role="status"][aria-label^="Loading"]')).toHaveCount(0);
+      expect({ path, ...(await expectFits(page)) }).toEqual({ path, overflowing: [], mainOverflows: false });
+    }
+    expect(errors).toEqual([]);
+  });
+}

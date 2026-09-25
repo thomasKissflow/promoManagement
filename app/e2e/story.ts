@@ -51,3 +51,27 @@ export async function submitRamadan(page: Page): Promise<void> {
   await review.getByRole("button", { name: "Submit for funds approval · AED 610,000" }).click();
   await expect(review.getByRole("region", { name: "Submitted" })).toContainText("Sent to funds approval");
 }
+
+/** Act 7, the short way: Arjun approves the funds step with a note (610K routes to the GM), then Tariq approves. Ramadan is at publish. */
+export async function approveRamadan(page: Page): Promise<void> {
+  await page.goto("/?as=finance#/finance/approvals/PRM-2027-0007");
+  const decision = page.getByRole("region", { name: "Funds decision: Ramadan Hydration 2027" });
+  await decision.getByRole("radio", { name: /Approve with note/ }).check();
+  await decision.getByRole("button", { name: "Start from the facts" }).click();
+  await decision.getByRole("button", { name: "Approve with note · AED 610,000" }).click();
+  await expect(decision.getByRole("region", { name: "Decision recorded" })).toContainText("Funds approved");
+  await page.goto("/?as=approver#/approver/decisions/PRM-2027-0007");
+  const brief = page.getByRole("region", { name: "Approval brief: Ramadan Hydration 2027" });
+  await brief.getByRole("radio", { name: /^Approve The plan/ }).check();
+  await brief.getByRole("button", { name: "Approve · AED 610,000" }).click();
+  await expect(brief.getByRole("region", { name: "Decision recorded" })).toContainText("now at Publish");
+}
+
+/**
+ * The demo clock's fast-forward (the presenter control in 2F): "now" moves, the world does not. The clock reads it at
+ * load, so the page reloads (a hash-only goto would keep the old clock).
+ */
+export async function fastForwardDemoClock(page: Page, ms: number): Promise<void> {
+  await page.evaluate((v) => window.localStorage.setItem("pg.demo.fastForwardMs", String(v)), ms);
+  await page.reload();
+}
