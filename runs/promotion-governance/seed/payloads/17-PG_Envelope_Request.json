@@ -394,6 +394,12 @@
    "create": {
     "Request_Title": "Halden FY27 H2 Support",
     "Request_Type": "New Envelope",
+    "Support_Envelope": {
+     "$ref": {
+      "flow": "PG Support Envelope",
+      "seedId": "env-er-2026-017"
+     }
+    },
     "Principal_Name": "Halden Beverages",
     "Requested_Amount": 2600000,
     "Proposed_Cap": 2600000,

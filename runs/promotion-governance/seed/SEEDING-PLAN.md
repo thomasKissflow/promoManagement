@@ -1,8 +1,11 @@
 # Phase 5 seeding plan: dry run (offline)
 
-**Status (2026-09-25):** the pipeline is built and runs end to end without calling Kissflow. It produces 34 payload files with **5,598 rows** in dependency order.
+**Status (2026-09-25):** the pipeline is built and runs end to end without calling Kissflow. It produces 34 payload files with **5,599 rows** in dependency order.
 
-**Validation: FAIL.** It reports 4,877 errors, and they come from **5 root causes**. Each one needs an IR or seed change, and each has a proposed fix below. Nothing in the IR or the seed was changed here.
+**Validation: PASS, with 0 errors and 0 warnings** (`build-payloads.mjs --strict` exits 0).
+- **Before the fix:** the first dry-run (ff45032) failed with 4,877 errors from **5 root causes**, plus 8 `step.scope` warnings and one type mismatch.
+- **The fix:** the controller ruled on each one. The IR, its slices and the map were fixed offline (decisions GATE-09 to GATE-15).
+- **Info items:** 8 `step.scope.accepted` (listed below) and 3 `flow.empty`.
 
 No Kissflow call was made, `.env` was never read, and nothing in the main checkout was written.
 
@@ -44,7 +47,7 @@ node tooling/kf/seed/build-payloads.mjs --strict   # same, exits 1 while validat
 | authorityRules | PG Authority Matrix | 7 | 5 rules. Set-valued mechanic/tier rules are expanded, one row per combination; `routeAuthority` semantics are kept exactly |
 | policies + agentPolicies | PG Policy | 23 | key/value rows (`policy.*`, `agent.<agent>.*`); raw values plus a unit text |
 | aiSettings | PG AI Settings | 10 | key/value rows; no secret, `key_status` only (I7) |
-| tradeBudgets, supportEnvelopes | PG Trade Budget, PG Support Envelope | 12 | envelope positions from `envelopePosition()`; Approved + Pending is checked against the engine's `committed` |
+| tradeBudgets, supportEnvelopes (+ requestedEnvelopes) | PG Trade Budget, PG Support Envelope | 6 + 7 | envelope positions from `envelopePosition()`; Approved + Pending is checked against the engine's `committed`. The 7th envelope, `env-er-2026-017`, is the **Requested** row for the pending New Envelope request ER-2026-017 (GATE-13, ARCH-08), derived from the request |
 | envelopeRequests | PG Envelope Request (process) | 8 | step walk |
 | promotions + tradeTerms + nextCycleRecommendations | PG Promotion (process) | 24 | terms, acceptance and next-cycle lineage are merged in (ent-trade-terms, ent-next-cycle-recommendation) |
 | promotionLines, storeReadiness, storeVisits, evidence, scorecards | 5 dataforms | 456 | |
@@ -54,34 +57,52 @@ node tooling/kf/seed/build-payloads.mjs --strict   # same, exits 1 while validat
 | claimPacks + paymentConfirmations | PG Claim Pack (process) + PG Claim Pack Line | 4 + 4 | one pack line per promotion |
 | disputes | PG Dispute (board) | 5 | card created, then moved along the designed transitions |
 | agentRuns, aiOutputs, activity | 3 dataforms | 162 | soft keys: Record_Type, Record_Id (`$kfId`) and Record_Number |
-| erpInvoices, sellOut | PG ERP Invoice, PG Sell-Out | 936 + 3,744 | **seeded** (blueprint ARCH-24: simulated facts are dataforms labelled `Is_Simulated`). Blocked by gaps 1 and 2 |
+| erpInvoices, sellOut | PG ERP Invoice, PG Sell-Out | 936 + 3,744 | **seeded** (blueprint ARCH-24: simulated facts are dataforms labelled `Is_Simulated`). Both are per retail partner, with Store left blank (GATE-09 / GATE-10) |
 | aiConversations | — | 0 | **not seeded**: the seed has 0 records; the copilot writes them at runtime |
 
 **Flows left empty (no seed source):** PG Envelope Allocation, PG Plan Change and PG AI Conversation.
 
 Every seed field that is not written is listed with its reason in `validation.json → seedFieldsNotWritten`. Every writable IR field left unmapped is listed per flow in `irFieldsNotMapped`.
 
-**Order** (IR references plus the soft keys actually used, tie-broken by IR build wave):
+**Order** (IR references plus the soft keys actually used, tie-broken by IR build wave; unchanged by the fix):
 
 Principal → Category → Retail Partner → Mechanic → Seasonal Window → Policy → AI Settings → Brand → SKU → Authority Matrix → Person → Store → Trade Budget → Support Envelope → ERP Invoice → Sell-Out → Envelope Request → Promotion → Promotion Line → Store Readiness → Store Visit → Evidence → Scorecard → Claim → Claim Document → Settlement → Claim Line → Match Result → Claim Pack → Agent Run → AI Output → Claim Pack Line → Dispute → Activity Log.
 
 Agent Run and AI Output move after the records their soft keys point to.
 
-## Validation gaps and proposed fixes
+## Validation gaps: resolved (2026-09-25)
 
-| # | Errors | Gap | Proposed fix |
+The first dry-run's 5 root causes, and how each was fixed. Decisions are in `runs/promotion-governance/decisions.md`.
+
+| # | Errors before | Gap | Fix applied |
 |---|---|---|---|
-| 1 | 3,744 | PG Sell-Out requires `Store`, but the seed sell-out is weekly per SKU × **retail partner**. | **IR:** add Reference `Retail Partner` and make `Store` optional. The matching and uplift engines read partner-level sell-out, so store-level seed rows would change every engine number (D18). |
-| 2 | 936 | PG ERP Invoice requires `Store`, but the simulated invoices are distributor → retail partner. | **IR:** make `Store` optional. `Retail_Partner` is already required. |
-| 3 | 188 | PG Promotion Line requires `SKU`, but store-level lines (display, listing, sampling, flyer, loyalty) have no SKU by design. | **IR:** make `SKU` optional. `Mechanic` stays required. |
-| 4 | 8 (4 mechanics) | PG Claim Calc Rule has 4 items; the seed and the claim-calc engine use 8 formulas. `Claim_Calc_Rule` is required. | **IR:** add `Units above Threshold x Rate`, `Fixed Fee`, `Sessions x Cost` and `Spend x Co-op Rate` to the list. |
-| 5 | 1 | ER-2026-017 is a pending "New Envelope" request with no envelope yet, but `Support_Envelope` is required and validated at submit. | **Seed:** add a `requested` envelope for it (PG Envelope Status already has "Requested"). Or **IR:** make the reference optional for new-envelope requests. |
+| 1 | 3,744 | PG Sell-Out required `Store`, but the seed sell-out is weekly per SKU × **retail partner**. | **IR (GATE-09):** new required Reference `Retail Partner` (AutoFill off); `Store` optional. The map writes `Retail_Partner` from `partnerId`; Store stays blank. |
+| 2 | 936 | PG ERP Invoice required `Store`, but the simulated invoices are distributor → retail partner. | **IR (GATE-10):** `Store` optional; `Retail_Partner` stays required. |
+| 3 | 188 | PG Promotion Line required `SKU`, but store-level lines (display, listing, sampling, flyer, loyalty) have no SKU by design. | **IR (GATE-11):** `SKU` optional; `Mechanic` stays required. |
+| 4 | 8 (4 mechanics) | PG Claim Calc Rule had 4 items; the seed and the claim-calc engine use 8 formulas. | **IR (GATE-12):** 4 items added, so all 8 `ClaimFormula` codes from `master.ts` map to an item (`V.calcRule`). |
+| 5 | 1 | ER-2026-017 is a pending "New Envelope" request with no envelope yet, but `Support_Envelope` is required. | **Seed (GATE-13):** the IR already models a new envelope as a PG Support Envelope row at status **Requested**, created before the request (ARCH-08). The reference stays required. The map derives that row for ER-2026-017 (`requestedEnvelopes`, id `env-er-2026-017`) and the request references it. |
+| — | (type) | `Committed_Slots` was a Number, but the seed value is text. | **IR (GATE-14):** `Committed Slots` is Text; the map writes `slotsCommitted` at Terms Acceptance (12 promotions). |
 
-**8 warnings, all `step.scope`.** These are values a process item cannot take, because their section is Editable only at a later step than the item's target step:
+**Negative checks re-run on the fixed pipeline:**
+- The pre-fix IR still fails (4,880 errors, including `field.unknown` for `Retail_Partner` and `field.type` for `Committed_Slots`).
+- A wrong holder field in `STEP_SCOPE_ACCEPTED` turns that drop back into a `step.scope` warning.
 
-- PRM-2026-0142 (at Claim and Settlement): the Review caches and `Next_Cycle_Draft_Id`. PG Scorecard, and the draft's `Source_Promotion_Id`, still carry them.
-- PRM-2026-0156 (sent back, stopped at Build): the funds send-back note.
-- DN-PG-2291 (at Validation): the Settlement totals. The PG Settlement rows carry them.
+**The 8 former `step.scope` warnings: resolved as ruled (GATE-15).**
+- **No step permission changed.** Each value's section is Editable only at a later step than the one where the seeded item stops, so the step walk cannot write it on the process item.
+- **The value is already stored on a related record.** `build-payloads.mjs` checks the holder row carries the same value and logs the drop as info `step.scope.accepted` (`validation.json → stepScopeAccepted`).
+- **Any other drop, or a failed holder check, is still a warning.**
+- **The process item gets the field at its own step** when the UI or services advance it.
+
+| Item (stops at) | Field | Stored on | Resolution |
+|---|---|---|---|
+| PRM-2026-0142 (Claim and Settlement) | Actual_Volume (43,500) | PG Scorecard SC-PRM-2026-0142 | Blank on the item until Review; the draft scorecard carries it |
+| PRM-2026-0142 | Baselined_Uplift_Pct (33.94) | PG Scorecard SC-PRM-2026-0142 | As above |
+| PRM-2026-0142 | Trade_ROI (-0.7265) | PG Scorecard SC-PRM-2026-0142 | As above |
+| PRM-2026-0142 | Next_Cycle_Draft_Id | PG Promotion PRM-2027-0007 `Source_Promotion_Id` (+ `Source_Promotion_Number`) | Blank on the item until Review; the draft names its source |
+| PRM-2026-0156 (Build, sent back) | Funds_Decision_Note | PG Activity Log ACT-0087 `Reason` (`promotion.funds_sent_back`) | The send-back is not replayed (no verified REST route), so the note stays on the activity row |
+| DN-PG-2291 (Validation) | Settled_Amount (277,400) | PG Settlement STL-2026-0318 `Settlement_Amount` | Blank on the item until Settlement; the credit note carries it |
+| DN-PG-2291 | Recovered_Amount (0) | PG Claim Line DN-PG-2291-L1…L5 | Sum of the lines (0) |
+| DN-PG-2291 | Written_Off_Amount (0) | PG Claim Line DN-PG-2291-L1…L5 | Sum of the lines (0) |
 
 **Consistency checks pass:**
 - the seed approval history matches `authorityForPromotion()` for all 24 promotions;
@@ -121,7 +142,7 @@ Conditional steps are evaluated from the payload:
 
 ## Scope estimate for the live step
 
-**About 940 sequential requests.** These counts are the same once the gaps are fixed, because the row counts don't change. At `--gap 1500` that is about 24 minutes of pacing, excluding retries and Cloudflare cool-downs.
+**About 940 sequential requests** (re-computed after the fix: unchanged). The extra envelope row fits in the same Support Envelope batch, and `Committed_Slots` is written in step updates that already happen. At `--gap 1500` that is about 24 minutes of pacing, excluding retries and Cloudflare cool-downs.
 
 | Kind | Requests | Basis |
 |---|---|---|
@@ -146,7 +167,7 @@ Conditional steps are evaluated from the payload:
    - flow ids are taken from `runs/current/apply-state/id-map.json`, not from the expected `slug_A00` names in the payloads;
    - lists are populated;
    - the API user is in all 8 roles (per-role GET verified);
-   - gaps 1–5 are fixed and `build-payloads.mjs --strict` passes.
+   - gaps 1–5 are fixed and `build-payloads.mjs --strict` passes. **Done on 2026-09-25** (GATE-09 to GATE-15). The live v1 apply must use this fixed IR, so re-run the online dry-run first.
 3. **Ledger:** keep a local ledger `(flow, seedId) → Kissflow _id`.
    - Fill it from the create echoes, and on re-run from the pre-read, matched on each flow's `key`.
    - Resolve `{$ref}` to `{_id}` and `{$kfId}` to the id string just before each write.
@@ -166,8 +187,10 @@ Conditional steps are evaluated from the payload:
   - `price_mismatch` → "Pricing Issue";
   - an approved envelope request → Closed (activation is assumed done; `Activated_On` is left blank);
   - a disputed claim pack stays at Principal Confirmation (the send-back is not replayed).
+- **Requested envelope vs the UI** (GATE-13):
+  - Kissflow now holds a Requested envelope `env-er-2026-017` (cap AED 2.6M, commitments 0) that the UI world does not have. The UI creates the envelope only on approval (`decideRequest`).
+  - The Kissflow services must flip that row at Activation, and every envelope list or total must filter on status. Otherwise it would read as 2.6M available.
 - **Small IR additions** would stop data loss (listed in `seedFieldsNotWritten`):
-  - `Committed_Slots` is a Number but the seed value is text;
   - Promotion Line has no target quantity or generic unit rate;
   - Claim Line has only single-valued plan-line and store references, and no retailer line reference (which the duplicate rule uses);
   - Envelope Request has no reference field for the ER id;

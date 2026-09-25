@@ -16,6 +16,7 @@
 //   ref.unresolved / ref.order / kfid.*           every reference resolves to a record in the payload set, created before it
 //   required.missing / mandatory.missing          IR required fields; step-level Mandatory fields at each submitted step
 //   step.scope / step.target                      process fields writable only at the steps where their section is Editable
+//   step.scope.accepted (info)                    such a field left blank because a related record holds it (GATE-15)
 //   number.range / number.nan                     sanity ranges by field-name family
 //   key.missing / key.duplicate                   the business key that makes the live step idempotent
 //   consistency                                   seed history vs routing, engine vs stored decisions, totals vs lines
@@ -94,10 +95,11 @@ for (const [coll, spec] of Object.entries(M.COLLECTIONS)) {
   entry.sources.push(coll);
   let count = 0;
   for (const r of ctx.all(srcColl)) {
+    if (spec.filter && !spec.filter(r, ctx)) continue; // derived collections (requestedEnvelopes) take only some records
     let subs;
     try { subs = spec.rows ? spec.rows(r, ctx) : [r]; } catch (e) { issue("error", "transform.error", { flow: spec.flow, collection: coll, seedId: r.id }, `rows(): ${e.message}`); continue; }
     subs.forEach((x, i) => {
-      const seedId = spec.rows && subs.length > 1 ? `${r.id}#${i + 1}` : spec.fromCollection && spec.rows ? `${r.id}#${i + 1}` : r.id;
+      const seedId = spec.seedIdOf ? spec.seedIdOf(x, ctx) : spec.rows && subs.length > 1 ? `${r.id}#${i + 1}` : spec.fromCollection && spec.rows ? `${r.id}#${i + 1}` : r.id;
       const row = { seedId, source: coll, fields: {}, derived: [], constants: [] };
       for (const [fid, fs] of Object.entries(spec.fields)) {
         const where = { flow: spec.flow, field: fid, seedId };
@@ -115,7 +117,7 @@ for (const [coll, spec] of Object.entries(M.COLLECTIONS)) {
       count++;
     });
   }
-  collectionPlan[coll] = { seeded: true, flow: spec.flow, records: (world[srcColl] || []).length, rows: count, ...(spec.fromCollection ? { from: srcColl } : {}) };
+  collectionPlan[coll] = { seeded: true, flow: spec.flow, records: (world[srcColl] || []).length, rows: count, ...(spec.fromCollection ? { from: srcColl } : {}), ...(spec.filter ? { filtered: true } : {}) };
 }
 
 function transform(fs, raw, x, where) {
@@ -204,11 +206,12 @@ function walkProcess(entry, row) {
   }
   // required IR fields are validated at the first submit
   for (const f of form.fields.filter((f) => f.required)) if (row.fields[f.id] === undefined) issue(submits > 0 ? "error" : "warning", "required.missing", { ...where, field: f.id }, `${f.id} is required${submits > 0 ? " (validated at the StartEvent submit)" : " (item stays a draft at the StartEvent, so Kissflow will not enforce it yet)"}`);
-  // anything not written is dropped: its section is not Editable on the path to the target
+  // anything not written is dropped: its section is not Editable on the path to the target. Judged after every
+  // row is built (stepDrops below): accepted when a related record holds the value (mapping.STEP_SCOPE_ACCEPTED, GATE-15)
   for (const fid of remaining) {
     const sec = sectionOf(fid);
     const at = allSteps.filter((s) => editableAt(s, sec)).map((s) => s.name);
-    issue("warning", "step.scope", { ...where, field: fid }, `dropped: section "${sec}" is Editable only at ${at.join(" / ") || "no step"}; the item stops at ${target.step}`, { value: row.fields[fid] });
+    stepDrops.push({ where: { ...where, field: fid }, value: row.fields[fid], text: `section "${sec}" is Editable only at ${at.join(" / ") || "no step"}; the item stops at ${target.step}` });
     delete row.fields[fid];
   }
   const create = walk[0]?.write || {};
@@ -217,6 +220,7 @@ function walkProcess(entry, row) {
 }
 
 // ── assemble payload rows per family ────────────────────────────────────────────────────────────────────────
+const stepDrops = []; // { where, value, text } — fields a step walk cannot write (judged below)
 for (const entry of flows.values()) {
   const fam = family(entry.form);
   for (const row of entry.rows) {
@@ -230,6 +234,24 @@ for (const entry of flows.values()) {
       if (fam === "case") { const src = ctx.get(row.source, row.seedId); row.moves = M.BOARD_PATH[row.source]?.(src) ?? []; row.targetStatus = row.moves.at(-1) || entry.form.statuses?.[0]?.name; for (const mv of row.moves) if (!(entry.form.statuses || []).some((s) => s.name === mv)) issue("error", "step.target", { flow: entry.name, seedId: row.seedId }, `board status "${mv}" is not defined on ${entry.name}`); }
     }
   }
+}
+
+// ── step-scope drops: accepted when a related record holds the value (GATE-15), otherwise a warning ────────────
+const linkOf = (v) => v?.$ref?.seedId ?? v?.$kfId?.seedId;
+const stepScopeAccepted = [];
+for (const d of stepDrops) {
+  const acc = M.STEP_SCOPE_ACCEPTED?.[d.where.flow]?.[d.where.field];
+  let holder = null;
+  if (acc) {
+    const linked = (flows.get(acc.holder)?.rows || []).filter((r) => linkOf(r.fields[acc.via]) === d.where.seedId && (!acc.where || acc.where(r.fields)));
+    if (acc.check === "reverse") { const row = linked.find((r) => r.seedId === linkOf(d.value)); if (row) holder = `${acc.holder} ${row.seedId}.${acc.via} → ${d.where.seedId}`; }
+    else if (acc.check === "sum") { const s = linked.reduce((a, r) => a + (Number(r.fields[acc.field]) || 0), 0); if (linked.length && Math.abs(s - d.value) < 0.005) holder = `${acc.holder} ${linked.map((r) => r.seedId).join(" + ")}: sum of ${acc.field} = ${s}`; }
+    else { const row = linked.find((r) => r.fields[acc.field] === d.value); if (row) holder = `${acc.holder} ${row.seedId}.${acc.field}`; }
+  }
+  if (holder) {
+    issue("info", "step.scope.accepted", d.where, `not written on the item (${d.text}); stored on ${holder}: ${acc.why} (GATE-15)`, { value: d.value, holder });
+    stepScopeAccepted.push({ ...d.where, value: d.value, holder, why: acc.why });
+  } else issue("warning", "step.scope", d.where, `dropped: ${d.text}${acc ? `; the accepted holder (${acc.holder}) does not carry the value` : ""}`, { value: d.value });
 }
 
 // ── keys ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -459,6 +481,7 @@ const validation = {
   issueGroups: [...groups.values()].sort((a, b) => sev[a.severity] - sev[b.severity] || b.count - a.count),
   issues: issues.filter((i) => groups.get([i.severity, i.code, i.flow ?? i.collection ?? "", i.field ?? ""].join("|")).count <= 50),
   issuesNote: "issues lists every issue of a group with at most 50 members; larger groups appear in issueGroups only (count + first ids). Re-run build-payloads.mjs to reproduce.",
+  stepScopeAccepted,
   seedFieldsNotWritten: seedUnmapped,
   irFieldsNotMapped: irUnmapped,
   conventions: "tooling/kf/seed/mapping.mjs header"

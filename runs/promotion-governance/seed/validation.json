@@ -1,259 +1,100 @@
 {
- "result": "FAIL",
+ "result": "PASS",
  "counts": {
-  "errors": 4877,
-  "warnings": 8,
-  "info": 3,
+  "errors": 0,
+  "warnings": 0,
+  "info": 11,
   "byCode": {
-   "errors": {
-    "list.nomap": 4,
-    "required.missing": 4873
-   },
-   "warnings": {
-    "step.scope": 8
-   }
+   "errors": {},
+   "warnings": {}
   }
  },
- "gaps": [
-  {
-   "gap": "PG Sell-Out requires Store, but the seed sell-out is weekly per SKU × retail partner (no store).",
-   "fix": "IR: add Reference 'Retail Partner' → PG Retail Partner and make Store optional (the UI's matching and uplift engines read partner-level sell-out). Alternative (seed): generate store-level weeks, which changes every engine number (D18).",
-   "errors": 3744,
-   "examples": [
-    "PG Sell-Out SO-hc-or15-palmgate-2025-09-22.Store: Store is required",
-    "PG Sell-Out SO-hc-or15-palmgate-2025-09-29.Store: Store is required",
-    "PG Sell-Out SO-hc-or15-palmgate-2025-10-06.Store: Store is required"
-   ]
-  },
-  {
-   "gap": "PG ERP Invoice requires Store, but the simulated ERP invoices are distributor → retail partner (no store).",
-   "fix": "IR: make Store optional (Retail_Partner is already required). The matching engine reads partner-level invoices.",
-   "errors": 936,
-   "examples": [
-    "PG ERP Invoice INV-202509-PAL-HAL#1.Store: Store is required",
-    "PG ERP Invoice INV-202509-PAL-HAL#2.Store: Store is required",
-    "PG ERP Invoice INV-202509-PAL-HAL#3.Store: Store is required"
-   ]
-  },
-  {
-   "gap": "PG Promotion Line requires SKU, but store-level lines (display, listing, sampling, flyer, loyalty) have no SKU in the seed (PromotionLine.skuId is null by design).",
-   "fix": "IR: make PG Promotion Line.SKU optional (Mechanic is the required discriminator).",
-   "errors": 188,
-   "examples": [
-    "PG Promotion Line PRM-2026-0131-L3.SKU: SKU is required",
-    "PG Promotion Line PRM-2026-0131-L4.SKU: SKU is required",
-    "PG Promotion Line PRM-2026-0131-L5.SKU: SKU is required"
-   ]
-  },
-  {
-   "gap": "PG Claim Calc Rule has 4 items; the seed and the claim-calc engine use 8 formulas.",
-   "fix": "IR: add 'Units above Threshold x Rate', 'Fixed Fee', 'Sessions x Cost', 'Spend x Co-op Rate' to PG Claim Calc Rule (and 'Fixed Fee per SKU per Store' stays for listing).",
-   "errors": 8,
-   "examples": [
-    "PG Mechanic mech-qps.Claim_Calc_Rule: seed value \"units_above_threshold_x_rate\" has no item in PG Claim Calc Rule",
-    "PG Mechanic mech-flyer.Claim_Calc_Rule: seed value \"fixed_fee\" has no item in PG Claim Calc Rule",
-    "PG Mechanic mech-sampling.Claim_Calc_Rule: seed value \"sessions_x_cost\" has no item in PG Claim Calc Rule"
-   ]
-  },
-  {
-   "gap": "A pending 'New Envelope' request (ER-2026-017) has no envelope yet, but PG Envelope Request.Support_Envelope is required and validated at submit.",
-   "fix": "Seed: add a Requested support envelope for ER-2026-017 (PG Envelope Status already has 'Requested'), or IR: make Support_Envelope optional for Request Type = New Envelope.",
-   "errors": 1,
-   "examples": [
-    "PG Envelope Request ER-2026-017.Support_Envelope: Support_Envelope is required (validated at the StartEvent submit)"
-   ]
-  }
- ],
+ "gaps": [],
  "issueGroups": [
   {
-   "severity": "error",
-   "code": "required.missing",
-   "flow": "PG Sell-Out",
-   "field": "Store",
-   "count": 3744,
-   "message": "Store is required",
-   "seedIds": [
-    "SO-hc-or15-palmgate-2025-09-22",
-    "SO-hc-or15-palmgate-2025-09-29",
-    "SO-hc-or15-palmgate-2025-10-06",
-    "SO-hc-or15-palmgate-2025-10-13",
-    "SO-hc-or15-palmgate-2025-10-20",
-    "SO-hc-or15-palmgate-2025-10-27",
-    "SO-hc-or15-palmgate-2025-11-03",
-    "SO-hc-or15-palmgate-2025-11-10",
-    "SO-hc-or15-palmgate-2025-11-17",
-    "SO-hc-or15-palmgate-2025-11-24",
-    "SO-hc-or15-palmgate-2025-12-01",
-    "SO-hc-or15-palmgate-2025-12-08"
-   ]
-  },
-  {
-   "severity": "error",
-   "code": "required.missing",
-   "flow": "PG ERP Invoice",
-   "field": "Store",
-   "count": 936,
-   "message": "Store is required",
-   "seedIds": [
-    "INV-202509-PAL-HAL#1",
-    "INV-202509-PAL-HAL#2",
-    "INV-202509-PAL-HAL#3",
-    "INV-202509-PAL-HAL#4",
-    "INV-202509-PAL-HAL#5",
-    "INV-202509-PAL-HAL#6",
-    "INV-202509-PAL-HAL#7",
-    "INV-202509-PAL-HAL#8",
-    "INV-202510-PAL-HAL#1",
-    "INV-202510-PAL-HAL#2",
-    "INV-202510-PAL-HAL#3",
-    "INV-202510-PAL-HAL#4"
-   ]
-  },
-  {
-   "severity": "error",
-   "code": "required.missing",
-   "flow": "PG Promotion Line",
-   "field": "SKU",
-   "count": 188,
-   "message": "SKU is required",
-   "seedIds": [
-    "PRM-2026-0131-L3",
-    "PRM-2026-0131-L4",
-    "PRM-2026-0131-L5",
-    "PRM-2026-0131-L6",
-    "PRM-2026-0131-L7",
-    "PRM-2026-0131-L8",
-    "PRM-2026-0133-L3",
-    "PRM-2026-0133-L4",
-    "PRM-2026-0133-L5",
-    "PRM-2026-0133-L6",
-    "PRM-2026-0133-L7",
-    "PRM-2026-0133-L8"
-   ]
-  },
-  {
-   "severity": "error",
-   "code": "list.nomap",
-   "flow": "PG Mechanic",
-   "field": "Claim_Calc_Rule",
-   "count": 4,
-   "message": "seed value \"units_above_threshold_x_rate\" has no item in PG Claim Calc Rule",
-   "seedIds": [
-    "mech-qps",
-    "mech-flyer",
-    "mech-sampling",
-    "mech-loyalty"
-   ]
-  },
-  {
-   "severity": "error",
-   "code": "required.missing",
-   "flow": "PG Mechanic",
-   "field": "Claim_Calc_Rule",
-   "count": 4,
-   "message": "Claim_Calc_Rule is required",
-   "seedIds": [
-    "mech-qps",
-    "mech-flyer",
-    "mech-sampling",
-    "mech-loyalty"
-   ]
-  },
-  {
-   "severity": "error",
-   "code": "required.missing",
-   "flow": "PG Envelope Request",
-   "field": "Support_Envelope",
-   "count": 1,
-   "message": "Support_Envelope is required (validated at the StartEvent submit)",
-   "seedIds": [
-    "ER-2026-017"
-   ]
-  },
-  {
-   "severity": "warning",
-   "code": "step.scope",
+   "severity": "info",
+   "code": "step.scope.accepted",
    "flow": "PG Promotion",
    "field": "Actual_Volume",
    "count": 1,
-   "message": "dropped: section \"Review\" is Editable only at Review; the item stops at Claim and Settlement",
+   "message": "not written on the item (section \"Review\" is Editable only at Review; the item stops at Claim and Settlement); stored on PG Scorecard SC-PRM-2026-0142.Actual_Volume: the draft scorecard carries the review figures until the promotion reaches Review (GATE-15)",
    "seedIds": [
     "PRM-2026-0142"
    ]
   },
   {
-   "severity": "warning",
-   "code": "step.scope",
+   "severity": "info",
+   "code": "step.scope.accepted",
    "flow": "PG Promotion",
    "field": "Baselined_Uplift_Pct",
    "count": 1,
-   "message": "dropped: section \"Review\" is Editable only at Review; the item stops at Claim and Settlement",
+   "message": "not written on the item (section \"Review\" is Editable only at Review; the item stops at Claim and Settlement); stored on PG Scorecard SC-PRM-2026-0142.Baselined_Uplift_Pct: the draft scorecard carries the review figures until the promotion reaches Review (GATE-15)",
    "seedIds": [
     "PRM-2026-0142"
    ]
   },
   {
-   "severity": "warning",
-   "code": "step.scope",
+   "severity": "info",
+   "code": "step.scope.accepted",
    "flow": "PG Promotion",
    "field": "Trade_ROI",
    "count": 1,
-   "message": "dropped: section \"Review\" is Editable only at Review; the item stops at Claim and Settlement",
+   "message": "not written on the item (section \"Review\" is Editable only at Review; the item stops at Claim and Settlement); stored on PG Scorecard SC-PRM-2026-0142.Trade_ROI: the draft scorecard carries the review figures until the promotion reaches Review (GATE-15)",
    "seedIds": [
     "PRM-2026-0142"
    ]
   },
   {
-   "severity": "warning",
-   "code": "step.scope",
+   "severity": "info",
+   "code": "step.scope.accepted",
    "flow": "PG Promotion",
    "field": "Next_Cycle_Draft_Id",
    "count": 1,
-   "message": "dropped: section \"Review\" is Editable only at Review; the item stops at Claim and Settlement",
+   "message": "not written on the item (section \"Review\" is Editable only at Review; the item stops at Claim and Settlement); stored on PG Promotion PRM-2027-0007.Source_Promotion_Id → PRM-2026-0142: the next-cycle draft names its source promotion (Source_Promotion_Id / Source_Promotion_Number) (GATE-15)",
    "seedIds": [
     "PRM-2026-0142"
    ]
   },
   {
-   "severity": "warning",
-   "code": "step.scope",
+   "severity": "info",
+   "code": "step.scope.accepted",
    "flow": "PG Promotion",
    "field": "Funds_Decision_Note",
    "count": 1,
-   "message": "dropped: section \"Funds Decision\" is Editable only at Funds Approval; the item stops at Build",
+   "message": "not written on the item (section \"Funds Decision\" is Editable only at Funds Approval; the item stops at Build); stored on PG Activity Log ACT-0087.Reason: the send-back is not replayed (no verified REST send-back); the funds note is on the promotion.funds_sent_back activity row (GATE-15)",
    "seedIds": [
     "PRM-2026-0156"
    ]
   },
   {
-   "severity": "warning",
-   "code": "step.scope",
+   "severity": "info",
+   "code": "step.scope.accepted",
    "flow": "PG Claim",
    "field": "Settled_Amount",
    "count": 1,
-   "message": "dropped: section \"Settlement\" is Editable only at Settlement; the item stops at Validation",
+   "message": "not written on the item (section \"Settlement\" is Editable only at Settlement; the item stops at Validation); stored on PG Settlement STL-2026-0318: sum of Settlement_Amount = 277400: the claim's settlements (credit notes) carry the settled amount while lines are still in Validation (GATE-15)",
    "seedIds": [
     "DN-PG-2291"
    ]
   },
   {
-   "severity": "warning",
-   "code": "step.scope",
+   "severity": "info",
+   "code": "step.scope.accepted",
    "flow": "PG Claim",
    "field": "Recovered_Amount",
    "count": 1,
-   "message": "dropped: section \"Settlement\" is Editable only at Settlement; the item stops at Validation",
+   "message": "not written on the item (section \"Settlement\" is Editable only at Settlement; the item stops at Validation); stored on PG Claim Line DN-PG-2291-L1 + DN-PG-2291-L2 + DN-PG-2291-L3 + DN-PG-2291-L4 + DN-PG-2291-L5: sum of Recovered_Amount = 0: the claim lines carry the recovered amounts (GATE-15)",
    "seedIds": [
     "DN-PG-2291"
    ]
   },
   {
-   "severity": "warning",
-   "code": "step.scope",
+   "severity": "info",
+   "code": "step.scope.accepted",
    "flow": "PG Claim",
    "field": "Written_Off_Amount",
    "count": 1,
-   "message": "dropped: section \"Settlement\" is Editable only at Settlement; the item stops at Validation",
+   "message": "not written on the item (section \"Settlement\" is Editable only at Settlement; the item stops at Validation); stored on PG Claim Line DN-PG-2291-L1 + DN-PG-2291-L2 + DN-PG-2291-L3 + DN-PG-2291-L4 + DN-PG-2291-L5: sum of Written_Off_Amount = 0: the claim lines carry the written-off amounts (GATE-15)",
    "seedIds": [
     "DN-PG-2291"
    ]
@@ -285,161 +126,89 @@
  ],
  "issues": [
   {
-   "severity": "error",
-   "code": "list.nomap",
-   "flow": "PG Mechanic",
-   "field": "Claim_Calc_Rule",
-   "seedId": "mech-qps",
-   "message": "seed value \"units_above_threshold_x_rate\" has no item in PG Claim Calc Rule",
-   "seedValue": "units_above_threshold_x_rate",
-   "list": "PG Claim Calc Rule"
-  },
-  {
-   "severity": "error",
-   "code": "list.nomap",
-   "flow": "PG Mechanic",
-   "field": "Claim_Calc_Rule",
-   "seedId": "mech-flyer",
-   "message": "seed value \"fixed_fee\" has no item in PG Claim Calc Rule",
-   "seedValue": "fixed_fee",
-   "list": "PG Claim Calc Rule"
-  },
-  {
-   "severity": "error",
-   "code": "list.nomap",
-   "flow": "PG Mechanic",
-   "field": "Claim_Calc_Rule",
-   "seedId": "mech-sampling",
-   "message": "seed value \"sessions_x_cost\" has no item in PG Claim Calc Rule",
-   "seedValue": "sessions_x_cost",
-   "list": "PG Claim Calc Rule"
-  },
-  {
-   "severity": "error",
-   "code": "list.nomap",
-   "flow": "PG Mechanic",
-   "field": "Claim_Calc_Rule",
-   "seedId": "mech-loyalty",
-   "message": "seed value \"spend_x_coop_rate\" has no item in PG Claim Calc Rule",
-   "seedValue": "spend_x_coop_rate",
-   "list": "PG Claim Calc Rule"
-  },
-  {
-   "severity": "error",
-   "code": "required.missing",
-   "flow": "PG Mechanic",
-   "seedId": "mech-qps",
-   "field": "Claim_Calc_Rule",
-   "message": "Claim_Calc_Rule is required"
-  },
-  {
-   "severity": "error",
-   "code": "required.missing",
-   "flow": "PG Mechanic",
-   "seedId": "mech-flyer",
-   "field": "Claim_Calc_Rule",
-   "message": "Claim_Calc_Rule is required"
-  },
-  {
-   "severity": "error",
-   "code": "required.missing",
-   "flow": "PG Mechanic",
-   "seedId": "mech-sampling",
-   "field": "Claim_Calc_Rule",
-   "message": "Claim_Calc_Rule is required"
-  },
-  {
-   "severity": "error",
-   "code": "required.missing",
-   "flow": "PG Mechanic",
-   "seedId": "mech-loyalty",
-   "field": "Claim_Calc_Rule",
-   "message": "Claim_Calc_Rule is required"
-  },
-  {
-   "severity": "error",
-   "code": "required.missing",
-   "flow": "PG Envelope Request",
-   "seedId": "ER-2026-017",
-   "field": "Support_Envelope",
-   "message": "Support_Envelope is required (validated at the StartEvent submit)"
-  },
-  {
-   "severity": "warning",
-   "code": "step.scope",
+   "severity": "info",
+   "code": "step.scope.accepted",
    "flow": "PG Promotion",
    "seedId": "PRM-2026-0142",
    "field": "Actual_Volume",
-   "message": "dropped: section \"Review\" is Editable only at Review; the item stops at Claim and Settlement",
-   "value": 43500
+   "message": "not written on the item (section \"Review\" is Editable only at Review; the item stops at Claim and Settlement); stored on PG Scorecard SC-PRM-2026-0142.Actual_Volume: the draft scorecard carries the review figures until the promotion reaches Review (GATE-15)",
+   "value": 43500,
+   "holder": "PG Scorecard SC-PRM-2026-0142.Actual_Volume"
   },
   {
-   "severity": "warning",
-   "code": "step.scope",
+   "severity": "info",
+   "code": "step.scope.accepted",
    "flow": "PG Promotion",
    "seedId": "PRM-2026-0142",
    "field": "Baselined_Uplift_Pct",
-   "message": "dropped: section \"Review\" is Editable only at Review; the item stops at Claim and Settlement",
-   "value": 33.94
+   "message": "not written on the item (section \"Review\" is Editable only at Review; the item stops at Claim and Settlement); stored on PG Scorecard SC-PRM-2026-0142.Baselined_Uplift_Pct: the draft scorecard carries the review figures until the promotion reaches Review (GATE-15)",
+   "value": 33.94,
+   "holder": "PG Scorecard SC-PRM-2026-0142.Baselined_Uplift_Pct"
   },
   {
-   "severity": "warning",
-   "code": "step.scope",
+   "severity": "info",
+   "code": "step.scope.accepted",
    "flow": "PG Promotion",
    "seedId": "PRM-2026-0142",
    "field": "Trade_ROI",
-   "message": "dropped: section \"Review\" is Editable only at Review; the item stops at Claim and Settlement",
-   "value": -0.7265
+   "message": "not written on the item (section \"Review\" is Editable only at Review; the item stops at Claim and Settlement); stored on PG Scorecard SC-PRM-2026-0142.Trade_ROI: the draft scorecard carries the review figures until the promotion reaches Review (GATE-15)",
+   "value": -0.7265,
+   "holder": "PG Scorecard SC-PRM-2026-0142.Trade_ROI"
   },
   {
-   "severity": "warning",
-   "code": "step.scope",
+   "severity": "info",
+   "code": "step.scope.accepted",
    "flow": "PG Promotion",
    "seedId": "PRM-2026-0142",
    "field": "Next_Cycle_Draft_Id",
-   "message": "dropped: section \"Review\" is Editable only at Review; the item stops at Claim and Settlement",
+   "message": "not written on the item (section \"Review\" is Editable only at Review; the item stops at Claim and Settlement); stored on PG Promotion PRM-2027-0007.Source_Promotion_Id → PRM-2026-0142: the next-cycle draft names its source promotion (Source_Promotion_Id / Source_Promotion_Number) (GATE-15)",
    "value": {
     "$kfId": {
      "flow": "PG Promotion",
      "seedId": "PRM-2027-0007"
     }
-   }
+   },
+   "holder": "PG Promotion PRM-2027-0007.Source_Promotion_Id → PRM-2026-0142"
   },
   {
-   "severity": "warning",
-   "code": "step.scope",
+   "severity": "info",
+   "code": "step.scope.accepted",
    "flow": "PG Promotion",
    "seedId": "PRM-2026-0156",
    "field": "Funds_Decision_Note",
-   "message": "dropped: section \"Funds Decision\" is Editable only at Funds Approval; the item stops at Build",
-   "value": "Display fee is above the Dunefresh rate card. Resubmit at AED 190,000 or below."
+   "message": "not written on the item (section \"Funds Decision\" is Editable only at Funds Approval; the item stops at Build); stored on PG Activity Log ACT-0087.Reason: the send-back is not replayed (no verified REST send-back); the funds note is on the promotion.funds_sent_back activity row (GATE-15)",
+   "value": "Display fee is above the Dunefresh rate card. Resubmit at AED 190,000 or below.",
+   "holder": "PG Activity Log ACT-0087.Reason"
   },
   {
-   "severity": "warning",
-   "code": "step.scope",
+   "severity": "info",
+   "code": "step.scope.accepted",
    "flow": "PG Claim",
    "seedId": "DN-PG-2291",
    "field": "Settled_Amount",
-   "message": "dropped: section \"Settlement\" is Editable only at Settlement; the item stops at Validation",
-   "value": 277400
+   "message": "not written on the item (section \"Settlement\" is Editable only at Settlement; the item stops at Validation); stored on PG Settlement STL-2026-0318: sum of Settlement_Amount = 277400: the claim's settlements (credit notes) carry the settled amount while lines are still in Validation (GATE-15)",
+   "value": 277400,
+   "holder": "PG Settlement STL-2026-0318: sum of Settlement_Amount = 277400"
   },
   {
-   "severity": "warning",
-   "code": "step.scope",
+   "severity": "info",
+   "code": "step.scope.accepted",
    "flow": "PG Claim",
    "seedId": "DN-PG-2291",
    "field": "Recovered_Amount",
-   "message": "dropped: section \"Settlement\" is Editable only at Settlement; the item stops at Validation",
-   "value": 0
+   "message": "not written on the item (section \"Settlement\" is Editable only at Settlement; the item stops at Validation); stored on PG Claim Line DN-PG-2291-L1 + DN-PG-2291-L2 + DN-PG-2291-L3 + DN-PG-2291-L4 + DN-PG-2291-L5: sum of Recovered_Amount = 0: the claim lines carry the recovered amounts (GATE-15)",
+   "value": 0,
+   "holder": "PG Claim Line DN-PG-2291-L1 + DN-PG-2291-L2 + DN-PG-2291-L3 + DN-PG-2291-L4 + DN-PG-2291-L5: sum of Recovered_Amount = 0"
   },
   {
-   "severity": "warning",
-   "code": "step.scope",
+   "severity": "info",
+   "code": "step.scope.accepted",
    "flow": "PG Claim",
    "seedId": "DN-PG-2291",
    "field": "Written_Off_Amount",
-   "message": "dropped: section \"Settlement\" is Editable only at Settlement; the item stops at Validation",
-   "value": 0
+   "message": "not written on the item (section \"Settlement\" is Editable only at Settlement; the item stops at Validation); stored on PG Claim Line DN-PG-2291-L1 + DN-PG-2291-L2 + DN-PG-2291-L3 + DN-PG-2291-L4 + DN-PG-2291-L5: sum of Written_Off_Amount = 0: the claim lines carry the written-off amounts (GATE-15)",
+   "value": 0,
+   "holder": "PG Claim Line DN-PG-2291-L1 + DN-PG-2291-L2 + DN-PG-2291-L3 + DN-PG-2291-L4 + DN-PG-2291-L5: sum of Written_Off_Amount = 0"
   },
   {
    "severity": "info",
@@ -461,6 +230,77 @@
   }
  ],
  "issuesNote": "issues lists every issue of a group with at most 50 members; larger groups appear in issueGroups only (count + first ids). Re-run build-payloads.mjs to reproduce.",
+ "stepScopeAccepted": [
+  {
+   "flow": "PG Promotion",
+   "seedId": "PRM-2026-0142",
+   "field": "Actual_Volume",
+   "value": 43500,
+   "holder": "PG Scorecard SC-PRM-2026-0142.Actual_Volume",
+   "why": "the draft scorecard carries the review figures until the promotion reaches Review"
+  },
+  {
+   "flow": "PG Promotion",
+   "seedId": "PRM-2026-0142",
+   "field": "Baselined_Uplift_Pct",
+   "value": 33.94,
+   "holder": "PG Scorecard SC-PRM-2026-0142.Baselined_Uplift_Pct",
+   "why": "the draft scorecard carries the review figures until the promotion reaches Review"
+  },
+  {
+   "flow": "PG Promotion",
+   "seedId": "PRM-2026-0142",
+   "field": "Trade_ROI",
+   "value": -0.7265,
+   "holder": "PG Scorecard SC-PRM-2026-0142.Trade_ROI",
+   "why": "the draft scorecard carries the review figures until the promotion reaches Review"
+  },
+  {
+   "flow": "PG Promotion",
+   "seedId": "PRM-2026-0142",
+   "field": "Next_Cycle_Draft_Id",
+   "value": {
+    "$kfId": {
+     "flow": "PG Promotion",
+     "seedId": "PRM-2027-0007"
+    }
+   },
+   "holder": "PG Promotion PRM-2027-0007.Source_Promotion_Id → PRM-2026-0142",
+   "why": "the next-cycle draft names its source promotion (Source_Promotion_Id / Source_Promotion_Number)"
+  },
+  {
+   "flow": "PG Promotion",
+   "seedId": "PRM-2026-0156",
+   "field": "Funds_Decision_Note",
+   "value": "Display fee is above the Dunefresh rate card. Resubmit at AED 190,000 or below.",
+   "holder": "PG Activity Log ACT-0087.Reason",
+   "why": "the send-back is not replayed (no verified REST send-back); the funds note is on the promotion.funds_sent_back activity row"
+  },
+  {
+   "flow": "PG Claim",
+   "seedId": "DN-PG-2291",
+   "field": "Settled_Amount",
+   "value": 277400,
+   "holder": "PG Settlement STL-2026-0318: sum of Settlement_Amount = 277400",
+   "why": "the claim's settlements (credit notes) carry the settled amount while lines are still in Validation"
+  },
+  {
+   "flow": "PG Claim",
+   "seedId": "DN-PG-2291",
+   "field": "Recovered_Amount",
+   "value": 0,
+   "holder": "PG Claim Line DN-PG-2291-L1 + DN-PG-2291-L2 + DN-PG-2291-L3 + DN-PG-2291-L4 + DN-PG-2291-L5: sum of Recovered_Amount = 0",
+   "why": "the claim lines carry the recovered amounts"
+  },
+  {
+   "flow": "PG Claim",
+   "seedId": "DN-PG-2291",
+   "field": "Written_Off_Amount",
+   "value": 0,
+   "holder": "PG Claim Line DN-PG-2291-L1 + DN-PG-2291-L2 + DN-PG-2291-L3 + DN-PG-2291-L4 + DN-PG-2291-L5: sum of Written_Off_Amount = 0",
+   "why": "the claim lines carry the written-off amounts"
+  }
+ ],
  "seedFieldsNotWritten": [
   {
    "collection": "skus",
@@ -525,7 +365,7 @@
   {
    "collection": "envelopeRequests",
    "field": "brandIds",
-   "read": false,
+   "read": true,
    "note": "no IR field; propose Text 'Brands Covered'"
   },
   {
@@ -657,8 +497,8 @@
   {
    "collection": "tradeTerms",
    "field": "slotsCommitted",
-   "read": false,
-   "note": "PG Promotion.Committed_Slots is a Number but the seed value is text ('End-cap in 6 stores'); propose making Committed_Slots Text (or add a Text sibling)"
+   "read": true,
+   "note": "PG Promotion.Committed_Slots (Text since GATE-14)"
   },
   {
    "collection": "storeReadiness",
@@ -719,12 +559,6 @@
    "field": "source",
    "read": true,
    "note": "ai/rules/pending: Evidence_Verdict carries pending; the AI-vs-rules origin has no IR field"
-  },
-  {
-   "collection": "sellOut",
-   "field": "partnerId",
-   "read": false,
-   "note": "PG Sell-Out has no Retail Partner field and requires Store; the seed series is per SKU × retail partner. Propose: add Reference 'Retail Partner' and make Store optional"
   },
   {
    "collection": "erpInvoices",
@@ -1239,7 +1073,7 @@
   {
    "flow": "PG Support Envelope",
    "seeded": true,
-   "rows": 6,
+   "rows": 7,
    "unmappedRequired": [],
    "unmapped": [
     "Paid_Amount:Number"
@@ -1306,7 +1140,6 @@
     "Terms_Text_English:Textarea",
     "Terms_Text_Arabic:Textarea",
     "Terms_Document:Attachment",
-    "Committed_Slots:Number",
     "Acceptance_Note:Textarea",
     "Claim_Window_Closes_On:Date",
     "Principal_Claimed_Amount:Number",
@@ -1502,6 +1335,7 @@
    "rows": 936,
    "unmappedRequired": [],
    "unmapped": [
+    "Store:Reference",
     "Promo_Code:Text",
     "Discount_Per_Unit:Number",
     "ERP_Order_Reference:Text"
@@ -1513,6 +1347,7 @@
    "rows": 3744,
    "unmappedRequired": [],
    "unmapped": [
+    "Store:Reference",
     "Sales_Value:Number",
     "Average_Price:Number",
     "Is_Promo_Week:Boolean",

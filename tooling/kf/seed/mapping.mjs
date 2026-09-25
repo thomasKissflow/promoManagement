@@ -70,8 +70,8 @@ export const V = {
   language: { en: "English", ar: "Arabic", "en+ar": "English and Arabic" },
   cadence: { per_promotion: "Per Promotion", monthly: "Monthly" },
   uom: { case: "Case" },
-  // PG Claim Calc Rule has 4 items; the seed has 8 formulas. The 4 without an item are a known gap (see GAPS).
-  calcRule: { units_x_unit_rate: "Units x Discount per Unit", free_units_x_unit_cost: "Free Units x Unit Cost", fee_x_store_weeks: "Fee x Stores x Weeks", fee_x_sku_stores: "Fixed Fee per SKU per Store" },
+  // One PG Claim Calc Rule item per ClaimFormula (app/src/domain/types/master.ts), GATE-12.
+  calcRule: { units_x_unit_rate: "Units x Discount per Unit", free_units_x_unit_cost: "Free Units x Unit Cost", units_above_threshold_x_rate: "Units above Threshold x Rate", fee_x_store_weeks: "Fee x Stores x Weeks", fee_x_sku_stores: "Fixed Fee per SKU per Store", fixed_fee: "Fixed Fee", sessions_x_cost: "Sessions x Cost", spend_x_coop_rate: "Spend x Co-op Rate" },
   agent: { claim_intake: "Claim Intake", exception_worker: "Exception Queue Worker", straight_through_settler: "Straight-Through Settler", principal_reporter: "Principal Reporter", next_cycle_planner: "Next-Cycle Planner", budget_guardian: "Budget Guardian", evidence_chaser: "Evidence Chaser", deadline_shepherd: "Deadline Shepherd" },
   // app/src/domain/types/agents.ts AGENTS[].tag, folded onto PG AI Tag: "Rules + AI explanation" = code decides,
   // the model explains = "AI + rules" (AI-CATALOGUE §0 AiCard convention).
@@ -136,6 +136,10 @@ const sum = (xs) => xs.reduce((a, b) => a + (Number(b) || 0), 0);
 const STAGE_ORDER = ["proposal", "budget", "build", "approve", "publish", "readiness", "execute", "claim", "settle", "review", "closed"];
 const reached = (p, stage) => STAGE_ORDER.indexOf(p.stage) >= STAGE_ORDER.indexOf(stage);
 const ymd = (iso) => (iso ? iso.slice(0, 10) : undefined);
+// GATE-13: a New Envelope request with no envelope yet gets a Requested PG Support Envelope row (requestedEnvelopes)
+function isRequestedNewEnvelope(r) { return r.kind === "new" && !r.envelopeId && (r.status === "pending" || r.status === "draft"); }
+function requestedEnvelopeId(r) { return `env-${r.id.toLowerCase()}`; } // decideRequest's id for the approved envelope
+function requestedBudget(r, c) { const fy = `FY${r.periodStart.slice(2, 4)}`; return c.all("tradeBudgets").find((b) => b.principalId === r.principalId && b.fiscalYear === fy) ?? c.all("tradeBudgets").find((b) => b.principalId === r.principalId); }
 
 // ── claim-line and pack status derivations (the seed stores amounts, BR8; statuses are derived) ──────────────
 export function claimLineStatus(l, c) {
@@ -218,6 +222,7 @@ export const TARGETS = {
 // Per collection: { flow, key, fields } for a 1:1 map; `rows` expands one seed record into several flow rows;
 // `mergeInto` means the collection is carried as fields of another flow's rows (listed there); `notSeeded`
 // gives the reason a collection has no Kissflow rows. `unmapped` annotates seed fields deliberately left out.
+// A derived entry (`fromCollection`) may take only some records (`filter`) and name its rows (`seedIdOf`).
 export const COLLECTIONS = {
   // ── masters (Admin-seeded; decisions.md: "the 13 Admin-only flows are seeded as Admin and read back") ──
   principals: {
@@ -453,12 +458,40 @@ export const COLLECTIONS = {
     },
     unmapped: { brandIds: "no IR field for covered brands (categories are carried in Categories_Covered); propose Text 'Brands Covered'", approvedById: "no IR field; Principal_Approved_On carries the date (the approver is the principal contact)" }
   },
+  requestedEnvelopes: {
+    // GATE-13 (controller ruling 5). Not a World collection: the Requested PG Support Envelope row of a New Envelope
+    // request that has no envelope yet. The IR keeps Support_Envelope required on PG Envelope Request because it
+    // already has this concept (ARCH-08, ent-support-envelope lifecycle "Requested -> Approved"): Commercial Finance
+    // creates the envelope row at status Requested, then raises the request against it; Activation flips it.
+    // The UI creates the envelope only on approval (writes-plan.ts decideRequest, id `env-<request id>`), so the row
+    // is derived from the request under that same id. Only ER-2026-017 (pending) qualifies in the seed.
+    fromCollection: "envelopeRequests",
+    filter: (r) => isRequestedNewEnvelope(r),
+    seedIdOf: (r) => requestedEnvelopeId(r),
+    flow: "PG Support Envelope", key: ["Envelope_Reference"],
+    fields: {
+      Envelope_Title: text("name"),
+      Envelope_Reference: derived(text((r) => requestedEnvelopeId(r)), "the id the UI gives the envelope on approval: env-<request id> (decideRequest)"),
+      Principal: ref("PG Principal", "principalId"),
+      Trade_Budget: derived(ref("PG Trade Budget", (r, c) => requestedBudget(r, c)?.id), "the budget decideRequest would draw on: the principal's budget for the request's fiscal year"),
+      Period_Start: date("periodStart"),
+      Period_End: date("periodEnd"),
+      Envelope_Status: constant(list("PG Envelope Status"), "Requested", "ARCH-08: the row stays Requested until the principal approves and Activation flips it"),
+      Envelope_Cap: derived(aed("amount"), "the requested amount (the proposed cap of the new envelope)"),
+      Approved_Commitments: constant(aed(), 0, "nothing commits against a Requested envelope (BR1: promotions draft only against an approved envelope)"),
+      Pending_Commitments: constant(aed(), 0, "nothing commits against a Requested envelope (BR1)"),
+      Categories_Covered: derived(text((r, c) => [...new Set(r.brandIds.map((id) => c.get("brands", id)?.categoryId))].map((id) => c.get("categories", id)?.name).join(", ")), "the requested brands' categories (as decideRequest derives categoryIds)"),
+      Approval_Request_Number: text("id"),
+      Positions_Updated_At: constant(dt(), "2026-09-24T09:00:00+04:00", "positions computed at the design instant DEMO_DESIGN_NOW")
+    }
+  },
   envelopeRequests: {
     flow: "PG Envelope Request", key: ["Request_Title"], target: TARGETS.envelopeRequests,
     fields: {
       Request_Title: text("name"),
       Request_Type: list("PG Request Type", "kind", V.requestType),
-      Support_Envelope: ref("PG Support Envelope", "envelopeId"),
+      // a pending New Envelope request references its Requested envelope row (requestedEnvelopes below, GATE-13)
+      Support_Envelope: ref("PG Support Envelope", (r) => r.envelopeId ?? (isRequestedNewEnvelope(r) ? requestedEnvelopeId(r) : undefined)),
       Principal_Name: text((r, c) => c.get("principals", r.principalId)?.name),
       Requested_Amount: aed("amount"),
       Current_Cap: aed((r, c) => (r.kind === "top_up" ? c.get("supportEnvelopes", r.envelopeId)?.cap : undefined)),
@@ -516,6 +549,7 @@ export const COLLECTIONS = {
       Terms_Published_On: date((r, c) => c.all("tradeTerms").find((t) => t.promotionId === r.id)?.sentAt),
       Terms_Accepted_On: date((r, c) => c.all("tradeTerms").find((t) => t.promotionId === r.id)?.acceptedAt),
       Accepted_By_Name: text((r, c) => { const t = c.all("tradeTerms").find((x) => x.promotionId === r.id); return t?.acceptedById ? c.get("people", t.acceptedById)?.name : undefined; }),
+      Committed_Slots: text((r, c) => c.all("tradeTerms").find((t) => t.promotionId === r.id)?.slotsCommitted), // Text since GATE-14
       ERP_Order_Reference: text((r, c) => c.all("tradeTerms").find((t) => t.promotionId === r.id)?.erpOrderRef),
       // Execution — readiness rows + executionStatus()
       Readiness_Window_Closes_At: derived(dt((r, c) => c.all("storeReadiness").filter((x) => x.promotionId === r.id).map((x) => x.confirmBy).sort().at(-1)), "latest readiness confirm-by"),
@@ -546,7 +580,7 @@ export const COLLECTIONS = {
       sourceRecommendationId: "resolved to Source_Promotion_Number / Source_Promotion_Id"
     }
   },
-  tradeTerms: { mergeInto: "PG Promotion", why: "ent-trade-terms lives on PG Promotion (Terms + Acceptance sections)", unmapped: { id: "the TT id has no IR field (one terms set per promotion)", partnerId: "same as the promotion's partner", status: "drives the promotion's publish-stage step", generatedAt: "no IR field", slotsCommitted: "PG Promotion.Committed_Slots is a Number but the seed value is text ('End-cap in 6 stores'); propose making Committed_Slots Text (or add a Text sibling)", acceptedById: "Accepted_By_Name" } },
+  tradeTerms: { mergeInto: "PG Promotion", why: "ent-trade-terms lives on PG Promotion (Terms + Acceptance sections)", unmapped: { id: "the TT id has no IR field (one terms set per promotion)", partnerId: "same as the promotion's partner", status: "drives the promotion's publish-stage step", generatedAt: "no IR field", slotsCommitted: "PG Promotion.Committed_Slots (Text since GATE-14)", acceptedById: "Accepted_By_Name" } },
   nextCycleRecommendations: { mergeInto: "PG Promotion", why: "ent-next-cycle-recommendation lives on PG Promotion (Origin / Source Promotion / Next-Cycle Draft Id); the rationale is a PG AI Output row", unmapped: { id: "no IR field; kept as Record_Number on the rationale's AI Output", scorecardId: "no IR field", createdAt: "no IR field", agentRunId: "the run is a PG Agent Run row", proposedMix: "no IR field; the created draft's PG Promotion Line rows carry the mix", rationaleId: "PG AI Output row" } },
   promotionLines: {
     flow: "PG Promotion Line", key: ["Line_Title"],
@@ -636,14 +670,14 @@ export const COLLECTIONS = {
     flow: "PG Sell-Out", key: ["Sell_Out_Title"],
     fields: {
       Sell_Out_Title: text("id"),
-      Store: ref("PG Store", () => undefined), // the seed is partner-level; see GAPS (required Store)
+      Retail_Partner: ref("PG Retail Partner", "partnerId"), // GATE-09: required; the seed series is per SKU × retail partner
+      // Store is optional since GATE-09 and stays blank: the seed has no store-level sell-out (irFieldsNotMapped lists it)
       SKU: ref("PG SKU", "skuId"),
       Week_Start: date("weekStart"),
       Units_Sold: num("units"),
       Data_Source: constant(list("PG Data Source"), "Retailer EPOS (simulated)", "the seed sell-out is simulated EPOS, labelled as such (spec §2)"),
       Is_Simulated: constant(bool(), true, "simulated system (spec §2, BR15)")
-    },
-    unmapped: { partnerId: "PG Sell-Out has no Retail Partner field and requires Store; the seed series is per SKU × retail partner. Propose: add Reference 'Retail Partner' and make Store optional" }
+    }
   },
   erpInvoices: {
     flow: "PG ERP Invoice", key: ["Invoice_Number", "SKU"],
@@ -654,7 +688,7 @@ export const COLLECTIONS = {
       Invoice_Date: date((x) => x.inv.invoiceDate),
       Invoice_Type: constant(list("PG Invoice Type"), "Sell-in Invoice", "the simulated ERP issues sell-in invoices (ErpInvoice type)"),
       Retail_Partner: ref("PG Retail Partner", (x) => x.inv.partnerId),
-      Store: ref("PG Store", () => undefined), // partner-level invoices; see GAPS (required Store)
+      // Store is optional since GATE-10 and stays blank: the simulated invoices are distributor → retail partner
       SKU: ref("PG SKU", (x) => x.l.skuId),
       Quantity: num((x) => x.l.qty),
       Unit_Price: aed((x) => x.l.unitPrice),
@@ -993,6 +1027,30 @@ function claimSums(claimId, c) {
   const lines = c.all("claimLines").filter((l) => l.claimId === claimId);
   return { accepted: sum(lines.map((l) => l.acceptedAmount)), disputed: sum(lines.map((l) => l.disputedAmount)), recovered: sum(lines.map((l) => l.recoveredAmount)), writtenOff: sum(lines.map((l) => l.writtenOffAmount)) };
 }
+
+// ── accepted step-scope drops (GATE-15, controller ruling 7) ─────────────────────────────────────────────────
+// A process field whose section is Editable only at a later step than the item's target step cannot be written on
+// the item, and step permissions are NOT widened for the seed. Where the value is stored on a related record, the
+// blank is accepted: build-payloads.mjs finds the holder row(s) in the payload set (linked to the item by `via`),
+// checks they carry the same value, and logs the drop as info `step.scope.accepted`. A drop not listed here, or
+// whose holder check fails, stays a `step.scope` warning. The item gets the field at its own step once it gets
+// there (UI / services), per architecture.derived_values.step_scope_rule.
+//   check "equal": a linked holder row carries the value · "sum": the linked rows' field sums to it ·
+//   "reverse": the dropped value is a soft key to the holder row, and that row's `via` points back at the item
+export const STEP_SCOPE_ACCEPTED = {
+  "PG Promotion": {
+    Actual_Volume: { holder: "PG Scorecard", via: "Promotion", field: "Actual_Volume", check: "equal", why: "the draft scorecard carries the review figures until the promotion reaches Review" },
+    Baselined_Uplift_Pct: { holder: "PG Scorecard", via: "Promotion", field: "Baselined_Uplift_Pct", check: "equal", why: "the draft scorecard carries the review figures until the promotion reaches Review" },
+    Trade_ROI: { holder: "PG Scorecard", via: "Promotion", field: "Trade_ROI", check: "equal", why: "the draft scorecard carries the review figures until the promotion reaches Review" },
+    Next_Cycle_Draft_Id: { holder: "PG Promotion", via: "Source_Promotion_Id", check: "reverse", why: "the next-cycle draft names its source promotion (Source_Promotion_Id / Source_Promotion_Number)" },
+    Funds_Decision_Note: { holder: "PG Activity Log", via: "Record_Id", field: "Reason", check: "equal", why: "the send-back is not replayed (no verified REST send-back); the funds note is on the promotion.funds_sent_back activity row" }
+  },
+  "PG Claim": {
+    Settled_Amount: { holder: "PG Settlement", via: "Claim", field: "Settlement_Amount", check: "sum", where: (f) => f.Reversed !== true, why: "the claim's settlements (credit notes) carry the settled amount while lines are still in Validation" },
+    Recovered_Amount: { holder: "PG Claim Line", via: "Claim", field: "Recovered_Amount", check: "sum", why: "the claim lines carry the recovered amounts" },
+    Written_Off_Amount: { holder: "PG Claim Line", via: "Claim", field: "Written_Off_Amount", check: "sum", why: "the claim lines carry the written-off amounts" }
+  }
+};
 
 // Board status path per seed dispute status (along the designed transitions in the IR caseflow).
 export const BOARD_PATH = {

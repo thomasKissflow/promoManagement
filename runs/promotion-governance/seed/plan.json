@@ -8,11 +8,11 @@
  "mode": "dry-run (offline; no Kissflow call was made)",
  "totals": {
   "flows": 34,
-  "rows": 5598,
+  "rows": 5599,
   "processItems": 48,
   "boardCards": 5,
-  "validationErrors": 4877,
-  "validationWarnings": 8
+  "validationErrors": 0,
+  "validationWarnings": 0
  },
  "order": [
   "1. PG Principal (form, 3)",
@@ -28,7 +28,7 @@
   "11. PG Person (form, 18)",
   "12. PG Store (form, 28)",
   "13. PG Trade Budget (form, 6)",
-  "14. PG Support Envelope (form, 6)",
+  "14. PG Support Envelope (form, 7)",
   "15. PG ERP Invoice (form, 936)",
   "16. PG Sell-Out (form, 3744)",
   "17. PG Envelope Request (process, 8)",
@@ -64,7 +64,7 @@
   "PG Person": 18,
   "PG Store": 28,
   "PG Trade Budget": 6,
-  "PG Support Envelope": 6,
+  "PG Support Envelope": 7,
   "PG ERP Invoice": 936,
   "PG Sell-Out": 3744,
   "PG Envelope Request": 8,
@@ -176,6 +176,14 @@
    "flow": "PG Support Envelope",
    "records": 6,
    "rows": 6
+  },
+  "requestedEnvelopes": {
+   "seeded": true,
+   "flow": "PG Support Envelope",
+   "records": 8,
+   "rows": 1,
+   "from": "envelopeRequests",
+   "filtered": true
   },
   "envelopeRequests": {
    "seeded": true,
@@ -558,9 +566,10 @@
    "flowId": "PG_Support_Envelope_A00",
    "family": "form",
    "wave": 5,
-   "rows": 6,
+   "rows": 7,
    "sources": [
-    "supportEnvelopes"
+    "supportEnvelopes",
+    "requestedEnvelopes"
    ],
    "file": "14-PG_Support_Envelope.json",
    "requests": {
@@ -1172,7 +1181,7 @@
      "Funds Approval [Commercial Finance] submit +2 fields",
      "Authority Approval [Approver] submit +1 fields",
      "Publish Terms [Trade Marketing] submit +2 fields",
-     "Terms Acceptance [Retail Partner] submit +3 fields",
+     "Terms Acceptance [Retail Partner] submit +4 fields",
      "Stock Readiness [Trade Marketing] submit +3 fields",
      "Execution [Trade Marketing] submit",
      "Claim and Settlement [Claims Analyst] submit +4 fields",
@@ -1199,7 +1208,7 @@
      "Funds Approval [Commercial Finance] submit +2 fields",
      "Authority Approval [Approver] submit +1 fields",
      "Publish Terms [Trade Marketing] submit +2 fields",
-     "Terms Acceptance [Retail Partner] submit +3 fields",
+     "Terms Acceptance [Retail Partner] submit +4 fields",
      "Stock Readiness [Trade Marketing] submit +3 fields",
      "Execution [Trade Marketing] submit",
      "Claim and Settlement [Claims Analyst] submit +4 fields",
@@ -1226,7 +1235,7 @@
      "Funds Approval [Commercial Finance] submit +2 fields",
      "Authority Approval [Approver] submit +1 fields",
      "Publish Terms [Trade Marketing] submit +2 fields",
-     "Terms Acceptance [Retail Partner] submit +3 fields",
+     "Terms Acceptance [Retail Partner] submit +4 fields",
      "Stock Readiness [Trade Marketing] submit +3 fields",
      "Execution [Trade Marketing] submit",
      "Claim and Settlement [Claims Analyst] submit +4 fields",
@@ -1253,7 +1262,7 @@
      "Funds Approval [Commercial Finance] submit +2 fields",
      "Authority Approval (skipped: condition Authority_Required = 1 is false)",
      "Publish Terms [Trade Marketing] submit +2 fields",
-     "Terms Acceptance [Retail Partner] submit +3 fields",
+     "Terms Acceptance [Retail Partner] submit +4 fields",
      "Stock Readiness [Trade Marketing] submit +3 fields",
      "Execution [Trade Marketing] submit",
      "Claim and Settlement [Claims Analyst] submit +4 fields",
@@ -1279,7 +1288,7 @@
      "Funds Approval [Commercial Finance] submit +2 fields",
      "Authority Approval [Approver] submit +1 fields",
      "Publish Terms [Trade Marketing] submit +2 fields",
-     "Terms Acceptance [Retail Partner] submit +3 fields",
+     "Terms Acceptance [Retail Partner] submit +4 fields",
      "Stock Readiness [Trade Marketing] submit +6 fields",
      "Execution [Trade Marketing] submit",
      "Claim and Settlement [Claims Analyst] stop +4 fields"
@@ -1304,7 +1313,7 @@
      "Funds Approval [Commercial Finance] submit +2 fields",
      "Authority Approval [Approver] submit +1 fields",
      "Publish Terms [Trade Marketing] submit +2 fields",
-     "Terms Acceptance [Retail Partner] submit +3 fields",
+     "Terms Acceptance [Retail Partner] submit +4 fields",
      "Stock Readiness [Trade Marketing] submit +3 fields",
      "Execution [Trade Marketing] submit",
      "Claim and Settlement [Claims Analyst] stop +4 fields"
@@ -1329,7 +1338,7 @@
      "Funds Approval [Commercial Finance] submit +1 fields",
      "Authority Approval [Approver] submit +1 fields",
      "Publish Terms [Trade Marketing] submit +2 fields",
-     "Terms Acceptance [Retail Partner] submit +3 fields",
+     "Terms Acceptance [Retail Partner] submit +4 fields",
      "Stock Readiness [Trade Marketing] submit +3 fields",
      "Execution [Trade Marketing] submit",
      "Claim and Settlement [Claims Analyst] stop +4 fields"
@@ -1354,7 +1363,7 @@
      "Funds Approval [Commercial Finance] submit +2 fields",
      "Authority Approval [Approver] submit +1 fields",
      "Publish Terms [Trade Marketing] submit +2 fields",
-     "Terms Acceptance [Retail Partner] submit +3 fields",
+     "Terms Acceptance [Retail Partner] submit +4 fields",
      "Stock Readiness [Trade Marketing] submit +3 fields",
      "Execution [Trade Marketing] submit",
      "Claim and Settlement [Claims Analyst] stop +4 fields"
@@ -1379,7 +1388,7 @@
      "Funds Approval [Commercial Finance] submit +2 fields",
      "Authority Approval [Approver] submit +1 fields",
      "Publish Terms [Trade Marketing] submit +2 fields",
-     "Terms Acceptance [Retail Partner] submit +3 fields",
+     "Terms Acceptance [Retail Partner] submit +4 fields",
      "Stock Readiness [Trade Marketing] submit +6 fields",
      "Execution [Trade Marketing] stop"
     ]
@@ -1403,7 +1412,7 @@
      "Funds Approval [Commercial Finance] submit +1 fields",
      "Authority Approval (skipped: condition Authority_Required = 1 is false)",
      "Publish Terms [Trade Marketing] submit +2 fields",
-     "Terms Acceptance [Retail Partner] submit +3 fields",
+     "Terms Acceptance [Retail Partner] submit +4 fields",
      "Stock Readiness [Trade Marketing] submit +3 fields",
      "Execution [Trade Marketing] stop"
     ]
@@ -1427,7 +1436,7 @@
      "Funds Approval [Commercial Finance] submit +2 fields",
      "Authority Approval (skipped: condition Authority_Required = 1 is false)",
      "Publish Terms [Trade Marketing] submit +2 fields",
-     "Terms Acceptance [Retail Partner] submit +3 fields",
+     "Terms Acceptance [Retail Partner] submit +4 fields",
      "Stock Readiness [Trade Marketing] submit +3 fields",
      "Execution [Trade Marketing] stop"
     ]
@@ -1473,7 +1482,7 @@
      "Funds Approval [Commercial Finance] submit +2 fields",
      "Authority Approval [Approver] submit +1 fields",
      "Publish Terms [Trade Marketing] submit +2 fields",
-     "Terms Acceptance [Retail Partner] submit +3 fields",
+     "Terms Acceptance [Retail Partner] submit +4 fields",
      "Stock Readiness [Trade Marketing] stop +6 fields"
     ]
    },

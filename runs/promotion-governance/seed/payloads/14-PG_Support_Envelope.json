@@ -7,7 +7,8 @@
  "position": 14,
  "wave": 5,
  "sources": [
-  "supportEnvelopes"
+  "supportEnvelopes",
+  "requestedEnvelopes"
  ],
  "key": [
   "Envelope_Reference"
@@ -21,7 +22,7 @@
   "createBody": "array of rows, each with _is_created:true, at most 50 per call, calls sequential",
   "readBack": "POST /form/2/{acc}/PG_Support_Envelope_A00/allitems/list?_application_id={app}&page_size=200&page_number={n}"
  },
- "count": 6,
+ "count": 7,
  "rows": [
   {
    "seedId": "env-hal-fy26h2",
@@ -314,6 +315,50 @@
     "Expected_Reporting": "Per Promotion",
     "Principal_Approved_On": "2026-09-08",
     "Approval_Request_Number": "ER-2026-014",
+    "Positions_Updated_At": "2026-09-24T05:00:00Z"
+   }
+  },
+  {
+   "seedId": "env-er-2026-017",
+   "source": "requestedEnvelopes",
+   "key": {
+    "Envelope_Reference": "env-er-2026-017"
+   },
+   "derivedFields": [
+    "Envelope_Reference",
+    "Trade_Budget",
+    "Envelope_Cap",
+    "Categories_Covered"
+   ],
+   "constantFields": [
+    "Envelope_Status",
+    "Approved_Commitments",
+    "Pending_Commitments",
+    "Positions_Updated_At"
+   ],
+   "fields": {
+    "Envelope_Title": "Halden FY27 H2 Support",
+    "Envelope_Reference": "env-er-2026-017",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-halden"
+     }
+    },
+    "Trade_Budget": {
+     "$ref": {
+      "flow": "PG Trade Budget",
+      "seedId": "tb-halden-fy27"
+     }
+    },
+    "Period_Start": "2027-07-01",
+    "Period_End": "2027-12-31",
+    "Envelope_Status": "Requested",
+    "Envelope_Cap": 2600000,
+    "Approved_Commitments": 0,
+    "Pending_Commitments": 0,
+    "Categories_Covered": "Juices, Water",
+    "Approval_Request_Number": "ER-2026-017",
     "Positions_Updated_At": "2026-09-24T05:00:00Z"
    }
   }

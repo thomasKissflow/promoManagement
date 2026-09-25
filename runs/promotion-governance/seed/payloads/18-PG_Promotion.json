@@ -177,6 +177,7 @@
      "write": {
       "Terms_Accepted_On": "2026-05-13",
       "Accepted_By_Name": "Ahmed Rahimi",
+      "Committed_Slots": "End-cap in 6 stores",
       "ERP_Order_Reference": "SO-2026-0131"
      },
      "action": "submit"
@@ -372,6 +373,7 @@
      "write": {
       "Terms_Accepted_On": "2026-05-15",
       "Accepted_By_Name": "Faisal Qureshi",
+      "Committed_Slots": "Display in all 14 stores and a flyer slot",
       "ERP_Order_Reference": "SO-2026-0133"
      },
      "action": "submit"
@@ -567,6 +569,7 @@
      "write": {
       "Terms_Accepted_On": "2026-05-20",
       "Accepted_By_Name": "Ahmed Rahimi",
+      "Committed_Slots": "Display in 5 stores and loyalty points",
       "ERP_Order_Reference": "SO-2026-0135"
      },
      "action": "submit"
@@ -758,6 +761,7 @@
      "write": {
       "Terms_Accepted_On": "2026-05-25",
       "Accepted_By_Name": "Faisal Qureshi",
+      "Committed_Slots": "Sampling space on weekends",
       "ERP_Order_Reference": "SO-2026-0137"
      },
      "action": "submit"
@@ -951,6 +955,7 @@
      "write": {
       "Terms_Accepted_On": "2026-05-21",
       "Accepted_By_Name": "Faisal Qureshi",
+      "Committed_Slots": "Gondola end in all 14 stores for the full window",
       "ERP_Order_Reference": "SO-2026-0142"
      },
      "action": "submit"
@@ -1131,6 +1136,7 @@
      "write": {
       "Terms_Accepted_On": "2026-06-24",
       "Accepted_By_Name": "Ahmed Rahimi",
+      "Committed_Slots": "Display in 5 stores and a leaflet",
       "ERP_Order_Reference": "SO-2026-0144"
      },
      "action": "submit"
@@ -1307,6 +1313,7 @@
      "write": {
       "Terms_Accepted_On": "2026-06-10",
       "Accepted_By_Name": "Vikram Das",
+      "Committed_Slots": "Rebate on cases above threshold",
       "ERP_Order_Reference": "SO-2026-0145"
      },
      "action": "submit"
@@ -1484,6 +1491,7 @@
      "write": {
       "Terms_Accepted_On": "2026-06-26",
       "Accepted_By_Name": "Ahmed Rahimi",
+      "Committed_Slots": "Display in all 9 stores",
       "ERP_Order_Reference": "SO-2026-0147"
      },
      "action": "submit"
@@ -1660,6 +1668,7 @@
      "write": {
       "Terms_Accepted_On": "2026-07-03",
       "Accepted_By_Name": "Faisal Qureshi",
+      "Committed_Slots": "Display in all 14 stores",
       "ERP_Order_Reference": "SO-2026-0149"
      },
      "action": "submit"
@@ -1814,6 +1823,7 @@
      "write": {
       "Terms_Accepted_On": "2026-07-27",
       "Accepted_By_Name": "Vikram Das",
+      "Committed_Slots": "Rebate on cases above threshold",
       "ERP_Order_Reference": "SO-2026-0150"
      },
      "action": "submit"
@@ -1966,6 +1976,7 @@
      "write": {
       "Terms_Accepted_On": "2026-08-03",
       "Accepted_By_Name": "Vikram Das",
+      "Committed_Slots": "Pallet display in 5 stores",
       "ERP_Order_Reference": "SO-2026-0151"
      },
      "action": "submit"
@@ -2263,6 +2274,7 @@
      "write": {
       "Terms_Accepted_On": "2026-08-19",
       "Accepted_By_Name": "Faisal Qureshi",
+      "Committed_Slots": "Gondola end in all 14 stores",
       "ERP_Order_Reference": "SO-2026-0153"
      },
      "action": "submit"

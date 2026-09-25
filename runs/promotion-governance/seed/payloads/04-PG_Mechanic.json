@@ -70,6 +70,7 @@
    "fields": {
     "Mechanic_Name": "Volume rebate (QPS)",
     "Mechanic_Code": "mech-qps",
+    "Claim_Calc_Rule": "Units above Threshold x Rate",
     "Claim_Calc_Description": "Cases bought above the agreed threshold × rebate per case (qty unit: cases; proof: erp_invoice)",
     "Tolerance_Pct": 2,
     "Requires_Photo_Evidence": false,
@@ -126,6 +127,7 @@
    "fields": {
     "Mechanic_Name": "Flyer / leaflet",
     "Mechanic_Code": "mech-flyer",
+    "Claim_Calc_Rule": "Fixed Fee",
     "Claim_Calc_Description": "Fixed fee per flyer insertion (qty unit: insertions; proof: document)",
     "Tolerance_Pct": 0,
     "Requires_Photo_Evidence": false,
@@ -144,6 +146,7 @@
    "fields": {
     "Mechanic_Name": "Sampling",
     "Mechanic_Code": "mech-sampling",
+    "Claim_Calc_Rule": "Sessions x Cost",
     "Claim_Calc_Description": "Sampling sessions held × cost per session (qty unit: sessions; proof: photo)",
     "Tolerance_Pct": 5,
     "Requires_Photo_Evidence": true,
@@ -162,6 +165,7 @@
    "fields": {
     "Mechanic_Name": "Loyalty co-op",
     "Mechanic_Code": "mech-loyalty",
+    "Claim_Calc_Rule": "Spend x Co-op Rate",
     "Claim_Calc_Description": "Loyalty member spend on promoted SKUs × co-op rate (qty unit: AED of member spend; proof: document)",
     "Tolerance_Pct": 3,
     "Requires_Photo_Evidence": false,
