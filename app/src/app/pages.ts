@@ -8,7 +8,9 @@ export const PAGES: Record<string, LazyExoticComponent<ComponentType>> = {
   "executive/cockpit": lazy(() => import("@/screens/executive/Cockpit")),
   "claims/desk": lazy(() => import("@/screens/claims/Desk")),
   "claims/inbox": lazy(() => import("@/screens/claims/Inbox")),
-  "claims/disputes": lazy(() => import("@/screens/claims/DisputesBoard"))
+  "claims/disputes": lazy(() => import("@/screens/claims/DisputesBoard")),
+  "retail/desk": lazy(() => import("@/screens/retail/RetailDesk")),
+  "retail/disputes": lazy(() => import("@/screens/retail/RetailDisputes"))
 };
 
 /**
@@ -20,5 +22,6 @@ const ClaimRecord = lazy(() => import("@/screens/claims/ClaimRecord"));
 export const RECORD_PAGES: Record<string, LazyExoticComponent<ComponentType<{ id: string }>>> = {
   "claims/inbox": ClaimRecord,
   "executive/money-trail": ClaimRecord,
-  "claims/disputes": lazy(() => import("@/screens/claims/DisputeRecord"))
+  "claims/disputes": lazy(() => import("@/screens/claims/DisputeRecord")),
+  "retail/disputes": lazy(() => import("@/screens/retail/RetailDisputeRecord"))
 };
