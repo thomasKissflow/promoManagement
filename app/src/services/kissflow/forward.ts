@@ -678,9 +678,14 @@ const MAP: Partial<Record<CollectionKey | "requestedEnvelopes" | "claimDocuments
     fields: {
       Output_Title: text((r) => `${r.id} · ${(V.aiFeature as Rec)[r.kind]}`), AI_Feature: list("kind", V.aiFeature), ...recordFields((r) => r.recordRef), AI_Tag: list("tag"), Output_Text: text("text"), Output_Text_Arabic: text("textAr"),
       Sources: text("basis"), AI_Model: text("model"), Generated_At: dt("generatedAt"), Is_Current: bool((r) => r.state !== "stale"), AI_State: list("state", V.aiState),
+      // Final pass: a live output's provenance (tokens, and the facts fingerprint it was written from) round-trips, so a
+      // card reuses its stored text in the next session instead of calling the model again.
+      Tokens_In: num((r) => r.live?.inputTokens), Tokens_Out: num((r) => r.live?.outputTokens),
       Output_JSON: text((r, c) => {
         const n = r.recordRef.kind === "recommendation" ? c.get("nextCycleRecommendations", r.recordRef.id) : undefined;
-        return n ? JSON.stringify({ recommendation: { id: n.id, scorecardId: n.scorecardId, sourcePromotionId: n.sourcePromotionId, createdPromotionId: n.createdPromotionId, createdAt: n.createdAt, agentRunId: n.agentRunId, proposedMix: n.proposedMix } }) : undefined;
+        const recommendation = n ? { id: n.id, scorecardId: n.scorecardId, sourcePromotionId: n.sourcePromotionId, createdPromotionId: n.createdPromotionId, createdAt: n.createdAt, agentRunId: n.agentRunId, proposedMix: n.proposedMix } : undefined;
+        const live = r.live ? { factsKey: r.live.factsKey, latencyMs: r.live.latencyMs } : undefined;
+        return recommendation || live ? JSON.stringify({ ...(recommendation ? { recommendation } : {}), ...(live ? { live } : {}) }) : undefined;
       })
     }
   },

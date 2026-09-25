@@ -39,7 +39,7 @@ export const V = {
   aiFeature: {
     claim_extraction_note: "F7 Claim Document Reader", match_explanation: "F8 Match Explanation", dispute_letter: "F9 Dispute Letter", approval_brief: "F4 Approval Brief", funds_risk_note: "F2 Funds Risk",
     forecast_narrative: "F1 Forecast", review_verdict: "F10 Review Verdict", next_cycle_rationale: "Agent Narrative", claim_pack_narrative: "Agent Narrative", photo_check_note: "F6 Shelf Photo Check", terms_text: "F5 Trade Terms",
-    reallocation_note: "Agent Narrative"
+    reallocation_note: "Agent Narrative", voice_update: "F12 Voice"
   },
   aiState: { ready: "Ready", preview: "Preview", stale: "Stale", unavailable: "Unavailable" },
   checkSource: { ai: "AI", rules: "Rules" },
