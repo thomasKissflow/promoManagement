@@ -4,7 +4,7 @@
 - **IR v1.1 is live.** 34 additive fields and the PG AI State list were added (decisions GATE-16 to GATE-25; `tooling/kf/apply-delta.mjs`). The audit is clean.
 - **The seed is re-exported and rebuilt.** 34 payload files hold **5,599 rows**. Validation is **PASS with 0 errors and 0 warnings** against the live IR.
 - **The live runner `tooling/kf/seed/seed-live.mjs` is built and trialled** on 130 rows (the "Live run" section below).
-- **The full run is not done.** The controller runs it. One blocker must be ruled on first (the "Blocker" section).
+- **The full run is not done.** The Blocker is ruled (D22: make the fields Editable), but the change and the full run both wait for Thomas, because the session's permission system refused them ("Status after the controller's rulings").
 
 The rest of this section records the offline dry run that came before (ff45032 → 9f42546).
 
@@ -209,7 +209,8 @@ Conditional steps are evaluated from the payload:
   - the step's Editable fields are written with `POST …/{item}/{aiid}`;
   - the step is submitted with `POST …/{aiid}/submit`.
   At the target the fields are written and the item stops. Board cards move along `BOARD_PATH`.
-- **When a walk fails:** an item that cannot reach its target (a refused write or submit, an unexpected step, or a reject, since REST reject is unverified) is **left where it is and reported**. Nothing is deleted.
+- **Reject targets:** the step's fields are written, then the item is rejected with `POST …/{item}/{aiid}/reject {"Comment": <the step's decision note>}`. This was verified on a [TEST] item (GATE-26, probe q11). PRM-2026-0168 is the only reject target in the seed.
+- **When a walk fails:** an item that cannot reach its target (a refused write, submit or reject, or an unexpected step) is **left where it is and reported**. Nothing is deleted.
 - **Phase C, read-back:**
   - **Every flow:** the live count against the ledger, and every ledger id found live.
   - **Field values:** a sample per dataform (`--sample`, default 5) and every process item and card. References are compared by `_id`, numbers to ±0.01, instants by time value, Selects by exact string. That last check catches Selects silently dropped at create (master §3.5).
@@ -258,7 +259,13 @@ Conditional steps are evaluated from the payload:
   - the UI keeps enforcing the value, and always writes 0 when none.
   - After the fix, re-run the same command: blocked walks resume from the item's current step.
 
-### Full run (the controller runs it)
+### Status after the controller's rulings (2026-09-25)
+- **D22 approved (step-Mandatory → Editable) but not applied.** The session's permission system refused the step-permission change, both in the IR and live. The app and the IR still carry Mandatory at Promotion Build, Plan Change Change Request and Claim Validation.
+- **The full run has not started.** The permission system refused it too.
+- **The re-trial of PRM-2026-0153 waits for D22.** The item is still at Build and resumes from there on the next run.
+- **Order once Thomas allows it:** apply D22 (IR + live + C3 + audit) → the full run below. No separate re-trial is needed: the full run resumes PRM-2026-0153 from Build.
+
+### Full run
 From the backend worktree, in the background:
 
 ```
@@ -297,5 +304,4 @@ node tooling/kf/seed/seed-live.mjs --apply --gap 3000 > runs/promotion-governanc
 - **Open:**
   - the Mandatory blocker above;
   - simulated ERP stock (GATE-25, open question 11);
-  - the REST reject (PRM-2026-0168, and the withdrawn and void items, are left at their reject step and reported);
   - whether a board card needs the starter `Summary` (the runner retries once with `Summary` on a 4xx that names it; the card create shape is untested on PG Dispute).

@@ -73,6 +73,7 @@ Defaults applied so the pipeline is not blocked; each is a `proposed` entry in `
 
 11. **Simulated ERP stock in Kissflow** (decisions GATE-25). Phase 6 plans to read readiness stock "from the ERP dataform", but no flow holds the simulated stock table (14 store × brand figures plus a per-tier default). A new dataform needs grants, which were outside this session's authorisation.
     **Default applied:** not persisted. The UI keeps `simulatedErpStock()`, and each readiness row stores the figure it read (`ERP Stock Quantity`, `Stock Checked At`). Approve a "PG ERP Stock" dataform plus Viewer grants if Phase 6 must read it from Kissflow.
+    **Resolved 2026-09-25 (controller, D22 / GATE-25):** stays UI-side and simulated; no flow.
 12. **UI-only list** (GATE-24). Confirm that approver history, submit and create times, and the other items there may be read from PG Activity Log and the related rows in Phase 6, rather than stored on each record.
 13. **Step-level "Mandatory" fields refuse REST writes** (found in the live seeding trial; SEEDING-PLAN "Blocker").
     - **The error:** at PG Promotion Build, the assignee update route answered `400 PermissionDeniedToUpdate` for `Authority_Required` and `Required_Authority_Level`, the two fields whose Build Permission is `Mandatory` (GATE-02). The Editable fields in the same section were accepted.
@@ -80,3 +81,4 @@ Defaults applied so the pipeline is not blocked; each is a `proposed` entry in `
     - **Consequence:** 21 of 24 promotions and all 12 claims cannot pass Build or Validation over REST, and the Custom UI would hit the same wall in Phase 6.
     - **Proposed:** set those 5 Permission entities to Editable, in the IR and live (a step-permission change, so it needs your approval). The UI keeps enforcing the value and writes 0 when none.
     - **Default applied:** nothing changed. PRM-2026-0153 is left at Build.
+    - **Ruled 2026-09-25 (controller, main DECISIONS D22):** make the 5 Editable. **Not yet applied:** the session's permission system refused the step-permission change, so it waits for Thomas (decisions "D22 … not yet applied").

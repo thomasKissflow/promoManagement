@@ -1,0 +1,97 @@
+{
+ "probe": "q11-reject",
+ "app": "Promotion_Management_POC_A00",
+ "ranAt": "2026-09-25T11:08:57.646Z",
+ "summary": {
+  "before": {
+   "view": "inprogress",
+   "status": "InProgress",
+   "step": "Finance Review GT",
+   "contexts": [
+    "Finance Review GT[UserTask] PkEFtw9nDfMC"
+   ]
+  },
+  "attempts": [
+   {
+    "route": "POST …/{item}/{aiid}/reject",
+    "body": [
+     "Comment"
+    ],
+    "status": 200,
+    "response": {
+     "Success": "Rejected successfully"
+    },
+    "after": {
+     "view": "rejected",
+     "status": "Rejected",
+     "contexts": [
+      "Finance Review GT[UserTask] PkEFtw9nDfMC"
+     ]
+    }
+   }
+  ],
+  "result": {
+   "works": true,
+   "route": "POST …/{item}/{aiid}/reject",
+   "body": [
+    "Comment"
+   ],
+   "statusAfter": "Rejected",
+   "view": "rejected"
+  },
+  "item": "PkEFtw2X7yGN"
+ },
+ "entries": [
+  {
+   "at": "2026-09-25T11:08:40.057Z",
+   "label": "create",
+   "status": 200,
+   "_id": "PkEFtw2X7yGN",
+   "aiid": "PkEFtw2_7fsE"
+  },
+  {
+   "at": "2026-09-25T11:08:43.311Z",
+   "label": "current",
+   "view": "draft",
+   "status": "Draft",
+   "step": "Submit",
+   "contexts": [
+    "undefined[undefined] undefined"
+   ]
+  },
+  {
+   "at": "2026-09-25T11:08:46.899Z",
+   "label": "submit StartEvent",
+   "status": 200
+  },
+  {
+   "at": "2026-09-25T11:08:50.339Z",
+   "label": "after StartEvent submit",
+   "view": "inprogress",
+   "status": "InProgress",
+   "step": "Finance Review GT",
+   "contexts": [
+    "Finance Review GT[UserTask] PkEFtw9nDfMC"
+   ]
+  },
+  {
+   "at": "2026-09-25T11:08:57.645Z",
+   "label": "reject attempt 1",
+   "route": "POST …/{item}/{aiid}/reject",
+   "body": [
+    "Comment"
+   ],
+   "status": 200,
+   "response": {
+    "Success": "Rejected successfully"
+   },
+   "after": {
+    "view": "rejected",
+    "status": "Rejected",
+    "contexts": [
+     "Finance Review GT[UserTask] PkEFtw9nDfMC"
+    ]
+   }
+  }
+ ]
+}

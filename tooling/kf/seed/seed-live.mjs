@@ -25,8 +25,9 @@
 //   Phase B (walk): each process item is walked to its target step as the API user (a member of every role): at each
 //     step the fields whose section is Editable there are written (assignee update route), then the step is submitted;
 //     at the target step the fields are written and the item stops. Board cards are moved along their designed path.
-//     An item that cannot reach its target (a refused write or submit, an unexpected step, a reject — REST reject is
-//     unverified) is LEFT WHERE IT IS and reported. Nothing is ever deleted.
+//     A reject target is written, then rejected with POST …/{item}/{aiid}/reject {Comment} (verified on a [TEST] item,
+//     probe q11-reject). An item that cannot reach its target (a refused write, submit or reject, an unexpected step)
+//     is LEFT WHERE IT IS and reported. Nothing is ever deleted.
 //   Phase C (verify): per flow the live count against the ledger, then field values of a sample (every process item
 //     and card): references by _id, numbers ±0.01, instants by time value, Selects by exact string.
 // Idempotent and resumable: the ledger (business id → Kissflow item id, plus each item's walk progress) is saved after
@@ -311,10 +312,12 @@ async function walkProcess(p, r) {
   const out = { flow: p.flow, seedId: r.seedId, target: r.target, id: e?.id };
   report.processes.push(out);
   if (!e?.id) { out.walk = "not created"; return; }
-  if (e.walk === "at target" || e.walk === "complete" || /^left at/.test(e.walk || "")) { out.walk = e.walk; out.reached = e.reached; return; }
-  if (r.start?.action !== "submit") { // the target is the StartEvent itself
-    e.walk = r.start?.action === "reject" ? "left at the reject step (REST reject unverified; not replayed)" : "at target";
-    e.reached = r.start?.step; out.walk = e.walk; out.reached = e.reached; saveLedger(); return;
+  if (e.walk === "at target" || e.walk === "complete" || e.walk === "rejected") { out.walk = e.walk; out.reached = e.reached; return; }
+  if (r.start?.action === "stop") { e.walk = "at target"; e.reached = r.start.step; out.walk = e.walk; out.reached = e.reached; saveLedger(); return; } // the target is the StartEvent itself
+  if (r.start?.action === "reject" && MODE === "apply") { // reject a draft at its StartEvent (none in the seed; the same route)
+    const rj = await call("POST", `/process/2/{acc}/${P}/${e.id}/${e.aiid}/reject${Q}`, { Comment: r.target.why || "Rejected (seed)" });
+    if (rj.status < 300) { e.walk = "rejected"; e.reached = r.start.step; } else { e.walk = "blocked"; e.error = `reject at ${r.start.step}: ${J(errOf(rj))}`; }
+    saveLedger(); Object.assign(out, { walk: e.walk, reached: e.reached, ...(e.error ? { error: e.error } : {}) }); return;
   }
   if (!e.startSubmitted) { out.walk = e.walk || "start not submitted"; out.error = e.error; return; }
   if (MODE !== "apply") { out.walk = `would walk ${r.steps.filter((s) => s.action && !(e.done || []).includes(s.step)).length} step(s)`; return; }
@@ -325,6 +328,7 @@ async function walkProcess(p, r) {
     if (s.skipped || s.terminal || !s.action || done.has(s.step)) continue;
     const st = await itemState(P, e.id, e.aiid);
     if (!st.ok) { e.walk = "blocked"; e.error = `read at ${s.step}: ${J(st.err)}`; break; }
+    if (st.status === "Rejected") { if (s.action === "reject") { e.walk = "rejected"; e.reached = s.step; } else { e.walk = "blocked"; e.error = `the item is Rejected before step "${s.step}"`; } break; }
     let ctx = st.contexts.find((c) => c.step === s.step);
     if (!ctx && st.contexts.length === 1 && st.step === s.step) ctx = st.contexts[0];
     if (!ctx) {
@@ -341,7 +345,12 @@ async function walkProcess(p, r) {
       if (u.status >= 300) { e.walk = "blocked"; e.error = `update at ${s.step}: ${J(errOf(u))}`; break; }
     }
     if (s.action === "stop") { e.walk = "at target"; e.reached = s.step; break; }
-    if (s.action === "reject") { e.walk = "left at the reject step (REST reject unverified; not replayed)"; e.reached = s.step; break; }
+    if (s.action === "reject") { // the step's decision note is the reject comment
+      const note = Object.entries(s.write || {}).find(([k, v]) => /Note$/.test(k) && typeof v === "string")?.[1] || r.target.why || "Rejected (seed)";
+      const rj = await call("POST", `/process/2/{acc}/${P}/${e.id}/${ctx.aiid}/reject${Q}`, { Comment: note });
+      if (rj.status >= 300) { e.walk = "blocked"; e.error = `reject at ${s.step}: ${J(errOf(rj))}`; break; }
+      e.walk = "rejected"; e.reached = s.step; break;
+    }
     const sub = await call("POST", `/process/2/{acc}/${P}/${e.id}/${ctx.aiid}/submit${Q}`, {});
     if (sub.status >= 300) { e.walk = "blocked"; e.error = `submit at ${s.step}: ${J(errOf(sub))}`; break; }
     done.add(s.step); e.done = [...done]; e.reached = s.step; saveLedger();
@@ -429,7 +438,7 @@ async function verifyFlow(p) {
       const where = st.ok ? (st.status === "Completed" ? "Closed" : st.contexts.map((c) => c.step).join(" + ") || st.step) : `unreadable ${J(st.err)}`;
       const hidden = st.ok ? hiddenAt(p.flow, st.contexts.filter((c) => c.aiid === e.aiid).map((c) => c.step)) : new Set();
       const visible = Object.fromEntries(Object.entries(expected).filter(([k]) => !hidden.has(k)));
-      v.items.push({ seedId: r.seedId, target: r.target.step, at: where, status: st.status, atTarget: st.ok && (r.target.step === "Closed" ? st.status === "Completed" : st.contexts.some((c) => c.step === r.target.step) || st.step === r.target.step), checked: Object.keys(visible).length, hiddenAtStep: Object.keys(expected).length - Object.keys(visible).length, mismatches: st.ok ? compare(visible, st.item) : [] });
+      v.items.push({ seedId: r.seedId, target: r.target.step, at: where, status: st.status, atTarget: st.ok && (r.target.action === "reject" ? st.status === "Rejected" : r.target.step === "Closed" ? st.status === "Completed" : st.contexts.some((c) => c.step === r.target.step) || st.step === r.target.step), checked: Object.keys(visible).length, hiddenAtStep: Object.keys(expected).length - Object.keys(visible).length, mismatches: st.ok ? compare(visible, st.item) : [] });
     }
     v.liveCount = v.items.filter((x) => x.status).length;
   } else {
@@ -495,7 +504,7 @@ async function main() {
     const blocked = report.processes.filter((x) => x.walk === "blocked" || x.error);
     const verifyBad = Object.values(report.flows).filter((f) => f.verify && !f.verify.ok);
     report.ok = !Object.values(report.flows).some((f) => f.failed.length) && !blocked.length && !verifyBad.length;
-    report.summary = { flows: Object.keys(report.flows).length, created: sum(Object.values(report.flows).map((f) => f.created)), adopted: sum(Object.values(report.flows).map((f) => f.adopted)), waitingOnDependencies: sum(Object.values(report.flows).map((f) => f.skippedDeps.length)), failed: sum(Object.values(report.flows).map((f) => f.failed.length)), processesAtTarget: report.processes.filter((x) => x.walk === "at target" || x.walk === "complete").length, processesBlocked: blocked.length, verifyNotOk: verifyBad.map((f) => f.flowId) };
+    report.summary = { flows: Object.keys(report.flows).length, created: sum(Object.values(report.flows).map((f) => f.created)), adopted: sum(Object.values(report.flows).map((f) => f.adopted)), waitingOnDependencies: sum(Object.values(report.flows).map((f) => f.skippedDeps.length)), failed: sum(Object.values(report.flows).map((f) => f.failed.length)), processesAtTarget: report.processes.filter((x) => x.walk === "at target" || x.walk === "complete" || x.walk === "rejected").length, processesBlocked: blocked.length, verifyNotOk: verifyBad.map((f) => f.flowId) };
     say(`summary ${J(report.summary)}`);
     code = report.ok ? 0 : 1;
   } catch (e) {

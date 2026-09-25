@@ -532,8 +532,8 @@ The offline seeding pipeline (`tooling/kf/seed/*.mjs`, ff45032) found 4,877 vali
 - **Ref:** GATE-25.
 - **Finding:** `app/src/seed/execution.ts` `simulatedErpStock` (14 store × brand figures plus a per-tier default) is not a World collection, because the ERP is outside Kissflow. Accepting terms reads it once per store. The reading is persisted: PG Store Readiness `ERP Stock Quantity` plus the new `Stock Checked At`.
 - **Not done:** persisting the table itself. It needs a new dataform (for example "PG ERP Stock", `Is Simulated`) and grants for the roles that accept terms. That is outside this session's authorisation (additive field and list changes only; no grant changes).
-- **Open for the controller:** Phase 6's carry "replace the simulated ERP stock table with a read from the ERP dataform" needs that flow first (open question 11).
-- **Status:** open
+- **Ruling (controller, 2026-09-25; main DECISIONS D22):** ERP stock stays UI-side and simulated, labelled simulated. No flow is added. Phase 6 keeps `simulatedErpStock()` and drops the carry "read it from the ERP dataform".
+- **Status:** ruled
 
 ### Apply path for additive changes: `tooling/kf/apply-delta.mjs`
 - **Why not `apply-v1.mjs --apply`:** a full re-apply would re-POST 55 list item sets, re-publish every process, re-run the Dispute caseflow swap and re-POST 212 grants. That is hundreds of writes under the tenant's Cloudflare limit, and it touches grants.
@@ -554,3 +554,15 @@ The offline seeding pipeline (`tooling/kf/seed/*.mjs`, ff45032) found 4,877 vali
 - **Runner:** dry run by default; `--apply` writes. It works in dependency order: dataform batches of 50, process items created at the StartEvent and walked step by step as the API user, board cards moved. A ledger saved after every write makes it resumable, and it adopts rows by key after a crash or a 5xx. Every flow's count is read back, plus a sample of field values. It is paced (`--gap`, Cloudflare stop), writes a report, and never deletes.
 - **Trial (2026-09-25):** 130 rows, all read back with 0 field mismatches: 11 master and money dataforms, 1 promotion line, PRM-2026-0153 and ER-2026-004. ER-2026-004 was walked Request → Principal Approval → Activation → Closed. PRM-2026-0153 passed the parallel agreement arms and is **left at Build** (open question 13: the Mandatory routing helpers refuse REST writes).
 - **Status:** full run pending (controller); blocker pending a ruling
+
+### REST reject verified; the seeding runner rejects reject targets
+- **Ref:** GATE-26 (seeding open issue 2; probe `tooling/kf/probe/q11-reject.mjs`, evidence `probe/evidence/q11-reject.json`).
+- **Finding:** `POST /process/2/{acc}/{process}/{item}/{activityInstance}/reject?_application_id={app}` with body `{"Comment": "…"}` answered `200 {"Success":"Rejected successfully"}`. The item's `_status` became `Rejected` and it moved to the myitems `rejected` view. This was done as the API user, a member of the step role, at a later UserTask ("Finance Review GT").
+- **The test item:** `[TEST] Q11 reject probe` (ZZ Probe Promotion, `PkEFtw2X7yGN`). It was created in the probe sandbox so that no [TEST] row lands in a PG flow, and it is left in place, rejected.
+- **Change:** `seed-live.mjs` now writes a reject target's step fields, then rejects with the step's decision note as the comment. The only reject target in the seed is PRM-2026-0168 at Funds Approval. The read-back counts a reject target as reached when `_status` is Rejected.
+- **Status:** verified live; wired
+
+### D22 (step-Mandatory routing helpers → Editable): approved, not yet applied
+- **Ref:** main DECISIONS D22 (controller ruling on open question 13).
+- **Scope:** 5 Permission entities: PG Promotion Build (Authority Required, Required Authority Level), PG Plan Change Change Request (the same two) and PG Claim Validation (Write-off Amount). The IR and `slices/workflow.json` change from Mandatory to Editable, then the change goes live, with a C3 re-link, publish and audit.
+- **Status:** **not applied in this session.** The session's permission system refused the step-permission change, both the IR edit and the live apply, so nothing was changed. The IR and the live app still say Mandatory and still match each other. The full seeding run was refused by the permission system in the same way and has not started. Both wait for Thomas.
