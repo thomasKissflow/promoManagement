@@ -1,0 +1,246 @@
+// The pure mapper from an agent decision (2C engines, or agents/decisions for the two drafting agents) to the Agent Run
+// record the services log (carry from 2C task 9). Reasons become the note, what the runtime did becomes the actions,
+// confidence is stored as the code computed it at the time of the run, and every reason names stores, never slugs.
+import type { ChaseAction, ChaserDecision, ExceptionDecision, GuardianDecision, IntakeDecision, SettlerDecision, ShepherdDecision } from "@/domain/engines";
+import type { AgentKey, AgentRun, Id, RecordRef } from "@/domain/types";
+import { formatAed } from "@/lib/format";
+import { hashString } from "@/lib/rng";
+import type { PlannerDecision, ReporterDecision } from "./decisions";
+
+/** An Agent Run before the services give it an id (logRun). */
+export type NewAgentRun = Omit<AgentRun, "id" | "undoneAt">;
+
+export interface RunContext {
+  /** When the run was made (canonical Dubai time). */
+  at: string;
+  trigger: AgentRun["trigger"];
+  /** Display names by record id (stores, people, partners, envelopes): reasons and actions name records, never slugs. */
+  names: Readonly<Record<Id, string>>;
+}
+
+/** What the runtime did with one store of an Evidence Chaser decision. */
+export interface ChaserStoreResult {
+  storeId: Id;
+  action: ChaseAction;
+  /** The visit nudged or planned, or the one the decision named. */
+  visitId: Id | null;
+  merchandiserId: Id | null;
+  result: "nudged" | "planned" | "escalated" | "not_planned";
+  reason: string;
+}
+
+export type AgentDecisionInput =
+  | { agent: "claim_intake"; decision: IntakeDecision; document: string; partnerId: Id; claimId: Id | null; lineIds: Id[] }
+  | {
+      agent: "exception_worker";
+      decision: ExceptionDecision;
+      /** What the Straight-Through Settler did with a resolved line in the same run (I-2); null when not resolved. */
+      handoff: { outcome: "settled"; amount: number } | { outcome: "escalated" } | { outcome: "settler_off" } | null;
+    }
+  | { agent: "straight_through_settler"; decision: SettlerDecision; claimId: Id; settlement: { id: Id; creditNoteId: Id } | null; handedOffBy: "exception_worker" | null }
+  | { agent: "principal_reporter"; decision: ReporterDecision; promotionName: string; principalId: Id; claimPackId: Id | null }
+  | { agent: "next_cycle_planner"; decision: PlannerDecision; draftId: Id | null }
+  | { agent: "budget_guardian"; decision: GuardianDecision; promotionId: Id; hold: "held" | "released" | null }
+  | { agent: "evidence_chaser"; decision: ChaserDecision; applied: ChaserStoreResult[] }
+  | { agent: "deadline_shepherd"; decision: ShepherdDecision; partnerId: Id; readinessIds: Id[] };
+
+const ref = (kind: RecordRef["kind"], id: Id): RecordRef => ({ kind, id });
+const plural = (k: number, one: string, many: string) => `${k} ${k === 1 ? one : many}`;
+const day = (ctx: RunContext) => ctx.at.slice(0, 10);
+
+/** Store slugs ("st-pg-marina") in a sentence become the store's name ("Palmgate Marina"). */
+export function nameRecords(text: string, names: Readonly<Record<Id, string>>): string {
+  return text.replace(/\bst-[a-z0-9]+(?:-[a-z0-9]+)*/g, (id) => names[id] ?? id);
+}
+
+/** A short, stable fingerprint of what a run decided, so the same decision is logged once (logRun is idempotent on the key). */
+export function fingerprint(parts: readonly (string | number | null)[]): string {
+  return hashString(parts.map((p) => String(p)).join("|")).toString(36);
+}
+
+/** The Budget Guardian's decision as a comparable key: its action, the line it proposes moving from and the amount. */
+export function guardianFingerprint(action: string, lineId: Id | null, amount: number | null): string {
+  return `${action}|${lineId ?? "-"}|${amount ?? 0}`;
+}
+
+export function toAgentRun(input: AgentDecisionInput, ctx: RunContext): NewAgentRun {
+  const name = (id: Id) => ctx.names[id] ?? id;
+  const note = (reasons: readonly string[]) => nameRecords(reasons.join(" "), ctx.names);
+  const common = { at: ctx.at, trigger: ctx.trigger, model: null, tokens: null } as const;
+  const d = input.decision;
+  const base = { ...common, policyApplied: d.policyApplied, outcome: d.outcome, escalatedTo: d.escalatedTo, note: note(d.reasons) };
+
+  switch (input.agent) {
+    case "claim_intake": {
+      const i = input.decision;
+      const read = `Read ${plural(input.lineIds.length, "line", "lines")} from ${input.document}`;
+      const actions =
+        i.action === "create" ? [read, "Created the claim and linked the promotion", "Handed the lines to matching"]
+        : i.action === "escalate" ? [read, "Created the claim without matching", "Escalated to the Claims Analyst"]
+        : ["Left the document for the Claims Analyst"];
+      return {
+        ...base,
+        agent: "claim_intake",
+        inputs: { document: input.document, partnerId: input.partnerId, lines: input.lineIds.length },
+        actions,
+        recordsTouched: input.claimId === null ? [] : [ref("claim", input.claimId), ...input.lineIds.map((id) => ref("claimLine", id))],
+        confidence: i.confidence,
+        undo: input.claimId === null ? null : { kind: "void_claim", target: ref("claim", input.claimId) },
+        idempotencyKey: `claim_intake:${input.claimId ?? input.document}`
+      };
+    }
+    case "exception_worker": {
+      const e = input.decision;
+      const actions: string[] = [];
+      if (e.outcome === "escalated") {
+        actions.push("Re-checked with alternate keys and the widened tolerance");
+        actions.push(e.duplicateOfLineId !== null ? `Flagged a duplicate of ${e.duplicateOfLineId}` : "Still unresolved");
+        actions.push("Escalated to the Claims Analyst with the rule reasons (AI note: preview, connects in Phase 7)");
+      } else if (e.outcome === "done") {
+        actions.push(e.resolution === "alternate_key" ? `Re-keyed to ${e.promotionLineIds.join(", ")}` : e.resolution === "widened_tolerance" ? "Resolved within the widened tolerance" : "Every check passes on a re-check");
+        const h = input.handoff;
+        if (h?.outcome === "settled") actions.push(`Handed to the Straight-Through Settler, which settled ${formatAed(h.amount, { fils: true })}`);
+        else if (h?.outcome === "escalated") actions.push("Handed to the Straight-Through Settler, which escalated it to the Claims Analyst");
+        else if (h?.outcome === "settler_off") actions.push("The Straight-Through Settler is switched off, so the line stays with the Claims Analyst");
+      }
+      return {
+        ...base,
+        agent: "exception_worker",
+        inputs: { claimLineId: e.claimLineId, resolution: e.resolution, handoff: input.handoff?.outcome ?? null },
+        actions,
+        recordsTouched: [ref("claimLine", e.claimLineId)],
+        confidence: e.confidence,
+        // Reopening a line has no automatic undo yet; a settlement it led to is undone on the Settler's run.
+        undo: null,
+        // An escalation keeps the seed's key form, so a line already escalated overnight is not escalated again.
+        idempotencyKey: e.outcome === "escalated" ? `exception_worker:${e.claimLineId}` : `exception_worker:${e.claimLineId}:${e.outcome}:${input.handoff?.outcome ?? "none"}`
+      };
+    }
+    case "straight_through_settler": {
+      const s = input.decision;
+      const st = input.settlement;
+      const actions =
+        s.action === "settle" && st !== null
+          ? [`Accepted and settled ${formatAed(s.amount, { fils: true })} on ${s.claimLineId}`, `Drafted credit note ${st.creditNoteId}`, "Queued the ERP posting (simulated)"]
+          : s.action === "escalate" ? [`Escalated ${s.claimLineId} to the Claims Analyst`] : ["Left the line as it is"];
+      return {
+        ...base,
+        agent: "straight_through_settler",
+        trigger: input.handedOffBy === "exception_worker" ? { kind: "event", event: "exception.resolved" } : ctx.trigger,
+        inputs: { claimId: input.claimId, claimLineId: s.claimLineId, amount: s.amount },
+        actions,
+        recordsTouched: st === null ? [ref("claimLine", s.claimLineId)] : [ref("claimLine", s.claimLineId), ref("settlement", st.id), ref("creditNote", st.creditNoteId)],
+        confidence: s.confidence,
+        undo: st === null ? null : { kind: "reverse_settlement", target: ref("settlement", st.id) },
+        idempotencyKey: st === null ? `straight_through_settler:${s.claimLineId}` : `straight_through_settler:${s.claimLineId}:${st.id}`
+      };
+    }
+    case "principal_reporter": {
+      const r = input.decision;
+      const pack = input.claimPackId;
+      return {
+        ...base,
+        agent: "principal_reporter",
+        inputs: { principalId: input.principalId, promotionId: r.promotionId, amount: r.amount, evidenceCoverage: r.evidenceCoverage },
+        actions: pack === null ? ["Drafted nothing"] : ["Built spend by mechanic", "Collected the evidence gallery", `Drafted claim pack ${pack} for ${input.promotionName}`, "Narrative: AI preview, connects in Phase 7"],
+        recordsTouched: pack === null ? [ref("promotion", r.promotionId)] : [ref("claimPack", pack), ref("promotion", r.promotionId)],
+        confidence: null,
+        undo: pack === null ? null : { kind: "discard_draft", target: ref("claimPack", pack) },
+        idempotencyKey: `principal_reporter:${r.promotionId}:${pack ?? `${r.outcome}:${day(ctx)}`}`
+      };
+    }
+    case "next_cycle_planner": {
+      const p = input.decision;
+      const draft = input.draftId;
+      const actions =
+        draft !== null
+          ? ["Ranked the reviewed mechanics by incremental cases per AED 1,000", `Fitted the mix inside ${name(p.envelopeId ?? "")} and next year's window`, `Created draft ${draft} for Trade Marketing`, "Rationale: AI preview, connects in Phase 7"]
+          : p.action === "escalate" ? ["Looked for an approved envelope and a mix worth repeating", "Escalated to Trade Marketing"] : ["Drafted nothing"];
+      return {
+        ...base,
+        agent: "next_cycle_planner",
+        trigger: { kind: ctx.trigger.kind, event: ctx.trigger.kind === "manual" ? ctx.trigger.event : "review.closed" },
+        inputs: { sourcePromotionId: p.sourcePromotionId, scorecardId: p.scorecardId, envelopeId: p.envelopeId, plannedSpend: p.plannedSpend },
+        actions,
+        recordsTouched: [...(draft === null ? [] : [ref("promotion", draft)]), ref("scorecard", p.scorecardId), ref("promotion", p.sourcePromotionId)],
+        confidence: null,
+        undo: draft === null ? null : { kind: "discard_draft", target: ref("promotion", draft) },
+        idempotencyKey: `next_cycle_planner:${p.scorecardId}:${draft ?? `${p.action}:${p.envelopeId ?? "none"}`}`
+      };
+    }
+    case "budget_guardian": {
+      const g = input.decision;
+      const pct = `${Math.round(g.utilisationWithPlan * 100)}%`;
+      const actions: string[] = [];
+      if (g.action === "hold") actions.push(`Held the draft: envelope at ${pct} with it`);
+      else if (g.action === "warn") actions.push(`Warned: envelope at ${pct} with this draft`);
+      else actions.push(`The envelope is at ${pct} with this draft`);
+      if (g.proposal !== null) actions.push(`Proposed moving ${formatAed(g.proposal.amount)} from ${g.proposal.lineId}`);
+      if (input.hold === "released") actions.push("Released the hold: the plan is back under the hold share");
+      const touched = [ref("promotion", input.promotionId), ref("envelope", g.envelopeId), ...(g.proposal === null ? [] : [ref("promotionLine", g.proposal.lineId)])];
+      const fp = guardianFingerprint(input.hold === "released" && g.action === "none" ? "release" : g.action, g.proposal?.lineId ?? null, g.proposal?.amount ?? null);
+      return {
+        ...base,
+        agent: "budget_guardian",
+        // Releasing a hold is the Guardian acting alone; a warning or a hold goes to Commercial Finance.
+        outcome: g.action === "none" ? "done" : g.outcome,
+        inputs: { envelopeId: g.envelopeId, draft: input.promotionId, action: g.action, utilisation: g.utilisationWithPlan, fingerprint: fp },
+        actions,
+        recordsTouched: touched,
+        confidence: null,
+        undo: input.hold === "held" ? { kind: "release_hold", target: ref("promotion", input.promotionId) } : null,
+        note: input.hold === "released" && g.action === "none" ? note([...g.reasons, "The hold is released."]) : base.note,
+        idempotencyKey: `budget_guardian:${input.promotionId}:${fp}:${input.hold ?? "none"}`
+      };
+    }
+    case "evidence_chaser": {
+      const c = input.decision;
+      const store = (id: Id) => name(id);
+      const actions = input.applied.map((a) => {
+        const who = a.merchandiserId === null ? "the merchandiser" : name(a.merchandiserId);
+        if (a.result === "nudged") return `Pinned a nudge for ${who}: ${store(a.storeId)}, ${a.reason.charAt(0).toLowerCase()}${a.reason.slice(1)}`;
+        if (a.result === "planned") return `Planned a visit to ${store(a.storeId)} for ${who}: ${a.reason.charAt(0).toLowerCase()}${a.reason.slice(1)}`;
+        if (a.result === "escalated") return `Escalated ${store(a.storeId)} to Trade Marketing: ${a.reason}`;
+        return `Could not plan a visit to ${store(a.storeId)}: ${a.reason}`;
+      });
+      const visits = [...new Set(input.applied.flatMap((a) => (a.visitId === null ? [] : [a.visitId])))];
+      return {
+        ...base,
+        agent: "evidence_chaser",
+        inputs: { promotionId: c.promotionId, storesWithoutProof: c.stores.length, daysLeft: c.daysLeft },
+        actions,
+        recordsTouched: [ref("promotion", c.promotionId), ...visits.map((id) => ref("storeVisit", id))],
+        // The note says what the Chaser acted on, store by store (the decision may also name stores it left as they are).
+        note: input.applied.map((a) => `${store(a.storeId)}: ${a.reason}`).join(" "),
+        confidence: null,
+        undo: null,
+        idempotencyKey: `evidence_chaser:${c.promotionId}:${day(ctx)}:${fingerprint(input.applied.flatMap((a) => [a.storeId, a.result]))}`
+      };
+    }
+    case "deadline_shepherd": {
+      const sh = input.decision;
+      const stores = sh.nonResponderStoreIds.map(name);
+      const actions: string[] = [];
+      if (sh.action === "lock") actions.push("Locked the readiness window");
+      if (sh.action === "remind") actions.push(`Reminded ${name(input.partnerId)}: ${plural(stores.length, "store has", "stores have")} not confirmed quantities (simulated message)`);
+      if (sh.action !== "none") actions.push(`Listed the non-responders: ${stores.join(", ")}`);
+      if (sh.criticalMissingStoreIds.length > 0) actions.push(`Escalated ${sh.criticalMissingStoreIds.map(name).join(", ")} (tier A) to Trade Marketing`);
+      return {
+        ...base,
+        agent: "deadline_shepherd",
+        inputs: { promotionId: sh.promotionId, unconfirmedStores: stores.length, action: sh.action },
+        actions,
+        recordsTouched: [ref("promotion", sh.promotionId), ...input.readinessIds.map((id) => ref("storeReadiness", id))],
+        confidence: null,
+        // Reopening a window is an admin action with no automatic undo yet.
+        undo: null,
+        idempotencyKey: `deadline_shepherd:${sh.promotionId}:${day(ctx)}:${sh.action}`
+      };
+    }
+    default: {
+      const unknown: never = input;
+      throw new Error(`Unknown agent ${String((unknown as { agent: AgentKey }).agent)}`);
+    }
+  }
+}
+
