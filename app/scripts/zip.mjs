@@ -20,6 +20,9 @@ for (const f of fs.readdirSync(dist)) {
   fs.writeFileSync(p, fs.readFileSync(p, "utf8").replace(/\s+crossorigin(="[^"]*")?/g, ""));
 }
 if (!fs.existsSync(path.join(dist, "manifest.json"))) throw new Error("dist/manifest.json is missing");
+// D21: only a zip built with BUNDLE_AI_KEY=1 may carry the Gemini key; every other zip is checked for it.
+if (process.env.BUNDLE_AI_KEY !== "1") execSync("node scripts/check-no-key.mjs", { cwd: root, stdio: "inherit" });
+else console.log("BUNDLE_AI_KEY=1: this zip carries the Gemini key (D21). Keep it private.");
 
 const out = fs.createWriteStream(zipPath);
 const archive = new ZipArchive({ zlib: { level: 9 } });

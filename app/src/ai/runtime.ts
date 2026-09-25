@@ -1,0 +1,108 @@
+// How this page reaches Gemini, and whether it may: the transport for the build (dev proxy or the bundled key), the
+// key status (never the key), the per-feature switches and the daily cap. Browser side; tests pass their own deps.
+import { AI_FEATURES, AI_MODEL, AI_PROXY_BASE, type AiFeature } from "./config";
+import { AiError, callGemini, headerKeyTransport, proxyTransport, type AiPrompt, type AiResult, type Transport } from "./gemini";
+import { callsInLastDay, readMeter, recordCall, type MeterStore } from "./meter";
+
+declare const __PG_AI_KEY__: string;
+
+/** "proxy": the Vite dev server adds the key (dev, tests). "bundled": a zip built with BUNDLE_AI_KEY=1 (D21). "none": no key in this build. */
+export type AiMode = "proxy" | "bundled" | "none";
+export type KeyStatus = "present" | "missing" | "stubbed";
+
+/** The AI Settings record's daily call cap (seed: 400). */
+export const AI_DAILY_CALL_CAP = 400;
+
+const bundled = (): string => (typeof __PG_AI_KEY__ === "string" ? __PG_AI_KEY__ : "");
+
+export function aiMode(): AiMode {
+  if (import.meta.env.DEV) return "proxy";
+  return bundled() !== "" ? "bundled" : "none";
+}
+
+export function transportFor(mode: AiMode): Transport | null {
+  if (mode === "proxy") return proxyTransport(AI_PROXY_BASE);
+  if (mode === "bundled") return headerKeyTransport(bundled());
+  return null;
+}
+
+export interface AiStatus {
+  mode: AiMode;
+  key: KeyStatus;
+  model: string;
+}
+
+/** Key status only: the proxy answers present, missing or stubbed (Playwright); a bundled build knows it has one. */
+export async function fetchAiStatus(mode: AiMode = aiMode()): Promise<AiStatus> {
+  if (mode === "none") return { mode, key: "missing", model: AI_MODEL };
+  if (mode === "bundled") return { mode, key: "present", model: AI_MODEL };
+  try {
+    const r = await fetch(`${AI_PROXY_BASE}/status`, { headers: { accept: "application/json" } });
+    const j = (await r.json()) as { key?: unknown };
+    const key: KeyStatus = j.key === "present" || j.key === "stubbed" ? j.key : "missing";
+    return { mode, key, model: AI_MODEL };
+  } catch {
+    return { mode, key: "missing", model: AI_MODEL };
+  }
+}
+
+// ── Per-feature switches (Admin · AI settings), kept in this browser ─────────────────────────────────────────
+const SWITCH_KEY = "pg.ai.switches.v1";
+const listeners = new Set<() => void>();
+
+export function readSwitches(store: MeterStore): Record<AiFeature, boolean> {
+  let saved: Record<string, unknown> = {};
+  try {
+    saved = JSON.parse(store.get(SWITCH_KEY) ?? "{}") as Record<string, unknown>;
+  } catch {
+    saved = {};
+  }
+  return Object.fromEntries(AI_FEATURES.map((f) => [f.key, saved[f.key] !== false])) as Record<AiFeature, boolean>;
+}
+
+export function writeSwitch(store: MeterStore, feature: AiFeature, on: boolean): void {
+  store.set(SWITCH_KEY, JSON.stringify({ ...readSwitches(store), [feature]: on }));
+  for (const l of listeners) l();
+}
+
+export function onAiChange(l: () => void): () => void {
+  listeners.add(l);
+  return () => void listeners.delete(l);
+}
+
+export function notifyAiChange(): void {
+  for (const l of listeners) l();
+}
+
+/** Why AI will not be called for this feature now, in plain words; null when it may be. */
+export function unavailableReason(status: AiStatus | undefined, on: boolean): string | null {
+  if (status === undefined) return "checking the AI connection";
+  if (status.key === "stubbed") return "AI calls are stubbed in this test run";
+  if (status.key === "missing") return status.mode === "none" ? "this build carries no AI key" : "no AI key on the dev server";
+  if (!on) return "switched off in AI settings";
+  return null;
+}
+
+export interface RunDeps {
+  transport: Transport;
+  store: MeterStore;
+  now?: () => number;
+  cap?: number;
+}
+
+/** One metered call: refuses past the daily cap, records tokens and cost whatever the outcome. */
+export async function runAi<R>(p: AiPrompt<R>, d: RunDeps): Promise<AiResult<R>> {
+  const now = d.now ?? Date.now;
+  if (callsInLastDay(readMeter(d.store), now()) >= (d.cap ?? AI_DAILY_CALL_CAP)) throw new AiError("cap", "The daily AI call cap is reached.");
+  try {
+    const r = await callGemini(p, { transport: d.transport, now });
+    recordCall(d.store, p.feature, now(), r.usage, null);
+    notifyAiChange();
+    return r;
+  } catch (e) {
+    const err = e instanceof AiError ? e : new AiError("network", e instanceof Error ? e.message : "The call failed.");
+    recordCall(d.store, p.feature, now(), err.usage, err.reason);
+    notifyAiChange();
+    throw err;
+  }
+}
