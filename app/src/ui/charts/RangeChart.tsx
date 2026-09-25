@@ -22,7 +22,7 @@ export interface RangeRow {
  * solid tick. A legend names all three; the value is in text on every row.
  */
 export function RangeChart({ rows, max, label, axis, baseLabel, rangeLabel = "Forecast range, low to high", pointLabel = "Point forecast" }: { rows: RangeRow[]; max: number; label: string; axis: (v: number) => string; baseLabel?: string; rangeLabel?: string; pointLabel?: string }) {
-  const grid = "grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)_minmax(0,7.5rem)]";
+  const grid = "grid grid-cols-[minmax(3rem,1fr)_auto] gap-x-3 gap-y-1 sm:grid-cols-[minmax(0,10rem)_minmax(4rem,1fr)_minmax(0,7.5rem)]";
   return (
     <figure aria-label={label} className="space-y-2">
       <ol className="space-y-3">

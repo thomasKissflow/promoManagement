@@ -20,7 +20,7 @@ export function DivergingBars({ data, label, axis, positiveLabel, negativeLabel 
         {data.map((d, i) => {
           const b = l.bars[i];
           return (
-            <li key={d.key} className="grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)_4.5rem] items-center gap-3 text-sm">
+            <li key={d.key} className="grid grid-cols-[minmax(0,7rem)_minmax(4rem,1fr)_minmax(0,4.5rem)] items-center gap-3 text-sm">
               <span className="truncate">{d.label}</span>
               <span aria-hidden className="relative block h-3">
                 <span className="absolute inset-y-[-3px] w-px bg-ink/40" style={{ insetInlineStart: `${l.zero * 100}%` }} />
@@ -31,7 +31,7 @@ export function DivergingBars({ data, label, axis, positiveLabel, negativeLabel 
           );
         })}
       </ul>
-      <div aria-hidden className="grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)_4.5rem] gap-3 text-xs text-muted">
+      <div aria-hidden className="grid grid-cols-[minmax(0,7rem)_minmax(4rem,1fr)_minmax(0,4.5rem)] gap-3 text-xs text-muted">
         <span />
         <span className="relative block h-4 tabular-nums">
           <span className="absolute start-0">{axis(l.min)}</span>

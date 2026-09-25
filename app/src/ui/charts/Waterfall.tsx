@@ -25,7 +25,7 @@ export function Waterfall({ steps, max, label, axis }: { steps: WaterfallStep[];
         {steps.map((s) => {
           const b = spanShare(s.from, s.to, max);
           return (
-            <li key={s.key} className="grid grid-cols-[minmax(0,12rem)_minmax(0,1fr)_minmax(0,6.5rem)] items-center gap-x-3 gap-y-0.5 text-sm">
+            <li key={s.key} className="grid grid-cols-[minmax(0,12rem)_minmax(4rem,1fr)_minmax(0,6.5rem)] items-center gap-x-3 gap-y-0.5 text-sm">
               <span className="min-w-0">
                 <span className={cn("block truncate", s.tone === "total" && "font-semibold")}>{s.label}</span>
                 {s.note !== undefined && <span className="block truncate text-xs text-muted">{s.note}</span>}
@@ -38,7 +38,7 @@ export function Waterfall({ steps, max, label, axis }: { steps: WaterfallStep[];
           );
         })}
       </ol>
-      <div aria-hidden className="grid grid-cols-[minmax(0,12rem)_minmax(0,1fr)_minmax(0,6.5rem)] gap-x-3 text-xs text-muted">
+      <div aria-hidden className="grid grid-cols-[minmax(0,12rem)_minmax(4rem,1fr)_minmax(0,6.5rem)] gap-x-3 text-xs text-muted">
         <span />
         <span className="relative block h-4 tabular-nums">
           <span className="absolute start-0">{axis(0)}</span>
