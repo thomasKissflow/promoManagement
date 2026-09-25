@@ -55,6 +55,9 @@ export function tabsFor(role: string): TabKey[] {
   if (role === "principal") return ["claims", "plan", "budget", "execution", "review", "activity"];
   // Trade Marketing builds plans: its record opens on the plan (2E, the "Open next-cycle draft" landing).
   if (role === "trade") return ["plan", "budget", "approvals", "terms", "readiness", "execution", "claims", "review", "activity"];
+  // Commercial Finance opens on the money, the Approver on the decisions (2E, Act 7).
+  if (role === "finance") return ["budget", "approvals", "plan", "claims", "terms", "readiness", "execution", "review", "activity"];
+  if (role === "approver") return ["approvals", "plan", "budget", "terms", "readiness", "execution", "claims", "review", "activity"];
   return ["claims", "plan", "budget", "approvals", "terms", "readiness", "execution", "review", "activity"];
 }
 

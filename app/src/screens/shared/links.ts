@@ -3,18 +3,21 @@
 import { recordPath } from "@/app/roles";
 import type { RoleKey } from "@/domain/types";
 
-export type LinkedKind = "claim" | "promotion" | "dispute" | "claimPack" | "review" | "draft";
+export type LinkedKind = "claim" | "promotion" | "dispute" | "claimPack" | "review" | "draft" | "decision";
 
 /** The nav page each record opens under, per role. Every pair is registered in RECORD_PAGES by the 2D screen tasks. */
 export const RECORD_ROUTES: Record<LinkedKind, Partial<Record<RoleKey, string>>> = {
   claim: { claims: "inbox", executive: "money-trail" },
-  promotion: { claims: "desk", executive: "promotions", principal: "promotions", trade: "promotions" },
+  /** Commercial Finance and the Approver have no Promotions page: Promotion 360 opens under Funds control and Portfolio (2E). */
+  promotion: { claims: "desk", executive: "promotions", principal: "promotions", trade: "promotions", finance: "funds", approver: "portfolio" },
   dispute: { claims: "disputes", retail: "disputes" },
   claimPack: { claims: "claim-packs", principal: "claim-packs" },
   /** A post-event review, keyed by the reviewed promotion's id (2E: Trade Marketing's Reviews page). */
   review: { trade: "reviews" },
   /** A plan in progress, keyed by the promotion's id (2E: Trade Marketing's builder under New promotion). */
-  draft: { trade: "new" }
+  draft: { trade: "new" },
+  /** A promotion at an approval step, keyed by its id (2E, Act 7): the funds step and the authority step. */
+  decision: { finance: "approvals", approver: "decisions" }
 };
 
 export function recordHref(role: RoleKey, kind: LinkedKind, id: string): string | null {
