@@ -1,0 +1,741 @@
+// Kissflow rows → World: the inverse of the seeding map (tooling/kf/seed/mapping.mjs, backend worktree), collection by
+// collection. Pure: no I/O, no clock. The result is the design-date world Kissflow holds; hydrate.ts shifts it.
+//
+// What Kissflow does not store (the map's `unmapped`, GATE-24 "UI-only") is rebuilt from where the map says it lives:
+// the PG Activity Log (who approved, when a plan was submitted), agent runs, AI outputs and the claim documents.
+// Where no source exists the field gets a stated default, never an invented fact; every such default is listed in
+// RECONSTRUCTED so /dev/kf and the report can say which values are not read from Kissflow.
+import {
+  AGENT_KEYS, COLLECTION_KEYS, RECORD_KIND_COLLECTION, type ActivityEntry, type Actor, type AgentKey, type AgentPolicy, type AgentRun, type AiOutput, type AiOutputKind, type AiSettings, type ApprovalEntry,
+  type AuthorityRule, type Brand, type Category, type Claim, type ClaimLine, type ClaimPack, type CreditNote, type Dispute, type DisputeMessage, type ErpInvoice, type Evidence, type EvidenceVerdict, type Mechanic,
+  type MatchResult, type NextCycleRecommendation, type PaymentConfirmation, type Person, type Policy, type Principal, type Promotion, type PromotionLine, type PromotionStage, type PromotionStatus, type RecordKind,
+  type RecordRef, type RetailPartner, type Scorecard, type SeasonalWindow, type SellOutWeek, type Settlement, type Sku, type Store, type StoreReadiness, type StoreVisit, type SupportEnvelope, type TradeBudget,
+  type TradeTerms, type World
+} from "@/domain/types";
+import { addDays } from "@/lib/time";
+import { FLOWS, type FlowKey } from "./flows";
+import type { KfRow } from "./transport";
+import { aed, bool, codes, date, dateTime, invert, json, leadId, num, pct, refId, text } from "./values";
+import { POLICY_FIELDS, RECORD_TYPE, V } from "./vocab";
+
+export type RawFlows = Partial<Record<FlowKey, KfRow[]>>;
+
+/** Business id ↔ Kissflow item id, per flow, built at load from each flow's business-id field. */
+export interface KfIdMap {
+  /** flow → business id → Kissflow item id. */
+  byBusinessId: Record<FlowKey, Map<string, string>>;
+  /** Kissflow item id → { flow, business id }. */
+  byItemId: Map<string, { flow: FlowKey; id: string }>;
+  /** Process items: Kissflow item id → the activity instance id the list returned (part 2 re-reads the current one). */
+  activityInstance: Map<string, string>;
+}
+
+export interface InverseResult {
+  world: World;
+  ids: KfIdMap;
+  /** Rows skipped or values that could not be read, one line each (shown on /dev/kf). */
+  warnings: string[];
+}
+
+/** World fields Kissflow does not hold, and how the reader fills them (the report and /dev/kf list these). */
+export const RECONSTRUCTED: readonly string[] = [
+  "people.id: ps-<first name> (PG Person has no code field; the business key is the name)",
+  "skus.id: the SKU code (the seed's internal SKU id is not stored)",
+  "seasonalWindows.kind: from the window name (UI-only, GATE-24)",
+  "supportEnvelopes.approvedById: the principal's trade contact; approvedAt: the approval day (a Date field)",
+  "envelopeRequests.requestedById / submittedAt: the envelopeRequest.* activity rows, else the Commercial Finance person and no time",
+  "promotions.approvals / submittedAt / createdAt / revision: the promotion.* activity rows",
+  "promotions.stage within a Kissflow step: Proposal = proposal until agreed, then budget; Claim and Settlement = claim while any claim line is undecided, then settle",
+  "tradeTerms.status: from the terms dates; sentAt / acceptedAt: the day (Date fields)",
+  "claims.channel / sourceDocumentName / receivedAt: the PG Claim Document row",
+  "matchResults.erpInvoiceIds / evidenceIds: the partner's invoices in the line's months and the promotion's evidence in its stores (the seed's rule)",
+  "creditNotes: one per settlement, issued at the settlement instant",
+  "claimPacks.draftedBy / draftedAt / submittedAt / confirmedById: the claimPack.* activity rows and the Principal Reporter's run",
+  "paymentConfirmations.proofDocumentName: blank (Payment_Proof is an attachment, not seeded); recordedById: the claimPack.paid activity row, else the first Claims Analyst",
+  "scorecards.createdAt: the earliest scorecard activity row, else the promotion's end; finalisedById: the scorecard.finalised row, else the owner",
+  "evidence.override.check / at: the evidence.overridden activity row, else the first non-passing check and the capture time",
+  "agentRuns.outcome of an undone run: done (Kissflow stores Undone instead)"
+];
+
+const EMPTY_WORLD = (): World => Object.fromEntries(COLLECTION_KEYS.map((k) => [k, []])) as unknown as World;
+
+const byOrder = <T>(xs: T[], key: (x: T) => string | number): T[] =>
+  [...xs].sort((a, b) => {
+    const ka = key(a), kb = key(b);
+    return typeof ka === "number" && typeof kb === "number" ? ka - kb : String(ka).localeCompare(String(kb), "en", { numeric: true });
+  });
+
+const inv = {
+  persona: invert(V.persona),
+  orgType: invert(V.orgType),
+  accountTier: invert(V.accountTier),
+  channel: invert(V.channel),
+  claimFormat: invert(V.claimFormat),
+  language: invert(V.language),
+  cadence: invert(V.cadence),
+  calcRule: invert(V.calcRule),
+  agent: invert(V.agent),
+  envelopeStatus: invert(V.envelopeStatus),
+  requestType: invert(V.requestType),
+  origin: invert(V.origin),
+  visitStatus: invert(V.visitStatus),
+  check: invert(V.check),
+  geofence: invert(V.geofence),
+  evidenceSource: invert(V.evidenceSource),
+  intakeChannel: invert(V.intakeChannel),
+  extractionSource: invert(V.extractionSource),
+  intakeBy: invert(V.intakeBy),
+  actorType: invert(V.actorType),
+  disputeReason: invert(V.disputeReason),
+  disputeStatus: invert(V.disputeStatus),
+  runOutcome: invert(V.runOutcome),
+  trigger: invert(V.trigger),
+  aiFeature: invert(V.aiFeature),
+  aiState: invert(V.aiState),
+  checkSource: invert(V.checkSource),
+  overrideVerdict: invert(V.overrideVerdict)
+};
+
+/** Process item state: `_status` (Draft, InProgress, Completed, Rejected, Withdrawn) and `_current_step`. */
+function processState(row: KfRow): { state: "draft" | "inprogress" | "completed" | "rejected" | "withdrawn"; step: string | null } {
+  const s = (text(row._status) ?? "").toLowerCase().replace(/[^a-z]/g, "");
+  const step = text(row._current_step);
+  const state = s === "completed" ? "completed" : s === "rejected" ? "rejected" : s === "withdrawn" ? "withdrawn" : s === "draft" ? "draft" : "inprogress";
+  return { state, step: state === "completed" ? "Closed" : step };
+}
+
+/** "2026-07-01…" to "2026-08-31…" → ["2026-07", "2026-08"] (calendar months, both ends included). */
+function monthsBetween(startIso: string, endIso: string): string[] {
+  const out: string[] = [];
+  let y = Number(startIso.slice(0, 4)), m = Number(startIso.slice(5, 7));
+  const endY = Number(endIso.slice(0, 4)), endM = Number(endIso.slice(5, 7));
+  for (let guard = 0; (y < endY || (y === endY && m <= endM)) && guard < 120; guard++) {
+    out.push(`${y}-${String(m).padStart(2, "0")}`);
+    m += 1;
+    if (m === 13) [y, m] = [y + 1, 1];
+  }
+  return out;
+}
+
+/** A person's id: "ps-" + the first name (PG Person has no code; the seed's ids follow this rule). */
+function personIdFor(name: string, taken: Set<string>): string {
+  const first = (name.trim().split(/\s+/)[0] ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const base = `ps-${first || "person"}`;
+  if (!taken.has(base)) return base;
+  const full = `ps-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+  let id = full;
+  for (let i = 2; taken.has(id); i++) id = `${full}-${i}`;
+  return id;
+}
+
+/** The seed id a row carries in its business-key field, or null when it has none. */
+function businessIdOf(flow: FlowKey, row: KfRow): string | null {
+  const key = FLOWS[flow].businessKey;
+  switch (flow) {
+    case "tradeBudget": {
+      const m = /Seed record (\S+?)\.(?:\s|$)/.exec(text(row.Budget_Notes) ?? "");
+      return m?.[1] ?? null;
+    }
+    case "promotionLine": case "storeReadiness": case "storeVisit": case "evidence": case "scorecard": case "settlement": case "claimLine": case "agentRun": case "aiOutput": case "dispute": case "activityLog": case "authorityMatrix":
+      return leadId(row[key]);
+    default:
+      return text(row[key]);
+  }
+}
+
+/** Rows the in-app self-test creates are titled "[TEST …]": they are never part of the world. */
+const isTestRow = (flow: FlowKey, row: KfRow): boolean => (text(row[FLOWS[flow].businessKey]) ?? "").includes("[TEST");
+
+export function inverse(raw: RawFlows): InverseResult {
+  const seen = new Set<string>();
+  const warnings: string[] = [];
+  /** One line per distinct problem, capped: a flow read before its masters must not flood the page. */
+  const warn = (s: string) => {
+    if (seen.has(s)) return;
+    seen.add(s);
+    if (warnings.length < 200) warnings.push(s);
+    else if (warnings.length === 200) warnings.push("… more warnings not shown");
+  };
+  const rows = (flow: FlowKey): KfRow[] => (raw[flow] ?? []).filter((r) => !isTestRow(flow, r));
+  const w = EMPTY_WORLD();
+
+  // ── pass 1: business ids for every row, and the id map ────────────────────────────────────────────────────────
+  const ids: KfIdMap = { byBusinessId: Object.fromEntries(Object.keys(FLOWS).map((k) => [k, new Map()])) as KfIdMap["byBusinessId"], byItemId: new Map(), activityInstance: new Map() };
+  const takenPeople = new Set<string>();
+  const bizRows = new Map<FlowKey, Array<{ id: string; row: KfRow }>>();
+  for (const flow of Object.keys(FLOWS) as FlowKey[]) {
+    const list: Array<{ id: string; row: KfRow }> = [];
+    for (const row of rows(flow)) {
+      let id: string | null;
+      if (flow === "person") {
+        const name = text(row.Person_Name);
+        id = name === null ? null : personIdFor(name, takenPeople);
+        if (id !== null) takenPeople.add(id);
+      } else id = businessIdOf(flow, row);
+      if (id === null) {
+        warn(`${FLOWS[flow].name}: item ${row._id} has no ${FLOWS[flow].businessKey}; skipped`);
+        continue;
+      }
+      // PG ERP Invoice holds one row per invoice line; PG Policy / AI Settings are key-value rows: all share an id map.
+      if (!ids.byBusinessId[flow].has(id)) ids.byBusinessId[flow].set(id, row._id);
+      else if (flow !== "erpInvoice" && flow !== "authorityMatrix") warn(`${FLOWS[flow].name}: ${id} appears more than once in Kissflow; the first is used`);
+      ids.byItemId.set(row._id, { flow, id });
+      const aiid = text(row._activity_instance_id);
+      if (aiid !== null) ids.activityInstance.set(row._id, aiid);
+      list.push({ id, row });
+    }
+    bizRows.set(flow, list);
+  }
+  const all = (flow: FlowKey) => bizRows.get(flow) ?? [];
+  /** A Reference field → the target's business id (null when blank or not loaded). */
+  const ref = (v: unknown, flow: FlowKey, quiet = false): string | null => {
+    const kfId = refId(v);
+    if (kfId === null) return null;
+    const hit = ids.byItemId.get(kfId);
+    if (hit === undefined || hit.flow !== flow) {
+      if (!quiet) warn(`${FLOWS[flow].name}: a reference to item ${kfId} did not resolve (not in Kissflow, or not loaded)`);
+      return null;
+    }
+    return hit.id;
+  };
+
+  // ── people first: masters name them ──────────────────────────────────────────────────────────────────────────
+  for (const { id, row } of all("person")) {
+    const orgKind = inv.orgType(row.Org_Type) ?? "distributor";
+    const role = inv.persona(row.Persona);
+    if (role === null) warn(`PG Person ${id}: persona "${text(row.Persona)}" is not a known role`);
+    w.people.push({
+      id, name: text(row.Person_Name) ?? id, role: role ?? "executive", title: text(row.Job_Title) ?? "", orgKind,
+      orgId: orgKind === "principal" ? ref(row.Principal, "principal") : orgKind === "retail" ? ref(row.Retail_Partner, "retailPartner") : null,
+      approverLevel: ((num(row.Authority_Level_Code) ?? 0) as Person["approverLevel"])
+    });
+  }
+  const personByName = new Map(w.people.map((p) => [p.name, p.id]));
+  const person = (name: unknown, what: string): string => {
+    const n = text(name);
+    if (n === null) return "";
+    const id = personByName.get(n);
+    if (id === undefined) warn(`${what}: no PG Person named "${n}"`);
+    return id ?? "";
+  };
+  const firstOfRole = (role: Person["role"]) => w.people.find((p) => p.role === role)?.id ?? "";
+  /** "Budget Guardian" → an agent actor; a person's name → a human actor. */
+  const actorByName = (name: unknown, what: string): Actor => {
+    const agent = inv.agent(name);
+    return agent !== null ? { kind: "agent", agent } : { kind: "human", personId: person(name, what) };
+  };
+
+  // ── masters ───────────────────────────────────────────────────────────────────────────────────────────────────
+  for (const { id, row } of all("principal"))
+    w.principals.push({ id, name: text(row.Principal_Name) ?? id, market: text(row.Market) ?? "", contactId: person(row.Trade_Contact_Name, `principal ${id}`), reportingExpectation: text(row.Reporting_Expectations) ?? "" } satisfies Principal);
+  const categoryByName = new Map(all("category").map(({ id, row }) => [text(row.Category_Name) ?? id, id]));
+  for (const { id, row } of byOrder(all("category"), (x) => num(x.row.Sort_Order) ?? 9999)) {
+    const parent = text(row.Parent_Category);
+    w.categories.push({ id, name: text(row.Category_Name) ?? id, parentId: parent === null ? null : (categoryByName.get(parent) ?? parent) } satisfies Category);
+  }
+  for (const { id, row } of all("brand")) w.brands.push({ id, name: text(row.Brand_Name) ?? id, principalId: ref(row.Principal, "principal") ?? "", categoryId: ref(row.Category, "category") ?? "" } satisfies Brand);
+  for (const { id, row } of all("sku"))
+    w.skus.push({
+      id, code: id, barcode: text(row.Barcode) ?? "", name: text(row.SKU_Name) ?? id, brandId: ref(row.Brand, "brand") ?? "", categoryId: ref(row.Category, "category") ?? "", uom: "case",
+      unitsPerCase: num(row.Units_Per_Case) ?? 1, listPrice: aed(row.List_Price) ?? 0, unitCost: aed(row.Unit_Cost) ?? 0
+    } satisfies Sku);
+  for (const { id, row } of all("retailPartner"))
+    w.retailPartners.push({
+      id, name: text(row.Retail_Partner_Name) ?? id, group: text(row.Retail_Group) ?? "", format: inv.channel(row.Banner_Format) ?? "supermarket", claimFormat: inv.claimFormat(row.Claim_Format) ?? "pdf_deduction_note",
+      tier: inv.accountTier(row.Account_Tier) ?? "standard", contactId: person(row.Claims_Contact_Name, `partner ${id}`)
+    } satisfies RetailPartner);
+  for (const { id, row } of all("store"))
+    w.stores.push({
+      id, partnerId: ref(row.Retail_Partner, "retailPartner") ?? "", name: text(row.Store_Name) ?? id, city: text(row.City) ?? "", lat: num(row.Latitude) ?? 0, lng: num(row.Longitude) ?? 0,
+      channel: inv.channel(row.Channel) ?? "supermarket", tier: ((text(row.Store_Tier) ?? "C") as Store["tier"])
+    } satisfies Store);
+  for (const { id, row } of all("mechanic")) {
+    const desc = text(row.Claim_Calc_Description) ?? "";
+    const m = /^([\s\S]*) \(qty unit: (.*); proof: (\w+)\)$/.exec(desc);
+    const formula = inv.calcRule(row.Claim_Calc_Rule);
+    if (formula === null) warn(`PG Mechanic ${id}: claim rule "${text(row.Claim_Calc_Rule)}" is not known`);
+    w.mechanics.push({
+      id, name: text(row.Mechanic_Name) ?? id, shortName: text(row.Short_Name) ?? text(row.Mechanic_Name) ?? id,
+      claimRule: { formula: formula ?? "fixed_fee", description: m?.[1] ?? desc, qtyUnit: m?.[2] ?? "", tolerancePct: pct(row.Tolerance_Pct) ?? 0, evidence: ((m?.[3] ?? (bool(row.Requires_Photo_Evidence) ? "photo" : "document")) as Mechanic["claimRule"]["evidence"]) }
+    } satisfies Mechanic);
+  }
+  const mechanicByName = new Map(w.mechanics.map((m) => [m.name, m.id]));
+  for (const { id, row } of all("seasonalWindow")) {
+    const name = text(row.Window_Name) ?? id;
+    const kind: SeasonalWindow["kind"] = /ramadan|eid/i.test(name) ? "religious" : /national day/i.test(name) ? "national" : /school/i.test(name) ? "school" : /festival|sale|shopping/i.test(name) ? "retail" : "season";
+    w.seasonalWindows.push({ id, name, kind, start: date(row.Window_Start) ?? "", end: date(row.Window_End) ?? "", approximate: bool(row.Dates_Estimated) ?? false } satisfies SeasonalWindow);
+  }
+  w.seasonalWindows = byOrder(w.seasonalWindows, (x) => x.start);
+
+  // Authority matrix: one Kissflow row per (mechanic × tier) of a rule, regrouped by the rule id that leads Rule_Name.
+  const rules = new Map<string, KfRow[]>();
+  for (const { id, row } of all("authorityMatrix")) rules.set(id, [...(rules.get(id) ?? []), row]);
+  const ruleOrder: Array<[number, AuthorityRule]> = [];
+  for (const [id, group] of rules) {
+    const first = group[0] as KfRow;
+    const label = (text(first.Rule_Name) ?? "").split(" · ").slice(1).join(" · ").replace(/ \[[^\]]*\]$/, "");
+    const notes = /steps (.+?); mechanics (.+?); tiers (.+?)\.$/.exec(text(first.Rule_Notes) ?? "");
+    const list = (s: string | undefined) => (s === undefined || s === "any" ? [] : s.split(",").map((x) => x.trim()).filter(Boolean));
+    const mechanicIds = notes !== null ? list(notes[2]) : [...new Set(group.map((r) => ref(r.Mechanic, "mechanic")).filter((x): x is string => x !== null))];
+    const tiers = notes !== null ? list(notes[3]) : [...new Set(group.map((r) => inv.accountTier(r.Account_Tier)).filter((x) => x !== null))];
+    const steps = notes !== null ? list(notes[1].replace(/ \+ /g, ",")) : num(first.Authority_Step_Required) === 1 ? ["funds", "authority"] : ["funds"];
+    const maxAmount = aed(first.Max_Amount);
+    ruleOrder.push([
+      num(first.Rule_Order) ?? 999,
+      { id, minAmount: aed(first.Min_Amount) ?? 0, maxAmount, mechanicIds, partnerTiers: tiers as AuthorityRule["partnerTiers"], steps: steps as AuthorityRule["steps"], approverLevel: ((num(first.Required_Authority_Level_Code) ?? 0) as AuthorityRule["approverLevel"]), label }
+    ]);
+  }
+  w.authorityRules = ruleOrder.sort((a, b) => a[0] - b[0]).map(([, r]) => r);
+
+  // PG Policy: the tolerance record (policy.*) and the agent policies (agent.<agent>.<value>) as key/value rows.
+  const seedRecord = (row: KfRow, field: string) => /Seed record (\S+?)\.(?:\s|$)/.exec(text(row[field]) ?? "")?.[1] ?? null;
+  const policyRows = all("policy").filter(({ id }) => id.startsWith("policy."));
+  if (policyRows.length > 0) {
+    const values = new Map(policyRows.map(({ id, row }) => [id.slice("policy.".length), num(row.Numeric_Value)]));
+    const missing = POLICY_FIELDS.filter((k) => values.get(k) === null || values.get(k) === undefined);
+    if (missing.length > 0) warn(`PG Policy is missing ${missing.map((k) => `policy.${k}`).join(", ")}; the tolerance policy is not loaded`);
+    else w.policies.push({ id: seedRecord(policyRows[0]!.row, "Policy_Description") ?? "policy-default", ...(Object.fromEntries(POLICY_FIELDS.map((k) => [k, values.get(k) as number])) as Omit<Policy, "id">) } satisfies Policy);
+  }
+  const agentPolicy = new Map<AgentKey, AgentPolicy>();
+  for (const { id, row } of all("policy")) {
+    const m = /^agent\.([a-z_]+)\.(.+)$/.exec(id);
+    if (m === null) continue;
+    const agent = m[1] as AgentKey;
+    if (!AGENT_KEYS.includes(agent)) {
+      warn(`PG Policy ${id}: unknown agent`);
+      continue;
+    }
+    const ap = agentPolicy.get(agent) ?? { id: seedRecord(row, "Policy_Description") ?? `ap-${agent.replace(/_/g, "-")}`, agent, enabled: bool(row.Is_Enabled) ?? true, values: {} };
+    ap.values[m[2] as string] = num(row.Numeric_Value) ?? 0;
+    agentPolicy.set(agent, ap);
+  }
+  w.agentPolicies = AGENT_KEYS.flatMap((k) => (agentPolicy.has(k) ? [agentPolicy.get(k) as AgentPolicy] : []));
+
+  const settingRows = all("aiSettings");
+  if (settingRows.length > 0) {
+    const get = (k: string) => settingRows.find((x) => x.id === k)?.row;
+    const features: Record<string, boolean> = {};
+    for (const { id, row } of settingRows) if (id.startsWith("feature.")) features[id.slice("feature.".length)] = bool(row.Is_Enabled) ?? false;
+    const keyStatus = text(get("key_status")?.Setting_Value);
+    w.aiSettings.push({
+      id: seedRecord(settingRows[0]!.row, "Setting_Notes") ?? "ai-settings", model: text(get("model")?.Setting_Value) ?? "", liveModel: text(get("live_model")?.Setting_Value) ?? "",
+      keyStatus: keyStatus === "configured" ? "configured" : "not_configured", dailyCallCap: num(get("daily_call_cap")?.Numeric_Value) ?? 0, features
+    } satisfies AiSettings);
+  }
+
+  // ── money ─────────────────────────────────────────────────────────────────────────────────────────────────────
+  for (const { id, row } of all("tradeBudget")) w.tradeBudgets.push({ id, principalId: ref(row.Principal, "principal") ?? "", fiscalYear: text(row.Fiscal_Year) ?? "", amount: aed(row.Budget_Amount) ?? 0 } satisfies TradeBudget);
+  const principalContact = (principalId: string | null) => w.principals.find((p) => p.id === principalId)?.contactId ?? null;
+  /** GATE-13: a Requested envelope row stands for a pending New Envelope request; the UI world holds it only once approved. */
+  const requestedEnvelopes = new Set<string>();
+  for (const { id, row } of all("supportEnvelope")) {
+    const status = inv.envelopeStatus(row.Envelope_Status) ?? "approved";
+    if (status === "requested") {
+      requestedEnvelopes.add(id);
+      continue;
+    }
+    const principalId = ref(row.Principal, "principal") ?? "";
+    const approvedAt = date(row.Principal_Approved_On);
+    w.supportEnvelopes.push({
+      id, name: text(row.Envelope_Title) ?? id, principalId, brandIds: codes(row.Brand_Codes), categoryIds: codes(row.Categories_Covered).map((n) => categoryByName.get(n) ?? n), tradeBudgetId: ref(row.Trade_Budget, "tradeBudget") ?? "",
+      periodStart: date(row.Period_Start) ?? "", periodEnd: date(row.Period_End) ?? "", supportRatePct: pct(row.Support_Rate_Pct) ?? 0, cap: aed(row.Envelope_Cap) ?? 0, status,
+      approvedById: approvedAt !== null ? principalContact(principalId) : null, approvedAt, reportingCadence: inv.cadence(row.Expected_Reporting) ?? "per_promotion"
+    } satisfies SupportEnvelope);
+  }
+
+  // Activity first among the records: several UI-only fields are read from it.
+  const activity: ActivityEntry[] = [];
+  const activityRefs: Array<{ entry: ActivityEntry; type: string | null; number: string | null }> = [];
+  for (const { id, row } of all("activityLog")) {
+    const kind = inv.actorType(row.Actor_Type) ?? "human";
+    const actor: Actor = kind === "agent" ? { kind: "agent", agent: inv.agent(row.Agent) ?? inv.agent(row.Actor_Name) ?? "claim_intake" } : { kind: "human", personId: person(row.Actor_Name, `activity ${id}`) };
+    const entry: ActivityEntry = { id, at: dateTime(row.Occurred_At) ?? "", actor, action: text(row.Action) ?? "", recordRef: { kind: "promotion", id: "" }, summary: text(row.Detail) ?? "", note: text(row.Reason) };
+    activity.push(entry);
+    activityRefs.push({ entry, type: text(row.Record_Type), number: text(row.Record_Number) });
+  }
+  const activityFor = (number: string, action: (a: string) => boolean) =>
+    byOrder(activityRefs.filter((x) => x.number === number && action(x.entry.action)).map((x) => x.entry), (e) => `${e.at} ${e.id}`);
+  const firstAct = (number: string, actions: string[]) => activityFor(number, (a) => actions.includes(a))[0] ?? null;
+  const lastAct = (number: string, actions: string[]) => activityFor(number, (a) => actions.includes(a)).at(-1) ?? null;
+  const humanOf = (e: ActivityEntry | null) => (e !== null && e.actor.kind === "human" ? e.actor.personId : null);
+
+  for (const { id, row } of all("envelopeRequest")) {
+    const { state, step } = processState(row);
+    const status: World["envelopeRequests"][number]["status"] =
+      state === "rejected" || state === "withdrawn" ? "rejected" : state === "draft" || step === "Request" ? "draft" : step === "Principal Approval" ? "pending" : "approved";
+    const principalId = w.principals.find((p) => p.name === text(row.Principal_Name))?.id ?? "";
+    if (principalId === "") warn(`PG Envelope Request ${id}: no PG Principal named "${text(row.Principal_Name)}"`);
+    const envelope = ref(row.Support_Envelope, "supportEnvelope");
+    const created = firstAct(id, ["envelopeRequest.created", "envelope.requested"]);
+    const submitted = lastAct(id, ["envelopeRequest.submitted", "envelope.requested"]);
+    const decided = lastAct(id, ["envelopeRequest.approved", "envelopeRequest.rejected"]);
+    const decidedAt = decided?.at ?? date(row.Principal_Decided_On);
+    w.envelopeRequests.push({
+      id, kind: inv.requestType(row.Request_Type) ?? "top_up", principalId, envelopeId: envelope !== null && !requestedEnvelopes.has(envelope) ? envelope : null, name: text(row.Request_Title) ?? id,
+      amount: aed(row.Requested_Amount) ?? 0, brandIds: codes(row.Brand_Codes), periodStart: date(row.Requested_Period_Start) ?? "", periodEnd: date(row.Requested_Period_End) ?? "", objective: text(row.Justification) ?? "", status,
+      requestedById: humanOf(created) ?? firstOfRole("finance"), submittedAt: status === "draft" ? null : (submitted?.at ?? null),
+      decidedById: status === "approved" || status === "rejected" ? (humanOf(decided) ?? principalContact(principalId)) : null, decidedAt: status === "approved" || status === "rejected" ? decidedAt : null,
+      note: text(row.Principal_Decision_Note)
+    });
+  }
+
+  // ── plan ──────────────────────────────────────────────────────────────────────────────────────────────────────
+  for (const { id, row } of all("promotionLine")) {
+    const plannedQty = num(row.Planned_Quantity) ?? 0, plannedSpend = aed(row.Planned_Spend) ?? 0;
+    let unitRate = num(row.Unit_Rate) ?? num(row.Discount_Per_Unit) ?? num(row.Unit_Cost) ?? num(row.Display_Fee) ?? num(row.Listing_Fee) ?? 0;
+    // The seeding map writes rates in whole fils (0.125 → 0.13), while the planned spend is exact: when the stored rate
+    // no longer multiplies out, the rate is spend ÷ quantity (it rounds back to the stored rate).
+    if (plannedQty > 0 && Math.round(plannedQty * unitRate * 100) !== Math.round(plannedSpend * 100)) {
+      const exact = plannedSpend / plannedQty;
+      if (Math.round(exact * 100) === Math.round(unitRate * 100)) unitRate = exact;
+    }
+    w.promotionLines.push({
+      id, promotionId: ref(row.Promotion, "promotion") ?? "", mechanicId: ref(row.Mechanic, "mechanic") ?? "", skuId: ref(row.SKU, "sku"), storeId: ref(row.Store, "store"), plannedQty, unitRate, plannedSpend,
+      targetQty: num(row.Target_Quantity), note: text(row.Line_Reason)
+    } satisfies PromotionLine);
+  }
+  const lineNo = (l: PromotionLine) => Number(/-L(\d+)$/.exec(l.id)?.[1] ?? 9999);
+  w.promotionLines = [...w.promotionLines].sort((a, b) => a.promotionId.localeCompare(b.promotionId) || lineNo(a) - lineNo(b));
+
+  // AI outputs and the next-cycle recommendations they carry (Output_JSON on the rationale row, GATE-21).
+  const aiRefs: Array<{ out: AiOutput; type: string | null; number: string | null; feature: string | null }> = [];
+  for (const { id, row } of all("aiOutput")) {
+    const out: AiOutput = {
+      id, kind: "reallocation_note", recordRef: { kind: "promotion", id: "" }, tag: text(row.AI_Tag) === "AI + rules" ? "AI + rules" : "AI", state: inv.aiState(row.AI_State) ?? (bool(row.Is_Current) === false ? "stale" : "ready"),
+      model: text(row.AI_Model) ?? "", basis: text(row.Sources) ?? "", generatedAt: dateTime(row.Generated_At) ?? "", text: text(row.Output_Text) ?? "", textAr: text(row.Output_Text_Arabic)
+    };
+    aiRefs.push({ out, type: text(row.Record_Type), number: text(row.Record_Number), feature: text(row.AI_Feature) });
+    const rec = json<{ recommendation?: Omit<NextCycleRecommendation, "rationaleId"> }>(row.Output_JSON)?.recommendation;
+    if (rec !== undefined) w.nextCycleRecommendations.push({ ...rec, rationaleId: id });
+  }
+  const recommendationFor = (promotionId: string) => w.nextCycleRecommendations.find((r) => r.createdPromotionId === promotionId) ?? null;
+
+  const claimRows = all("claim");
+  const claimLineRows = all("claimLine");
+  const undecidedOnPromotion = (promotionRef: string): boolean | null => {
+    const claims = claimRows.filter((c) => ref(c.row.Promotion, "promotion", true) === promotionRef && processState(c.row).state !== "rejected");
+    if (claims.length === 0) return null;
+    const claimKf = new Set(claims.map((c) => c.row._id));
+    const lines = claimLineRows.filter((l) => claimKf.has(refId(l.row.Claim) ?? ""));
+    return lines.some(({ row: l }) => (aed(l.Claimed_Amount) ?? 0) - (aed(l.Accepted_Amount) ?? 0) - (aed(l.Disputed_Amount) ?? 0) - (aed(l.Recovered_Amount) ?? 0) - (aed(l.Written_Off_Amount) ?? 0) > 0.005);
+  };
+
+  for (const { id, row } of all("promotion")) {
+    const { state, step } = processState(row);
+    // Approvals: the promotion.funds_* / promotion.authority_* activity rows (who and when); the decision is the suffix.
+    const approvals: ApprovalEntry[] = activityFor(id, (a) => /^promotion\.(funds|authority)_/.test(a) || a === "promotion.sent_back" || a === "promotion.rejected").map((e) => {
+      const m = /^promotion\.(funds|authority)_(approved_with_note|approved|sent_back|rejected)$/.exec(e.action);
+      const stepName = (m?.[1] ?? (/authority/i.test(e.summary) ? "authority" : "funds")) as ApprovalEntry["step"];
+      const suffix = m?.[2] ?? (e.action === "promotion.sent_back" ? "sent_back" : "rejected");
+      const decision = (suffix === "approved" && e.note !== null ? "approved_with_note" : suffix) as ApprovalEntry["decision"];
+      return { step: stepName, decision, byId: humanOf(e) ?? "", at: e.at, note: e.note };
+    });
+    // A decision taken in the native Kissflow form leaves no activity row: read it from the item's decision fields.
+    if (!approvals.some((a) => a.step === "funds") && date(row.Funds_Approved_On) !== null)
+      approvals.push({ step: "funds", decision: text(row.Funds_Decision_Note) !== null ? "approved_with_note" : "approved", byId: firstOfRole("finance"), at: date(row.Funds_Approved_On) as string, note: text(row.Funds_Decision_Note) });
+    if (!approvals.some((a) => a.step === "authority") && date(row.Authority_Approved_On) !== null)
+      approvals.push({ step: "authority", decision: text(row.Authority_Decision_Note) !== null ? "approved_with_note" : "approved", byId: firstOfRole("approver"), at: date(row.Authority_Approved_On) as string, note: text(row.Authority_Decision_Note) });
+    const agreedAt = date(row.Principal_Agreed_On);
+    const last = approvals.at(-1);
+    let stage: PromotionStage, status: PromotionStatus;
+    if (state === "completed") [stage, status] = ["closed", "closed"];
+    else if (state === "rejected" || state === "withdrawn") [stage, status] = step === "Proposal" || state === "withdrawn" ? ["proposal", "withdrawn"] : ["approve", "rejected"];
+    else
+      switch (step) {
+        case "Proposal": case "Principal Agreement": case "Retail Partner Agreement":
+          [stage, status] = [agreedAt !== null ? "budget" : "proposal", "draft"];
+          break;
+        case "Build":
+          [stage, status] = last?.decision === "sent_back" ? ["build", "sent_back"] : ["build", "draft"];
+          break;
+        case "Funds Approval": [stage, status] = ["approve", "pending_funds"]; break;
+        case "Authority Approval": [stage, status] = ["approve", "pending_authority"]; break;
+        case "Publish Terms": case "Terms Acceptance": [stage, status] = ["publish", "approved"]; break;
+        case "Stock Readiness": [stage, status] = ["readiness", "approved"]; break;
+        case "Execution": [stage, status] = ["execute", "approved"]; break;
+        case "Claim and Settlement": [stage, status] = [undecidedOnPromotion(id) === false ? "settle" : "claim", "approved"]; break;
+        case "Review": [stage, status] = ["review", "approved"]; break;
+        default:
+          warn(`PG Promotion ${id}: step "${step ?? "(none)"}" is not in the blueprint; read as a draft proposal`);
+          [stage, status] = ["proposal", "draft"];
+      }
+    // A later "promotion.advanced" row (the services' advance) names the stage inside one Kissflow step.
+    const advanced = lastAct(id, ["promotion.advanced"]);
+    const movedTo = advanced !== null ? /to (\w+)$/.exec(advanced.summary)?.[1] : undefined;
+    if (status === "approved" && (movedTo === "claim" || movedTo === "settle") && stage !== movedTo && (stage === "claim" || stage === "settle")) stage = movedTo;
+    const lines = w.promotionLines.filter((l) => l.promotionId === id);
+    const created = firstAct(id, ["promotion.created"]) ?? activityFor(id, () => true)[0] ?? null;
+    if (created === null) warn(`PG Promotion ${id}: no activity row; createdAt is the Kissflow creation time (not shifted to the demo calendar)`);
+    const submitted = lastAct(id, ["promotion.submitted"]);
+    const hold = bool(row.On_Hold) === true ? { at: dateTime(row.Held_At) ?? "", by: actorByName(row.Held_By, `promotion ${id} hold`), reason: text(row.Hold_Reason) ?? "" } : null;
+    const promotion: Promotion = {
+      id, name: text(row.Promotion_Title) ?? id, principalId: ref(row.Principal, "principal") ?? "", brandId: ref(row.Primary_Brand, "brand") ?? "", partnerId: ref(row.Retail_Partner, "retailPartner") ?? "",
+      envelopeId: ref(row.Support_Envelope, "supportEnvelope") ?? "", ownerId: ref(row.Promotion_Owner, "person") ?? "", seasonalWindowId: ref(row.Seasonal_Window, "seasonalWindow"), start: date(row.Start_Date) ?? "", end: date(row.End_Date) ?? "",
+      stage, status, origin: inv.origin(row.Origin) ?? "manual", sourceRecommendationId: recommendationFor(id)?.id ?? null, objective: text(row.Objective) ?? "", successMetric: text(row.Success_Metric) ?? "",
+      partnerCommitment: text(row.Agreed_Slots), proposalAgreedAt: agreedAt, storeIds: codes(row.Store_Codes), mechanicIds: [...new Set(lines.map((l) => l.mechanicId))], plannedSpend: aed(row.Planned_Spend) ?? 0,
+      requestedSpend: aed(row.Requested_Spend), submittedAt: submitted?.at ?? null, approvals, revision: 0, createdAt: created?.at ?? dateTime(row._created_at) ?? ""
+    };
+    // revision: resubmissions after a send-back (submit() counts them), i.e. submits after the first send-back.
+    const firstSentBack = approvals.find((a) => a.decision === "sent_back");
+    if (firstSentBack !== undefined) promotion.revision = activityFor(id, (a) => a === "promotion.submitted").filter((e) => e.at > firstSentBack.at).length;
+    if (hold !== null) promotion.hold = hold;
+    w.promotions.push(promotion);
+
+    // Trade terms live on the promotion (Terms + Acceptance sections): one set, from Terms_Generated_At on.
+    const generatedAt = dateTime(row.Terms_Generated_At);
+    if (generatedAt !== null) {
+      const sentDay = date(row.Terms_Published_On);
+      const sentAt = sentDay !== null && sentDay.slice(0, 10) === generatedAt.slice(0, 10) ? generatedAt : sentDay;
+      const acceptedAt = date(row.Terms_Accepted_On);
+      const acceptedName = text(row.Accepted_By_Name);
+      w.tradeTerms.push({
+        id: `TT-${id.replace(/^PRM-/, "")}`, promotionId: id, partnerId: promotion.partnerId, language: inv.language(row.Terms_Language) === "en" ? "en" : "en+ar",
+        status: acceptedAt !== null ? "accepted" : sentAt !== null ? "sent" : "draft", generatedAt, sentAt, acceptedAt, acceptedById: acceptedName === null ? null : person(acceptedName, `terms of ${id}`),
+        slotsCommitted: text(row.Committed_Slots), erpOrderRef: text(row.ERP_Order_Reference)
+      } satisfies TradeTerms);
+    }
+  }
+  const promotion = (id: string | null) => (id === null ? undefined : w.promotions.find((p) => p.id === id));
+
+  // ── execution ─────────────────────────────────────────────────────────────────────────────────────────────────
+  for (const { id, row } of all("storeReadiness")) {
+    const redispatch = text(row.Variance_Resolution) === "Re-dispatch" || text(row.Readiness_Status) === "Re-dispatched";
+    w.storeReadiness.push({
+      id, promotionId: ref(row.Promotion, "promotion") ?? "", storeId: ref(row.Store, "store") ?? "", plannedQty: num(row.Planned_Quantity) ?? 0, erpStockQty: num(row.ERP_Stock_Quantity) ?? 0,
+      checkedAt: dateTime(row.Stock_Checked_At) ?? "", confirmBy: dateTime(row.Confirmation_Deadline) ?? "", confirmedQty: num(row.Confirmed_Quantity), confirmedAt: dateTime(row.Confirmed_At),
+      receivedQty: num(row.Received_Quantity), receivedAt: dateTime(row.Received_At), redispatchRequested: redispatch
+    } satisfies StoreReadiness);
+  }
+  for (const { id, row } of all("storeVisit")) {
+    const visit: StoreVisit = {
+      id, promotionId: ref(row.Promotion, "promotion") ?? "", storeId: ref(row.Store, "store") ?? "", merchandiserId: ref(row.Merchandiser, "person") ?? "", scheduledFor: dateTime(row.Scheduled_For) ?? date(row.Planned_Date) ?? "",
+      status: inv.visitStatus(row.Visit_Status) ?? "scheduled", visitedAt: dateTime(row.Visited_At), checklist: json<StoreVisit["checklist"]>(row.Checklist_JSON) ?? [], note: text(row.Issue_Note)
+    };
+    const updates = json<NonNullable<StoreVisit["updates"]>>(row.Updates_JSON);
+    const nudges = json<NonNullable<StoreVisit["nudges"]>>(row.Nudges_JSON);
+    if (updates !== null && updates.length > 0) visit.updates = updates;
+    if (nudges !== null && nudges.length > 0) visit.nudges = nudges;
+    w.storeVisits.push(visit);
+  }
+  for (const { id, row } of all("evidence")) {
+    const labels = new Map((text(row.AI_Note) ?? "").split("; ").map((part) => {
+      const i = part.indexOf(": ");
+      return [part.slice(0, i), part.slice(i + 2)] as const;
+    }));
+    const visible = num(row.SKUs_Visible), expected = num(row.SKUs_Expected);
+    const verdicts: EvidenceVerdict[] = [];
+    for (const check of ["display", "skus", "price"] as const) {
+      const label = labels.get(check);
+      if (label === undefined) continue;
+      const state = check === "display" ? inv.check(row.Display_Check) : check === "price" ? inv.check(row.Price_Check) : visible === null || expected === null ? null : visible >= expected ? "pass" : visible > 0 ? "warn" : "fail";
+      verdicts.push({ check, state: state ?? "warn", label });
+    }
+    const capturedAt = dateTime(row.Captured_At) ?? "";
+    const overrideState = inv.overrideVerdict(row.Override_Verdict);
+    const overridden = lastAct(id, ["evidence.overridden"]);
+    const overrideCheck = (["display", "skus", "price"] as const).find((c) => overridden?.summary.toLowerCase().includes(c)) ?? verdicts.find((v) => v.state !== "pass")?.check ?? "display";
+    w.evidence.push({
+      id, visitId: ref(row.Store_Visit, "storeVisit"), promotionId: ref(row.Promotion, "promotion") ?? "", storeId: ref(row.Store, "store") ?? "", capturedAt,
+      capturedBy: { kind: inv.evidenceSource(row.Evidence_Source) ?? "field", personId: person(row.Captured_By_Name, `evidence ${id}`) }, lat: num(row.Latitude) ?? 0, lng: num(row.Longitude) ?? 0,
+      geofence: inv.geofence(row.Geofence_Check) ?? "unknown", photo: json<Evidence["photo"]>(row.Illustration_JSON) ?? { kind: "illustration", seed: id, display: false, priceTag: "none", brandHue: 0 }, verdicts,
+      source: inv.checkSource(row.Check_Source) ?? "pending", aiConfidence: num(row.AI_Confidence),
+      override: overrideState === null ? null : { byId: person(row.Override_By_Name, `evidence ${id} override`), check: overrideCheck, state: overrideState, note: text(row.Override_Reason) ?? "", at: overridden?.at ?? capturedAt }
+    } satisfies Evidence);
+  }
+
+  // ── performance (simulated series) ────────────────────────────────────────────────────────────────────────────
+  for (const { id, row } of all("sellOut"))
+    w.sellOut.push({ id, skuId: ref(row.SKU, "sku") ?? "", partnerId: ref(row.Retail_Partner, "retailPartner") ?? "", weekStart: date(row.Week_Start) ?? "", units: num(row.Units_Sold) ?? 0 } satisfies SellOutWeek);
+  const brandPrincipal = new Map(w.brands.map((b) => [b.id, b.principalId]));
+  const skuPrincipal = new Map(w.skus.map((s) => [s.id, brandPrincipal.get(s.brandId) ?? ""]));
+  const invoices = new Map<string, ErpInvoice>();
+  for (const { id, row } of all("erpInvoice")) {
+    const skuId = ref(row.SKU, "sku") ?? "";
+    const inv0 = invoices.get(id) ?? { id, partnerId: ref(row.Retail_Partner, "retailPartner") ?? "", principalId: skuPrincipal.get(skuId) ?? "", invoiceDate: date(row.Invoice_Date) ?? "", lines: [] };
+    inv0.lines.push({ skuId, qty: num(row.Quantity) ?? 0, unitPrice: aed(row.Unit_Price) ?? 0 });
+    invoices.set(id, inv0);
+  }
+  w.erpInvoices = [...invoices.values()];
+
+  // ── claims ────────────────────────────────────────────────────────────────────────────────────────────────────
+  const docByClaim = new Map<string, KfRow>();
+  for (const { row } of all("claimDocument")) {
+    const c = ref(row.Claim, "claim");
+    if (c !== null && !docByClaim.has(c)) docByClaim.set(c, row);
+  }
+  for (const { id, row } of claimRows) {
+    const { state } = processState(row);
+    const doc = docByClaim.get(id);
+    const promotionId = ref(row.Promotion, "promotion");
+    w.claims.push({
+      id, partnerId: ref(row.Retail_Partner, "retailPartner") ?? "", principalId: promotion(promotionId)?.principalId ?? "", promotionId, format: inv.claimFormat(row.Claim_Format) ?? "pdf_deduction_note",
+      language: inv.language(row.Claim_Language) ?? "en", channel: inv.intakeChannel(doc?.Intake_Channel) ?? "partner_upload", sourceDocumentName: text(doc?.Document_Title) ?? id,
+      receivedAt: dateTime(doc?.Received_At) ?? date(row.Claim_Date) ?? "", documentTotal: aed(row.Claimed_Total) ?? 0, intakeConfidence: num(row.Intake_Confidence) ?? num(doc?.Extraction_Confidence),
+      intakeSource: inv.intakeBy(row.Intake_By) ?? inv.extractionSource(doc?.Extraction_Source) ?? "manual", status: state === "completed" ? "closed" : state === "rejected" || state === "withdrawn" ? "void" : "open"
+    } satisfies Claim);
+  }
+  const claim = (id: string | null) => (id === null ? undefined : w.claims.find((c) => c.id === id));
+  // A claim with no promotion names its principal through its lines' SKUs (filled once the lines are read).
+  for (const { id, row } of claimLineRows) {
+    const claimId = ref(row.Claim, "claim") ?? "";
+    const single = ref(row.Promotion_Line, "promotionLine");
+    const refs = codes(row.Promotion_Line_Refs);
+    const store = ref(row.Store, "store");
+    const stores = codes(row.Store_Codes);
+    const mechanicName = text(row.Claimed_Mechanic);
+    const mechanicId = mechanicName === null ? "" : (mechanicByName.get(mechanicName) ?? "");
+    if (mechanicName !== null && mechanicId === "") warn(`PG Claim Line ${id}: no PG Mechanic named "${mechanicName}"`);
+    w.claimLines.push({
+      id, claimId, lineNo: num(row.Line_Order) ?? 0, promotionId: claim(claimId)?.promotionId ?? null, promotionLineIds: refs.length > 0 ? refs : single !== null ? [single] : [], mechanicId, skuId: ref(row.SKU, "sku"),
+      storeIds: stores.length > 0 ? stores : store !== null ? [store] : [], description: text(row.Claimed_Description) ?? "", retailerRef: text(row.Retailer_Line_Reference) ?? "",
+      periodStart: date(row.Period_From) ?? "", periodEnd: date(row.Period_To) ?? "", claimedQty: num(row.Claimed_Quantity) ?? 0, claimedAmount: aed(row.Claimed_Amount) ?? 0, acceptedAmount: aed(row.Accepted_Amount) ?? 0,
+      disputedAmount: aed(row.Disputed_Amount) ?? 0, recoveredAmount: aed(row.Recovered_Amount) ?? 0, writtenOffAmount: aed(row.Written_Off_Amount) ?? 0
+    } satisfies ClaimLine);
+  }
+  w.claimLines = [...w.claimLines].sort((a, b) => a.claimId.localeCompare(b.claimId) || a.lineNo - b.lineNo);
+  for (const c of w.claims)
+    if (c.principalId === "") {
+      const sku = w.claimLines.find((l) => l.claimId === c.id && l.skuId !== null)?.skuId;
+      c.principalId = sku === undefined || sku === null ? "" : (skuPrincipal.get(sku) ?? "");
+    }
+  const lineRow = new Map(claimLineRows.map(({ id, row }) => [id, row]));
+
+  // Agent runs (dataform rows with every RecordRef in Records_Touched_JSON).
+  for (const { id, row } of all("agentRun")) {
+    const actions = json<string[]>(row.Actions_JSON) ?? [];
+    const summary = (text(row.Actions_Summary) ?? "").split("\n");
+    const undone = bool(row.Undone) === true || text(row.Run_Outcome) === "Undone";
+    const escalated = text(row.Escalated_To_Role);
+    w.agentRuns.push({
+      id, agent: inv.agent(row.Agent) ?? "claim_intake", trigger: { kind: inv.trigger(row.Trigger_Type) ?? "event", event: text(row.Trigger_Detail) ?? "" }, inputs: json<AgentRun["inputs"]>(row.Inputs_JSON) ?? {}, actions,
+      recordsTouched: json<RecordRef[]>(row.Records_Touched_JSON) ?? [], policyApplied: json<AgentRun["policyApplied"]>(row.Policy_Values_Applied) ?? {}, confidence: num(row.Confidence),
+      outcome: undone ? "done" : (inv.runOutcome(row.Run_Outcome) ?? "done"), escalatedTo: escalated === null ? null : inv.persona(escalated), undo: json<AgentRun["undo"]>(row.Undo_Reference),
+      undoneAt: dateTime(row.Undone_At), model: text(row.AI_Model), tokens: num(row.Tokens_Total), idempotencyKey: text(row.Idempotency_Key) ?? id, at: dateTime(row.Started_At) ?? "",
+      note: summary.slice(0, Math.max(1, summary.length - actions.length)).join("\n")
+    } satisfies AgentRun);
+  }
+  w.agentRuns = byOrder(w.agentRuns, (r) => `${r.at} ${r.id}`);
+  const touches = (r: AgentRun, kind: RecordKind, id: string) => r.recordsTouched.some((t) => t.kind === kind && t.id === id);
+
+  // RecordRefs by Record_Type + Record_Number: the type is shared by several kinds, so the id's collection decides.
+  const has = (kind: RecordKind, id: string) => (w[RECORD_KIND_COLLECTION[kind]] as Array<{ id: string }>).some((x) => x.id === id);
+  const resolveRef = (type: string | null, number: string | null, what: string): RecordRef => {
+    const candidates = (Object.keys(RECORD_TYPE) as RecordKind[]).filter((k) => RECORD_TYPE[k] === type);
+    const id = number ?? "";
+    const kind = candidates.find((k) => has(k, id)) ?? candidates[0];
+    if (kind === undefined) warn(`${what}: record type "${type ?? "(blank)"}" is not known`);
+    return { kind: kind ?? "promotion", id };
+  };
+
+  // Every output is listed before any is resolved: an output about another output needs the whole list.
+  w.aiOutputs = aiRefs.map((x) => x.out);
+  for (const x of aiRefs) {
+    x.out.recordRef = resolveRef(x.type, x.number, `AI output ${x.out.id}`);
+    const kind = inv.aiFeature(x.feature);
+    x.out.kind = (x.feature === V.aiFeature.next_cycle_rationale
+      ? x.out.recordRef.kind === "recommendation" ? "next_cycle_rationale" : x.out.recordRef.kind === "claimPack" ? "claim_pack_narrative" : "reallocation_note"
+      : (kind ?? "reallocation_note")) as AiOutputKind;
+  }
+  const aiOutputFor = (kind: AiOutputKind, ref0: RecordRef) => w.aiOutputs.find((o) => o.kind === kind && o.recordRef.kind === ref0.kind && o.recordRef.id === ref0.id) ?? null;
+
+  for (const { id, row } of all("matchResult")) {
+    const claimLineId = ref(row.Claim_Line, "claimLine") ?? "";
+    const line = w.claimLines.find((l) => l.id === claimLineId);
+    const lr = lineRow.get(claimLineId);
+    const agent = inv.agent(row.Matching_Agent);
+    const run = agent === null ? undefined : w.agentRuns.find((r) => r.agent === agent && (touches(r, "claimLine", claimLineId) || (line !== undefined && touches(r, "claim", line.claimId))));
+    const escalated = w.agentRuns.some((r) => r.agent === "exception_worker" && r.outcome === "escalated" && touches(r, "claimLine", claimLineId));
+    // What the line was matched against is not stored (UI-only, GATE-24): it is the ERP invoices of the partner and
+    // principal in the line's months (SKU lines) and the promotion's shelf evidence in the line's stores (photo mechanics).
+    const promo = promotion(line?.promotionId ?? null);
+    const months = line === undefined ? [] : monthsBetween(line.periodStart, line.periodEnd);
+    const photo = w.mechanics.find((m) => m.id === line?.mechanicId)?.claimRule.evidence === "photo";
+    const erpInvoiceIds = line === undefined || line.skuId === null || promo === undefined ? [] : w.erpInvoices.filter((i) => i.partnerId === promo.partnerId && i.principalId === promo.principalId && months.includes(i.invoiceDate.slice(0, 7))).map((i) => i.id);
+    const evidenceIds = line === undefined || !photo || promo === undefined ? [] : w.evidence.filter((e) => e.promotionId === promo.id && (line.storeIds.length === 0 || line.storeIds.includes(e.storeId))).map((e) => e.id);
+    w.matchResults.push({
+      id, claimLineId, matchedAt: dateTime(row.Matched_At) ?? "", promotionLineIds: line?.promotionLineIds ?? [], erpInvoiceIds, evidenceIds, duplicateOfLineId: text(lr?.Duplicate_Of_Reference),
+      agentDecision: text(lr?.Decided_By) === V.actorType.agent ? "straight_through" : escalated ? "escalated" : null, agentRunId: run?.id ?? null,
+      explanationId: aiOutputFor("match_explanation", { kind: "claimLine", id: claimLineId })?.id ?? null
+    } satisfies MatchResult);
+  }
+
+  for (const { id, row } of all("settlement")) {
+    const claimId = ref(row.Claim, "claim") ?? "";
+    const reversed = bool(row.Reversed) === true || text(row.ERP_Posting_Status) === "Reversed";
+    const posted = text(row.ERP_Posting_Status) === V.erpPosting.posted;
+    const amount = aed(row.Settlement_Amount) ?? 0;
+    const approvedAt = dateTime(row.Approved_At) ?? "";
+    const creditNoteId = text(row.Credit_Note_Reference) ?? `CN-${id}`;
+    w.settlements.push({
+      id, claimId, allocations: json<Settlement["allocations"]>(row.Allocations_JSON) ?? [], amount,
+      approvedBy: text(row.Settled_By) === V.actorType.agent ? { kind: "agent", agent: inv.agent(row.Settled_By_Name) ?? "straight_through_settler" } : { kind: "human", personId: person(row.Settled_By_Name, `settlement ${id}`) },
+      approvedAt, status: reversed ? "reversed" : posted ? "posted" : "approved", erpPosting: posted ? "posted" : "queued", creditNoteId
+    } satisfies Settlement);
+    w.creditNotes.push({ id: creditNoteId, settlementId: id, partnerId: claim(claimId)?.partnerId ?? "", amount, issuedAt: approvedAt, language: "en+ar", format: "e_invoice_style", status: "issued" } satisfies CreditNote);
+  }
+
+  // Claim packs + their per-promotion lines + the payment (Payment section of the pack).
+  const packLines = new Map<string, string[]>();
+  for (const { row } of byOrder(all("claimPackLine"), (x) => text(x.row.Pack_Line_Title) ?? "")) {
+    const pack = ref(row.Claim_Pack, "claimPack"), promo = ref(row.Promotion, "promotion");
+    if (pack !== null && promo !== null) packLines.set(pack, [...(packLines.get(pack) ?? []), promo]);
+  }
+  const disputeRows = all("dispute");
+  for (const { id, row } of all("claimPack")) {
+    const { state, step } = processState(row);
+    const openPackDispute = disputeRows.some((d) => ref(d.row.Claim_Pack, "claimPack") === id && ["raised", "with_retailer", "responded"].includes(inv.disputeStatus(d.row._status_name) ?? "raised"));
+    const status: ClaimPack["status"] =
+      state === "completed" ? "paid" : state === "rejected" || state === "withdrawn" ? "withdrawn" : step === "Prepare" ? "draft" : step === "Principal Confirmation" ? (openPackDispute ? "disputed" : "submitted") : "confirmed";
+    const principalId = ref(row.Principal, "principal") ?? "";
+    const drafted = firstAct(id, ["claimPack.drafted"]);
+    const reporterRun = w.agentRuns.find((r) => r.agent === "principal_reporter" && touches(r, "claimPack", id));
+    const confirmed = lastAct(id, ["claimPack.confirmed"]);
+    const single = ref(row.Promotion, "promotion");
+    w.claimPacks.push({
+      id, principalId, promotionIds: packLines.get(id) ?? (single !== null ? [single] : []), cadence: inv.cadence(row.Pack_Cadence) ?? "per_promotion", periodStart: date(row.Pack_Period_From) ?? "",
+      periodEnd: date(row.Pack_Period_To) ?? "", amount: aed(row.Pack_Amount), status, draftedBy: drafted?.actor ?? { kind: "agent", agent: "principal_reporter" }, draftedAt: drafted?.at ?? reporterRun?.at ?? "",
+      submittedAt: lastAct(id, ["claimPack.submitted"])?.at ?? null, confirmedAt: confirmed?.at ?? date(row.Principal_Confirmed_On), confirmedById: status === "confirmed" || status === "paid" ? (humanOf(confirmed) ?? principalContact(principalId)) : null,
+      statementNo: text(row.Statement_Number), narrativeId: aiOutputFor("claim_pack_narrative", { kind: "claimPack", id })?.id ?? null
+    } satisfies ClaimPack);
+    const paid = aed(row.Payment_Amount);
+    if (paid !== null) {
+      const recorded = lastAct(id, ["claimPack.paid"]);
+      w.paymentConfirmations.push({
+        id: `PAY-${id.replace(/^CP-/, "")}`, claimPackId: id, amount: paid, reference: text(row.Payment_Reference) ?? "", paidAt: recorded?.at ?? date(row.Payment_Date) ?? "", proofDocumentName: "",
+        recordedById: humanOf(recorded) ?? firstOfRole("claims")
+      } satisfies PaymentConfirmation);
+    }
+  }
+
+  for (const { id, row } of disputeRows) {
+    const status = inv.disputeStatus(row._status_name) ?? inv.disputeStatus(row._status) ?? "raised";
+    const claimId = ref(row.Claim, "claim"), claimPackId = ref(row.Claim_Pack, "claimPack");
+    const thread = json<DisputeMessage[]>(row.Thread_JSON) ?? [];
+    const raisedAt = dateTime(row.Raised_At) ?? thread[0]?.at ?? "";
+    const sla = num(row.SLA_Days);
+    const closed = status === "resolved" || status === "written_off";
+    w.disputes.push({
+      id, claimId, claimLineId: ref(row.Claim_Line, "claimLine"), claimPackId, partnerId: claimPackId === null ? (claim(claimId)?.partnerId ?? null) : null,
+      principalId: claimPackId !== null ? (w.claimPacks.find((p) => p.id === claimPackId)?.principalId ?? null) : null, amount: aed(row.Disputed_Amount) ?? 0, storeIds: codes(row.Store_Codes),
+      reason: inv.disputeReason(row.Dispute_Reason) ?? "not_in_plan", status, raisedBy: thread[0]?.actor ?? actorByName(row.Dispute_Owner_Name, `dispute ${id}`), raisedAt,
+      slaDueAt: sla !== null && raisedAt !== "" ? addDays(raisedAt, sla) : (date(row.SLA_Due_Date) ?? ""), letterId: aiOutputFor("dispute_letter", { kind: "dispute", id })?.id ?? null, thread,
+      outcome: closed ? { recovered: aed(row.Recovered_Amount) ?? 0, accepted: aed(row.Accepted_Amount) ?? 0, writtenOff: aed(row.Written_Off_Amount) ?? 0 } : null, resolvedAt: closed ? dateTime(row.Resolved_At) : null
+    } satisfies Dispute);
+  }
+
+  // ── learning ──────────────────────────────────────────────────────────────────────────────────────────────────
+  for (const { id, row } of all("scorecard")) {
+    const promotionId = ref(row.Promotion, "promotion") ?? "";
+    const finalised = lastAct(id, ["scorecard.finalised"]);
+    const reviewedOn = date(row.Reviewed_On);
+    const final = reviewedOn !== null || finalised !== null;
+    w.scorecards.push({
+      id, promotionId, status: final ? "final" : "draft", createdAt: activityFor(id, () => true)[0]?.at ?? promotion(promotionId)?.end ?? "", finalisedAt: final ? (finalised?.at ?? reviewedOn) : null,
+      finalisedById: final ? (humanOf(finalised) ?? promotion(promotionId)?.ownerId ?? null) : null, verdictId: aiOutputFor("review_verdict", { kind: "scorecard", id })?.id ?? null
+    } satisfies Scorecard);
+  }
+
+  for (const x of activityRefs) x.entry.recordRef = resolveRef(x.type, x.number, `activity ${x.entry.id}`);
+  w.activity = byOrder(activity, (e) => e.id);
+  return { world: w, ids, warnings };
+}

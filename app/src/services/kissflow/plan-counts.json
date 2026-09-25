@@ -1,0 +1,223 @@
+{
+ "source": "runs/promotion-governance/seed/plan.json (backend worktree, branch phase-3-backend)",
+ "generatedFrom": {
+  "ir": "runs/current/app-spec.json",
+  "seed": "runs/promotion-governance/seed/seed-world.json",
+  "derived": "runs/promotion-governance/seed/derived.json",
+  "designNow": "2026-09-24T09:00:00+04:00"
+ },
+ "totals": {
+  "flows": 34,
+  "rows": 5599,
+  "processItems": 48,
+  "boardCards": 5,
+  "validationErrors": 0,
+  "validationWarnings": 0
+ },
+ "flows": [
+  {
+   "flow": "PG Principal",
+   "flowId": "PG_Principal_A00",
+   "family": "form",
+   "rows": 3
+  },
+  {
+   "flow": "PG Category",
+   "flowId": "PG_Category_A00",
+   "family": "form",
+   "rows": 9
+  },
+  {
+   "flow": "PG Retail Partner",
+   "flowId": "PG_Retail_Partner_A00",
+   "family": "form",
+   "rows": 3
+  },
+  {
+   "flow": "PG Mechanic",
+   "flowId": "PG_Mechanic_A00",
+   "family": "form",
+   "rows": 8
+  },
+  {
+   "flow": "PG Seasonal Window",
+   "flowId": "PG_Seasonal_Window_A00",
+   "family": "form",
+   "rows": 14
+  },
+  {
+   "flow": "PG Policy",
+   "flowId": "PG_Policy_A00",
+   "family": "form",
+   "rows": 23
+  },
+  {
+   "flow": "PG AI Settings",
+   "flowId": "PG_AI_Settings_A00",
+   "family": "form",
+   "rows": 10
+  },
+  {
+   "flow": "PG Brand",
+   "flowId": "PG_Brand_A00",
+   "family": "form",
+   "rows": 6
+  },
+  {
+   "flow": "PG SKU",
+   "flowId": "PG_SKU_A00",
+   "family": "form",
+   "rows": 24
+  },
+  {
+   "flow": "PG Authority Matrix",
+   "flowId": "PG_Authority_Matrix_A00",
+   "family": "form",
+   "rows": 7
+  },
+  {
+   "flow": "PG Person",
+   "flowId": "PG_Person_A00",
+   "family": "form",
+   "rows": 18
+  },
+  {
+   "flow": "PG Store",
+   "flowId": "PG_Store_A00",
+   "family": "form",
+   "rows": 28
+  },
+  {
+   "flow": "PG Trade Budget",
+   "flowId": "PG_Trade_Budget_A00",
+   "family": "form",
+   "rows": 6
+  },
+  {
+   "flow": "PG Support Envelope",
+   "flowId": "PG_Support_Envelope_A00",
+   "family": "form",
+   "rows": 7
+  },
+  {
+   "flow": "PG ERP Invoice",
+   "flowId": "PG_ERP_Invoice_A00",
+   "family": "form",
+   "rows": 936
+  },
+  {
+   "flow": "PG Sell-Out",
+   "flowId": "PG_Sell_Out_A00",
+   "family": "form",
+   "rows": 3744
+  },
+  {
+   "flow": "PG Envelope Request",
+   "flowId": "PG_Envelope_Request_A00",
+   "family": "process",
+   "rows": 8
+  },
+  {
+   "flow": "PG Promotion",
+   "flowId": "PG_Promotion_A00",
+   "family": "process",
+   "rows": 24
+  },
+  {
+   "flow": "PG Promotion Line",
+   "flowId": "PG_Promotion_Line_A00",
+   "family": "form",
+   "rows": 244
+  },
+  {
+   "flow": "PG Store Readiness",
+   "flowId": "PG_Store_Readiness_A00",
+   "family": "form",
+   "rows": 42
+  },
+  {
+   "flow": "PG Store Visit",
+   "flowId": "PG_Store_Visit_A00",
+   "family": "form",
+   "rows": 86
+  },
+  {
+   "flow": "PG Evidence",
+   "flowId": "PG_Evidence_A00",
+   "family": "form",
+   "rows": 79
+  },
+  {
+   "flow": "PG Scorecard",
+   "flowId": "PG_Scorecard_A00",
+   "family": "form",
+   "rows": 5
+  },
+  {
+   "flow": "PG Claim",
+   "flowId": "PG_Claim_A00",
+   "family": "process",
+   "rows": 12
+  },
+  {
+   "flow": "PG Claim Document",
+   "flowId": "PG_Claim_Document_A00",
+   "family": "form",
+   "rows": 12
+  },
+  {
+   "flow": "PG Settlement",
+   "flowId": "PG_Settlement_A00",
+   "family": "form",
+   "rows": 14
+  },
+  {
+   "flow": "PG Claim Line",
+   "flowId": "PG_Claim_Line_A00",
+   "family": "form",
+   "rows": 26
+  },
+  {
+   "flow": "PG Match Result",
+   "flowId": "PG_Match_Result_A00",
+   "family": "form",
+   "rows": 26
+  },
+  {
+   "flow": "PG Claim Pack",
+   "flowId": "PG_Claim_Pack_A00",
+   "family": "process",
+   "rows": 4
+  },
+  {
+   "flow": "PG Agent Run",
+   "flowId": "PG_Agent_Run_A00",
+   "family": "form",
+   "rows": 37
+  },
+  {
+   "flow": "PG AI Output",
+   "flowId": "PG_AI_Output_A00",
+   "family": "form",
+   "rows": 7
+  },
+  {
+   "flow": "PG Claim Pack Line",
+   "flowId": "PG_Claim_Pack_Line_A00",
+   "family": "form",
+   "rows": 4
+  },
+  {
+   "flow": "PG Dispute",
+   "flowId": "PG_Dispute_A00",
+   "family": "case",
+   "rows": 5
+  },
+  {
+   "flow": "PG Activity Log",
+   "flowId": "PG_Activity_Log_A00",
+   "family": "form",
+   "rows": 118
+  }
+ ]
+}

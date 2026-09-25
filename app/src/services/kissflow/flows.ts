@@ -1,0 +1,103 @@
+// The Kissflow flows the services read (blueprint v1.1 on Promotion_Management_POC_A00, runs/promotion-governance in
+// the backend worktree). Flow ids are the engine's `${slug(name)}_A00` (confirmed in apply-state/id-map.json).
+// Item ids are NOT bundled: hydrate.ts builds the business id ↔ Kissflow item id map at load from each flow's
+// business-id field (`key`), so a record created after the seed resolves the same way.
+
+export type FlowFamily = "form" | "process" | "case";
+
+export interface FlowDef {
+  key: FlowKey;
+  /** The IR flow name, e.g. "PG Promotion". */
+  name: string;
+  /** Kissflow flow id, e.g. "PG_Promotion_A00". */
+  id: string;
+  family: FlowFamily;
+  /** The field that carries the business id: the World id itself, or a title that starts with it ("PRM-2026-0142-L1 · …"). */
+  businessKey: string;
+  /** Large simulated series (sell-out, ERP invoices): read once and cached for the session. */
+  sessionCached?: boolean;
+  /**
+   * Process list endpoints return only the view's columns unless the request names them (probed 25 Sep: a named
+   * column list is honoured). Every field the inverse mapping reads, plus the step and status.
+   */
+  columns?: readonly string[];
+}
+
+export const FLOW_KEYS = [
+  "principal", "category", "retailPartner", "mechanic", "seasonalWindow", "policy", "aiSettings", "brand", "sku", "authorityMatrix",
+  "person", "store", "tradeBudget", "supportEnvelope", "erpInvoice", "sellOut", "envelopeRequest", "promotion", "promotionLine",
+  "storeReadiness", "storeVisit", "evidence", "scorecard", "claim", "claimDocument", "settlement", "claimLine", "matchResult",
+  "claimPack", "agentRun", "aiOutput", "claimPackLine", "dispute", "activityLog"
+] as const;
+export type FlowKey = (typeof FLOW_KEYS)[number];
+
+const PROCESS_STATE = ["_current_step", "_status", "_created_at"];
+
+const DEFS: Array<Omit<FlowDef, "id"> & { id?: string }> = [
+  { key: "principal", name: "PG Principal", family: "form", businessKey: "Principal_Code" },
+  { key: "category", name: "PG Category", family: "form", businessKey: "Category_Code" },
+  { key: "retailPartner", name: "PG Retail Partner", family: "form", businessKey: "Partner_Code" },
+  { key: "mechanic", name: "PG Mechanic", family: "form", businessKey: "Mechanic_Code" },
+  { key: "seasonalWindow", name: "PG Seasonal Window", family: "form", businessKey: "Window_Code" },
+  { key: "policy", name: "PG Policy", family: "form", businessKey: "Policy_Key" },
+  { key: "aiSettings", name: "PG AI Settings", family: "form", businessKey: "Setting_Key" },
+  { key: "brand", name: "PG Brand", family: "form", businessKey: "Brand_Code" },
+  { key: "sku", name: "PG SKU", family: "form", businessKey: "SKU_Code" },
+  { key: "authorityMatrix", name: "PG Authority Matrix", family: "form", businessKey: "Rule_Name" },
+  { key: "person", name: "PG Person", family: "form", businessKey: "Person_Name" },
+  { key: "store", name: "PG Store", family: "form", businessKey: "Store_Code" },
+  { key: "tradeBudget", name: "PG Trade Budget", family: "form", businessKey: "Budget_Notes" },
+  { key: "supportEnvelope", name: "PG Support Envelope", family: "form", businessKey: "Envelope_Reference" },
+  { key: "erpInvoice", name: "PG ERP Invoice", family: "form", businessKey: "Invoice_Number", sessionCached: true },
+  { key: "sellOut", name: "PG Sell-Out", id: "PG_Sell_Out_A00", family: "form", businessKey: "Sell_Out_Title", sessionCached: true },
+  {
+    key: "envelopeRequest", name: "PG Envelope Request", family: "process", businessKey: "Request_Reference",
+    columns: ["Request_Title", "Request_Reference", "Brand_Codes", "Request_Type", "Support_Envelope", "Principal_Name", "Requested_Amount", "Current_Cap", "Proposed_Cap", "Requested_Period_Start", "Requested_Period_End", "Justification", "Principal_Decision_Note", "Principal_Decided_On", "Approved_Amount", ...PROCESS_STATE]
+  },
+  {
+    key: "promotion", name: "PG Promotion", family: "process", businessKey: "Promotion_Reference",
+    columns: [
+      "Promotion_Title", "Promotion_Reference", "Principal", "Retail_Partner", "Support_Envelope", "Primary_Category", "Primary_Brand", "Seasonal_Window", "Promotion_Owner", "Objective", "Success_Metric", "Start_Date", "End_Date", "Origin",
+      "Source_Promotion_Number", "Source_Promotion_Id", "Planned_Spend", "Store_Count", "Store_Codes", "On_Hold", "Held_By", "Held_At", "Hold_Reason", "Line_Count", "Principal_Agreed_On", "Retail_Partner_Agreed_On", "Agreed_Slots",
+      "Authority_Required", "Required_Authority_Level", "Required_Authority_Label", "Requested_Spend", "Funds_Decision_Note", "Funds_Approved_On", "Authority_Decision_Note", "Authority_Approved_On", "Terms_Language", "Terms_Generated_At",
+      "Terms_Published_On", "Terms_Accepted_On", "Accepted_By_Name", "Committed_Slots", "ERP_Order_Reference", "Readiness_Window_Closes_At", "Stores_Confirmed", "Stores_Short", "Stores_Verified", "Evidence_Coverage_Pct", "Open_Issues",
+      "Claimed_Amount", "Settled_Amount", "Recovered_Amount", "Written_Off_Amount", "Actual_Volume", "Baselined_Uplift_Pct", "Trade_ROI", "Reviewed_On", "Next_Cycle_Draft_Id", ...PROCESS_STATE
+    ]
+  },
+  { key: "promotionLine", name: "PG Promotion Line", family: "form", businessKey: "Line_Title" },
+  { key: "storeReadiness", name: "PG Store Readiness", family: "form", businessKey: "Readiness_Title" },
+  { key: "storeVisit", name: "PG Store Visit", family: "form", businessKey: "Visit_Title" },
+  { key: "evidence", name: "PG Evidence", family: "form", businessKey: "Evidence_Title" },
+  { key: "scorecard", name: "PG Scorecard", family: "form", businessKey: "Scorecard_Title" },
+  {
+    key: "claim", name: "PG Claim", family: "process", businessKey: "Claim_Reference",
+    columns: [
+      "Claim_Title", "Claim_Reference", "Promotion", "Retail_Partner", "Retailer_Document_Number", "Claim_Format", "Claim_Language", "Claim_Date", "Claim_Period_From", "Claim_Period_To", "Claimed_Total", "Planned_Spend", "Line_Count",
+      "Intake_Confidence", "Intake_By", "Accepted_Amount", "Disputed_Amount", "Evidence_Blocked_Amount", "Duplicate_Amount", "Write_off_Amount", "Settled_Amount", "Recovered_Amount", "Written_Off_Amount", "Settlement_Completed_On", ...PROCESS_STATE
+    ]
+  },
+  { key: "claimDocument", name: "PG Claim Document", family: "form", businessKey: "Retailer_Document_Number" },
+  { key: "settlement", name: "PG Settlement", family: "form", businessKey: "Settlement_Title" },
+  { key: "claimLine", name: "PG Claim Line", family: "form", businessKey: "Claim_Line_Title" },
+  { key: "matchResult", name: "PG Match Result", family: "form", businessKey: "Match_Title" },
+  {
+    key: "claimPack", name: "PG Claim Pack", family: "process", businessKey: "Pack_Reference",
+    columns: [
+      "Pack_Title", "Pack_Reference", "Principal", "Promotion", "Pack_Cadence", "Pack_Period_From", "Pack_Period_To", "Pack_Amount", "Promotion_Count", "Evidence_Coverage_Pct", "Pack_Summary", "Principal_Confirmed_On", "Confirmed_Amount",
+      "Statement_Number", "Statement_Amount", "Payment_Amount", "Payment_Date", "Payment_Reference", ...PROCESS_STATE
+    ]
+  },
+  { key: "agentRun", name: "PG Agent Run", family: "form", businessKey: "Run_Title" },
+  { key: "aiOutput", name: "PG AI Output", id: "PG_AI_Output_A00", family: "form", businessKey: "Output_Title" },
+  { key: "claimPackLine", name: "PG Claim Pack Line", family: "form", businessKey: "Pack_Line_Title" },
+  { key: "dispute", name: "PG Dispute", family: "case", businessKey: "Dispute_Title" },
+  { key: "activityLog", name: "PG Activity Log", family: "form", businessKey: "Log_Title" }
+];
+
+/** The engine's flow id: "PG Sell-Out" → "PG_Sell_Out_A00". */
+export const flowIdOf = (name: string): string => `${name.replace(/[^A-Za-z0-9]+/g, "_")}_A00`;
+
+export const FLOWS: Record<FlowKey, FlowDef> = Object.fromEntries(DEFS.map((d) => [d.key, { ...d, id: d.id ?? flowIdOf(d.name) }])) as Record<FlowKey, FlowDef>;
+
+/** In load order (masters first, the large simulated series next, then the records), as the seeding plan orders them. */
+export const FLOW_LIST: readonly FlowDef[] = FLOW_KEYS.map((k) => FLOWS[k]);

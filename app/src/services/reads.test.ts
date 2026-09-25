@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { memoryStore } from "@/lib/storage";
 import { DEMO_DESIGN_NOW } from "@/seed/constants";
-import { summarize } from "../summary";
+import { createDemoStore } from "./demo/store";
+import { summarize } from "./summary";
 import { claimReads, executionReads, mastersReads, promotionReads } from "./reads";
-import { createDemoStore } from "./store";
 
 const store = createDemoStore({ storage: memoryStore(), offsetMs: 0, now: () => Date.parse(DEMO_DESIGN_NOW) });
 

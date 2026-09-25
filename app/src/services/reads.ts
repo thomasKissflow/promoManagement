@@ -1,9 +1,14 @@
-// The read half of the demo services. Every result is a deep copy, so callers (and the query cache) can never
-// mutate the store by accident.
-import type { RecordRef } from "@/domain/types";
-import type { ActivityApi, AgentsApi, ClaimPacksApi, ClaimsApi, DisputesApi, EnvelopesApi, ExecutionApi, LearningApi, MastersApi, PerformanceApi, PromotionsApi, SettlementsApi } from "../contracts";
-import { ServiceError } from "../contracts";
-import type { DemoStore } from "./store";
+// The read half of the services, over any in-memory World: the demo store and the Kissflow services (hydrated from
+// Kissflow) both serve their reads from here. Every result is a deep copy, so callers (and the query cache) can never
+// mutate the world by accident.
+import type { RecordRef, World } from "@/domain/types";
+import type { ActivityApi, AgentsApi, ClaimPacksApi, ClaimsApi, DisputesApi, EnvelopesApi, ExecutionApi, LearningApi, MastersApi, PerformanceApi, PromotionsApi, SettlementsApi } from "./contracts";
+import { ServiceError } from "./contracts";
+
+/** The one thing the reads need: the live world (never mutated here). */
+export interface WorldReader {
+  world(): World;
+}
 
 const copy = <T>(x: T): Promise<T> => Promise.resolve(structuredClone(x));
 const eq = <T>(value: T, wanted: T | undefined) => wanted === undefined || value === wanted;
@@ -17,7 +22,7 @@ const inRange = (iso: string, from?: string, to?: string) => (from === undefined
 /** Newest first; entries written in the same second keep their write order (ids ascend). */
 const newestFirst = <T extends { at: string; id: string }>(xs: T[]) => [...xs].sort((a, b) => b.at.localeCompare(a.at) || b.id.localeCompare(a.id));
 
-export function mastersReads(s: DemoStore): MastersApi {
+export function mastersReads(s: WorldReader): MastersApi {
   const w = () => s.world();
   return {
     principals: () => copy(w().principals),
@@ -42,7 +47,7 @@ export function mastersReads(s: DemoStore): MastersApi {
   };
 }
 
-export function envelopeReads(s: DemoStore): Pick<EnvelopesApi, "list" | "get" | "budgets" | "requests"> {
+export function envelopeReads(s: WorldReader): Pick<EnvelopesApi, "list" | "get" | "budgets" | "requests"> {
   const w = () => s.world();
   return {
     list: (f = {}) => copy(w().supportEnvelopes.filter((x) => eq(x.principalId, f.principalId))),
@@ -52,7 +57,7 @@ export function envelopeReads(s: DemoStore): Pick<EnvelopesApi, "list" | "get" |
   };
 }
 
-export function promotionReads(s: DemoStore): Pick<PromotionsApi, "list" | "get" | "lines"> {
+export function promotionReads(s: WorldReader): Pick<PromotionsApi, "list" | "get" | "lines"> {
   const w = () => s.world();
   return {
     list: (f = {}) =>
@@ -62,7 +67,7 @@ export function promotionReads(s: DemoStore): Pick<PromotionsApi, "list" | "get"
   };
 }
 
-export function executionReads(s: DemoStore): Pick<ExecutionApi, "terms" | "readiness" | "visits" | "evidence"> {
+export function executionReads(s: WorldReader): Pick<ExecutionApi, "terms" | "readiness" | "visits" | "evidence"> {
   const w = () => s.world();
   return {
     terms: (f = {}) => copy(w().tradeTerms.filter((t) => eq(t.promotionId, f.promotionId) && eq(t.partnerId, f.partnerId) && oneOf(t.status, f.status))),
@@ -74,7 +79,7 @@ export function executionReads(s: DemoStore): Pick<ExecutionApi, "terms" | "read
   };
 }
 
-export function performanceReads(s: DemoStore): PerformanceApi {
+export function performanceReads(s: WorldReader): PerformanceApi {
   const w = () => s.world();
   return {
     sellOut: (f) => copy(w().sellOut.filter((r) => (f.skuIds === undefined || f.skuIds.includes(r.skuId)) && eq(r.partnerId, f.partnerId) && inRange(r.weekStart, f.from, f.to))),
@@ -82,7 +87,7 @@ export function performanceReads(s: DemoStore): PerformanceApi {
   };
 }
 
-export function claimReads(s: DemoStore): Pick<ClaimsApi, "list" | "get" | "lines" | "matchResults"> {
+export function claimReads(s: WorldReader): Pick<ClaimsApi, "list" | "get" | "lines" | "matchResults"> {
   const w = () => s.world();
   return {
     list: (f = {}) => copy(w().claims.filter((c) => eq(c.partnerId, f.partnerId) && eq(c.principalId, f.principalId) && eq(c.promotionId, f.promotionId) && oneOf(c.status, f.status))),
@@ -95,7 +100,7 @@ export function claimReads(s: DemoStore): Pick<ClaimsApi, "list" | "get" | "line
   };
 }
 
-export function disputeReads(s: DemoStore): Pick<DisputesApi, "list" | "get"> {
+export function disputeReads(s: WorldReader): Pick<DisputesApi, "list" | "get"> {
   const w = () => s.world();
   return {
     list: (f = {}) => copy(w().disputes.filter((d) => oneOf(d.status, f.status) && eq(d.partnerId, f.partnerId) && eq(d.principalId, f.principalId) && eq(d.claimId, f.claimId))),
@@ -103,7 +108,7 @@ export function disputeReads(s: DemoStore): Pick<DisputesApi, "list" | "get"> {
   };
 }
 
-export function settlementReads(s: DemoStore): Pick<SettlementsApi, "list" | "creditNotes"> {
+export function settlementReads(s: WorldReader): Pick<SettlementsApi, "list" | "creditNotes"> {
   const w = () => s.world();
   return {
     list: (f = {}) => {
@@ -114,7 +119,7 @@ export function settlementReads(s: DemoStore): Pick<SettlementsApi, "list" | "cr
   };
 }
 
-export function claimPackReads(s: DemoStore): Pick<ClaimPacksApi, "list" | "get" | "payments"> {
+export function claimPackReads(s: WorldReader): Pick<ClaimPacksApi, "list" | "get" | "payments"> {
   const w = () => s.world();
   return {
     list: (f = {}) => copy(w().claimPacks.filter((p) => eq(p.principalId, f.principalId) && oneOf(p.status, f.status))),
@@ -123,7 +128,7 @@ export function claimPackReads(s: DemoStore): Pick<ClaimPacksApi, "list" | "get"
   };
 }
 
-export function learningReads(s: DemoStore): Pick<LearningApi, "scorecards" | "recommendations" | "aiOutputs"> {
+export function learningReads(s: WorldReader): Pick<LearningApi, "scorecards" | "recommendations" | "aiOutputs"> {
   const w = () => s.world();
   return {
     scorecards: (f = {}) => copy(w().scorecards.filter((x) => eq(x.promotionId, f.promotionId))),
@@ -132,7 +137,7 @@ export function learningReads(s: DemoStore): Pick<LearningApi, "scorecards" | "r
   };
 }
 
-export function agentReads(s: DemoStore): Pick<AgentsApi, "runs" | "policies"> {
+export function agentReads(s: WorldReader): Pick<AgentsApi, "runs" | "policies"> {
   const w = () => s.world();
   return {
     /** `since` is a canonical Dubai timestamp; runs at or after it are returned. */
@@ -141,7 +146,7 @@ export function agentReads(s: DemoStore): Pick<AgentsApi, "runs" | "policies"> {
   };
 }
 
-export function activityReads(s: DemoStore): Pick<ActivityApi, "list"> {
+export function activityReads(s: WorldReader): Pick<ActivityApi, "list"> {
   return {
     list: (f = {}) => copy(newestFirst(s.world().activity.filter((a) => sameRef(a.recordRef, f.recordRef))).slice(0, f.limit ?? Number.POSITIVE_INFINITY))
   };

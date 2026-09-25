@@ -3,7 +3,7 @@ import type { World } from "@/domain/types";
 import { browserStore, type KeyValueStore } from "@/lib/storage";
 import type { Services } from "../contracts";
 import { summarize } from "../summary";
-import { activityReads, agentReads, claimPackReads, claimReads, disputeReads, envelopeReads, executionReads, learningReads, mastersReads, performanceReads, promotionReads, settlementReads } from "./reads";
+import { activityReads, agentReads, claimPackReads, claimReads, disputeReads, envelopeReads, executionReads, learningReads, mastersReads, performanceReads, promotionReads, settlementReads } from "../reads";
 import { createDemoStore } from "./store";
 import { activityWrites, agentWrites, learningWrites } from "./writes-agents";
 import { executionWrites } from "./writes-field";
