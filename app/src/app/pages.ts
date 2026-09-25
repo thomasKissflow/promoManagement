@@ -1,15 +1,15 @@
-import type { ComponentType, LazyExoticComponent } from "react";
+import { lazy, type ComponentType, type LazyExoticComponent } from "react";
 
 /**
- * Screen registry keyed "role/slug". Plans 2D–2G add entries, e.g.
- *   "executive/cockpit": lazy(() => import("@/screens/executive/Cockpit"))
- * A missing entry renders the honest placeholder inside the real shell.
+ * Screen registry keyed "role/slug". A missing entry renders the honest placeholder inside the real shell.
+ * registry.test.ts checks every key names a real nav page.
  */
-export const PAGES: Record<string, LazyExoticComponent<ComponentType>> = {};
+export const PAGES: Record<string, LazyExoticComponent<ComponentType>> = {
+  "executive/cockpit": lazy(() => import("@/screens/executive/Cockpit"))
+};
 
 /**
  * Record screens keyed "role/slug": the record opened from that nav page at /:role/:slug/:id, e.g.
- *   "claims/inbox": lazy(() => import("@/screens/claims/ClaimRecord"))   →  #/claims/inbox/DN-PG-2291
- * A missing entry renders the record placeholder.
+ *   "claims/inbox" → ClaimRecord at #/claims/inbox/DN-PG-2291. A missing entry renders the record placeholder.
  */
 export const RECORD_PAGES: Record<string, LazyExoticComponent<ComponentType<{ id: string }>>> = {};
