@@ -154,6 +154,20 @@ billed as output; D23 states this price schedule holds through 31 Dec 2026 and d
 | One full pass of the 9 live AI features (claim reader, match explainer, dispute letter, claim pack narrative, review verdict, next-cycle rationale, approval brief, terms translator, shelf photo check) | ≈$0.015 (9/9 ok) | one call per feature, real Gemini, through the dev proxy | `npm run ai:check`, 25 Sep 2026 (DECISIONS D23) |
 | One copilot question | ≈$0.0024 average (3 questions: $0.0024 / $0.0026 / $0.0024; 3.5–3.9 s each; 7,997 input + 346 output tokens total) | real Gemini, through the dev proxy | `npm run copilot:check`, p10 report |
 
+**Per feature**, from the same `npm run ai:check` run on 25 Sep 2026: 9 of 9 ok, 25.4 s in total, 6,227 input and 2,712 output tokens.
+
+| Feature | Latency | Tokens in / out | Cost |
+|---|---|---|---|
+| Claim reader (DN-PG-2291 sample, EN + AR) | 2.9 s | 686 / 558 | $0.0026 |
+| Why a line did not match (L4) | 2.3 s | 572 / 94 | $0.0008 |
+| Dispute letter (EN + AR) | 3.4 s | 716 / 557 | $0.0026 |
+| Claim pack narrative | 2.3 s | 457 / 104 | $0.0007 |
+| Review verdict | 2.1 s | 578 / 166 | $0.0011 |
+| Next-cycle rationale | 2.2 s | 458 / 90 | $0.0007 |
+| Approval brief | 2.8 s | 894 / 278 | $0.0017 |
+| Trade terms in Arabic | 3.5 s | 564 / 747 | $0.0032 |
+| Shelf photo check (image in) | 3.9 s | 1,302 / 118 | $0.0014 |
+
 **Extrapolated for a stated assumption — 20 users, 200 claims a month** (this is a stated assumption for the
 maths below, not a measured or sourced usage figure):
 
