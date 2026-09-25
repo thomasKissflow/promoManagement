@@ -1,5 +1,4 @@
 // Shared vocabulary for the whole domain model. Plain data only: no functions, no I/O.
-import type { RoleKey } from "@/app/roles";
 
 /** A record id. Where the business has a human number (BR5), the id IS that number, e.g. "PRM-2026-0142". */
 export type Id = string;
@@ -52,4 +51,5 @@ export interface RecordRef {
   id: Id;
 }
 
-export type { RoleKey };
+/** The nine personas (product/EXPERIENCE.md §4). Their labels, icons and navigation live in app/roles.ts. */
+export type RoleKey = "executive" | "claims" | "trade" | "finance" | "approver" | "field" | "principal" | "retail" | "admin";

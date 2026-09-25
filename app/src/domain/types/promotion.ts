@@ -1,7 +1,21 @@
-import type { StageKey } from "@/ui/signature/geometry";
 import type { Aed, Id, IsoDateTime } from "./common";
 
-/** The 10 lifecycle stages (LifecycleStrip) plus "closed" after the review. */
+/** The 10 lifecycle stages in order, as the LifecycleStrip shows them. */
+export const PROMOTION_STAGES = [
+  { key: "proposal", label: "Proposal" },
+  { key: "budget", label: "Budget" },
+  { key: "build", label: "Build" },
+  { key: "approve", label: "Approve" },
+  { key: "publish", label: "Publish" },
+  { key: "readiness", label: "Readiness" },
+  { key: "execute", label: "Execute" },
+  { key: "claim", label: "Claim" },
+  { key: "settle", label: "Settle" },
+  { key: "review", label: "Review" }
+] as const;
+export type StageKey = (typeof PROMOTION_STAGES)[number]["key"];
+
+/** The 10 lifecycle stages plus "closed" after the review. */
 export type PromotionStage = StageKey | "closed";
 
 export type PromotionStatus = "draft" | "pending_funds" | "pending_authority" | "sent_back" | "approved" | "rejected" | "withdrawn" | "closed";

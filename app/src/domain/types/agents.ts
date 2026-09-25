@@ -1,5 +1,7 @@
-import type { AiState } from "@/ui/signature/geometry";
 import type { Actor, AgentKey, Id, IsoDateTime, RecordRef, RoleKey } from "./common";
+
+/** Whether an AI text is live, an honest preview, out of date or unavailable (the AiCard footer states). */
+export type AiState = "ready" | "preview" | "stale" | "unavailable";
 
 export type { AgentKey };
 

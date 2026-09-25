@@ -5,8 +5,10 @@ import {
   FileText, Gavel, HandCoins, History, Inbox, Kanban, Landmark, Layers, LayoutDashboard, ListChecks, Package, Plug, Plus, Receipt,
   Route, Scale, Settings, SlidersHorizontal, Stamp, Store, Tags, TriangleAlert, Wallet
 } from "lucide-react";
+import type { RoleKey } from "@/domain/types";
 
-export type RoleKey = "executive" | "claims" | "trade" | "finance" | "approver" | "field" | "principal" | "retail" | "admin";
+/** The union lives in domain/types (the domain must not import app/); re-exported so existing imports keep working. */
+export type { RoleKey };
 export type Archetype = "command" | "queue" | "intake" | "analytics" | "operations" | "board" | "directory" | "master-detail" | "calendar" | "record";
 export type Tier = "story" | "depth" | "extra";
 

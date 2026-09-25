@@ -29,6 +29,9 @@ export interface SupportEnvelope {
   reportingCadence: "per_promotion" | "monthly";
 }
 
+/** How full an envelope is: attention from the warn share, critical above the hold share (2C envelope engine, EnvelopeBar). */
+export type EnvelopeTone = "normal" | "attention" | "critical";
+
 export type EnvelopeRequestStatus = "draft" | "pending" | "approved" | "rejected";
 
 export interface EnvelopeRequest {

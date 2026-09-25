@@ -1,5 +1,7 @@
-import type { CheckState } from "@/ui/signature/geometry";
 import type { Aed, Id, IsoDateTime } from "./common";
+
+/** The state of one check (evidence verdicts, match checks): chips always carry a text label too. */
+export type CheckState = "pass" | "warn" | "fail";
 
 export interface TradeTerms {
   id: Id;

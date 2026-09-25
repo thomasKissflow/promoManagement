@@ -1,6 +1,11 @@
 // Pure models behind the signature components. Components render; these decide.
+import { PROMOTION_STAGES, type AiState, type EnvelopeTone, type StageKey } from "@/domain/types";
 import { hashString, mulberry32 } from "@/lib/rng";
 import { relativeTime } from "@/lib/format";
+
+// Shared vocabulary now lives in domain/types; re-exported so existing imports keep working.
+export { PROMOTION_STAGES };
+export type { AiState, CheckState, EnvelopeTone, StageKey } from "@/domain/types";
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 
@@ -35,7 +40,6 @@ export interface EnvelopeSegment {
   value: number;
   share: number;
 }
-export type EnvelopeTone = "normal" | "attention" | "critical";
 
 export function envelopeSegments(f: EnvelopeFigures): { segments: EnvelopeSegment[]; usedShare: number; tone: EnvelopeTone } {
   const preview = f.preview ?? 0;
@@ -53,19 +57,6 @@ export function envelopeSegments(f: EnvelopeFigures): { segments: EnvelopeSegmen
   return { segments: raw.map(([key, value]) => ({ key, value, share: denom > 0 ? value / denom : 0 })), usedShare, tone };
 }
 
-export const PROMOTION_STAGES = [
-  { key: "proposal", label: "Proposal" },
-  { key: "budget", label: "Budget" },
-  { key: "build", label: "Build" },
-  { key: "approve", label: "Approve" },
-  { key: "publish", label: "Publish" },
-  { key: "readiness", label: "Readiness" },
-  { key: "execute", label: "Execute" },
-  { key: "claim", label: "Claim" },
-  { key: "settle", label: "Settle" },
-  { key: "review", label: "Review" }
-] as const;
-export type StageKey = (typeof PROMOTION_STAGES)[number]["key"];
 export type StageFlag = "ok" | "warn" | "blocked";
 export interface StageView {
   key: StageKey;
@@ -87,8 +78,6 @@ export function lifecycleView(current: StageKey, flags: Partial<Record<StageKey,
 export function bulletGeometry(progress: number, target?: number): { fill: number; tick: number | undefined } {
   return { fill: clamp01(progress) * 100, tick: target === undefined ? undefined : clamp01(target) * 100 };
 }
-
-export type CheckState = "pass" | "warn" | "fail";
 
 export function confidenceTone(c: number): "proof" | "attention" | "critical" {
   return c >= 0.9 ? "proof" : c >= 0.7 ? "attention" : "critical";
@@ -121,8 +110,6 @@ export function shelfScene(seed: string, opts: ShelfOptions): ShelfScene {
   }
   return { products, banner: opts.display, priceTag: opts.priceTag };
 }
-
-export type AiState = "ready" | "preview" | "stale" | "unavailable";
 
 export function aiFooter(p: { state: AiState; model?: string; basis?: string; generatedAt?: string; now: number; connectsIn?: string }): string {
   if (p.state === "preview") return `AI preview · connects in ${p.connectsIn ?? "Phase 7"}`;

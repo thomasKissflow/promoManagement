@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COMMITTING_STATUSES, type Promotion } from "@/domain/types";
-import { PROMOTION_STAGES } from "@/ui/signature/geometry";
+import { COMMITTING_STATUSES, PROMOTION_STAGES, type Promotion } from "@/domain/types";
 import { DEMO_DESIGN_NOW } from "./constants";
 import { skus } from "./masters";
 import { envelopeRequests, supportEnvelopes } from "./money";
