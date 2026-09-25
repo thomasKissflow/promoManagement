@@ -282,7 +282,7 @@ function AgentCardView({ c }: { c: AgentCard }) {
           <dt className="text-muted">Escalates to</dt>
           <dd className="min-w-0">{ROLE_TO[c.meta.escalatesTo].replace(/^the /, "The ")}</dd>
           <dt className="text-muted">AI part</dt>
-          <dd className="min-w-0">{c.about.ai === null ? "None: no model is involved" : `${c.about.ai}. Code decides; the model connects in Phase 7 (a preview until then).`}</dd>
+          <dd className="min-w-0">{c.about.ai === null ? "None: no model is involved" : `${c.about.ai}. Code decides; the model writes its text when the record is opened (${c.key === "budget_guardian" ? "a preview until Phase 8" : "live from Phase 7"}).`}</dd>
           <dt className="text-muted">Undo</dt>
           <dd className="min-w-0">{c.about.undo}</dd>
         </dl>
@@ -331,7 +331,7 @@ function Legend() {
       </p>
       <p className="flex flex-wrap items-center gap-1.5">
         <StatusChip icon={<Bot aria-hidden />}>AI + rules</StatusChip>
-        <StatusChip icon={<Bot aria-hidden />}>Rules + AI explanation</StatusChip> Code decides; the model reads a document or explains. The model connects in Phase 7.
+        <StatusChip icon={<Bot aria-hidden />}>Rules + AI explanation</StatusChip> Code decides; the model reads a document or explains, live from Phase 7 when the record is opened (the Budget Guardian's explanation in Phase 8).
       </p>
       <p>
         <span className="font-medium">No agent uses AI to decide anything that moves money.</span> Every action is an Agent Run with its reason, the policy at the time and, where one exists, an undo.

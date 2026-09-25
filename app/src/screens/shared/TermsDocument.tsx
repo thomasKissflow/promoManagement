@@ -1,4 +1,3 @@
-import { Sparkles } from "lucide-react";
 import { formatAed } from "@/lib/format";
 import { StatusChip } from "@/ui/StatusChip";
 import { TERMS_STATUS_LABEL, type Side, type TermsClause, type TermsDocument as Doc, type TermsLine } from "./terms.logic";
@@ -55,7 +54,8 @@ function Cell({ side, n, lang, clause, doc }: { side: Side; n: number; lang: "en
 
 /**
  * Trade terms in the retail partner's format: every clause side by side in English and Arabic (right to left), stacked
- * on a phone. Code fills the template; the AI wording in the partner's tone is a preview until Phase 7.
+ * on a phone. Code fills the template in both languages; the sender can ask the model for an Arabic translation to check
+ * it against (Phase 7), flagged as machine translation.
  */
 export function TermsDocument({ doc }: { doc: Doc }) {
   const status = doc.status === "not_generated" ? "Preview from the approved plan" : TERMS_STATUS_LABEL[doc.status];
@@ -89,8 +89,8 @@ export function TermsDocument({ doc }: { doc: Doc }) {
       ))}
       <footer className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border bg-surface px-4 py-2.5 text-xs text-muted">
         <span>Template filled by code from the approved plan: every amount, date, store and SKU.</span>
-        <StatusChip tone="ai" icon={<Sparkles aria-hidden />}>
-          AI wording · preview, connects in Phase 7
+        <StatusChip className="h-auto min-h-5 whitespace-normal">
+          Arabic from the template · machine translation on request
         </StatusChip>
       </footer>
     </article>

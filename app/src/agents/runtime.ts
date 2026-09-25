@@ -5,7 +5,7 @@
 //
 // Only the Rules agents move money: the Straight-Through Settler, and the Exception Worker only by handing a resolved
 // line to the Settler in the same run (I-2), so the value limit, the confidence floor and the evidence gate stay in one
-// place. The AI agents draft (a claim pack, a promotion) and never submit; their AI text is a preview until Phase 7.
+// place. The AI agents draft (a claim pack, a promotion) and never submit; their AI text is written live when the record is opened (Phase 7).
 import {
   budgetGuardian, capturedInWindow, claimIntakeDecision, deadlineShepherd, defaultAgentPolicy, envelopeWithPlan, evidenceChaser, exceptionQueue, exceptionRecheck, isVerified,
   lineAnomalies, matchClaimLine, POLICY_DEFAULTS, reallocationCandidates, settleOrEscalate, thresholdsFromPolicy, undecidedAmount, type SettlerDecision
@@ -491,7 +491,7 @@ export async function runDueAgents(services: Services, clock: AgentClock, trigge
 }
 
 /**
- * Claim Intake's event path: a document has arrived and been read (the reader is AI from Phase 7). The rule decides:
+ * Claim Intake's event path: a document has arrived and been read (the reader is AI: Gemini, live from Phase 7). The rule decides:
  * create (the claim with its promotion, then matching runs on its lines), or escalate (the claim is created without
  * matching and goes to the Claims Analyst, M19). Switched off, the document waits and nothing is created.
  */

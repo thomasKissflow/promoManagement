@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { FileSearch } from "lucide-react";
-import { scopeFor } from "@/app/identity";
+import { useLiveAi } from "@/ai/useLiveAi";
+import { actorFor, scopeFor } from "@/app/identity";
 import { pagePath } from "@/app/roles";
 import { useSession } from "@/app/session";
 import { formatAed, formatDate, formatPct } from "@/lib/format";
@@ -12,9 +13,11 @@ import { EmptyState } from "@/ui/EmptyState";
 import { Panel } from "@/ui/Panel";
 import { PageSkeleton } from "@/ui/Skeleton";
 import { StatusChip } from "@/ui/StatusChip";
-import { AiCard } from "@/ui/signature/AiCard";
 import { RulesChip } from "@/ui/signature/Chips";
+import type { RoleKey } from "@/domain/types";
+import { packNarrativeSpec } from "../shared/aiFacts.logic";
 import { EvidenceCard } from "../shared/EvidenceCard";
+import { LiveAiCard } from "../shared/LiveAiCard";
 import { Loaded } from "../shared/Loaded";
 import { recordHref } from "../shared/links";
 import { ProofMark } from "../shared/ProofMark";
@@ -148,15 +151,7 @@ function Body({ v, people }: { v: PackView; people: Parameters<typeof EvidenceCa
           <Panel title={role === "principal" ? "Your decision" : "Next step"}>
             <PackActions v={v} role={role} />
           </Panel>
-          {v.narrative !== null ? (
-            <AiCard title="What the support bought · written at the time of drafting" tag={v.narrative.tag} state={v.narrative.state} model={v.narrative.model} basis={v.narrative.basis} generatedAt={v.narrative.generatedAt}>
-              {v.narrative.text}
-            </AiCard>
-          ) : (
-            <AiCard title="What the support bought" tag="AI + rules" state="preview" connectsIn="Phase 7" illustrative basis="the pack figures on this page">
-              {illustrativeNarrative(v)}
-            </AiCard>
-          )}
+          <Narrative v={v} role={role} />
           {v.pack.statementNo !== null && (
             <Panel title="Statement of account">
               <Statement v={v} />
@@ -169,6 +164,32 @@ function Body({ v, people }: { v: PackView; people: Parameters<typeof EvidenceCa
 }
 
 /** The claim pack both sides read (Act 4): the Claims Analyst submits it, the brand owner confirms and pays. */
+/** G4: the Principal Reporter's "what your support bought", written live from the pack figures (Phase 7). */
+function Narrative({ v, role }: { v: PackView; role: RoleKey }) {
+  const spec = packNarrativeSpec(v);
+  const ai = useLiveAi({
+    feature: "packNarrative",
+    kind: "claim_pack_narrative",
+    recordRef: { kind: "claimPack", id: v.pack.id },
+    tag: "AI + rules",
+    basis: "the pack figures on this page",
+    factsKey: spec.key,
+    prompt: spec.prompt,
+    toText: (r) => r,
+    by: actorFor(role)
+  });
+  const stored = v.narrative;
+  return (
+    <LiveAiCard
+      ai={ai}
+      title={ai.live === null && stored !== null ? "What the support bought · written at the time of drafting" : "What the support bought"}
+      tag="AI + rules"
+      basis="the pack figures on this page"
+      fallback={stored !== null ? { state: stored.state, model: stored.model, basis: stored.basis, generatedAt: stored.generatedAt, body: stored.text } : { state: "preview", illustrative: true, basis: "the pack figures on this page", body: illustrativeNarrative(v) }}
+    />
+  );
+}
+
 export default function ClaimPackRecord({ id }: { id: string }) {
   const slice = useWorldSlice(PACK_KEYS);
   const asOf = useAsOf();

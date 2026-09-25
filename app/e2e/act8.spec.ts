@@ -33,7 +33,7 @@ test("Act 8 · Trade sends bilingual terms, Faisal accepts and commits the slots
   await expect(doc).toContainText("A gondola end in each of the 14 stores for 4 weeks from 8 Feb 2027");
   await expect(doc.locator('[lang="ar"][dir="rtl"]').first()).toBeVisible();
   await expect(doc).toContainText("من 8 فبراير 2027 إلى 9 مارس 2027");
-  await expect(doc).toContainText("AI wording · preview, connects in Phase 7");
+  await expect(doc).toContainText("Arabic from the template · machine translation on request");
   await panel.getByRole("button", { name: "Send to Palmgate Hypermarkets" }).click();
   await expect(panel).toContainText("waiting on Faisal Qureshi at Palmgate Hypermarkets");
   await expect(page.getByRole("list", { name: "Promotion lifecycle" })).toContainText("Publish: current stage");

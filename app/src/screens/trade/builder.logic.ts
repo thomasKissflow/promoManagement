@@ -67,6 +67,8 @@ export interface Origin {
   /** The planner's stored run: its confidence was computed when it ran. */
   run: AgentRun | null;
   rationale: AiOutput | null;
+  /** The planner's mix with its rule reasons (the AI rationale's facts, Phase 7). */
+  mix: Array<{ mechanicId: Id; name: string; plannedSpend: number; reason: string }>;
 }
 
 export interface ProposalView {
@@ -341,7 +343,8 @@ function originOf(w: BuilderSlice, p: Promotion): Origin | null {
     sourceId: rec.sourcePromotionId,
     sourceName: w.promotions.find((x) => x.id === rec.sourcePromotionId)?.name ?? rec.sourcePromotionId,
     run: w.agentRuns.find((r) => r.id === rec.agentRunId) ?? null,
-    rationale: w.aiOutputs.find((o) => o.id === rec.rationaleId) ?? null
+    rationale: w.aiOutputs.find((o) => o.id === rec.rationaleId) ?? null,
+    mix: rec.proposedMix.map((m) => ({ mechanicId: m.mechanicId, name: w.mechanics.find((x) => x.id === m.mechanicId)?.shortName ?? m.mechanicId, plannedSpend: m.plannedSpend, reason: m.reason }))
   };
 }
 

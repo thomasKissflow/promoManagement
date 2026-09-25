@@ -1,6 +1,6 @@
 // The retail partner's reply to a dispute (Act 3): per store, concede or send a photo; for anything else, concede
 // or reply in words. The reply text is built by code from the choices. Photos are checked by rules for their date
-// now and by a person for the display; the AI photo check (F6) arrives in Phase 7.
+// now and by a person for the display; the AI photo check (F6) on partner photos arrives in Phase 8: they are stored without their image in this POC.
 import type { Actor } from "@/domain/types";
 import { formatAed } from "@/lib/format";
 import { dubaiDayStart, shiftIso } from "@/lib/time";

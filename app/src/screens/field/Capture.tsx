@@ -1,11 +1,15 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Camera, Check, CircleCheck, ImageIcon, LocateFixed, MapPin, MapPinOff, Mic, Minus, Plus, TriangleAlert } from "lucide-react";
+import { photoCheckPrompt, priceReading, type PhotoObservation } from "@/ai/features";
+import { blobToInline, fetchInline, SAMPLE_SHELF } from "@/ai/files";
+import { useAiCall } from "@/ai/useLiveAi";
+import type { AiResult } from "@/ai/gemini";
 import { ROLE_PERSON } from "@/app/identity";
 import { pagePath } from "@/app/roles";
 import { useSession } from "@/app/session";
 import type { Person, Store } from "@/domain/types";
 import { cn } from "@/lib/cn";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, formatPct } from "@/lib/format";
 import { useAsOf } from "@/services/clock-context";
 import { useWorldSlice } from "@/services/hooks";
 import { Button } from "@/ui/Button";
@@ -15,13 +19,12 @@ import { Skeleton } from "@/ui/Skeleton";
 import { StatusChip } from "@/ui/StatusChip";
 import { AiCard } from "@/ui/signature/AiCard";
 import { RulesChip } from "@/ui/signature/Chips";
-import { ShelfIllustration } from "@/ui/signature/ShelfIllustration";
 import { EvidenceCard } from "../shared/EvidenceCard";
 import { Loaded } from "../shared/Loaded";
 import { SavedNote } from "../shared/SavedNote";
 import { useWrite } from "../shared/useWrite";
 import {
-  CAPTURE_KEYS, captureInput, captureView, checkSentences, completionChecklist, demoLocation, fixAtCapture, geofenceText, illustrativeChecks, ISSUE_LABEL, nextVisitId, parseUpdate, verdictsFrom,
+  CAPTURE_KEYS, captureInput, captureView, checksFromObservation, checkSentences, completionChecklist, demoLocation, fixAtCapture, geofenceText, illustrativeChecks, ISSUE_LABEL, nextVisitId, parseUpdate, sameChecks, verdictsFrom, verifiedByCode,
   type CaptureFix, type CaptureView, type PhotoChecks
 } from "./capture.logic";
 
@@ -84,36 +87,143 @@ function GeofenceLine({ fix, storeName }: { fix: CaptureFix; storeName: string }
   );
 }
 
+function VerdictChips({ c, rangeTotal }: { c: PhotoChecks; rangeTotal: number }) {
+  const sentences = checkSentences(c, rangeTotal);
+  return (
+    <ul aria-label="AI verdicts" className="flex flex-wrap gap-1.5">
+      {verdictsFrom(c, rangeTotal).map((x) => (
+        <li key={x.check}>
+          <StatusChip tone={TONE[x.state]} icon={x.state === "pass" ? <Check aria-hidden /> : <TriangleAlert aria-hidden />}>
+            {sentences[x.check]}
+          </StatusChip>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * F6 live: the model reports what the photo shows (display, which promoted SKUs, the tag price) and code turns that into
+ * the verdicts and decides verified or not. With AI off or failing, the card shows the illustrative checks, labelled.
+ */
+function PhotoCheckCard({ v, fix, at, result, pending, error, reason, onRetry }: {
+  v: CaptureView; fix: CaptureFix; at: string; result: AiResult<PhotoObservation> | null; pending: boolean; error: string | null; reason: string | null; onRetry: () => void;
+}) {
+  if (pending) return <AiCard title="AI photo check" state="ready" pending basis="this photo and the promoted range" />;
+  if (result !== null && v.expect !== null) {
+    const o = result.value;
+    const aiChecks = checksFromObservation(o, v.expect);
+    const verified = verifiedByCode(aiChecks, v.rangeSize, fix.geofence.verdict);
+    const tag = priceReading(o, v.expect);
+    return (
+      <AiCard
+        title="AI photo check"
+        tag="AI + rules"
+        state="ready"
+        model={result.usage.model}
+        basis="this photo and the promoted range; verdicts decided by code"
+        generatedAt={at}
+        rulesVerdict={<RulesChip label={verified ? "Code: verified" : "Code: not verified"} />}
+        footerExtra={<span className="tabular-nums">{(result.usage.inputTokens + result.usage.outputTokens).toLocaleString("en-US")} tokens</span>}
+      >
+        <div className="space-y-2">
+          <VerdictChips c={aiChecks} rangeTotal={v.rangeSize} />
+          {o.note !== "" && <p>{o.note}</p>}
+          <p className="text-xs text-muted">
+            Tag read {o.priceTagRead === null ? "as unreadable" : `as AED ${o.priceTagRead.toFixed(2)}`}; promo price AED {v.expect.promoPrice.toFixed(2)}, regular AED {v.expect.regularPrice.toFixed(2)}
+            {tag === "other" ? " (neither, so the price check does not pass)" : ""}. Model&apos;s own confidence {formatPct(o.confidence)}.
+          </p>
+        </div>
+      </AiCard>
+    );
+  }
+  const preview = illustrativeChecks(v.rangeSize);
+  return (
+    <AiCard
+      title="AI photo check"
+      state="preview"
+      illustrative
+      basis="illustrative verdicts for the demo shelf"
+      offReason={error !== null ? `the model call failed (${error.replace(/\.$/, "")})` : (reason ?? (v.expect === null ? "this promotion has no price-off tag to check" : "not run on this photo yet"))}
+      footerExtra={
+        reason === null && error !== null ? (
+          <Button size="sm" variant="ghost" onClick={onRetry}>
+            Try again
+          </Button>
+        ) : undefined
+      }
+    >
+      <VerdictChips c={preview} rangeTotal={v.rangeSize} />
+    </AiCard>
+  );
+}
+
 function PhotoStep({ v, personId, asOf, people }: { v: CaptureView; personId: string; asOf: string; people: Person[] }) {
   const [fix, setFix] = useState<CaptureFix | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [checks, setChecks] = useState<PhotoChecks>(() => illustrativeChecks(v.rangeSize));
   const [locating, setLocating] = useState(false);
-  const save = useWrite((s, input: ReturnType<typeof captureInput>) => s.execution.addEvidence(input, { kind: "human", personId }));
+  const photoAi = useAiCall<PhotoObservation>("photoCheck");
+  const [aiResult, setAiResult] = useState<AiResult<PhotoObservation> | null>(null);
+  const save = useWrite(async (s, input: { evidence: ReturnType<typeof captureInput>; ai: AiResult<PhotoObservation> | null }) => {
+    const ev = await s.execution.addEvidence(input.evidence, { kind: "human", personId });
+    // The model's note is stored on the evidence as a record, with the model and what it cost (Phase 7).
+    if (input.ai !== null && input.evidence.source === "ai") {
+      await s.learning.saveAiOutput(
+        {
+          kind: "photo_check_note", recordRef: { kind: "evidence", id: ev.id }, tag: "AI + rules", state: "ready", model: input.ai.usage.model,
+          basis: "the shelf photo and the promoted range; verdicts decided by code", generatedAt: asOf,
+          text: input.ai.value.note !== "" ? input.ai.value.note : "The model reported the display, the promoted SKUs and the tag price; code decided the verdicts.", textAr: null,
+          live: { factsKey: `photo:${ev.id}`, inputTokens: input.ai.usage.inputTokens, outputTokens: input.ai.usage.outputTokens, latencyMs: Math.round(input.ai.usage.latencyMs) }
+        },
+        { kind: "human", personId }
+      );
+    }
+    return ev;
+  });
   useEffect(() => () => void (preview !== null && URL.revokeObjectURL(preview)), [preview]);
   const saved = v.photos[0] ?? null;
+  const check = async (url: string | null) => {
+    setAiResult(null);
+    if (photoAi.reason !== null || v.expect === null) return;
+    try {
+      const image = url !== null ? await blobToInline(await (await fetch(url)).blob(), "image/jpeg") : await fetchInline(SAMPLE_SHELF.path, SAMPLE_SHELF.mimeType);
+      const r = await photoAi.run(photoCheckPrompt(image, v.expect));
+      setAiResult(r);
+      setChecks(checksFromObservation(r.value, v.expect));
+    } catch {
+      // The card shows the failure and the illustrative fallback; Joel's own checks still save.
+    }
+  };
   const takeShot = async (url: string | null, ask = false) => {
     setLocating(true);
     setPreview(url);
     setChecks(illustrativeChecks(v.rangeSize));
     setFix(await locate(v.store, v.visit.id, v.radiusM, ask));
     setLocating(false);
+    void check(url);
   };
   const retake = () => {
     setFix(null);
     setPreview(null);
+    setAiResult(null);
+    photoAi.reset();
     save.reset();
   };
-  const preview5 = illustrativeChecks(v.rangeSize);
-  const sentences = checkSentences(preview5, v.rangeSize);
-  const aiVerdicts = verdictsFrom(preview5, v.rangeSize);
+  const aiChecks = aiResult !== null && v.expect !== null ? checksFromObservation(aiResult.value, v.expect) : null;
+  const keptAi = aiChecks !== null && sameChecks(aiChecks, checks);
 
   if (saved !== null && fix === null) {
     return (
       <div className="space-y-2">
         <EvidenceCard evidence={saved} storeName={v.store.name} people={people} />
         <SavedNote saved={save.saved} error={null} />
-        <p className="text-xs text-muted">Checked by you at capture; the AI photo check connects in Phase 7. The saved record uses an illustrative shelf image until photos are stored in Kissflow.</p>
+        <p className="text-xs text-muted">
+          {saved.source === "ai"
+            ? "Checked by the AI photo check at capture: the model reported what it saw and code decided the verdicts."
+            : "Checked by you at capture (the AI photo check was not used or you changed its reading)."}{" "}
+          The saved record uses an illustrative shelf image until photos are stored in Kissflow.
+        </p>
         {v.visit.status !== "completed" && (
           <Button size="sm" icon={<Camera />} onClick={retake}>
             Take another photo
@@ -151,11 +261,7 @@ function PhotoStep({ v, personId, asOf, people }: { v: CaptureView; personId: st
   return (
     <div className="space-y-3">
       <div className="relative aspect-[4/3] overflow-hidden rounded-control border border-border bg-surface">
-        {preview !== null ? (
-          <img src={preview} alt={`Shelf photo at ${v.store.name}`} className="h-full w-full object-cover" />
-        ) : (
-          <ShelfIllustration seed={`capture-${v.visit.id}-${v.photos.length + 1}`} display={checks.display} priceTag={checks.promoPrice ? "promo" : "old"} brandHue={v.brandHue} />
-        )}
+        <img src={preview ?? SAMPLE_SHELF.path} alt={preview !== null ? `Shelf photo at ${v.store.name}` : `Illustrative gondola end at ${v.store.name}`} className="h-full w-full object-cover" />
         <StatusChip className="absolute start-2 bottom-2 bg-bg">{preview !== null ? "Stays on this phone" : "Illustrative"}</StatusChip>
       </div>
       <GeofenceLine fix={fix} storeName={v.store.name} />
@@ -164,17 +270,7 @@ function PhotoStep({ v, personId, asOf, people }: { v: CaptureView; personId: st
           Use this phone&apos;s location
         </Button>
       )}
-      <AiCard title="AI photo check" state="preview" connectsIn="Phase 7" illustrative basis="illustrative verdicts for the demo shelf">
-        <ul aria-label="AI verdicts" className="flex flex-wrap gap-1.5">
-          {aiVerdicts.map((x) => (
-            <li key={x.check}>
-              <StatusChip tone={TONE[x.state]} icon={x.state === "pass" ? <Check aria-hidden /> : <TriangleAlert aria-hidden />}>
-                {sentences[x.check]}
-              </StatusChip>
-            </li>
-          ))}
-        </ul>
-      </AiCard>
+      <PhotoCheckCard v={v} fix={fix} at={asOf} result={aiResult} pending={photoAi.pending} error={photoAi.error} reason={photoAi.reason} onRetry={() => void check(preview)} />
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">Confirm what you see</legend>
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -201,7 +297,13 @@ function PhotoStep({ v, personId, asOf, people }: { v: CaptureView; personId: st
             <Toggle pressed={!checks.promoPrice} onClick={() => setChecks({ ...checks, promoPrice: false })}>Old price</Toggle>
           </span>
         </div>
-        <p className="text-xs text-muted">Until the AI photo check connects, these checks are yours and are saved with the photo.</p>
+        <p className="text-xs text-muted">
+          {aiChecks === null
+            ? "The AI photo check was not used, so these checks are yours and are saved with the photo."
+            : keptAi
+              ? "Set from the AI photo check. Change any that are wrong; a changed reading is saved as your check."
+              : "You changed the AI photo check's reading, so these checks are saved as yours."}
+        </p>
       </fieldset>
       <div className="flex flex-wrap items-center gap-2">
         <Button
@@ -210,10 +312,11 @@ function PhotoStep({ v, personId, asOf, people }: { v: CaptureView; personId: st
           loading={save.pending}
           onClick={() =>
             void save
-              .run(captureInput(v, fix, checks, personId, asOf))
+              .run({ evidence: captureInput(v, fix, checks, personId, asOf, keptAi && aiResult !== null ? { confidence: aiResult.value.confidence } : null), ai: keptAi ? aiResult : null })
               .then(() => {
                 setFix(null);
                 setPreview(null);
+                setAiResult(null);
               })
               .catch(() => undefined)
           }

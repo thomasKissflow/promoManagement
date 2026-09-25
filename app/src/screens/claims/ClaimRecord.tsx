@@ -93,7 +93,7 @@ function Body({ v, w }: { v: ClaimRecordView; w: ClaimSlice }) {
       )}
       <div className="grid items-start gap-6 xl:grid-cols-12">
         <div className="min-w-0 space-y-6 xl:col-span-4">
-          <ClaimDocument v={v} />
+          <ClaimDocument v={v} role={role} />
           <SettlementsPanel v={v} role={role} people={people} />
         </div>
         <div className="min-w-0 space-y-6 xl:col-span-8">

@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, CalendarRange, CircleCheck, FileText, Undo2 } from "lucide-react";
+import { actorFor } from "@/app/identity";
 import { pagePath } from "@/app/roles";
 import { AGENTS, type AgentRun } from "@/domain/types";
 import { formatAed, formatDate, formatDateTime, formatDays, formatPct, relativeTime } from "@/lib/format";
@@ -13,7 +14,6 @@ import { EmptyState } from "@/ui/EmptyState";
 import { Panel } from "@/ui/Panel";
 import { Skeleton } from "@/ui/Skeleton";
 import { StatusChip, type Tone } from "@/ui/StatusChip";
-import { AiCard } from "@/ui/signature/AiCard";
 import { AgentChip, RulesChip } from "@/ui/signature/Chips";
 import { EnvelopeBar } from "@/ui/signature/EnvelopeBar";
 import { cn } from "@/lib/cn";
@@ -24,6 +24,7 @@ import { ScreenHeader } from "../shared/ScreenHeader";
 import { StatStrip } from "../shared/StatStrip";
 import { windowLabel } from "./calendar.logic";
 import { WORKSPACE_KEYS, workspaceView, type AgentDraft, type InMarket, type StageCount, type WorkspaceView } from "./workspace.logic";
+import { PlannerRationale } from "../shared/PlannerRationale";
 
 const promotionLink = (id: string) => recordHref("trade", "promotion", id) ?? pagePath("trade", "promotions");
 const reviewLink = (id: string) => recordHref("trade", "review", id) ?? pagePath("trade", "reviews");
@@ -104,11 +105,7 @@ function DraftCard({ d }: { d: AgentDraft }) {
             ))}
           </ul>
         </section>
-        {d.rationale !== null && (
-          <AiCard title="Why the planner drafted this mix" tag={d.rationale.tag} state="preview" connectsIn="Phase 7" basis={d.rationale.basis}>
-            {d.rationale.text}
-          </AiCard>
-        )}
+        <PlannerRationale recommendationId={d.recommendation.id} sourceName={d.sourceName} draftName={d.promotion.name} mix={d.mix} stored={d.rationale} by={actorFor("trade")} />
         <div className="flex flex-wrap gap-2">
           <ButtonLink to={draftLink(p.id)} variant="primary" icon={<ArrowRight aria-hidden />}>
             Review draft

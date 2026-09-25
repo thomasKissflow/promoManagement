@@ -1,10 +1,12 @@
 // The visit on Joel's phone (EXPERIENCE §4.6 "Visit", Act 9): the checklist, the shelf photo with its geofence computed
-// at capture (M4), the AI photo check as a labelled preview until Phase 7, and a typed update that rules turn into an
-// execution update plus an exception (voice connects in Phase 10).
+// at capture (M4), the AI photo check (F6, live from Phase 7: the model reports what it sees, code decides the verdicts),
+// and a typed update that rules turn into an execution update plus an exception (voice connects in Phase 10).
 import { executionStatus, geofenceCheck, type GeofenceResult, type LatLng } from "@/domain/engines";
 import type { CheckState, Evidence, EvidenceCheck, EvidenceVerdict, Id, Promotion, Store, StoreVisit, VisitUpdate, World } from "@/domain/types";
 import { shiftIso } from "@/lib/time";
+import { priceReading, type PhotoExpect, type PhotoObservation } from "@/ai/features";
 import type { EvidenceInput } from "@/services/contracts";
+import { photoExpect } from "../shared/aiFacts.logic";
 import { brandHue, nearStore, rangeSize } from "../shared/fieldActivity.logic";
 import { storeTasks } from "./today.logic";
 
@@ -26,6 +28,8 @@ export interface CaptureView {
   updates: VisitUpdate[];
   /** Rania's live status for the promotion, from the same engine (executionStatus). */
   liveStatus: string;
+  /** What the photo check looks for: the brand's range and the tag price of the first price-off SKU (null: nothing to check). */
+  expect: PhotoExpect | null;
 }
 
 export function captureView(w: CaptureSlice, visitId: Id): CaptureView | null {
@@ -45,8 +49,15 @@ export function captureView(w: CaptureSlice, visitId: Id): CaptureView | null {
     radiusM: w.policies[0]?.geofenceRadiusM ?? 150,
     photos: w.evidence.filter((e) => e.visitId === visit.id).sort((a, b) => b.capturedAt.localeCompare(a.capturedAt) || b.id.localeCompare(a.id)),
     updates: visit.updates ?? [],
-    liveStatus: executionStatus(promotion, w.evidence, w.storeVisits).text
+    liveStatus: executionStatus(promotion, w.evidence, w.storeVisits).text,
+    expect: expectFor(w, promotion, store.name)
   };
+}
+
+function expectFor(w: CaptureSlice, p: Promotion, storeName: string): PhotoExpect | null {
+  const range = w.skus.filter((s) => s.brandId === p.brandId);
+  const priceOff = w.promotionLines.find((l) => l.promotionId === p.id && l.mechanicId === "mech-price-off" && l.skuId !== null);
+  return priceOff === undefined || priceOff.skuId === null ? null : photoExpect(storeName, range, priceOff.skuId, priceOff.unitRate);
 }
 
 /** The Capture tab with no visit named opens Joel's next visit today that is not done, else his next planned one. */
@@ -101,7 +112,7 @@ export interface PhotoChecks {
   promoPrice: boolean;
 }
 
-/** What the AI photo check will say about this shot once it connects (Phase 7): illustrative, never model output. */
+/** The fallback when the model is not used: illustrative checks for the demo shelf, labelled as such, never model output. */
 export function illustrativeChecks(rangeTotal: number): PhotoChecks {
   return { display: true, skusVisible: Math.max(0, rangeTotal - 1), promoPrice: false };
 }
@@ -124,11 +135,24 @@ export function checkSentences(c: PhotoChecks, rangeTotal: number): Record<Evide
   };
 }
 
+/** Code turns what the model saw into the three checks (F6: the model reports, code decides). */
+export function checksFromObservation(o: PhotoObservation, e: PhotoExpect): PhotoChecks {
+  return { display: o.displayPresent, skusVisible: o.skusSeen.length, promoPrice: priceReading(o, e) === "promo" };
+}
+
+/** Code's decision on the photo: verified only when the display, the range and the promo price all pass inside the geofence. */
+export function verifiedByCode(c: PhotoChecks, rangeTotal: number, geofence: GeofenceResult["verdict"]): boolean {
+  return c.display && skuState(c.skusVisible, rangeTotal) === "pass" && c.promoPrice && geofence === "inside";
+}
+
+export const sameChecks = (a: PhotoChecks, b: PhotoChecks): boolean => a.display === b.display && a.skusVisible === b.skusVisible && a.promoPrice === b.promoPrice;
+
 /**
- * The evidence record for a photo taken now. Until the AI photo check connects, the checks are Joel's own
- * confirmation, saved as a rules-and-person check (D19 (3)): source "rules", no model confidence.
+ * The evidence record for a photo taken now. The checks are the AI photo check's, decided by code, when Joel keeps
+ * them (source "ai", the model's reported confidence); otherwise they are his own confirmation, a rules-and-person
+ * check (D19 (3)): source "rules", no model confidence.
  */
-export function captureInput(v: CaptureView, fix: CaptureFix, checks: PhotoChecks, byPersonId: Id, capturedAt: string): EvidenceInput {
+export function captureInput(v: CaptureView, fix: CaptureFix, checks: PhotoChecks, byPersonId: Id, capturedAt: string, ai: { confidence: number } | null = null): EvidenceInput {
   return {
     visitId: v.visit.id,
     promotionId: v.promotion.id,
@@ -140,8 +164,8 @@ export function captureInput(v: CaptureView, fix: CaptureFix, checks: PhotoCheck
     geofence: fix.geofence.verdict,
     photo: { kind: "illustration", seed: `capture-${v.visit.id}-${v.photos.length + 1}`, display: checks.display, priceTag: checks.promoPrice ? "promo" : "old", brandHue: v.brandHue },
     verdicts: verdictsFrom(checks, v.rangeSize),
-    source: "rules",
-    aiConfidence: null
+    source: ai === null ? "rules" : "ai",
+    aiConfidence: ai === null ? null : ai.confidence
   };
 }
 

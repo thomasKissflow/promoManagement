@@ -14,7 +14,6 @@ import { Button } from "@/ui/Button";
 import { DataTable, type Column } from "@/ui/DataTable";
 import { Panel } from "@/ui/Panel";
 import { StatusChip } from "@/ui/StatusChip";
-import { AiCard } from "@/ui/signature/AiCard";
 import { AgentChip, RulesChip } from "@/ui/signature/Chips";
 import { CLAIM_FORMAT_LABEL } from "../shared/labels";
 import { recordHref } from "../shared/links";
@@ -23,6 +22,7 @@ import { useWrite } from "../shared/useWrite";
 import { bannerOf, type BuilderView, type LineRow, type MechanicGroup } from "./builder.logic";
 import { applyLineEdits, editSummary, proposalForm, proposalPatch, type LineEdits, type ProposalForm } from "./builderForms.logic";
 import { formatCases } from "./reviews.logic";
+import { PlannerRationale } from "../shared/PlannerRationale";
 
 export const field = "h-11 w-full rounded-control border border-border bg-bg px-2.5 text-sm disabled:bg-surface disabled:text-muted sm:h-9";
 const cell = "h-8 w-24 rounded-control border border-border bg-bg px-2 text-end text-sm tabular-nums disabled:bg-surface";
@@ -59,11 +59,7 @@ function OriginCard({ v }: { v: BuilderView }) {
         <p>
           The planner drafted this plan from the <Link to={reviewLink(o.sourceId)} className="font-medium text-primary hover:underline">{o.sourceName} review</Link>: it ranks mechanics by the return they made and fits the mix inside the envelope and the window. It drafts; it never submits.
         </p>
-        {o.rationale !== null && (
-          <AiCard title="Why the planner drafted this mix" tag={o.rationale.tag} state="preview" connectsIn="Phase 7" basis={o.rationale.basis}>
-            {o.rationale.text}
-          </AiCard>
-        )}
+        <PlannerRationale recommendationId={o.recommendationId} sourceName={o.sourceName} draftName={v.promotion.name} mix={o.mix} stored={o.rationale} by={actorFor("trade")} />
       </div>
     </Panel>
   );

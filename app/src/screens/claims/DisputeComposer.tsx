@@ -1,15 +1,17 @@
 import { useId, useState } from "react";
 import { Link } from "react-router-dom";
-import { Send } from "lucide-react";
+import { ClipboardPaste, Send } from "lucide-react";
+import { useLiveAi } from "@/ai/useLiveAi";
 import { pagePath } from "@/app/roles";
 import { actorFor } from "@/app/identity";
 import { formatAed, formatDate } from "@/lib/format";
 import { Button } from "@/ui/Button";
 import { Panel } from "@/ui/Panel";
 import { StatusChip } from "@/ui/StatusChip";
-import { AiCard } from "@/ui/signature/AiCard";
 import { RulesChip } from "@/ui/signature/Chips";
+import { disputeLetterSpec } from "../shared/aiFacts.logic";
 import { DISPUTE_REASON_LABEL } from "../shared/labels";
+import { LiveAiCard, LiveText } from "../shared/LiveAiCard";
 import { recordHref } from "../shared/links";
 import { SavedNote } from "../shared/SavedNote";
 import { useWrite } from "../shared/useWrite";
@@ -17,7 +19,8 @@ import { sendDispute, type DisputeDraft } from "./dispute.logic";
 
 /**
  * Inline composer (not a modal): the lines and evidence code picked, a template letter the analyst edits, and the
- * send. The bilingual AI draft is shown as its honest preview until Phase 7.
+ * send. The model drafts a bilingual letter on request (F9, Phase 7) from the same picked facts; the analyst copies it
+ * into the letter and edits before sending. The code template stays as the fallback.
  */
 export function DisputeComposer({ draft, onClose }: { draft: DisputeDraft; onClose: () => void }) {
   const letterId = useId();
@@ -27,6 +30,19 @@ export function DisputeComposer({ draft, onClose }: { draft: DisputeDraft; onClo
   const items = draft.items.filter((x) => included.has(x.lineId));
   const total = items.reduce((a, x) => a + x.amount, 0);
   const write = useWrite((s, _: void) => sendDispute(s, draft, items, letter, actorFor("claims")));
+  const spec = disputeLetterSpec(draft, items, draft.analyst, draft.promotionName);
+  const ai = useLiveAi({
+    feature: "disputeDrafter",
+    kind: "dispute_letter",
+    recordRef: items.length === 0 ? null : { kind: "claim", id: draft.claimId },
+    tag: "AI",
+    basis: "the lines and evidence picked by rules",
+    factsKey: spec.key,
+    prompt: spec.prompt,
+    toText: (r) => r,
+    by: actorFor("claims"),
+    auto: false
+  });
   const toggle = (lineId: string) => setIncluded((prev) => {
     const next = new Set(prev);
     if (next.has(lineId)) next.delete(lineId);
@@ -92,7 +108,22 @@ export function DisputeComposer({ draft, onClose }: { draft: DisputeDraft; onClo
           </div>
           <textarea id={letterId} value={letter} onChange={(e) => setLetter(e.target.value)} rows={14} className="w-full rounded-control border border-border bg-bg p-3 text-sm leading-relaxed" />
         </div>
-        <AiCard title="Bilingual dispute letter" state="preview" connectsIn="Phase 7" />
+        <LiveAiCard
+          ai={ai}
+          title="Bilingual dispute letter"
+          tag="AI"
+          basis="the lines and evidence picked by rules"
+          action="Draft the letter with AI"
+          fallback={{ state: "preview", body: <p>The letter above is the code template with the facts inserted. Ask the model for a bilingual draft in English and Arabic; you edit it before sending.</p> }}
+          render={(o) => (
+            <div className="space-y-2">
+              <LiveText o={o} />
+              <Button size="sm" icon={<ClipboardPaste />} onClick={() => setLetter(o.textAr !== null ? `${o.text}\n\n${o.textAr}` : o.text)}>
+                Use this draft in the letter
+              </Button>
+            </div>
+          )}
+        />
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="primary" icon={<Send />} disabled={items.length === 0 || letter.trim() === ""} loading={write.pending} onClick={() => void write.run(undefined).then(setSent, () => undefined)}>
             Send to {draft.partnerName} · {formatAed(total, { fils: true })}

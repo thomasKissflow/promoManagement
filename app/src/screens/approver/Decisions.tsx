@@ -1,7 +1,9 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Route, Stamp } from "lucide-react";
-import { ROLE_PERSON } from "@/app/identity";
+import { briefText, parseBriefText, type BriefAnswer } from "@/ai/features";
+import { useLiveAi } from "@/ai/useLiveAi";
+import { actorFor, ROLE_PERSON } from "@/app/identity";
 import { pagePath } from "@/app/roles";
 import type { StageKey } from "@/domain/types";
 import { formatAed, formatDate, formatDays, relativeTime } from "@/lib/format";
@@ -12,10 +14,11 @@ import { EmptyState } from "@/ui/EmptyState";
 import { Panel } from "@/ui/Panel";
 import { PageSkeleton } from "@/ui/Skeleton";
 import { StatusChip } from "@/ui/StatusChip";
-import { AiCard } from "@/ui/signature/AiCard";
 import { RulesChip } from "@/ui/signature/Chips";
 import { LifecycleStrip } from "@/ui/signature/LifecycleStrip";
+import { approvalBriefSpec } from "../shared/aiFacts.logic";
 import { APPROVAL_KEYS, DECISION_LABEL } from "../shared/approval.logic";
+import { LiveAiCard } from "../shared/LiveAiCard";
 import { BAND_TONE, Emphasised, ENVELOPE_TONE, PromotionRef, Trail, VerdictBlock } from "../shared/ApprovalParts";
 import { decisionChoices, type DecisionKind } from "../shared/decision.logic";
 import { DecisionForm } from "../shared/DecisionForm";
@@ -26,10 +29,59 @@ import { ScreenHeader } from "../shared/ScreenHeader";
 import { StatStrip } from "../shared/StatStrip";
 import { useWrite } from "../shared/useWrite";
 import { formatCases, signedPct } from "../trade/reviews.logic";
-import { decisionsView, type DecisionItem, type DecisionsView } from "./decisions.logic";
+import { decisionsView, type BriefSection, type DecisionItem, type DecisionsView } from "./decisions.logic";
 
 const ME = ROLE_PERSON.approver;
 const decisionLink = (id: string) => recordHref("approver", "decision", id) ?? pagePath("approver", "decisions");
+
+const BRIEF_LABEL: Record<keyof BriefAnswer, string> = { what: "What", why: "Why", cost: "Cost", forecast: "Forecast", risks: "Risks", recommendation: "Recommendation" };
+
+function BriefList({ sections }: { sections: ReadonlyArray<Pick<BriefSection, "key" | "label" | "text">> }) {
+  return (
+    <dl className="space-y-1.5">
+      {sections.map((b) => (
+        <div key={b.key} className="grid gap-x-3 sm:grid-cols-[8rem_minmax(0,1fr)]">
+          <dt className="font-semibold">{b.label}</dt>
+          <dd className={cn(b.key === "recommendation" && "font-medium")}>{b.text}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/**
+ * F4: the model writes the one-screen brief from the computed facts (Phase 7). Its recommendation must start with the
+ * rules verdict or the answer is refused; the illustrative brief written by code is the fallback.
+ */
+function ApprovalBrief({ s }: { s: NonNullable<DecisionsView["selected"]> }) {
+  const f = s.facts;
+  const spec = approvalBriefSpec(f, s.forecast, s.brief);
+  const ai = useLiveAi({
+    feature: "approvalBrief",
+    kind: "approval_brief",
+    recordRef: { kind: "promotion", id: f.promotion.id },
+    tag: "AI + rules",
+    basis: "the rules verdict and the facts on this screen",
+    factsKey: spec.key,
+    prompt: spec.prompt,
+    toText: (r) => ({ text: briefText(r), textAr: null }),
+    by: actorFor("approver")
+  });
+  return (
+    <LiveAiCard
+      ai={ai}
+      title="Approval brief"
+      tag="AI + rules"
+      basis="the rules verdict and the facts on this screen"
+      rulesVerdict={<RulesChip label={`Rules: ${f.verdict.label}`} />}
+      fallback={{ state: "preview", illustrative: true, basis: "the rules verdict and the facts on this screen", body: <BriefList sections={s.brief} /> }}
+      render={(o) => {
+        const b = parseBriefText(o.text);
+        return b === null ? <p>{o.text}</p> : <BriefList sections={(Object.keys(BRIEF_LABEL) as Array<keyof BriefAnswer>).map((k) => ({ key: k, label: BRIEF_LABEL[k], text: b[k] }))} />;
+      }}
+    />
+  );
+}
 
 function QueueSection({ title, items, selectedId, empty }: { title: string; items: DecisionItem[]; selectedId: string | null; empty?: string }) {
   const now = useNow();
@@ -134,24 +186,7 @@ function Brief({ v, write, decidedHere, onDecide }: { v: DecisionsView; write: R
       <Panel title="Rules verdict" actions={<RulesChip />}>
         <VerdictBlock verdict={f.verdict} />
       </Panel>
-      <AiCard
-        title="Approval brief"
-        tag="AI + rules"
-        state="preview"
-        connectsIn="Phase 7"
-        illustrative
-        basis="the rules verdict and the facts on this screen"
-        rulesVerdict={<RulesChip label={`Rules: ${f.verdict.label}`} />}
-      >
-        <dl className="space-y-1.5">
-          {s.brief.map((b) => (
-            <div key={b.key} className="grid gap-x-3 sm:grid-cols-[8rem_minmax(0,1fr)]">
-              <dt className="font-semibold">{b.label}</dt>
-              <dd className={cn(b.key === "recommendation" && "font-medium")}>{b.text}</dd>
-            </div>
-          ))}
-        </dl>
-      </AiCard>
+      <ApprovalBrief s={s} />
       <Panel title="The facts" actions={<RulesChip label="Computed now" />}>
         <Facts s={s} />
       </Panel>

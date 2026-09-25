@@ -249,7 +249,7 @@ describe("Principal Reporter (AI + rules): drafts, never submits", () => {
       ["PRM-2026-0147", "draft", null, "agent"]
     ]);
     expect(r.logged[0]).toMatchObject({ outcome: "done", escalatedTo: "claims", confidence: null, note: "Summer Bars Sampling has ended with AED 109,550 settled. Evidence covers 100% of the settled spend, inside the 90% policy." });
-    expect(r.logged[0].actions).toContain("Narrative: AI preview, connects in Phase 7");
+    expect(r.logged[0].actions).toContain("Narrative: written by the model when the pack is opened");
     await svc.agents.undo(r.logged[0].id, { byPersonId: "ps-mariam" });
     expect(svc.debugWorld().claimPacks.find((p) => p.id === r.logged[0].undo?.target.id)?.status).toBe("withdrawn");
     const again = await runAgent("principal_reporter", svc, clock);

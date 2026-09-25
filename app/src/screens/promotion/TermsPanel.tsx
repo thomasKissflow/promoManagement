@@ -1,16 +1,73 @@
 // The Terms tab of Promotion 360 (Act 8). Trade Marketing generates the terms from the locked plan in the retail
 // partner's format, English and Arabic, checks the document and sends it; every role reads the same document.
-import { FilePlus2, Hourglass, Send, CalendarCheck } from "lucide-react";
+import { FilePlus2, Hourglass, Send, CalendarCheck, TriangleAlert } from "lucide-react";
+import type { TermsClauseText } from "@/ai/features";
+import { useLiveAi } from "@/ai/useLiveAi";
 import { actorFor } from "@/app/identity";
+import type { RoleKey } from "@/domain/types";
 import { useSession } from "@/app/session";
 import { Button } from "@/ui/Button";
 import { Panel } from "@/ui/Panel";
 import { StatusChip } from "@/ui/StatusChip";
+import { termsTranslationSpec } from "../shared/aiFacts.logic";
 import { promotionStatusLabel } from "../shared/labels";
+import { LiveAiCard } from "../shared/LiveAiCard";
 import { SavedNote } from "../shared/SavedNote";
 import { TermsDocument } from "../shared/TermsDocument";
 import { TERMS_STATUS_LABEL, type TermsDocument as Doc, type TermsStep } from "../shared/terms.logic";
 import { useWrite } from "../shared/useWrite";
+
+const MT_FLAG = "Machine translation; check before sending";
+
+/** Stored as one clause per line: "key\ttitle\ttext\titem|item". */
+const packClauses = (cs: readonly TermsClauseText[]) => cs.map((c) => [c.key, c.title, c.text ?? "", c.items.join("|")].join("\t")).join("\n");
+const unpackClauses = (t: string) => t.split("\n").map((l) => l.split("\t")).filter((x) => x.length === 4).map(([key, title, text, items]) => ({ key, title, text, items: items === "" ? [] : items.split("|") }));
+
+/** F5: the model translates the English clauses into Arabic on request (Phase 7), flagged for a person to check. */
+function TermsTranslation({ doc, role }: { doc: Doc; role: RoleKey }) {
+  const spec = termsTranslationSpec(doc);
+  const ai = useLiveAi({
+    feature: "termsTranslator",
+    kind: "terms_text",
+    recordRef: doc.terms !== null ? { kind: "tradeTerms", id: doc.terms.id } : null,
+    tag: "AI",
+    basis: "the English clauses of this document",
+    factsKey: spec.key,
+    prompt: spec.prompt,
+    toText: (r) => ({ text: `${MT_FLAG}.`, textAr: packClauses(r) }),
+    by: actorFor(role),
+    auto: false
+  });
+  if (doc.terms === null) return null;
+  return (
+    <LiveAiCard
+      ai={ai}
+      title="Arabic translation"
+      tag="AI"
+      basis="the English clauses of this document"
+      action={role === "trade" ? "Translate to Arabic with AI" : undefined}
+      rulesVerdict={<StatusChip tone="attention" icon={<TriangleAlert aria-hidden />}>{MT_FLAG}</StatusChip>}
+      fallback={{ state: "preview", body: <p>The Arabic column above is the bilingual template, filled by code. The model can translate the English clauses as a check; a person reviews the translation before it is sent.</p> }}
+      render={(o) => (
+        <div lang="ar" dir="rtl" className="space-y-2">
+          {unpackClauses(o.textAr ?? "").map((c) => (
+            <section key={c.key} className="space-y-0.5">
+              <h4 className="font-semibold">{c.title}</h4>
+              {c.text !== "" && <p>{c.text}</p>}
+              {c.items.length > 0 && (
+                <ul className="list-disc space-y-0.5 ps-5">
+                  {c.items.map((i) => (
+                    <li key={i}>{i}</li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          ))}
+        </div>
+      )}
+    />
+  );
+}
 
 const TONE = { not_generated: "neutral", draft: "neutral", sent: "attention", accepted: "proof", declined: "critical" } as const;
 
@@ -39,6 +96,7 @@ export function TermsPanel({ doc, step }: { doc: Doc; step: TermsStep }) {
           <SavedNote saved={send.saved ?? generate.saved} error={send.error ?? generate.error} />
         </div>
         {step.kind !== "not_ready" && <TermsDocument doc={doc} />}
+        {step.kind !== "not_ready" && role !== "retail" && <TermsTranslation doc={doc} role={role} />}
       </div>
     </Panel>
   );

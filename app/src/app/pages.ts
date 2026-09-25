@@ -35,7 +35,8 @@ export const PAGES: Record<string, LazyExoticComponent<ComponentType>> = {
   "trade/execution": lazy(() => import("@/screens/trade/Execution")),
   "field/today": lazy(() => import("@/screens/field/Today")),
   "field/capture": FieldCapture,
-  "admin/agents": lazy(() => import("@/screens/admin/AgentConsole"))
+  "admin/agents": lazy(() => import("@/screens/admin/AgentConsole")),
+  "admin/ai": lazy(() => import("@/screens/admin/AiSettings"))
 };
 
 /** Presenter-only developer routes (App.tsx mounts them behind PresenterOnly). */

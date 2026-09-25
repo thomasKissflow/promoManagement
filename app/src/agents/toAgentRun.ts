@@ -95,7 +95,7 @@ export function toAgentRun(input: AgentDecisionInput, ctx: RunContext): NewAgent
       if (e.outcome === "escalated") {
         actions.push("Re-checked with alternate keys and the widened tolerance");
         actions.push(e.duplicateOfLineId !== null ? `Flagged a duplicate of ${e.duplicateOfLineId}` : "Still unresolved");
-        actions.push("Escalated to the Claims Analyst with the rule reasons (AI note: preview, connects in Phase 7)");
+        actions.push("Escalated to the Claims Analyst with the rule reasons (the AI note is written when the line is opened)");
       } else if (e.outcome === "done") {
         actions.push(e.resolution === "alternate_key" ? `Re-keyed to ${e.promotionLineIds.join(", ")}` : e.resolution === "widened_tolerance" ? "Resolved within the widened tolerance" : "Every check passes on a re-check");
         const h = input.handoff;
@@ -142,7 +142,7 @@ export function toAgentRun(input: AgentDecisionInput, ctx: RunContext): NewAgent
         ...base,
         agent: "principal_reporter",
         inputs: { principalId: input.principalId, promotionId: r.promotionId, amount: r.amount, evidenceCoverage: r.evidenceCoverage },
-        actions: pack === null ? ["Drafted nothing"] : ["Built spend by mechanic", "Collected the evidence gallery", `Drafted claim pack ${pack} for ${input.promotionName}`, "Narrative: AI preview, connects in Phase 7"],
+        actions: pack === null ? ["Drafted nothing"] : ["Built spend by mechanic", "Collected the evidence gallery", `Drafted claim pack ${pack} for ${input.promotionName}`, "Narrative: written by the model when the pack is opened"],
         recordsTouched: pack === null ? [ref("promotion", r.promotionId)] : [ref("claimPack", pack), ref("promotion", r.promotionId)],
         confidence: null,
         undo: pack === null ? null : { kind: "discard_draft", target: ref("claimPack", pack) },
@@ -154,7 +154,7 @@ export function toAgentRun(input: AgentDecisionInput, ctx: RunContext): NewAgent
       const draft = input.draftId;
       const actions =
         draft !== null
-          ? ["Ranked the reviewed mechanics by incremental cases per AED 1,000", `Fitted the mix inside ${name(p.envelopeId ?? "")} and next year's window`, `Created draft ${draft} for Trade Marketing`, "Rationale: AI preview, connects in Phase 7"]
+          ? ["Ranked the reviewed mechanics by incremental cases per AED 1,000", `Fitted the mix inside ${name(p.envelopeId ?? "")} and next year's window`, `Created draft ${draft} for Trade Marketing`, "Rationale: written by the model when the draft is opened"]
           : p.action === "escalate" ? ["Looked for an approved envelope and a mix worth repeating", "Escalated to Trade Marketing"] : ["Drafted nothing"];
       return {
         ...base,

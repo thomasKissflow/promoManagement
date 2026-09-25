@@ -1,6 +1,6 @@
 // The Approver's Decisions (EXPERIENCE §4.5, Act 7): the authority queue, and beside the promotion open the rules verdict
 // with its reasons and the approval brief. The verdict and every figure are computed by the 2C engines; the brief's text is
-// an illustrative preview written by code from those facts until the model connects in Phase 7 (F4: the model may only
+// an illustrative text written by code from those facts, the fallback when the model is not used (Phase 7 writes it live) (F4: the model may only
 // recommend a verdict consistent with the rules verdict, and both are shown).
 import { authorityForPromotion } from "@/domain/engines";
 import type { Id, Promotion, World } from "@/domain/types";
