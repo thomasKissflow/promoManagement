@@ -69,7 +69,8 @@ export type AiOutputKind =
   | "claim_pack_narrative"
   | "photo_check_note"
   | "terms_text"
-  | "reallocation_note";
+  | "reallocation_note"
+  | "voice_update";
 
 /** AI text stored on its record (spec §3: the demo never depends on a live call). Numbers inside are inserted by code. */
 export interface AiOutput {
