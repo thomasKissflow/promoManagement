@@ -11,7 +11,10 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "zip": "node scripts/zip.mjs",
+    "deploy:kissflow": "node scripts/deploy-kissflow.mjs",
     "kf:check": "vite-node scripts/kf-check.ts --",
+    "kf:contract": "vite-node scripts/kf-contract.ts --",
+    "kf:blueprint": "node scripts/kf-blueprint.mjs",
     "kf:secrets": "node scripts/check-dist-secrets.mjs"
   },
   "dependencies": {

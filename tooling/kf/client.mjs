@@ -1,6 +1,9 @@
 // Minimal Kissflow REST client for tooling scripts (never bundled into the Custom UI).
 // Reads the project-root .env; never prints secrets. `{acc}` and `{app}` in paths are substituted.
-// Retries 423/429/5xx with backoff (master.md §3.1). ALWAYS read back after a write: 200 is a claim, not proof.
+// Retries with backoff (master.md §3.1): GET on 423/429/5xx; POST/PUT/DELETE ONLY on 423/429. A write that
+// answered 5xx may have COMMITTED server-side, so a blind retry can duplicate items, grants or flows; the
+// caller reads back and decides (final-review ruling, 2026-09-25). ALWAYS read back after a write: 200 is a
+// claim, not proof.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -34,7 +37,8 @@ export function client() {
       } catch {
         json = text;
       }
-      if ([423, 429, 500, 502, 503, 504].includes(res.status) && i < retries) {
+      const retryable = String(method).toUpperCase() === "GET" ? [423, 429, 500, 502, 503, 504] : [423, 429];
+      if (retryable.includes(res.status) && i < retries) {
         await sleep(1500 * (i + 1) + Math.random() * 500);
         continue;
       }
