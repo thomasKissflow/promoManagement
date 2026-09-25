@@ -106,8 +106,8 @@
             "Execution": "ReadOnly",
             "Settlement": "ReadOnly",
             "Review": "ReadOnly",
-            "Authority Required": "Mandatory",
-            "Required Authority Level": "Mandatory"
+            "Authority Required": "Editable",
+            "Required Authority Level": "Editable"
           },
           "note": "Lines live on PG Promotion Line. Before submit the UI writes Planned Spend, Authority Required (0/1) and Required Authority Level from PG Authority Matrix (BR2/BR3); Budget Guardian hold blocks submit in the UI."
         },
@@ -369,7 +369,7 @@
             "Validation": "Editable",
             "Write-off Decision": "ReadOnly",
             "Settlement": "ReadOnly",
-            "Write-off Amount": "Mandatory"
+            "Write-off Amount": "Editable"
           },
           "note": "Per-line accept/dispute/write-off on PG Claim Line; disputes open PG Dispute cards. UI writes Write-off Amount (0 when none) before submit."
         },
@@ -484,8 +484,8 @@
             "Funds Decision": "ReadOnly",
             "Authority Decision": "ReadOnly",
             "Apply": "ReadOnly",
-            "Authority Required": "Mandatory",
-            "Required Authority Level": "Mandatory"
+            "Authority Required": "Editable",
+            "Required Authority Level": "Editable"
           },
           "note": "StartEvent. The UI writes Authority Required (0/1) and Required Authority Level for the change before submit (no Build step here, so Routing is editable at Start)."
         },
@@ -691,7 +691,7 @@
         "section": "Routing",
         "values": "0|1, default 0",
         "written_by": "UI/services from PG Authority Matrix before Build submit",
-        "mandatory_at": "Build",
+        "written_at": "Build", "permission": "Editable (D22: REST refuses step-Mandatory writes)",
         "default": "none emitted: engine buildForm has no DefaultValue support; services/UI write 0 (I1)"
       },
       {
@@ -700,7 +700,7 @@
         "type": "Number",
         "section": "Routing",
         "written_by": "same",
-        "mandatory_at": "Build",
+        "written_at": "Build", "permission": "Editable (D22: REST refuses step-Mandatory writes)",
         "default": "none emitted: engine buildForm has no DefaultValue support; services/UI write 0 (I1)"
       },
       {
@@ -710,7 +710,7 @@
         "section": "Routing",
         "values": "0|1, default 0",
         "written_by": "UI before Change Request submit",
-        "mandatory_at": "Change Request",
+        "written_at": "Change Request", "permission": "Editable (D22: REST refuses step-Mandatory writes)",
         "default": "none emitted: engine buildForm has no DefaultValue support; services/UI write 0 (I1)"
       },
       {
@@ -718,7 +718,7 @@
         "field": "Required Authority Level",
         "type": "Number",
         "section": "Routing",
-        "mandatory_at": "Change Request",
+        "written_at": "Change Request", "permission": "Editable (D22: REST refuses step-Mandatory writes)",
         "default": "none emitted: engine buildForm has no DefaultValue support; services/UI write 0 (I1)"
       },
       {
@@ -728,7 +728,7 @@
         "section": "Validation",
         "values": ">= 0, never blank (UI writes 0)",
         "written_by": "UI before Validation submit",
-        "mandatory_at": "Validation",
+        "written_at": "Validation", "permission": "Editable (D22: REST refuses step-Mandatory writes)",
         "default": "none emitted: engine buildForm has no DefaultValue support; services/UI write 0 (I1)"
       },
       {

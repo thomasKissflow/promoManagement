@@ -566,3 +566,10 @@ The offline seeding pipeline (`tooling/kf/seed/*.mjs`, ff45032) found 4,877 vali
 - **Ref:** main DECISIONS D22 (controller ruling on open question 13).
 - **Scope:** 5 Permission entities: PG Promotion Build (Authority Required, Required Authority Level), PG Plan Change Change Request (the same two) and PG Claim Validation (Write-off Amount). The IR and `slices/workflow.json` change from Mandatory to Editable, then the change goes live, with a C3 re-link, publish and audit.
 - **Status:** **not applied in this session.** The session's permission system refused the step-permission change, both the IR edit and the live apply, so nothing was changed. The IR and the live app still say Mandatory and still match each other. The full seeding run was refused by the permission system in the same way and has not started. Both wait for Thomas.
+
+### GATE-26 — D22 applied live (2026-09-25)
+- The 5 step-Mandatory routing helpers are now **Editable**, because Kissflow refuses REST writes to step-Mandatory fields (400 PermissionDeniedToUpdate):
+  - PG Promotion · Build: Authority Required, Required Authority Level
+  - PG Plan Change · Change Request: Authority Required, Required Authority Level
+  - PG Claim · Validation: Write-off Amount
+- Applied with `app/scripts/kf-d22.mjs --apply` (main checkout): published 200, and read back as Editable. The IR and the workflow slice are aligned (`mandatory_at` → `written_at` plus a permission note). This reverses I1; see DECISIONS D22.
