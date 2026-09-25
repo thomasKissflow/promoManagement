@@ -1,10 +1,13 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { FileSearch } from "lucide-react";
+import { FileSearch, Gavel } from "lucide-react";
 import { pagePath } from "@/app/roles";
 import { useSession } from "@/app/session";
+import { ROLE_PERSON } from "@/app/identity";
 import { formatAed, formatDateTime } from "@/lib/format";
+import { useAsOf } from "@/services/clock-context";
 import { useWorldSlice } from "@/services/hooks";
+import { Button } from "@/ui/Button";
 import { EmptyState } from "@/ui/EmptyState";
 import { PageSkeleton } from "@/ui/Skeleton";
 import { StatusChip } from "@/ui/StatusChip";
@@ -14,6 +17,8 @@ import { ScreenHeader } from "../shared/ScreenHeader";
 import { StatStrip } from "../shared/StatStrip";
 import { ClaimDocument } from "./ClaimDocument";
 import { CLAIM_KEYS, claimRecordView, type ClaimRecordView, type ClaimSlice } from "./claimRecord.logic";
+import { DisputeComposer } from "./DisputeComposer";
+import { draftDispute, type DisputeDraft } from "./dispute.logic";
 import { EvidenceGatePanel } from "./EvidenceGatePanel";
 import { MatchRows } from "./MatchRows";
 import { SettlementsPanel } from "./SettlementsPanel";
@@ -22,7 +27,17 @@ const STATUS = { open: { label: "Open", tone: "attention" }, closed: { label: "C
 
 function Body({ v, w }: { v: ClaimRecordView; w: ClaimSlice }) {
   const { role } = useSession();
+  const asOf = useAsOf();
   const people = w.people;
+  const [open, setOpen] = useState<DisputeDraft | null>(null);
+  const draft = useMemo(() => {
+    const me = w.people.find((p) => p.id === ROLE_PERSON.claims);
+    return role === "claims" && me !== undefined ? draftDispute(w, v.claim.id, asOf, { name: me.name, title: me.title }) : null;
+  }, [w, v.claim.id, asOf, role]);
+  const openComposer = () => {
+    setOpen(draft);
+    window.requestAnimationFrame(() => document.getElementById("dispute-composer")?.scrollIntoView({ block: "start" }));
+  };
   const promoHref = v.promotion === null ? null : recordHref(role, "promotion", v.promotion.id);
   const photoLines = v.lines.filter((l) => l.stores !== null);
   return (
@@ -38,6 +53,13 @@ function Body({ v, w }: { v: ClaimRecordView; w: ClaimSlice }) {
             <StatusChip tone={STATUS[v.claim.status].tone}>{STATUS[v.claim.status].label}</StatusChip>
             {role !== "claims" && <StatusChip>View only</StatusChip>}
           </>
+        }
+        actions={
+          draft !== null && open === null ? (
+            <Button variant="primary" icon={<Gavel />} onClick={openComposer}>
+              Draft dispute · {formatAed(draft.total, { fils: true })}
+            </Button>
+          ) : undefined
         }
         meta={
           <>
@@ -64,13 +86,28 @@ function Body({ v, w }: { v: ClaimRecordView; w: ClaimSlice }) {
           { label: "Undecided", value: formatAed(v.totals.undecided), note: v.totals.undecided > 0 ? "Awaiting a decision" : "Every line decided" }
         ]}
       />
+      {open !== null && (
+        <div id="dispute-composer" className="scroll-mt-4">
+          <DisputeComposer draft={open} onClose={() => setOpen(null)} />
+        </div>
+      )}
       <div className="grid items-start gap-6 xl:grid-cols-12">
         <div className="min-w-0 space-y-6 xl:col-span-5">
           <ClaimDocument v={v} />
           <SettlementsPanel v={v} role={role} people={people} />
         </div>
         <div className="min-w-0 space-y-6 xl:col-span-7">
-          <MatchRows v={v} role={role} />
+          <MatchRows
+            v={v}
+            role={role}
+            disputeAction={(l) =>
+              draft?.items.some((x) => x.lineId === l.line.id) === true ? (
+                <Button size="sm" icon={<Gavel />} onClick={openComposer}>
+                  Draft dispute
+                </Button>
+              ) : null
+            }
+          />
           {photoLines.map((l) => (
             <EvidenceGatePanel key={l.line.id} line={l} people={people} />
           ))}
