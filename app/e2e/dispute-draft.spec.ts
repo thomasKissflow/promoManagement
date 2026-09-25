@@ -11,7 +11,7 @@ test("Draft dispute picks the gate hold and the duplicate, cites the evidence an
   await expect(composer.getByText("11 of 14 stores have a verified shelf photo inside the promotion window.")).toBeVisible();
   await expect(composer.getByText(/^Repeats PG-PO-7731/)).toBeVisible();
   await expect(composer.getByLabel("Letter to Faisal Qureshi")).toHaveValue(/^Dear Faisal Qureshi,/);
-  await expect(composer.getByText("AI preview · connects in Phase 7")).toBeVisible();
+  await expect(composer.getByText(/AI not used: AI calls are stubbed in this test run/)).toBeVisible();
   await composer.getByRole("button", { name: "Send to Palmgate Hypermarkets · AED 58,800" }).click();
   await expect(page.getByRole("region", { name: "Dispute sent" })).toContainText("2 disputes are with Palmgate Hypermarkets");
   await expect(page.getByRole("link", { name: "DSP-2026-031" }).first()).toBeVisible();

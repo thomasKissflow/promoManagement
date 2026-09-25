@@ -1,6 +1,8 @@
 import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, ChartNoAxesCombined, FileSearch } from "lucide-react";
+import { useLiveAi } from "@/ai/useLiveAi";
+import { actorFor } from "@/app/identity";
 import { pagePath } from "@/app/roles";
 import { AGENTS } from "@/domain/types";
 import { formatAed, formatDate, formatPct, relativeTime } from "@/lib/format";
@@ -16,8 +18,9 @@ import { EmptyState } from "@/ui/EmptyState";
 import { Panel } from "@/ui/Panel";
 import { PageSkeleton } from "@/ui/Skeleton";
 import { StatusChip } from "@/ui/StatusChip";
-import { AiCard } from "@/ui/signature/AiCard";
 import { AgentChip, RulesChip } from "@/ui/signature/Chips";
+import { reviewVerdictSpec } from "../shared/aiFacts.logic";
+import { LiveAiCard } from "../shared/LiveAiCard";
 import { Loaded } from "../shared/Loaded";
 import { recordHref } from "../shared/links";
 import { ScreenHeader } from "../shared/ScreenHeader";
@@ -180,6 +183,33 @@ function Others({ v }: { v: ReviewView }) {
   );
 }
 
+/** F10: the model's verdict ("was the lift real?", stop / start / continue) from the uplift engine's figures (Phase 7). */
+function Verdict({ v }: { v: ReviewView }) {
+  const spec = reviewVerdictSpec(v);
+  const ai = useLiveAi({
+    feature: "reviewVerdict",
+    kind: "review_verdict",
+    recordRef: v.scorecard !== null ? { kind: "scorecard", id: v.scorecard.id } : { kind: "promotion", id: v.promotion.id },
+    tag: "AI + rules",
+    basis: "the uplift engine's figures on this page",
+    factsKey: spec.key,
+    prompt: spec.prompt,
+    toText: (r) => r,
+    by: actorFor("trade")
+  });
+  const stored = v.verdict;
+  return (
+    <LiveAiCard
+      ai={ai}
+      title={`Review verdict${v.scorecard !== null ? ` · ${v.scorecard.status}` : ""}`}
+      tag="AI + rules"
+      basis="the uplift engine's figures on this page"
+      rulesVerdict={<RulesChip label={`Net lift ${v.figures.netPct}`} />}
+      fallback={stored !== null ? { state: "preview", basis: stored.basis, body: stored.text } : { state: "preview" }}
+    />
+  );
+}
+
 function Body({ v }: { v: ReviewView }) {
   const p = v.promotion;
   return (
@@ -228,16 +258,7 @@ function Body({ v }: { v: ReviewView }) {
           </Panel>
         </div>
         <div className="min-w-0 space-y-6 xl:col-span-5">
-          <AiCard
-            title={`Review verdict${v.scorecard !== null ? ` · ${v.scorecard.status}` : ""}`}
-            tag={v.verdict?.tag ?? "AI + rules"}
-            state="preview"
-            connectsIn="Phase 7"
-            basis={v.verdict?.basis}
-            rulesVerdict={<RulesChip label={`Net lift ${v.figures.netPct}`} />}
-          >
-            {v.verdict?.text}
-          </AiCard>
+          <Verdict v={v} />
           <Panel title="Return by mechanic" actions={<RulesChip label="Uplift engine" />}>
             <Returns v={v} />
           </Panel>

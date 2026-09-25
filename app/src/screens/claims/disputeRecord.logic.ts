@@ -1,4 +1,4 @@
-// The analyst's side of a dispute: which photos still need a person's check (the AI photo check arrives in Phase 7)
+// The analyst's side of a dispute: which photos still need a person's check (the AI photo check on partner photos arrives in Phase 8: they are stored without their image)
 // and the resolution the evidence now supports, computed from the 2C evidence gate.
 import { effectiveState } from "@/domain/engines";
 import type { ThreadEntry, DisputeView } from "../shared/disputeView.logic";

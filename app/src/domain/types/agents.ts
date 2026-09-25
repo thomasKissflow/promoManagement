@@ -84,6 +84,11 @@ export interface AiOutput {
   generatedAt: IsoDateTime;
   text: string;
   textAr: string | null;
+  /**
+   * Present when the text came from a live model call in this app (Phase 7): what it cost, and the fingerprint of the
+   * computed facts it was written from, so a screen reuses it only while those facts still hold.
+   */
+  live?: { factsKey: string; inputTokens: number; outputTokens: number; latencyMs: number };
 }
 
 /** Append-only activity log (BR14). */

@@ -30,7 +30,7 @@ describe("toAgentRun", () => {
     const decision = exceptionRecheck(w, "DN-PG-2291-L5", policy("exception_worker"));
     const run = toAgentRun({ agent: "exception_worker", decision, handoff: null }, ctx);
     expect(run).toMatchObject({ outcome: "escalated", escalatedTo: "claims", confidence: decision.confidence, undo: null, idempotencyKey: "exception_worker:DN-PG-2291-L5" });
-    expect(run.actions).toEqual(["Re-checked with alternate keys and the widened tolerance", "Flagged a duplicate of DN-PG-2244-L1", "Escalated to the Claims Analyst with the rule reasons (AI note: preview, connects in Phase 7)"]);
+    expect(run.actions).toEqual(["Re-checked with alternate keys and the widened tolerance", "Flagged a duplicate of DN-PG-2244-L1", "Escalated to the Claims Analyst with the rule reasons (the AI note is written when the line is opened)"]);
     expect(run.idempotencyKey).toBe(w.agentRuns.find((r) => r.id === "AR-EXC-DN-PG-2291-L5")?.idempotencyKey);
     expect(run.note).toBe(decision.reasons.join(" "));
   });
@@ -51,7 +51,7 @@ describe("toAgentRun", () => {
     const decision = principalReporterDecision(w, "PRM-2026-0144", policy("principal_reporter"));
     const run = toAgentRun({ agent: "principal_reporter", decision, promotionName: "Bars Back to School", principalId: "pr-orchardline", claimPackId: "CP-2026-015" }, ctx);
     expect(run).toMatchObject({ outcome: "done", escalatedTo: "claims", confidence: null, undo: { kind: "discard_draft", target: { kind: "claimPack", id: "CP-2026-015" } }, idempotencyKey: "principal_reporter:PRM-2026-0144:CP-2026-015" });
-    expect(run.actions).toEqual(["Built spend by mechanic", "Collected the evidence gallery", "Drafted claim pack CP-2026-015 for Bars Back to School", "Narrative: AI preview, connects in Phase 7"]);
+    expect(run.actions).toEqual(["Built spend by mechanic", "Collected the evidence gallery", "Drafted claim pack CP-2026-015 for Bars Back to School", "Narrative: written by the model when the pack is opened"]);
     expect(run.note).toBe("Bars Back to School has ended with AED 65,100 settled. Evidence covers 100% of the settled spend, inside the 90% policy.");
   });
   it("Next-Cycle Planner: an escalation to Trade Marketing when no envelope covers next year, keyed on the review", () => {

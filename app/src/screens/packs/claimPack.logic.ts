@@ -161,7 +161,7 @@ export function packResolveProposal(v: PackView): PackResolveProposal | null {
 }
 
 /**
- * The Principal Reporter's narrative until the model writes it (Phase 7): an illustrative text written by code from the
+ * The Principal Reporter's narrative when the model is not used (Phase 7 writes it live): an illustrative text written by code from the
  * computed pack figures, shown in an AI preview card that says so. Never stored, never presented as model output.
  */
 export function illustrativeNarrative(v: PackView): string {

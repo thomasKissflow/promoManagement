@@ -63,7 +63,7 @@ test("Act 9 · fast-forward into Ramadan, Joel captures Al Barsha on his phone, 
   await expect(photo).toContainText(/At Palmgate Al Barsha: \d+ m from the store, inside the 150 m geofence \(demo location\)/);
   const ai = photo.getByRole("region", { name: "AI: AI photo check" });
   await expect(ai.getByRole("list", { name: "AI verdicts" }).getByRole("listitem")).toHaveText(["Display present", "4 of 5 promoted SKUs visible", "Price tag shows the old price"]);
-  await expect(ai).toContainText("AI preview · connects in Phase 7");
+  await expect(ai).toContainText("AI not used: AI calls are stubbed in this test run");
   await photo.getByRole("button", { name: "Save photo" }).click();
   await expect(photo).toContainText("Saved to the demo data");
   await expect(photo.getByRole("figure")).toContainText("Old price tag");

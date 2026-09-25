@@ -62,7 +62,7 @@ function CheckPhoto({ entry }: { entry: ThreadEntry }) {
       <p className="text-sm font-medium">
         {entry.storeName}: the display on this photo needs a person's check
       </p>
-      <AiCard title="AI photo check" state="preview" connectsIn="Phase 7" />
+      <AiCard title="AI photo check" state="preview" connectsIn="Phase 8" />
       <label htmlFor={noteId} className="block text-sm font-medium">
         What you checked
       </label>

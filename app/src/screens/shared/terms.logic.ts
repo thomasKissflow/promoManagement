@@ -1,6 +1,6 @@
 // Trade terms in the retail partner's format, English and Arabic (AI-CATALOGUE F5, Act 8). Code fills every slot of a
-// fixed bilingual template from the locked, approved plan: amounts, dates, stores and SKUs. The AI wording in the
-// partner's tone is a labelled preview until Phase 7, so no text here comes from a model.
+// fixed bilingual template from the locked, approved plan: amounts, dates, stores and SKUs. The model's Arabic
+// translation (Phase 7) is a separate, flagged card, so no text here comes from a model.
 import type { Id, Mechanic, Promotion, PromotionLine, TradeTerms, World } from "@/domain/types";
 import { formatDate, formatDateAr, formatDateTime } from "@/lib/format";
 import { READINESS_WINDOW_DAYS } from "@/services/contracts";

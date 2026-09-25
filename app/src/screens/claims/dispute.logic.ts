@@ -1,5 +1,5 @@
 // Draft dispute (Act 2). Code picks what to dispute and the evidence to cite from the 2C engines; the letter is a
-// template with those facts inserted by code (Rules). The AI drafter (F9) writes the bilingual letter in Phase 7.
+// template with those facts inserted by code (Rules). The AI drafter (F9, Phase 7) writes a bilingual letter on request.
 import { matchClaimLine } from "@/domain/engines";
 import type { Actor, DisputeReason } from "@/domain/types";
 import { formatAed, formatDate } from "@/lib/format";
@@ -38,6 +38,9 @@ export interface DisputeDraft {
   /** When the reply falls due, canonical Dubai form. */
   replyBy: string;
   letter: string;
+  /** Who signs the letter, and the promotion it is about (the AI drafter's facts, Phase 7). */
+  analyst: { name: string; title: string };
+  promotionName: string | null;
 }
 
 const join = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
@@ -125,7 +128,7 @@ export function draftDispute(w: ClaimSlice, claimId: string, asOf: string, analy
     analyst.name,
     `${analyst.title}, Crescent Bay Distribution`
   ].join("\n");
-  return { claimId, partnerName: partner?.name ?? claim.partnerId, contactName, items, total, acceptTotal, acceptedBefore, slaDays, replyBy: toDubaiIso(Date.parse(asOf) + slaDays * DAY_MS), letter };
+  return { claimId, partnerName: partner?.name ?? claim.partnerId, contactName, items, total, acceptTotal, acceptedBefore, slaDays, replyBy: toDubaiIso(Date.parse(asOf) + slaDays * DAY_MS), letter, analyst, promotionName: promotion?.name ?? null };
 }
 
 /**

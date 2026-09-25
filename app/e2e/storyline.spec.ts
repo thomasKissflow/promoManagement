@@ -60,7 +60,7 @@ test("the storyline: Acts 1 to 9 and the Close, in order, from the guided demo",
   await expect(page.getByRole("region", { name: "Crescent Bay's evidence" })).toContainText("Planned visit on");
   await replyAsRetailer(page, { navigate: false });
   await goTo(page, "Act 3 · Mariam settles", /#\/claims\/disputes\/DSP-2026-031$/);
-  await expect(page.getByRole("region", { name: "Check the partner's photo" })).toContainText("AI preview · connects in Phase 7");
+  await expect(page.getByRole("region", { name: "Check the partner's photo" })).toContainText("AI preview · connects in Phase 8");
   await settleAsAnalyst(page, { navigate: false });
   await expect(page.getByRole("region", { name: "Claim position" })).toContainText("AED 46,800");
   const settlements = page.getByRole("region", { name: "Settlements and credit notes" });

@@ -6,9 +6,11 @@ import { formatAed, formatDateTime, formatPct } from "@/lib/format";
 import { Button } from "@/ui/Button";
 import { Panel } from "@/ui/Panel";
 import { StatusChip } from "@/ui/StatusChip";
-import { AiCard } from "@/ui/signature/AiCard";
+import { useLiveAi } from "@/ai/useLiveAi";
 import { AgentChip, RulesChip } from "@/ui/signature/Chips";
 import { MatchRow } from "@/ui/signature/MatchRow";
+import { matchExplanationSpec } from "../shared/aiFacts.logic";
+import { LiveAiCard } from "../shared/LiveAiCard";
 import { recordHref } from "../shared/links";
 import { SavedNote } from "../shared/SavedNote";
 import { useWrite } from "../shared/useWrite";
@@ -55,7 +57,37 @@ function AcceptLine({ l }: { l: LineView }) {
   );
 }
 
-function Explanation({ l }: { l: LineView }) {
+/**
+ * F8: the model explains a line the rules did not pass, from the computed checks (live, saved as a record). With AI off
+ * the stored explanation shows, labelled; a line with neither shows the rules' reasons only.
+ */
+function WhyNotMatched({ l, claimId, role }: { l: LineView; claimId: string; role: RoleKey }) {
+  const spec = matchExplanationSpec(l, claimId);
+  const ai = useLiveAi({
+    feature: "matchExplainer",
+    kind: "match_explanation",
+    recordRef: { kind: "claimLine", id: l.line.id },
+    tag: "AI + rules",
+    basis: "the rules' checks on this line",
+    factsKey: spec.key,
+    prompt: spec.prompt,
+    toText: (r) => r,
+    by: actorFor(role)
+  });
+  const stored = l.stored.explanation;
+  if (ai.live === null && !ai.pending && ai.reason !== null && stored === null) return null;
+  return (
+    <LiveAiCard
+      ai={ai}
+      title="Why this line did not match"
+      tag="AI + rules"
+      basis="the rules' checks on this line"
+      fallback={stored !== null ? { state: stored.state, model: stored.model, basis: stored.basis, generatedAt: stored.generatedAt, body: stored.text } : { state: "preview" }}
+    />
+  );
+}
+
+function Explanation({ l, claimId, role }: { l: LineView; claimId: string; role: RoleKey }) {
   const run = l.stored.run;
   return (
     <div className="space-y-2">
@@ -76,11 +108,7 @@ function Explanation({ l }: { l: LineView }) {
           <RulesChip label="Rules · computed now" /> Plan, evidence, ERP invoice and amount all pass.
         </p>
       )}
-      {l.stored.explanation !== null && (
-        <AiCard title="Why this line did not match" tag={l.stored.explanation.tag} state={l.stored.explanation.state} model={l.stored.explanation.model} basis={l.stored.explanation.basis} generatedAt={l.stored.explanation.generatedAt}>
-          {l.stored.explanation.text}
-        </AiCard>
-      )}
+      {(l.match.reasons.length + l.anomalies.length > 0 || l.stored.explanation !== null) && <WhyNotMatched l={l} claimId={claimId} role={role} />}
       {run !== null && (
         <p className="flex flex-wrap items-center gap-2 text-xs text-muted">
           <AgentChip name={AGENTS[run.agent].name} kind={AGENTS[run.agent].tag === "Rules" ? "rules" : "ai+rules"} />
@@ -114,7 +142,7 @@ export function MatchRows({ v, role, disputeAction }: { v: ClaimRecordView; role
                   {role === "claims" && l.amounts.undecided > 0 && (isClean(l) ? <AcceptLine l={l} /> : disputeAction?.(l))}
                 </div>
               }
-              explanation={<Explanation l={l} />}
+              explanation={<Explanation l={l} claimId={v.claim.id} role={role} />}
             />
           ))}
         </div>

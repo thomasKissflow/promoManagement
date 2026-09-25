@@ -52,7 +52,7 @@ test("Act 7 · Commercial Finance approves the funds step with a note, then the 
   await expect(brief.getByRole("region", { name: "Rules verdict" })).toContainText("Approve with note");
   await expect(brief.getByRole("region", { name: "Rules verdict" })).toContainText("Palmgate requests have historically run 18% above what was approved");
   const ai = brief.getByRole("region", { name: "AI + rules: Approval brief" });
-  await expect(ai).toContainText("AI preview · connects in Phase 7");
+  await expect(ai).toContainText("AI not used: AI calls are stubbed in this test run");
   await expect(ai).toContainText("not model output");
   await expect(ai).toContainText("Rules: Approve with note");
   await expect(ai).toContainText("Approve with note: record the AED 40,000 reallocation");

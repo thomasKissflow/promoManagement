@@ -28,7 +28,7 @@ test("Act 5 · Trade Marketing opens the workspace, reads Summer Chill's review 
   await expect(page.getByRole("figure", { name: "Uplift decomposition in cases" })).toContainText("−2,551.27");
   await expect(page.getByRole("figure", { name: "Return on trade spend by mechanic" })).toContainText("−67.8%");
   const verdict = page.getByRole("region", { name: /AI \+ rules: Review verdict/ });
-  await expect(verdict).toContainText("AI preview · connects in Phase 7");
+  await expect(verdict).toContainText("AI not used: AI calls are stubbed in this test run");
   await expect(verdict).toContainText("the lift was real but uneven");
 
   // The rail's Reviews page lands on the same review.
