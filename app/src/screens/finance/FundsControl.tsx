@@ -55,7 +55,7 @@ function Figure({ label, value, note }: { label: string; value: number; note?: s
     <div className="min-w-0 lg:text-end">
       <dt className="text-xs text-muted lg:sr-only">{label}</dt>
       <dd className="whitespace-nowrap font-medium tabular-nums">{formatAed(value, { compact: true })}</dd>
-      {note !== undefined && <dd className="truncate text-xs text-muted">{note}</dd>}
+      {note !== undefined && <dd className="text-xs text-muted">{note}</dd>}
     </div>
   );
 }

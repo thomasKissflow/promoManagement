@@ -359,7 +359,7 @@ function AgentsForYou({ v }: { v: WorkspaceView }) {
     <ol className="divide-y divide-border rounded-panel border border-border" aria-label="Agent runs for Trade Marketing since 18:00 yesterday">
       {v.agentRuns.map((r) => (
         <li key={r.id} className="space-y-1 px-3 py-2 text-sm">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
             <AgentChip name={AGENTS[r.agent].name} kind={agentKind(r)} />
             <span className="shrink-0 text-xs text-muted tabular-nums">{relativeTime(r.at, now)}</span>
           </div>

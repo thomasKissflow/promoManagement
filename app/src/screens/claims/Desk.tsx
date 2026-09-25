@@ -78,7 +78,7 @@ function AgentWork({ v }: { v: DeskView }) {
           const claimId = touched === undefined ? null : touched.kind === "claim" ? touched.id : touched.id.replace(/-L\d+$/, "");
           return (
             <li key={r.id} className="space-y-1 px-3 py-2 text-sm">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                 <AgentChip name={AGENTS[r.agent].name} kind={AGENTS[r.agent].tag === "Rules" ? "rules" : "ai+rules"} />
                 <span className="shrink-0 text-xs text-muted tabular-nums">{relativeTime(r.at, now)}</span>
               </div>
