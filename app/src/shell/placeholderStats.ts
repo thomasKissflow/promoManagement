@@ -1,17 +1,11 @@
 // Which live counts each role's placeholder shows until its real screens land (plans 2D/2E).
 import type { RoleKey } from "@/app/roles";
-import type { SummaryScope, WorldSummary } from "@/services/contracts";
+import type { WorldSummary } from "@/services/contracts";
 
 export interface PlaceholderStat {
   label: string;
   value: number;
 }
-
-/** External roles see only their own organisation (Phase 6 takes it from the Kissflow identity). */
-export const PLACEHOLDER_SCOPE: Partial<Record<RoleKey, SummaryScope>> = {
-  principal: { principalId: "pr-halden" },
-  retail: { partnerId: "rp-palmgate" }
-};
 
 /** The live-counts error. The button refetches, so the body names that button rather than a page reload. */
 export const LIVE_COUNTS_ERROR = { title: "Live counts could not load", body: "The rest of this page still works. Try again to fetch the counts.", actionLabel: "Try again" } as const;

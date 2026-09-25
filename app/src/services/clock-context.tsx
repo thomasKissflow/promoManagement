@@ -1,6 +1,7 @@
 // The demo clock as React context. Kept apart from provider.tsx so UI components (AiCard) can read "now"
 // without importing the demo implementation.
 import { createContext, useContext, useSyncExternalStore } from "react";
+import { toDubaiIso } from "@/lib/time";
 
 export interface NowSource {
   now(): number;
@@ -21,4 +22,13 @@ export function useNow(): number {
 
 export function useClock(): NowSource | null {
   return useContext(ClockContext);
+}
+
+/**
+ * The engines' `asOf`: demo "now" in canonical Dubai form, floored to the minute so views memoised on it stay
+ * stable between renders within a minute and move when the presenter fast-forwards.
+ */
+export function useAsOf(): string {
+  const now = useNow();
+  return toDubaiIso(Math.floor(now / 60_000) * 60_000);
 }

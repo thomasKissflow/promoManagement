@@ -2,6 +2,7 @@
 const TZ = "Asia/Dubai";
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const grouped = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+const withFils = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const partsFmt = new Intl.DateTimeFormat("en-US", {
   timeZone: TZ,
   year: "numeric",
@@ -16,11 +17,17 @@ function trimZero(s: string): string {
   return s.replace(/\.0$/, "");
 }
 
-export function formatAed(value: number, opts: { compact?: boolean; sign?: boolean } = {}): string {
+/**
+ * `fils: true` shows fils when the amount has them ("AED 2,357.14") and whole dirhams otherwise: for amounts a person
+ * acts on or a rule computes per store or line, where rounding to the dirham would misstate what moves (plan 2D).
+ */
+export function formatAed(value: number, opts: { compact?: boolean; sign?: boolean; fils?: boolean } = {}): string {
   const abs = Math.abs(value);
+  const fils = Math.round(abs * 100);
   let body: string;
   if (opts.compact === true && abs >= 999_500) body = `${trimZero((abs / 1_000_000).toFixed(abs >= 99_950_000 ? 0 : 1))}M`;
   else if (opts.compact === true && abs >= 1_000) body = `${trimZero((abs / 1_000).toFixed(abs >= 99_950 ? 0 : 1))}K`;
+  else if (opts.fils === true && fils % 100 !== 0) body = withFils.format(fils / 100);
   else body = grouped.format(Math.round(abs));
   const sign = value < 0 ? "−" : opts.sign === true && value > 0 ? "+" : "";
   return `${sign}AED ${body}`;

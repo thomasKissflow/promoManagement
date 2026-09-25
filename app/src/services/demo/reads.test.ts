@@ -55,7 +55,7 @@ describe("summarize", () => {
       agentRunsLast24h: 20,
       escalationsLast24h: 3
     });
-    expect(s.promotionsByStage.approve).toBe(5);
+    expect(s.promotionsByStage.approve).toBe(4);
     expect(s.promotionsByStatus.draft).toBe(3);
     expect(s.counts.promotions).toBe(24);
   });

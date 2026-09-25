@@ -39,3 +39,19 @@ export async function mainOverflows(page: Page): Promise<boolean> {
     return Array.from(document.querySelectorAll("main")).some((m) => m.scrollWidth > m.clientWidth + 1);
   });
 }
+
+/** The seed world's design instant. Story specs pin the browser clock here so the world offset is 0 and "overnight" is last night. */
+export const DESIGN_NOW = "2026-09-24T09:00:00+04:00";
+
+/**
+ * Pins Date.now() in the page to the design instant (timers keep running). Without it a run between 00:00 and
+ * 06:00 Dubai time would see the overnight agent runs in the future (plan 2B, notes for the controller).
+ */
+export async function atDesignInstant(page: Page): Promise<void> {
+  await page.clock.setFixedTime(new Date(DESIGN_NOW));
+}
+
+/** Everything that must hold for a 2D screen at one width: nothing paints past the edge and main never scrolls sideways. */
+export async function expectFits(page: Page): Promise<{ overflowing: string[]; mainOverflows: boolean }> {
+  return { overflowing: await overflowingElements(page), mainOverflows: await mainOverflows(page) };
+}

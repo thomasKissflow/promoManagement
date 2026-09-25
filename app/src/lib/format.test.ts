@@ -39,3 +39,15 @@ describe("relativeTime", () => {
   it("falls back to a date after 30 days", () => expect(relativeTime("2026-07-01T10:00:00Z", now)).toBe("1 Jul 2026"));
   it("handles the future", () => expect(relativeTime("2026-09-24T12:00:00Z", now)).toBe("in 2 h"));
 });
+
+describe("formatAed with fils", () => {
+  it("shows fils only when asked and only when the amount has them", () => {
+    expect([formatAed(2357.14, { fils: true }), formatAed(2357.14), formatAed(22_800, { fils: true }), formatAed(0.4, { fils: true }), formatAed(-12.5, { fils: true })]).toEqual([
+      "AED 2,357.14",
+      "AED 2,357",
+      "AED 22,800",
+      "AED 0.40",
+      "−AED 12.50"
+    ]);
+  });
+});

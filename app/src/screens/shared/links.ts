@@ -1,0 +1,19 @@
+// Where a record opens for each role: /:role/:slug/:id (plan 2B Task 2). A role with no route for a kind gets null,
+// and the screen shows the reference as plain text instead of a link that goes nowhere.
+import { recordPath } from "@/app/roles";
+import type { RoleKey } from "@/domain/types";
+
+export type LinkedKind = "claim" | "promotion" | "dispute" | "claimPack";
+
+/** The nav page each record opens under, per role. Every pair is registered in RECORD_PAGES by the 2D screen tasks. */
+export const RECORD_ROUTES: Record<LinkedKind, Partial<Record<RoleKey, string>>> = {
+  claim: { claims: "inbox", executive: "money-trail" },
+  promotion: { claims: "desk", executive: "promotions", principal: "promotions", trade: "promotions" },
+  dispute: { claims: "disputes", retail: "disputes" },
+  claimPack: { claims: "claim-packs", principal: "claim-packs" }
+};
+
+export function recordHref(role: RoleKey, kind: LinkedKind, id: string): string | null {
+  const slug = RECORD_ROUTES[kind][role];
+  return slug === undefined ? null : recordPath(role, slug, id);
+}

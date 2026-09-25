@@ -41,7 +41,8 @@ export function summarize(w: World, nowIso: string, scope: SummaryScope = {}): W
   const byStage = Object.fromEntries([...PROMOTION_STAGES.map((s) => s.key), "closed"].map((k) => [k, 0])) as Record<PromotionStage, number>;
   const byStatus = Object.fromEntries(PROMOTION_STATUSES.map((k) => [k, 0])) as Record<PromotionStatus, number>;
   for (const p of promotions) {
-    byStage[p.stage] += 1;
+    // A rejected or withdrawn promotion is no longer at a stage of the lifecycle (2B final review, M6).
+    if (p.status !== "rejected" && p.status !== "withdrawn") byStage[p.stage] += 1;
     byStatus[p.status] += 1;
   }
 

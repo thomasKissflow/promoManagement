@@ -1,0 +1,17 @@
+import { describe, expect, it } from "vitest";
+import { registryKeyErrors } from "@/app/registry";
+import { RECORD_ROUTES, recordHref } from "./links";
+
+describe("record links", () => {
+  it("only route records under real nav pages", () => {
+    const keys = Object.values(RECORD_ROUTES).flatMap((byRole) => Object.entries(byRole).map(([role, slug]) => `${role}/${slug}`));
+    expect(registryKeyErrors(keys)).toEqual([]);
+  });
+  it("builds a role's record path, or null when the role has none", () => {
+    expect(recordHref("claims", "claim", "DN-PG-2291")).toBe("/claims/inbox/DN-PG-2291");
+    expect(recordHref("executive", "claim", "DN-PG-2291")).toBe("/executive/money-trail/DN-PG-2291");
+    expect(recordHref("retail", "promotion", "PRM-2026-0142")).toBeNull();
+    // The encode side of the record-id round trip (claim-record.spec.ts checks the decode side through the hash route).
+    expect(recordHref("claims", "claim", "DN/NOPE")).toBe("/claims/inbox/DN%2FNOPE");
+  });
+});
