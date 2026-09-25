@@ -50,4 +50,32 @@ describe("evidenceChaser boundaries", () => {
     expect(evidenceChaser(promo(w, "PRM-2026-0149"), w, DAWN, policy(w)).stores[0]).toMatchObject({ action: "nudge", reason: "The window closes in 5 days." });
     expect(evidenceChaser(promo(w, "PRM-2026-0149"), w, DAWN, policy(w, { enabled: false })).reasons).toEqual(["Switched off in the Agent console."]);
   });
+  it("does not re-plan a visit at 10:00 on the window's last day: the last day is inside the window", () => {
+    const w = buildSeedWorld();
+    const visit = w.storeVisits.find((v) => v.id === "VS-2026-0149-mirdif");
+    if (visit === undefined) throw new Error("seed");
+    visit.scheduledFor = "2026-09-29T10:00:00+04:00";
+    expect(evidenceChaser(promo(w, "PRM-2026-0149"), w, "2026-09-20T06:00:00+04:00", policy(w))).toMatchObject({ daysLeft: 9, outcome: "skipped", stores: [] });
+    visit.scheduledFor = "2026-09-30T09:00:00+04:00";
+    expect(evidenceChaser(promo(w, "PRM-2026-0149"), w, "2026-09-20T06:00:00+04:00", policy(w)).stores[0]).toMatchObject({ action: "replan", reason: "No visit is planned inside the window." });
+  });
+  it("says 1 day, not 1 days", () => {
+    const w = buildSeedWorld();
+    const visit = w.storeVisits.find((v) => v.id === "VS-2026-0149-mirdif");
+    if (visit === undefined) throw new Error("seed");
+    visit.scheduledFor = "2026-09-29T00:00:00+04:00";
+    const d = evidenceChaser(promo(w, "PRM-2026-0149"), w, "2026-09-28T06:00:00+04:00", policy(w, { values: { chaseDaysBefore: 5, escalateDaysBefore: 0 } }));
+    expect(d.stores[0]).toMatchObject({ action: "nudge", reason: "The window closes in 1 day." });
+    expect(evidenceChaser(promo(w, "PRM-2026-0149"), w, "2026-09-28T06:00:00+04:00", policy(w)).stores[0]).toMatchObject({ action: "escalate", reason: "No proof 1 day before the window closes." });
+  });
+  it("names stores in its reasons", () => {
+    const w = buildSeedWorld();
+    expect(evidenceChaser(promo(w, "PRM-2026-0149"), w, DAWN, policy(w)).reasons).toEqual(["Palmgate Mirdif: Visit due today and no photo yet."]);
+  });
+  it("knows a photo mechanic by its claim rule, not its id", () => {
+    const w = buildSeedWorld();
+    for (const m of w.mechanics) if (m.id === "mech-display") m.id = "mech-gondola";
+    for (const l of w.promotionLines) if (l.mechanicId === "mech-display") l.mechanicId = "mech-gondola";
+    expect(evidenceChaser(promo(w, "PRM-2026-0149"), w, DAWN, policy(w)).stores.map((s) => [s.storeId, s.action])).toEqual([["st-pg-mirdif", "nudge"]]);
+  });
 });

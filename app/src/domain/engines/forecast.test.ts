@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildSeedWorld } from "@/seed/world";
 import { FORECAST_RANGE, forecastPromotion, learnReturns, pooledReturns, reviewablePromotionIds } from "./forecast";
+import { upliftReview } from "./uplift";
 
 const NOW = "2026-09-24T09:00:00+04:00";
 
@@ -16,6 +17,13 @@ describe("learned returns", () => {
   });
   it("reviews only promotions that ran and ended before the forecast date", () => {
     expect(reviewablePromotionIds(buildSeedWorld(), NOW)).toEqual(["PRM-2026-0131", "PRM-2026-0133", "PRM-2026-0135", "PRM-2026-0137", "PRM-2026-0142", "PRM-2026-0144", "PRM-2026-0145", "PRM-2026-0147"]);
+  });
+  it("reviews only promotions whose partner sell-out covers every Monday of the window, so a later date adds no half-reviewed ones", () => {
+    const w = buildSeedWorld();
+    const later = "2027-02-20T09:00:00+04:00";
+    expect(reviewablePromotionIds(w, later)).toEqual(reviewablePromotionIds(w, NOW));
+    const pooled = (asOf: string) => pooledReturns(reviewablePromotionIds(w, asOf).map((id) => upliftReview(w, id)));
+    expect(pooled(later)).toEqual(pooled(NOW));
   });
   it("learns Ramadan Hydration's returns from Summer Chill, and free goods from the brand owner's Souqline bulk deal", () => {
     expect(learnReturns(buildSeedWorld(), "PRM-2027-0007", NOW)).toEqual([

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CHECK_SCORE, daysBetween, inWindow, n, pct, periodsOverlap, round, sum, weekInWindow } from "./common";
+import { CHECK_SCORE, daysBetween, inWindow, mondaysIn, n, pct, periodsOverlap, round, sum, undecidedAmount, weekInWindow } from "./common";
 
 describe("engine helpers", () => {
   it("sums and rounds half away from zero", () => {
@@ -19,6 +19,14 @@ describe("engine helpers", () => {
   it("counts a sell-out week when its Monday falls inside the window", () => {
     expect(weekInWindow("2026-08-31T00:00:00+04:00", "2026-07-01T00:00:00+04:00", "2026-08-31T00:00:00+04:00")).toBe(true);
     expect(weekInWindow("2026-06-29T00:00:00+04:00", "2026-07-01T00:00:00+04:00", "2026-08-31T00:00:00+04:00")).toBe(false);
+  });
+  it("lists the Dubai Mondays of a window, inclusive of both ends", () => {
+    expect(mondaysIn("2027-02-08T00:00:00+04:00", "2027-03-09T00:00:00+04:00")).toEqual(["2027-02-08T00:00:00+04:00", "2027-02-15T00:00:00+04:00", "2027-02-22T00:00:00+04:00", "2027-03-01T00:00:00+04:00", "2027-03-08T00:00:00+04:00"]);
+    expect(mondaysIn("2026-07-01T00:00:00+04:00", "2026-07-05T00:00:00+04:00")).toEqual([]);
+    expect(mondaysIn("2026-07-06T00:00:00+04:00", "2026-07-06T00:00:00+04:00")).toEqual(["2026-07-06T00:00:00+04:00"]);
+  });
+  it("leaves undecided what is not accepted, disputed, recovered or written off, unrounded", () => {
+    expect(undecidedAmount({ claimedAmount: 0.3, acceptedAmount: 0.1, disputedAmount: 0, recoveredAmount: 0, writtenOffAmount: 0 })).toBe(0.3 - 0.1);
   });
   it("measures days and overlaps with inclusive ends", () => {
     expect(daysBetween("2026-09-23T22:14:00+04:00", "2026-09-24T02:05:00+04:00")).toBeCloseTo(0.1604, 4);

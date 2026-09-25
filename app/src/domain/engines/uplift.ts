@@ -2,9 +2,10 @@
 // SKUs, post-promo dip and trade ROI by mechanic, all from weekly sell-out at the promotion's retail partner.
 import type { Id, SellOutWeek, World } from "@/domain/types";
 import { addDays } from "@/lib/time";
-import { round, sum, weekInWindow } from "./common";
+import { mondaysIn, round, sum, weekInWindow } from "./common";
+import { isPriceOffMechanic, mechanicIdsWhere } from "./mechanics";
 
-export type UpliftWorld = Pick<World, "sellOut" | "skus" | "categories" | "promotions" | "promotionLines">;
+export type UpliftWorld = Pick<World, "sellOut" | "skus" | "categories" | "promotions" | "promotionLines" | "mechanics">;
 
 export interface UpliftOptions {
   /** Weeks before the window used for the baseline (default 8). */
@@ -17,8 +18,15 @@ export interface UpliftOptions {
 
 /** Stated model constant: each 1% of price reduction is expected to lift volume by 1.2%. */
 export const PRICE_OFF_ELASTICITY = 1.2;
-/** Mechanics credited through the SKUs they discount; every other mechanic shares the rest of the lift by spend. */
-export const SKU_PRICE_MECHANICS: ReadonlySet<Id> = new Set(["mech-price-off"]);
+
+/**
+ * How much of a window the partner's sell-out covers: the Mondays it should have, and whether it has every one.
+ * A review (and a learned return) needs the whole window, so a window with a missing week, or no week at all, is incomplete.
+ */
+export function sellOutCoverage(partnerWeeks: ReadonlySet<string>, start: string, end: string): { expectedWeeks: number; complete: boolean } {
+  const mondays = mondaysIn(start, end);
+  return { expectedWeeks: mondays.length, complete: mondays.length > 0 && mondays.every((m) => partnerWeeks.has(m)) };
+}
 
 export interface SkuUplift {
   skuId: Id;
@@ -45,6 +53,10 @@ export interface UpliftReview {
   promotionId: Id;
   partnerId: Id;
   windowWeeks: string[];
+  /** Mondays in the window: what a complete sell-out series has. */
+  expectedWindowWeeks: number;
+  /** True when the partner's sell-out has every Monday of the window (reviewablePromotionIds requires it). */
+  complete: boolean;
   preWeeks: string[];
   postWeeks: string[];
   /** Control SKUs (same parent category, other brands, not promoted at the partner around the window). */
@@ -103,6 +115,7 @@ export function upliftReview(w: UpliftWorld, promotionId: Id, opts: UpliftOption
   const lastIdx = all.indexOf(windowWeeks[windowWeeks.length - 1] ?? "");
   const preWeeks = firstIdx < 0 ? [] : all.slice(Math.max(0, firstIdx - preN), firstIdx);
   const postWeeks = lastIdx < 0 ? [] : all.slice(lastIdx + 1, lastIdx + 1 + postN);
+  const coverage = sellOutCoverage(new Set(all), p.start, p.end);
 
   const skuById = new Map(w.skus.map((s) => [s.id, s]));
   const promotedSkuIds = [...new Set(lines.filter((l) => l.skuId !== null).map((l) => l.skuId as Id))];
@@ -159,9 +172,10 @@ export function upliftReview(w: UpliftWorld, promotionId: Id, opts: UpliftOption
   // With no other mechanic, price-off takes all of it. Net effects (cannibalisation, dip) scale every share alike.
   const spendBy = new Map<Id, number>();
   for (const l of lines) spendBy.set(l.mechanicId, (spendBy.get(l.mechanicId) ?? 0) + l.plannedSpend);
-  const priceMechs = [...spendBy.keys()].filter((m) => SKU_PRICE_MECHANICS.has(m));
-  const otherSpend = sum([...spendBy.entries()].filter(([m]) => !SKU_PRICE_MECHANICS.has(m)).map(([, v]) => v));
-  const priceCredit = sum(lines.filter((l) => SKU_PRICE_MECHANICS.has(l.mechanicId) && l.skuId !== null).map((l) => {
+  const priceOff = mechanicIdsWhere(w.mechanics, isPriceOffMechanic);
+  const priceMechs = [...spendBy.keys()].filter((m) => priceOff.has(m));
+  const otherSpend = sum([...spendBy.entries()].filter(([m]) => !priceOff.has(m)).map(([, v]) => v));
+  const priceCredit = sum(lines.filter((l) => priceOff.has(l.mechanicId) && l.skuId !== null).map((l) => {
     const s = skus.find((x) => x.skuId === l.skuId);
     const sku = skuById.get(l.skuId as Id);
     return s === undefined || sku === undefined ? 0 : Math.min(Math.max(0, s.incrementalUnits), s.baselineUnits * elasticity * (l.unitRate / sku.listPrice));
@@ -170,7 +184,7 @@ export function upliftReview(w: UpliftWorld, promotionId: Id, opts: UpliftOption
   const priceShare = priceMechs.length === 0 ? 0 : otherSpend > 0 ? Math.min(grossPos, priceCredit) : grossPos;
   const netShare = grossPos > 0 ? netIncrementalUnits / grossPos : 0;
   const byMechanic: MechanicReturn[] = [...spendBy.entries()].map(([mechanicId, spendM]) => {
-    const grossM = SKU_PRICE_MECHANICS.has(mechanicId) ? priceShare / priceMechs.length : otherSpend > 0 ? ((grossPos - priceShare) * spendM) / otherSpend : 0;
+    const grossM = priceOff.has(mechanicId) ? priceShare / priceMechs.length : otherSpend > 0 ? ((grossPos - priceShare) * spendM) / otherSpend : 0;
     const inc = round(grossM * netShare, 2);
     const margin = round(inc * avgMargin, 2);
     return { mechanicId, spend: spendM, incrementalUnits: inc, incrementalMargin: margin, roi: spendM > 0 ? round((margin - spendM) / spendM, 4) : 0, casesPerThousand: spendM > 0 ? round((inc / spendM) * 1000, 2) : 0 };
@@ -180,6 +194,8 @@ export function upliftReview(w: UpliftWorld, promotionId: Id, opts: UpliftOption
     promotionId: p.id,
     partnerId: p.partnerId,
     windowWeeks,
+    expectedWindowWeeks: coverage.expectedWeeks,
+    complete: coverage.complete,
     preWeeks,
     postWeeks,
     controlSkuIds,

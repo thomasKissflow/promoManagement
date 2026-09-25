@@ -2,8 +2,8 @@
 // plus the incremental cases each mechanic returned per AED 1,000 in past reviews → a volume and uplift range and ROI.
 import type { Id } from "@/domain/types";
 import { addDays } from "@/lib/time";
-import { round, sum, weekInWindow } from "./common";
-import { upliftReview, type UpliftReview, type UpliftWorld } from "./uplift";
+import { mondaysIn, round, sum, weekInWindow } from "./common";
+import { sellOutCoverage, upliftReview, type UpliftReview, type UpliftWorld } from "./uplift";
 
 export type ForecastWorld = UpliftWorld;
 
@@ -51,9 +51,17 @@ export interface Forecast {
   roi: Range;
 }
 
-/** Promotions that have run and ended by asOf, with a partner sell-out series to review. */
+/**
+ * Promotions that have run and ended by asOf, with SKU lines and a partner sell-out series covering every Monday of
+ * the window (a half-covered window would be reviewed on missing weeks).
+ */
 export function reviewablePromotionIds(w: ForecastWorld, asOf: string): Id[] {
-  return w.promotions.filter((p) => (p.status === "approved" || p.status === "closed") && addDays(p.end, 1) <= asOf && w.promotionLines.some((l) => l.promotionId === p.id && l.skuId !== null)).map((p) => p.id);
+  const weeksBy = new Map<Id, Set<string>>();
+  for (const r of w.sellOut) weeksBy.set(r.partnerId, (weeksBy.get(r.partnerId) ?? new Set<string>()).add(r.weekStart));
+  return w.promotions
+    .filter((p) => (p.status === "approved" || p.status === "closed") && addDays(p.end, 1) <= asOf && w.promotionLines.some((l) => l.promotionId === p.id && l.skuId !== null))
+    .filter((p) => sellOutCoverage(weeksBy.get(p.partnerId) ?? new Set<string>(), p.start, p.end).complete)
+    .map((p) => p.id);
 }
 
 /** Incremental cases per AED 1,000 by mechanic, pooled over reviews (Σ incremental ÷ Σ spend). */
@@ -105,8 +113,7 @@ export function forecastPromotion(w: ForecastWorld, promotionId: Id, opts: { asO
   const rows = w.sellOut.filter((r) => r.partnerId === p.partnerId && skuIds.includes(r.skuId) && r.weekStart < opts.asOf);
   const weeks = [...new Set(w.sellOut.filter((r) => r.partnerId === p.partnerId).map((r) => r.weekStart))].sort();
   // Window length in Mondays; last year's window is the same dates 364 days earlier (same weekdays).
-  let windowWeeks = 0;
-  for (let d = p.start; d <= p.end; d = addDays(d, 1)) if (new Date(Date.parse(d)).getUTCDay() === 0) windowWeeks += 1;
+  const windowWeeks = mondaysIn(p.start, p.end).length;
   const lyStart = addDays(p.start, -364);
   const lyEnd = addDays(p.end, -364);
   const lyWeeks = weeks.filter((wk) => weekInWindow(wk, lyStart, lyEnd) && wk < opts.asOf);

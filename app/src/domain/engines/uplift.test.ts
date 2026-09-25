@@ -42,6 +42,20 @@ describe("upliftReview attribution rules", () => {
     expect(r.byMechanic.map((m) => [m.mechanicId, m.casesPerThousand])).toEqual([["mech-qps", 10.94], ["mech-foc", 10.94]]);
     expect(r.controlSkuIds).toEqual(["sku-hs-500", "sku-hs-15", "sku-hs-sp330"]);
   });
+  it("says whether the partner's sell-out covers the whole window", () => {
+    const w = buildSeedWorld();
+    expect([upliftReview(w, "PRM-2026-0142").expectedWindowWeeks, upliftReview(w, "PRM-2026-0142").complete]).toEqual([9, true]);
+    // Back to School Hair Care runs to 29 Sep; the series stops at the week of 14 Sep, so 2 of its 6 Mondays are missing.
+    const hair = upliftReview(w, "PRM-2026-0149");
+    expect([hair.windowWeeks.length, hair.expectedWindowWeeks, hair.complete]).toEqual([4, 6, false]);
+  });
+  it("credits price-off by its claim rule, not its id: a renamed price-off mechanic is attributed the same way", () => {
+    const w = buildSeedWorld();
+    for (const m of w.mechanics) if (m.id === "mech-price-off") m.id = "mech-discount";
+    for (const l of w.promotionLines) if (l.mechanicId === "mech-price-off") l.mechanicId = "mech-discount";
+    const per = Object.fromEntries(upliftReview(w, "PRM-2026-0142").byMechanic.map((m) => [m.mechanicId, m.casesPerThousand]));
+    expect(per).toEqual({ "mech-discount": 15.97, "mech-display": 21.35 });
+  });
   it("returns an empty review for a promotion with no sell-out yet", () => {
     const r = upliftReview(buildSeedWorld(), "PRM-2027-0007");
     expect([r.windowWeeks.length, r.baselineUnits, r.netIncrementalUnits, r.upliftPct]).toEqual([0, 0, 0, 0]);

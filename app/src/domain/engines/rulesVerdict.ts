@@ -35,7 +35,8 @@ export function rulesVerdict(i: RulesVerdictInput): RulesVerdictResult {
   if (blocking > 0) holds.push(`${blocking} ${blocking === 1 ? "issue" : "issues"} would get it sent back.`);
   if (i.risk.band === "high") holds.push(`Funds risk is high (${i.risk.score}/100).`);
   if (used >= t.warnPct && used <= t.holdPct) notes.push(`This plan takes the envelope to ${pct(used)}% of its cap.`);
-  if (i.risk.band === "medium") notes.push(`${i.partnerName} requests have historically run ${i.risk.facts.requestInflationPct}% above what was approved.`);
+  // The partner sentence only when requests did run above approved; a medium score from headroom or disputes says so plainly.
+  if (i.risk.band === "medium") notes.push(i.risk.facts.requestInflationPct > 0 ? `${i.partnerName} requests have historically run ${i.risk.facts.requestInflationPct}% above what was approved.` : `Funds risk is medium (${i.risk.score}/100).`);
   if (advisory > 0) notes.push(`${advisory} advisory ${advisory === 1 ? "flag" : "flags"} from the bounce check.`);
   if (i.authority.fallback) notes.push("No authority rule matched; routed to the General Manager.");
   const verdict: RulesVerdict = holds.length > 0 ? "hold" : notes.length > 0 ? "approve_with_note" : "approve";

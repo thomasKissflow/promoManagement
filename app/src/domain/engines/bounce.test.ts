@@ -41,6 +41,19 @@ describe("predictBounce", () => {
       ["Free goods must be valued at the SKU's unit cost.", "PRM-2027-0007-L18"]
     ]);
   });
+  it("knows display and free goods by their claim rules, not their ids", () => {
+    const w = buildSeedWorld();
+    const rename: Record<string, string> = { "mech-display": "mech-gondola", "mech-foc": "mech-free-cases" };
+    for (const m of w.mechanics) m.id = rename[m.id] ?? m.id;
+    for (const l of w.promotionLines) l.mechanicId = rename[l.mechanicId] ?? l.mechanicId;
+    for (const p of w.promotions) p.mechanicIds = p.mechanicIds.map((id) => rename[id] ?? id);
+    const foc = w.promotionLines.find((l) => l.promotionId === "PRM-2027-0007" && l.mechanicId === "mech-free-cases");
+    if (foc === undefined) throw new Error("seed");
+    foc.unitRate = 39;
+    const r = predictBounce(w, "PRM-2027-0007");
+    expect(r.storesWithoutTargets).toEqual(["st-pg-al-ain", "st-pg-rak"]);
+    expect(r.flags.filter((f) => f.code === "mechanic_mismatch").map((f) => [f.message, f.refs[0]])).toEqual([["Free goods must be valued at the SKU's unit cost.", foc.id]]);
+  });
   it("requires lines and stores", () => {
     const w = buildSeedWorld();
     w.promotionLines = w.promotionLines.filter((l) => l.promotionId !== "PRM-2026-0174");

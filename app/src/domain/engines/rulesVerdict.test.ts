@@ -37,6 +37,14 @@ describe("rulesVerdict", () => {
     expect(rulesVerdict({ envelope: at(0.9), risk: low, bounce: clean, authority, partnerName: "Palmgate" }).verdict).toBe("approve_with_note");
     expect(rulesVerdict({ envelope: at(0.8999), risk: low, bounce: clean, authority, partnerName: "Palmgate" })).toMatchObject({ verdict: "approve", label: "Approve", notes: [] });
   });
+  it("names the partner's inflation only when requests ran above approved; otherwise it states the medium risk plainly", () => {
+    const zero = fundsRiskScore({ requestInflation: 0, utilisationAfter: 1, disputeRate: 0.05 });
+    expect([zero.score, zero.band, zero.facts.requestInflationPct]).toEqual([50, "medium", 0]);
+    expect(rulesVerdict({ envelope: at(0.5), risk: zero, bounce: clean, authority, partnerName: "Palmgate" }).notes).toEqual(["Funds risk is medium (50/100)."]);
+    const negative = fundsRiskScore({ requestInflation: -0.1, utilisationAfter: 1, disputeRate: 0.05 });
+    expect([negative.band, negative.facts.requestInflationPct]).toEqual(["medium", -10]);
+    expect(rulesVerdict({ envelope: at(0.5), risk: negative, bounce: clean, authority, partnerName: "Palmgate" }).notes).toEqual(["Funds risk is medium (50/100)."]);
+  });
   it("holds on high funds risk", () => {
     const high = fundsRiskScore({ requestInflation: 0.5, utilisationAfter: 1, disputeRate: 0 });
     expect(rulesVerdict({ envelope: at(0.5), risk: high, bounce: clean, authority, partnerName: "Palmgate" }).holds).toEqual(["Funds risk is high (80/100)."]);

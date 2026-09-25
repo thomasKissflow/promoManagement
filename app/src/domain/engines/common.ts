@@ -1,6 +1,6 @@
 // Small pure helpers shared by the 2C engines. No I/O and no clock: every "now" is passed in.
 import type { CheckState, ClaimLine } from "@/domain/types";
-import { DAY_MS } from "@/lib/time";
+import { DAY_MS, dubaiDayIndex, toDubaiIso } from "@/lib/time";
 
 export const sum = (xs: readonly number[]): number => xs.reduce((a, b) => a + b, 0);
 
@@ -26,6 +26,18 @@ export function inWindow(iso: string, start: string, end: string): boolean {
 
 /** Sell-out convention (2B): a week counts toward a window when its weekStart falls inside it (inclusive days). */
 export const weekInWindow = (weekStart: string, start: string, end: string): boolean => weekStart >= start && weekStart <= end;
+
+/** 1970-01-01 (Dubai day 0) was a Thursday, so the Dubai day indexes ≡ 4 (mod 7) are Mondays. */
+const MONDAY = 4;
+
+/** The Dubai Mondays (00:00) from start to end, inclusive days: the weekStarts a complete sell-out series has for that window. */
+export function mondaysIn(start: string, end: string): string[] {
+  const out: string[] = [];
+  for (let d = dubaiDayIndex(Date.parse(start)); d <= dubaiDayIndex(Date.parse(end)); d += 1) {
+    if (((d % 7) + 7) % 7 === MONDAY) out.push(`${toDubaiIso(d * DAY_MS).slice(0, 10)}T00:00:00+04:00`);
+  }
+  return out;
+}
 
 /** Fractional days from a to b. */
 export const daysBetween = (a: string, b: string): number => (Date.parse(b) - Date.parse(a)) / DAY_MS;
