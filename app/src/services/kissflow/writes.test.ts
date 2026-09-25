@@ -30,7 +30,7 @@ function setup(opts: FakeOptions = {}, offsetMs = 0): { svc: KissflowServices; f
   return { svc, fake };
 }
 const steps = (fake: FakeKissflow, from = 0) =>
-  fake.calls.slice(from).filter((c) => c.ok && /\/(submit|reject|sendback)$/.test(c.path.split("?")[0] ?? "")).map((c) => c.path.split("/").at(-1));
+  fake.calls.slice(from).filter((c) => c.ok && /\/(submit|reject|sendback|withdraw)$/.test(c.path.split("?")[0] ?? "")).map((c) => c.path.split("/").at(-1));
 
 // D22 is applied on the live app (25 Sep): the pre-D22 refusal tests were retired; the submit and claim-close walks below run with D22 applied.
 
@@ -95,6 +95,88 @@ describe("Kissflow writes: process walks", () => {
     expect(fake.item("claimPack", pack.id)).toMatchObject({ _current_step: "Payment Confirmation", Statement_Number: "SOA-2026-014", Pack_Amount: 300_200 });
     await svc.claimPacks.recordPayment(pack.id, { byPersonId: "ps-mariam", amount: 300_200, reference: "PAY-1", proofDocumentName: "p.pdf" });
     expect(fake.item("claimPack", pack.id)).toMatchObject({ _status: "Completed", Payment_Amount: 300_200 });
+  });
+});
+
+// The six failures of the first live kf:contract run (25 Sep), each reproduced on the simulated Kissflow and fixed.
+describe("Kissflow writes: the live contract run of 25 Sep", () => {
+  const eid = { name: "Eid Juice Stack", brandId: "br-halden-chill", partnerId: "rp-dunefresh", envelopeId: "env-hal-fy27h1", ownerId: "ps-omar", start: T("2027-03-10"), end: T("2027-03-20"), seasonalWindowId: null, objective: "Eid baskets", successMetric: "Incremental cases", lines: [{ mechanicId: "mech-price-off", skuId: "sku-hc-or15", storeId: null, plannedQty: 5_000, unitRate: 7, targetQty: null, note: null }] };
+
+  it("reads an item again through its open step: a finished step's instance answers Completed, as live", async () => {
+    const { svc, fake } = setup({ d22Applied: true });
+    const funds = fake.idMap().activityInstance.get(fake.idMap().byBusinessId.promotion.get("PRM-2026-0170") as string) as string;
+    await svc.promotions.sendBack("PRM-2026-0170", { byPersonId: "ps-arjun", note: "Trim the flyer" });
+    await svc.promotions.submit("PRM-2026-0170", rania);
+    const itemId = fake.idMap().byBusinessId.promotion.get("PRM-2026-0170") as string;
+    // Through the Funds Approval instance the item was at, now finished: the instance's own status, the item's real step.
+    expect(await fake.api("GET", `/process/2/{acc}/PG_Promotion_A00/${itemId}/${funds}?_response_type=full`)).toMatchObject({ _status: "Completed", _current_step: "Funds Approval" });
+    expect(fake.item("promotion", "PRM-2026-0170")).toMatchObject({ _status: "InProgress", _current_step: "Funds Approval" });
+  });
+
+  it("promotions.sendBack: sends back through the step's send-back path ({ Note, _id }); a step name answers 500, as live", async () => {
+    const { svc, fake } = setup({ d22Applied: true });
+    const from = fake.calls.length;
+    await svc.promotions.sendBack("PRM-2026-0170", { byPersonId: "ps-arjun", note: "Trim the flyer" });
+    const calls = fake.calls.slice(from).map((c) => `${c.method} ${c.path.split("?")[0]?.split("/").slice(-2).join("/")}`);
+    expect(calls).toContain("GET sendback/path");
+    const sent = fake.calls.slice(from).find((c) => c.method === "POST" && c.path.endsWith("/sendback"));
+    expect(sent?.body).toMatchObject({ Note: "Trim the flyer", _id: expect.stringMatching(/^Ai/) });
+    expect(fake.item("promotion", "PRM-2026-0170")).toMatchObject({ _status: "InProgress", _current_step: "Build", _note: [{ Note: "Trim the flyer", Type: "sendback" }] });
+    // The body the first live run sent: the simulated Kissflow answers it as the tenant did.
+    const itemId = fake.idMap().byBusinessId.promotion.get("PRM-2026-0163") as string;
+    const aiid = fake.idMap().activityInstance.get(itemId) as string;
+    await expect(fake.api("POST", `/process/2/{acc}/PG_Promotion_A00/${itemId}/${aiid}/sendback`, { Comment: "x", Step: "Build" })).rejects.toThrow(/500 process processError/);
+    // Resubmitting walks Build again, back to Funds Approval.
+    await svc.promotions.submit("PRM-2026-0170", rania);
+    expect(fake.item("promotion", "PRM-2026-0170")).toMatchObject({ _current_step: "Funds Approval" });
+  });
+
+  it("promotions.reject: a fresh draft is walked Proposal → both arms → Build → Funds Approval in one submit, then rejected with its { Note }", async () => {
+    const { svc, fake } = setup({ d22Applied: true });
+    const p = await svc.promotions.createDraft(eid, rania);
+    const from = fake.calls.length;
+    await svc.promotions.submit(p.id, rania);
+    expect(steps(fake, from)).toEqual(["submit", "submit", "submit", "submit"]);
+    expect(fake.item("promotion", p.id)).toMatchObject({ _status: "InProgress", _current_step: "Funds Approval" });
+    await svc.promotions.reject(p.id, { byPersonId: "ps-arjun", note: "Outside the Eid window" });
+    expect(fake.item("promotion", p.id)).toMatchObject({ _status: "Rejected", _note: [{ Note: "Outside the Eid window", Type: "reject" }] });
+  });
+
+  it("disputes.resolve / a write-off: the claim is walked through the conditional Write-off Approval step to Closed", async () => {
+    const { svc, fake } = setup({ d22Applied: true });
+    const from = fake.calls.length;
+    await svc.claims.decideLine({ lineId: "DN-PG-2291-L4", action: "accept", amount: 168_000, by: mariam });
+    await svc.claims.decideLine({ lineId: "DN-PG-2291-L5", action: "write_off", amount: 22_800, by: mariam, note: "Below the recovery threshold" });
+    expect(steps(fake, from)).toEqual(["submit", "submit", "submit"]); // Validation, Write-off Approval, Settlement
+    expect(fake.item("claim", "DN-PG-2291")).toMatchObject({ _status: "Completed", Write_off_Amount: 22_800 });
+    const reread = await hydrate(fake, { offsetMs: 0, cache: noSeriesCache });
+    expect(reread.world.claims.find((c) => c.id === "DN-PG-2291")?.status).toBe("closed");
+  });
+
+  it("claimPacks.confirm and recordPayment: the pack is walked through Statement of Account to Payment Confirmation, then closed", async () => {
+    const { svc, fake } = setup({ d22Applied: true });
+    const pack = await svc.claimPacks.submit("CP-2026-014", { byPersonId: "ps-mariam", amount: 300_200 });
+    const from = fake.calls.length;
+    await svc.claimPacks.confirm(pack.id, { byPersonId: "ps-daniel" });
+    expect(steps(fake, from)).toEqual(["submit", "submit"]); // Principal Confirmation, Statement of Account
+    expect(fake.item("claimPack", pack.id)).toMatchObject({ _status: "InProgress", _current_step: "Payment Confirmation", Statement_Number: "SOA-2026-014" });
+    await svc.claimPacks.recordPayment(pack.id, { byPersonId: "ps-mariam", amount: 300_200, reference: "PAY-1", proofDocumentName: "p.pdf" });
+    expect(fake.item("claimPack", pack.id)).toMatchObject({ _status: "Completed" });
+  });
+
+  it("agents.undo of a discarded draft: Kissflow refuses to reject a draft, so it is submitted and withdrawn, never deleted", async () => {
+    const { svc, fake } = setup({ d22Applied: true });
+    const itemId = fake.idMap().byBusinessId.promotion.get("PRM-2027-0007") as string;
+    const aiid = fake.idMap().activityInstance.get(itemId) as string;
+    expect(fake.item("promotion", "PRM-2027-0007")).toMatchObject({ _status: "Draft", _current_step: "Proposal" });
+    await expect(fake.api("POST", `/process/2/{acc}/PG_Promotion_A00/${itemId}/${aiid}/reject`, { Note: "x" })).rejects.toThrow(/400 KISSFLOW_ERROR_050202 .*permission to submit this item anymore/);
+    const from = fake.calls.length;
+    await svc.agents.undo("AR-NCP-PRM-2026-0142", { byPersonId: "ps-rania" });
+    expect(steps(fake, from)).toEqual(["submit", "withdraw"]);
+    expect(fake.calls.slice(from).some((c) => (c.method as string) === "DELETE")).toBe(false);
+    expect(fake.item("promotion", "PRM-2027-0007")).toMatchObject({ _status: "Withdrawn", _note: [{ Note: "Withdrawn: the draft was discarded.", Type: "withdraw" }] });
+    const reread = await hydrate(fake, { offsetMs: 0, cache: noSeriesCache });
+    expect(reread.world.promotions.find((p) => p.id === "PRM-2027-0007")?.status).toBe("withdrawn");
   });
 });
 

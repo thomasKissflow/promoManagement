@@ -741,14 +741,15 @@ export function forwardWorld(world: World, offsetMs = 0): FwdRow[] {
 /** Where a World record's process item should stand (mapping.mjs TARGETS, with the services' own stages). */
 export interface StepTarget {
   step: string;
-  action: "stop" | "reject" | "stay";
+  /** stop at `step`; reject (a refusal: rejected, void); withdraw (the initiator pulls a discarded draft back); stay. */
+  action: "stop" | "reject" | "withdraw" | "stay";
 }
 export function processTarget(collection: CollectionKey, r: Rec, c: View): StepTarget | null {
   switch (collection) {
     case "promotions": {
       const tt = termsOf(r.id, c);
       if (r.status === "rejected") return { step: "", action: "reject" };
-      if (r.status === "withdrawn") return { step: "", action: "reject" };
+      if (r.status === "withdrawn") return { step: "", action: "withdraw" };
       switch (r.stage) {
         case "proposal": return { step: "Proposal", action: "stop" };
         // The three-party agreement is Kissflow's parallel Principal / Retail Partner arms: once agreed, the plan waits at Build.
@@ -774,7 +775,7 @@ export function processTarget(collection: CollectionKey, r: Rec, c: View): StepT
     case "claimPacks":
       return ({
         draft: { step: "Prepare", action: "stop" }, submitted: { step: "Principal Confirmation", action: "stop" }, disputed: { step: "Principal Confirmation", action: "stop" }, paid: { step: "Closed", action: "stop" },
-        withdrawn: { step: "", action: "reject" }, confirmed: { step: r.statementNo ? "Payment Confirmation" : "Statement of Account", action: "stop" }
+        withdrawn: { step: "", action: "withdraw" }, confirmed: { step: r.statementNo ? "Payment Confirmation" : "Statement of Account", action: "stop" }
       } as Record<string, StepTarget>)[r.status] ?? null;
     default:
       return null;

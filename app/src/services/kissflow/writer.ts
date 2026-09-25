@@ -7,8 +7,9 @@
 //               the item's path (step permissions from the blueprint) before anything is sent: a field that cannot is
 //               refused up front with a plain message; a derived figure waits for its own step (seeding's rule);
 //   3. write    Kissflow first, parents before children, the activity row last (BR14): dataform rows through the batch
-//               route, process items through the assignee's update route, then submit / reject / send back step by
-//               step (parallel arms each submitted, conditional steps left to Kissflow), board cards created and moved;
+//               route, process items through the assignee's update route, then submit / reject / send back / withdraw
+//               step by step (parallel arms each submitted, conditional steps walked when Kissflow routes the item
+//               through them), board cards created and moved;
 //   4. read     every item written is read back and compared, field by field, with what was sent;
 //   5. only then does the caller replace its World with the draft.
 //
@@ -62,6 +63,9 @@ interface RowChange {
   /** Board cards: the status the card must stand in. */
   status?: string;
 }
+
+/** What a write does to a process item: walk to a step, send it back, end it (reject / withdraw), or leave it where it is. */
+type Action = "stop" | "reject" | "withdraw" | "sendback" | "stay";
 
 interface ProcState {
   itemId: string;
@@ -289,7 +293,7 @@ export async function persistChange(deps: WriterDeps, before: World, after: Worl
 
   // ── 2. plan: read every existing process item, then check every changed field has a step that takes it ────────
   const states = new Map<RowChange, ProcState>();
-  const plans = new Map<RowChange, { from: number; to: number; action: "stop" | "reject" | "sendback" | "stay" }>();
+  const plans = new Map<RowChange, { from: number; to: number; action: Action }>();
   for (const ch of changes) {
     if (FLOWS[ch.flow].family !== "process" || ch.after === undefined) continue;
     const itemId = ids.byBusinessId[ch.flow].get(ch.key);
@@ -305,14 +309,19 @@ export async function persistChange(deps: WriterDeps, before: World, after: Worl
     const from = st?.phase ?? 0;
     const t = ch.target ?? { step: "", action: "stay" as const };
     const closed = st !== null && (st.status === "Completed" || st.status === "Rejected");
-    let action: "stop" | "reject" | "sendback" | "stay" = t.action === "reject" ? "reject" : t.action === "stay" && st !== null ? "stay" : "stop";
+    let action: Action = t.action === "reject" || t.action === "withdraw" ? t.action : t.action === "stay" && st !== null ? "stay" : "stop";
     let to = action === "stop" ? landingPhase(ch.flow, t) : from;
     if (action === "stop" && to < 0) to = from;
     if (action === "stop" && to < from) action = "sendback";
-    if (closed && (action === "reject" || to !== from)) {
-      if (st?.status === "Rejected" && action === "reject") action = "stay"; // already rejected: a retry has nothing left to do
+    const ends = action === "reject" || action === "withdraw";
+    if (closed && (ends || to !== from)) {
+      if (st?.status === "Rejected" && ends) action = "stay"; // already rejected or withdrawn: a retry has nothing left to do
       else throw new ServiceError("invalid_state", `${ch.label} is ${st?.status === "Completed" ? "closed" : "rejected"} in Kissflow, so it cannot move any more.${progress.tail()}`);
     }
+    // Live (25 Sep, PRM-2026-0176): Kissflow refuses to reject a draft that was never submitted (400 050202). Its own
+    // actions on such a draft are Save, Submit and Discard, and Discard deletes it, which this app never does.
+    if (action === "reject" && st?.status === "Draft")
+      throw new ServiceError("invalid_state", `Kissflow cannot reject ${ch.label}: it is a draft that was never submitted, and Kissflow ends such a draft only by discarding (deleting) it, which this app never does. Nothing was sent.`);
     plans.set(ch, { from, to, action });
     const pathTo = action === "stop" ? to : from;
     const blocked: string[] = [];
@@ -379,9 +388,16 @@ export async function persistChange(deps: WriterDeps, before: World, after: Worl
   }
 
   async function readProcess(flow: FlowKey, itemId: string): Promise<ProcState> {
-    const aiid = ids.activityInstance.get(itemId);
-    const d = (await call("GET", aiid !== undefined ? `/process/2/{acc}/${FLOWS[flow].id}/${itemId}/${aiid}?_response_type=full` : `/process/2/{acc}/admin/${FLOWS[flow].id}/${itemId}`)) as Record<string, unknown>;
-    const st = parseState(flow, itemId, d);
+    const get = async (aiid: string | undefined) =>
+      (await call("GET", aiid !== undefined ? `/process/2/{acc}/${FLOWS[flow].id}/${itemId}/${aiid}?_response_type=full` : `/process/2/{acc}/admin/${FLOWS[flow].id}/${itemId}`)) as Record<string, unknown>;
+    const d = await get(ids.activityInstance.get(itemId));
+    let st = parseState(flow, itemId, d);
+    // Live (25 Sep): an item read through an activity instance that has finished (the step this write just submitted)
+    // answers that instance's own _status, "Completed", while the item stands at a later step. So when the answer came
+    // through an instance that is not one of the item's open steps, read it again through the open one.
+    const via = text(d._activity_instance_id);
+    const now = st.contexts[0];
+    if (via !== null && now !== undefined && !st.contexts.some((c) => c.aiid === via)) st = parseState(flow, itemId, await get(now.aiid));
     if (st.contexts[0] !== undefined) ids.activityInstance.set(itemId, st.contexts[0].aiid);
     return st;
   }
@@ -479,7 +495,7 @@ export async function persistChange(deps: WriterDeps, before: World, after: Worl
 
   async function writeProcess(ch: RowChange): Promise<void> {
     const P = FLOWS[ch.flow].id;
-    const plan = plans.get(ch) as { from: number; to: number; action: "stop" | "reject" | "sendback" | "stay" };
+    const plan = plans.get(ch) as { from: number; to: number; action: Action };
     const ph = phases(ch.flow);
     let st = states.get(ch) ?? null;
     let stepName: string | null = st?.contexts[0]?.step ?? (ph[0] as StepDef[])[0]?.name ?? null;
@@ -530,9 +546,33 @@ export async function persistChange(deps: WriterDeps, before: World, after: Worl
         if (ctx === undefined) return;
         stepName = ctx.step;
         sentNow = [];
-        await call("POST", `/process/2/{acc}/${P}/${itemId}/${ctx.aiid}/reject`, { Comment: ch.comment ?? "Rejected." });
+        // The documented body is { Note } (Kissflow API reference, "Reject an item"); a { Comment } body is accepted and dropped.
+        await call("POST", `/process/2/{acc}/${P}/${itemId}/${ctx.aiid}/reject`, { Note: ch.comment ?? "Rejected." });
         progress.note(`${ch.label} rejected at ${ctx.step}`);
         report.steps.push(`${ch.label}: rejected at ${ctx.step}`);
+        st = await readProcess(ch.flow, itemId);
+        return;
+      }
+      if (plan.action === "withdraw") {
+        for (const ctx of open()) await fill(ctx, false);
+        const first = open()[0];
+        if (st.status === "Draft" && first !== undefined) {
+          // Kissflow offers a never-submitted draft only Save, Submit and Discard, and Discard deletes it. Nothing is
+          // deleted here: the initiator submits the draft and withdraws it at once, so it ends Withdrawn, with the note.
+          await fill(first, true);
+          stepName = first.step;
+          sentNow = [];
+          await call("POST", `/process/2/{acc}/${P}/${itemId}/${first.aiid}/submit`, {});
+          progress.note(`${ch.label} submitted at ${first.step} to be withdrawn`);
+          st = await readProcess(ch.flow, itemId);
+        }
+        stepName = open()[0]?.step ?? stepName;
+        sentNow = [];
+        // ASSUMPTION (Kissflow's own web client, process module withdrawForm): the initiator's withdraw is
+        // POST …/{item}/withdraw { Note }, with no activity instance in the path. kf:contract checks it on a [TEST] item.
+        await call("POST", `/process/2/{acc}/${P}/${itemId}/withdraw`, { Note: ch.comment ?? "Withdrawn." });
+        progress.note(`${ch.label} withdrawn`);
+        report.steps.push(`${ch.label}: withdrawn at ${stepName ?? "?"}`);
         st = await readProcess(ch.flow, itemId);
         return;
       }
@@ -543,8 +583,13 @@ export async function persistChange(deps: WriterDeps, before: World, after: Worl
         if (ctx === undefined) return;
         stepName = ctx.step;
         sentNow = [];
-        // ASSUMPTION: the REST twin of the SDK's sendbackItem({stepId, comment}); kf:contract checks it on a [TEST] item.
-        await call("POST", `/process/2/{acc}/${P}/${itemId}/${ctx.aiid}/sendback`, { Comment: ch.comment ?? "Sent back.", Step: toStep });
+        // Kissflow's own web client: GET …/{aiid}/sendback/path lists the steps this one may send back to (each a past
+        // activity instance), then POST …/{aiid}/sendback { Note, _id: that instance }. A step name instead answers 500.
+        const path = (await call("GET", `/process/2/{acc}/${P}/${itemId}/${ctx.aiid}/sendback/path`)) as { SendBackPath?: Array<{ _id?: unknown; Name?: unknown }> } | null;
+        const back = (path?.SendBackPath ?? []).filter((s) => s.Name === toStep && typeof s._id === "string").at(-1);
+        if (back === undefined)
+          throw new ServiceError("invalid_state", `Kissflow does not offer ${toStep} as a step to send ${ch.label} back to from ${ctx.step}; it was not sent back.${progress.tail()}`);
+        await call("POST", `/process/2/{acc}/${P}/${itemId}/${ctx.aiid}/sendback`, { Note: ch.comment ?? "Sent back.", _id: back._id });
         progress.note(`${ch.label} sent back to ${toStep}`);
         report.steps.push(`${ch.label}: sent back ${ctx.step} → ${toStep}`);
         st = await readProcess(ch.flow, itemId);
@@ -603,6 +648,8 @@ export async function persistChange(deps: WriterDeps, before: World, after: Worl
         const stepNow = st.status === "Completed" ? "Closed" : (st.contexts[0]?.step ?? "");
         hidden = new Set(Object.keys(w?.sent ?? {}).filter((f) => st.status !== "Completed" && permAt(ch.flow, stepNow, f) === "Hidden"));
         if (plan?.action === "reject" && st.status !== "Rejected") throw new ServiceError("invalid_state", `Kissflow still shows ${ch.label} as ${st.status}, not rejected; the screen was not updated.`);
+        if (plan?.action === "withdraw" && (text(st.fields._status) ?? "").toLowerCase() !== "withdrawn")
+          throw new ServiceError("invalid_state", `Kissflow shows ${ch.label} as ${text(st.fields._status) ?? st.status}, not withdrawn; the screen was not updated.${progress.tail()}`);
         if (plan?.action === "stop" && t !== undefined && t !== null && t.step !== "" && st.status !== "Rejected") {
           const ok = t.step === "Closed" ? st.status === "Completed" : st.contexts.some((c) => c.step === t.step);
           if (!ok) throw new ServiceError("invalid_state", `Kissflow shows ${ch.label} at ${stepNow || st.status}, not at ${t.step}; the screen was not updated.`);

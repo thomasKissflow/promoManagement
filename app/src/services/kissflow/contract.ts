@@ -279,9 +279,15 @@ export async function runContract(transport: KfTransport, opts: { offsetMs: numb
       const path = aiid !== undefined ? `/process/2/{acc}/${FLOWS[it.flow].id}/${itemId}/${aiid}?_response_type=full` : `/process/2/{acc}/admin/${FLOWS[it.flow].id}/${itemId}`;
       const d = (await transport.api("GET", path)) as { _status?: string; _current_context?: Array<{ _context_activity_instance_id?: string }> };
       const status = String(d._status ?? "").toLowerCase();
+      // An open step in the context is what counts: read through a finished instance, an open item says "Completed".
       const open = d._current_context?.[0]?._context_activity_instance_id;
-      if (status === "completed" || status === "rejected" || open === undefined) continue;
-      await transport.api("POST", `/process/2/{acc}/${FLOWS[it.flow].id}/${itemId}/${open}/reject`, { Comment: "[TEST] kf:contract clean-up" });
+      if (status === "rejected" || status === "withdrawn") continue;
+      if (open === undefined) {
+        // A never-submitted draft cannot be rejected; Kissflow ends it only by deleting it, which the run never does.
+        if (status === "draft") rejected.push(`${FLOWS[it.flow].name} ${it.key}: left as a [TEST] draft (Kissflow ends a draft only by deleting it)`);
+        continue;
+      }
+      await transport.api("POST", `/process/2/{acc}/${FLOWS[it.flow].id}/${itemId}/${open}/reject`, { Note: "[TEST] kf:contract clean-up" });
       rejected.push(`${FLOWS[it.flow].name} ${it.key}`);
     } catch (e) {
       rejected.push(`${FLOWS[it.flow].name} ${it.key}: not rejected (${e instanceof Error ? e.message : String(e)})`);

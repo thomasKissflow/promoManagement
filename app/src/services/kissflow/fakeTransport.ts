@@ -3,15 +3,19 @@
 // gives, so the write side can be built and proven offline:
 //   dataform  POST …/batch (create with _is_created, update with _id) · GET …/{item} · POST …/allitems/list
 //   process   POST …/{P} (create at the StartEvent) · POST …/{item}/{aiid} (the assignee's update) · …/submit ·
-//             …/reject {Comment} · …/sendback {Comment, Step} · GET …/{item}/{aiid}?_response_type=full
+//             …/reject {Note} · GET …/sendback/path · …/sendback {Note, _id} · POST …/{item}/withdraw {Note} ·
+//             GET …/{item}/{aiid}?_response_type=full
 //   board     POST /case/…/{C} (create) · GET/POST …/{item} (read, update) · POST …/{item}/{fromStatus}/move
 // Refusals it reproduces: a field the step does not let you edit (400 PermissionDeniedToUpdate), a step-Mandatory
 // field while D22 is pending (the same 400, the live behaviour), a Mandatory field left blank at submit
 // (400 FormValidationError), a DateTime with milliseconds, an unknown field (FieldNotFound), a bare-string reference,
-// and a stale activity instance. Steps advance by the blueprint: parallel arms join, conditional steps are skipped.
+// a stale activity instance, a reject of a never-submitted draft (400 050202), and a send-back whose target is not a
+// past step on the item's send-back path (500 processError). As live, an item read through an activity instance that
+// has finished answers that instance's own _status ("Completed"), and a draft shows no step in _current_context.
+// Steps advance by the blueprint: parallel arms join, conditional steps run only when their condition holds.
 // It seeds itself from a World through the forward map (as seeding would), or from raw rows (the seeding payloads).
 import type { World } from "@/domain/types";
-import { blueprintOf, fieldType, hasField, NEVER_WRITTEN, permAt, phases, stepRuns, type StepDef } from "./blueprint";
+import { blueprintOf, fieldType, hasField, NEVER_WRITTEN, permAt, phaseOf, phases, stepRuns, type StepDef } from "./blueprint";
 import { FLOW_LIST, FLOWS, type FlowDef, type FlowKey } from "./flows";
 import { designView, disputeStatusName, forwardWorld, PROCESS_COLLECTION, processTarget, type KfValue } from "./forward";
 import { businessIdOf, personIdFor, type KfIdMap } from "./inverse";
@@ -27,10 +31,13 @@ interface Item {
   flow: FlowKey;
   fields: Record<string, unknown>;
   /** Process items. */
-  status?: "Draft" | "InProgress" | "Completed" | "Rejected";
+  status?: "Draft" | "InProgress" | "Completed" | "Rejected" | "Withdrawn";
   phase?: number;
   contexts?: Context[];
-  comments?: string[];
+  /** Activity instances the item has left: steps submitted or sent back from, and conditional steps skipped. */
+  past?: Array<{ aiid: string; step: string; state: "Completed" | "Skipped" }>;
+  /** Reject, send-back and withdraw notes, as live keeps them in _note. */
+  notes?: Array<{ Note: string | null; Type: string }>;
   /** Board cards. */
   statusName?: string;
   createdAt: string;
@@ -124,10 +131,22 @@ export function createFakeKissflow(opts: FakeOptions = {}): FakeKissflow & { see
 
   // ── process steps ────────────────────────────────────────────────────────────────────────────────────────────────
   const ctxs = (flow: FlowKey, phase: number): Context[] => (phases(flow)[phase] ?? []).map((s) => ({ step: s.name, aiid: newId("Ai"), done: false }));
+  /** The item leaves its current steps: their activity instances stay readable, as finished ones. */
+  const retire = (it: Item) => {
+    it.past = [...(it.past ?? []), ...(it.contexts ?? []).map((c) => ({ aiid: c.aiid, step: c.step, state: "Completed" as const }))];
+  };
+  /** A seeded item was walked to its phase: the steps before it are finished (or skipped, when their condition failed). */
+  const walked = (it: Item, upTo: number) => {
+    it.past = phases(it.flow).slice(0, upTo).flatMap((ph) => ph.map((s) => ({ aiid: newId("Ai"), step: s.name, state: stepRuns(s, it.fields) ? ("Completed" as const) : ("Skipped" as const) })));
+  };
   function enterPhase(it: Item, from: number): void {
     const ph = phases(it.flow);
+    retire(it);
     let k = from;
-    while (k < ph.length - 1 && (ph[k] as StepDef[]).every((s) => !stepRuns(s, it.fields))) k++;
+    while (k < ph.length - 1 && (ph[k] as StepDef[]).every((s) => !stepRuns(s, it.fields))) {
+      for (const s of ph[k] as StepDef[]) it.past = [...(it.past ?? []), { aiid: newId("Ai"), step: s.name, state: "Skipped" }];
+      k++;
+    }
     if (k >= ph.length - 1) {
       it.phase = ph.length - 1;
       it.status = "Completed";
@@ -140,8 +159,18 @@ export function createFakeKissflow(opts: FakeOptions = {}): FakeKissflow & { see
   }
   function current(it: Item, aiid: string): Context {
     const c = (it.contexts ?? []).find((x) => x.aiid === aiid && !x.done);
-    if (c === undefined || it.status === "Completed" || it.status === "Rejected") throw err(400, "PermissionDenied", "You do not have permission to submit/update this item anymore", "KISSFLOW_ERROR_050302");
+    if (c === undefined || it.status === "Completed" || it.status === "Rejected" || it.status === "Withdrawn") throw err(400, "PermissionDenied", "You do not have permission to submit/update this item anymore", "KISSFLOW_ERROR_050302");
     return c;
+  }
+  /** Live (25 Sep, PRM-2026-0176): a reject of a draft that was never submitted is refused. */
+  const refuseDraft = (it: Item) => {
+    if (it.status === "Draft") throw err(400, "ValidationExceptions", "You don't have permission to submit this item anymore.", "KISSFLOW_ERROR_050202");
+  };
+  /** The steps a send-back may target (GET …/sendback/path): the latest finished instance of each earlier step. */
+  function sendBackPath(it: Item): Array<{ _id: string; _activity_id: string; Name: string }> {
+    const latest = new Map<string, string>();
+    for (const p of it.past ?? []) if (p.state === "Completed" && phaseOf(it.flow, p.step) < (it.phase ?? 0)) latest.set(p.step, p.aiid);
+    return [...latest].sort(([a], [b]) => phaseOf(it.flow, a) - phaseOf(it.flow, b)).map(([step, aiid]) => ({ _id: aiid, _activity_id: `Activity_${step.replace(/\W/g, "").toLowerCase()}`, Name: step }));
   }
   function checkStepWrite(it: Item, step: string, body: Record<string, unknown>): void {
     const refused: string[] = [];
@@ -154,14 +183,34 @@ export function createFakeKissflow(opts: FakeOptions = {}): FakeKissflow & { see
     }
     if (refused.length > 0) throw err(400, "PermissionDeniedToUpdate", `You do not have permission to update the fields ${refused.join(", ")}`, "KISSFLOW_ERROR_050313");
   }
-  function processView(it: Item): KfRow {
+  /**
+   * One process item as Kissflow answers it. `via` is the activity instance it is read through (undefined: a list row;
+   * null: the admin read, which names none). Live (25 Sep): through a finished instance other than the StartEvent the
+   * answer carries that instance's own _status, "Completed", with the item's real step in _current_step and
+   * _current_context; through a skipped instance it is refused.
+   */
+  function processView(it: Item, via?: string | null): KfRow {
     const open = (it.contexts ?? []).filter((c) => !c.done);
     const step = it.status === "Completed" ? "Closed" : (open[0]?.step ?? it.contexts?.[0]?.step ?? "");
     const hidden = new Set(Object.keys(it.fields).filter((f) => it.status !== "Completed" && permAt(it.flow, step, f) === "Hidden"));
+    let status: string = it.status ?? "";
+    let aiid: string | undefined = open[0]?.aiid ?? it.contexts?.[0]?.aiid ?? "";
+    if (via === null) aiid = undefined;
+    else if (via !== undefined) {
+      const mine = (it.contexts ?? []).find((c) => c.aiid === via);
+      const gone = (it.past ?? []).find((c) => c.aiid === via);
+      if (mine === undefined && gone === undefined) throw err(404, "DocumentNotFound", `The item, ${via}, could not be located within ActivityInstance.`, "KISSFLOW_ERROR_01015");
+      if (gone?.state === "Skipped") throw err(400, "ValidationExceptions", "This step was skipped for the item", "KISSFLOW_ERROR_050202");
+      aiid = via;
+      const finished = mine?.done === true || gone !== undefined;
+      if (finished && (mine ?? gone)?.step !== phases(it.flow)[0]?.[0]?.name) status = "Completed";
+    }
     return {
-      _id: it._id, ...Object.fromEntries(Object.entries(it.fields).filter(([k]) => !hidden.has(k))), _status: it.status, _current_step: step, _created_at: it.createdAt,
-      _activity_instance_id: open[0]?.aiid ?? it.contexts?.[0]?.aiid ?? "",
-      _current_context: open.map((c) => ({ _context_current_step: c.step, _context_activity_instance_id: c.aiid, NodeType: "UserTask" }))
+      _id: it._id, ...Object.fromEntries(Object.entries(it.fields).filter(([k]) => !hidden.has(k))), _status: status, _current_step: step, _created_at: it.createdAt,
+      ...(aiid !== undefined ? { _activity_instance_id: aiid } : {}),
+      // A draft names no step or instance in its context (live); the step and instance are the top-level fields.
+      _current_context: it.status === "Draft" ? [{ _status: "Draft" }] : open.map((c) => ({ _context_current_step: c.step, _context_activity_instance_id: c.aiid, NodeType: "UserTask" })),
+      ...(it.notes !== undefined && it.notes.length > 0 ? { _note: it.notes } : {})
     };
   }
   const listRow = (it: Item): KfRow => {
@@ -176,7 +225,7 @@ export function createFakeKissflow(opts: FakeOptions = {}): FakeKissflow & { see
     const all = path.split("/").filter(Boolean); // [family, "2", acc, flowId, ...]
     // The admin read of one process item (GET /process/2/{acc}/admin/{P}/{item}) answers like the assignee read.
     const seg = all[0] === "process" && all[3] === "admin" && method === "GET" ? [...all.slice(0, 3), all[4] ?? "", all[5] ?? "", "Ai-admin"] : all;
-    const [family, , , flowId, a, b, c] = seg;
+    const [family, , , flowId, a, b, c, d] = seg;
     if (family === "form" && flowId !== undefined) {
       const flow = flowOf(flowId);
       if (method === "POST" && a === "batch") {
@@ -215,10 +264,16 @@ export function createFakeKissflow(opts: FakeOptions = {}): FakeKissflow & { see
       }
       const it = a === undefined ? undefined : items.get(a);
       if (it === undefined || it.flow !== flow) throw err(404, "DocumentNotFound", `No item ${a ?? ""}`);
-      if (method === "GET" && b !== undefined && c === undefined) {
-        // Any activity instance of the item reads it (a stale one too, as live): the item answers with its current context.
-        if (!String(b).startsWith("Ai")) throw err(404, "DocumentNotFound", `No activity ${b}`);
-        return processView(it);
+      if (method === "GET" && b !== undefined && c === undefined) return processView(it, b === "Ai-admin" ? null : b);
+      if (method === "POST" && b === "withdraw" && c === undefined) {
+        // The initiator's withdraw (Kissflow's web client: POST …/{item}/withdraw {Note}). ASSUMPTION: a never-submitted
+        // draft is refused as the reject refuses it; Kissflow offers a draft only Save, Submit and Discard.
+        refuseDraft(it);
+        if (it.status !== "InProgress") throw err(400, "PermissionDenied", "You do not have permission to submit/update this item anymore", "KISSFLOW_ERROR_050302");
+        const note = (body as { Note?: unknown } | undefined)?.Note;
+        it.status = "Withdrawn";
+        it.notes = [...(it.notes ?? []), { Note: typeof note === "string" && note.trim() !== "" ? note : null, Type: "withdraw" }];
+        return { Success: "Withdrawn successfully" };
       }
       if (method === "POST" && b !== undefined && c === undefined) {
         const ctx = current(it, b);
@@ -235,22 +290,29 @@ export function createFakeKissflow(opts: FakeOptions = {}): FakeKissflow & { see
         return { success: "Submitted successfully" };
       }
       if (method === "POST" && b !== undefined && c === "reject") {
+        refuseDraft(it);
         current(it, b);
-        const comment = (body as { Comment?: unknown } | undefined)?.Comment;
-        if (typeof comment !== "string" || comment.trim() === "") throw err(400, "FormValidationError", "A reject needs a comment", "KISSFLOW_ERROR_050312");
+        // Live keeps { Note } as the reject note; any other key (a { Comment }) is accepted and dropped (Note: null).
+        const note = (body as { Note?: unknown } | undefined)?.Note;
         it.status = "Rejected";
-        it.comments = [...(it.comments ?? []), comment];
+        it.notes = [...(it.notes ?? []), { Note: typeof note === "string" && note.trim() !== "" ? note : null, Type: "reject" }];
         return { Success: "Rejected successfully" };
       }
-      if (method === "POST" && b !== undefined && c === "sendback") {
+      if (method === "GET" && b !== undefined && c === "sendback" && d === "path") {
+        const ctx = current(it, b);
+        return { _id: ctx.aiid, Name: ctx.step, SendBackPath: sendBackPath(it) };
+      }
+      if (method === "POST" && b !== undefined && c === "sendback" && d === undefined) {
         current(it, b);
-        const { Comment, Step } = (body ?? {}) as { Comment?: unknown; Step?: unknown };
-        const to = phases(flow).findIndex((ph) => ph.some((s) => s.name === Step));
-        if (typeof Comment !== "string" || Comment.trim() === "" || to < 0 || to >= (it.phase ?? 0)) throw err(400, "FormValidationError", "A send-back needs a comment and an earlier step");
-        it.comments = [...(it.comments ?? []), Comment];
-        it.phase = to;
-        it.status = to === 0 ? "Draft" : "InProgress";
-        it.contexts = ctxs(flow, to);
+        const { Note, _id } = (body ?? {}) as { Note?: unknown; _id?: unknown };
+        const back = sendBackPath(it).find((s) => s._id === _id);
+        // Live (25 Sep, PRM-2026-0175): a body without a send-back path instance ({ Comment, Step }) answers 500.
+        if (back === undefined) throw err(500, "processError", "An unexpected error has occurred. Please contact our support team.", "process");
+        retire(it);
+        it.notes = [...(it.notes ?? []), { Note: typeof Note === "string" && Note.trim() !== "" ? Note : null, Type: "sendback" }];
+        it.phase = phaseOf(flow, back.Name);
+        it.status = "InProgress";
+        it.contexts = ctxs(flow, it.phase);
         return { Success: "Sent back successfully" };
       }
     }
@@ -384,6 +446,7 @@ export function createFakeKissflow(opts: FakeOptions = {}): FakeKissflow & { see
           const k = Math.max(0, ph.findIndex((p) => p.some((s) => s.name === target.step)));
           it.phase = k;
           it.contexts = k === ph.length - 1 ? [] : ctxs(row.flow, k);
+          walked(it, k);
           it.status = target.reject ? "Rejected" : k === ph.length - 1 ? "Completed" : k === 0 ? "Draft" : "InProgress";
         }
       }
@@ -398,9 +461,10 @@ export function createFakeKissflow(opts: FakeOptions = {}): FakeKissflow & { see
           if (FLOWS[flow].family === "process") {
             const st = String(r._status ?? "Draft");
             const k = Math.max(0, phases(flow).findIndex((p) => p.some((s) => s.name === r._current_step)));
-            it.status = /complete/i.test(st) ? "Completed" : /reject|withdraw/i.test(st) ? "Rejected" : /draft/i.test(st) ? "Draft" : "InProgress";
+            it.status = /complete/i.test(st) ? "Completed" : /reject/i.test(st) ? "Rejected" : /withdraw/i.test(st) ? "Withdrawn" : /draft/i.test(st) ? "Draft" : "InProgress";
             it.phase = it.status === "Completed" ? phases(flow).length - 1 : k;
             it.contexts = it.status === "Completed" ? [] : ctxs(flow, k);
+            walked(it, it.phase);
           }
         }
       }

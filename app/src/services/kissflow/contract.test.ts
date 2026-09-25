@@ -19,6 +19,9 @@ describe("the kf:contract run, on the simulated Kissflow", () => {
     expect(fake.calls.every((c) => c.method !== ("DELETE" as never))).toBe(true);
     const p1 = fake.rows("promotion").find((r) => String(r.Promotion_Title).startsWith("[TEST] Contract promotion "));
     expect(p1).toMatchObject({ _status: "Completed" });
-    expect(fake.rows("promotion").find((r) => String(r.Promotion_Title).startsWith("[TEST] Contract draft to discard"))).toMatchObject({ _status: "Rejected" });
+    // The agent's discarded draft ends Withdrawn in Kissflow (submitted, then withdrawn by its initiator), never deleted.
+    expect(fake.rows("promotion").find((r) => String(r.Promotion_Title).startsWith("[TEST] Contract draft to discard"))).toMatchObject({ _status: "Withdrawn" });
+    // The rejects carry their note as Kissflow's { Note }.
+    expect(fake.rows("promotion").find((r) => String(r.Promotion_Title).startsWith("[TEST] Contract promotion to reject"))).toMatchObject({ _status: "Rejected", _note: [{ Note: "[TEST] rejected by the contract run", Type: "reject" }] });
   });
 });
