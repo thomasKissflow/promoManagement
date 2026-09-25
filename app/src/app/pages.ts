@@ -38,6 +38,9 @@ export const PAGES: Record<string, LazyExoticComponent<ComponentType>> = {
   "admin/agents": lazy(() => import("@/screens/admin/AgentConsole"))
 };
 
+/** Presenter-only developer routes (App.tsx mounts them behind PresenterOnly). */
+export const DEV_PATHS = ["/dev/gallery", "/dev/data", "/dev/throw"] as const;
+
 /**
  * Record screens keyed "role/slug": the record opened from that nav page at /:role/:slug/:id, e.g.
  *   "claims/inbox" → ClaimRecord at #/claims/inbox/DN-PG-2291. A missing entry renders the record placeholder.

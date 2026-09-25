@@ -8,6 +8,7 @@ import { useMediaQuery } from "@/lib/useMediaQuery";
 import { AskPanel } from "./AskPanel";
 import { CommandPalette } from "./CommandPalette";
 import { DemoClockBar } from "./DemoClockBar";
+import { useGuided } from "./GuidedDemo";
 import type { PaletteItem } from "./palette";
 import { Rail } from "./Rail";
 import { TopBar } from "./TopBar";
@@ -44,9 +45,11 @@ export function Shell({ role, page, children }: { role: RoleKey; page: NavPage; 
   const items = usePaletteItems(role);
   const openSearch = useCallback(() => setSearchOpen(true), []);
   useCommandK(openSearch);
-  const collapsed = narrow || collapsedPref;
+  // While the presenter's full guide is docked beside a screen narrower than 1600px, the rail folds so the page keeps its width.
+  const foldRail = useGuided()?.foldRail === true;
+  const collapsed = narrow || collapsedPref || foldRail;
   return (
-    <div className="flex h-dvh overflow-hidden bg-bg">
+    <div className="flex h-[var(--app-vh,100dvh)] overflow-hidden bg-bg">
       <a
         href="#main"
         onClick={(e) => {
@@ -57,7 +60,7 @@ export function Shell({ role, page, children }: { role: RoleKey; page: NavPage; 
       >
         Skip to content
       </a>
-      <Rail role={role} collapsed={collapsed} canToggle={!narrow} onToggle={() => { if (!narrow) setCollapsedPref(!collapsedPref); }} />
+      <Rail role={role} collapsed={collapsed} canToggle={!narrow && !foldRail} onToggle={() => { if (!narrow && !foldRail) setCollapsedPref(!collapsedPref); }} />
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar meta={ROLES[role]} page={page} askOpen={askOpen} onToggleAsk={() => setAskOpen(!askOpen)} onOpenSearch={openSearch} />
         <DemoClockBar />

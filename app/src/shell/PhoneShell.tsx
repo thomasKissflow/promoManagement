@@ -6,6 +6,7 @@ import { cn } from "@/lib/cn";
 import { ThemeToggle } from "@/ui/ThemeToggle";
 import { CommandPalette } from "./CommandPalette";
 import { DemoClockBar } from "./DemoClockBar";
+import { GuideButton } from "./GuideButton";
 import { PresenterMenu } from "./PresenterMenu";
 import { useCommandK, usePaletteItems } from "./Shell";
 
@@ -17,7 +18,7 @@ export function PhoneShell({ role, page, children }: { role: RoleKey; page: NavP
   const openSearch = useCallback(() => setSearchOpen(true), []);
   useCommandK(openSearch);
   return (
-    <div className="min-h-dvh bg-surface sm:py-6">
+    <div className="min-h-[var(--app-vh,100dvh)] bg-surface sm:py-6">
       <a
         href="#main"
         onClick={(e) => {
@@ -33,13 +34,15 @@ export function PhoneShell({ role, page, children }: { role: RoleKey; page: NavP
           <div className="flex-1">
             <PresenterMenu role={role} tone="plain" />
           </div>
+          <GuideButton />
           <ThemeToggle />
         </div>
       )}
-      <div className="mx-auto flex h-dvh w-full max-w-[390px] flex-col overflow-hidden bg-bg sm:h-[844px] sm:rounded-[28px] sm:border sm:border-border">
-        <header className="flex h-12 shrink-0 items-center border-b border-border px-4">
+      <div className="mx-auto flex h-[var(--app-vh,100dvh)] w-full max-w-[390px] flex-col overflow-hidden bg-bg sm:h-[844px] sm:rounded-[28px] sm:border sm:border-border">
+        <header className="flex h-12 shrink-0 items-center gap-2 border-b border-border px-4">
           <h1 className="text-md font-semibold">{page.label}</h1>
-          <span className="ml-auto text-xs text-muted">{ROLES[role].person}</span>
+          <span className="ms-auto text-xs text-muted">{ROLES[role].person}</span>
+          {presenter && <GuideButton className="sm:hidden" />}
         </header>
         <DemoClockBar />
         <main id="main" tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto focus:outline-none">

@@ -1,0 +1,241 @@
+// The presenter's guided demo (2F), as data: Acts 1–9, the Close and the side trips from product/STORYLINE.md, each
+// beat with the role and page it lands on, its talking point (the storyline shortened to 1–2 sentences) and the act's
+// "shows" line. guided.logic.test.ts checks that every target is a registered screen, so a renamed page fails a test,
+// not the demo.
+import type { RoleKey } from "@/domain/types";
+
+/** Where a Go button lands: a role's page or record (the role switches with it), or a presenter-only dev page. */
+export type GuidedTarget =
+  | { kind: "page"; role: RoleKey; page: string; record?: string; query?: string; detail?: string }
+  | { kind: "dev"; path: "/dev/data"; label: string };
+
+/** What Go does before it lands. Act 9's fast-forward reuses E5's presenter mechanism (fieldActivity.logic). */
+export type GuidedAction = "act9-fast-forward";
+
+export interface GuidedBeat {
+  id: string;
+  /** Short name of the beat, e.g. "Faisal replies". */
+  name: string;
+  target: GuidedTarget;
+  talkingPoint: string;
+  /** Something the presenter must do or avoid on stage. */
+  note?: string;
+  action?: GuidedAction;
+}
+
+export interface GuidedScene {
+  id: string;
+  kind: "act" | "close" | "side";
+  /** "Act 1", "Close" or "Side trip". */
+  label: string;
+  title: string;
+  /** Stage time from STORYLINE, e.g. "2 min". */
+  time: string | null;
+  /** ★ in STORYLINE: an optional act. */
+  optional: boolean;
+  /** The act's "Shows" line from STORYLINE; null where the storyline has none (Act 8). */
+  shows: string | null;
+  beats: GuidedBeat[];
+}
+
+const RH = "PRM-2027-0007";
+
+export const GUIDED_SCENES: GuidedScene[] = [
+  {
+    id: "act-1", kind: "act", label: "Act 1", title: "Where's the money?", time: "2 min", optional: false,
+    shows: "Control over the whole trade spend in one screen; agents doing the work while people slept.",
+    beats: [
+      {
+        id: "act-1", name: "Hessa's cockpit", target: { kind: "page", role: "executive", page: "cockpit" },
+        talkingPoint: "The four pilot metrics live from records, and the agents' overnight work: 6 deductions read, 9 lines settled for AED 486K, 2 sent to the exception queue. Ask which retailer over-claimed most: Palmgate, then drill into its Summer Chill deduction."
+      }
+    ]
+  },
+  {
+    id: "act-2", kind: "act", label: "Act 2", title: "Prove this deduction is wrong", time: "4 min", optional: false,
+    shows: "Evidence gates money; line-by-line validation; the agent's work is visible and can be reversed.",
+    beats: [
+      {
+        id: "act-2", name: "Mariam's deduction", target: { kind: "page", role: "claims", page: "inbox", record: "DN-PG-2291" },
+        talkingPoint: "Palmgate deducted AED 468,200 against 420,000 planned. The Settler already settled 277,400, the evidence gate holds 36,000 for 3 stores without photos, and a 22,800 duplicate is caught: draft the dispute, edit it and send it."
+      }
+    ]
+  },
+  {
+    id: "act-3", kind: "act", label: "Act 3", title: "Settle it without a fight", time: "2 min", optional: false,
+    shows: "The retailer is a user inside the flow; fewer disputes, faster closure.",
+    beats: [
+      {
+        id: "act-3-faisal", name: "Faisal replies", target: { kind: "page", role: "retail", page: "desk" },
+        talkingPoint: "Faisal sees the dispute with the evidence already attached. He accepts the duplicate and 2 of the 3 stores, and sends a staff photo for Palmgate Motor City."
+      },
+      {
+        id: "act-3-mariam", name: "Mariam settles", target: { kind: "page", role: "claims", page: "disputes", record: "DSP-2026-031" },
+        talkingPoint: "Mariam checks Faisal's photo and accepts it, resolves both disputes and approves the settlement: AED 58,800 disputed, 46,800 recovered, 12,000 accepted, caught before payment."
+      }
+    ]
+  },
+  {
+    id: "act-4", kind: "act", label: "Act 4", title: "Show me what my support bought", time: "2 min", optional: true,
+    shows: "One record proves both sides; the brand owner's trust.",
+    beats: [
+      {
+        id: "act-4-mariam", name: "The claim pack", target: { kind: "page", role: "claims", page: "claim-packs", record: "CP-2026-014" },
+        talkingPoint: "The Principal Reporter built Summer Chill's claim pack: spend by mechanic, 100% of spend with evidence, photos per store and the sell-out uplift. Mariam submits it to Halden."
+      },
+      {
+        id: "act-4-daniel", name: "Daniel confirms", target: { kind: "page", role: "principal", page: "overview" },
+        talkingPoint: "Daniel reviews the pack in his view and confirms it; the statement of account is generated and he records the payment proof."
+      }
+    ]
+  },
+  {
+    id: "act-5", kind: "act", label: "Act 5", title: "Was the lift real?", time: "2 min", optional: false,
+    shows: "Learning feeds the next decision automatically, but a human decides.",
+    beats: [
+      {
+        id: "act-5", name: "Summer Chill's review", target: { kind: "page", role: "trade", page: "reviews", record: "PRM-2026-0142" },
+        talkingPoint: "Uplift over a seasonal baseline, computed in code: +33.94% gross, net 7,610.96 cases after cannibalisation and the post-promo dip. Display returned 21.35 incremental cases per AED 1,000 against 15.97 for price-off; open the next-cycle draft."
+      }
+    ]
+  },
+  {
+    id: "act-6", kind: "act", label: "Act 6", title: "Build it right the first time", time: "3 min", optional: false,
+    shows: "Nothing drafts outside an envelope; the budget is checked before approval.",
+    beats: [
+      {
+        id: "act-6", name: "Rania builds Ramadan", target: { kind: "page", role: "trade", page: "new", record: RH },
+        talkingPoint: "The planner's draft, with a forecast range and its drivers. The budget bar takes Halden FY27 H1 to 97% and the Budget Guardian proposes moving AED 40,000; the bounce predictor flags Al Ain and Ras Al Khaimah without targets, so fix them and submit."
+      }
+    ]
+  },
+  {
+    id: "act-7", kind: "act", label: "Act 7", title: "Two keys, the right authority", time: "3 min", optional: false,
+    shows: "A two-step approval by authority, context at the point of decision, and governance you can see.",
+    beats: [
+      {
+        id: "act-7-arjun", name: "Arjun's funds step", target: { kind: "page", role: "finance", page: "approvals", record: RH },
+        talkingPoint: "Funds risk is medium: Palmgate requests have run 18% above what was approved, and Act 2's dispute now counts in its dispute rate. Arjun approves with a note; 610K is above the authority threshold, so it routes to the General Manager."
+      },
+      {
+        id: "act-7-tariq", name: "Tariq decides", target: { kind: "page", role: "approver", page: "decisions", record: RH },
+        talkingPoint: "Tariq reads the one-screen approval brief and the rules verdict, \"Approve with note\", and approves. The plan is locked; a later change needs an authorised revision."
+      }
+    ]
+  },
+  {
+    id: "act-8", kind: "act", label: "Act 8", title: "Terms and readiness", time: "2 min", optional: true,
+    shows: null,
+    beats: [
+      {
+        id: "act-8-terms", name: "Rania sends the terms", target: { kind: "page", role: "trade", page: "promotions", record: RH, query: "tab=terms", detail: "Terms tab" },
+        talkingPoint: "Generate the trade terms in Palmgate's format, in English and Arabic, and send them to Faisal."
+      },
+      {
+        id: "act-8-accept", name: "Faisal commits the slots", target: { kind: "page", role: "retail", page: "terms", record: "TT-2027-0007" },
+        talkingPoint: "Faisal accepts and commits the gondola-end slots: Ramadan Hydration 2027 is Scheduled and the order is recorded to the simulated ERP."
+      },
+      {
+        id: "act-8-readiness", name: "Stock readiness", target: { kind: "page", role: "retail", page: "readiness", record: RH },
+        talkingPoint: "The ERP stock check flags 2 stores short. Faisal confirms quantities, then receipt: Palmgate Deira is 24 cases short, which requests a re-dispatch, and the Deadline Shepherd reminds, then locks.",
+        note: "The receipt form starts at the confirmed cases: type 1,176 at Palmgate Deira to show the 24-case shortfall."
+      }
+    ]
+  },
+  {
+    id: "act-9", kind: "act", label: "Act 9", title: "Proof at the shelf", time: "2 min", optional: false,
+    shows: "Evidence captured where it happens; the claim is protected before it's ever filed.",
+    beats: [
+      {
+        id: "act-9-joel", name: "Joel at the shelf", target: { kind: "page", role: "field", page: "today" }, action: "act9-fast-forward",
+        talkingPoint: "Go moves the demo clock into the Ramadan window, labelled on screen, with simulated field activity. At Palmgate Al Barsha Joel photographs the gondola end (display present, 4 of 5 SKUs, old price tag) and logs the price issue.",
+        note: "In a demo room keep the demo location: do not press \"Use this phone's location\"."
+      },
+      {
+        id: "act-9-rania", name: "Rania's live status", target: { kind: "page", role: "trade", page: "execution" },
+        talkingPoint: "The live status reads \"12 of 14 stores verified; 1 price issue; 1 store not yet visited\", and the Evidence Chaser has already nudged the missing store."
+      }
+    ]
+  },
+  {
+    id: "close", kind: "close", label: "Close", title: "Back to the cockpit", time: "30 s", optional: false,
+    shows: "The loop closed: Summer Chill's proof and lessons became Ramadan's plan.",
+    beats: [
+      {
+        id: "close", name: "Hessa's cockpit again", target: { kind: "page", role: "executive", page: "cockpit" },
+        talkingPoint: "The numbers moved during the demo: disputed value caught before payment, evidence coverage, and Ramadan Hydration 2027 committed inside its envelope at 97%."
+      }
+    ]
+  },
+  {
+    id: "side-agents", kind: "side", label: "Side trip", title: "The agent console", time: null, optional: true,
+    shows: "Every agent's policy, recent runs and confidence thresholds.",
+    beats: [
+      {
+        id: "side-agents", name: "Agent console", target: { kind: "page", role: "admin", page: "agents" },
+        talkingPoint: "Each agent's policy, its runs with the confidence at the time of the run, Run now and Undo. Only the Straight-Through Settler moves money, and only by rules.",
+        note: "Run all agents drafts four more claim packs on the seed: use it only off the story path."
+      }
+    ]
+  },
+  {
+    id: "side-guardian", kind: "side", label: "Side trip", title: "The Budget Guardian off the story path", time: null, optional: true,
+    shows: "The Guardian checks every envelope, not only the one on stage.",
+    beats: [
+      {
+        id: "side-guardian", name: "Guardian alerts", target: { kind: "page", role: "finance", page: "funds" },
+        talkingPoint: "Winter Festival Crisps would take Orchardline FY26 H2 to 95%. The Guardian proposes moving AED 40,000 from Autumn Crisps Display, which brings it to 91.7%, by rules."
+      }
+    ]
+  },
+  {
+    id: "side-kam", kind: "side", label: "Side trip", title: "A brand owner's dispute, routed to the KAM", time: null, optional: true,
+    shows: "A dispute reaches the owner of the account, on an SLA clock.",
+    beats: [
+      {
+        id: "side-kam", name: "Routed to the KAM", target: { kind: "page", role: "trade", page: "workspace" },
+        talkingPoint: "Halden disputes a claim pack; the dispute is routed to Omar Haddad, the key account manager, with its SLA clock on Rania's workspace."
+      }
+    ]
+  },
+  {
+    id: "side-write-off", kind: "side", label: "Side trip", title: "A write-off for a small line", time: null, optional: true,
+    shows: "Small, unrecoverable amounts close on a rule, with an approval on record.",
+    beats: [
+      {
+        id: "side-write-off", name: "Write-off", target: { kind: "page", role: "claims", page: "disputes", record: "DSP-2026-028" },
+        talkingPoint: "Dunefresh could not support AED 3,400 of a loyalty claim; Arjun approved the write-off because it is below the recovery threshold."
+      }
+    ]
+  },
+  {
+    id: "side-arabic", kind: "side", label: "Side trip", title: "Arabic trade terms, right to left", time: null, optional: true,
+    shows: "The partner's own format, in both languages.",
+    beats: [
+      {
+        id: "side-arabic", name: "Arabic terms", target: { kind: "page", role: "retail", page: "terms", record: "TT-2026-0153" },
+        talkingPoint: "Palmgate's terms in English and Arabic side by side, the Arabic set right to left."
+      }
+    ]
+  },
+  {
+    id: "side-excel", kind: "side", label: "Side trip", title: "A second claim format", time: null, optional: true,
+    shows: "One intake reads every retailer's format.",
+    beats: [
+      {
+        id: "side-excel", name: "Dunefresh's Excel claim", target: { kind: "page", role: "claims", page: "inbox", record: "DF-CLM-0612" },
+        talkingPoint: "Dunefresh sends claims as Excel. The same Claim Intake read DF-CLM-0612.xlsx, and the Settler settled it overnight."
+      }
+    ]
+  },
+  {
+    id: "side-data", kind: "side", label: "Side trip", title: "Demo data", time: null, optional: true,
+    shows: "The demo world is anchored to today and resets to its starting state.",
+    beats: [
+      {
+        id: "side-data", name: "Demo data", target: { kind: "dev", path: "/dev/data", label: "Demo data" },
+        talkingPoint: "Record counts per entity, how far the world is shifted and the demo clock. Reset demo is here too."
+      }
+    ]
+  }
+];

@@ -254,7 +254,7 @@ export function GuardianCompare({ g, role, planName }: { g: GuardianView; role: 
           )}
         </div>
         {g.stored === null ? (
-          <p className="rounded-panel border border-dashed border-border p-3 text-sm text-muted">The Budget Guardian has not run on this plan yet. The live check beside this is the rules on today&apos;s records; agent runs on demo data arrive with the agent runtime.</p>
+          <p className="rounded-panel border border-dashed border-border p-3 text-sm text-muted">The Budget Guardian has not run on this plan yet. The live check beside this is the rules on today&apos;s records.</p>
         ) : (
           <div className="space-y-2 rounded-panel border border-border p-3 text-sm">
             <p className="flex flex-wrap items-center gap-x-2 text-muted tabular-nums">

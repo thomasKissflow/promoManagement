@@ -5,6 +5,7 @@ import { formatDateTime } from "@/lib/format";
 import { useNow } from "@/services/clock-context";
 import { useWorldSummary } from "@/services/hooks";
 import { useDemoClock, useServices } from "@/services/provider";
+import { GuideButton } from "@/shell/GuideButton";
 import { Button } from "@/ui/Button";
 import { DataTable } from "@/ui/DataTable";
 import { ErrorState } from "@/ui/ErrorState";
@@ -34,7 +35,9 @@ export default function DataPage() {
       <header className="flex flex-wrap items-center gap-3">
         <h1 className="text-xl font-semibold">Demo data</h1>
         <StatusChip tone="neutral">Simulated · {services.kind} services</StatusChip>
-        <Link to="/" className="ml-auto text-sm text-primary underline">
+        <span className="ms-auto" />
+        <GuideButton />
+        <Link to="/" className="text-sm text-primary underline">
           Back to the app
         </Link>
       </header>

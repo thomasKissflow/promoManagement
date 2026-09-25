@@ -1,6 +1,7 @@
 import * as Tooltip from "@radix-ui/react-tooltip";
-import { lazy, Suspense, useEffect, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, type ComponentType, type LazyExoticComponent, type ReactNode } from "react";
 import { HashRouter, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
+import { GuidedFrame } from "@/shell/GuidedDemo";
 import { PhoneShell } from "@/shell/PhoneShell";
 import { NotFound } from "@/shell/NotFound";
 import { PagePlaceholder } from "@/shell/PagePlaceholder";
@@ -9,13 +10,14 @@ import { Shell } from "@/shell/Shell";
 import { ServicesProvider } from "@/services/provider";
 import { ErrorBoundary } from "@/ui/ErrorBoundary";
 import { PageSkeleton } from "@/ui/Skeleton";
-import { PAGES, RECORD_PAGES } from "./pages";
+import { DEV_PATHS, PAGES, RECORD_PAGES } from "./pages";
 import { findPage, isRoleKey, pagePath, ROLES } from "./roles";
 import { SessionProvider, useSession } from "./session";
 
 const Gallery = lazy(() => import("@/dev/Gallery"));
 const Throw = lazy(() => import("@/dev/Throw"));
 const DataPage = lazy(() => import("@/dev/DataPage"));
+const DEV_SCREENS: Record<(typeof DEV_PATHS)[number], LazyExoticComponent<ComponentType>> = { "/dev/gallery": Gallery, "/dev/data": DataPage, "/dev/throw": Throw };
 
 function Home() {
   const { role } = useSession();
@@ -81,15 +83,18 @@ export function App() {
       <ServicesProvider>
         <Tooltip.Provider delayDuration={300}>
           <HashRouter>
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/dev/gallery" element={<PresenterOnly><DevRoute><Gallery /></DevRoute></PresenterOnly>} />
-              <Route path="/dev/data" element={<PresenterOnly><DevRoute><DataPage /></DevRoute></PresenterOnly>} />
-              <Route path="/dev/throw" element={<PresenterOnly><DevRoute><Throw /></DevRoute></PresenterOnly>} />
-              <Route path="/:role/:page" element={<RoleRoute />} />
-              <Route path="/:role/:page/:id" element={<RoleRoute />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
+            <GuidedFrame>
+              <Routes>
+                <Route path="/" element={<Home />} />
+                {DEV_PATHS.map((path) => {
+                  const Screen = DEV_SCREENS[path];
+                  return <Route key={path} path={path} element={<PresenterOnly><DevRoute><Screen /></DevRoute></PresenterOnly>} />;
+                })}
+                <Route path="/:role/:page" element={<RoleRoute />} />
+                <Route path="/:role/:page/:id" element={<RoleRoute />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </GuidedFrame>
           </HashRouter>
         </Tooltip.Provider>
       </ServicesProvider>
