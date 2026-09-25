@@ -1,10 +1,12 @@
 // The visit on Joel's phone (EXPERIENCE §4.6 "Visit", Act 9): the checklist, the shelf photo with its geofence computed
 // at capture (M4), the AI photo check (F6, live from Phase 7: the model reports what it sees, code decides the verdicts),
-// and a typed update that rules turn into an execution update plus an exception (voice connects in Phase 10).
+// and the update: spoken or typed, read by the model into a structure the presenter confirms (F12, final pass), or read
+// by rules when the model is not used; code turns it into an execution update plus an exception.
 import { executionStatus, geofenceCheck, type GeofenceResult, type LatLng } from "@/domain/engines";
 import type { CheckState, Evidence, EvidenceCheck, EvidenceVerdict, Id, Promotion, Store, StoreVisit, VisitUpdate, World } from "@/domain/types";
 import { shiftIso } from "@/lib/time";
 import { priceReading, type PhotoExpect, type PhotoObservation } from "@/ai/features";
+import { minutesOf, type VoiceIssue, type VoiceUpdate } from "@/ai/voice";
 import type { EvidenceInput } from "@/services/contracts";
 import { photoExpect } from "../shared/aiFacts.logic";
 import { brandHue, nearStore, rangeSize } from "../shared/fieldActivity.logic";
@@ -169,7 +171,7 @@ export function captureInput(v: CaptureView, fix: CaptureFix, checks: PhotoCheck
   };
 }
 
-// ── The update (typed now, voice in Phase 10) ────────────────────────────────
+// ── The update: typed and read by rules when the model is not used ──────────────────────────
 export interface ParsedUpdate {
   issue: EvidenceCheck | null;
   owner: string | null;
@@ -186,7 +188,7 @@ const OWNER = /\b(store manager|shift manager|duty manager|supervisor|manager|re
 const BY_TIME = /\bby\s+(noon|(\d{1,2})(?:[:.](\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?)/i;
 
 /**
- * Rules read the update (the voice model takes this over in Phase 10, calling the same two actions): a problem word
+ * Rules read the update when the model is not used (AI off, no key, a failed call): a problem word
  * with a check it names raises that exception; "by 4 pm" is today's fix-by time in Dubai; "store manager" is who fixes it.
  */
 export function parseUpdate(text: string, asOf: string): ParsedUpdate {
@@ -206,6 +208,23 @@ export function parseUpdate(text: string, asOf: string): ParsedUpdate {
     if (h <= 23 && min <= 59) dueAt = shiftIso(`${asOf.slice(0, 10)}T00:00:00+04:00`, (h * 60 + min) * 60_000);
   }
   return issue === null ? { issue: null, owner: null, dueAt: null } : { issue, owner, dueAt };
+}
+
+// ── The voice update (F12, final pass): the model hears or reads it, code decides what is written ─────────────
+/** The model's issue → the exception check it raises; "other" raises none (it is not one of the photo checks). */
+export const VOICE_CHECK: Record<VoiceIssue, EvidenceCheck | null> = { price: "price", display: "display", sku: "skus", other: null };
+export const VOICE_ISSUE_LABEL: Record<VoiceIssue, string> = { price: "Price tag", display: "Display", sku: "Promoted SKUs", other: "Other" };
+
+/**
+ * Code's reading of a confirmed voice update: the exception check from the model's issue, today's fix-by time in Dubai
+ * from its HH:MM, and who fixes it from the words themselves (the same rule as the typed update).
+ */
+export function voiceToUpdate(v: VoiceUpdate, asOf: string): ParsedUpdate {
+  const issue = v.issue === null ? null : VOICE_CHECK[v.issue];
+  if (issue === null) return { issue: null, owner: null, dueAt: null };
+  const owner = OWNER.exec(v.transcript)?.[1].toLowerCase() ?? null;
+  const dueAt = v.fixBy === null ? null : shiftIso(`${asOf.slice(0, 10)}T00:00:00+04:00`, minutesOf(v.fixBy) * 60_000);
+  return { issue, owner, dueAt };
 }
 
 export const ISSUE_LABEL: Record<EvidenceCheck, string> = { display: "Display issue", skus: "SKU issue", price: "Price issue" };

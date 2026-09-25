@@ -12,11 +12,11 @@ import { EmptyState } from "@/ui/EmptyState";
 import { Panel } from "@/ui/Panel";
 import { PageSkeleton } from "@/ui/Skeleton";
 import { StatusChip } from "@/ui/StatusChip";
-import { AiCard } from "@/ui/signature/AiCard";
 import { RulesChip } from "@/ui/signature/Chips";
 import { DISPUTE_KEYS, disputeView, type DisputeView, type ThreadEntry } from "../shared/disputeView.logic";
 import { DISPUTE_REASON_LABEL, DISPUTE_STATUS_LABEL } from "../shared/labels";
 import { Loaded } from "../shared/Loaded";
+import { StoredPhotoCheck } from "../shared/PartnerPhotoCheck";
 import { recordHref } from "../shared/links";
 import { SavedNote } from "../shared/SavedNote";
 import { ScreenHeader } from "../shared/ScreenHeader";
@@ -62,7 +62,7 @@ function CheckPhoto({ entry }: { entry: ThreadEntry }) {
       <p className="text-sm font-medium">
         {entry.storeName}: the display on this photo needs a person's check
       </p>
-      <AiCard title="AI photo check" state="preview" connectsIn="the final pass" />
+      {entry.evidence !== null && <StoredPhotoCheck evidenceId={entry.evidence.id} />}
       <label htmlFor={noteId} className="block text-sm font-medium">
         What you checked
       </label>

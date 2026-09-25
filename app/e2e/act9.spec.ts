@@ -71,10 +71,12 @@ test("Act 9 · fast-forward into Ramadan, Joel captures Al Barsha on his phone, 
   await expect(photo.getByRole("figure")).toContainText("At the store");
   await expect(checklist.getByLabel(/Shelf photo taken at the store/)).toBeChecked();
 
-  // The update, typed (voice comes in the final pass, D20): it becomes an execution update and an exception, the price issue.
+  // The update, typed: with the model stubbed, voice is off and rules read the typed words (the voice update with the model
+  // is ai-final.spec.ts): it becomes an execution update and an exception, the price issue.
   const update = page.getByRole("region", { name: "Update" });
   await expect(update.getByRole("button", { name: "Speak" })).toBeDisabled();
-  await expect(update).toContainText("Voice update · coming in the final pass");
+  await expect(update).toContainText("AI · voice update");
+  await expect(update).toContainText("Voice needs the model (AI calls are stubbed in this test run). Type the update: rules read it.");
   await update.getByLabel("What did you find?").fill("Price tag is wrong, store manager will fix by 4 pm");
   await expect(update.getByLabel("What this update becomes")).toContainText("An exception: price issue at Palmgate Al Barsha, store manager to fix by 16:00 today");
   await update.getByRole("button", { name: "Log update and raise the price issue" }).click();

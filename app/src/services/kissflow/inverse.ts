@@ -439,11 +439,13 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean } = {}): In
       id, kind: "reallocation_note", recordRef: { kind: "promotion", id: "" }, tag: text(row.AI_Tag) === "AI + rules" ? "AI + rules" : "AI", state: inv.aiState(row.AI_State) ?? (bool(row.Is_Current) === false ? "stale" : "ready"),
       model: text(row.AI_Model) ?? "", basis: text(row.Sources) ?? "", generatedAt: dateTime(row.Generated_At) ?? "", text: text(row.Output_Text) ?? "", textAr: text(row.Output_Text_Arabic)
     };
+    // A live output's provenance (Output_JSON.live + Tokens_In/Out): the card reuses it while its facts hold.
+    const live = json<{ live?: { factsKey?: unknown; latencyMs?: unknown } }>(row.Output_JSON)?.live;
+    if (live !== undefined && typeof live.factsKey === "string" && live.factsKey !== "") out.live = { factsKey: live.factsKey, inputTokens: num(row.Tokens_In) ?? 0, outputTokens: num(row.Tokens_Out) ?? 0, latencyMs: typeof live.latencyMs === "number" ? live.latencyMs : 0 };
     aiRefs.push({ out, type: text(row.Record_Type), number: text(row.Record_Number), feature: text(row.AI_Feature) });
-    const meta = json<{ recommendation?: Omit<NextCycleRecommendation, "rationaleId">; live?: AiOutput["live"] }>(row.Output_JSON);
+    const meta = json<{ recommendation?: Omit<NextCycleRecommendation, "rationaleId"> }>(row.Output_JSON);
     const rec = meta?.recommendation;
     if (rec !== undefined) w.nextCycleRecommendations.push({ ...rec, rationaleId: id });
-    if (typeof meta?.live?.factsKey === "string") out.live = meta.live;
   }
   const recommendationFor = (promotionId: string) => w.nextCycleRecommendations.find((r) => r.createdPromotionId === promotionId) ?? null;
 

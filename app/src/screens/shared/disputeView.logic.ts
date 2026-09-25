@@ -48,6 +48,8 @@ export interface DisputeView {
   gate: EvidenceGateResult | null;
   stores: DisputedStore[];
   duplicateOf: { lineId: string; claimId: string; retailerRef: string; settlementId: string | null } | null;
+  /** The promoted range on the gondola end (every SKU of the promotion's brand): what the photo check looks for. */
+  range: string[];
 }
 
 export function disputeView(w: DisputeSlice, id: string, asOf: string): DisputeView | null {
@@ -87,6 +89,7 @@ export function disputeView(w: DisputeSlice, id: string, asOf: string): DisputeV
     duplicateOf:
       dupLine === null
         ? null
-        : { lineId: dupLine.id, claimId: dupLine.claimId, retailerRef: dupLine.retailerRef, settlementId: w.settlements.find((s) => s.status !== "reversed" && s.allocations.some((a) => a.lineId === dupLine.id))?.id ?? null }
+        : { lineId: dupLine.id, claimId: dupLine.claimId, retailerRef: dupLine.retailerRef, settlementId: w.settlements.find((s) => s.status !== "reversed" && s.allocations.some((a) => a.lineId === dupLine.id))?.id ?? null },
+    range: promotion === null ? [] : w.skus.filter((s) => s.brandId === promotion.brandId).map((s) => s.name)
   };
 }

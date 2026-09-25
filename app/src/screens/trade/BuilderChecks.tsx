@@ -1,5 +1,6 @@
 // The builder's check steps: Forecast & P&L, Budget check, Review & submit. Every number is the engines' at render time;
-// the Budget Guardian's stored run and the AI texts are records, labelled "at the time of the run" and "AI preview".
+// the Budget Guardian's stored run is a record, labelled "at the time of the run"; the AI texts are written live from
+// the computed facts (final pass) and stored, or show their stored or illustrative text with the reason.
 import { useId, useState } from "react";
 import { Link } from "react-router-dom";
 import { Check, CircleAlert, CircleCheck, CircleDot, Save, Send, TriangleAlert } from "lucide-react";
@@ -15,10 +16,10 @@ import { DivergingBars } from "@/ui/charts/DivergingBars";
 import { RangeChart } from "@/ui/charts/RangeChart";
 import { Panel } from "@/ui/Panel";
 import { StatusChip } from "@/ui/StatusChip";
-import { AiCard } from "@/ui/signature/AiCard";
 import { EnvelopeBar } from "@/ui/signature/EnvelopeBar";
 import { AgentChip, RulesChip } from "@/ui/signature/Chips";
 import { recordHref } from "../shared/links";
+import { ForecastNote, GuardianNote } from "../shared/LiveNotes";
 import { SavedNote } from "../shared/SavedNote";
 import { StatStrip } from "../shared/StatStrip";
 import { useWrite } from "../shared/useWrite";
@@ -162,7 +163,7 @@ export function ForecastStep({ v }: { v: BuilderView }) {
               </p>
             </div>
           </Panel>
-          <AiCard title="Why this range" tag="AI + rules" state="preview" connectsIn="the final pass" basis="the forecast engine's drivers and learned returns" />
+          <ForecastNote promotionId={v.promotion.id} promotionName={v.promotion.name} fv={fv} by={actorFor("trade")} />
         </div>
       </div>
     </div>
@@ -301,11 +302,12 @@ export function BudgetStep({ v }: { v: BuilderView }) {
                 {!b.stored.agrees && p !== null && <p className="text-xs text-attention-ink">The run proposed {b.stored.amount !== null ? formatAed(b.stored.amount) : "a move"} from {b.stored.lineId ?? "a line"}; the live check now proposes {formatAed(p.amount)} from {p.lineId}.</p>}
               </div>
             )}
-            {b.note !== null && (
-              <AiCard title="Why this line" tag={b.note.tag} state="preview" connectsIn="the final pass" basis={b.note.basis}>
-                {b.note.text}
-              </AiCard>
-            )}
+            <GuardianNote
+              promotionId={v.promotion.id}
+              stored={b.note}
+              by={actorFor("trade")}
+              facts={p === null ? null : { planName: v.promotion.name, pctWithPlan: b.pct, reasons: b.guardian.reasons, maxLineCutShare: Number(policy.maxLineCutShare ?? 0.6), proposal: p }}
+            />
           </section>
         </div>
       </Panel>

@@ -99,6 +99,8 @@ export interface GuardianView {
   /** The Guardian's stored run on this plan, "at the time of the run", and whether the live check still agrees. */
   stored: { run: AgentRun; lineId: Id | null; amount: number | null; agrees: boolean } | null;
   note: AiOutput | null;
+  /** Envelope use with the plan, "102%" (the live explanation's fact, G6). */
+  pctWithPlan: string;
 }
 
 export interface TrailEntry {
@@ -262,7 +264,7 @@ export function guardianView(w: ApprovalSlice, p: Promotion, env: EnvelopePositi
     stored = { run, lineId, amount, agrees: proposal !== null && lineId === proposal.lineId && amount === proposal.amount };
   }
   const note = w.aiOutputs.find((o) => o.kind === "reallocation_note" && o.recordRef.kind === "promotion" && o.recordRef.id === p.id) ?? null;
-  return { decision, proposal, stored, note };
+  return { decision, proposal, stored, note, pctWithPlan: formatPct(env.utilisationWithPreview) };
 }
 
 function bounceOf(w: ApprovalSlice, p: Promotion, banner: string): ApprovalFacts["bounce"] {

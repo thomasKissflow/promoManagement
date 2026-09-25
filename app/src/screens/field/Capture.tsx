@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Camera, Check, CircleCheck, ImageIcon, LocateFixed, MapPin, MapPinOff, Mic, Minus, Plus, TriangleAlert } from "lucide-react";
+import { Camera, Check, CircleCheck, ImageIcon, LocateFixed, MapPin, MapPinOff, Mic, Minus, Plus, Sparkles, Square, TriangleAlert } from "lucide-react";
+import { factsKey } from "@/ai/facts";
 import { photoCheckPrompt, priceReading, type PhotoObservation } from "@/ai/features";
 import { blobToInline, fetchInline, SAMPLE_SHELF } from "@/ai/files";
 import { useAiCall } from "@/ai/useLiveAi";
 import type { AiResult } from "@/ai/gemini";
+import { voiceUpdatePrompt, type VoiceInput, type VoiceUpdate } from "@/ai/voice";
 import { ROLE_PERSON } from "@/app/identity";
 import { pagePath } from "@/app/roles";
 import { useSession } from "@/app/session";
@@ -25,8 +27,9 @@ import { SavedNote } from "../shared/SavedNote";
 import { useWrite } from "../shared/useWrite";
 import {
   CAPTURE_KEYS, captureInput, captureView, checksFromObservation, checkSentences, completionChecklist, demoLocation, fixAtCapture, geofenceText, illustrativeChecks, ISSUE_LABEL, nextVisitId, parseUpdate, sameChecks, verdictsFrom, verifiedByCode,
-  type CaptureFix, type CaptureView, type PhotoChecks
+  VOICE_ISSUE_LABEL, voiceToUpdate, type CaptureFix, type CaptureView, type ParsedUpdate, type PhotoChecks
 } from "./capture.logic";
+import { useVoiceClip } from "./useVoiceClip";
 
 const TONE = { pass: "proof", warn: "attention", fail: "critical" } as const;
 
@@ -332,13 +335,126 @@ function PhotoStep({ v, personId, asOf, people }: { v: CaptureView; personId: st
   );
 }
 
+type Heard = { reading: AiResult<VoiceUpdate>; source: "voice" | "typed"; ms: number | null };
+
+const clock = (ms: number) => `${Math.floor(ms / 60_000)}:${String(Math.floor((ms % 60_000) / 1000)).padStart(2, "0")}`;
+
+/** What code will write from an update, before anything is written. */
+function Becomes({ v, parsed, other }: { v: CaptureView; parsed: ParsedUpdate; other: boolean }) {
+  return (
+    <ul className="space-y-0.5">
+      <li>An execution update on this visit, for Trade Marketing</li>
+      {parsed.issue !== null && (
+        <li className="font-medium text-critical-ink">
+          An exception: {ISSUE_LABEL[parsed.issue].toLowerCase()} at {v.store.name}
+          {parsed.owner !== null && `, ${parsed.owner} to fix`}
+          {parsed.dueAt !== null && ` by ${parsed.dueAt.slice(11, 16)} today`}
+        </li>
+      )}
+      {other && <li className="text-muted">No exception: the problem is not one of the shelf checks (display, SKUs, price), so it is logged as an update only</li>}
+    </ul>
+  );
+}
+
+/**
+ * F12 · the model's reading of the update, waiting for the presenter: the transcript and the parsed fields, and what
+ * code will write from them. Nothing is written until "Confirm and log"; the model never writes on its own.
+ */
+function VoiceConfirm({ v, heard, asOf, pending, error, onConfirm, onDiscard }: { v: CaptureView; heard: Heard; asOf: string; pending: boolean; error: unknown; onConfirm: () => void; onDiscard: () => void }) {
+  const u = heard.reading.value;
+  const parsed = voiceToUpdate(u, asOf);
+  const usage = heard.reading.usage;
+  return (
+    <AiCard
+      title="Voice update"
+      tag="AI"
+      state="ready"
+      model={usage.model}
+      basis={heard.source === "voice" ? "your recorded clip; code decides what is written" : "your typed words; code decides what is written"}
+      generatedAt={asOf}
+      footerExtra={<span className="tabular-nums">{(usage.inputTokens + usage.outputTokens).toLocaleString("en-US")} tokens · {(usage.latencyMs / 1000).toFixed(1)} s</span>}
+    >
+      <div className="space-y-3">
+        <figure className="space-y-0.5">
+          <figcaption className="text-xs text-muted">{heard.source === "voice" ? `Heard${heard.ms !== null ? ` · ${clock(heard.ms)} clip` : ""}` : "Typed"}</figcaption>
+          <blockquote className="font-medium">&ldquo;{u.transcript}&rdquo;</blockquote>
+        </figure>
+        <dl aria-label="What the model read" className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1">
+          <dt className="text-muted">Issue</dt>
+          <dd>{u.issue === null ? "None reported" : VOICE_ISSUE_LABEL[u.issue]}</dd>
+          <dt className="text-muted">Fix by</dt>
+          <dd className="tabular-nums">{u.fixBy === null ? "No time said" : `${u.fixBy} today`}</dd>
+          <dt className="text-muted">Note</dt>
+          <dd>{u.note}</dd>
+        </dl>
+        <div aria-label="What this update becomes" className="space-y-1 rounded-control border border-ai-border bg-bg px-3 py-2">
+          <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
+            <RulesChip label="Decided by code" /> Confirm, and this becomes:
+          </p>
+          <Becomes v={v} parsed={parsed} other={u.issue === "other"} />
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="primary" icon={<Check />} loading={pending} onClick={onConfirm}>
+            {parsed.issue !== null ? `Confirm: log and raise the ${ISSUE_LABEL[parsed.issue].toLowerCase()}` : "Confirm and log"}
+          </Button>
+          <Button variant="ghost" disabled={pending} onClick={onDiscard}>
+            Discard
+          </Button>
+          <SavedNote saved={null} error={error} />
+        </div>
+      </div>
+    </AiCard>
+  );
+}
+
 function UpdateStep({ v, personId, asOf }: { v: CaptureView; personId: string; asOf: string }) {
   const [text, setText] = useState("");
+  const [heard, setHeard] = useState<Heard | null>(null);
   const parsed = useMemo(() => parseUpdate(text, asOf), [text, asOf]);
-  const log = useWrite((s, input: { text: string; issue: ReturnType<typeof parseUpdate> }) =>
-    s.execution.logUpdate(v.visit.id, { byPersonId: personId, text: input.text, issue: input.issue.issue === null ? null : { check: input.issue.issue, owner: input.issue.owner, dueAt: input.issue.dueAt } })
-  );
+  const voiceAi = useAiCall<VoiceUpdate>("voiceUpdate");
+  const ctx = { storeName: v.store.name, promotionName: v.promotion.name };
+  const by = { kind: "human" as const, personId };
+  const log = useWrite(async (s, input: { text: string; issue: ParsedUpdate; channel: "typed" | "voice"; ai: Heard | null }) => {
+    const visit = await s.execution.logUpdate(v.visit.id, { byPersonId: personId, text: input.text, channel: input.channel, issue: input.issue.issue === null ? null : { check: input.issue.issue, owner: input.issue.owner, dueAt: input.issue.dueAt } });
+    // The model's reading is stored on the visit, with the model and what it cost; the update itself is code's write.
+    if (input.ai !== null) {
+      const r = input.ai.reading;
+      await s.learning.saveAiOutput(
+        {
+          kind: "voice_update", recordRef: { kind: "storeVisit", id: v.visit.id }, tag: "AI", state: "ready", model: r.usage.model,
+          basis: input.ai.source === "voice" ? "the recorded clip; code decided what was written" : "the typed words; code decided what was written", generatedAt: asOf,
+          text: [`${input.ai.source === "voice" ? "Heard" : "Typed"}: "${r.value.transcript}"`, `Issue: ${r.value.issue === null ? "none" : VOICE_ISSUE_LABEL[r.value.issue].toLowerCase()}${r.value.fixBy !== null ? `; fix by ${r.value.fixBy}` : ""}.`, `Note: ${r.value.note}`].join("\n"), textAr: null,
+          live: { factsKey: `voice:${factsKey([r.value.transcript])}`, inputTokens: r.usage.inputTokens, outputTokens: r.usage.outputTokens, latencyMs: Math.round(r.usage.latencyMs) }
+        },
+        by
+      );
+    }
+    return visit;
+  });
+  const read = (input: VoiceInput, source: Heard["source"], ms: number | null) => {
+    setHeard(null);
+    log.reset();
+    void voiceAi
+      .run(voiceUpdatePrompt(input, ctx))
+      .then((reading) => setHeard({ reading, source, ms }))
+      .catch(() => undefined);
+  };
+  const clip = useVoiceClip((c) => read({ audio: { mimeType: c.mimeType, base64: c.base64 } }, "voice", c.ms));
   const closed = v.visit.status === "completed";
+  const aiOn = voiceAi.reason === null;
+  // The model is not used (off, no key, a failed call): the typed text is read by rules, as before.
+  const byRules = !aiOn || voiceAi.error !== null;
+  const recording = clip.state === "recording";
+  const micNote = !aiOn
+    ? `Voice needs the model (${voiceAi.reason}). Type the update: rules read it.`
+    : !clip.supported
+      ? "No microphone on this device. Type the update: the model reads it."
+      : (clip.error ?? (recording ? "Say what you found, then tap Stop." : "Tap Speak and say what you found, or type it: the model reads it and you confirm before anything is logged."));
+  const done = () => {
+    setText("");
+    setHeard(null);
+    voiceAi.reset();
+  };
   return (
     <div className="space-y-3">
       {v.updates.length > 0 && (
@@ -348,7 +464,7 @@ function UpdateStep({ v, personId, asOf }: { v: CaptureView; personId: string; a
               <p>&ldquo;{u.text}&rdquo;</p>
               <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted">
                 <span className="tabular-nums">{formatDateTime(u.at)}</span>
-                <StatusChip>Execution update</StatusChip>
+                <StatusChip>{u.channel === "voice" ? "Execution update · voice" : "Execution update"}</StatusChip>
                 {u.issue !== null && (
                   <StatusChip tone="critical" icon={<TriangleAlert aria-hidden />}>
                     Exception: {ISSUE_LABEL[u.issue.check].toLowerCase()}
@@ -372,53 +488,81 @@ function UpdateStep({ v, personId, asOf }: { v: CaptureView; personId: string; a
               value={text}
               onChange={(e) => {
                 setText(e.target.value);
+                setHeard(null);
+                voiceAi.reset();
                 log.reset();
               }}
               placeholder="e.g. Price tag is wrong, store manager will fix by 4 pm"
               className="w-full rounded-control border border-border bg-bg px-3 py-2 text-sm"
             />
             <div className="flex flex-wrap items-center gap-2">
-              <Button size="sm" variant="secondary" icon={<Mic />} disabled aria-describedby="voice-note">
-                Speak
+              <Button
+                size="sm"
+                variant={recording ? "danger" : "secondary"}
+                icon={recording ? <Square /> : <Mic />}
+                aria-pressed={recording}
+                aria-describedby="voice-note"
+                disabled={!aiOn || !clip.supported || voiceAi.pending || clip.state === "asking" || clip.state === "encoding"}
+                loading={clip.state === "asking" || clip.state === "encoding"}
+                onClick={recording ? clip.stop : clip.start}
+              >
+                {recording ? `Stop · ${clock(clip.elapsed)}` : "Speak"}
               </Button>
-              <span id="voice-note" className="text-xs text-muted">
-                <StatusChip tone="ai">Voice update · coming in the final pass</StatusChip> Type the update for now.
+              <StatusChip tone="ai">AI · voice update</StatusChip>
+              <span id="voice-note" className="basis-full text-xs text-muted" role={clip.error !== null ? "alert" : undefined}>
+                {micNote}
               </span>
             </div>
           </div>
-          {text.trim() !== "" && (
-            <div className="space-y-1 rounded-control border border-border px-3 py-2 text-sm" aria-label="What this update becomes">
-              <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
-                <RulesChip label="Read by rules" /> This update becomes:
-              </p>
-              <ul className="space-y-0.5">
-                <li>An execution update on this visit, for Trade Marketing</li>
-                {parsed.issue !== null && (
-                  <li className="font-medium text-critical-ink">
-                    An exception: {ISSUE_LABEL[parsed.issue].toLowerCase()} at {v.store.name}
-                    {parsed.owner !== null && `, ${parsed.owner} to fix`}
-                    {parsed.dueAt !== null && ` by ${parsed.dueAt.slice(11, 16)} today`}
-                  </li>
-                )}
-              </ul>
-            </div>
-          )}
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              variant="secondary"
-              disabled={text.trim() === ""}
-              loading={log.pending}
-              onClick={() =>
+          {voiceAi.pending && <AiCard title="Voice update" tag="AI" state="ready" pending basis="your words; code decides what is written" />}
+          {heard !== null && !voiceAi.pending && (
+            <VoiceConfirm
+              v={v}
+              heard={heard}
+              asOf={asOf}
+              pending={log.pending}
+              error={log.error}
+              onDiscard={done}
+              onConfirm={() =>
                 void log
-                  .run({ text, issue: parsed })
-                  .then(() => setText(""))
+                  .run({ text: heard.reading.value.transcript, issue: voiceToUpdate(heard.reading.value, asOf), channel: heard.source, ai: heard })
+                  .then(done)
                   .catch(() => undefined)
               }
-            >
-              {parsed.issue !== null ? `Log update and raise the ${ISSUE_LABEL[parsed.issue].toLowerCase()}` : "Log update"}
-            </Button>
-            <SavedNote saved={log.saved} error={log.error} />
-          </div>
+            />
+          )}
+          {heard === null && !voiceAi.pending && byRules && text.trim() !== "" && (
+            <div className="space-y-1 rounded-control border border-border px-3 py-2 text-sm" aria-label="What this update becomes">
+              <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
+                <RulesChip label="Read by rules" /> {voiceAi.error !== null ? `AI not used: the model call failed (${voiceAi.error.replace(/\.$/, "")}). ` : ""}This update becomes:
+              </p>
+              <Becomes v={v} parsed={parsed} other={false} />
+            </div>
+          )}
+          {heard === null && (
+            <div className="flex flex-wrap items-center gap-2">
+              {byRules ? (
+                <Button
+                  variant="secondary"
+                  disabled={text.trim() === ""}
+                  loading={log.pending}
+                  onClick={() =>
+                    void log
+                      .run({ text, issue: parsed, channel: "typed", ai: null })
+                      .then(done)
+                      .catch(() => undefined)
+                  }
+                >
+                  {parsed.issue !== null ? `Log update and raise the ${ISSUE_LABEL[parsed.issue].toLowerCase()}` : "Log update"}
+                </Button>
+              ) : (
+                <Button variant="secondary" icon={<Sparkles />} disabled={text.trim() === "" || voiceAi.pending || recording} loading={voiceAi.pending} onClick={() => read({ text }, "typed", null)}>
+                  Read the update
+                </Button>
+              )}
+              <SavedNote saved={log.saved} error={log.error} />
+            </div>
+          )}
         </>
       )}
       {closed && v.updates.length === 0 && <p className="text-sm text-muted">No updates were logged on this visit.</p>}

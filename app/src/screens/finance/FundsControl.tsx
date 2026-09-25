@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ClipboardCheck, Lock } from "lucide-react";
+import { actorFor } from "@/app/identity";
 import { pagePath } from "@/app/roles";
 import { AGENTS } from "@/domain/types";
 import { formatAed, formatDateTime, formatPct } from "@/lib/format";
@@ -238,7 +239,7 @@ function Alert({ a }: { a: GuardianAlert }) {
           ))}
       </header>
       <div className="space-y-3 p-3">
-        {a.guardian !== null && t !== null ? <GuardianCompare g={a.guardian} role="finance" planName={t.promotion.name} /> : <p className="text-sm text-muted">No plan is being built or waiting on this envelope: the approved plans alone take it to {e.pct}. The Budget Guardian checks the next draft that lands on it.</p>}
+        {a.guardian !== null && t !== null ? <GuardianCompare g={a.guardian} role="finance" planName={t.promotion.name} promotionId={t.promotion.id} by={actorFor("finance")} /> : <p className="text-sm text-muted">No plan is being built or waiting on this envelope: the approved plans alone take it to {e.pct}. The Budget Guardian checks the next draft that lands on it.</p>}
         {a.guardian?.proposal?.sourceLocked === true && (
           <p className="flex gap-2 text-xs text-muted">
             <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden />

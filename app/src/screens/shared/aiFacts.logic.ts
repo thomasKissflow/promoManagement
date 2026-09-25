@@ -2,16 +2,17 @@
 // compute with the 2C engines; these builders only name them as {tokens} for the model and list the rules' findings.
 // Pure: view models in, prompts out. `npm run ai:check` calls the same builders on the seed world.
 import { aedFact, fact, factsKey, type Fact } from "@/ai/facts";
-import { approvalBriefPrompt, claimReaderPrompt, photoCheckPrompt, termsTranslationPrompt, textPrompt, type ClaimReading, type PhotoExpect, type ReadingCheck, type RulesVerdict, type TermsClauseText, type TextTask } from "@/ai/features";
+import { approvalBriefPrompt, claimReaderPrompt, displayCheckPrompt, photoCheckPrompt, termsTranslationPrompt, textPrompt, type ClaimReading, type DisplayExpect, type DisplayObservation, type PhotoExpect, type ReadingCheck, type RulesVerdict, type TermsClauseText, type TextTask } from "@/ai/features";
 import type { AiPrompt } from "@/ai/gemini";
 import type { Sku } from "@/domain/types";
 import { formatAed, formatPct } from "@/lib/format";
 import type { LineView } from "../claims/claimRecord.logic";
 import type { DisputeDraft } from "../claims/dispute.logic";
 import type { PackView } from "../packs/claimPack.logic";
+import type { ForecastView } from "../trade/builder.logic";
 import type { ReviewView } from "../trade/reviews.logic";
 import { formatCases, signedPct } from "../trade/reviews.logic";
-import type { ApprovalFacts, BriefForecast } from "./approval.logic";
+import type { ApprovalFacts, BriefForecast, RiskView } from "./approval.logic";
 import type { TermsDocument } from "./terms.logic";
 
 export interface TextSpec {
@@ -202,4 +203,131 @@ export function photoExpect(storeName: string, skus: readonly Pick<Sku, "id" | "
 
 export function photoCheckSpec(image: { mimeType: string; base64: string }, e: PhotoExpect) {
   return photoCheckPrompt(image, e);
+}
+
+// ── Final pass · F1, G6, F2 and the photo check on partner photos ───────────────────────────────────────────
+
+const joinList = (xs: readonly string[]): string => (xs.length <= 1 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
+
+const FORECAST_RANGE_RULE = "The range around each mechanic's point is ±20% where its return was measured at the same brand owner and retailer, ±30% at the same brand owner and ±40% across the portfolio; a mechanic with no review adds nothing until one measures it.";
+
+// ── F1 · Why this forecast range ──────────────────────────────────────────────────────────────────────────────
+export function forecastExplanationSpec(promotionName: string, fv: ForecastView): TextSpec {
+  const x = fv.figures;
+  const facts: Fact[] = [
+    fact("promotion", "promotion", promotionName),
+    fact("baseline", "seasonal baseline in the window, cases", x.baseline),
+    fact("incLow", "incremental cases, low", x.incLow),
+    fact("incPoint", "incremental cases, point", x.incPoint),
+    fact("incHigh", "incremental cases, high", x.incHigh),
+    fact("upliftLow", "uplift over the baseline, low", x.upliftLow),
+    fact("upliftHigh", "uplift over the baseline, high", x.upliftHigh),
+    fact("roi", "margin return at the point forecast (may be negative)", x.roi),
+    aedFact("marginPerAed", "incremental margin per AED 1 of trade spend, point", fv.marginPerAed),
+    ...fv.drivers.map((d) => fact(d.key === "last_cycle" ? "lastCycle" : d.key, `${d.label.toLowerCase()} driver${d.demo ? " (a fixed demo value, no live feed)" : ""}`, d.value))
+  ];
+  fv.mechanics.forEach((m, i) => {
+    const n = i + 1;
+    facts.push(fact(`mech${n}`, `mechanic ${n}`, m.name));
+    if (m.noEvidence) facts.push(fact(`mech${n}Evidence`, `${m.name}: evidence`, "no review on record"));
+    else facts.push(fact(`mech${n}Rate`, `${m.name}: incremental cases per AED 1,000, learned from reviews`, formatCases(m.casesPerThousand)), fact(`mech${n}Range`, `${m.name}: range around its point`, `±${formatPct(m.rangePct)}`));
+  });
+  return spec({
+    feature: "forecastExplainer",
+    task: "Explain to Trade Marketing, in two or three sentences, why the forecast range runs from {incLow} to {incHigh} incremental cases: which drivers and learned returns move it most, and why it is as wide as it is. If you mention the weather, say it is a fixed demo value. Do not judge whether to run the promotion.",
+    facts,
+    findings: [...fv.drivers.map((d) => `${d.label}: ${d.note}.`), FORECAST_RANGE_RULE],
+    maxWords: 80
+  });
+}
+
+/** The text the card shows when the model is not used: written by code from the same facts, labelled illustrative. */
+export function forecastIllustrative(fv: ForecastView): string {
+  const x = fv.figures;
+  const season = fv.drivers.find((d) => d.key === "season");
+  const none = fv.mechanics.filter((m) => m.noEvidence).map((m) => m.name);
+  const measured = fv.mechanics.filter((m) => !m.noEvidence).sort((a, b) => b.point - a.point)[0];
+  return [
+    `The range of ${x.incLow}–${x.incHigh} incremental cases on a ${x.baseline}-case baseline comes from the returns learned per mechanic, each ±20% to ±40% by how close its evidence is${measured !== undefined ? `; ${measured.name} carries the most` : ""}${none.length > 0 ? `, and ${joinList(none)} has no review, so it adds nothing yet` : ""}.`,
+    `${season !== undefined ? `The season moves the baseline ${season.value}; ` : ""}the weather factor is a fixed demo value.`
+  ].join(" ");
+}
+
+// ── G6 · Budget Guardian: why this line ───────────────────────────────────────────────────────────────────────
+export interface GuardianNoteFacts {
+  planName: string;
+  /** Envelope use with the plan, "102%". */
+  pctWithPlan: string;
+  reasons: readonly string[];
+  maxLineCutShare: number;
+  proposal: { amount: number; lineId: string; lineSpend: number; mechanicName: string; lineNote: string | null; promotionName: string; partnerName: string; unproven: boolean; afterPct: string };
+}
+
+const rankingReason = (p: GuardianNoteFacts["proposal"]): string =>
+  p.unproven ? `Ranked first: ${p.mechanicName.toLowerCase()} has never been measured for this brand owner at ${p.partnerName}, and the line is unspent and not started.` : "Ranked first: the lowest measured return of the unspent lines on this envelope.";
+
+export function guardianNoteSpec(g: GuardianNoteFacts): TextSpec {
+  const p = g.proposal;
+  const facts: Fact[] = [
+    fact("plan", "the plan being checked", g.planName),
+    fact("pctWithPlan", "envelope use with the plan", g.pctWithPlan),
+    aedFact("move", "amount the Guardian proposes to move", p.amount),
+    fact("line", "the line it would come from", p.lineId),
+    fact("lineItem", "what the line pays for", p.lineNote ?? p.mechanicName),
+    fact("mechanic", "the line's mechanic", p.mechanicName),
+    aedFact("lineSpend", "planned on that line", p.lineSpend),
+    fact("source", "the promotion the line belongs to", p.promotionName),
+    fact("partner", "that promotion's retailer", p.partnerName),
+    fact("afterPct", "envelope use after the move", p.afterPct),
+    fact("maxShare", "most of a line the policy lets move", formatPct(g.maxLineCutShare))
+  ];
+  return spec({
+    feature: "guardianNote",
+    task: "Explain to Commercial Finance, in two sentences, why the Budget Guardian proposes moving {move} from line {line} and what the move does to the envelope. The Guardian only proposes; Commercial Finance decides. Do not recommend approving or rejecting.",
+    facts,
+    findings: [...g.reasons, rankingReason(p), "At most that share of a line moves, rounded to AED 10,000."],
+    maxWords: 70
+  });
+}
+
+export function guardianIllustrative(g: GuardianNoteFacts): string {
+  const p = g.proposal;
+  return `The envelope reaches ${g.pctWithPlan} with ${g.planName}. ${rankingReason(p)} Moving ${formatAed(p.amount)} of its ${formatAed(p.lineSpend)} brings the envelope to ${p.afterPct}; Commercial Finance decides.`;
+}
+
+// ── F2 · Funds risk: why this score ───────────────────────────────────────────────────────────────────────────
+export function fundsRiskNoteSpec(r: RiskView, banner: string): TextSpec {
+  const facts: Fact[] = [
+    fact("partner", "retailer", banner),
+    fact("score", "funds risk score", String(r.score)),
+    fact("band", "risk band", r.bandLabel.toLowerCase()),
+    ...r.parts.map((p) => fact(`${p.key}Pts`, `${p.label.toLowerCase()}: points on the score (of ${p.max})`, p.points.toFixed(1))),
+    aedFact("requested", `what ${banner} requested on its decided promotions`, r.history.requested),
+    aedFact("approved", "what was approved on them", r.history.approved)
+  ];
+  return spec({
+    feature: "fundsRiskNote",
+    task: "In one or two sentences (at most 45 words), explain to Commercial Finance why {partner}'s funds risk score is {score} ({band}), naming the part that weighs most. The score is final; do not suggest a decision.",
+    facts,
+    findings: [...r.parts.map((p) => `${p.label}: ${p.fact} (${p.points.toFixed(1)} of ${p.max} points).`), "Scores run from 0 to 100; weights: request inflation 40%, envelope headroom 40%, dispute rate 20%."],
+    maxWords: 45
+  });
+}
+
+export function fundsRiskIllustrative(r: RiskView, banner: string): string {
+  const top = [...r.parts].sort((a, b) => b.points - a.points)[0];
+  const lead = r.sentence ?? `${banner} requests have run at or below what was approved`;
+  return top === undefined ? `${lead}.` : `${lead}. The largest part of the ${r.score}/100 score is ${top.label.toLowerCase()}: ${top.fact}, ${top.points.toFixed(1)} of ${top.max} points.`;
+}
+
+// ── F6 on a partner's counter-photo: the display check, and the note code stores with the evidence ─────────────
+export function partnerPhotoSpec(image: { mimeType: string; base64: string }, e: DisplayExpect) {
+  return displayCheckPrompt(image, e);
+}
+
+/** What code stores on the partner's evidence from the model's reading (a person still confirms the display, D19). */
+export function partnerPhotoNote(o: DisplayObservation, rangeTotal: number, inWindow: boolean | null): string {
+  const seen = rangeTotal > 0 ? ` ${o.skusSeen.length} of ${rangeTotal} promoted SKUs visible.` : "";
+  const when = inWindow === null ? "" : inWindow ? " Taken inside the promotion window (rules)." : " Taken outside the promotion window (rules).";
+  return `${o.displayPresent ? "Display present." : "No promotional display seen."}${seen}${when}${o.note !== "" ? ` Model's note: ${o.note}` : ""}`;
 }
