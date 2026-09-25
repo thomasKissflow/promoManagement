@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatAed, formatDate, formatDateTime, formatPct, relativeTime } from "./format";
+import { formatAed, formatDate, formatDateTime, formatDays, formatPct, relativeTime } from "./format";
 
 describe("formatAed", () => {
   it("groups thousands", () => expect(formatAed(468200)).toBe("AED 468,200"));
@@ -12,6 +12,10 @@ describe("formatAed", () => {
     expect(formatAed(58800, { compact: true, sign: true })).toBe("+AED 58.8K");
     expect(formatAed(-36000)).toBe("−AED 36,000");
   });
+});
+
+describe("formatDays", () => {
+  it("pluralises whole days", () => expect([formatDays(0), formatDays(1), formatDays(2), formatDays(-1)]).toEqual(["0 days", "1 day", "2 days", "-1 day"]));
 });
 
 describe("formatPct", () => {

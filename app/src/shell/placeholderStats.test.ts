@@ -3,9 +3,16 @@ import { ROLE_ORDER } from "@/app/roles";
 import { memoryStore } from "@/lib/storage";
 import { DEMO_DESIGN_NOW } from "@/seed/constants";
 import { createDemoServices } from "@/services/demo";
-import { PLACEHOLDER_SCOPE, placeholderStats } from "./placeholderStats";
+import { LIVE_COUNTS_ERROR, PLACEHOLDER_SCOPE, placeholderStats } from "./placeholderStats";
 
 const svc = createDemoServices({ clock: { now: () => Date.parse(DEMO_DESIGN_NOW), worldOffsetMs: 0 }, storage: memoryStore() });
+
+describe("live counts error copy", () => {
+  it("names the button it offers, which refetches, instead of a reload", () => {
+    expect(LIVE_COUNTS_ERROR.body).toContain(LIVE_COUNTS_ERROR.actionLabel);
+    expect(LIVE_COUNTS_ERROR.body.toLowerCase()).not.toContain("reload");
+  });
+});
 
 describe("placeholderStats", () => {
   it("gives every role two to four live counts", async () => {

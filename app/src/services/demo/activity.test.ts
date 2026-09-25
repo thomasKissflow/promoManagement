@@ -1,0 +1,227 @@
+// BR14, write by write: every successful write appends exactly one activity entry; every refusal appends none
+// and leaves the whole world as it was. The table must name every write the demo services expose.
+import { describe, expect, it } from "vitest";
+import type { Actor } from "@/domain/types";
+import { memoryStore } from "@/lib/storage";
+import { DEMO_DESIGN_NOW } from "@/seed/constants";
+import { ServiceError } from "../contracts";
+import { createDemoServices, type DemoServices } from "./index";
+import { createDemoStore } from "./store";
+import { activityWrites, agentWrites, learningWrites } from "./writes-agents";
+import { executionWrites } from "./writes-field";
+import { claimPackWrites, claimWrites, disputeWrites, settlementWrites } from "./writes-money";
+import { envelopeWrites, promotionWrites } from "./writes-plan";
+
+const rania: Actor = { kind: "human", personId: "ps-rania" };
+const mariam: Actor = { kind: "human", personId: "ps-mariam" };
+const faisal: Actor = { kind: "human", personId: "ps-faisal" };
+const arjun: Actor = { kind: "human", personId: "ps-arjun" };
+const T = (date: string) => `${date}T00:00:00+04:00`;
+
+type Step = (call: () => Promise<unknown>) => Promise<void>;
+/** Set up what the write needs, then pass the one successful call to `once` and the one refused call to `never`. */
+type Case = (svc: DemoServices, once: Step, never: Step) => Promise<void>;
+
+const draftInput = { name: "Eid Juice Stack", brandId: "br-halden-chill", partnerId: "rp-dunefresh", envelopeId: "env-hal-fy27h1", ownerId: "ps-omar", start: T("2027-03-10"), end: T("2027-03-20"), seasonalWindowId: null, objective: "Eid baskets", successMetric: "Incremental cases", lines: [{ mechanicId: "mech-price-off", skuId: "sku-hc-or15", storeId: null, plannedQty: 5_000, unitRate: 7, targetQty: null, note: null }] };
+const requestInput = { kind: "top_up" as const, principalId: "pr-orchardline", envelopeId: "env-orc-fy27h1", name: "Orchardline FY27 H1 top-up", amount: 100_000, brandIds: ["br-orchard-bars"], periodStart: T("2027-01-01"), periodEnd: T("2027-06-30"), objective: "Ramadan bars", requestedById: "ps-arjun" };
+const evidenceInput = { visitId: null, promotionId: "PRM-2026-0149", storeId: "st-pg-mirdif", capturedBy: { kind: "field" as const, personId: "ps-joel" }, lat: 25.218, lng: 55.421, geofence: "inside" as const, photo: { kind: "illustration" as const, seed: "t", display: true, priceTag: "promo" as const, brandHue: 150 }, verdicts: [], source: "pending" as const, aiConfidence: null };
+const ingestInput = (documentNumber: string) => ({ documentNumber, partnerId: "rp-dunefresh", principalId: "pr-halden", promotionId: "PRM-2026-0147", format: "excel_claim" as const, language: "en" as const, channel: "partner_upload" as const, sourceDocumentName: `${documentNumber}.xlsx`, documentTotal: 4_000, intakeConfidence: 0.97, intakeSource: "ai" as const, lines: [{ promotionLineIds: [], mechanicId: "mech-sampling", skuId: null, storeIds: [], description: "Sampling", retailerRef: `${documentNumber}-1`, periodStart: T("2026-08-17"), periodEnd: T("2026-09-13"), claimedQty: 3, claimedAmount: 4_000 }] });
+const matchInput = (claimLineId: string) => ({ claimLineId, promotionLineIds: [], erpInvoiceIds: [], evidenceIds: [], duplicateOfLineId: null, agentDecision: "escalated" as const, agentRunId: null, explanationId: null });
+const runInput = (idempotencyKey: string, at = DEMO_DESIGN_NOW) => ({ agent: "evidence_chaser" as const, trigger: { kind: "clock" as const, event: "tick" }, inputs: {}, actions: ["Nudged"], recordsTouched: [{ kind: "promotion" as const, id: "PRM-2026-0149" }], policyApplied: {}, confidence: null, outcome: "done" as const, escalatedTo: null, undo: null, model: null, tokens: null, idempotencyKey, at, note: "Nudged Mirdif" });
+const aiInput = (id: string) => ({ kind: "approval_brief" as const, recordRef: { kind: "promotion" as const, id }, tag: "AI + rules" as const, state: "ready" as const, model: "gemini-3.8-flash", basis: "plan", generatedAt: DEMO_DESIGN_NOW, text: "Approve with note.", textAr: null });
+const packInput = { principalId: "pr-orchardline", promotionIds: ["PRM-2026-0137"], cadence: "monthly" as const, periodStart: T("2026-07-01"), periodEnd: T("2026-08-31"), narrativeId: null };
+
+const CASES: Record<string, Case> = {
+  "envelopes.createRequest": async (svc, once, never) => {
+    await once(() => svc.envelopes.createRequest(requestInput, arjun));
+    await never(() => svc.envelopes.createRequest({ ...requestInput, amount: 0 }, arjun));
+  },
+  "envelopes.submitRequest": async (svc, once, never) => {
+    await once(() => svc.envelopes.submitRequest("ER-2026-018", arjun));
+    await never(() => svc.envelopes.submitRequest("ER-2026-017", arjun));
+  },
+  "envelopes.decideRequest": async (svc, once, never) => {
+    await once(() => svc.envelopes.decideRequest("ER-2026-017", { decision: "approved", byPersonId: "ps-daniel" }));
+    await never(() => svc.envelopes.decideRequest("ER-2026-018", { decision: "approved", byPersonId: "ps-daniel" }));
+  },
+  "promotions.createDraft": async (svc, once, never) => {
+    await once(() => svc.promotions.createDraft(draftInput, rania));
+    await never(() => svc.promotions.createDraft({ ...draftInput, brandId: "br-orchard-bars" }, rania));
+  },
+  "promotions.updateDraft": async (svc, once, never) => {
+    await once(() => svc.promotions.updateDraft("PRM-2026-0172", { name: "Ramadan Suhoor Bars (v2)" }, rania));
+    await never(() => svc.promotions.updateDraft("PRM-2026-0142", { name: "late change" }, rania));
+  },
+  "promotions.submit": async (svc, once, never) => {
+    await once(() => svc.promotions.submit("PRM-2026-0174", rania));
+    await never(() => svc.promotions.submit("PRM-2026-0142", rania));
+  },
+  "promotions.approveFunds": async (svc, once, never) => {
+    await once(() => svc.promotions.approveFunds("PRM-2026-0163", { byPersonId: "ps-arjun", next: "none" }));
+    await never(() => svc.promotions.approveFunds("PRM-2026-0142", { byPersonId: "ps-arjun", next: "none" }));
+  },
+  "promotions.approveAuthority": async (svc, once, never) => {
+    await once(() => svc.promotions.approveAuthority("PRM-2026-0157", { byPersonId: "ps-nadia" }));
+    await never(() => svc.promotions.approveAuthority("PRM-2026-0170", { byPersonId: "ps-nadia" }));
+  },
+  "promotions.sendBack": async (svc, once, never) => {
+    await once(() => svc.promotions.sendBack("PRM-2026-0170", { byPersonId: "ps-arjun", note: "Trim the flyer" }));
+    await never(() => svc.promotions.sendBack("PRM-2026-0163", { byPersonId: "ps-arjun", note: " " }));
+  },
+  "promotions.reject": async (svc, once, never) => {
+    await once(() => svc.promotions.reject("PRM-2026-0166", { byPersonId: "ps-tariq", note: "Overlaps the Ramadan plan" }));
+    await never(() => svc.promotions.reject("PRM-2026-0142", { byPersonId: "ps-tariq", note: "Too late" }));
+  },
+  "promotions.advance": async (svc, once, never) => {
+    await once(() => svc.promotions.advance("PRM-2026-0137", "closed", rania));
+    await never(() => svc.promotions.advance("PRM-2026-0149", "publish", rania));
+  },
+  "execution.acceptTerms": async (svc, once, never) => {
+    await once(() => svc.execution.acceptTerms("TT-2026-0152", { byPersonId: "ps-faisal", slotsCommitted: "Gondola end in all 14 stores" }));
+    await never(() => svc.execution.acceptTerms("TT-2026-0142", { byPersonId: "ps-faisal", slotsCommitted: "again" }));
+  },
+  "execution.confirmReadiness": async (svc, once, never) => {
+    await once(() => svc.execution.confirmReadiness("RD-2026-0153-jvc", { byPersonId: "ps-faisal", confirmedQty: 900 }));
+    await never(() => svc.execution.confirmReadiness("RD-2026-0153-marina", { byPersonId: "ps-faisal", confirmedQty: -1 }));
+  },
+  "execution.recordReceipt": async (svc, once, never) => {
+    await once(() => svc.execution.recordReceipt("RD-2026-0149-al-barsha", { byPersonId: "ps-faisal", receivedQty: 1_200 }));
+    await never(() => svc.execution.recordReceipt("RD-2026-0153-jvc", { byPersonId: "ps-faisal", receivedQty: 900 }));
+  },
+  "execution.recordVisit": async (svc, once, never) => {
+    await once(() => svc.execution.recordVisit("VS-2026-0149-mirdif", { byPersonId: "ps-joel", checklist: [{ label: "Display built", done: true }] }));
+    await never(() => svc.execution.recordVisit("VS-2026-0142-al-barsha", { byPersonId: "ps-joel", checklist: [] }));
+  },
+  "execution.addEvidence": async (svc, once, never) => {
+    await once(() => svc.execution.addEvidence(evidenceInput, { kind: "human", personId: "ps-joel" }));
+    await never(() => svc.execution.addEvidence({ ...evidenceInput, promotionId: "PRM-2026-9999" }, { kind: "human", personId: "ps-joel" }));
+  },
+  "execution.overrideVerdict": async (svc, once, never) => {
+    await once(() => svc.execution.overrideVerdict("EV-2026-0149-deira", { byPersonId: "ps-rania", check: "price", state: "pass", note: "Tag replaced" }));
+    await never(() => svc.execution.overrideVerdict("EV-2026-0149-deira", { byPersonId: "ps-rania", check: "display", state: "pass", note: "Again" }));
+  },
+  "claims.ingestDocument": async (svc, once, never) => {
+    await once(() => svc.claims.ingestDocument(ingestInput("DF-CLM-0630"), { kind: "agent", agent: "claim_intake" }));
+    await never(() => svc.claims.ingestDocument(ingestInput("DN-PG-2291"), { kind: "agent", agent: "claim_intake" }));
+  },
+  "claims.recordMatch": async (svc, once, never) => {
+    await once(() => svc.claims.recordMatch(matchInput("DN-PG-2291-L4"), { kind: "agent", agent: "exception_worker" }));
+    await never(() => svc.claims.recordMatch(matchInput("DN-PG-2291-L9"), { kind: "agent", agent: "exception_worker" }));
+  },
+  "claims.decideLine": async (svc, once, never) => {
+    await once(() => svc.claims.decideLine({ lineId: "DN-PG-2291-L4", action: "accept", amount: 1_000, by: mariam }));
+    await never(() => svc.claims.decideLine({ lineId: "DN-PG-2291-L4", action: "accept", amount: 167_001, by: mariam }));
+  },
+  "disputes.move": async (svc, once, never) => {
+    await once(() => svc.disputes.move("DSP-2026-030", "with_retailer", mariam));
+    await never(() => svc.disputes.move("DSP-2026-030", "with_retailer", mariam));
+  },
+  "disputes.respond": async (svc, once, never) => {
+    await once(() => svc.disputes.respond("DSP-2026-027", { by: faisal, body: "Two sessions were rained off" }));
+    await never(() => svc.disputes.respond("DSP-2026-027", { by: faisal, body: "  " }));
+  },
+  "disputes.attachLetter": async (svc, once, never) => {
+    await once(() => svc.disputes.attachLetter("DSP-2026-030", "AI-MX-DN-PG-2291-L5", mariam));
+    await never(() => svc.disputes.attachLetter("DSP-2026-030", "AI-NOPE", mariam));
+  },
+  "disputes.resolve": async (svc, once, never) => {
+    await once(() => svc.disputes.resolve("DSP-2026-030", { byPersonId: "ps-mariam", recovered: 6_000, accepted: 0, writtenOff: 0 }));
+    await never(() => svc.disputes.resolve("DSP-2026-027", { byPersonId: "ps-mariam", recovered: 1_000, accepted: 0, writtenOff: 0 }));
+  },
+  "settlements.approve": async (svc, once, never) => {
+    await svc.claims.decideLine({ lineId: "DN-PG-2291-L4", action: "accept", amount: 100_000, by: mariam });
+    await once(() => svc.settlements.approve({ claimId: "DN-PG-2291", allocations: [{ lineId: "DN-PG-2291-L4", amount: 60_000 }], by: mariam }));
+    await never(() => svc.settlements.approve({ claimId: "DN-PG-2291", allocations: [{ lineId: "DN-PG-2291-L4", amount: 20_000 }, { lineId: "DN-PG-2291-L4", amount: 20_000 }], by: mariam }));
+  },
+  "settlements.markPosted": async (svc, once, never) => {
+    await once(() => svc.settlements.markPosted("STL-2026-0319", mariam));
+    await never(() => svc.settlements.markPosted("STL-2026-0301", mariam));
+  },
+  "settlements.reverse": async (svc, once, never) => {
+    await once(() => svc.settlements.reverse("STL-2026-0320", mariam));
+    await never(() => svc.settlements.reverse("STL-2026-0301", mariam));
+  },
+  "claimPacks.draft": async (svc, once, never) => {
+    await once(() => svc.claimPacks.draft(packInput, { kind: "agent", agent: "principal_reporter" }));
+    await never(() => svc.claimPacks.draft({ ...packInput, principalId: "pr-halden" }, mariam));
+  },
+  "claimPacks.submit": async (svc, once, never) => {
+    await once(() => svc.claimPacks.submit("CP-2026-014", { byPersonId: "ps-mariam", amount: 300_200 }));
+    await never(() => svc.claimPacks.submit("CP-2026-014", { byPersonId: "ps-mariam", amount: 300_200 }));
+  },
+  "claimPacks.confirm": async (svc, once, never) => {
+    await svc.claimPacks.submit("CP-2026-014", { byPersonId: "ps-mariam", amount: 300_200 });
+    await once(() => svc.claimPacks.confirm("CP-2026-014", { byPersonId: "ps-daniel" }));
+    await never(() => svc.claimPacks.confirm("CP-2026-014", { byPersonId: "ps-daniel" }));
+  },
+  "claimPacks.dispute": async (svc, once, never) => {
+    await svc.claimPacks.submit("CP-2026-014", { byPersonId: "ps-mariam", amount: 300_200 });
+    await never(() => svc.claimPacks.dispute("CP-2026-014", { byPersonId: "ps-daniel", amount: 400_000, reason: "over_claim", body: "Too much", slaDays: 10 }));
+    await once(() => svc.claimPacks.dispute("CP-2026-014", { byPersonId: "ps-daniel", amount: 36_000, reason: "missing_evidence", body: "Three stores lack photos", slaDays: 10 }));
+  },
+  "claimPacks.recordPayment": async (svc, once, never) => {
+    await once(() => svc.claimPacks.recordPayment("CP-2026-012", { byPersonId: "ps-mariam", amount: 227_700, reference: "OL-PAY-1", proofDocumentName: "OL-PAY-1.pdf" }));
+    await never(() => svc.claimPacks.recordPayment("CP-2026-014", { byPersonId: "ps-mariam", amount: 1, reference: "x", proofDocumentName: "x.pdf" }));
+  },
+  "learning.saveAiOutput": async (svc, once, never) => {
+    await once(() => svc.learning.saveAiOutput(aiInput("PRM-2027-0007"), { kind: "agent", agent: "next_cycle_planner" }));
+    await never(() => svc.learning.saveAiOutput(aiInput("PRM-2027-9999"), { kind: "agent", agent: "next_cycle_planner" }));
+  },
+  "learning.finaliseScorecard": async (svc, once, never) => {
+    await once(() => svc.learning.finaliseScorecard("SC-PRM-2026-0137", { byPersonId: "ps-rania" }));
+    await never(() => svc.learning.finaliseScorecard("SC-PRM-2026-0131", { byPersonId: "ps-rania" }));
+  },
+  "agents.updatePolicy": async (svc, once, never) => {
+    await once(() => svc.agents.updatePolicy("ap-settler", { byPersonId: "ps-leena", values: { valueLimit: 100_000 } }));
+    await never(() => svc.agents.updatePolicy("ap-nope", { byPersonId: "ps-leena", enabled: false }));
+  },
+  "agents.logRun": async (svc, once, never) => {
+    await once(() => svc.agents.logRun(runInput("evidence_chaser:t-1")));
+    await never(() => svc.agents.logRun(runInput("evidence_chaser:t-2", "2026-09-24")));
+  },
+  "agents.undo": async (svc, once, never) => {
+    await once(() => svc.agents.undo("AR-NCP-PRM-2026-0142", { byPersonId: "ps-rania" }));
+    await never(() => svc.agents.undo("AR-BG-PRM-2027-0007", { byPersonId: "ps-arjun" }));
+  },
+  "activity.append": async (svc, once, never) => {
+    await once(() => svc.activity.append({ actor: rania, action: "note.added", recordRef: { kind: "promotion", id: "PRM-2026-0142" }, summary: "Called Faisal", note: null }));
+    await never(() => svc.activity.append({ actor: rania, action: "note.added", recordRef: { kind: "promotion", id: "PRM-2026-9999" }, summary: "Nowhere", note: null }));
+  }
+};
+
+/** Every write method, read off the demo write factories themselves, as "api.method". */
+function writeNames(): string[] {
+  const s = createDemoStore({ storage: memoryStore(), offsetMs: 0, now: () => Date.parse(DEMO_DESIGN_NOW) });
+  const groups: Array<[string, object]> = [
+    ["envelopes", envelopeWrites(s)], ["promotions", promotionWrites(s)], ["execution", executionWrites(s)], ["claims", claimWrites(s)], ["disputes", disputeWrites(s)],
+    ["settlements", settlementWrites(s)], ["claimPacks", claimPackWrites(s)], ["learning", learningWrites(s)], ["agents", agentWrites(s)], ["activity", activityWrites(s)]
+  ];
+  return groups.flatMap(([api, writes]) => Object.keys(writes).map((m) => `${api}.${m}`)).sort();
+}
+
+describe("activity log, write by write (BR14)", () => {
+  it("covers every demo write", () => {
+    expect(Object.keys(CASES).sort()).toEqual(writeNames());
+    expect(writeNames()).toHaveLength(38);
+  });
+  for (const [name, run] of Object.entries(CASES)) {
+    it(`${name}: one entry on success, none on refusal`, async () => {
+      const svc = createDemoServices({ clock: { now: () => Date.parse(DEMO_DESIGN_NOW), worldOffsetMs: 0 }, storage: memoryStore() });
+      const calls = { once: 0, never: 0 };
+      const once: Step = async (call) => {
+        calls.once += 1;
+        const before = svc.debugWorld().activity.length;
+        await call();
+        expect(svc.debugWorld().activity.length - before).toBe(1);
+      };
+      const never: Step = async (call) => {
+        calls.never += 1;
+        const before = svc.debugWorld();
+        await expect(call()).rejects.toBeInstanceOf(ServiceError);
+        expect(svc.debugWorld()).toEqual(before);
+      };
+      await run(svc, once, never);
+      expect(calls).toEqual({ once: 1, never: 1 });
+    });
+  }
+});

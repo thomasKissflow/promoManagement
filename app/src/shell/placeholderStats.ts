@@ -13,6 +13,9 @@ export const PLACEHOLDER_SCOPE: Partial<Record<RoleKey, SummaryScope>> = {
   retail: { partnerId: "rp-palmgate" }
 };
 
+/** The live-counts error. The button refetches, so the body names that button rather than a page reload. */
+export const LIVE_COUNTS_ERROR = { title: "Live counts could not load", body: "The rest of this page still works. Try again to fetch the counts.", actionLabel: "Try again" } as const;
+
 export function placeholderStats(role: RoleKey, s: WorldSummary): PlaceholderStat[] {
   const st = s.promotionsByStatus;
   const stage = s.promotionsByStage;

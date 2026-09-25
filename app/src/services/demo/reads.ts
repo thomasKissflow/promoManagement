@@ -9,6 +9,10 @@ const copy = <T>(x: T): Promise<T> => Promise.resolve(structuredClone(x));
 const eq = <T>(value: T, wanted: T | undefined) => wanted === undefined || value === wanted;
 const oneOf = <T>(value: T, wanted: readonly T[] | undefined) => wanted === undefined || wanted.includes(value);
 const sameRef = (a: RecordRef, b: RecordRef | undefined) => b === undefined || (a.kind === b.kind && a.id === b.id);
+/**
+ * Date filters take canonical Dubai timestamps ("YYYY-MM-DDTHH:mm:ss+04:00", lib/time `dubaiDayStart` for a date input):
+ * they compare as strings, so any other form (a bare date, a "Z" time) silently filters wrongly. Both ends inclusive.
+ */
 const inRange = (iso: string, from?: string, to?: string) => (from === undefined || iso >= from) && (to === undefined || iso <= to);
 /** Newest first; entries written in the same second keep their write order (ids ascend). */
 const newestFirst = <T extends { at: string; id: string }>(xs: T[]) => [...xs].sort((a, b) => b.at.localeCompare(a.at) || b.id.localeCompare(a.id));
@@ -28,10 +32,10 @@ export function mastersReads(s: DemoStore): MastersApi {
     mechanics: () => copy(w().mechanics),
     seasonalWindows: () => copy(w().seasonalWindows),
     authorityRules: () => copy(w().authorityRules),
-    policy: () => {
+    policy: async () => {
       const p = w().policies[0];
       if (p === undefined) throw new ServiceError("not_found", "No policy is configured.");
-      return copy(p);
+      return structuredClone(p);
     },
     people: (f = {}) => copy(w().people.filter((x) => eq(x.role, f.role) && eq(x.orgId, f.orgId))),
     person: (id) => copy(w().people.find((x) => x.id === id) ?? null)
@@ -63,6 +67,7 @@ export function executionReads(s: DemoStore): Pick<ExecutionApi, "terms" | "read
   return {
     terms: (f = {}) => copy(w().tradeTerms.filter((t) => eq(t.promotionId, f.promotionId) && eq(t.partnerId, f.partnerId) && oneOf(t.status, f.status))),
     readiness: (f = {}) => copy(w().storeReadiness.filter((r) => eq(r.promotionId, f.promotionId) && eq(r.storeId, f.storeId))),
+    /** `on` is a Dubai calendar date "YYYY-MM-DD", matched against the start of scheduledFor. */
     visits: (f = {}) =>
       copy(w().storeVisits.filter((v) => eq(v.promotionId, f.promotionId) && eq(v.storeId, f.storeId) && eq(v.merchandiserId, f.merchandiserId) && oneOf(v.status, f.status) && (f.on === undefined || v.scheduledFor.startsWith(f.on)))),
     evidence: (f = {}) => copy(w().evidence.filter((e) => eq(e.promotionId, f.promotionId) && eq(e.storeId, f.storeId)))
@@ -130,6 +135,7 @@ export function learningReads(s: DemoStore): Pick<LearningApi, "scorecards" | "r
 export function agentReads(s: DemoStore): Pick<AgentsApi, "runs" | "policies"> {
   const w = () => s.world();
   return {
+    /** `since` is a canonical Dubai timestamp; runs at or after it are returned. */
     runs: (f = {}) => copy(newestFirst(w().agentRuns.filter((r) => eq(r.agent, f.agent) && (f.since === undefined || r.at >= f.since) && (f.recordRef === undefined || r.recordsTouched.some((t) => sameRef(t, f.recordRef)))))),
     policies: () => copy(w().agentPolicies)
   };

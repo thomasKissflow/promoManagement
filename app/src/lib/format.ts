@@ -26,6 +26,11 @@ export function formatAed(value: number, opts: { compact?: boolean; sign?: boole
   return `${sign}AED ${body}`;
 }
 
+/** A whole number of days, pluralised: formatDays(1) → "1 day", formatDays(3) → "3 days". */
+export function formatDays(n: number): string {
+  return `${n} ${Math.abs(n) === 1 ? "day" : "days"}`;
+}
+
 export function formatPct(ratio: number, digits = 0): string {
   return `${(ratio * 100).toFixed(digits)}%`;
 }
@@ -54,6 +59,6 @@ export function relativeTime(iso: string, nowMs: number): string {
   if (s < 3600) return wrap(`${Math.floor(s / 60)} min`);
   if (s < 86400) return wrap(`${Math.floor(s / 3600)} h`);
   const days = Math.floor(s / 86400);
-  if (days <= 30) return wrap(days === 1 ? "1 day" : `${days} days`);
+  if (days <= 30) return wrap(formatDays(days));
   return formatDate(iso);
 }

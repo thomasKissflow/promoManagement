@@ -26,6 +26,17 @@ describe("demo reads", () => {
   });
 });
 
+describe("masters.policy", () => {
+  it("rejects its promise, rather than throwing, when no policy is configured", async () => {
+    const empty = createDemoStore({ storage: memoryStore(), offsetMs: 0, now: () => Date.parse(DEMO_DESIGN_NOW) });
+    empty.world().policies.length = 0;
+    let pending: Promise<unknown> | undefined;
+    expect(() => (pending = mastersReads(empty).policy())).not.toThrow();
+    await expect(pending).rejects.toMatchObject({ code: "not_found", message: "No policy is configured." });
+    await expect(mastersReads(store).policy()).resolves.toMatchObject({ id: store.world().policies[0].id });
+  });
+});
+
 describe("summarize", () => {
   it("counts the design-instant world", () => {
     const s = summarize(store.world(), DEMO_DESIGN_NOW);

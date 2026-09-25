@@ -1,7 +1,7 @@
 // Trade terms, stock readiness, store visits and shelf evidence for the promotions that reached those stages.
 import type { Evidence, EvidenceVerdict, StoreReadiness, StoreVisit, TradeTerms } from "@/domain/types";
 import { hashString, mulberry32 } from "@/lib/rng";
-import { addDays } from "@/lib/time";
+import { addDays, shiftIso } from "@/lib/time";
 import { at } from "./constants";
 import { retailPartners, stores, storeIdsOf } from "./partners";
 import { promotionLines, promotions } from "./promotions";
@@ -152,7 +152,7 @@ function execute(plan: ExecPlan): void {
       visitId,
       promotionId: p.id,
       storeId,
-      capturedAt: shiftMinutes(scheduledFor, 20),
+      capturedAt: shiftIso(scheduledFor, 20 * 60_000),
       capturedBy: { kind: "field", personId: merchandiserFor(storeId) },
       lat: round6(s.lat + (rnd() - 0.5) * 0.0004),
       lng: round6(s.lng + (rnd() - 0.5) * 0.0004),
@@ -166,9 +166,6 @@ function execute(plan: ExecPlan): void {
   });
 }
 
-function shiftMinutes(iso: string, minutes: number): string {
-  return addDays(iso, minutes / 1440);
-}
 function round6(x: number): number {
   return Math.round(x * 1e6) / 1e6;
 }

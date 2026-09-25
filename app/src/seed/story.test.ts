@@ -52,7 +52,7 @@ describe("story invariants", () => {
     expect(run?.policyApplied).toEqual(policy?.values);
     expect(run?.actions).toContain("Proposed moving AED 40,000 from PRM-2026-0158-L12");
     const flyer = w.promotionLines.find((l) => l.id === "PRM-2026-0158-L12");
-    expect(Math.round(((flyer?.plannedSpend ?? 0) * 0.6) / 10_000) * 10_000).toBe(40_000);
+    expect(Math.round(((flyer?.plannedSpend ?? 0) * (policy?.values.maxLineCutShare ?? Number.NaN)) / 10_000) * 10_000).toBe(40_000);
   });
   it("Act 7: Palmgate requests have historically run 18% above what was approved", () => {
     const decided = w.promotions.filter((p) => p.partnerId === "rp-palmgate" && (p.status === "approved" || p.status === "closed"));

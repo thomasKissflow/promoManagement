@@ -1,5 +1,6 @@
 // The 24 promotions, spread across every lifecycle stage so each role has live data.
 import type { ApprovalEntry, Promotion, PromotionLine, PromotionStage, PromotionStatus } from "@/domain/types";
+import { formatAed } from "@/lib/format";
 import { addDays } from "@/lib/time";
 import { at } from "./constants";
 import { buildLines } from "./lines";
@@ -70,7 +71,7 @@ function approvals(r: Row): ApprovalEntry[] {
     decision: reduced ? "approved_with_note" : "approved",
     byId: "ps-arjun",
     at: fundsAt,
-    note: reduced ? `Reduced from AED ${(r.requested ?? 0).toLocaleString("en-US")} to AED ${r.planned.toLocaleString("en-US")} to pace the envelope.` : null
+    note: reduced ? `Reduced from ${formatAed(r.requested ?? 0)} to ${formatAed(r.planned)} to pace the envelope.` : null
   };
   if (r.status === "pending_authority" || r.authority === null) return [funds];
   return [funds, { step: "authority", decision: "approved", byId: r.authority, at: at(addDays(at(r.submitted), 5).slice(0, 10), "16:00"), note: null }];

@@ -25,6 +25,7 @@ test("the presenter can switch role from the rail", async ({ page }) => {
 
 test("⌘K opens the palette and navigates", async ({ page }) => {
   await page.goto("/?as=claims#/");
+  await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
   await page.keyboard.press("ControlOrMeta+k");
   await page.getByRole("combobox", { name: "Search pages and roles" }).or(page.getByLabel("Search pages and roles")).fill("disputes");
   await page.keyboard.press("Enter");

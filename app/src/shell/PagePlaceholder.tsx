@@ -4,13 +4,13 @@ import { EmptyState } from "@/ui/EmptyState";
 import { ErrorState } from "@/ui/ErrorState";
 import { Skeleton } from "@/ui/Skeleton";
 import { StatusChip } from "@/ui/StatusChip";
-import { PLACEHOLDER_SCOPE, placeholderStats } from "./placeholderStats";
+import { LIVE_COUNTS_ERROR, PLACEHOLDER_SCOPE, placeholderStats } from "./placeholderStats";
 
 /** Live counts from the services seam, so the data layer is visibly real before the screens are. */
 function LiveCounts({ role }: { role: RoleKey }) {
   const summary = useWorldSummary(PLACEHOLDER_SCOPE[role]);
   if (summary.isPending) return <Skeleton className="h-16 w-full" />;
-  if (summary.isError) return <ErrorState compact title="Live counts could not load" body="The rest of this page still works. Reload to try again." onAction={() => void summary.refetch()} actionLabel="Try again" />;
+  if (summary.isError) return <ErrorState compact title={LIVE_COUNTS_ERROR.title} body={LIVE_COUNTS_ERROR.body} onAction={() => void summary.refetch()} actionLabel={LIVE_COUNTS_ERROR.actionLabel} />;
   return (
     <section aria-label="Live counts" className="rounded-panel border border-border p-4">
       <div className="mb-3 flex items-center gap-2">
