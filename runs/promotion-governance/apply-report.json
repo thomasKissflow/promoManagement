@@ -1,0 +1,1335 @@
+{
+ "mode": "apply",
+ "startedAt": "2026-09-25T05:09:01.596Z",
+ "app": "Promotion_Management_POC_A00",
+ "ir": "runs/current/app-spec.json",
+ "irHash": "4cde7f8fc498165e",
+ "stateDir": "runs/current/apply-state",
+ "stripped": {
+  "automations": 0,
+  "integration_notes": 3,
+  "pages": 0
+ },
+ "steps": {
+  "preflight": {
+   "accountFlows": 1750,
+   "create": 92,
+   "update": 0,
+   "conflicts": []
+  },
+  "roles": [
+   {
+    "name": "Trade Marketing",
+    "id": "RoEFoT8cR7xb",
+    "action": "created",
+    "status": 200
+   },
+   {
+    "name": "Commercial Finance",
+    "id": "RoEFoTEybYAK",
+    "action": "created",
+    "status": 200
+   },
+   {
+    "name": "Approver",
+    "id": "RoEFoTLIxdp0",
+    "action": "created",
+    "status": 200
+   },
+   {
+    "name": "Field Merchandiser",
+    "id": "RoEFoTRdJcuD",
+    "action": "created",
+    "status": 200
+   },
+   {
+    "name": "Claims Analyst",
+    "id": "RoEFoTXzE8vO",
+    "action": "created",
+    "status": 200
+   },
+   {
+    "name": "Executive",
+    "id": "RoEFoTdKsr6G",
+    "action": "created",
+    "status": 200
+   },
+   {
+    "name": "Principal",
+    "id": "RoEFoTjfgW04",
+    "action": "created",
+    "status": 200
+   },
+   {
+    "name": "Retail Partner",
+    "id": "RoEFoTq0puOy",
+    "action": "created",
+    "status": 200
+   }
+  ],
+  "lists": [
+   {
+    "name": "PG Language",
+    "id": "PG_Language_A00",
+    "action": "created",
+    "items": 3,
+    "readBack": 3,
+    "ok": true
+   },
+   {
+    "name": "PG Persona",
+    "id": "PG_Persona_A00",
+    "action": "created",
+    "items": 9,
+    "readBack": 9,
+    "ok": true
+   },
+   {
+    "name": "PG Org Type",
+    "id": "PG_Org_Type_A00",
+    "action": "created",
+    "items": 3,
+    "readBack": 3,
+    "ok": true
+   },
+   {
+    "name": "PG Account Tier",
+    "id": "PG_Account_Tier_A00",
+    "action": "created",
+    "items": 3,
+    "readBack": 3,
+    "ok": true
+   },
+   {
+    "name": "PG Store Tier",
+    "id": "PG_Store_Tier_A00",
+    "action": "created",
+    "items": 3,
+    "readBack": 3,
+    "ok": true
+   },
+   {
+    "name": "PG Store Channel",
+    "id": "PG_Store_Channel_A00",
+    "action": "created",
+    "items": 5,
+    "readBack": 5,
+    "ok": true
+   },
+   {
+    "name": "PG Claim Format",
+    "id": "PG_Claim_Format_A00",
+    "action": "created",
+    "items": 4,
+    "readBack": 4,
+    "ok": true
+   },
+   {
+    "name": "PG UOM",
+    "id": "PG_UOM_A00",
+    "action": "created",
+    "items": 3,
+    "readBack": 3,
+    "ok": true
+   },
+   {
+    "name": "PG Pack Cadence",
+    "id": "PG_Pack_Cadence_A00",
+    "action": "created",
+    "items": 2,
+    "readBack": 2,
+    "ok": true
+   },
+   {
+    "name": "PG Claim Calc Rule",
+    "id": "PG_Claim_Calc_Rule_A00",
+    "action": "created",
+    "items": 8,
+    "readBack": 8,
+    "ok": true
+   },
+   {
+    "name": "PG Authority Level",
+    "id": "PG_Authority_Level_A00",
+    "action": "created",
+    "items": 4,
+    "readBack": 4,
+    "ok": true
+   },
+   {
+    "name": "PG Date Source",
+    "id": "PG_Date_Source_A00",
+    "action": "created",
+    "items": 2,
+    "readBack": 2,
+    "ok": true
+   },
+   {
+    "name": "PG Policy Scope",
+    "id": "PG_Policy_Scope_A00",
+    "action": "created",
+    "items": 7,
+    "readBack": 7,
+    "ok": true
+   },
+   {
+    "name": "PG Agent",
+    "id": "PG_Agent_A00",
+    "action": "created",
+    "items": 8,
+    "readBack": 8,
+    "ok": true
+   },
+   {
+    "name": "PG AI Tag",
+    "id": "PG_AI_Tag_A00",
+    "action": "created",
+    "items": 3,
+    "readBack": 3,
+    "ok": true
+   },
+   {
+    "name": "PG Envelope Status",
+    "id": "PG_Envelope_Status_A00",
+    "action": "created",
+    "items": 6,
+    "readBack": 6,
+    "ok": true
+   },
+   {
+    "name": "PG Budget Guard",
+    "id": "PG_Budget_Guard_A00",
+    "action": "created",
+    "items": 3,
+    "readBack": 3,
+    "ok": true
+   },
+   {
+    "name": "PG Request Type",
+    "id": "PG_Request_Type_A00",
+    "action": "created",
+    "items": 3,
+    "readBack": 3,
+    "ok": true
+   },
+   {
+    "name": "PG Allocation Status",
+    "id": "PG_Allocation_Status_A00",
+    "action": "created",
+    "items": 4,
+    "readBack": 4,
+    "ok": true
+   },
+   {
+    "name": "PG Promotion Origin",
+    "id": "PG_Promotion_Origin_A00",
+    "action": "created",
+    "items": 3,
+    "readBack": 3,
+    "ok": true
+   },
+   {
+    "name": "PG Change Type",
+    "id": "PG_Change_Type_A00",
+    "action": "created",
+    "items": 3,
+    "readBack": 3,
+    "ok": true
+   },
+   {
+    "name": "PG Line Status",
+    "id": "PG_Line_Status_A00",
+    "action": "created",
+    "items": 5,
+    "readBack": 5,
+    "ok": true
+   },
+   {
+    "name": "PG Readiness Status",
+    "id": "PG_Readiness_Status_A00",
+    "action": "created",
+    "items": 7,
+    "readBack": 7,
+    "ok": true
+   },
+   {
+    "name": "PG Variance Resolution",
+    "id": "PG_Variance_Resolution_A00",
+    "action": "created",
+    "items": 3,
+    "readBack": 3,
+    "ok": true
+   },
+   {
+    "name": "PG Visit Status",
+    "id": "PG_Visit_Status_A00",
+    "action": "created",
+    "items": 9,
+    "readBack": 9,
+    "ok": true
+   },
+   {
+    "name": "PG Issue Type",
+    "id": "PG_Issue_Type_A00",
+    "action": "created",
+    "items": 6,
+    "readBack": 6,
+    "ok": true
+   },
+   {
+    "name": "PG Issue Status",
+    "id": "PG_Issue_Status_A00",
+    "action": "created",
+    "items": 5,
+    "readBack": 5,
+    "ok": true
+   },
+   {
+    "name": "PG Evidence Verdict",
+    "id": "PG_Evidence_Verdict_A00",
+    "action": "created",
+    "items": 4,
+    "readBack": 4,
+    "ok": true
+   },
+   {
+    "name": "PG Check Result",
+    "id": "PG_Check_Result_A00",
+    "action": "created",
+    "items": 4,
+    "readBack": 4,
+    "ok": true
+   },
+   {
+    "name": "PG Evidence Source",
+    "id": "PG_Evidence_Source_A00",
+    "action": "created",
+    "items": 3,
+    "readBack": 3,
+    "ok": true
+   },
+   {
+    "name": "PG Intake Channel",
+    "id": "PG_Intake_Channel_A00",
+    "action": "created",
+    "items": 4,
+    "readBack": 4,
+    "ok": true
+   },
+   {
+    "name": "PG Document Status",
+    "id": "PG_Document_Status_A00",
+    "action": "created",
+    "items": 7,
+    "readBack": 7,
+    "ok": true
+   },
+   {
+    "name": "PG Extraction Source",
+    "id": "PG_Extraction_Source_A00",
+    "action": "created",
+    "items": 3,
+    "readBack": 3,
+    "ok": true
+   },
+   {
+    "name": "PG Claim Line Status",
+    "id": "PG_Claim_Line_Status_A00",
+    "action": "created",
+    "items": 9,
+    "readBack": 9,
+    "ok": true
+   },
+   {
+    "name": "PG Match Outcome",
+    "id": "PG_Match_Outcome_A00",
+    "action": "created",
+    "items": 5,
+    "readBack": 5,
+    "ok": true
+   },
+   {
+    "name": "PG Dispute Reason",
+    "id": "PG_Dispute_Reason_A00",
+    "action": "created",
+    "items": 8,
+    "readBack": 8,
+    "ok": true
+   },
+   {
+    "name": "PG Counterparty",
+    "id": "PG_Counterparty_A00",
+    "action": "created",
+    "items": 2,
+    "readBack": 2,
+    "ok": true
+   },
+   {
+    "name": "PG Dispute Party",
+    "id": "PG_Dispute_Party_A00",
+    "action": "created",
+    "items": 3,
+    "readBack": 3,
+    "ok": true
+   },
+   {
+    "name": "PG Resolution Outcome",
+    "id": "PG_Resolution_Outcome_A00",
+    "action": "created",
+    "items": 5,
+    "readBack": 5,
+    "ok": true
+   },
+   {
+    "name": "PG Settlement Route",
+    "id": "PG_Settlement_Route_A00",
+    "action": "created",
+    "items": 3,
+    "readBack": 3,
+    "ok": true
+   },
+   {
+    "name": "PG ERP Posting Status",
+    "id": "PG_ERP_Posting_Status_A00",
+    "action": "created",
+    "items": 5,
+    "readBack": 5,
+    "ok": true
+   },
+   {
+    "name": "PG Pack Line Status",
+    "id": "PG_Pack_Line_Status_A00",
+    "action": "created",
+    "items": 4,
+    "readBack": 4,
+    "ok": true
+   },
+   {
+    "name": "PG Run Outcome",
+    "id": "PG_Run_Outcome_A00",
+    "action": "created",
+    "items": 5,
+    "readBack": 5,
+    "ok": true
+   },
+   {
+    "name": "PG Trigger Type",
+    "id": "PG_Trigger_Type_A00",
+    "action": "created",
+    "items": 4,
+    "readBack": 4,
+    "ok": true
+   },
+   {
+    "name": "PG Nudge Status",
+    "id": "PG_Nudge_Status_A00",
+    "action": "created",
+    "items": 4,
+    "readBack": 4,
+    "ok": true
+   },
+   {
+    "name": "PG Actor Type",
+    "id": "PG_Actor_Type_A00",
+    "action": "created",
+    "items": 3,
+    "readBack": 3,
+    "ok": true
+   },
+   {
+    "name": "PG Record Type",
+    "id": "PG_Record_Type_A00",
+    "action": "created",
+    "items": 21,
+    "readBack": 21,
+    "ok": true
+   },
+   {
+    "name": "PG AI Feature",
+    "id": "PG_AI_Feature_A00",
+    "action": "created",
+    "items": 13,
+    "readBack": 13,
+    "ok": true
+   },
+   {
+    "name": "PG Brief Verdict",
+    "id": "PG_Brief_Verdict_A00",
+    "action": "created",
+    "items": 3,
+    "readBack": 3,
+    "ok": true
+   },
+   {
+    "name": "PG Mechanic Verdict",
+    "id": "PG_Mechanic_Verdict_A00",
+    "action": "created",
+    "items": 3,
+    "readBack": 3,
+    "ok": true
+   },
+   {
+    "name": "PG Scorecard Scope",
+    "id": "PG_Scorecard_Scope_A00",
+    "action": "created",
+    "items": 2,
+    "readBack": 2,
+    "ok": true
+   },
+   {
+    "name": "PG Invoice Type",
+    "id": "PG_Invoice_Type_A00",
+    "action": "created",
+    "items": 3,
+    "readBack": 3,
+    "ok": true
+   },
+   {
+    "name": "PG Data Source",
+    "id": "PG_Data_Source_A00",
+    "action": "created",
+    "items": 4,
+    "readBack": 4,
+    "ok": true
+   },
+   {
+    "name": "PG Conversation Mode",
+    "id": "PG_Conversation_Mode_A00",
+    "action": "created",
+    "items": 2,
+    "readBack": 2,
+    "ok": true
+   },
+   {
+    "name": "PG Self-Test Result",
+    "id": "PG_Self_Test_Result_A00",
+    "action": "created",
+    "items": 3,
+    "readBack": 3,
+    "ok": true
+   }
+  ],
+  "flows": {
+   "ok": true,
+   "runs": [
+    {
+     "attempt": 1,
+     "created": [
+      {
+       "type": "form",
+       "gen": "PG_Principal_A00",
+       "server": "PG_Principal_A00"
+      },
+      {
+       "type": "form",
+       "gen": "PG_Category_A00",
+       "server": "PG_Category_A00"
+      },
+      {
+       "type": "form",
+       "gen": "PG_Brand_A00",
+       "server": "PG_Brand_A00"
+      },
+      {
+       "type": "form",
+       "gen": "PG_SKU_A00",
+       "server": "PG_SKU_A00"
+      },
+      {
+       "type": "form",
+       "gen": "PG_Retail_Partner_A00",
+       "server": "PG_Retail_Partner_A00"
+      },
+      {
+       "type": "form",
+       "gen": "PG_Store_A00",
+       "server": "PG_Store_A00"
+      },
+      {
+       "type": "form",
+       "gen": "PG_Mechanic_A00",
+       "server": "PG_Mechanic_A00"
+      },
+      {
+       "type": "form",
+       "gen": "PG_Seasonal_Window_A00",
+       "server": "PG_Seasonal_Window_A00"
+      },
+      {
+       "type": "form",
+       "gen": "PG_Authority_Matrix_A00",
+       "server": "PG_Authority_Matrix_A00"
+      },
+      {
+       "type": "form",
+       "gen": "PG_Policy_A00",
+       "server": "PG_Policy_A00"
+      },
+      {
+       "type": "form",
+       "gen": "PG_Person_A00",
+       "server": "PG_Person_A00"
+      },
+      {
+       "type": "form",
+       "gen": "PG_Trade_Budget_A00",
+       "server": "PG_Trade_Budget_A00"
+      },
+      {
+       "type": "form",
+       "gen": "PG_Support_Envelope_A00",
+       "server": "PG_Support_Envelope_A00"
+      },
+      {
+       "type": "form",
+       "gen": "PG_Envelope_Allocation_A00",
+       "server": "PG_Envelope_Allocation_A00"
+      },
+      {
+       "type": "process",
+       "gen": "PG_Envelope_Request_A00",
+       "server": "PG_Envelope_Request_A00"
+      },
+      {
+       "type": "process",
+       "gen": "PG_Promotion_A00",
+       "server": "PG_Promotion_A00"
+      },
+      {
+       "type": "form",
+       "gen": "PG_Promotion_Line_A00",
+       "server": "PG_Promotion_Line_A00"
+      },
+      {
+       "type": "process",
+       "gen": "PG_Plan_Change_A00",
+       "server": "PG_Plan_Change_A00"
+      },
+      {
+       "type": "form",
+       "gen": "PG_Store_Readiness_A00",
+       "server": "PG_Store_Readiness_A00"
+      },
+      {
+       "type": "form",
+       "gen": "PG_Store_Visit_A00",
+       "server": "PG_Store_Visit_A00"
+      },
+      {
+       "type": "form",
+       "gen": "PG_Evidence_A00",
+       "server": "PG_Evidence_A00"
+      },
+      {
+       "type": "form",
+       "gen": "PG_Claim_Document_A00",
+       "server": "PG_Claim_Document_A00"
+      },
+      {
+       "type": "process",
+       "gen": "PG_Claim_A00",
+       "server": "PG_Claim_A00"
+      },
+      {
+       "type": "form",
+       "gen": "PG_Claim_Line_A00",
+       "server": "PG_Claim_Line_A00"
+      },
+      {
+       "type": "form",
+       "gen": "PG_Match_Result_A00",
+       "server": "PG_Match_Result_A00"
+      },
+      {
+       "type": "form",
+       "gen": "PG_Settlement_A00",
+       "server": "PG_Settlement_A00"
+      },
+      {
+       "type": "process",
+       "gen": "PG_Claim_Pack_A00",
+       "server": "PG_Claim_Pack_A00"
+      },
+      {
+       "type": "form",
+       "gen": "PG_Claim_Pack_Line_A00",
+       "server": "PG_Claim_Pack_Line_A00"
+      },
+      {
+       "type": "case",
+       "gen": "PG_Dispute_A00",
+       "server": "PG_Dispute_A00"
+      },
+      {
+       "type": "form",
+       "gen": "PG_ERP_Invoice_A00",
+       "server": "PG_ERP_Invoice_A00"
+      },
+      {
+       "type": "form",
+       "gen": "PG_Sell_Out_A00",
+       "server": "PG_Sell_Out_A00"
+      },
+      {
+       "type": "form",
+       "gen": "PG_Scorecard_A00",
+       "server": "PG_Scorecard_A00"
+      },
+      {
+       "type": "form",
+       "gen": "PG_Agent_Run_A00",
+       "server": "PG_Agent_Run_A00"
+      },
+      {
+       "type": "form",
+       "gen": "PG_AI_Output_A00",
+       "server": "PG_AI_Output_A00"
+      },
+      {
+       "type": "form",
+       "gen": "PG_Activity_Log_A00",
+       "server": "PG_Activity_Log_A00"
+      },
+      {
+       "type": "form",
+       "gen": "PG_AI_Conversation_A00",
+       "server": "PG_AI_Conversation_A00"
+      },
+      {
+       "type": "form",
+       "gen": "PG_AI_Settings_A00",
+       "server": "PG_AI_Settings_A00"
+      }
+     ],
+     "published": 37,
+     "skipped": 0,
+     "roles": [
+      {
+       "name": "Trade Marketing",
+       "status": 200,
+       "id": "RoEFoT8cR7xb",
+       "reused": true
+      },
+      {
+       "name": "Commercial Finance",
+       "status": 200,
+       "id": "RoEFoTEybYAK",
+       "reused": true
+      },
+      {
+       "name": "Approver",
+       "status": 200,
+       "id": "RoEFoTLIxdp0",
+       "reused": true
+      },
+      {
+       "name": "Field Merchandiser",
+       "status": 200,
+       "id": "RoEFoTRdJcuD",
+       "reused": true
+      },
+      {
+       "name": "Claims Analyst",
+       "status": 200,
+       "id": "RoEFoTXzE8vO",
+       "reused": true
+      },
+      {
+       "name": "Executive",
+       "status": 200,
+       "id": "RoEFoTdKsr6G",
+       "reused": true
+      },
+      {
+       "name": "Principal",
+       "status": 200,
+       "id": "RoEFoTjfgW04",
+       "reused": true
+      },
+      {
+       "name": "Retail Partner",
+       "status": 200,
+       "id": "RoEFoTq0puOy",
+       "reused": true
+      }
+     ],
+     "errors": [],
+     "expectedErrors": [
+      "board page PG Dispute Board: {\"blockedBy\":\"apply-ir guard (app-level write)\"}"
+     ],
+     "blocked": [
+      "PUT /app_role/2/{acc}/RoEFoT8cR7xb?_application_id=Promotion_Management_POC_A00",
+      "PUT /app_role/2/{acc}/RoEFoTEybYAK?_application_id=Promotion_Management_POC_A00",
+      "PUT /app_role/2/{acc}/RoEFoTLIxdp0?_application_id=Promotion_Management_POC_A00",
+      "PUT /app_role/2/{acc}/RoEFoTRdJcuD?_application_id=Promotion_Management_POC_A00",
+      "PUT /app_role/2/{acc}/RoEFoTXzE8vO?_application_id=Promotion_Management_POC_A00",
+      "PUT /app_role/2/{acc}/RoEFoTdKsr6G?_application_id=Promotion_Management_POC_A00",
+      "PUT /app_role/2/{acc}/RoEFoTjfgW04?_application_id=Promotion_Management_POC_A00",
+      "PUT /app_role/2/{acc}/RoEFoTq0puOy?_application_id=Promotion_Management_POC_A00",
+      "list items PG_Language_A00 (already written + read back by caller)",
+      "list items PG_Persona_A00 (already written + read back by caller)",
+      "list items PG_Org_Type_A00 (already written + read back by caller)",
+      "list items PG_Account_Tier_A00 (already written + read back by caller)",
+      "list items PG_Store_Tier_A00 (already written + read back by caller)",
+      "list items PG_Store_Channel_A00 (already written + read back by caller)",
+      "list items PG_Claim_Format_A00 (already written + read back by caller)",
+      "list items PG_UOM_A00 (already written + read back by caller)",
+      "list items PG_Pack_Cadence_A00 (already written + read back by caller)",
+      "list items PG_Claim_Calc_Rule_A00 (already written + read back by caller)",
+      "list items PG_Authority_Level_A00 (already written + read back by caller)",
+      "list items PG_Date_Source_A00 (already written + read back by caller)",
+      "list items PG_Policy_Scope_A00 (already written + read back by caller)",
+      "list items PG_Agent_A00 (already written + read back by caller)",
+      "list items PG_AI_Tag_A00 (already written + read back by caller)",
+      "list items PG_Envelope_Status_A00 (already written + read back by caller)",
+      "list items PG_Budget_Guard_A00 (already written + read back by caller)",
+      "list items PG_Request_Type_A00 (already written + read back by caller)",
+      "list items PG_Allocation_Status_A00 (already written + read back by caller)",
+      "list items PG_Promotion_Origin_A00 (already written + read back by caller)",
+      "list items PG_Change_Type_A00 (already written + read back by caller)",
+      "list items PG_Line_Status_A00 (already written + read back by caller)",
+      "list items PG_Readiness_Status_A00 (already written + read back by caller)",
+      "list items PG_Variance_Resolution_A00 (already written + read back by caller)",
+      "list items PG_Visit_Status_A00 (already written + read back by caller)",
+      "list items PG_Issue_Type_A00 (already written + read back by caller)",
+      "list items PG_Issue_Status_A00 (already written + read back by caller)",
+      "list items PG_Evidence_Verdict_A00 (already written + read back by caller)",
+      "list items PG_Check_Result_A00 (already written + read back by caller)",
+      "list items PG_Evidence_Source_A00 (already written + read back by caller)",
+      "list items PG_Intake_Channel_A00 (already written + read back by caller)",
+      "list items PG_Document_Status_A00 (already written + read back by caller)",
+      "list items PG_Extraction_Source_A00 (already written + read back by caller)",
+      "list items PG_Claim_Line_Status_A00 (already written + read back by caller)",
+      "list items PG_Match_Outcome_A00 (already written + read back by caller)",
+      "list items PG_Dispute_Reason_A00 (already written + read back by caller)",
+      "list items PG_Counterparty_A00 (already written + read back by caller)",
+      "list items PG_Dispute_Party_A00 (already written + read back by caller)",
+      "list items PG_Resolution_Outcome_A00 (already written + read back by caller)",
+      "list items PG_Settlement_Route_A00 (already written + read back by caller)",
+      "list items PG_ERP_Posting_Status_A00 (already written + read back by caller)",
+      "list items PG_Pack_Line_Status_A00 (already written + read back by caller)",
+      "list items PG_Run_Outcome_A00 (already written + read back by caller)",
+      "list items PG_Trigger_Type_A00 (already written + read back by caller)",
+      "list items PG_Nudge_Status_A00 (already written + read back by caller)",
+      "list items PG_Actor_Type_A00 (already written + read back by caller)",
+      "list items PG_Record_Type_A00 (already written + read back by caller)",
+      "list items PG_AI_Feature_A00 (already written + read back by caller)",
+      "list items PG_Brief_Verdict_A00 (already written + read back by caller)",
+      "list items PG_Mechanic_Verdict_A00 (already written + read back by caller)",
+      "list items PG_Scorecard_Scope_A00 (already written + read back by caller)",
+      "list items PG_Invoice_Type_A00 (already written + read back by caller)",
+      "list items PG_Data_Source_A00 (already written + read back by caller)",
+      "list items PG_Conversation_Mode_A00 (already written + read back by caller)",
+      "list items PG_Self_Test_Result_A00 (already written + read back by caller)",
+      "POST /flow/2/{acc}/application/Promotion_Management_POC_A00/page/"
+     ],
+     "comparisonsPatched": [
+      "PG_Claim_A00: 1 comparison node(s)"
+     ],
+     "listItems": 55,
+     "verified": 97,
+     "validationWarnings": []
+    }
+   ]
+  },
+  "flowReadBack": {
+   "ok": true,
+   "flows": [
+    {
+     "name": "PG Principal",
+     "id": "PG_Principal_A00",
+     "status": "Live",
+     "ok": true
+    },
+    {
+     "name": "PG Category",
+     "id": "PG_Category_A00",
+     "status": "Live",
+     "ok": true
+    },
+    {
+     "name": "PG Brand",
+     "id": "PG_Brand_A00",
+     "status": "Live",
+     "ok": true
+    },
+    {
+     "name": "PG SKU",
+     "id": "PG_SKU_A00",
+     "status": "Live",
+     "ok": true
+    },
+    {
+     "name": "PG Retail Partner",
+     "id": "PG_Retail_Partner_A00",
+     "status": "Live",
+     "ok": true
+    },
+    {
+     "name": "PG Store",
+     "id": "PG_Store_A00",
+     "status": "Live",
+     "ok": true
+    },
+    {
+     "name": "PG Mechanic",
+     "id": "PG_Mechanic_A00",
+     "status": "Live",
+     "ok": true
+    },
+    {
+     "name": "PG Seasonal Window",
+     "id": "PG_Seasonal_Window_A00",
+     "status": "Live",
+     "ok": true
+    },
+    {
+     "name": "PG Authority Matrix",
+     "id": "PG_Authority_Matrix_A00",
+     "status": "Live",
+     "ok": true
+    },
+    {
+     "name": "PG Policy",
+     "id": "PG_Policy_A00",
+     "status": "Live",
+     "ok": true
+    },
+    {
+     "name": "PG Person",
+     "id": "PG_Person_A00",
+     "status": "Live",
+     "ok": true
+    },
+    {
+     "name": "PG Trade Budget",
+     "id": "PG_Trade_Budget_A00",
+     "status": "Live",
+     "ok": true
+    },
+    {
+     "name": "PG Support Envelope",
+     "id": "PG_Support_Envelope_A00",
+     "status": "Live",
+     "ok": true
+    },
+    {
+     "name": "PG Envelope Allocation",
+     "id": "PG_Envelope_Allocation_A00",
+     "status": "Live",
+     "ok": true
+    },
+    {
+     "name": "PG Envelope Request",
+     "id": "PG_Envelope_Request_A00",
+     "status": "Live",
+     "ok": true
+    },
+    {
+     "name": "PG Promotion",
+     "id": "PG_Promotion_A00",
+     "status": "Live",
+     "ok": true
+    },
+    {
+     "name": "PG Promotion Line",
+     "id": "PG_Promotion_Line_A00",
+     "status": "Live",
+     "ok": true
+    },
+    {
+     "name": "PG Plan Change",
+     "id": "PG_Plan_Change_A00",
+     "status": "Live",
+     "ok": true
+    },
+    {
+     "name": "PG Store Readiness",
+     "id": "PG_Store_Readiness_A00",
+     "status": "Live",
+     "ok": true
+    },
+    {
+     "name": "PG Store Visit",
+     "id": "PG_Store_Visit_A00",
+     "status": "Live",
+     "ok": true
+    },
+    {
+     "name": "PG Evidence",
+     "id": "PG_Evidence_A00",
+     "status": "Live",
+     "ok": true
+    },
+    {
+     "name": "PG Claim Document",
+     "id": "PG_Claim_Document_A00",
+     "status": "Live",
+     "ok": true
+    },
+    {
+     "name": "PG Claim",
+     "id": "PG_Claim_A00",
+     "status": "Live",
+     "ok": true
+    },
+    {
+     "name": "PG Claim Line",
+     "id": "PG_Claim_Line_A00",
+     "status": "Live",
+     "ok": true
+    },
+    {
+     "name": "PG Match Result",
+     "id": "PG_Match_Result_A00",
+     "status": "Live",
+     "ok": true
+    },
+    {
+     "name": "PG Settlement",
+     "id": "PG_Settlement_A00",
+     "status": "Live",
+     "ok": true
+    },
+    {
+     "name": "PG Claim Pack",
+     "id": "PG_Claim_Pack_A00",
+     "status": "Live",
+     "ok": true
+    },
+    {
+     "name": "PG Claim Pack Line",
+     "id": "PG_Claim_Pack_Line_A00",
+     "status": "Live",
+     "ok": true
+    },
+    {
+     "name": "PG Dispute",
+     "id": "PG_Dispute_A00",
+     "status": "Live",
+     "ok": true
+    },
+    {
+     "name": "PG ERP Invoice",
+     "id": "PG_ERP_Invoice_A00",
+     "status": "Live",
+     "ok": true
+    },
+    {
+     "name": "PG Sell-Out",
+     "id": "PG_Sell_Out_A00",
+     "status": "Live",
+     "ok": true
+    },
+    {
+     "name": "PG Scorecard",
+     "id": "PG_Scorecard_A00",
+     "status": "Live",
+     "ok": true
+    },
+    {
+     "name": "PG Agent Run",
+     "id": "PG_Agent_Run_A00",
+     "status": "Live",
+     "ok": true
+    },
+    {
+     "name": "PG AI Output",
+     "id": "PG_AI_Output_A00",
+     "status": "Live",
+     "ok": true
+    },
+    {
+     "name": "PG Activity Log",
+     "id": "PG_Activity_Log_A00",
+     "status": "Live",
+     "ok": true
+    },
+    {
+     "name": "PG AI Conversation",
+     "id": "PG_AI_Conversation_A00",
+     "status": "Live",
+     "ok": true
+    },
+    {
+     "name": "PG AI Settings",
+     "id": "PG_AI_Settings_A00",
+     "status": "Live",
+     "ok": true
+    }
+   ]
+  },
+  "stepPerms": [
+   {
+    "process": "PG_Envelope_Request_A00",
+    "compiled": 85,
+    "fix": {
+     "processId": "PG_Envelope_Request_A00",
+     "permissions": 85,
+     "added": 85,
+     "cmpFixed": 0,
+     "put": 200,
+     "publish": null
+    },
+    "before": {
+     "processId": "PG_Envelope_Request_A00",
+     "status": 200,
+     "permissions": 85,
+     "backrefs": 85,
+     "booleanComparisons": 0,
+     "conditions": [],
+     "mandatory": 0
+    },
+    "publish": 200,
+    "after": {
+     "processId": "PG_Envelope_Request_A00",
+     "status": 200,
+     "permissions": 85,
+     "backrefs": 85,
+     "booleanComparisons": 0,
+     "conditions": [],
+     "mandatory": 0
+    },
+    "ok": true,
+    "gate": []
+   },
+   {
+    "process": "PG_Promotion_A00",
+    "compiled": 1093,
+    "fix": {
+     "processId": "PG_Promotion_A00",
+     "permissions": 1093,
+     "added": 1093,
+     "cmpFixed": 0,
+     "put": 200,
+     "publish": null
+    },
+    "before": {
+     "processId": "PG_Promotion_A00",
+     "status": 200,
+     "permissions": 1093,
+     "backrefs": 1093,
+     "booleanComparisons": 0,
+     "conditions": [
+      "Authority Approval: Authority_Required = 1"
+     ],
+     "mandatory": 2
+    },
+    "publish": 200,
+    "after": {
+     "processId": "PG_Promotion_A00",
+     "status": 200,
+     "permissions": 1093,
+     "backrefs": 1093,
+     "booleanComparisons": 0,
+     "conditions": [
+      "Authority Approval: Authority_Required = 1"
+     ],
+     "mandatory": 2
+    },
+    "ok": true,
+    "gate": []
+   },
+   {
+    "process": "PG_Plan_Change_A00",
+    "compiled": 95,
+    "fix": {
+     "processId": "PG_Plan_Change_A00",
+     "permissions": 95,
+     "added": 95,
+     "cmpFixed": 0,
+     "put": 200,
+     "publish": null
+    },
+    "before": {
+     "processId": "PG_Plan_Change_A00",
+     "status": 200,
+     "permissions": 95,
+     "backrefs": 95,
+     "booleanComparisons": 0,
+     "conditions": [
+      "Authority Approval: Authority_Required = 1"
+     ],
+     "mandatory": 2
+    },
+    "publish": 200,
+    "after": {
+     "processId": "PG_Plan_Change_A00",
+     "status": 200,
+     "permissions": 95,
+     "backrefs": 95,
+     "booleanComparisons": 0,
+     "conditions": [
+      "Authority Approval: Authority_Required = 1"
+     ],
+     "mandatory": 2
+    },
+    "ok": true,
+    "gate": []
+   },
+   {
+    "process": "PG_Claim_A00",
+    "compiled": 166,
+    "fix": {
+     "processId": "PG_Claim_A00",
+     "permissions": 166,
+     "added": 166,
+     "cmpFixed": 0,
+     "put": 200,
+     "publish": null
+    },
+    "before": {
+     "processId": "PG_Claim_A00",
+     "status": 200,
+     "permissions": 166,
+     "backrefs": 166,
+     "booleanComparisons": 0,
+     "conditions": [
+      "Write-off Approval: Write_off_Amount > 0"
+     ],
+     "mandatory": 1
+    },
+    "publish": 200,
+    "after": {
+     "processId": "PG_Claim_A00",
+     "status": 200,
+     "permissions": 166,
+     "backrefs": 166,
+     "booleanComparisons": 0,
+     "conditions": [
+      "Write-off Approval: Write_off_Amount > 0"
+     ],
+     "mandatory": 1
+    },
+    "ok": true,
+    "gate": []
+   },
+   {
+    "process": "PG_Claim_Pack_A00",
+    "compiled": 136,
+    "fix": {
+     "processId": "PG_Claim_Pack_A00",
+     "permissions": 136,
+     "added": 136,
+     "cmpFixed": 0,
+     "put": 200,
+     "publish": null
+    },
+    "before": {
+     "processId": "PG_Claim_Pack_A00",
+     "status": 200,
+     "permissions": 136,
+     "backrefs": 136,
+     "booleanComparisons": 0,
+     "conditions": [],
+     "mandatory": 0
+    },
+    "publish": 200,
+    "after": {
+     "processId": "PG_Claim_Pack_A00",
+     "status": 200,
+     "permissions": 136,
+     "backrefs": 136,
+     "booleanComparisons": 0,
+     "conditions": [],
+     "mandatory": 0
+    },
+    "ok": true,
+    "gate": []
+   }
+  ],
+  "grants": {
+   "total": 212,
+   "ok": 212,
+   "failed": []
+  },
+  "audit": {
+   "checked": 212,
+   "flows": 37,
+   "mismatches": [],
+   "unverifiable": [],
+   "firstPassMismatches": 0
+  },
+  "members": {
+   "user": {
+    "_id": "UsATUIj4RC2p",
+    "Name": "Thomas",
+    "source": "api/verify"
+   },
+   "roles": [
+    {
+     "role": "Trade Marketing",
+     "id": "RoEFoT8cR7xb",
+     "member": true,
+     "userCount": 1,
+     "attempts": 1,
+     "put": 200
+    },
+    {
+     "role": "Commercial Finance",
+     "id": "RoEFoTEybYAK",
+     "member": true,
+     "userCount": 1,
+     "attempts": 1,
+     "put": 200
+    },
+    {
+     "role": "Approver",
+     "id": "RoEFoTLIxdp0",
+     "member": true,
+     "userCount": 1,
+     "attempts": 1,
+     "put": 200
+    },
+    {
+     "role": "Field Merchandiser",
+     "id": "RoEFoTRdJcuD",
+     "member": true,
+     "userCount": 1,
+     "attempts": 1,
+     "put": 200
+    },
+    {
+     "role": "Claims Analyst",
+     "id": "RoEFoTXzE8vO",
+     "member": true,
+     "userCount": 1,
+     "attempts": 1,
+     "put": 200
+    },
+    {
+     "role": "Executive",
+     "id": "RoEFoTdKsr6G",
+     "member": true,
+     "userCount": 1,
+     "attempts": 1,
+     "put": 200
+    },
+    {
+     "role": "Principal",
+     "id": "RoEFoTjfgW04",
+     "member": true,
+     "userCount": 1,
+     "attempts": 1,
+     "put": 200
+    },
+    {
+     "role": "Retail Partner",
+     "id": "RoEFoTq0puOy",
+     "member": true,
+     "userCount": 1,
+     "attempts": 1,
+     "put": 200
+    }
+   ]
+  }
+ },
+ "ok": true,
+ "problems": [],
+ "finishedAt": "2026-09-25T06:05:34.258Z",
+ "pacing": {
+  "requests": 934,
+  "challenges": 55,
+  "consecutive": 0
+ }
+}

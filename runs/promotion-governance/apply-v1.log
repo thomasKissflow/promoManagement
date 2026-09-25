@@ -1,0 +1,237 @@
+05:09:01 1/10 pre-flight (exact ids + account-wide names)
+   ! Cloudflare challenge (1) — pausing all requests 20s
+   ! Cloudflare challenge (2) — pausing all requests 40s
+   ! Cloudflare challenge (3) — pausing all requests 60s
+   ! Cloudflare challenge (1) — pausing all requests 20s
+   ! Cloudflare challenge (2) — pausing all requests 40s
+   ! Cloudflare challenge (3) — pausing all requests 60s
+   ! Cloudflare challenge (1) — pausing all requests 20s
+   ! Cloudflare challenge (2) — pausing all requests 40s
+   ! Cloudflare challenge (3) — pausing all requests 60s
+   ! Cloudflare challenge (1) — pausing all requests 20s
+   ! Cloudflare challenge (2) — pausing all requests 40s
+   ! Cloudflare challenge (3) — pausing all requests 60s
+   ! Cloudflare challenge (1) — pausing all requests 20s
+   ! Cloudflare challenge (2) — pausing all requests 40s
+   ! Cloudflare challenge (3) — pausing all requests 60s
+   ! Cloudflare challenge (4) — pausing all requests 80s
+   ! Cloudflare challenge (1) — pausing all requests 20s
+   ! Cloudflare challenge (2) — pausing all requests 40s
+   ! Cloudflare challenge (3) — pausing all requests 60s
+   ! Cloudflare challenge (1) — pausing all requests 20s
+   ! Cloudflare challenge (2) — pausing all requests 40s
+   ! Cloudflare challenge (3) — pausing all requests 60s
+   ! Cloudflare challenge (1) — pausing all requests 20s
+   ! Cloudflare challenge (2) — pausing all requests 40s
+   ! Cloudflare challenge (1) — pausing all requests 20s
+   ! Cloudflare challenge (2) — pausing all requests 40s
+   ! Cloudflare challenge (1) — pausing all requests 20s
+   ! Cloudflare challenge (2) — pausing all requests 40s
+   ! Cloudflare challenge (1) — pausing all requests 20s
+   ! Cloudflare challenge (2) — pausing all requests 40s
+   ! Cloudflare challenge (1) — pausing all requests 20s
+   ! Cloudflare challenge (2) — pausing all requests 40s
+   ! Cloudflare challenge (1) — pausing all requests 20s
+   ! Cloudflare challenge (2) — pausing all requests 40s
+   ! Cloudflare challenge (1) — pausing all requests 20s
+   ! Cloudflare challenge (1) — pausing all requests 20s
+   ! Cloudflare challenge (2) — pausing all requests 40s
+   ! Cloudflare challenge (1) — pausing all requests 20s
+   ! Cloudflare challenge (1) — pausing all requests 20s
+   ! Cloudflare challenge (2) — pausing all requests 40s
+   ! Cloudflare challenge (1) — pausing all requests 20s
+   ! Cloudflare challenge (2) — pausing all requests 40s
+   ! Cloudflare challenge (3) — pausing all requests 60s
+   ! Cloudflare challenge (1) — pausing all requests 20s
+   ! Cloudflare challenge (2) — pausing all requests 40s
+   ! Cloudflare challenge (3) — pausing all requests 60s
+   ! Cloudflare challenge (1) — pausing all requests 20s
+   ! Cloudflare challenge (2) — pausing all requests 40s
+   ! Cloudflare challenge (1) — pausing all requests 20s
+   ! Cloudflare challenge (2) — pausing all requests 40s
+   ! Cloudflare challenge (3) — pausing all requests 60s
+   ! Cloudflare challenge (1) — pausing all requests 20s
+   ! Cloudflare challenge (2) — pausing all requests 40s
+   ! Cloudflare challenge (3) — pausing all requests 60s
+   ! Cloudflare challenge (1) — pausing all requests 20s
+05:25:48 2/10 roles
+05:25:57 role Trade Marketing -> RoEFoT8cR7xb (created)
+05:26:03 role Commercial Finance -> RoEFoTEybYAK (created)
+05:26:09 role Approver -> RoEFoTLIxdp0 (created)
+05:26:15 role Field Merchandiser -> RoEFoTRdJcuD (created)
+05:26:21 role Claims Analyst -> RoEFoTXzE8vO (created)
+05:26:27 role Executive -> RoEFoTdKsr6G (created)
+05:26:33 role Principal -> RoEFoTjfgW04 (created)
+05:26:39 role Retail Partner -> RoEFoTq0puOy (created)
+05:26:39 3/10 lists + items
+05:34:54 4/10 flows via applyIR (reuse app)
+05:34:54 applyIR attempt 1 (automations [], pages [], permissions [] — grants follow in step 7)
+05:34:54   reuse app Promotion_Management_POC_A00
+05:34:57   role Trade Marketing → reused
+05:34:57   role Commercial Finance → reused
+05:34:57   role Approver → reused
+05:34:57   role Field Merchandiser → reused
+05:34:57   role Claims Analyst → reused
+05:34:57   role Executive → reused
+05:34:57   role Principal → reused
+05:34:57   role Retail Partner → reused
+05:35:03     ! role Trade Marketing: grant reported success but did not persist
+05:35:06     ! role Commercial Finance: grant reported success but did not persist
+05:35:09     ! role Approver: grant reported success but did not persist
+05:35:12     ! role Field Merchandiser: grant reported success but did not persist
+05:35:15     ! role Claims Analyst: grant reported success but did not persist
+05:35:18     ! role Executive: grant reported success but did not persist
+05:35:21     ! role Principal: grant reported success but did not persist
+05:35:24     ! role Retail Partner: grant reported success but did not persist
+05:35:24   roles: developer UsATUIj4RC2p added to 0/8 role(s)
+05:35:27   reuse: 55 flow ids from map (skip create for those; new/recreated artifacts in this IR still get created)
+05:35:31   shell form PG_Principal_A00 → PG_Principal_A00
+05:35:35   shell form PG_Category_A00 → PG_Category_A00
+05:35:36   shell form PG_Brand_A00 → PG_Brand_A00
+05:35:39   shell form PG_SKU_A00 → PG_SKU_A00
+05:35:42   shell form PG_Retail_Partner_A00 → PG_Retail_Partner_A00
+05:35:45   shell form PG_Store_A00 → PG_Store_A00
+05:35:48   shell form PG_Mechanic_A00 → PG_Mechanic_A00
+05:35:52   shell form PG_Seasonal_Window_A00 → PG_Seasonal_Window_A00
+05:35:54   shell form PG_Authority_Matrix_A00 → PG_Authority_Matrix_A00
+05:35:57   shell form PG_Policy_A00 → PG_Policy_A00
+05:36:00   shell form PG_Person_A00 → PG_Person_A00
+05:36:04   shell form PG_Trade_Budget_A00 → PG_Trade_Budget_A00
+05:36:06   shell form PG_Support_Envelope_A00 → PG_Support_Envelope_A00
+05:36:09   shell form PG_Envelope_Allocation_A00 → PG_Envelope_Allocation_A00
+05:36:15   shell process PG_Envelope_Request_A00 → PG_Envelope_Request_A00
+05:36:16   shell process PG_Promotion_A00 → PG_Promotion_A00
+05:36:19   shell form PG_Promotion_Line_A00 → PG_Promotion_Line_A00
+05:36:22   shell process PG_Plan_Change_A00 → PG_Plan_Change_A00
+05:36:25   shell form PG_Store_Readiness_A00 → PG_Store_Readiness_A00
+05:36:28   shell form PG_Store_Visit_A00 → PG_Store_Visit_A00
+05:36:31   shell form PG_Evidence_A00 → PG_Evidence_A00
+05:36:34   shell form PG_Claim_Document_A00 → PG_Claim_Document_A00
+05:36:37   shell process PG_Claim_A00 → PG_Claim_A00
+05:36:42   shell form PG_Claim_Line_A00 → PG_Claim_Line_A00
+05:36:43   shell form PG_Match_Result_A00 → PG_Match_Result_A00
+05:36:46   shell form PG_Settlement_A00 → PG_Settlement_A00
+05:36:49   shell process PG_Claim_Pack_A00 → PG_Claim_Pack_A00
+05:36:51   shell form PG_Claim_Pack_Line_A00 → PG_Claim_Pack_Line_A00
+05:36:57   shell case PG_Dispute_A00 → PG_Dispute_A00
+05:36:58   shell form PG_ERP_Invoice_A00 → PG_ERP_Invoice_A00
+05:37:01   shell form PG_Sell_Out_A00 → PG_Sell_Out_A00
+05:37:04   shell form PG_Scorecard_A00 → PG_Scorecard_A00
+05:37:06   shell form PG_Agent_Run_A00 → PG_Agent_Run_A00
+05:37:10   shell form PG_AI_Output_A00 → PG_AI_Output_A00
+05:37:13   shell form PG_Activity_Log_A00 → PG_Activity_Log_A00
+05:37:16   shell form PG_AI_Conversation_A00 → PG_AI_Conversation_A00
+05:37:19   shell form PG_AI_Settings_A00 → PG_AI_Settings_A00
+05:37:19   list-items PG_Language_A00 → 208 (3)
+05:37:19   list-items PG_Persona_A00 → 208 (9)
+05:37:19   list-items PG_Org_Type_A00 → 208 (3)
+05:37:19   list-items PG_Account_Tier_A00 → 208 (3)
+05:37:19   list-items PG_Store_Tier_A00 → 208 (3)
+05:37:19   list-items PG_Store_Channel_A00 → 208 (5)
+05:37:19   list-items PG_Claim_Format_A00 → 208 (4)
+05:37:19   list-items PG_UOM_A00 → 208 (3)
+05:37:19   list-items PG_Pack_Cadence_A00 → 208 (2)
+05:37:19   list-items PG_Claim_Calc_Rule_A00 → 208 (8)
+05:37:19   list-items PG_Authority_Level_A00 → 208 (4)
+05:37:19   list-items PG_Date_Source_A00 → 208 (2)
+05:37:19   list-items PG_Policy_Scope_A00 → 208 (7)
+05:37:19   list-items PG_Agent_A00 → 208 (8)
+05:37:19   list-items PG_AI_Tag_A00 → 208 (3)
+05:37:19   list-items PG_Envelope_Status_A00 → 208 (6)
+05:37:19   list-items PG_Budget_Guard_A00 → 208 (3)
+05:37:19   list-items PG_Request_Type_A00 → 208 (3)
+05:37:19   list-items PG_Allocation_Status_A00 → 208 (4)
+05:37:19   list-items PG_Promotion_Origin_A00 → 208 (3)
+05:37:19   list-items PG_Change_Type_A00 → 208 (3)
+05:37:19   list-items PG_Line_Status_A00 → 208 (5)
+05:37:19   list-items PG_Readiness_Status_A00 → 208 (7)
+05:37:19   list-items PG_Variance_Resolution_A00 → 208 (3)
+05:37:19   list-items PG_Visit_Status_A00 → 208 (9)
+05:37:19   list-items PG_Issue_Type_A00 → 208 (6)
+05:37:19   list-items PG_Issue_Status_A00 → 208 (5)
+05:37:19   list-items PG_Evidence_Verdict_A00 → 208 (4)
+05:37:19   list-items PG_Check_Result_A00 → 208 (4)
+05:37:19   list-items PG_Evidence_Source_A00 → 208 (3)
+05:37:19   list-items PG_Intake_Channel_A00 → 208 (4)
+05:37:19   list-items PG_Document_Status_A00 → 208 (7)
+05:37:19   list-items PG_Extraction_Source_A00 → 208 (3)
+05:37:19   list-items PG_Claim_Line_Status_A00 → 208 (9)
+05:37:19   list-items PG_Match_Outcome_A00 → 208 (5)
+05:37:19   list-items PG_Dispute_Reason_A00 → 208 (8)
+05:37:19   list-items PG_Counterparty_A00 → 208 (2)
+05:37:19   list-items PG_Dispute_Party_A00 → 208 (3)
+05:37:19   list-items PG_Resolution_Outcome_A00 → 208 (5)
+05:37:19   list-items PG_Settlement_Route_A00 → 208 (3)
+05:37:19   list-items PG_ERP_Posting_Status_A00 → 208 (5)
+05:37:19   list-items PG_Pack_Line_Status_A00 → 208 (4)
+05:37:19   list-items PG_Run_Outcome_A00 → 208 (5)
+05:37:19   list-items PG_Trigger_Type_A00 → 208 (4)
+05:37:19   list-items PG_Nudge_Status_A00 → 208 (4)
+05:37:19   list-items PG_Actor_Type_A00 → 208 (3)
+05:37:19   list-items PG_Record_Type_A00 → 208 (21)
+05:37:19   list-items PG_AI_Feature_A00 → 208 (13)
+05:37:19   list-items PG_Brief_Verdict_A00 → 208 (3)
+05:37:19   list-items PG_Mechanic_Verdict_A00 → 208 (3)
+05:37:19   list-items PG_Scorecard_Scope_A00 → 208 (2)
+05:37:19   list-items PG_Invoice_Type_A00 → 208 (3)
+05:37:19   list-items PG_Data_Source_A00 → 208 (4)
+05:37:19   list-items PG_Conversation_Mode_A00 → 208 (2)
+05:37:19   list-items PG_Self_Test_Result_A00 → 208 (3)
+05:37:47   body PG_Principal_A00 → draft 200, publish 200
+05:37:49   body PG_Brand_A00 → draft 200, publish 200
+05:37:52   body PG_SKU_A00 → draft 200, publish 200
+05:38:10   body PG_Retail_Partner_A00 → draft 200, publish 200
+05:38:13   body PG_Mechanic_A00 → draft 200, publish 200
+05:38:16   body PG_Category_A00 → draft 200, publish 200
+05:38:34   body PG_Store_A00 → draft 200, publish 200
+05:38:43   body PG_Seasonal_Window_A00 → draft 200, publish 200
+05:38:50   body PG_Authority_Matrix_A00 → draft 200, publish 200
+05:38:52   body PG_Policy_A00 → draft 200, publish 200
+05:39:10   body PG_Person_A00 → draft 200, publish 200
+05:39:19   body PG_Trade_Budget_A00 → draft 200, publish 200
+05:39:27   body PG_Support_Envelope_A00 → draft 200, publish 200
+05:39:28   body PG_Envelope_Allocation_A00 → draft 200, publish 200
+05:39:54   body PG_Promotion_A00 → draft 200, publish 200
+05:39:55   body PG_Promotion_Line_A00 → draft 200, publish 200
+05:39:59   body PG_Plan_Change_A00 → draft 200, publish 200
+05:40:08   body PG_Envelope_Request_A00 → draft 200, publish 200
+05:40:25   body PG_Store_Readiness_A00 → draft 200, publish 200
+05:40:28   body PG_Store_Visit_A00 → draft 200, publish 200
+05:40:34   body PG_Evidence_A00 → draft 200, publish 200
+05:41:01   body PG_Match_Result_A00 → draft 200, publish 200
+05:41:03   body PG_Claim_A00 → draft 200, publish 200
+05:41:16   body PG_Settlement_A00 → draft 200, publish 200
+05:41:25   body PG_Claim_Pack_Line_A00 → draft 200, publish 200
+05:41:27   body PG_Claim_Document_A00 → draft 200, publish 200
+05:41:37   body PG_Claim_Line_A00 → draft 200, publish 200
+05:41:38   body PG_Claim_Pack_A00 → draft 200, publish 200
+05:41:53   body PG_Dispute_A00 → draft 200, publish 200
+05:41:58   body PG_ERP_Invoice_A00 → draft 200, publish 200
+05:42:05   body PG_Sell_Out_A00 → draft 200, publish 200
+05:42:22   body PG_Agent_Run_A00 → draft 200, publish 200
+05:42:29   body PG_AI_Output_A00 → draft 200, publish 200
+05:42:35   body PG_Activity_Log_A00 → draft 200, publish 200
+05:42:38   body PG_Scorecard_A00 → draft 200, publish 200
+05:42:50   body PG_AI_Conversation_A00 → draft 200, publish 200
+05:43:01   body PG_AI_Settings_A00 → draft 200, publish 200
+05:43:18   caseflow PG_Dispute_A00 → statuses 6, draft 200, publish 200
+05:43:18   board page PG Dispute Board → FAILED {"create":599}
+05:45:10 5-6/10 step permissions (C3) + comparison fix, read back, publish
+05:45:25 step perms PG_Envelope_Request_A00: 85/85 linked, cmp fixed 0, publish 200 ok
+05:45:54 step perms PG_Promotion_A00: 1093/1093 linked, cmp fixed 0, publish 200 ok
+05:46:09 step perms PG_Plan_Change_A00: 95/95 linked, cmp fixed 0, publish 200 ok
+05:46:24 step perms PG_Claim_A00: 166/166 linked, cmp fixed 0, publish 200 ok
+05:46:39 step perms PG_Claim_Pack_A00: 136/136 linked, cmp fixed 0, publish 200 ok
+05:46:39 7/10 grants (sequential)
+05:48:18 grant 25/212 Claims Analyst -> PG SKU: member 200
+05:49:51 grant 50/212 Principal -> PG Mechanic: member 200
+05:51:31 grant 75/212 Principal -> PG Person: member 200
+05:53:40 grant 100/212 Field Merchandiser -> PG Promotion: member 200
+05:55:37 grant 125/212 Approver -> PG Evidence: member 200
+05:57:40 grant 150/212 Claims Analyst -> PG Claim Pack: member 200
+05:59:49 grant 175/212 Claims Analyst -> PG Scorecard: member 200
+06:01:28 grant 200/212 Commercial Finance -> PG AI Conversation: member 200
+06:02:12 8/10 grant audit (read back)
+06:04:19 9/10 API user -> every IR role
+06:05:34 10/10 report -> runs/current/apply-report.json OK
+exit 0
