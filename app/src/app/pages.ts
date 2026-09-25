@@ -5,6 +5,7 @@ import { lazy, type ComponentType, type LazyExoticComponent } from "react";
  * registry.test.ts checks every key names a real nav page.
  */
 const ClaimPacks = lazy(() => import("@/screens/packs/ClaimPacks"));
+const Reviews = lazy(() => import("@/screens/trade/Reviews"));
 
 export const PAGES: Record<string, LazyExoticComponent<ComponentType>> = {
   "executive/cockpit": lazy(() => import("@/screens/executive/Cockpit")),
@@ -16,7 +17,8 @@ export const PAGES: Record<string, LazyExoticComponent<ComponentType>> = {
   "claims/claim-packs": ClaimPacks,
   "principal/overview": lazy(() => import("@/screens/principal/Overview")),
   "principal/claim-packs": ClaimPacks,
-  "trade/calendar": lazy(() => import("@/screens/trade/Calendar"))
+  "trade/calendar": lazy(() => import("@/screens/trade/Calendar")),
+  "trade/reviews": Reviews
 };
 
 /**
@@ -37,5 +39,6 @@ export const RECORD_PAGES: Record<string, LazyExoticComponent<ComponentType<{ id
   "claims/desk": Promotion360,
   "executive/promotions": Promotion360,
   "principal/promotions": Promotion360,
-  "trade/promotions": Promotion360
+  "trade/promotions": Promotion360,
+  "trade/reviews": Reviews
 };

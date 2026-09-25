@@ -21,19 +21,21 @@ export interface AiCardProps {
 /** AI output only (teal is reserved for it). Full hairline border, no side stripe. */
 export function AiCard({ title, tag = "AI", state, children, basis, model, generatedAt, rulesVerdict, sources, now, connectsIn, className }: AiCardProps) {
   const clockNow = useNow();
-  const showBody = state === "ready" || state === "stale";
+  // A preview may carry a stored or illustrative text (2E scope): it shows, and the footer says it is stored.
+  const storedPreview = state === "preview" && children !== undefined;
+  const showBody = state === "ready" || state === "stale" || storedPreview;
   return (
     <section className={cn("rounded-panel border border-ai-border bg-ai-soft p-3 text-sm", className)} aria-label={`${tag}: ${title}`}>
       <header className="mb-1.5 flex flex-wrap items-center gap-2">
         <span className="rounded-[4px] bg-ai px-1.5 py-px text-xs font-semibold text-on-ai">{tag}</span>
         <span className="font-medium text-ai">{title}</span>
-        {rulesVerdict !== undefined && <span className="ml-auto">{rulesVerdict}</span>}
+        {rulesVerdict !== undefined && <span className="ms-auto">{rulesVerdict}</span>}
       </header>
       {showBody && children !== undefined && <div className="leading-relaxed text-ink">{children}</div>}
-      {state === "preview" && <p className="leading-relaxed text-ink">This is where the model&apos;s explanation appears once AI is connected. Nothing shown here is AI output yet.</p>}
+      {state === "preview" && !storedPreview && <p className="leading-relaxed text-ink">This is where the model&apos;s explanation appears once AI is connected. Nothing shown here is AI output yet.</p>}
       {state === "unavailable" && <p className="leading-relaxed text-ink">The model can&apos;t be reached. The computed facts on this screen are unaffected.</p>}
       <footer className="mt-2 flex flex-wrap items-center gap-x-3 text-xs text-muted">
-        <span>{aiFooter({ state, model, basis, generatedAt, now: now ?? clockNow, connectsIn })}</span>
+        <span>{aiFooter({ state, model, basis, generatedAt, now: now ?? clockNow, connectsIn, stored: storedPreview })}</span>
         {sources !== undefined && showBody && (
           <details className="group">
             <summary className="cursor-pointer text-ai hover:underline">Sources</summary>

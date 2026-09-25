@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { barShares, divergingLayout, niceCeil } from "./geometry";
+import { barShares, divergingLayout, linePath, niceCeil, pointShare, spanShare } from "./geometry";
 
 describe("chart geometry", () => {
   it("rounds an axis maximum up to 1, 2 or 5 × 10^k", () => {
@@ -17,5 +17,17 @@ describe("chart geometry", () => {
     expect(l.bars[0].start + l.bars[0].width).toBeCloseTo(l.zero, 6);
     expect(l.bars[1].start).toBeCloseTo(l.zero, 6);
     expect(divergingLayout([-0.5, -0.2]).zero).toBe(1);
+  });
+  it("places a waterfall step between two values on a zero-based axis, in either order", () => {
+    expect(spanShare(32_477.47, 43_500, 50_000)).toEqual({ start: 32_477.47 / 50_000, width: (43_500 - 32_477.47) / 50_000 });
+    expect(spanShare(43_500, 40_948.73, 50_000).start).toBeCloseTo(40_948.73 / 50_000, 9);
+    expect(spanShare(0, 60_000, 50_000)).toEqual({ start: 0, width: 1 });
+    expect(spanShare(0, 10, 0)).toEqual({ start: 0, width: 0 });
+  });
+  it("draws a line through a series on a 100 × 100 box and breaks it where a value is missing", () => {
+    expect(linePath([0, 50, 100], 100)).toBe("M0 100 L50 50 L100 0");
+    expect(linePath([null, 25, 25, null, 50], 100)).toBe("M25 75 L50 75 M100 50");
+    expect(linePath([], 100)).toBe("");
+    expect([pointShare(0, 5), pointShare(4, 5), pointShare(0, 1)]).toEqual([0, 1, 0.5]);
   });
 });

@@ -53,6 +53,8 @@ export interface Promotion360View {
 /** Tabs each role sees (EXPERIENCE §3: panels switch on and off by role). */
 export function tabsFor(role: string): TabKey[] {
   if (role === "principal") return ["claims", "plan", "budget", "execution", "review", "activity"];
+  // Trade Marketing builds plans: its record opens on the plan (2E, the "Open next-cycle draft" landing).
+  if (role === "trade") return ["plan", "budget", "approvals", "terms", "readiness", "execution", "claims", "review", "activity"];
   return ["claims", "plan", "budget", "approvals", "terms", "readiness", "execution", "review", "activity"];
 }
 

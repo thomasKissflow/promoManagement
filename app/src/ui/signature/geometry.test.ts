@@ -92,6 +92,7 @@ describe("aiFooter", () => {
   const now = Date.parse("2026-09-24T10:00:00Z");
   it("labels previews honestly", () => expect(aiFooter({ state: "preview", now })).toBe("AI preview · connects in Phase 7"));
   it("labels previews with a custom connection phase", () => expect(aiFooter({ state: "preview", now, connectsIn: "Phase 10" })).toBe("AI preview · connects in Phase 10"));
+  it("labels a preview that shows a stored text, with its basis", () => expect(aiFooter({ state: "preview", now, stored: true, basis: "sell-out baseline, claims and evidence" })).toBe("AI preview · connects in Phase 7 · stored text · basis: sell-out baseline, claims and evidence"));
   it("labels unavailability", () => expect(aiFooter({ state: "unavailable", now })).toBe("AI unavailable · showing computed facts only"));
   it("shows model, basis and age when ready", () => expect(aiFooter({ state: "ready", model: "Gemini", basis: "2 claims, 3 visits", generatedAt: "2026-09-24T09:58:00Z", now })).toBe("Gemini · basis: 2 claims, 3 visits · 2 min ago"));
   it("marks stale output", () => expect(aiFooter({ state: "stale", generatedAt: "2026-09-21T10:00:00Z", now })).toBe("Gemini · last generated 3 days ago"));

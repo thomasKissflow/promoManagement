@@ -41,3 +41,44 @@ export function divergingLayout(values: readonly number[]): DivergingLayout {
   const zero = -min / span;
   return { min, max, zero, bars: values.map((v) => ({ value: v, negative: v < 0, start: v < 0 ? (v - min) / span : zero, width: Math.abs(v) / span })) };
 }
+
+/** A floating bar on a zero-based axis, as shares of the track: where it starts and how wide it is. */
+export interface SpanShare {
+  start: number;
+  width: number;
+}
+
+/** One waterfall step from `from` to `to` (either order) on an axis from zero to `max`. */
+export function spanShare(from: number, to: number, max: number): SpanShare {
+  if (!(max > 0)) return { start: 0, width: 0 };
+  const lo = Math.max(0, Math.min(from, to));
+  const hi = Math.min(max, Math.max(from, to));
+  return { start: lo / max, width: Math.max(0, hi - lo) / max };
+}
+
+/**
+ * An SVG path through a series on a 0–100 × 0–100 box (y grows downwards), one x step per point. A null value breaks
+ * the line, so a series that only exists for part of the period (a baseline over the promotion window) draws only there.
+ */
+export function linePath(values: ReadonlyArray<number | null>, max: number): string {
+  const n = values.length;
+  if (n === 0 || !(max > 0)) return "";
+  const x = (i: number) => (n === 1 ? 50 : (i / (n - 1)) * 100);
+  const y = (v: number) => 100 - Math.min(1, Math.max(0, v / max)) * 100;
+  let d = "";
+  let pen = false;
+  values.forEach((v, i) => {
+    if (v === null) {
+      pen = false;
+      return;
+    }
+    d += `${pen ? "L" : "M"}${Number(x(i).toFixed(3))} ${Number(y(v).toFixed(3))} `;
+    pen = true;
+  });
+  return d.trim();
+}
+
+/** The x position (share of the width) of point i of n, matching linePath. */
+export function pointShare(i: number, n: number): number {
+  return n <= 1 ? 0.5 : i / (n - 1);
+}

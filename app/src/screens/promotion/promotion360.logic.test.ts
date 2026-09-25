@@ -33,6 +33,8 @@ describe("promotion360View", () => {
   it("switches panels by role and returns null for an unknown promotion", () => {
     expect(tabsFor("principal")).not.toContain("approvals");
     expect(tabsFor("claims")[0]).toBe("claims");
+    expect(tabsFor("trade")[0]).toBe("plan");
+    expect([...tabsFor("trade")].sort()).toEqual([...tabsFor("claims")].sort());
     expect(promotion360View(w, "PRM-0000-0000", DEMO_DESIGN_NOW)).toBeNull();
   });
 });
