@@ -27,6 +27,8 @@ import { defaultReviewId, formatCases, REVIEW_KEYS, reviewView, SCORECARD_LABEL,
 const TONE = { base: "base", incremental: "up", cannibalised: "down", dip: "down", net: "total" } as const;
 const promotionLink = (id: string) => recordHref("trade", "promotion", id) ?? pagePath("trade", "promotions");
 const reviewLink = (id: string) => recordHref("trade", "review", id) ?? pagePath("trade", "reviews");
+/** The next-cycle draft opens in the builder (2E E2), where Rania completes and submits it. */
+const draftLink = (id: string) => recordHref("trade", "draft", id) ?? promotionLink(id);
 const unit = <span className="text-sm font-normal text-muted"> cases</span>;
 
 function LiftChart({ v }: { v: ReviewView }) {
@@ -199,7 +201,7 @@ function Body({ v }: { v: ReviewView }) {
           <>
             <ButtonLink to={promotionLink(p.id)}>Open promotion</ButtonLink>
             {v.next !== null && (
-              <ButtonLink to={promotionLink(v.next.draft.id)} variant="primary" icon={<ArrowRight aria-hidden />}>
+              <ButtonLink to={draftLink(v.next.draft.id)} variant="primary" icon={<ArrowRight aria-hidden />}>
                 Open next-cycle draft
               </ButtonLink>
             )}

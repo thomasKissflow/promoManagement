@@ -36,11 +36,11 @@ test("Act 5 · Trade Marketing opens the workspace, reads Summer Chill's review 
   await expect(page).toHaveURL(/#\/trade\/reviews$/);
   await expect(page.getByRole("region", { name: "Uplift figures" })).toContainText("7,610.96");
 
-  // Rania opens the draft.
+  // Rania opens the draft in the builder (Act 6 continues in act6.spec.ts).
   await page.getByRole("link", { name: "Open next-cycle draft" }).click();
-  await expect(page).toHaveURL(/#\/trade\/promotions\/PRM-2027-0007$/);
+  await expect(page).toHaveURL(/#\/trade\/new\/PRM-2027-0007$/);
   await expect(page.getByRole("heading", { level: 2, name: /Ramadan Hydration 2027 · PRM-2027-0007/ })).toBeVisible();
-  await expect(page.getByRole("tab", { name: "Plan" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("navigation", { name: "Builder steps" }).getByRole("link", { name: /Proposal/ })).toHaveAttribute("aria-current", "step");
   expect(errors).toEqual([]);
 });
 

@@ -27,6 +27,7 @@ import { WORKSPACE_KEYS, workspaceView, type AgentDraft, type InMarket, type Sta
 
 const promotionLink = (id: string) => recordHref("trade", "promotion", id) ?? pagePath("trade", "promotions");
 const reviewLink = (id: string) => recordHref("trade", "review", id) ?? pagePath("trade", "reviews");
+const draftLink = (id: string) => recordHref("trade", "draft", id) ?? promotionLink(id);
 const agentKind = (r: AgentRun) => (AGENTS[r.agent].tag === "Rules" ? "rules" : "ai+rules");
 const STATUS_TONE: Record<string, Tone> = { "Sent back": "critical", "Awaiting funds": "attention", "Awaiting authority": "attention", Draft: "neutral", Approved: "proof", Closed: "neutral" };
 
@@ -109,7 +110,7 @@ function DraftCard({ d }: { d: AgentDraft }) {
           </AiCard>
         )}
         <div className="flex flex-wrap gap-2">
-          <ButtonLink to={promotionLink(p.id)} variant="primary" icon={<ArrowRight aria-hidden />}>
+          <ButtonLink to={draftLink(p.id)} variant="primary" icon={<ArrowRight aria-hidden />}>
             Review draft
           </ButtonLink>
           <ButtonLink to={reviewLink(d.sourceId)}>Open the {d.sourceName} review</ButtonLink>
