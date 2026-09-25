@@ -98,7 +98,7 @@ export function MatchRows({ v, role, disputeAction }: { v: ClaimRecordView; role
   return (
     <Panel title="Lines matched against plan, evidence and ERP" bodyClassName="p-0">
       <div data-scroll-x className="overflow-x-auto">
-        <div className="min-w-[40rem] px-4">
+        <div className="min-w-[36rem] px-4">
           {v.lines.map((l) => (
             <MatchRow
               key={l.line.id}
