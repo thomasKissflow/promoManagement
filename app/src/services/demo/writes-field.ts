@@ -1,5 +1,6 @@
 // Demo writes for terms, stock readiness, store visits and evidence.
 import type { Evidence, EvidenceCheck, Promotion, StoreReadiness, World } from "@/domain/types";
+import { simulatedOrderRef } from "@/integrations/erp/simulated";
 import { addDays, dubaiDayStart, shiftIso } from "@/lib/time";
 import { READINESS_TIER_QTY, simulatedErpStock } from "@/seed/execution";
 import { READINESS_WINDOW_DAYS, type ExecutionApi } from "../contracts";
@@ -78,7 +79,7 @@ export function executionWrites(s: WriteStore): Omit<ExecutionApi, "terms" | "re
         if (input.slotsCommitted.trim() === "") invalid("Say which slots are committed.");
         const p = must(w.promotions.find((x) => x.id === t.promotionId), `Promotion ${t.promotionId}`);
         const slots = input.slotsCommitted.trim();
-        Object.assign(t, { status: "accepted", acceptedAt: s.nowIso(), acceptedById: input.byPersonId, slotsCommitted: slots, erpOrderRef: `SO-${p.id.slice(4)}` });
+        Object.assign(t, { status: "accepted", acceptedAt: s.nowIso(), acceptedById: input.byPersonId, slotsCommitted: slots, erpOrderRef: simulatedOrderRef(p.id) });
         p.partnerCommitment = slots;
         if (p.stage === "publish") p.stage = "readiness";
         const opened = openReadiness(w, p, s.nowIso());
