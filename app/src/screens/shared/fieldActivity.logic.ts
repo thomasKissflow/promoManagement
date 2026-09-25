@@ -162,8 +162,10 @@ export function simulationPlan(w: SimWorld, p: Promotion, target: string): SimSt
         geofence: geofenceCheck(point, store, radius).verdict,
         photo: { kind: "illustration", seed: `${SIMULATED_SEED}${p.id}-${storeId}`, display: true, priceTag: "promo", brandHue: hue },
         verdicts,
-        source: "ai",
-        aiConfidence: (90 + (hashString(storeId) % 8)) / 100
+        // A rules-and-person check, like Joel's own capture (D19 (3)): the AI photo check is a preview until Phase
+        // 7, so simulated field activity must never be stored as AI-checked.
+        source: "rules",
+        aiConfidence: null
       }
     });
   });
