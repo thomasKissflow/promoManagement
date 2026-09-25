@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { mainOverflows, overflowingElements, trackErrors } from "./helpers";
+import { ROLES } from "../src/app/roles";
+import { atDesignInstant, expectFits, mainOverflows, overflowingElements, trackErrors } from "./helpers";
+import { fastForwardDemoClock } from "./story";
 
 test.use({ viewport: { width: 390, height: 844 } });
 
@@ -49,4 +51,36 @@ test("the overflow helpers catch a too-wide element", async ({ page }) => {
   });
   expect(await overflowingElements(page)).not.toEqual([]);
   expect(await mainOverflows(page)).toBe(true);
+});
+
+// Gate (c): the Field role's phone shell at 390, tab by tab, and with the demo clock label showing.
+test("the field phone shell at 390: full-width phone, header, a 5-tab bottom nav that switches every page, no desktop chrome", async ({ page }) => {
+  await atDesignInstant(page);
+  const errors = trackErrors(page);
+  await page.goto("/?as=field#/");
+  await expect(page).toHaveURL(/#\/field\/today$/);
+  await expect(page.locator("nav.rail")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Viewing as/ })).toBeHidden();
+  const header = page.locator("header").first();
+  await expect(header.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
+  await expect(header).toContainText("Joel Fernandes");
+  const nav = page.getByRole("navigation", { name: "Main" });
+  await expect(nav.getByRole("link")).toHaveCount(5);
+  const navBox = await nav.boundingBox();
+  const mainBox = await page.locator("main").boundingBox();
+  expect(navBox !== null && Math.round(navBox.y + navBox.height) === 844 && Math.round(navBox.width) === 390).toBe(true);
+  expect(mainBox !== null && Math.round(mainBox.width) === 390).toBe(true);
+  for (const pg of ROLES.field.nav) {
+    await nav.getByRole("link", { name: pg.label }).click();
+    await expect(page).toHaveURL(new RegExp(`#/field/${pg.slug}$`));
+    await expect(header.getByRole("heading", { level: 1, name: pg.label })).toBeVisible();
+    await expect(nav.getByRole("link", { name: pg.label })).toHaveClass(/text-primary/);
+    expect({ page: pg.slug, ...(await expectFits(page)) }).toEqual({ page: pg.slug, overflowing: [], mainOverflows: false });
+  }
+  // Fast-forwarded, the phone carries the demo clock label and its way back, and still fits.
+  await fastForwardDemoClock(page, 3 * 86_400_000);
+  await expect(page.getByRole("status", { name: "Demo clock" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Back to real time" })).toBeVisible();
+  expect(await expectFits(page)).toEqual({ overflowing: [], mainOverflows: false });
+  expect(errors).toEqual([]);
 });

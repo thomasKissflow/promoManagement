@@ -51,7 +51,25 @@ export async function atDesignInstant(page: Page): Promise<void> {
   await page.clock.setFixedTime(new Date(DESIGN_NOW));
 }
 
-/** Everything that must hold for a 2D screen at one width: nothing paints past the edge and main never scrolls sideways. */
-export async function expectFits(page: Page): Promise<{ overflowing: string[]; mainOverflows: boolean }> {
+async function measureFit(page: Page): Promise<{ overflowing: string[]; mainOverflows: boolean }> {
   return { overflowing: await overflowingElements(page), mainOverflows: await mainOverflows(page) };
+}
+
+/**
+ * Everything that must hold for a 2D screen at one width: nothing paints past the edge and main never scrolls sideways.
+ * It measures once the layout has settled: after a resize the shells re-render from a media-query event, and a check
+ * that lands in between reads the old layout at the new width (the act9 390px flake). Fonts load first, then a real
+ * overflow has a second to go away; one that stays is returned as it is.
+ */
+export async function expectFits(page: Page): Promise<{ overflowing: string[]; mainOverflows: boolean }> {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  });
+  let fit = await measureFit(page);
+  for (let i = 0; i < 20 && (fit.overflowing.length > 0 || fit.mainOverflows); i += 1) {
+    await page.waitForTimeout(50);
+    fit = await measureFit(page);
+  }
+  return fit;
 }
