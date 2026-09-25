@@ -1,0 +1,1613 @@
+{
+  "_meta": {
+    "by": "app/src/domain/engines (pure; same functions the screens use)",
+    "designNow": "2026-09-24T09:00:00+04:00",
+    "errors": []
+  },
+  "authority": {
+    "PRM-2026-0131": {
+      "requiredLevel": 1,
+      "authorityRequired": 1,
+      "approverTitle": "Head of Sales",
+      "label": "AED 150K–500K: Head of Sales",
+      "matchedRuleIds": [
+        "auth-2"
+      ],
+      "fallback": false
+    },
+    "PRM-2026-0133": {
+      "requiredLevel": 2,
+      "authorityRequired": 1,
+      "approverTitle": "General Manager",
+      "label": "AED 150K–500K at a strategic account: General Manager",
+      "matchedRuleIds": [
+        "auth-3"
+      ],
+      "fallback": false
+    },
+    "PRM-2026-0135": {
+      "requiredLevel": 1,
+      "authorityRequired": 1,
+      "approverTitle": "Head of Sales",
+      "label": "AED 150K–500K: Head of Sales",
+      "matchedRuleIds": [
+        "auth-2",
+        "auth-5"
+      ],
+      "fallback": false
+    },
+    "PRM-2026-0137": {
+      "requiredLevel": 0,
+      "authorityRequired": 0,
+      "approverTitle": null,
+      "label": "Below AED 150K: funds step only",
+      "matchedRuleIds": [
+        "auth-1"
+      ],
+      "fallback": false
+    },
+    "PRM-2026-0142": {
+      "requiredLevel": 2,
+      "authorityRequired": 1,
+      "approverTitle": "General Manager",
+      "label": "AED 150K–500K at a strategic account: General Manager",
+      "matchedRuleIds": [
+        "auth-3"
+      ],
+      "fallback": false
+    },
+    "PRM-2026-0144": {
+      "requiredLevel": 1,
+      "authorityRequired": 1,
+      "approverTitle": "Head of Sales",
+      "label": "AED 150K–500K: Head of Sales",
+      "matchedRuleIds": [
+        "auth-2"
+      ],
+      "fallback": false
+    },
+    "PRM-2026-0145": {
+      "requiredLevel": 1,
+      "authorityRequired": 1,
+      "approverTitle": "Head of Sales",
+      "label": "AED 150K–500K: Head of Sales",
+      "matchedRuleIds": [
+        "auth-2"
+      ],
+      "fallback": false
+    },
+    "PRM-2026-0147": {
+      "requiredLevel": 1,
+      "authorityRequired": 1,
+      "approverTitle": "Head of Sales",
+      "label": "AED 150K–500K: Head of Sales",
+      "matchedRuleIds": [
+        "auth-2"
+      ],
+      "fallback": false
+    },
+    "PRM-2026-0149": {
+      "requiredLevel": 2,
+      "authorityRequired": 1,
+      "approverTitle": "General Manager",
+      "label": "AED 150K–500K at a strategic account: General Manager",
+      "matchedRuleIds": [
+        "auth-3"
+      ],
+      "fallback": false
+    },
+    "PRM-2026-0150": {
+      "requiredLevel": 0,
+      "authorityRequired": 0,
+      "approverTitle": null,
+      "label": "Below AED 150K: funds step only",
+      "matchedRuleIds": [
+        "auth-1"
+      ],
+      "fallback": false
+    },
+    "PRM-2026-0151": {
+      "requiredLevel": 0,
+      "authorityRequired": 0,
+      "approverTitle": null,
+      "label": "Below AED 150K: funds step only",
+      "matchedRuleIds": [
+        "auth-1"
+      ],
+      "fallback": false
+    },
+    "PRM-2026-0152": {
+      "requiredLevel": 2,
+      "authorityRequired": 1,
+      "approverTitle": "General Manager",
+      "label": "AED 150K–500K at a strategic account: General Manager",
+      "matchedRuleIds": [
+        "auth-3"
+      ],
+      "fallback": false
+    },
+    "PRM-2026-0153": {
+      "requiredLevel": 2,
+      "authorityRequired": 1,
+      "approverTitle": "General Manager",
+      "label": "AED 150K–500K at a strategic account: General Manager",
+      "matchedRuleIds": [
+        "auth-3"
+      ],
+      "fallback": false
+    },
+    "PRM-2026-0156": {
+      "requiredLevel": 1,
+      "authorityRequired": 1,
+      "approverTitle": "Head of Sales",
+      "label": "AED 150K–500K: Head of Sales",
+      "matchedRuleIds": [
+        "auth-2"
+      ],
+      "fallback": false
+    },
+    "PRM-2026-0157": {
+      "requiredLevel": 1,
+      "authorityRequired": 1,
+      "approverTitle": "Head of Sales",
+      "label": "AED 150K–500K: Head of Sales",
+      "matchedRuleIds": [
+        "auth-2"
+      ],
+      "fallback": false
+    },
+    "PRM-2026-0158": {
+      "requiredLevel": 1,
+      "authorityRequired": 1,
+      "approverTitle": "Head of Sales",
+      "label": "AED 150K–500K: Head of Sales",
+      "matchedRuleIds": [
+        "auth-2"
+      ],
+      "fallback": false
+    },
+    "PRM-2026-0161": {
+      "requiredLevel": 2,
+      "authorityRequired": 1,
+      "approverTitle": "General Manager",
+      "label": "Above AED 500K: General Manager",
+      "matchedRuleIds": [
+        "auth-4"
+      ],
+      "fallback": false
+    },
+    "PRM-2026-0163": {
+      "requiredLevel": 1,
+      "authorityRequired": 1,
+      "approverTitle": "Head of Sales",
+      "label": "Listing fees and loyalty co-op: at least Head of Sales",
+      "matchedRuleIds": [
+        "auth-1",
+        "auth-5"
+      ],
+      "fallback": false
+    },
+    "PRM-2026-0166": {
+      "requiredLevel": 1,
+      "authorityRequired": 1,
+      "approverTitle": "Head of Sales",
+      "label": "AED 150K–500K: Head of Sales",
+      "matchedRuleIds": [
+        "auth-2"
+      ],
+      "fallback": false
+    },
+    "PRM-2026-0168": {
+      "requiredLevel": 0,
+      "authorityRequired": 0,
+      "approverTitle": null,
+      "label": "Below AED 150K: funds step only",
+      "matchedRuleIds": [
+        "auth-1"
+      ],
+      "fallback": false
+    },
+    "PRM-2026-0170": {
+      "requiredLevel": 1,
+      "authorityRequired": 1,
+      "approverTitle": "Head of Sales",
+      "label": "AED 150K–500K: Head of Sales",
+      "matchedRuleIds": [
+        "auth-2"
+      ],
+      "fallback": false
+    },
+    "PRM-2026-0172": {
+      "requiredLevel": 2,
+      "authorityRequired": 1,
+      "approverTitle": "General Manager",
+      "label": "AED 150K–500K at a strategic account: General Manager",
+      "matchedRuleIds": [
+        "auth-3"
+      ],
+      "fallback": false
+    },
+    "PRM-2026-0174": {
+      "requiredLevel": 2,
+      "authorityRequired": 1,
+      "approverTitle": "General Manager",
+      "label": "AED 150K–500K at a strategic account: General Manager",
+      "matchedRuleIds": [
+        "auth-3",
+        "auth-5"
+      ],
+      "fallback": false
+    },
+    "PRM-2027-0007": {
+      "requiredLevel": 2,
+      "authorityRequired": 1,
+      "approverTitle": "General Manager",
+      "label": "Above AED 500K: General Manager",
+      "matchedRuleIds": [
+        "auth-4"
+      ],
+      "fallback": false
+    }
+  },
+  "envelopes": {
+    "env-hal-fy26h2": {
+      "cap": 1800000,
+      "committed": 1220000,
+      "claimed": 907100,
+      "settled": 710300,
+      "available": 580000,
+      "utilisation": 0.6777777777777778,
+      "tone": "normal",
+      "committingPromotionIds": [
+        "PRM-2026-0131",
+        "PRM-2026-0142",
+        "PRM-2026-0145",
+        "PRM-2026-0147",
+        "PRM-2026-0152"
+      ]
+    },
+    "env-hal-fy27h1": {
+      "cap": 2400000,
+      "committed": 1720000,
+      "claimed": 0,
+      "settled": 0,
+      "available": 680000,
+      "utilisation": 0.7166666666666667,
+      "tone": "normal",
+      "committingPromotionIds": [
+        "PRM-2026-0158",
+        "PRM-2026-0161",
+        "PRM-2026-0166",
+        "PRM-2026-0170"
+      ]
+    },
+    "env-orc-fy26h2": {
+      "cap": 1200000,
+      "committed": 950000,
+      "claimed": 408550,
+      "settled": 406350,
+      "available": 250000,
+      "utilisation": 0.7916666666666666,
+      "tone": "normal",
+      "committingPromotionIds": [
+        "PRM-2026-0133",
+        "PRM-2026-0137",
+        "PRM-2026-0144",
+        "PRM-2026-0150",
+        "PRM-2026-0153"
+      ]
+    },
+    "env-orc-fy27h1": {
+      "cap": 1400000,
+      "committed": 120000,
+      "claimed": 0,
+      "settled": 0,
+      "available": 1280000,
+      "utilisation": 0.08571428571428572,
+      "tone": "normal",
+      "committingPromotionIds": [
+        "PRM-2026-0163"
+      ]
+    },
+    "env-ver-fy26h2": {
+      "cap": 900000,
+      "committed": 760000,
+      "claimed": 107400,
+      "settled": 104000,
+      "available": 140000,
+      "utilisation": 0.8444444444444444,
+      "tone": "normal",
+      "committingPromotionIds": [
+        "PRM-2026-0135",
+        "PRM-2026-0149",
+        "PRM-2026-0151",
+        "PRM-2026-0157"
+      ]
+    },
+    "env-ver-fy27h1": {
+      "cap": 1000000,
+      "committed": 0,
+      "claimed": 0,
+      "settled": 0,
+      "available": 1000000,
+      "utilisation": 0,
+      "tone": "normal",
+      "committingPromotionIds": []
+    }
+  },
+  "matches": {
+    "DF-CLM-0588-L1": {
+      "checks": {
+        "plan": "pass",
+        "evidence": "pass",
+        "erp": "pass",
+        "amount": "pass"
+      },
+      "confidence": 1,
+      "duplicateOfLineId": null,
+      "reasons": [],
+      "calc": {
+        "formula": "units_x_unit_rate",
+        "eligibleQty": 4672,
+        "expectedAmount": 58400,
+        "variance": 0,
+        "variancePct": 0,
+        "toleranceAmount": 1168,
+        "withinTolerance": true,
+        "state": "pass",
+        "working": "4,672 cases sold × AED 12.5"
+      },
+      "gate": {
+        "proof": "sell_out",
+        "required": 0,
+        "verified": 0,
+        "blocked": 0,
+        "heldAmount": 0,
+        "provenAmount": 58400,
+        "coverage": 1
+      }
+    },
+    "DF-CLM-0588-L2": {
+      "checks": {
+        "plan": "pass",
+        "evidence": "pass",
+        "erp": "pass",
+        "amount": "pass"
+      },
+      "confidence": 1,
+      "duplicateOfLineId": null,
+      "reasons": [],
+      "calc": {
+        "formula": "units_x_unit_rate",
+        "eligibleQty": 5820,
+        "expectedAmount": 58200,
+        "variance": 0,
+        "variancePct": 0,
+        "toleranceAmount": 1164,
+        "withinTolerance": true,
+        "state": "pass",
+        "working": "5,820 cases sold × AED 10"
+      },
+      "gate": {
+        "proof": "sell_out",
+        "required": 0,
+        "verified": 0,
+        "blocked": 0,
+        "heldAmount": 0,
+        "provenAmount": 58200,
+        "coverage": 1
+      }
+    },
+    "DF-CLM-0588-L3": {
+      "checks": {
+        "plan": "pass",
+        "evidence": "pass",
+        "erp": "pass",
+        "amount": "pass"
+      },
+      "confidence": 1,
+      "duplicateOfLineId": null,
+      "reasons": [],
+      "calc": {
+        "formula": "fee_x_store_weeks",
+        "eligibleQty": 24,
+        "expectedAmount": 60000,
+        "variance": 0,
+        "variancePct": 0,
+        "toleranceAmount": 0,
+        "withinTolerance": true,
+        "state": "pass",
+        "working": "6 verified stores × 4 weeks × AED 2,500"
+      },
+      "gate": {
+        "proof": "photo",
+        "required": 6,
+        "verified": 6,
+        "blocked": 0,
+        "heldAmount": 0,
+        "provenAmount": 60000,
+        "coverage": 1
+      }
+    },
+    "DN-PG-2187-L1": {
+      "checks": {
+        "plan": "pass",
+        "evidence": "pass",
+        "erp": "pass",
+        "amount": "pass"
+      },
+      "confidence": 1,
+      "duplicateOfLineId": null,
+      "reasons": [],
+      "calc": {
+        "formula": "units_x_unit_rate",
+        "eligibleQty": 19500,
+        "expectedAmount": 58500,
+        "variance": 0,
+        "variancePct": 0,
+        "toleranceAmount": 1170,
+        "withinTolerance": true,
+        "state": "pass",
+        "working": "19,500 cases sold × AED 3"
+      },
+      "gate": {
+        "proof": "sell_out",
+        "required": 0,
+        "verified": 0,
+        "blocked": 0,
+        "heldAmount": 0,
+        "provenAmount": 58500,
+        "coverage": 1
+      }
+    },
+    "DN-PG-2187-L2": {
+      "checks": {
+        "plan": "pass",
+        "evidence": "pass",
+        "erp": "pass",
+        "amount": "pass"
+      },
+      "confidence": 1,
+      "duplicateOfLineId": null,
+      "reasons": [],
+      "calc": {
+        "formula": "units_x_unit_rate",
+        "eligibleQty": 20400,
+        "expectedAmount": 61200,
+        "variance": 0,
+        "variancePct": 0,
+        "toleranceAmount": 1224,
+        "withinTolerance": true,
+        "state": "pass",
+        "working": "20,400 cases sold × AED 3"
+      },
+      "gate": {
+        "proof": "sell_out",
+        "required": 0,
+        "verified": 0,
+        "blocked": 0,
+        "heldAmount": 0,
+        "provenAmount": 61200,
+        "coverage": 1
+      }
+    },
+    "DN-PG-2187-L3": {
+      "checks": {
+        "plan": "pass",
+        "evidence": "warn",
+        "erp": "pass",
+        "amount": "fail"
+      },
+      "confidence": 0.65,
+      "duplicateOfLineId": null,
+      "reasons": [
+        "Evidence: 13 of 14 stores verified; 1 blocked (AED 8,000 held).",
+        "Amount: AED 112,000 claimed; AED 104,000 calculated (13 verified stores × 4 weeks × AED 2,000)."
+      ],
+      "calc": {
+        "formula": "fee_x_store_weeks",
+        "eligibleQty": 52,
+        "expectedAmount": 104000,
+        "variance": 8000,
+        "variancePct": 0.0769,
+        "toleranceAmount": 0,
+        "withinTolerance": false,
+        "state": "fail",
+        "working": "13 verified stores × 4 weeks × AED 2,000"
+      },
+      "gate": {
+        "proof": "photo",
+        "required": 14,
+        "verified": 13,
+        "blocked": 1,
+        "heldAmount": 8000,
+        "provenAmount": 104000,
+        "coverage": 0.9285714285714286
+      }
+    },
+    "DN-PG-2187-L4": {
+      "checks": {
+        "plan": "pass",
+        "evidence": "pass",
+        "erp": "pass",
+        "amount": "pass"
+      },
+      "confidence": 1,
+      "duplicateOfLineId": null,
+      "reasons": [],
+      "calc": {
+        "formula": "fixed_fee",
+        "eligibleQty": 1,
+        "expectedAmount": 8000,
+        "variance": 0,
+        "variancePct": 0,
+        "toleranceAmount": 0,
+        "withinTolerance": true,
+        "state": "pass",
+        "working": "1 insertion × AED 8,000"
+      },
+      "gate": {
+        "proof": "document",
+        "required": 0,
+        "verified": 0,
+        "blocked": 0,
+        "heldAmount": 0,
+        "provenAmount": 8000,
+        "coverage": 1
+      }
+    },
+    "DN-PG-2244-L1": {
+      "checks": {
+        "plan": "pass",
+        "evidence": "pass",
+        "erp": "pass",
+        "amount": "pass"
+      },
+      "confidence": 1,
+      "duplicateOfLineId": null,
+      "reasons": [],
+      "calc": {
+        "formula": "units_x_unit_rate",
+        "eligibleQty": 3800,
+        "expectedAmount": 22800,
+        "variance": 0,
+        "variancePct": 0,
+        "toleranceAmount": 456,
+        "withinTolerance": true,
+        "state": "pass",
+        "working": "3,800 cases sold × AED 6"
+      },
+      "gate": {
+        "proof": "sell_out",
+        "required": 0,
+        "verified": 0,
+        "blocked": 0,
+        "heldAmount": 0,
+        "provenAmount": 22800,
+        "coverage": 1
+      }
+    },
+    "DF-CLM-0590-L1": {
+      "checks": {
+        "plan": "pass",
+        "evidence": "pass",
+        "erp": "pass",
+        "amount": "pass"
+      },
+      "confidence": 1,
+      "duplicateOfLineId": null,
+      "reasons": [],
+      "calc": {
+        "formula": "units_x_unit_rate",
+        "eligibleQty": 1960,
+        "expectedAmount": 49000,
+        "variance": 0,
+        "variancePct": 0,
+        "toleranceAmount": 980,
+        "withinTolerance": true,
+        "state": "pass",
+        "working": "1,960 cases sold × AED 25"
+      },
+      "gate": {
+        "proof": "sell_out",
+        "required": 0,
+        "verified": 0,
+        "blocked": 0,
+        "heldAmount": 0,
+        "provenAmount": 49000,
+        "coverage": 1
+      }
+    },
+    "DF-CLM-0590-L2": {
+      "checks": {
+        "plan": "pass",
+        "evidence": "pass",
+        "erp": "pass",
+        "amount": "fail"
+      },
+      "confidence": 0.8,
+      "duplicateOfLineId": null,
+      "reasons": [
+        "Amount: AED 33,400 claimed; AED 30,000 calculated (AED 240,000 member spend × 12.5% co-op)."
+      ],
+      "calc": {
+        "formula": "spend_x_coop_rate",
+        "eligibleQty": 240000,
+        "expectedAmount": 30000,
+        "variance": 3400,
+        "variancePct": 0.1133,
+        "toleranceAmount": 900,
+        "withinTolerance": false,
+        "state": "fail",
+        "working": "AED 240,000 member spend × 12.5% co-op"
+      },
+      "gate": {
+        "proof": "document",
+        "required": 0,
+        "verified": 0,
+        "blocked": 0,
+        "heldAmount": 0,
+        "provenAmount": 33400,
+        "coverage": 1
+      }
+    },
+    "DF-CLM-0590-L3": {
+      "checks": {
+        "plan": "pass",
+        "evidence": "pass",
+        "erp": "pass",
+        "amount": "pass"
+      },
+      "confidence": 1,
+      "duplicateOfLineId": null,
+      "reasons": [],
+      "calc": {
+        "formula": "fee_x_store_weeks",
+        "eligibleQty": 25,
+        "expectedAmount": 25000,
+        "variance": 0,
+        "variancePct": 0,
+        "toleranceAmount": 0,
+        "withinTolerance": true,
+        "state": "pass",
+        "working": "5 verified stores × 5 weeks × AED 1,000"
+      },
+      "gate": {
+        "proof": "photo",
+        "required": 5,
+        "verified": 5,
+        "blocked": 0,
+        "heldAmount": 0,
+        "provenAmount": 25000,
+        "coverage": 1
+      }
+    },
+    "DN-PG-2263-L1": {
+      "checks": {
+        "plan": "pass",
+        "evidence": "pass",
+        "erp": "pass",
+        "amount": "fail"
+      },
+      "confidence": 0.8,
+      "duplicateOfLineId": null,
+      "reasons": [
+        "Amount: AED 33,000 claimed; AED 30,800 calculated (28 sessions × AED 1,100)."
+      ],
+      "calc": {
+        "formula": "sessions_x_cost",
+        "eligibleQty": 28,
+        "expectedAmount": 30800,
+        "variance": 2200,
+        "variancePct": 0.0714,
+        "toleranceAmount": 1540,
+        "withinTolerance": false,
+        "state": "fail",
+        "working": "28 sessions × AED 1,100"
+      },
+      "gate": {
+        "proof": "photo",
+        "required": 14,
+        "verified": 14,
+        "blocked": 0,
+        "heldAmount": 0,
+        "provenAmount": 33000,
+        "coverage": 1
+      }
+    },
+    "DN-PG-2263-L2": {
+      "checks": {
+        "plan": "pass",
+        "evidence": "pass",
+        "erp": "pass",
+        "amount": "pass"
+      },
+      "confidence": 1,
+      "duplicateOfLineId": null,
+      "reasons": [],
+      "calc": {
+        "formula": "units_x_unit_rate",
+        "eligibleQty": 4150,
+        "expectedAmount": 37350,
+        "variance": 0,
+        "variancePct": 0,
+        "toleranceAmount": 747,
+        "withinTolerance": true,
+        "state": "pass",
+        "working": "4,150 cases sold × AED 9"
+      },
+      "gate": {
+        "proof": "sell_out",
+        "required": 0,
+        "verified": 0,
+        "blocked": 0,
+        "heldAmount": 0,
+        "provenAmount": 37350,
+        "coverage": 1
+      }
+    },
+    "DN-PG-2263-L3": {
+      "checks": {
+        "plan": "pass",
+        "evidence": "pass",
+        "erp": "pass",
+        "amount": "pass"
+      },
+      "confidence": 1,
+      "duplicateOfLineId": null,
+      "reasons": [],
+      "calc": {
+        "formula": "units_x_unit_rate",
+        "eligibleQty": 4600,
+        "expectedAmount": 41400,
+        "variance": 0,
+        "variancePct": 0,
+        "toleranceAmount": 828,
+        "withinTolerance": true,
+        "state": "pass",
+        "working": "4,600 cases sold × AED 9"
+      },
+      "gate": {
+        "proof": "sell_out",
+        "required": 0,
+        "verified": 0,
+        "blocked": 0,
+        "heldAmount": 0,
+        "provenAmount": 41400,
+        "coverage": 1
+      }
+    },
+    "SQ-DN-3290-L1": {
+      "checks": {
+        "plan": "pass",
+        "evidence": "pass",
+        "erp": "pass",
+        "amount": "fail"
+      },
+      "confidence": 0.8,
+      "duplicateOfLineId": null,
+      "reasons": [
+        "Amount: AED 96,000 claimed; AED 90,000 calculated (2,250 free cases × AED 40 unit cost)."
+      ],
+      "calc": {
+        "formula": "free_units_x_unit_cost",
+        "eligibleQty": 2250,
+        "expectedAmount": 90000,
+        "variance": 6000,
+        "variancePct": 0.0667,
+        "toleranceAmount": 1800,
+        "withinTolerance": false,
+        "state": "fail",
+        "working": "2,250 free cases × AED 40 unit cost"
+      },
+      "gate": {
+        "proof": "erp_invoice",
+        "required": 0,
+        "verified": 0,
+        "blocked": 0,
+        "heldAmount": 0,
+        "provenAmount": 96000,
+        "coverage": 1
+      }
+    },
+    "DN-PG-2291-L1": {
+      "checks": {
+        "plan": "pass",
+        "evidence": "pass",
+        "erp": "pass",
+        "amount": "pass"
+      },
+      "confidence": 1,
+      "duplicateOfLineId": null,
+      "reasons": [],
+      "calc": {
+        "formula": "units_x_unit_rate",
+        "eligibleQty": 14200,
+        "expectedAmount": 99400,
+        "variance": 0,
+        "variancePct": 0,
+        "toleranceAmount": 1988,
+        "withinTolerance": true,
+        "state": "pass",
+        "working": "14,200 cases sold × AED 7"
+      },
+      "gate": {
+        "proof": "sell_out",
+        "required": 0,
+        "verified": 0,
+        "blocked": 0,
+        "heldAmount": 0,
+        "provenAmount": 99400,
+        "coverage": 1
+      }
+    },
+    "DN-PG-2291-L2": {
+      "checks": {
+        "plan": "pass",
+        "evidence": "pass",
+        "erp": "pass",
+        "amount": "pass"
+      },
+      "confidence": 1,
+      "duplicateOfLineId": null,
+      "reasons": [],
+      "calc": {
+        "formula": "units_x_unit_rate",
+        "eligibleQty": 13000,
+        "expectedAmount": 78000,
+        "variance": 0,
+        "variancePct": 0,
+        "toleranceAmount": 1560,
+        "withinTolerance": true,
+        "state": "pass",
+        "working": "13,000 cases sold × AED 6"
+      },
+      "gate": {
+        "proof": "sell_out",
+        "required": 0,
+        "verified": 0,
+        "blocked": 0,
+        "heldAmount": 0,
+        "provenAmount": 78000,
+        "coverage": 1
+      }
+    },
+    "DN-PG-2291-L3": {
+      "checks": {
+        "plan": "pass",
+        "evidence": "pass",
+        "erp": "pass",
+        "amount": "pass"
+      },
+      "confidence": 1,
+      "duplicateOfLineId": null,
+      "reasons": [],
+      "calc": {
+        "formula": "units_x_unit_rate",
+        "eligibleQty": 12500,
+        "expectedAmount": 100000,
+        "variance": 0,
+        "variancePct": 0,
+        "toleranceAmount": 2000,
+        "withinTolerance": true,
+        "state": "pass",
+        "working": "12,500 cases sold × AED 8"
+      },
+      "gate": {
+        "proof": "sell_out",
+        "required": 0,
+        "verified": 0,
+        "blocked": 0,
+        "heldAmount": 0,
+        "provenAmount": 100000,
+        "coverage": 1
+      }
+    },
+    "DN-PG-2291-L4": {
+      "checks": {
+        "plan": "pass",
+        "evidence": "warn",
+        "erp": "pass",
+        "amount": "fail"
+      },
+      "confidence": 0.65,
+      "duplicateOfLineId": null,
+      "reasons": [
+        "Evidence: 11 of 14 stores verified; 3 blocked (AED 36,000 held).",
+        "Amount: AED 168,000 claimed; AED 132,000 calculated (11 verified stores × 8 weeks × AED 1,500)."
+      ],
+      "calc": {
+        "formula": "fee_x_store_weeks",
+        "eligibleQty": 88,
+        "expectedAmount": 132000,
+        "variance": 36000,
+        "variancePct": 0.2727,
+        "toleranceAmount": 0,
+        "withinTolerance": false,
+        "state": "fail",
+        "working": "11 verified stores × 8 weeks × AED 1,500"
+      },
+      "gate": {
+        "proof": "photo",
+        "required": 14,
+        "verified": 11,
+        "blocked": 3,
+        "heldAmount": 36000,
+        "provenAmount": 132000,
+        "coverage": 0.7857142857142857
+      }
+    },
+    "DN-PG-2291-L5": {
+      "checks": {
+        "plan": "fail",
+        "evidence": "pass",
+        "erp": "pass",
+        "amount": "fail"
+      },
+      "confidence": 0.5,
+      "duplicateOfLineId": "DN-PG-2244-L1",
+      "reasons": [
+        "Plan: duplicate of DN-PG-2244-L1, already claimed on DN-PG-2244.",
+        "Amount: AED 22,800 claimed; AED 0 calculated (0 cases (3,800 sold − 3,800 already claimed) × AED 6)."
+      ],
+      "calc": {
+        "formula": "units_x_unit_rate",
+        "eligibleQty": 0,
+        "expectedAmount": 0,
+        "variance": 22800,
+        "variancePct": null,
+        "toleranceAmount": 0,
+        "withinTolerance": false,
+        "state": "fail",
+        "working": "0 cases (3,800 sold − 3,800 already claimed) × AED 6"
+      },
+      "gate": {
+        "proof": "sell_out",
+        "required": 0,
+        "verified": 0,
+        "blocked": 0,
+        "heldAmount": 0,
+        "provenAmount": 22800,
+        "coverage": 1
+      }
+    },
+    "DF-CLM-0612-L1": {
+      "checks": {
+        "plan": "pass",
+        "evidence": "pass",
+        "erp": "pass",
+        "amount": "pass"
+      },
+      "confidence": 1,
+      "duplicateOfLineId": null,
+      "reasons": [],
+      "calc": {
+        "formula": "units_x_unit_rate",
+        "eligibleQty": 4025,
+        "expectedAmount": 48300,
+        "variance": 0,
+        "variancePct": 0,
+        "toleranceAmount": 966,
+        "withinTolerance": true,
+        "state": "pass",
+        "working": "4,025 cases sold × AED 12"
+      },
+      "gate": {
+        "proof": "sell_out",
+        "required": 0,
+        "verified": 0,
+        "blocked": 0,
+        "heldAmount": 0,
+        "provenAmount": 48300,
+        "coverage": 1
+      }
+    },
+    "DF-CLM-0613-L1": {
+      "checks": {
+        "plan": "pass",
+        "evidence": "pass",
+        "erp": "pass",
+        "amount": "pass"
+      },
+      "confidence": 1,
+      "duplicateOfLineId": null,
+      "reasons": [],
+      "calc": {
+        "formula": "units_x_unit_rate",
+        "eligibleQty": 2550,
+        "expectedAmount": 30600,
+        "variance": 0,
+        "variancePct": 0,
+        "toleranceAmount": 612,
+        "withinTolerance": true,
+        "state": "pass",
+        "working": "2,550 cases sold × AED 12"
+      },
+      "gate": {
+        "proof": "sell_out",
+        "required": 0,
+        "verified": 0,
+        "blocked": 0,
+        "heldAmount": 0,
+        "provenAmount": 30600,
+        "coverage": 1
+      }
+    },
+    "SQ-DN-3307-L1": {
+      "checks": {
+        "plan": "pass",
+        "evidence": "pass",
+        "erp": "pass",
+        "amount": "pass"
+      },
+      "confidence": 1,
+      "duplicateOfLineId": null,
+      "reasons": [],
+      "calc": {
+        "formula": "units_above_threshold_x_rate",
+        "eligibleQty": 7000,
+        "expectedAmount": 28000,
+        "variance": 0,
+        "variancePct": 0,
+        "toleranceAmount": 560,
+        "withinTolerance": true,
+        "state": "pass",
+        "working": "7,000 cases invoiced above the threshold × AED 4"
+      },
+      "gate": {
+        "proof": "erp_invoice",
+        "required": 0,
+        "verified": 0,
+        "blocked": 0,
+        "heldAmount": 0,
+        "provenAmount": 28000,
+        "coverage": 1
+      }
+    },
+    "SQ-DN-3307-L2": {
+      "checks": {
+        "plan": "pass",
+        "evidence": "pass",
+        "erp": "pass",
+        "amount": "pass"
+      },
+      "confidence": 1,
+      "duplicateOfLineId": null,
+      "reasons": [],
+      "calc": {
+        "formula": "units_above_threshold_x_rate",
+        "eligibleQty": 6600,
+        "expectedAmount": 26400,
+        "variance": 0,
+        "variancePct": 0,
+        "toleranceAmount": 528,
+        "withinTolerance": true,
+        "state": "pass",
+        "working": "6,600 cases invoiced above the threshold × AED 4"
+      },
+      "gate": {
+        "proof": "erp_invoice",
+        "required": 0,
+        "verified": 0,
+        "blocked": 0,
+        "heldAmount": 0,
+        "provenAmount": 26400,
+        "coverage": 1
+      }
+    },
+    "DF-CLM-0614-L1": {
+      "checks": {
+        "plan": "pass",
+        "evidence": "pass",
+        "erp": "pass",
+        "amount": "pass"
+      },
+      "confidence": 1,
+      "duplicateOfLineId": null,
+      "reasons": [],
+      "calc": {
+        "formula": "fee_x_store_weeks",
+        "eligibleQty": 15,
+        "expectedAmount": 34500,
+        "variance": 0,
+        "variancePct": 0,
+        "toleranceAmount": 0,
+        "withinTolerance": true,
+        "state": "pass",
+        "working": "5 verified stores × 3 weeks × AED 2,300"
+      },
+      "gate": {
+        "proof": "photo",
+        "required": 5,
+        "verified": 5,
+        "blocked": 0,
+        "heldAmount": 0,
+        "provenAmount": 34500,
+        "coverage": 1
+      }
+    },
+    "DF-CLM-0615-L1": {
+      "checks": {
+        "plan": "pass",
+        "evidence": "pass",
+        "erp": "pass",
+        "amount": "pass"
+      },
+      "confidence": 1,
+      "duplicateOfLineId": null,
+      "reasons": [],
+      "calc": {
+        "formula": "units_x_unit_rate",
+        "eligibleQty": 3400,
+        "expectedAmount": 40800,
+        "variance": 0,
+        "variancePct": 0,
+        "toleranceAmount": 816,
+        "withinTolerance": true,
+        "state": "pass",
+        "working": "3,400 cases sold × AED 12"
+      },
+      "gate": {
+        "proof": "sell_out",
+        "required": 0,
+        "verified": 0,
+        "blocked": 0,
+        "heldAmount": 0,
+        "provenAmount": 40800,
+        "coverage": 1
+      }
+    }
+  },
+  "execution": {
+    "PRM-2026-0131": {
+      "total": 9,
+      "verified": 6,
+      "issues": 0,
+      "notVisited": 3,
+      "missed": 0,
+      "text": "6 of 9 stores verified; 3 stores not yet visited"
+    },
+    "PRM-2026-0133": {
+      "total": 14,
+      "verified": 13,
+      "issues": 0,
+      "notVisited": 0,
+      "missed": 1,
+      "text": "13 of 14 stores verified; 1 visit missed"
+    },
+    "PRM-2026-0135": {
+      "total": 9,
+      "verified": 5,
+      "issues": 0,
+      "notVisited": 4,
+      "missed": 0,
+      "text": "5 of 9 stores verified; 4 stores not yet visited"
+    },
+    "PRM-2026-0137": {
+      "total": 14,
+      "verified": 14,
+      "issues": 0,
+      "notVisited": 0,
+      "missed": 0,
+      "text": "14 of 14 stores verified"
+    },
+    "PRM-2026-0142": {
+      "total": 14,
+      "verified": 11,
+      "issues": 0,
+      "notVisited": 0,
+      "missed": 3,
+      "text": "11 of 14 stores verified; 3 visits missed"
+    },
+    "PRM-2026-0144": {
+      "total": 9,
+      "verified": 5,
+      "issues": 0,
+      "notVisited": 4,
+      "missed": 0,
+      "text": "5 of 9 stores verified; 4 stores not yet visited"
+    },
+    "PRM-2026-0145": {
+      "total": 5,
+      "verified": 0,
+      "issues": 0,
+      "notVisited": 5,
+      "missed": 0,
+      "text": "0 of 5 stores verified; 5 stores not yet visited"
+    },
+    "PRM-2026-0147": {
+      "total": 9,
+      "verified": 9,
+      "issues": 0,
+      "notVisited": 0,
+      "missed": 0,
+      "text": "9 of 9 stores verified"
+    },
+    "PRM-2026-0149": {
+      "total": 14,
+      "verified": 12,
+      "issues": 1,
+      "notVisited": 1,
+      "missed": 0,
+      "text": "12 of 14 stores verified; 1 price issue; 1 store not yet visited"
+    },
+    "PRM-2026-0150": {
+      "total": 5,
+      "verified": 0,
+      "issues": 0,
+      "notVisited": 5,
+      "missed": 0,
+      "text": "0 of 5 stores verified; 5 stores not yet visited"
+    },
+    "PRM-2026-0151": {
+      "total": 5,
+      "verified": 3,
+      "issues": 0,
+      "notVisited": 2,
+      "missed": 0,
+      "text": "3 of 5 stores verified; 2 stores not yet visited"
+    },
+    "PRM-2026-0152": {
+      "total": 14,
+      "verified": 0,
+      "issues": 0,
+      "notVisited": 14,
+      "missed": 0,
+      "text": "0 of 14 stores verified; 14 stores not yet visited"
+    },
+    "PRM-2026-0153": {
+      "total": 14,
+      "verified": 0,
+      "issues": 0,
+      "notVisited": 14,
+      "missed": 0,
+      "text": "0 of 14 stores verified; 14 stores not yet visited"
+    },
+    "PRM-2026-0156": {
+      "total": 9,
+      "verified": 0,
+      "issues": 0,
+      "notVisited": 9,
+      "missed": 0,
+      "text": "0 of 9 stores verified; 9 stores not yet visited"
+    },
+    "PRM-2026-0157": {
+      "total": 9,
+      "verified": 0,
+      "issues": 0,
+      "notVisited": 9,
+      "missed": 0,
+      "text": "0 of 9 stores verified; 9 stores not yet visited"
+    },
+    "PRM-2026-0158": {
+      "total": 9,
+      "verified": 0,
+      "issues": 0,
+      "notVisited": 9,
+      "missed": 0,
+      "text": "0 of 9 stores verified; 9 stores not yet visited"
+    },
+    "PRM-2026-0161": {
+      "total": 14,
+      "verified": 0,
+      "issues": 0,
+      "notVisited": 14,
+      "missed": 0,
+      "text": "0 of 14 stores verified; 14 stores not yet visited"
+    },
+    "PRM-2026-0163": {
+      "total": 5,
+      "verified": 0,
+      "issues": 0,
+      "notVisited": 5,
+      "missed": 0,
+      "text": "0 of 5 stores verified; 5 stores not yet visited"
+    },
+    "PRM-2026-0166": {
+      "total": 5,
+      "verified": 0,
+      "issues": 0,
+      "notVisited": 5,
+      "missed": 0,
+      "text": "0 of 5 stores verified; 5 stores not yet visited"
+    },
+    "PRM-2026-0168": {
+      "total": 5,
+      "verified": 0,
+      "issues": 0,
+      "notVisited": 5,
+      "missed": 0,
+      "text": "0 of 5 stores verified; 5 stores not yet visited"
+    },
+    "PRM-2026-0170": {
+      "total": 9,
+      "verified": 0,
+      "issues": 0,
+      "notVisited": 9,
+      "missed": 0,
+      "text": "0 of 9 stores verified; 9 stores not yet visited"
+    },
+    "PRM-2026-0172": {
+      "total": 14,
+      "verified": 0,
+      "issues": 0,
+      "notVisited": 14,
+      "missed": 0,
+      "text": "0 of 14 stores verified; 14 stores not yet visited"
+    },
+    "PRM-2026-0174": {
+      "total": 14,
+      "verified": 0,
+      "issues": 0,
+      "notVisited": 14,
+      "missed": 0,
+      "text": "0 of 14 stores verified; 14 stores not yet visited"
+    },
+    "PRM-2027-0007": {
+      "total": 14,
+      "verified": 0,
+      "issues": 0,
+      "notVisited": 14,
+      "missed": 0,
+      "text": "0 of 14 stores verified; 14 stores not yet visited"
+    }
+  },
+  "claimPacks": {
+    "CP-2026-011": {
+      "amount": 176600,
+      "evidenceCoverage": 1,
+      "meetsCoveragePolicy": true,
+      "byMechanic": [
+        {
+          "mechanicId": "mech-price-off",
+          "amount": 116600
+        },
+        {
+          "mechanicId": "mech-display",
+          "amount": 60000
+        }
+      ],
+      "settlementIds": [
+        "STL-2026-0301"
+      ]
+    },
+    "CP-2026-012": {
+      "amount": 231700,
+      "evidenceCoverage": 1,
+      "meetsCoveragePolicy": true,
+      "byMechanic": [
+        {
+          "mechanicId": "mech-price-off",
+          "amount": 119700
+        },
+        {
+          "mechanicId": "mech-display",
+          "amount": 104000
+        },
+        {
+          "mechanicId": "mech-flyer",
+          "amount": 8000
+        }
+      ],
+      "settlementIds": [
+        "STL-2026-0302",
+        "STL-2026-0305"
+      ]
+    },
+    "CP-2026-013": {
+      "amount": 104000,
+      "evidenceCoverage": 1,
+      "meetsCoveragePolicy": true,
+      "byMechanic": [
+        {
+          "mechanicId": "mech-price-off",
+          "amount": 49000
+        },
+        {
+          "mechanicId": "mech-loyalty",
+          "amount": 30000
+        },
+        {
+          "mechanicId": "mech-display",
+          "amount": 25000
+        }
+      ],
+      "settlementIds": [
+        "STL-2026-0309"
+      ]
+    },
+    "CP-2026-014": {
+      "amount": 300200,
+      "evidenceCoverage": 1,
+      "meetsCoveragePolicy": true,
+      "byMechanic": [
+        {
+          "mechanicId": "mech-price-off",
+          "amount": 300200
+        }
+      ],
+      "settlementIds": [
+        "STL-2026-0306",
+        "STL-2026-0318"
+      ]
+    }
+  },
+  "uplift": {
+    "PRM-2026-0131": {
+      "baselineUnits": 8013.55,
+      "actualUnits": 10492,
+      "grossIncrementalUnits": 2478.45,
+      "cannibalisedUnits": 111.62,
+      "dipUnits": 116.69,
+      "netIncrementalUnits": 2250.14,
+      "upliftPct": 0.3093,
+      "netUpliftPct": 0.2808,
+      "spend": 180000,
+      "incrementalRevenue": 76948.71,
+      "incrementalMargin": 28649.76,
+      "roi": -0.8408,
+      "byMechanic": [
+        {
+          "mechanicId": "mech-price-off",
+          "spend": 120000,
+          "incrementalUnits": 2250.14,
+          "incrementalMargin": 28649.76,
+          "roi": -0.7613,
+          "casesPerThousand": 18.75
+        },
+        {
+          "mechanicId": "mech-display",
+          "spend": 60000,
+          "incrementalUnits": 0,
+          "incrementalMargin": 0,
+          "roi": -1,
+          "casesPerThousand": 0
+        }
+      ]
+    },
+    "PRM-2026-0133": {
+      "baselineUnits": 29277.44,
+      "actualUnits": 39900,
+      "grossIncrementalUnits": 10622.56,
+      "cannibalisedUnits": 250.21,
+      "dipUnits": 509.54,
+      "netIncrementalUnits": 9862.81,
+      "upliftPct": 0.3628,
+      "netUpliftPct": 0.3369,
+      "spend": 240000,
+      "incrementalRevenue": 213036.7,
+      "incrementalMargin": 82847.6,
+      "roi": -0.6548,
+      "byMechanic": [
+        {
+          "mechanicId": "mech-price-off",
+          "spend": 120000,
+          "incrementalUnits": 4530.57,
+          "incrementalMargin": 38056.79,
+          "roi": -0.6829,
+          "casesPerThousand": 37.75
+        },
+        {
+          "mechanicId": "mech-display",
+          "spend": 112000,
+          "incrementalUnits": 4976.75,
+          "incrementalMargin": 41804.7,
+          "roi": -0.6267,
+          "casesPerThousand": 44.44
+        },
+        {
+          "mechanicId": "mech-flyer",
+          "spend": 8000,
+          "incrementalUnits": 355.48,
+          "incrementalMargin": 2986.03,
+          "roi": -0.6267,
+          "casesPerThousand": 44.44
+        }
+      ]
+    },
+    "PRM-2026-0135": {
+      "baselineUnits": 2667.43,
+      "actualUnits": 3600,
+      "grossIncrementalUnits": 932.57,
+      "cannibalisedUnits": 43.29,
+      "dipUnits": 54.75,
+      "netIncrementalUnits": 834.53,
+      "upliftPct": 0.3496,
+      "netUpliftPct": 0.3129,
+      "spend": 150000,
+      "incrementalRevenue": 115490.82,
+      "incrementalMargin": 44505.55,
+      "roi": -0.7033,
+      "byMechanic": [
+        {
+          "mechanicId": "mech-price-off",
+          "spend": 95000,
+          "incrementalUnits": 449.29,
+          "incrementalMargin": 23960.67,
+          "roi": -0.7478,
+          "casesPerThousand": 4.73
+        },
+        {
+          "mechanicId": "mech-display",
+          "spend": 25000,
+          "incrementalUnits": 175.11,
+          "incrementalMargin": 9338.63,
+          "roi": -0.6265,
+          "casesPerThousand": 7
+        },
+        {
+          "mechanicId": "mech-loyalty",
+          "spend": 30000,
+          "incrementalUnits": 210.13,
+          "incrementalMargin": 11206.25,
+          "roi": -0.6265,
+          "casesPerThousand": 7
+        }
+      ]
+    },
+    "PRM-2026-0137": {
+      "baselineUnits": 6751.76,
+      "actualUnits": 8750,
+      "grossIncrementalUnits": 1998.24,
+      "cannibalisedUnits": 82.32,
+      "dipUnits": 112.6,
+      "netIncrementalUnits": 1803.32,
+      "upliftPct": 0.296,
+      "netUpliftPct": 0.2671,
+      "spend": 110000,
+      "incrementalRevenue": 112970.79,
+      "incrementalMargin": 41462.38,
+      "roi": -0.6231,
+      "byMechanic": [
+        {
+          "mechanicId": "mech-sampling",
+          "spend": 30800,
+          "incrementalUnits": 748.65,
+          "incrementalMargin": 17213.15,
+          "roi": -0.4411,
+          "casesPerThousand": 24.31
+        },
+        {
+          "mechanicId": "mech-price-off",
+          "spend": 79200,
+          "incrementalUnits": 1054.67,
+          "incrementalMargin": 24249.24,
+          "roi": -0.6938,
+          "casesPerThousand": 13.32
+        }
+      ]
+    },
+    "PRM-2026-0142": {
+      "baselineUnits": 32477.47,
+      "actualUnits": 43500,
+      "grossIncrementalUnits": 11022.53,
+      "cannibalisedUnits": 2551.27,
+      "dipUnits": 860.3,
+      "netIncrementalUnits": 7610.96,
+      "upliftPct": 0.3394,
+      "netUpliftPct": 0.2343,
+      "spend": 420000,
+      "incrementalRevenue": 344608.28,
+      "incrementalMargin": 114869.43,
+      "roi": -0.7265,
+      "byMechanic": [
+        {
+          "mechanicId": "mech-price-off",
+          "spend": 252000,
+          "incrementalUnits": 4023.96,
+          "incrementalMargin": 60732.15,
+          "roi": -0.759,
+          "casesPerThousand": 15.97
+        },
+        {
+          "mechanicId": "mech-display",
+          "spend": 168000,
+          "incrementalUnits": 3587,
+          "incrementalMargin": 54137.28,
+          "roi": -0.6778,
+          "casesPerThousand": 21.35
+        }
+      ]
+    }
+  }
+}

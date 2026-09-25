@@ -1,0 +1,471 @@
+{
+ "flow": "PG Claim Document",
+ "flowId": "PG_Claim_Document_A00",
+ "flowIdNote": "expected engine id (slug + _A00); confirm from runs/current/apply-state/id-map.json after the live apply",
+ "family": "form",
+ "flowType": "Form",
+ "position": 25,
+ "wave": 8,
+ "sources": [
+  "claimDocuments"
+ ],
+ "key": [
+  "Retailer_Document_Number"
+ ],
+ "dependsOn": [
+  "PG Retail Partner",
+  "PG Claim"
+ ],
+ "endpoints": {
+  "create": "POST /form/2/{acc}/PG_Claim_Document_A00/batch?_application_id={app}",
+  "createBody": "array of rows, each with _is_created:true, at most 50 per call, calls sequential",
+  "readBack": "POST /form/2/{acc}/PG_Claim_Document_A00/allitems/list?_application_id={app}&page_size=200&page_number={n}"
+ },
+ "count": 12,
+ "rows": [
+  {
+   "seedId": "DF-CLM-0588",
+   "source": "claimDocuments",
+   "key": {
+    "Retailer_Document_Number": "DF-CLM-0588"
+   },
+   "derivedFields": [
+    "Document_Status",
+    "Extracted_Line_Count"
+   ],
+   "fields": {
+    "Document_Title": "DF-CLM-0588.xlsx",
+    "Retailer_Document_Number": "DF-CLM-0588",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-dunefresh"
+     }
+    },
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DF-CLM-0588"
+     }
+    },
+    "Document_Format": "Excel Claim",
+    "Document_Language": "English",
+    "Intake_Channel": "Email (simulated)",
+    "Received_At": "2026-08-10T07:20:00Z",
+    "Document_Status": "Linked",
+    "Extraction_Source": "Gemini",
+    "Extraction_Confidence": 0.99,
+    "Extracted_Total": 176600,
+    "Extracted_Line_Count": 3,
+    "Extracted_Promotion_Reference": "PRM-2026-0131"
+   }
+  },
+  {
+   "seedId": "DN-PG-2187",
+   "source": "claimDocuments",
+   "key": {
+    "Retailer_Document_Number": "DN-PG-2187"
+   },
+   "derivedFields": [
+    "Document_Status",
+    "Extracted_Line_Count"
+   ],
+   "fields": {
+    "Document_Title": "DN-PG-2187.pdf",
+    "Retailer_Document_Number": "DN-PG-2187",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DN-PG-2187"
+     }
+    },
+    "Document_Format": "PDF Deduction Note",
+    "Document_Language": "English and Arabic",
+    "Intake_Channel": "Email (simulated)",
+    "Received_At": "2026-08-06T06:05:00Z",
+    "Document_Status": "Linked",
+    "Extraction_Source": "Gemini",
+    "Extraction_Confidence": 0.95,
+    "Extracted_Total": 239700,
+    "Extracted_Line_Count": 4,
+    "Extracted_Promotion_Reference": "PRM-2026-0133"
+   }
+  },
+  {
+   "seedId": "DN-PG-2244",
+   "source": "claimDocuments",
+   "key": {
+    "Retailer_Document_Number": "DN-PG-2244"
+   },
+   "derivedFields": [
+    "Document_Status",
+    "Extracted_Line_Count"
+   ],
+   "fields": {
+    "Document_Title": "DN-PG-2244.pdf",
+    "Retailer_Document_Number": "DN-PG-2244",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DN-PG-2244"
+     }
+    },
+    "Document_Format": "PDF Deduction Note",
+    "Document_Language": "English and Arabic",
+    "Intake_Channel": "Email (simulated)",
+    "Received_At": "2026-08-11T05:40:00Z",
+    "Document_Status": "Linked",
+    "Extraction_Source": "Gemini",
+    "Extraction_Confidence": 0.96,
+    "Extracted_Total": 22800,
+    "Extracted_Line_Count": 1,
+    "Extracted_Promotion_Reference": "PRM-2026-0142"
+   }
+  },
+  {
+   "seedId": "DF-CLM-0590",
+   "source": "claimDocuments",
+   "key": {
+    "Retailer_Document_Number": "DF-CLM-0590"
+   },
+   "derivedFields": [
+    "Document_Status",
+    "Extracted_Line_Count"
+   ],
+   "fields": {
+    "Document_Title": "DF-CLM-0590.xlsx",
+    "Retailer_Document_Number": "DF-CLM-0590",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-dunefresh"
+     }
+    },
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DF-CLM-0590"
+     }
+    },
+    "Document_Format": "Excel Claim",
+    "Document_Language": "English",
+    "Intake_Channel": "Email (simulated)",
+    "Received_At": "2026-08-25T10:10:00Z",
+    "Document_Status": "Linked",
+    "Extraction_Source": "Gemini",
+    "Extraction_Confidence": 0.98,
+    "Extracted_Total": 107400,
+    "Extracted_Line_Count": 3,
+    "Extracted_Promotion_Reference": "PRM-2026-0135"
+   }
+  },
+  {
+   "seedId": "DN-PG-2263",
+   "source": "claimDocuments",
+   "key": {
+    "Retailer_Document_Number": "DN-PG-2263"
+   },
+   "derivedFields": [
+    "Document_Status",
+    "Extracted_Line_Count"
+   ],
+   "fields": {
+    "Document_Title": "DN-PG-2263.pdf",
+    "Retailer_Document_Number": "DN-PG-2263",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DN-PG-2263"
+     }
+    },
+    "Document_Format": "PDF Deduction Note",
+    "Document_Language": "English and Arabic",
+    "Intake_Channel": "Email (simulated)",
+    "Received_At": "2026-08-28T12:00:00Z",
+    "Document_Status": "Linked",
+    "Extraction_Source": "Gemini",
+    "Extraction_Confidence": 0.93,
+    "Extracted_Total": 111750,
+    "Extracted_Line_Count": 3,
+    "Extracted_Promotion_Reference": "PRM-2026-0137"
+   }
+  },
+  {
+   "seedId": "SQ-DN-3290",
+   "source": "claimDocuments",
+   "key": {
+    "Retailer_Document_Number": "SQ-DN-3290"
+   },
+   "derivedFields": [
+    "Document_Status",
+    "Extracted_Line_Count"
+   ],
+   "fields": {
+    "Document_Title": "SQ-DN-3290.jpg",
+    "Retailer_Document_Number": "SQ-DN-3290",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-souqline"
+     }
+    },
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "SQ-DN-3290"
+     }
+    },
+    "Document_Format": "Image",
+    "Document_Language": "English",
+    "Intake_Channel": "WhatsApp (simulated)",
+    "Received_At": "2026-09-15T08:30:00Z",
+    "Document_Status": "Linked",
+    "Extraction_Source": "Gemini",
+    "Extraction_Confidence": 0.9,
+    "Extracted_Total": 96000,
+    "Extracted_Line_Count": 1,
+    "Extracted_Promotion_Reference": "PRM-2026-0145"
+   }
+  },
+  {
+   "seedId": "DN-PG-2291",
+   "source": "claimDocuments",
+   "key": {
+    "Retailer_Document_Number": "DN-PG-2291"
+   },
+   "derivedFields": [
+    "Document_Status",
+    "Extracted_Line_Count"
+   ],
+   "fields": {
+    "Document_Title": "DN-PG-2291.pdf",
+    "Retailer_Document_Number": "DN-PG-2291",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DN-PG-2291"
+     }
+    },
+    "Document_Format": "PDF Deduction Note",
+    "Document_Language": "English and Arabic",
+    "Intake_Channel": "Email (simulated)",
+    "Received_At": "2026-09-23T18:14:00Z",
+    "Document_Status": "Linked",
+    "Extraction_Source": "Gemini",
+    "Extraction_Confidence": 0.94,
+    "Extracted_Total": 468200,
+    "Extracted_Line_Count": 5,
+    "Extracted_Promotion_Reference": "PRM-2026-0142"
+   }
+  },
+  {
+   "seedId": "DF-CLM-0612",
+   "source": "claimDocuments",
+   "key": {
+    "Retailer_Document_Number": "DF-CLM-0612"
+   },
+   "derivedFields": [
+    "Document_Status",
+    "Extracted_Line_Count"
+   ],
+   "fields": {
+    "Document_Title": "DF-CLM-0612.xlsx",
+    "Retailer_Document_Number": "DF-CLM-0612",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-dunefresh"
+     }
+    },
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DF-CLM-0612"
+     }
+    },
+    "Document_Format": "Excel Claim",
+    "Document_Language": "English",
+    "Intake_Channel": "Email (simulated)",
+    "Received_At": "2026-09-23T19:02:00Z",
+    "Document_Status": "Linked",
+    "Extraction_Source": "Gemini",
+    "Extraction_Confidence": 0.99,
+    "Extracted_Total": 48300,
+    "Extracted_Line_Count": 1,
+    "Extracted_Promotion_Reference": "PRM-2026-0147"
+   }
+  },
+  {
+   "seedId": "DF-CLM-0613",
+   "source": "claimDocuments",
+   "key": {
+    "Retailer_Document_Number": "DF-CLM-0613"
+   },
+   "derivedFields": [
+    "Document_Status",
+    "Extracted_Line_Count"
+   ],
+   "fields": {
+    "Document_Title": "DF-CLM-0613.xlsx",
+    "Retailer_Document_Number": "DF-CLM-0613",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-dunefresh"
+     }
+    },
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DF-CLM-0613"
+     }
+    },
+    "Document_Format": "Excel Claim",
+    "Document_Language": "English",
+    "Intake_Channel": "Email (simulated)",
+    "Received_At": "2026-09-23T19:05:00Z",
+    "Document_Status": "Linked",
+    "Extraction_Source": "Gemini",
+    "Extraction_Confidence": 0.99,
+    "Extracted_Total": 30600,
+    "Extracted_Line_Count": 1,
+    "Extracted_Promotion_Reference": "PRM-2026-0144"
+   }
+  },
+  {
+   "seedId": "SQ-DN-3307",
+   "source": "claimDocuments",
+   "key": {
+    "Retailer_Document_Number": "SQ-DN-3307"
+   },
+   "derivedFields": [
+    "Document_Status",
+    "Extracted_Line_Count"
+   ],
+   "fields": {
+    "Document_Title": "SQ-DN-3307.jpg",
+    "Retailer_Document_Number": "SQ-DN-3307",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-souqline"
+     }
+    },
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "SQ-DN-3307"
+     }
+    },
+    "Document_Format": "Image",
+    "Document_Language": "English",
+    "Intake_Channel": "WhatsApp (simulated)",
+    "Received_At": "2026-09-23T19:40:00Z",
+    "Document_Status": "Linked",
+    "Extraction_Source": "Gemini",
+    "Extraction_Confidence": 0.91,
+    "Extracted_Total": 54400,
+    "Extracted_Line_Count": 2,
+    "Extracted_Promotion_Reference": "PRM-2026-0145"
+   }
+  },
+  {
+   "seedId": "DF-CLM-0614",
+   "source": "claimDocuments",
+   "key": {
+    "Retailer_Document_Number": "DF-CLM-0614"
+   },
+   "derivedFields": [
+    "Document_Status",
+    "Extracted_Line_Count"
+   ],
+   "fields": {
+    "Document_Title": "DF-CLM-0614.xlsx",
+    "Retailer_Document_Number": "DF-CLM-0614",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-dunefresh"
+     }
+    },
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DF-CLM-0614"
+     }
+    },
+    "Document_Format": "Excel Claim",
+    "Document_Language": "English",
+    "Intake_Channel": "Email (simulated)",
+    "Received_At": "2026-09-23T20:10:00Z",
+    "Document_Status": "Linked",
+    "Extraction_Source": "Gemini",
+    "Extraction_Confidence": 0.98,
+    "Extracted_Total": 34500,
+    "Extracted_Line_Count": 1,
+    "Extracted_Promotion_Reference": "PRM-2026-0144"
+   }
+  },
+  {
+   "seedId": "DF-CLM-0615",
+   "source": "claimDocuments",
+   "key": {
+    "Retailer_Document_Number": "DF-CLM-0615"
+   },
+   "derivedFields": [
+    "Document_Status",
+    "Extracted_Line_Count"
+   ],
+   "fields": {
+    "Document_Title": "DF-CLM-0615.xlsx",
+    "Retailer_Document_Number": "DF-CLM-0615",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-dunefresh"
+     }
+    },
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DF-CLM-0615"
+     }
+    },
+    "Document_Format": "Excel Claim",
+    "Document_Language": "English",
+    "Intake_Channel": "Email (simulated)",
+    "Received_At": "2026-09-23T20:12:00Z",
+    "Document_Status": "Linked",
+    "Extraction_Source": "Gemini",
+    "Extraction_Confidence": 0.99,
+    "Extracted_Total": 40800,
+    "Extracted_Line_Count": 1,
+    "Extracted_Promotion_Reference": "PRM-2026-0147"
+   }
+  }
+ ]
+}

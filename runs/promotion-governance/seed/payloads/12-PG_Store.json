@@ -1,0 +1,755 @@
+{
+ "flow": "PG Store",
+ "flowId": "PG_Store_A00",
+ "flowIdNote": "expected engine id (slug + _A00); confirm from runs/current/apply-state/id-map.json after the live apply",
+ "family": "form",
+ "flowType": "Form",
+ "position": 12,
+ "wave": 4,
+ "sources": [
+  "stores"
+ ],
+ "key": [
+  "Store_Code"
+ ],
+ "dependsOn": [
+  "PG Retail Partner",
+  "PG Person"
+ ],
+ "endpoints": {
+  "create": "POST /form/2/{acc}/PG_Store_A00/batch?_application_id={app}",
+  "createBody": "array of rows, each with _is_created:true, at most 50 per call, calls sequential",
+  "readBack": "POST /form/2/{acc}/PG_Store_A00/allitems/list?_application_id={app}&page_size=200&page_number={n}"
+ },
+ "count": 28,
+ "rows": [
+  {
+   "seedId": "st-pg-al-barsha",
+   "source": "stores",
+   "key": {
+    "Store_Code": "st-pg-al-barsha"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Store_Name": "Palmgate Al Barsha",
+    "Store_Code": "st-pg-al-barsha",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    "City": "Dubai",
+    "Channel": "Hypermarket",
+    "Store_Tier": "A",
+    "Latitude": 25.1136,
+    "Longitude": 55.2003,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "st-pg-mirdif",
+   "source": "stores",
+   "key": {
+    "Store_Code": "st-pg-mirdif"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Store_Name": "Palmgate Mirdif",
+    "Store_Code": "st-pg-mirdif",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    "City": "Dubai",
+    "Channel": "Hypermarket",
+    "Store_Tier": "A",
+    "Latitude": 25.218,
+    "Longitude": 55.421,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "st-pg-silicon-oasis",
+   "source": "stores",
+   "key": {
+    "Store_Code": "st-pg-silicon-oasis"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Store_Name": "Palmgate Silicon Oasis",
+    "Store_Code": "st-pg-silicon-oasis",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    "City": "Dubai",
+    "Channel": "Hypermarket",
+    "Store_Tier": "B",
+    "Latitude": 25.119,
+    "Longitude": 55.389,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "st-pg-motor-city",
+   "source": "stores",
+   "key": {
+    "Store_Code": "st-pg-motor-city"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Store_Name": "Palmgate Motor City",
+    "Store_Code": "st-pg-motor-city",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    "City": "Dubai",
+    "Channel": "Hypermarket",
+    "Store_Tier": "B",
+    "Latitude": 25.045,
+    "Longitude": 55.236,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "st-pg-al-qusais",
+   "source": "stores",
+   "key": {
+    "Store_Code": "st-pg-al-qusais"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Store_Name": "Palmgate Al Qusais",
+    "Store_Code": "st-pg-al-qusais",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    "City": "Dubai",
+    "Channel": "Hypermarket",
+    "Store_Tier": "B",
+    "Latitude": 25.279,
+    "Longitude": 55.378,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "st-pg-deira",
+   "source": "stores",
+   "key": {
+    "Store_Code": "st-pg-deira"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Store_Name": "Palmgate Deira",
+    "Store_Code": "st-pg-deira",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    "City": "Dubai",
+    "Channel": "Hypermarket",
+    "Store_Tier": "A",
+    "Latitude": 25.271,
+    "Longitude": 55.307,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "st-pg-jvc",
+   "source": "stores",
+   "key": {
+    "Store_Code": "st-pg-jvc"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Store_Name": "Palmgate Jumeirah Village Circle",
+    "Store_Code": "st-pg-jvc",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    "City": "Dubai",
+    "Channel": "Hypermarket",
+    "Store_Tier": "B",
+    "Latitude": 25.059,
+    "Longitude": 55.209,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "st-pg-marina",
+   "source": "stores",
+   "key": {
+    "Store_Code": "st-pg-marina"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Store_Name": "Palmgate Dubai Marina",
+    "Store_Code": "st-pg-marina",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    "City": "Dubai",
+    "Channel": "Hypermarket",
+    "Store_Tier": "A",
+    "Latitude": 25.08,
+    "Longitude": 55.14,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "st-pg-al-nahda",
+   "source": "stores",
+   "key": {
+    "Store_Code": "st-pg-al-nahda"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Store_Name": "Palmgate Al Nahda",
+    "Store_Code": "st-pg-al-nahda",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    "City": "Sharjah",
+    "Channel": "Hypermarket",
+    "Store_Tier": "B",
+    "Latitude": 25.3,
+    "Longitude": 55.373,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "st-pg-al-majaz",
+   "source": "stores",
+   "key": {
+    "Store_Code": "st-pg-al-majaz"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Store_Name": "Palmgate Al Majaz",
+    "Store_Code": "st-pg-al-majaz",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    "City": "Sharjah",
+    "Channel": "Hypermarket",
+    "Store_Tier": "B",
+    "Latitude": 25.326,
+    "Longitude": 55.385,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "st-pg-khalifa-city",
+   "source": "stores",
+   "key": {
+    "Store_Code": "st-pg-khalifa-city"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Store_Name": "Palmgate Khalifa City",
+    "Store_Code": "st-pg-khalifa-city",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    "City": "Abu Dhabi",
+    "Channel": "Hypermarket",
+    "Store_Tier": "A",
+    "Latitude": 24.419,
+    "Longitude": 54.578,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "st-pg-al-reem",
+   "source": "stores",
+   "key": {
+    "Store_Code": "st-pg-al-reem"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Store_Name": "Palmgate Al Reem Island",
+    "Store_Code": "st-pg-al-reem",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    "City": "Abu Dhabi",
+    "Channel": "Hypermarket",
+    "Store_Tier": "A",
+    "Latitude": 24.499,
+    "Longitude": 54.406,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "st-pg-al-ain",
+   "source": "stores",
+   "key": {
+    "Store_Code": "st-pg-al-ain"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Store_Name": "Palmgate Al Ain",
+    "Store_Code": "st-pg-al-ain",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    "City": "Al Ain",
+    "Channel": "Hypermarket",
+    "Store_Tier": "C",
+    "Latitude": 24.2075,
+    "Longitude": 55.7447,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "st-pg-rak",
+   "source": "stores",
+   "key": {
+    "Store_Code": "st-pg-rak"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Store_Name": "Palmgate Ras Al Khaimah",
+    "Store_Code": "st-pg-rak",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    "City": "Ras Al Khaimah",
+    "Channel": "Hypermarket",
+    "Store_Tier": "C",
+    "Latitude": 25.789,
+    "Longitude": 55.943,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "st-df-jumeirah",
+   "source": "stores",
+   "key": {
+    "Store_Code": "st-df-jumeirah"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Store_Name": "Dunefresh Jumeirah",
+    "Store_Code": "st-df-jumeirah",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-dunefresh"
+     }
+    },
+    "City": "Dubai",
+    "Channel": "Supermarket",
+    "Store_Tier": "A",
+    "Latitude": 25.213,
+    "Longitude": 55.256,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "st-df-karama",
+   "source": "stores",
+   "key": {
+    "Store_Code": "st-df-karama"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Store_Name": "Dunefresh Al Karama",
+    "Store_Code": "st-df-karama",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-dunefresh"
+     }
+    },
+    "City": "Dubai",
+    "Channel": "Supermarket",
+    "Store_Tier": "B",
+    "Latitude": 25.245,
+    "Longitude": 55.303,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "st-df-arabian-ranches",
+   "source": "stores",
+   "key": {
+    "Store_Code": "st-df-arabian-ranches"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Store_Name": "Dunefresh Arabian Ranches",
+    "Store_Code": "st-df-arabian-ranches",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-dunefresh"
+     }
+    },
+    "City": "Dubai",
+    "Channel": "Supermarket",
+    "Store_Tier": "A",
+    "Latitude": 25.055,
+    "Longitude": 55.269,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "st-df-al-warqa",
+   "source": "stores",
+   "key": {
+    "Store_Code": "st-df-al-warqa"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Store_Name": "Dunefresh Al Warqa",
+    "Store_Code": "st-df-al-warqa",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-dunefresh"
+     }
+    },
+    "City": "Dubai",
+    "Channel": "Supermarket",
+    "Store_Tier": "B",
+    "Latitude": 25.192,
+    "Longitude": 55.413,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "st-df-business-bay",
+   "source": "stores",
+   "key": {
+    "Store_Code": "st-df-business-bay"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Store_Name": "Dunefresh Business Bay",
+    "Store_Code": "st-df-business-bay",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-dunefresh"
+     }
+    },
+    "City": "Dubai",
+    "Channel": "Supermarket",
+    "Store_Tier": "A",
+    "Latitude": 25.186,
+    "Longitude": 55.276,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "st-df-al-khan",
+   "source": "stores",
+   "key": {
+    "Store_Code": "st-df-al-khan"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Store_Name": "Dunefresh Al Khan",
+    "Store_Code": "st-df-al-khan",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-dunefresh"
+     }
+    },
+    "City": "Sharjah",
+    "Channel": "Supermarket",
+    "Store_Tier": "B",
+    "Latitude": 25.324,
+    "Longitude": 55.36,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "st-df-ajman",
+   "source": "stores",
+   "key": {
+    "Store_Code": "st-df-ajman"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Store_Name": "Dunefresh Al Nuaimiya",
+    "Store_Code": "st-df-ajman",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-dunefresh"
+     }
+    },
+    "City": "Ajman",
+    "Channel": "Supermarket",
+    "Store_Tier": "C",
+    "Latitude": 25.392,
+    "Longitude": 55.446,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "st-df-khalidiyah",
+   "source": "stores",
+   "key": {
+    "Store_Code": "st-df-khalidiyah"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Store_Name": "Dunefresh Al Khalidiyah",
+    "Store_Code": "st-df-khalidiyah",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-dunefresh"
+     }
+    },
+    "City": "Abu Dhabi",
+    "Channel": "Supermarket",
+    "Store_Tier": "A",
+    "Latitude": 24.47,
+    "Longitude": 54.347,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "st-df-mussafah",
+   "source": "stores",
+   "key": {
+    "Store_Code": "st-df-mussafah"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Store_Name": "Dunefresh Mussafah",
+    "Store_Code": "st-df-mussafah",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-dunefresh"
+     }
+    },
+    "City": "Abu Dhabi",
+    "Channel": "Supermarket",
+    "Store_Tier": "C",
+    "Latitude": 24.352,
+    "Longitude": 54.502,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "st-sq-al-quoz",
+   "source": "stores",
+   "key": {
+    "Store_Code": "st-sq-al-quoz"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Store_Name": "Souqline Al Quoz",
+    "Store_Code": "st-sq-al-quoz",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-souqline"
+     }
+    },
+    "City": "Dubai",
+    "Channel": "Wholesale",
+    "Store_Tier": "A",
+    "Latitude": 25.138,
+    "Longitude": 55.238,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "st-sq-ras-al-khor",
+   "source": "stores",
+   "key": {
+    "Store_Code": "st-sq-ras-al-khor"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Store_Name": "Souqline Ras Al Khor",
+    "Store_Code": "st-sq-ras-al-khor",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-souqline"
+     }
+    },
+    "City": "Dubai",
+    "Channel": "Wholesale",
+    "Store_Tier": "A",
+    "Latitude": 25.186,
+    "Longitude": 55.357,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "st-sq-sharjah-industrial",
+   "source": "stores",
+   "key": {
+    "Store_Code": "st-sq-sharjah-industrial"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Store_Name": "Souqline Sharjah Industrial Area",
+    "Store_Code": "st-sq-sharjah-industrial",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-souqline"
+     }
+    },
+    "City": "Sharjah",
+    "Channel": "Wholesale",
+    "Store_Tier": "B",
+    "Latitude": 25.309,
+    "Longitude": 55.403,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "st-sq-mina",
+   "source": "stores",
+   "key": {
+    "Store_Code": "st-sq-mina"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Store_Name": "Souqline Mina Zayed",
+    "Store_Code": "st-sq-mina",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-souqline"
+     }
+    },
+    "City": "Abu Dhabi",
+    "Channel": "Wholesale",
+    "Store_Tier": "B",
+    "Latitude": 24.512,
+    "Longitude": 54.381,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "st-sq-ajman-industrial",
+   "source": "stores",
+   "key": {
+    "Store_Code": "st-sq-ajman-industrial"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Store_Name": "Souqline Ajman Industrial",
+    "Store_Code": "st-sq-ajman-industrial",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-souqline"
+     }
+    },
+    "City": "Ajman",
+    "Channel": "Wholesale",
+    "Store_Tier": "C",
+    "Latitude": 25.395,
+    "Longitude": 55.475,
+    "Is_Active": true
+   }
+  }
+ ]
+}

@@ -1,0 +1,90 @@
+{
+ "flow": "PG Principal",
+ "flowId": "PG_Principal_A00",
+ "flowIdNote": "expected engine id (slug + _A00); confirm from runs/current/apply-state/id-map.json after the live apply",
+ "family": "form",
+ "flowType": "Form",
+ "position": 1,
+ "wave": 3,
+ "sources": [
+  "principals"
+ ],
+ "key": [
+  "Principal_Code"
+ ],
+ "dependsOn": [],
+ "endpoints": {
+  "create": "POST /form/2/{acc}/PG_Principal_A00/batch?_application_id={app}",
+  "createBody": "array of rows, each with _is_created:true, at most 50 per call, calls sequential",
+  "readBack": "POST /form/2/{acc}/PG_Principal_A00/allitems/list?_application_id={app}&page_size=200&page_number={n}"
+ },
+ "count": 3,
+ "rows": [
+  {
+   "seedId": "pr-halden",
+   "source": "principals",
+   "key": {
+    "Principal_Code": "pr-halden"
+   },
+   "derivedFields": [
+    "Claim_Pack_Cadence"
+   ],
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Principal_Name": "Halden Beverages",
+    "Principal_Code": "pr-halden",
+    "Market": "UAE",
+    "Trade_Contact_Name": "Daniel Brooks",
+    "Claim_Pack_Cadence": "Per Promotion",
+    "Reporting_Expectations": "Claim pack per promotion with store photo evidence",
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "pr-orchardline",
+   "source": "principals",
+   "key": {
+    "Principal_Code": "pr-orchardline"
+   },
+   "derivedFields": [
+    "Claim_Pack_Cadence"
+   ],
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Principal_Name": "Orchardline Snacks",
+    "Principal_Code": "pr-orchardline",
+    "Market": "UAE",
+    "Trade_Contact_Name": "Claire Whitfield",
+    "Claim_Pack_Cadence": "Monthly",
+    "Reporting_Expectations": "Monthly claim pack with sell-out uplift",
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "pr-verdalia",
+   "source": "principals",
+   "key": {
+    "Principal_Code": "pr-verdalia"
+   },
+   "derivedFields": [
+    "Claim_Pack_Cadence"
+   ],
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Principal_Name": "Verdalia Personal Care",
+    "Principal_Code": "pr-verdalia",
+    "Market": "UAE",
+    "Trade_Contact_Name": "Lina Farouk",
+    "Claim_Pack_Cadence": "Per Promotion",
+    "Reporting_Expectations": "Claim pack per promotion",
+    "Is_Active": true
+   }
+  }
+ ]
+}

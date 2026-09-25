@@ -1,0 +1,189 @@
+{
+ "flow": "PG Brand",
+ "flowId": "PG_Brand_A00",
+ "flowIdNote": "expected engine id (slug + _A00); confirm from runs/current/apply-state/id-map.json after the live apply",
+ "family": "form",
+ "flowType": "Form",
+ "position": 8,
+ "wave": 4,
+ "sources": [
+  "brands"
+ ],
+ "key": [
+  "Brand_Code"
+ ],
+ "dependsOn": [
+  "PG Principal",
+  "PG Category"
+ ],
+ "endpoints": {
+  "create": "POST /form/2/{acc}/PG_Brand_A00/batch?_application_id={app}",
+  "createBody": "array of rows, each with _is_created:true, at most 50 per call, calls sequential",
+  "readBack": "POST /form/2/{acc}/PG_Brand_A00/allitems/list?_application_id={app}&page_size=200&page_number={n}"
+ },
+ "count": 6,
+ "rows": [
+  {
+   "seedId": "br-halden-chill",
+   "source": "brands",
+   "key": {
+    "Brand_Code": "br-halden-chill"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Brand_Name": "Halden Chill",
+    "Brand_Code": "br-halden-chill",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-halden"
+     }
+    },
+    "Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-juices"
+     }
+    },
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "br-halden-spring",
+   "source": "brands",
+   "key": {
+    "Brand_Code": "br-halden-spring"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Brand_Name": "Halden Spring",
+    "Brand_Code": "br-halden-spring",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-halden"
+     }
+    },
+    "Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-water"
+     }
+    },
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "br-orchard-crisps",
+   "source": "brands",
+   "key": {
+    "Brand_Code": "br-orchard-crisps"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Brand_Name": "Orchardline Crisps",
+    "Brand_Code": "br-orchard-crisps",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-orchardline"
+     }
+    },
+    "Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-crisps"
+     }
+    },
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "br-orchard-bars",
+   "source": "brands",
+   "key": {
+    "Brand_Code": "br-orchard-bars"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Brand_Name": "Orchardline Bars",
+    "Brand_Code": "br-orchard-bars",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-orchardline"
+     }
+    },
+    "Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-bars"
+     }
+    },
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "br-verdalia-botanics",
+   "source": "brands",
+   "key": {
+    "Brand_Code": "br-verdalia-botanics"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Brand_Name": "Verdalia Botanics",
+    "Brand_Code": "br-verdalia-botanics",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-verdalia"
+     }
+    },
+    "Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-hair"
+     }
+    },
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "br-verdalia-pure",
+   "source": "brands",
+   "key": {
+    "Brand_Code": "br-verdalia-pure"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Brand_Name": "Verdalia Pure",
+    "Brand_Code": "br-verdalia-pure",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-verdalia"
+     }
+    },
+    "Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-body"
+     }
+    },
+    "Is_Active": true
+   }
+  }
+ ]
+}

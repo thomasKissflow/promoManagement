@@ -1,0 +1,3207 @@
+{
+ "flow": "PG Store Visit",
+ "flowId": "PG_Store_Visit_A00",
+ "flowIdNote": "expected engine id (slug + _A00); confirm from runs/current/apply-state/id-map.json after the live apply",
+ "family": "form",
+ "flowType": "Form",
+ "position": 21,
+ "wave": 7,
+ "sources": [
+  "storeVisits"
+ ],
+ "key": [
+  "Visit_Title"
+ ],
+ "dependsOn": [
+  "PG Promotion",
+  "PG Store",
+  "PG Person"
+ ],
+ "endpoints": {
+  "create": "POST /form/2/{acc}/PG_Store_Visit_A00/batch?_application_id={app}",
+  "createBody": "array of rows, each with _is_created:true, at most 50 per call, calls sequential",
+  "readBack": "POST /form/2/{acc}/PG_Store_Visit_A00/allitems/list?_application_id={app}&page_size=200&page_number={n}"
+ },
+ "count": 86,
+ "rows": [
+  {
+   "seedId": "VS-2026-0131-jumeirah",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0131-jumeirah · Dunefresh Jumeirah"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0131-jumeirah · Dunefresh Jumeirah",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0131"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-jumeirah"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-02",
+    "Visited_At": "2026-07-02T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0131-karama",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0131-karama · Dunefresh Al Karama"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0131-karama · Dunefresh Al Karama",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0131"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-karama"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-03",
+    "Visited_At": "2026-07-03T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0131-arabian-ranches",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0131-arabian-ranches · Dunefresh Arabian Ranches"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0131-arabian-ranches · Dunefresh Arabian Ranches",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0131"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-arabian-ranches"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-04",
+    "Visited_At": "2026-07-04T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0131-al-warqa",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0131-al-warqa · Dunefresh Al Warqa"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0131-al-warqa · Dunefresh Al Warqa",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0131"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-al-warqa"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-05",
+    "Visited_At": "2026-07-05T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0131-business-bay",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0131-business-bay · Dunefresh Business Bay"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0131-business-bay · Dunefresh Business Bay",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0131"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-business-bay"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-06",
+    "Visited_At": "2026-07-06T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0131-khalidiyah",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0131-khalidiyah · Dunefresh Al Khalidiyah"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0131-khalidiyah · Dunefresh Al Khalidiyah",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0131"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-khalidiyah"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-imran"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-02",
+    "Visited_At": "2026-07-02T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0133-al-barsha",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0133-al-barsha · Palmgate Al Barsha"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0133-al-barsha · Palmgate Al Barsha",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0133"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-barsha"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-02",
+    "Visited_At": "2026-07-02T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0133-mirdif",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0133-mirdif · Palmgate Mirdif"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0133-mirdif · Palmgate Mirdif",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0133"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-mirdif"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-03",
+    "Visited_At": "2026-07-03T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0133-silicon-oasis",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0133-silicon-oasis · Palmgate Silicon Oasis"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0133-silicon-oasis · Palmgate Silicon Oasis",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0133"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-silicon-oasis"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-04",
+    "Visited_At": "2026-07-04T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0133-motor-city",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0133-motor-city · Palmgate Motor City"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0133-motor-city · Palmgate Motor City",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0133"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-motor-city"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-05",
+    "Visited_At": "2026-07-05T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0133-al-qusais",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0133-al-qusais · Palmgate Al Qusais"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0133-al-qusais · Palmgate Al Qusais",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0133"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-qusais"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-06",
+    "Visited_At": "2026-07-06T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0133-deira",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0133-deira · Palmgate Deira"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0133-deira · Palmgate Deira",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0133"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-deira"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-02",
+    "Visited_At": "2026-07-02T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0133-jvc",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0133-jvc · Palmgate Jumeirah Village Circle"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0133-jvc · Palmgate Jumeirah Village Circle",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0133"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-jvc"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-03",
+    "Visited_At": "2026-07-03T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0133-marina",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0133-marina · Palmgate Dubai Marina"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0133-marina · Palmgate Dubai Marina",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0133"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-marina"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-04",
+    "Visited_At": "2026-07-04T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0133-al-nahda",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0133-al-nahda · Palmgate Al Nahda"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0133-al-nahda · Palmgate Al Nahda",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0133"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-nahda"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-priya"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-05",
+    "Visited_At": "2026-07-05T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0133-al-majaz",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0133-al-majaz · Palmgate Al Majaz"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0133-al-majaz · Palmgate Al Majaz",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0133"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-majaz"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-priya"
+     }
+    },
+    "Visit_Status": "Missed",
+    "Planned_Date": "2026-07-06",
+    "Checklist_Total": 3,
+    "Checklist_Done": 0,
+    "Completion_Pct": 0,
+    "Issue_Note": "Visit missed: store not reached on the planned day"
+   }
+  },
+  {
+   "seedId": "VS-2026-0133-khalifa-city",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0133-khalifa-city · Palmgate Khalifa City"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0133-khalifa-city · Palmgate Khalifa City",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0133"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-khalifa-city"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-imran"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-02",
+    "Visited_At": "2026-07-02T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0133-al-reem",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0133-al-reem · Palmgate Al Reem Island"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0133-al-reem · Palmgate Al Reem Island",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0133"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-reem"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-imran"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-03",
+    "Visited_At": "2026-07-03T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0133-al-ain",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0133-al-ain · Palmgate Al Ain"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0133-al-ain · Palmgate Al Ain",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0133"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-ain"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-imran"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-04",
+    "Visited_At": "2026-07-04T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0133-rak",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0133-rak · Palmgate Ras Al Khaimah"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0133-rak · Palmgate Ras Al Khaimah",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0133"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-rak"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-priya"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-05",
+    "Visited_At": "2026-07-05T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0135-jumeirah",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0135-jumeirah · Dunefresh Jumeirah"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0135-jumeirah · Dunefresh Jumeirah",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0135"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-jumeirah"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-03",
+    "Visited_At": "2026-07-03T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0135-arabian-ranches",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0135-arabian-ranches · Dunefresh Arabian Ranches"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0135-arabian-ranches · Dunefresh Arabian Ranches",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0135"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-arabian-ranches"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-04",
+    "Visited_At": "2026-07-04T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0135-business-bay",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0135-business-bay · Dunefresh Business Bay"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0135-business-bay · Dunefresh Business Bay",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0135"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-business-bay"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-05",
+    "Visited_At": "2026-07-05T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0135-khalidiyah",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0135-khalidiyah · Dunefresh Al Khalidiyah"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0135-khalidiyah · Dunefresh Al Khalidiyah",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0135"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-khalidiyah"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-imran"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-06",
+    "Visited_At": "2026-07-06T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0135-al-khan",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0135-al-khan · Dunefresh Al Khan"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0135-al-khan · Dunefresh Al Khan",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0135"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-al-khan"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-priya"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-07",
+    "Visited_At": "2026-07-07T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0137-al-barsha",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0137-al-barsha · Palmgate Al Barsha"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0137-al-barsha · Palmgate Al Barsha",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0137"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-barsha"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-11",
+    "Visited_At": "2026-07-11T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0137-mirdif",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0137-mirdif · Palmgate Mirdif"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0137-mirdif · Palmgate Mirdif",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0137"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-mirdif"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-12",
+    "Visited_At": "2026-07-12T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0137-silicon-oasis",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0137-silicon-oasis · Palmgate Silicon Oasis"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0137-silicon-oasis · Palmgate Silicon Oasis",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0137"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-silicon-oasis"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-13",
+    "Visited_At": "2026-07-13T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0137-motor-city",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0137-motor-city · Palmgate Motor City"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0137-motor-city · Palmgate Motor City",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0137"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-motor-city"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-14",
+    "Visited_At": "2026-07-14T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0137-al-qusais",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0137-al-qusais · Palmgate Al Qusais"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0137-al-qusais · Palmgate Al Qusais",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0137"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-qusais"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-15",
+    "Visited_At": "2026-07-15T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0137-deira",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0137-deira · Palmgate Deira"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0137-deira · Palmgate Deira",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0137"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-deira"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-11",
+    "Visited_At": "2026-07-11T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0137-jvc",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0137-jvc · Palmgate Jumeirah Village Circle"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0137-jvc · Palmgate Jumeirah Village Circle",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0137"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-jvc"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-12",
+    "Visited_At": "2026-07-12T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0137-marina",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0137-marina · Palmgate Dubai Marina"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0137-marina · Palmgate Dubai Marina",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0137"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-marina"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-13",
+    "Visited_At": "2026-07-13T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0137-al-nahda",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0137-al-nahda · Palmgate Al Nahda"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0137-al-nahda · Palmgate Al Nahda",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0137"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-nahda"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-priya"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-14",
+    "Visited_At": "2026-07-14T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0137-al-majaz",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0137-al-majaz · Palmgate Al Majaz"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0137-al-majaz · Palmgate Al Majaz",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0137"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-majaz"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-priya"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-15",
+    "Visited_At": "2026-07-15T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0137-khalifa-city",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0137-khalifa-city · Palmgate Khalifa City"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0137-khalifa-city · Palmgate Khalifa City",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0137"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-khalifa-city"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-imran"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-11",
+    "Visited_At": "2026-07-11T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0137-al-reem",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0137-al-reem · Palmgate Al Reem Island"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0137-al-reem · Palmgate Al Reem Island",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0137"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-reem"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-imran"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-12",
+    "Visited_At": "2026-07-12T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0137-al-ain",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0137-al-ain · Palmgate Al Ain"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0137-al-ain · Palmgate Al Ain",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0137"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-ain"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-imran"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-13",
+    "Visited_At": "2026-07-13T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0137-rak",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0137-rak · Palmgate Ras Al Khaimah"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0137-rak · Palmgate Ras Al Khaimah",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0137"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-rak"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-priya"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-14",
+    "Visited_At": "2026-07-14T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0142-al-barsha",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0142-al-barsha · Palmgate Al Barsha"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0142-al-barsha · Palmgate Al Barsha",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-barsha"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-03",
+    "Visited_At": "2026-07-03T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0142-mirdif",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0142-mirdif · Palmgate Mirdif"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0142-mirdif · Palmgate Mirdif",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-mirdif"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-04",
+    "Visited_At": "2026-07-04T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0142-silicon-oasis",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0142-silicon-oasis · Palmgate Silicon Oasis"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0142-silicon-oasis · Palmgate Silicon Oasis",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-silicon-oasis"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Missed",
+    "Planned_Date": "2026-07-05",
+    "Checklist_Total": 3,
+    "Checklist_Done": 0,
+    "Completion_Pct": 0,
+    "Issue_Note": "Visit missed: store not reached on the planned day"
+   }
+  },
+  {
+   "seedId": "VS-2026-0142-motor-city",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0142-motor-city · Palmgate Motor City"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0142-motor-city · Palmgate Motor City",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-motor-city"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Missed",
+    "Planned_Date": "2026-07-06",
+    "Checklist_Total": 3,
+    "Checklist_Done": 0,
+    "Completion_Pct": 0,
+    "Issue_Note": "Visit missed: store not reached on the planned day"
+   }
+  },
+  {
+   "seedId": "VS-2026-0142-al-qusais",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0142-al-qusais · Palmgate Al Qusais"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0142-al-qusais · Palmgate Al Qusais",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-qusais"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Missed",
+    "Planned_Date": "2026-07-07",
+    "Checklist_Total": 3,
+    "Checklist_Done": 0,
+    "Completion_Pct": 0,
+    "Issue_Note": "Visit missed: store not reached on the planned day"
+   }
+  },
+  {
+   "seedId": "VS-2026-0142-deira",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0142-deira · Palmgate Deira"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0142-deira · Palmgate Deira",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-deira"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-03",
+    "Visited_At": "2026-07-03T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0142-jvc",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0142-jvc · Palmgate Jumeirah Village Circle"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0142-jvc · Palmgate Jumeirah Village Circle",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-jvc"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-04",
+    "Visited_At": "2026-07-04T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0142-marina",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0142-marina · Palmgate Dubai Marina"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0142-marina · Palmgate Dubai Marina",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-marina"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-05",
+    "Visited_At": "2026-07-05T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0142-al-nahda",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0142-al-nahda · Palmgate Al Nahda"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0142-al-nahda · Palmgate Al Nahda",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-nahda"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-priya"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-06",
+    "Visited_At": "2026-07-06T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0142-al-majaz",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0142-al-majaz · Palmgate Al Majaz"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0142-al-majaz · Palmgate Al Majaz",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-majaz"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-priya"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-07",
+    "Visited_At": "2026-07-07T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0142-khalifa-city",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0142-khalifa-city · Palmgate Khalifa City"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0142-khalifa-city · Palmgate Khalifa City",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-khalifa-city"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-imran"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-03",
+    "Visited_At": "2026-07-03T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0142-al-reem",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0142-al-reem · Palmgate Al Reem Island"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0142-al-reem · Palmgate Al Reem Island",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-reem"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-imran"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-04",
+    "Visited_At": "2026-07-04T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0142-al-ain",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0142-al-ain · Palmgate Al Ain"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0142-al-ain · Palmgate Al Ain",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-ain"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-imran"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-05",
+    "Visited_At": "2026-07-05T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0142-rak",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0142-rak · Palmgate Ras Al Khaimah"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0142-rak · Palmgate Ras Al Khaimah",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-rak"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-priya"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-07-06",
+    "Visited_At": "2026-07-06T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0144-jumeirah",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0144-jumeirah · Dunefresh Jumeirah"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0144-jumeirah · Dunefresh Jumeirah",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0144"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-jumeirah"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-08-11",
+    "Visited_At": "2026-08-11T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0144-karama",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0144-karama · Dunefresh Al Karama"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0144-karama · Dunefresh Al Karama",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0144"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-karama"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-08-12",
+    "Visited_At": "2026-08-12T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0144-business-bay",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0144-business-bay · Dunefresh Business Bay"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0144-business-bay · Dunefresh Business Bay",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0144"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-business-bay"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-08-13",
+    "Visited_At": "2026-08-13T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0144-al-khan",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0144-al-khan · Dunefresh Al Khan"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0144-al-khan · Dunefresh Al Khan",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0144"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-al-khan"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-priya"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-08-14",
+    "Visited_At": "2026-08-14T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0144-khalidiyah",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0144-khalidiyah · Dunefresh Al Khalidiyah"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0144-khalidiyah · Dunefresh Al Khalidiyah",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0144"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-khalidiyah"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-imran"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-08-15",
+    "Visited_At": "2026-08-15T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0147-jumeirah",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0147-jumeirah · Dunefresh Jumeirah"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0147-jumeirah · Dunefresh Jumeirah",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0147"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-jumeirah"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-08-18",
+    "Visited_At": "2026-08-18T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0147-karama",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0147-karama · Dunefresh Al Karama"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0147-karama · Dunefresh Al Karama",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0147"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-karama"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-08-19",
+    "Visited_At": "2026-08-19T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0147-arabian-ranches",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0147-arabian-ranches · Dunefresh Arabian Ranches"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0147-arabian-ranches · Dunefresh Arabian Ranches",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0147"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-arabian-ranches"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-08-20",
+    "Visited_At": "2026-08-20T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0147-al-warqa",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0147-al-warqa · Dunefresh Al Warqa"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0147-al-warqa · Dunefresh Al Warqa",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0147"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-al-warqa"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-08-21",
+    "Visited_At": "2026-08-21T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0147-business-bay",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0147-business-bay · Dunefresh Business Bay"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0147-business-bay · Dunefresh Business Bay",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0147"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-business-bay"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-08-22",
+    "Visited_At": "2026-08-22T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0147-al-khan",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0147-al-khan · Dunefresh Al Khan"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0147-al-khan · Dunefresh Al Khan",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0147"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-al-khan"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-priya"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-08-18",
+    "Visited_At": "2026-08-18T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0147-ajman",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0147-ajman · Dunefresh Al Nuaimiya"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0147-ajman · Dunefresh Al Nuaimiya",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0147"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-ajman"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-priya"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-08-19",
+    "Visited_At": "2026-08-19T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0147-khalidiyah",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0147-khalidiyah · Dunefresh Al Khalidiyah"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0147-khalidiyah · Dunefresh Al Khalidiyah",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0147"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-khalidiyah"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-imran"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-08-20",
+    "Visited_At": "2026-08-20T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0147-mussafah",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0147-mussafah · Dunefresh Mussafah"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0147-mussafah · Dunefresh Mussafah",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0147"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-mussafah"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-imran"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-08-21",
+    "Visited_At": "2026-08-21T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0149-al-barsha",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0149-al-barsha · Palmgate Al Barsha"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0149-al-barsha · Palmgate Al Barsha",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-barsha"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-08-25",
+    "Visited_At": "2026-08-25T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0149-mirdif",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0149-mirdif · Palmgate Mirdif"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0149-mirdif · Palmgate Mirdif",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-mirdif"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Scheduled",
+    "Planned_Date": "2026-09-24",
+    "Checklist_Total": 3,
+    "Checklist_Done": 0,
+    "Completion_Pct": 0
+   }
+  },
+  {
+   "seedId": "VS-2026-0149-silicon-oasis",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0149-silicon-oasis · Palmgate Silicon Oasis"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0149-silicon-oasis · Palmgate Silicon Oasis",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-silicon-oasis"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-08-27",
+    "Visited_At": "2026-08-27T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0149-motor-city",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0149-motor-city · Palmgate Motor City"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0149-motor-city · Palmgate Motor City",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-motor-city"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-08-28",
+    "Visited_At": "2026-08-28T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0149-al-qusais",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0149-al-qusais · Palmgate Al Qusais"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0149-al-qusais · Palmgate Al Qusais",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-qusais"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-08-29",
+    "Visited_At": "2026-08-29T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0149-deira",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0149-deira · Palmgate Deira"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0149-deira · Palmgate Deira",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-deira"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-08-25",
+    "Visited_At": "2026-08-25T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0149-jvc",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0149-jvc · Palmgate Jumeirah Village Circle"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0149-jvc · Palmgate Jumeirah Village Circle",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-jvc"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-08-26",
+    "Visited_At": "2026-08-26T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0149-marina",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0149-marina · Palmgate Dubai Marina"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0149-marina · Palmgate Dubai Marina",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-marina"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-08-27",
+    "Visited_At": "2026-08-27T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0149-al-nahda",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0149-al-nahda · Palmgate Al Nahda"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0149-al-nahda · Palmgate Al Nahda",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-nahda"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-priya"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-08-28",
+    "Visited_At": "2026-08-28T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0149-al-majaz",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0149-al-majaz · Palmgate Al Majaz"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0149-al-majaz · Palmgate Al Majaz",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-majaz"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-priya"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-08-29",
+    "Visited_At": "2026-08-29T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0149-khalifa-city",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0149-khalifa-city · Palmgate Khalifa City"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0149-khalifa-city · Palmgate Khalifa City",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-khalifa-city"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-imran"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-08-25",
+    "Visited_At": "2026-08-25T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0149-al-reem",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0149-al-reem · Palmgate Al Reem Island"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0149-al-reem · Palmgate Al Reem Island",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-reem"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-imran"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-08-26",
+    "Visited_At": "2026-08-26T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0149-al-ain",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0149-al-ain · Palmgate Al Ain"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0149-al-ain · Palmgate Al Ain",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-ain"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-imran"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-08-27",
+    "Visited_At": "2026-08-27T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0149-rak",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0149-rak · Palmgate Ras Al Khaimah"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0149-rak · Palmgate Ras Al Khaimah",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-rak"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-priya"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-08-28",
+    "Visited_At": "2026-08-28T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0151-al-quoz",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0151-al-quoz · Souqline Al Quoz"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0151-al-quoz · Souqline Al Quoz",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0151"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-sq-al-quoz"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Scheduled",
+    "Planned_Date": "2026-09-24",
+    "Checklist_Total": 3,
+    "Checklist_Done": 0,
+    "Completion_Pct": 0
+   }
+  },
+  {
+   "seedId": "VS-2026-0151-ras-al-khor",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0151-ras-al-khor · Souqline Ras Al Khor"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0151-ras-al-khor · Souqline Ras Al Khor",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0151"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-sq-ras-al-khor"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-joel"
+     }
+    },
+    "Visit_Status": "Scheduled",
+    "Planned_Date": "2026-09-24",
+    "Checklist_Total": 3,
+    "Checklist_Done": 0,
+    "Completion_Pct": 0
+   }
+  },
+  {
+   "seedId": "VS-2026-0151-sharjah-industrial",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0151-sharjah-industrial · Souqline Sharjah Industrial Area"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0151-sharjah-industrial · Souqline Sharjah Industrial Area",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0151"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-sq-sharjah-industrial"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-priya"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-09-17",
+    "Visited_At": "2026-09-17T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0151-mina",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0151-mina · Souqline Mina Zayed"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0151-mina · Souqline Mina Zayed",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0151"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-sq-mina"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-imran"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-09-18",
+    "Visited_At": "2026-09-18T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  },
+  {
+   "seedId": "VS-2026-0151-ajman-industrial",
+   "source": "storeVisits",
+   "key": {
+    "Visit_Title": "VS-2026-0151-ajman-industrial · Souqline Ajman Industrial"
+   },
+   "derivedFields": [
+    "Completion_Pct"
+   ],
+   "fields": {
+    "Visit_Title": "VS-2026-0151-ajman-industrial · Souqline Ajman Industrial",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0151"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-sq-ajman-industrial"
+     }
+    },
+    "Merchandiser": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-priya"
+     }
+    },
+    "Visit_Status": "Complete",
+    "Planned_Date": "2026-09-19",
+    "Visited_At": "2026-09-19T06:00:00Z",
+    "Checklist_Total": 3,
+    "Checklist_Done": 3,
+    "Completion_Pct": 100
+   }
+  }
+ ]
+}

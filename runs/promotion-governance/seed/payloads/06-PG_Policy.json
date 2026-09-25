@@ -1,0 +1,486 @@
+{
+ "flow": "PG Policy",
+ "flowId": "PG_Policy_A00",
+ "flowIdNote": "expected engine id (slug + _A00); confirm from runs/current/apply-state/id-map.json after the live apply",
+ "family": "form",
+ "flowType": "Form",
+ "position": 6,
+ "wave": 3,
+ "sources": [
+  "policies",
+  "agentPolicies"
+ ],
+ "key": [
+  "Policy_Key"
+ ],
+ "dependsOn": [],
+ "endpoints": {
+  "create": "POST /form/2/{acc}/PG_Policy_A00/batch?_application_id={app}",
+  "createBody": "array of rows, each with _is_created:true, at most 50 per call, calls sequential",
+  "readBack": "POST /form/2/{acc}/PG_Policy_A00/allitems/list?_application_id={app}&page_size=200&page_number={n}"
+ },
+ "count": 23,
+ "rows": [
+  {
+   "seedId": "policy-default#1",
+   "source": "policies",
+   "key": {
+    "Policy_Key": "policy.claimTolerancePct"
+   },
+   "constantFields": [
+    "Is_Enabled"
+   ],
+   "fields": {
+    "Policy_Name": "Claim tolerance",
+    "Policy_Key": "policy.claimTolerancePct",
+    "Policy_Scope": "Claims",
+    "Numeric_Value": 0.02,
+    "Value_Unit": "share (0-1)",
+    "Is_Enabled": true,
+    "Policy_Description": "Claim tolerance. Seed record policy-default."
+   }
+  },
+  {
+   "seedId": "policy-default#2",
+   "source": "policies",
+   "key": {
+    "Policy_Key": "policy.evidenceCoverageThreshold"
+   },
+   "constantFields": [
+    "Is_Enabled"
+   ],
+   "fields": {
+    "Policy_Name": "Evidence coverage threshold",
+    "Policy_Key": "policy.evidenceCoverageThreshold",
+    "Policy_Scope": "Evidence",
+    "Numeric_Value": 0.9,
+    "Value_Unit": "share (0-1)",
+    "Is_Enabled": true,
+    "Policy_Description": "Evidence coverage threshold. Seed record policy-default."
+   }
+  },
+  {
+   "seedId": "policy-default#3",
+   "source": "policies",
+   "key": {
+    "Policy_Key": "policy.straightThroughConfidence"
+   },
+   "constantFields": [
+    "Is_Enabled"
+   ],
+   "fields": {
+    "Policy_Name": "Straight-through minimum confidence",
+    "Policy_Key": "policy.straightThroughConfidence",
+    "Policy_Scope": "Claims",
+    "Numeric_Value": 0.9,
+    "Value_Unit": "share (0-1)",
+    "Is_Enabled": true,
+    "Policy_Description": "Straight-through minimum confidence. Seed record policy-default."
+   }
+  },
+  {
+   "seedId": "policy-default#4",
+   "source": "policies",
+   "key": {
+    "Policy_Key": "policy.straightThroughValueLimit"
+   },
+   "constantFields": [
+    "Is_Enabled"
+   ],
+   "fields": {
+    "Policy_Name": "Straight-through value limit",
+    "Policy_Key": "policy.straightThroughValueLimit",
+    "Policy_Scope": "Claims",
+    "Numeric_Value": 150000,
+    "Value_Unit": "AED",
+    "Is_Enabled": true,
+    "Policy_Description": "Straight-through value limit. Seed record policy-default."
+   }
+  },
+  {
+   "seedId": "policy-default#5",
+   "source": "policies",
+   "key": {
+    "Policy_Key": "policy.intakeConfidenceMin"
+   },
+   "constantFields": [
+    "Is_Enabled"
+   ],
+   "fields": {
+    "Policy_Name": "Claim intake minimum confidence",
+    "Policy_Key": "policy.intakeConfidenceMin",
+    "Policy_Scope": "Claims",
+    "Numeric_Value": 0.85,
+    "Value_Unit": "share (0-1)",
+    "Is_Enabled": true,
+    "Policy_Description": "Claim intake minimum confidence. Seed record policy-default."
+   }
+  },
+  {
+   "seedId": "policy-default#6",
+   "source": "policies",
+   "key": {
+    "Policy_Key": "policy.disputeSlaDays"
+   },
+   "constantFields": [
+    "Is_Enabled"
+   ],
+   "fields": {
+    "Policy_Name": "Dispute SLA",
+    "Policy_Key": "policy.disputeSlaDays",
+    "Policy_Scope": "Disputes",
+    "Numeric_Value": 10,
+    "Value_Unit": "days",
+    "Is_Enabled": true,
+    "Policy_Description": "Dispute SLA. Seed record policy-default."
+   }
+  },
+  {
+   "seedId": "policy-default#7",
+   "source": "policies",
+   "key": {
+    "Policy_Key": "policy.envelopeWarnPct"
+   },
+   "constantFields": [
+    "Is_Enabled"
+   ],
+   "fields": {
+    "Policy_Name": "Envelope warning share",
+    "Policy_Key": "policy.envelopeWarnPct",
+    "Policy_Scope": "Budget",
+    "Numeric_Value": 0.9,
+    "Value_Unit": "share (0-1)",
+    "Is_Enabled": true,
+    "Policy_Description": "Envelope warning share. Seed record policy-default."
+   }
+  },
+  {
+   "seedId": "policy-default#8",
+   "source": "policies",
+   "key": {
+    "Policy_Key": "policy.envelopeHoldPct"
+   },
+   "constantFields": [
+    "Is_Enabled"
+   ],
+   "fields": {
+    "Policy_Name": "Envelope hold share",
+    "Policy_Key": "policy.envelopeHoldPct",
+    "Policy_Scope": "Budget",
+    "Numeric_Value": 1,
+    "Value_Unit": "share (0-1)",
+    "Is_Enabled": true,
+    "Policy_Description": "Envelope hold share. Seed record policy-default."
+   }
+  },
+  {
+   "seedId": "policy-default#9",
+   "source": "policies",
+   "key": {
+    "Policy_Key": "policy.geofenceRadiusM"
+   },
+   "constantFields": [
+    "Is_Enabled"
+   ],
+   "fields": {
+    "Policy_Name": "Geofence radius",
+    "Policy_Key": "policy.geofenceRadiusM",
+    "Policy_Scope": "Evidence",
+    "Numeric_Value": 150,
+    "Value_Unit": "m",
+    "Is_Enabled": true,
+    "Policy_Description": "Geofence radius. Seed record policy-default."
+   }
+  },
+  {
+   "seedId": "policy-default#10",
+   "source": "policies",
+   "key": {
+    "Policy_Key": "policy.readinessReminderHours"
+   },
+   "constantFields": [
+    "Is_Enabled"
+   ],
+   "fields": {
+    "Policy_Name": "Readiness reminder",
+    "Policy_Key": "policy.readinessReminderHours",
+    "Policy_Scope": "Readiness",
+    "Numeric_Value": 1,
+    "Value_Unit": "hours",
+    "Is_Enabled": true,
+    "Policy_Description": "Readiness reminder. Seed record policy-default."
+   }
+  },
+  {
+   "seedId": "policy-default#11",
+   "source": "policies",
+   "key": {
+    "Policy_Key": "policy.evidenceChaseDaysBefore"
+   },
+   "constantFields": [
+    "Is_Enabled"
+   ],
+   "fields": {
+    "Policy_Name": "Evidence chase lead time",
+    "Policy_Key": "policy.evidenceChaseDaysBefore",
+    "Policy_Scope": "Evidence",
+    "Numeric_Value": 5,
+    "Value_Unit": "days",
+    "Is_Enabled": true,
+    "Policy_Description": "Evidence chase lead time. Seed record policy-default."
+   }
+  },
+  {
+   "seedId": "ap-claim-intake",
+   "source": "agentPolicies",
+   "key": {
+    "Policy_Key": "agent.claim_intake.minExtractionConfidence"
+   },
+   "constantFields": [
+    "Policy_Scope"
+   ],
+   "fields": {
+    "Policy_Name": "Claim Intake: minExtractionConfidence",
+    "Policy_Key": "agent.claim_intake.minExtractionConfidence",
+    "Policy_Scope": "Agents",
+    "Agent": "Claim Intake",
+    "Numeric_Value": 0.85,
+    "Value_Unit": "share (0-1)",
+    "Is_Enabled": true,
+    "Honesty_Tag": "AI + rules",
+    "Policy_Description": "Agent console threshold. Seed record ap-claim-intake."
+   }
+  },
+  {
+   "seedId": "ap-exception-worker",
+   "source": "agentPolicies",
+   "key": {
+    "Policy_Key": "agent.exception_worker.widenedTolerancePct"
+   },
+   "constantFields": [
+    "Policy_Scope"
+   ],
+   "fields": {
+    "Policy_Name": "Exception Queue Worker: widenedTolerancePct",
+    "Policy_Key": "agent.exception_worker.widenedTolerancePct",
+    "Policy_Scope": "Agents",
+    "Agent": "Exception Queue Worker",
+    "Numeric_Value": 0.03,
+    "Value_Unit": "share (0-1)",
+    "Is_Enabled": true,
+    "Honesty_Tag": "AI + rules",
+    "Policy_Description": "Agent console threshold. Seed record ap-exception-worker."
+   }
+  },
+  {
+   "seedId": "ap-settler#1",
+   "source": "agentPolicies",
+   "key": {
+    "Policy_Key": "agent.straight_through_settler.minConfidence"
+   },
+   "constantFields": [
+    "Policy_Scope"
+   ],
+   "fields": {
+    "Policy_Name": "Straight-Through Settler: minConfidence",
+    "Policy_Key": "agent.straight_through_settler.minConfidence",
+    "Policy_Scope": "Agents",
+    "Agent": "Straight-Through Settler",
+    "Numeric_Value": 0.9,
+    "Value_Unit": "share (0-1)",
+    "Is_Enabled": true,
+    "Honesty_Tag": "Rules",
+    "Policy_Description": "Agent console threshold. Seed record ap-settler."
+   }
+  },
+  {
+   "seedId": "ap-settler#2",
+   "source": "agentPolicies",
+   "key": {
+    "Policy_Key": "agent.straight_through_settler.valueLimit"
+   },
+   "constantFields": [
+    "Policy_Scope"
+   ],
+   "fields": {
+    "Policy_Name": "Straight-Through Settler: valueLimit",
+    "Policy_Key": "agent.straight_through_settler.valueLimit",
+    "Policy_Scope": "Agents",
+    "Agent": "Straight-Through Settler",
+    "Numeric_Value": 150000,
+    "Value_Unit": "AED",
+    "Is_Enabled": true,
+    "Honesty_Tag": "Rules",
+    "Policy_Description": "Agent console threshold. Seed record ap-settler."
+   }
+  },
+  {
+   "seedId": "ap-principal-reporter",
+   "source": "agentPolicies",
+   "key": {
+    "Policy_Key": "agent.principal_reporter.minEvidenceCoverage"
+   },
+   "constantFields": [
+    "Policy_Scope"
+   ],
+   "fields": {
+    "Policy_Name": "Principal Reporter: minEvidenceCoverage",
+    "Policy_Key": "agent.principal_reporter.minEvidenceCoverage",
+    "Policy_Scope": "Agents",
+    "Agent": "Principal Reporter",
+    "Numeric_Value": 0.9,
+    "Value_Unit": "share (0-1)",
+    "Is_Enabled": true,
+    "Honesty_Tag": "AI + rules",
+    "Policy_Description": "Agent console threshold. Seed record ap-principal-reporter."
+   }
+  },
+  {
+   "seedId": "ap-next-cycle",
+   "source": "agentPolicies",
+   "key": {
+    "Policy_Key": "agent.next_cycle_planner.maxEnvelopeShare"
+   },
+   "constantFields": [
+    "Policy_Scope"
+   ],
+   "fields": {
+    "Policy_Name": "Next-Cycle Planner: maxEnvelopeShare",
+    "Policy_Key": "agent.next_cycle_planner.maxEnvelopeShare",
+    "Policy_Scope": "Agents",
+    "Agent": "Next-Cycle Planner",
+    "Numeric_Value": 0.3,
+    "Value_Unit": "share (0-1)",
+    "Is_Enabled": true,
+    "Honesty_Tag": "AI + rules",
+    "Policy_Description": "Agent console threshold. Seed record ap-next-cycle."
+   }
+  },
+  {
+   "seedId": "ap-budget-guardian#1",
+   "source": "agentPolicies",
+   "key": {
+    "Policy_Key": "agent.budget_guardian.warnPct"
+   },
+   "constantFields": [
+    "Policy_Scope"
+   ],
+   "fields": {
+    "Policy_Name": "Budget Guardian: warnPct",
+    "Policy_Key": "agent.budget_guardian.warnPct",
+    "Policy_Scope": "Agents",
+    "Agent": "Budget Guardian",
+    "Numeric_Value": 0.9,
+    "Value_Unit": "share (0-1)",
+    "Is_Enabled": true,
+    "Honesty_Tag": "AI + rules",
+    "Policy_Description": "Agent console threshold. Seed record ap-budget-guardian."
+   }
+  },
+  {
+   "seedId": "ap-budget-guardian#2",
+   "source": "agentPolicies",
+   "key": {
+    "Policy_Key": "agent.budget_guardian.holdPct"
+   },
+   "constantFields": [
+    "Policy_Scope"
+   ],
+   "fields": {
+    "Policy_Name": "Budget Guardian: holdPct",
+    "Policy_Key": "agent.budget_guardian.holdPct",
+    "Policy_Scope": "Agents",
+    "Agent": "Budget Guardian",
+    "Numeric_Value": 1,
+    "Value_Unit": "share (0-1)",
+    "Is_Enabled": true,
+    "Honesty_Tag": "AI + rules",
+    "Policy_Description": "Agent console threshold. Seed record ap-budget-guardian."
+   }
+  },
+  {
+   "seedId": "ap-budget-guardian#3",
+   "source": "agentPolicies",
+   "key": {
+    "Policy_Key": "agent.budget_guardian.maxLineCutShare"
+   },
+   "constantFields": [
+    "Policy_Scope"
+   ],
+   "fields": {
+    "Policy_Name": "Budget Guardian: maxLineCutShare",
+    "Policy_Key": "agent.budget_guardian.maxLineCutShare",
+    "Policy_Scope": "Agents",
+    "Agent": "Budget Guardian",
+    "Numeric_Value": 0.6,
+    "Value_Unit": "share (0-1)",
+    "Is_Enabled": true,
+    "Honesty_Tag": "AI + rules",
+    "Policy_Description": "Agent console threshold. Seed record ap-budget-guardian."
+   }
+  },
+  {
+   "seedId": "ap-evidence-chaser#1",
+   "source": "agentPolicies",
+   "key": {
+    "Policy_Key": "agent.evidence_chaser.chaseDaysBefore"
+   },
+   "constantFields": [
+    "Policy_Scope"
+   ],
+   "fields": {
+    "Policy_Name": "Evidence Chaser: chaseDaysBefore",
+    "Policy_Key": "agent.evidence_chaser.chaseDaysBefore",
+    "Policy_Scope": "Agents",
+    "Agent": "Evidence Chaser",
+    "Numeric_Value": 5,
+    "Value_Unit": "days",
+    "Is_Enabled": true,
+    "Honesty_Tag": "Rules",
+    "Policy_Description": "Agent console threshold. Seed record ap-evidence-chaser."
+   }
+  },
+  {
+   "seedId": "ap-evidence-chaser#2",
+   "source": "agentPolicies",
+   "key": {
+    "Policy_Key": "agent.evidence_chaser.escalateDaysBefore"
+   },
+   "constantFields": [
+    "Policy_Scope"
+   ],
+   "fields": {
+    "Policy_Name": "Evidence Chaser: escalateDaysBefore",
+    "Policy_Key": "agent.evidence_chaser.escalateDaysBefore",
+    "Policy_Scope": "Agents",
+    "Agent": "Evidence Chaser",
+    "Numeric_Value": 2,
+    "Value_Unit": "days",
+    "Is_Enabled": true,
+    "Honesty_Tag": "Rules",
+    "Policy_Description": "Agent console threshold. Seed record ap-evidence-chaser."
+   }
+  },
+  {
+   "seedId": "ap-deadline-shepherd",
+   "source": "agentPolicies",
+   "key": {
+    "Policy_Key": "agent.deadline_shepherd.reminderHours"
+   },
+   "constantFields": [
+    "Policy_Scope"
+   ],
+   "fields": {
+    "Policy_Name": "Deadline Shepherd: reminderHours",
+    "Policy_Key": "agent.deadline_shepherd.reminderHours",
+    "Policy_Scope": "Agents",
+    "Agent": "Deadline Shepherd",
+    "Numeric_Value": 1,
+    "Value_Unit": "hours",
+    "Is_Enabled": true,
+    "Honesty_Tag": "Rules",
+    "Policy_Description": "Agent console threshold. Seed record ap-deadline-shepherd."
+   }
+  }
+ ]
+}

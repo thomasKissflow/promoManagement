@@ -1,0 +1,321 @@
+{
+ "flow": "PG Support Envelope",
+ "flowId": "PG_Support_Envelope_A00",
+ "flowIdNote": "expected engine id (slug + _A00); confirm from runs/current/apply-state/id-map.json after the live apply",
+ "family": "form",
+ "flowType": "Form",
+ "position": 14,
+ "wave": 5,
+ "sources": [
+  "supportEnvelopes"
+ ],
+ "key": [
+  "Envelope_Reference"
+ ],
+ "dependsOn": [
+  "PG Principal",
+  "PG Trade Budget"
+ ],
+ "endpoints": {
+  "create": "POST /form/2/{acc}/PG_Support_Envelope_A00/batch?_application_id={app}",
+  "createBody": "array of rows, each with _is_created:true, at most 50 per call, calls sequential",
+  "readBack": "POST /form/2/{acc}/PG_Support_Envelope_A00/allitems/list?_application_id={app}&page_size=200&page_number={n}"
+ },
+ "count": 6,
+ "rows": [
+  {
+   "seedId": "env-hal-fy26h2",
+   "source": "supportEnvelopes",
+   "key": {
+    "Envelope_Reference": "env-hal-fy26h2"
+   },
+   "derivedFields": [
+    "Approved_Commitments",
+    "Pending_Commitments",
+    "Claimed_Amount",
+    "Settled_Amount",
+    "Budget_Guard_State",
+    "Approval_Request_Number"
+   ],
+   "constantFields": [
+    "Positions_Updated_At"
+   ],
+   "fields": {
+    "Envelope_Title": "Halden FY26 H2 Support",
+    "Envelope_Reference": "env-hal-fy26h2",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-halden"
+     }
+    },
+    "Trade_Budget": {
+     "$ref": {
+      "flow": "PG Trade Budget",
+      "seedId": "tb-halden-fy26"
+     }
+    },
+    "Period_Start": "2026-07-01",
+    "Period_End": "2026-12-31",
+    "Envelope_Status": "Approved",
+    "Support_Rate_Pct": 6,
+    "Envelope_Cap": 1800000,
+    "Approved_Commitments": 1220000,
+    "Pending_Commitments": 0,
+    "Claimed_Amount": 907100,
+    "Settled_Amount": 710300,
+    "Budget_Guard_State": "OK",
+    "Categories_Covered": "Juices, Water",
+    "Expected_Reporting": "Per Promotion",
+    "Principal_Approved_On": "2026-04-15",
+    "Approval_Request_Number": "ER-2026-004",
+    "Positions_Updated_At": "2026-09-24T05:00:00Z"
+   }
+  },
+  {
+   "seedId": "env-hal-fy27h1",
+   "source": "supportEnvelopes",
+   "key": {
+    "Envelope_Reference": "env-hal-fy27h1"
+   },
+   "derivedFields": [
+    "Approved_Commitments",
+    "Pending_Commitments",
+    "Claimed_Amount",
+    "Settled_Amount",
+    "Budget_Guard_State",
+    "Approval_Request_Number"
+   ],
+   "constantFields": [
+    "Positions_Updated_At"
+   ],
+   "fields": {
+    "Envelope_Title": "Halden FY27 H1 Support",
+    "Envelope_Reference": "env-hal-fy27h1",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-halden"
+     }
+    },
+    "Trade_Budget": {
+     "$ref": {
+      "flow": "PG Trade Budget",
+      "seedId": "tb-halden-fy27"
+     }
+    },
+    "Period_Start": "2027-01-01",
+    "Period_End": "2027-06-30",
+    "Envelope_Status": "Approved",
+    "Support_Rate_Pct": 6,
+    "Envelope_Cap": 2400000,
+    "Approved_Commitments": 900000,
+    "Pending_Commitments": 820000,
+    "Claimed_Amount": 0,
+    "Settled_Amount": 0,
+    "Budget_Guard_State": "OK",
+    "Categories_Covered": "Juices, Water",
+    "Expected_Reporting": "Per Promotion",
+    "Principal_Approved_On": "2026-08-20",
+    "Approval_Request_Number": "ER-2026-011",
+    "Positions_Updated_At": "2026-09-24T05:00:00Z"
+   }
+  },
+  {
+   "seedId": "env-orc-fy26h2",
+   "source": "supportEnvelopes",
+   "key": {
+    "Envelope_Reference": "env-orc-fy26h2"
+   },
+   "derivedFields": [
+    "Approved_Commitments",
+    "Pending_Commitments",
+    "Claimed_Amount",
+    "Settled_Amount",
+    "Budget_Guard_State",
+    "Approval_Request_Number"
+   ],
+   "constantFields": [
+    "Positions_Updated_At"
+   ],
+   "fields": {
+    "Envelope_Title": "Orchardline FY26 H2 Support",
+    "Envelope_Reference": "env-orc-fy26h2",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-orchardline"
+     }
+    },
+    "Trade_Budget": {
+     "$ref": {
+      "flow": "PG Trade Budget",
+      "seedId": "tb-orchardline-fy26"
+     }
+    },
+    "Period_Start": "2026-07-01",
+    "Period_End": "2026-12-31",
+    "Envelope_Status": "Approved",
+    "Support_Rate_Pct": 6,
+    "Envelope_Cap": 1200000,
+    "Approved_Commitments": 950000,
+    "Pending_Commitments": 0,
+    "Claimed_Amount": 408550,
+    "Settled_Amount": 406350,
+    "Budget_Guard_State": "OK",
+    "Categories_Covered": "Crisps, Snack bars",
+    "Expected_Reporting": "Monthly",
+    "Principal_Approved_On": "2026-04-16",
+    "Approval_Request_Number": "ER-2026-005",
+    "Positions_Updated_At": "2026-09-24T05:00:00Z"
+   }
+  },
+  {
+   "seedId": "env-orc-fy27h1",
+   "source": "supportEnvelopes",
+   "key": {
+    "Envelope_Reference": "env-orc-fy27h1"
+   },
+   "derivedFields": [
+    "Approved_Commitments",
+    "Pending_Commitments",
+    "Claimed_Amount",
+    "Settled_Amount",
+    "Budget_Guard_State",
+    "Approval_Request_Number"
+   ],
+   "constantFields": [
+    "Positions_Updated_At"
+   ],
+   "fields": {
+    "Envelope_Title": "Orchardline FY27 H1 Support",
+    "Envelope_Reference": "env-orc-fy27h1",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-orchardline"
+     }
+    },
+    "Trade_Budget": {
+     "$ref": {
+      "flow": "PG Trade Budget",
+      "seedId": "tb-orchardline-fy27"
+     }
+    },
+    "Period_Start": "2027-01-01",
+    "Period_End": "2027-06-30",
+    "Envelope_Status": "Approved",
+    "Support_Rate_Pct": 6,
+    "Envelope_Cap": 1400000,
+    "Approved_Commitments": 0,
+    "Pending_Commitments": 120000,
+    "Claimed_Amount": 0,
+    "Settled_Amount": 0,
+    "Budget_Guard_State": "OK",
+    "Categories_Covered": "Crisps, Snack bars",
+    "Expected_Reporting": "Monthly",
+    "Principal_Approved_On": "2026-09-02",
+    "Approval_Request_Number": "ER-2026-013",
+    "Positions_Updated_At": "2026-09-24T05:00:00Z"
+   }
+  },
+  {
+   "seedId": "env-ver-fy26h2",
+   "source": "supportEnvelopes",
+   "key": {
+    "Envelope_Reference": "env-ver-fy26h2"
+   },
+   "derivedFields": [
+    "Approved_Commitments",
+    "Pending_Commitments",
+    "Claimed_Amount",
+    "Settled_Amount",
+    "Budget_Guard_State",
+    "Approval_Request_Number"
+   ],
+   "constantFields": [
+    "Positions_Updated_At"
+   ],
+   "fields": {
+    "Envelope_Title": "Verdalia FY26 H2 Support",
+    "Envelope_Reference": "env-ver-fy26h2",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-verdalia"
+     }
+    },
+    "Trade_Budget": {
+     "$ref": {
+      "flow": "PG Trade Budget",
+      "seedId": "tb-verdalia-fy26"
+     }
+    },
+    "Period_Start": "2026-07-01",
+    "Period_End": "2026-12-31",
+    "Envelope_Status": "Approved",
+    "Support_Rate_Pct": 6,
+    "Envelope_Cap": 900000,
+    "Approved_Commitments": 520000,
+    "Pending_Commitments": 240000,
+    "Claimed_Amount": 107400,
+    "Settled_Amount": 104000,
+    "Budget_Guard_State": "OK",
+    "Categories_Covered": "Hair care, Body care",
+    "Expected_Reporting": "Per Promotion",
+    "Principal_Approved_On": "2026-04-17",
+    "Approval_Request_Number": "ER-2026-006",
+    "Positions_Updated_At": "2026-09-24T05:00:00Z"
+   }
+  },
+  {
+   "seedId": "env-ver-fy27h1",
+   "source": "supportEnvelopes",
+   "key": {
+    "Envelope_Reference": "env-ver-fy27h1"
+   },
+   "derivedFields": [
+    "Approved_Commitments",
+    "Pending_Commitments",
+    "Claimed_Amount",
+    "Settled_Amount",
+    "Budget_Guard_State",
+    "Approval_Request_Number"
+   ],
+   "constantFields": [
+    "Positions_Updated_At"
+   ],
+   "fields": {
+    "Envelope_Title": "Verdalia FY27 H1 Support",
+    "Envelope_Reference": "env-ver-fy27h1",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-verdalia"
+     }
+    },
+    "Trade_Budget": {
+     "$ref": {
+      "flow": "PG Trade Budget",
+      "seedId": "tb-verdalia-fy27"
+     }
+    },
+    "Period_Start": "2027-01-01",
+    "Period_End": "2027-06-30",
+    "Envelope_Status": "Approved",
+    "Support_Rate_Pct": 6,
+    "Envelope_Cap": 1000000,
+    "Approved_Commitments": 0,
+    "Pending_Commitments": 0,
+    "Claimed_Amount": 0,
+    "Settled_Amount": 0,
+    "Budget_Guard_State": "OK",
+    "Categories_Covered": "Hair care, Body care",
+    "Expected_Reporting": "Per Promotion",
+    "Principal_Approved_On": "2026-09-08",
+    "Approval_Request_Number": "ER-2026-014",
+    "Positions_Updated_At": "2026-09-24T05:00:00Z"
+   }
+  }
+ ]
+}

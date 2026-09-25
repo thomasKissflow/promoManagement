@@ -1,0 +1,3450 @@
+{
+ "flow": "PG Promotion",
+ "flowId": "PG_Promotion_A00",
+ "flowIdNote": "expected engine id (slug + _A00); confirm from runs/current/apply-state/id-map.json after the live apply",
+ "family": "process",
+ "flowType": "Process",
+ "position": 18,
+ "wave": 6,
+ "sources": [
+  "promotions"
+ ],
+ "key": [
+  "Promotion_Reference"
+ ],
+ "dependsOn": [
+  "PG Principal",
+  "PG Retail Partner",
+  "PG Support Envelope",
+  "PG Category",
+  "PG Brand",
+  "PG Seasonal Window",
+  "PG Person"
+ ],
+ "endpoints": {
+  "create": "POST /process/2/{acc}/PG_Promotion_A00?_application_id={app}",
+  "update": "POST /process/2/{acc}/PG_Promotion_A00/{item}/{activityInstance}?_application_id={app}",
+  "submit": "POST /process/2/{acc}/PG_Promotion_A00/{item}/{activityInstance}/submit?_application_id={app}",
+  "next": "GET /process/2/{acc}/PG_Promotion_A00/{item}/{previousActivityInstance}?_application_id={app}&_response_type=full → _current_context[]",
+  "reject": "UNVERIFIED over REST (SDK rejectItem); see SEEDING-PLAN"
+ },
+ "count": 24,
+ "rows": [
+  {
+   "seedId": "PRM-2026-0131",
+   "source": "promotions",
+   "key": {
+    "Promotion_Reference": "PRM-2026-0131"
+   },
+   "derivedFields": [
+    "Primary_Category",
+    "Line_Count",
+    "Authority_Required",
+    "Required_Authority_Level",
+    "Required_Authority_Label",
+    "Stores_Verified",
+    "Evidence_Coverage_Pct",
+    "Open_Issues",
+    "Claimed_Amount",
+    "Settled_Amount",
+    "Recovered_Amount",
+    "Written_Off_Amount",
+    "Actual_Volume",
+    "Baselined_Uplift_Pct",
+    "Trade_ROI"
+   ],
+   "target": {
+    "step": "Closed",
+    "action": "stop",
+    "why": "closed"
+   },
+   "start": {
+    "step": "Proposal",
+    "actor": "Trade Marketing",
+    "action": "submit"
+   },
+   "create": {
+    "Promotion_Title": "Spring Water Summer Stack",
+    "Promotion_Reference": "PRM-2026-0131",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-halden"
+     }
+    },
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-dunefresh"
+     }
+    },
+    "Support_Envelope": {
+     "$ref": {
+      "flow": "PG Support Envelope",
+      "seedId": "env-hal-fy26h2"
+     }
+    },
+    "Primary_Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-water"
+     }
+    },
+    "Primary_Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-halden-spring"
+     }
+    },
+    "Seasonal_Window": {
+     "$ref": {
+      "flow": "PG Seasonal Window",
+      "seedId": "sw-summer-2026"
+     }
+    },
+    "Promotion_Owner": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-omar"
+     }
+    },
+    "Objective": "Grow multipack water share in Dunefresh during peak heat",
+    "Success_Metric": "Incremental cases over baseline",
+    "Start_Date": "2026-07-01",
+    "End_Date": "2026-07-31",
+    "Origin": "Manual",
+    "Planned_Spend": 180000,
+    "Store_Count": 9,
+    "Line_Count": 8
+   },
+   "steps": [
+    {
+     "step": "Principal Agreement",
+     "actor": "Principal",
+     "write": {
+      "Principal_Agreed_On": "2026-04-27"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Retail Partner Agreement",
+     "actor": "Retail Partner",
+     "write": {
+      "Retail_Partner_Agreed_On": "2026-04-27",
+      "Agreed_Slots": "End-cap in 6 stores"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Build",
+     "actor": "Trade Marketing",
+     "write": {
+      "Authority_Required": 1,
+      "Required_Authority_Level": 1,
+      "Required_Authority_Label": "Head of Sales"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Funds Approval",
+     "actor": "Commercial Finance",
+     "write": {
+      "Funds_Decision_Note": "Reduced from AED 190,000 to AED 180,000 to pace the envelope.",
+      "Funds_Approved_On": "2026-05-07"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Authority Approval",
+     "actor": "Approver",
+     "write": {
+      "Authority_Approved_On": "2026-05-09"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Publish Terms",
+     "actor": "Trade Marketing",
+     "write": {
+      "Terms_Language": "English and Arabic",
+      "Terms_Published_On": "2026-05-10"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Terms Acceptance",
+     "actor": "Retail Partner",
+     "write": {
+      "Terms_Accepted_On": "2026-05-13",
+      "Accepted_By_Name": "Ahmed Rahimi",
+      "ERP_Order_Reference": "SO-2026-0131"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Stock Readiness",
+     "actor": "Trade Marketing",
+     "write": {
+      "Stores_Verified": 6,
+      "Evidence_Coverage_Pct": 66.67,
+      "Open_Issues": 0
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Execution",
+     "actor": "Trade Marketing",
+     "write": {},
+     "action": "submit"
+    },
+    {
+     "step": "Claim and Settlement",
+     "actor": "Claims Analyst",
+     "write": {
+      "Claimed_Amount": 176600,
+      "Settled_Amount": 176600,
+      "Recovered_Amount": 0,
+      "Written_Off_Amount": 0
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Review",
+     "actor": "Trade Marketing",
+     "write": {
+      "Actual_Volume": 10492,
+      "Baselined_Uplift_Pct": 30.93,
+      "Trade_ROI": -0.8408,
+      "Reviewed_On": "2026-09-02"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Closed",
+     "terminal": true
+    }
+   ]
+  },
+  {
+   "seedId": "PRM-2026-0133",
+   "source": "promotions",
+   "key": {
+    "Promotion_Reference": "PRM-2026-0133"
+   },
+   "derivedFields": [
+    "Primary_Category",
+    "Line_Count",
+    "Authority_Required",
+    "Required_Authority_Level",
+    "Required_Authority_Label",
+    "Stores_Verified",
+    "Evidence_Coverage_Pct",
+    "Open_Issues",
+    "Claimed_Amount",
+    "Settled_Amount",
+    "Recovered_Amount",
+    "Written_Off_Amount",
+    "Actual_Volume",
+    "Baselined_Uplift_Pct",
+    "Trade_ROI"
+   ],
+   "target": {
+    "step": "Closed",
+    "action": "stop",
+    "why": "closed"
+   },
+   "start": {
+    "step": "Proposal",
+    "actor": "Trade Marketing",
+    "action": "submit"
+   },
+   "create": {
+    "Promotion_Title": "Crisps Summer Snack Pack",
+    "Promotion_Reference": "PRM-2026-0133",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-orchardline"
+     }
+    },
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    "Support_Envelope": {
+     "$ref": {
+      "flow": "PG Support Envelope",
+      "seedId": "env-orc-fy26h2"
+     }
+    },
+    "Primary_Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-crisps"
+     }
+    },
+    "Primary_Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-orchard-crisps"
+     }
+    },
+    "Seasonal_Window": {
+     "$ref": {
+      "flow": "PG Seasonal Window",
+      "seedId": "sw-summer-2026"
+     }
+    },
+    "Promotion_Owner": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-rania"
+     }
+    },
+    "Objective": "Lift 150g crisps velocity at Palmgate over summer",
+    "Success_Metric": "Incremental cases over baseline",
+    "Start_Date": "2026-07-01",
+    "End_Date": "2026-07-31",
+    "Origin": "Manual",
+    "Planned_Spend": 240000,
+    "Store_Count": 14,
+    "Line_Count": 17
+   },
+   "steps": [
+    {
+     "step": "Principal Agreement",
+     "actor": "Principal",
+     "write": {
+      "Principal_Agreed_On": "2026-04-29"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Retail Partner Agreement",
+     "actor": "Retail Partner",
+     "write": {
+      "Retail_Partner_Agreed_On": "2026-04-29",
+      "Agreed_Slots": "Display in all 14 stores and a flyer slot"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Build",
+     "actor": "Trade Marketing",
+     "write": {
+      "Authority_Required": 1,
+      "Required_Authority_Level": 2,
+      "Required_Authority_Label": "General Manager"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Funds Approval",
+     "actor": "Commercial Finance",
+     "write": {
+      "Funds_Decision_Note": "Reduced from AED 290,000 to AED 240,000 to pace the envelope.",
+      "Funds_Approved_On": "2026-05-09"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Authority Approval",
+     "actor": "Approver",
+     "write": {
+      "Authority_Approved_On": "2026-05-11"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Publish Terms",
+     "actor": "Trade Marketing",
+     "write": {
+      "Terms_Language": "English and Arabic",
+      "Terms_Published_On": "2026-05-12"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Terms Acceptance",
+     "actor": "Retail Partner",
+     "write": {
+      "Terms_Accepted_On": "2026-05-15",
+      "Accepted_By_Name": "Faisal Qureshi",
+      "ERP_Order_Reference": "SO-2026-0133"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Stock Readiness",
+     "actor": "Trade Marketing",
+     "write": {
+      "Stores_Verified": 13,
+      "Evidence_Coverage_Pct": 92.86,
+      "Open_Issues": 0
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Execution",
+     "actor": "Trade Marketing",
+     "write": {},
+     "action": "submit"
+    },
+    {
+     "step": "Claim and Settlement",
+     "actor": "Claims Analyst",
+     "write": {
+      "Claimed_Amount": 239700,
+      "Settled_Amount": 231700,
+      "Recovered_Amount": 8000,
+      "Written_Off_Amount": 0
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Review",
+     "actor": "Trade Marketing",
+     "write": {
+      "Actual_Volume": 39900,
+      "Baselined_Uplift_Pct": 36.28,
+      "Trade_ROI": -0.6548,
+      "Reviewed_On": "2026-08-22"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Closed",
+     "terminal": true
+    }
+   ]
+  },
+  {
+   "seedId": "PRM-2026-0135",
+   "source": "promotions",
+   "key": {
+    "Promotion_Reference": "PRM-2026-0135"
+   },
+   "derivedFields": [
+    "Primary_Category",
+    "Line_Count",
+    "Authority_Required",
+    "Required_Authority_Level",
+    "Required_Authority_Label",
+    "Stores_Verified",
+    "Evidence_Coverage_Pct",
+    "Open_Issues",
+    "Claimed_Amount",
+    "Settled_Amount",
+    "Recovered_Amount",
+    "Written_Off_Amount",
+    "Actual_Volume",
+    "Baselined_Uplift_Pct",
+    "Trade_ROI"
+   ],
+   "target": {
+    "step": "Closed",
+    "action": "stop",
+    "why": "closed"
+   },
+   "start": {
+    "step": "Proposal",
+    "actor": "Trade Marketing",
+    "action": "submit"
+   },
+   "create": {
+    "Promotion_Title": "Summer Body Care",
+    "Promotion_Reference": "PRM-2026-0135",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-verdalia"
+     }
+    },
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-dunefresh"
+     }
+    },
+    "Support_Envelope": {
+     "$ref": {
+      "flow": "PG Support Envelope",
+      "seedId": "env-ver-fy26h2"
+     }
+    },
+    "Primary_Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-body"
+     }
+    },
+    "Primary_Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-verdalia-pure"
+     }
+    },
+    "Seasonal_Window": {
+     "$ref": {
+      "flow": "PG Seasonal Window",
+      "seedId": "sw-summer-2026"
+     }
+    },
+    "Promotion_Owner": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-omar"
+     }
+    },
+    "Objective": "Recruit loyalty members to the body wash range",
+    "Success_Metric": "Incremental cases over baseline",
+    "Start_Date": "2026-07-01",
+    "End_Date": "2026-08-15",
+    "Origin": "Manual",
+    "Planned_Spend": 150000,
+    "Store_Count": 9,
+    "Line_Count": 8
+   },
+   "steps": [
+    {
+     "step": "Principal Agreement",
+     "actor": "Principal",
+     "write": {
+      "Principal_Agreed_On": "2026-05-04"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Retail Partner Agreement",
+     "actor": "Retail Partner",
+     "write": {
+      "Retail_Partner_Agreed_On": "2026-05-04",
+      "Agreed_Slots": "Display in 5 stores and loyalty points"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Build",
+     "actor": "Trade Marketing",
+     "write": {
+      "Authority_Required": 1,
+      "Required_Authority_Level": 1,
+      "Required_Authority_Label": "Head of Sales"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Funds Approval",
+     "actor": "Commercial Finance",
+     "write": {
+      "Funds_Decision_Note": "Reduced from AED 160,000 to AED 150,000 to pace the envelope.",
+      "Funds_Approved_On": "2026-05-14"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Authority Approval",
+     "actor": "Approver",
+     "write": {
+      "Authority_Approved_On": "2026-05-16"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Publish Terms",
+     "actor": "Trade Marketing",
+     "write": {
+      "Terms_Language": "English and Arabic",
+      "Terms_Published_On": "2026-05-17"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Terms Acceptance",
+     "actor": "Retail Partner",
+     "write": {
+      "Terms_Accepted_On": "2026-05-20",
+      "Accepted_By_Name": "Ahmed Rahimi",
+      "ERP_Order_Reference": "SO-2026-0135"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Stock Readiness",
+     "actor": "Trade Marketing",
+     "write": {
+      "Stores_Verified": 5,
+      "Evidence_Coverage_Pct": 55.56,
+      "Open_Issues": 0
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Execution",
+     "actor": "Trade Marketing",
+     "write": {},
+     "action": "submit"
+    },
+    {
+     "step": "Claim and Settlement",
+     "actor": "Claims Analyst",
+     "write": {
+      "Claimed_Amount": 107400,
+      "Settled_Amount": 104000,
+      "Recovered_Amount": 0,
+      "Written_Off_Amount": 3400
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Review",
+     "actor": "Trade Marketing",
+     "write": {
+      "Actual_Volume": 3600,
+      "Baselined_Uplift_Pct": 34.96,
+      "Trade_ROI": -0.7033,
+      "Reviewed_On": "2026-09-06"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Closed",
+     "terminal": true
+    }
+   ]
+  },
+  {
+   "seedId": "PRM-2026-0137",
+   "source": "promotions",
+   "key": {
+    "Promotion_Reference": "PRM-2026-0137"
+   },
+   "derivedFields": [
+    "Primary_Category",
+    "Line_Count",
+    "Authority_Required",
+    "Required_Authority_Level",
+    "Required_Authority_Label",
+    "Stores_Verified",
+    "Evidence_Coverage_Pct",
+    "Open_Issues",
+    "Claimed_Amount",
+    "Settled_Amount",
+    "Recovered_Amount",
+    "Written_Off_Amount",
+    "Actual_Volume",
+    "Baselined_Uplift_Pct",
+    "Trade_ROI"
+   ],
+   "target": {
+    "step": "Review",
+    "action": "stop",
+    "why": "in review"
+   },
+   "start": {
+    "step": "Proposal",
+    "actor": "Trade Marketing",
+    "action": "submit"
+   },
+   "create": {
+    "Promotion_Title": "Summer Bars Sampling",
+    "Promotion_Reference": "PRM-2026-0137",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-orchardline"
+     }
+    },
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    "Support_Envelope": {
+     "$ref": {
+      "flow": "PG Support Envelope",
+      "seedId": "env-orc-fy26h2"
+     }
+    },
+    "Primary_Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-bars"
+     }
+    },
+    "Primary_Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-orchard-bars"
+     }
+    },
+    "Seasonal_Window": {
+     "$ref": {
+      "flow": "PG Seasonal Window",
+      "seedId": "sw-summer-2026"
+     }
+    },
+    "Promotion_Owner": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-rania"
+     }
+    },
+    "Objective": "Trial of the bars range through sampling",
+    "Success_Metric": "Incremental cases over baseline",
+    "Start_Date": "2026-07-10",
+    "End_Date": "2026-08-10",
+    "Origin": "Manual",
+    "Planned_Spend": 110000,
+    "Store_Count": 14,
+    "Line_Count": 3
+   },
+   "steps": [
+    {
+     "step": "Principal Agreement",
+     "actor": "Principal",
+     "write": {
+      "Principal_Agreed_On": "2026-05-11"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Retail Partner Agreement",
+     "actor": "Retail Partner",
+     "write": {
+      "Retail_Partner_Agreed_On": "2026-05-11",
+      "Agreed_Slots": "Sampling space on weekends"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Build",
+     "actor": "Trade Marketing",
+     "write": {
+      "Authority_Required": 0,
+      "Required_Authority_Level": 0,
+      "Required_Authority_Label": "None"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Funds Approval",
+     "actor": "Commercial Finance",
+     "write": {
+      "Funds_Decision_Note": "Reduced from AED 125,000 to AED 110,000 to pace the envelope.",
+      "Funds_Approved_On": "2026-05-21"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Authority Approval",
+     "skipped": "condition Authority_Required = 1 is false"
+    },
+    {
+     "step": "Publish Terms",
+     "actor": "Trade Marketing",
+     "write": {
+      "Terms_Language": "English and Arabic",
+      "Terms_Published_On": "2026-05-22"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Terms Acceptance",
+     "actor": "Retail Partner",
+     "write": {
+      "Terms_Accepted_On": "2026-05-25",
+      "Accepted_By_Name": "Faisal Qureshi",
+      "ERP_Order_Reference": "SO-2026-0137"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Stock Readiness",
+     "actor": "Trade Marketing",
+     "write": {
+      "Stores_Verified": 14,
+      "Evidence_Coverage_Pct": 100,
+      "Open_Issues": 0
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Execution",
+     "actor": "Trade Marketing",
+     "write": {},
+     "action": "submit"
+    },
+    {
+     "step": "Claim and Settlement",
+     "actor": "Claims Analyst",
+     "write": {
+      "Claimed_Amount": 111750,
+      "Settled_Amount": 109550,
+      "Recovered_Amount": 0,
+      "Written_Off_Amount": 0
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Review",
+     "actor": "Trade Marketing",
+     "write": {
+      "Actual_Volume": 8750,
+      "Baselined_Uplift_Pct": 29.6,
+      "Trade_ROI": -0.6231
+     },
+     "action": "stop"
+    }
+   ]
+  },
+  {
+   "seedId": "PRM-2026-0142",
+   "source": "promotions",
+   "key": {
+    "Promotion_Reference": "PRM-2026-0142"
+   },
+   "derivedFields": [
+    "Primary_Category",
+    "Line_Count",
+    "Authority_Required",
+    "Required_Authority_Level",
+    "Required_Authority_Label",
+    "Readiness_Window_Closes_At",
+    "Stores_Confirmed",
+    "Stores_Short",
+    "Stores_Verified",
+    "Evidence_Coverage_Pct",
+    "Open_Issues",
+    "Claimed_Amount",
+    "Settled_Amount",
+    "Recovered_Amount",
+    "Written_Off_Amount",
+    "Actual_Volume",
+    "Baselined_Uplift_Pct",
+    "Trade_ROI"
+   ],
+   "target": {
+    "step": "Claim and Settlement",
+    "action": "stop",
+    "why": "stage claim"
+   },
+   "start": {
+    "step": "Proposal",
+    "actor": "Trade Marketing",
+    "action": "submit"
+   },
+   "create": {
+    "Promotion_Title": "Summer Chill",
+    "Promotion_Reference": "PRM-2026-0142",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-halden"
+     }
+    },
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    "Support_Envelope": {
+     "$ref": {
+      "flow": "PG Support Envelope",
+      "seedId": "env-hal-fy26h2"
+     }
+    },
+    "Primary_Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-juices"
+     }
+    },
+    "Primary_Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-halden-chill"
+     }
+    },
+    "Seasonal_Window": {
+     "$ref": {
+      "flow": "PG Seasonal Window",
+      "seedId": "sw-summer-2026"
+     }
+    },
+    "Promotion_Owner": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-rania"
+     }
+    },
+    "Objective": "15% price-off on the 1.5L juice range with gondola-end display support",
+    "Success_Metric": "Incremental cases over baseline",
+    "Start_Date": "2026-07-01",
+    "End_Date": "2026-08-31",
+    "Origin": "Manual",
+    "Planned_Spend": 420000,
+    "Store_Count": 14,
+    "Line_Count": 17
+   },
+   "steps": [
+    {
+     "step": "Principal Agreement",
+     "actor": "Principal",
+     "write": {
+      "Principal_Agreed_On": "2026-05-05"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Retail Partner Agreement",
+     "actor": "Retail Partner",
+     "write": {
+      "Retail_Partner_Agreed_On": "2026-05-05",
+      "Agreed_Slots": "Gondola end in all 14 stores for the full window"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Build",
+     "actor": "Trade Marketing",
+     "write": {
+      "Authority_Required": 1,
+      "Required_Authority_Level": 2,
+      "Required_Authority_Label": "General Manager"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Funds Approval",
+     "actor": "Commercial Finance",
+     "write": {
+      "Funds_Decision_Note": "Reduced from AED 495,000 to AED 420,000 to pace the envelope.",
+      "Funds_Approved_On": "2026-05-15"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Authority Approval",
+     "actor": "Approver",
+     "write": {
+      "Authority_Approved_On": "2026-05-17"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Publish Terms",
+     "actor": "Trade Marketing",
+     "write": {
+      "Terms_Language": "English and Arabic",
+      "Terms_Published_On": "2026-05-18"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Terms Acceptance",
+     "actor": "Retail Partner",
+     "write": {
+      "Terms_Accepted_On": "2026-05-21",
+      "Accepted_By_Name": "Faisal Qureshi",
+      "ERP_Order_Reference": "SO-2026-0142"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Stock Readiness",
+     "actor": "Trade Marketing",
+     "write": {
+      "Readiness_Window_Closes_At": "2026-06-24T14:00:00Z",
+      "Stores_Confirmed": 14,
+      "Stores_Short": 0,
+      "Stores_Verified": 11,
+      "Evidence_Coverage_Pct": 78.57,
+      "Open_Issues": 0
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Execution",
+     "actor": "Trade Marketing",
+     "write": {},
+     "action": "submit"
+    },
+    {
+     "step": "Claim and Settlement",
+     "actor": "Claims Analyst",
+     "write": {
+      "Claimed_Amount": 491000,
+      "Settled_Amount": 300200,
+      "Recovered_Amount": 0,
+      "Written_Off_Amount": 0
+     },
+     "action": "stop"
+    }
+   ]
+  },
+  {
+   "seedId": "PRM-2026-0144",
+   "source": "promotions",
+   "key": {
+    "Promotion_Reference": "PRM-2026-0144"
+   },
+   "derivedFields": [
+    "Primary_Category",
+    "Line_Count",
+    "Authority_Required",
+    "Required_Authority_Level",
+    "Required_Authority_Label",
+    "Stores_Verified",
+    "Evidence_Coverage_Pct",
+    "Open_Issues",
+    "Claimed_Amount",
+    "Settled_Amount",
+    "Recovered_Amount",
+    "Written_Off_Amount"
+   ],
+   "target": {
+    "step": "Claim and Settlement",
+    "action": "stop",
+    "why": "stage settle"
+   },
+   "start": {
+    "step": "Proposal",
+    "actor": "Trade Marketing",
+    "action": "submit"
+   },
+   "create": {
+    "Promotion_Title": "Bars Back to School",
+    "Promotion_Reference": "PRM-2026-0144",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-orchardline"
+     }
+    },
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-dunefresh"
+     }
+    },
+    "Support_Envelope": {
+     "$ref": {
+      "flow": "PG Support Envelope",
+      "seedId": "env-orc-fy26h2"
+     }
+    },
+    "Primary_Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-bars"
+     }
+    },
+    "Primary_Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-orchard-bars"
+     }
+    },
+    "Seasonal_Window": {
+     "$ref": {
+      "flow": "PG Seasonal Window",
+      "seedId": "sw-bts-2026"
+     }
+    },
+    "Promotion_Owner": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-omar"
+     }
+    },
+    "Objective": "Lunchbox occasion for snack bars",
+    "Success_Metric": "Incremental cases over baseline",
+    "Start_Date": "2026-08-10",
+    "End_Date": "2026-09-10",
+    "Origin": "Manual",
+    "Planned_Spend": 160000,
+    "Store_Count": 9,
+    "Line_Count": 9
+   },
+   "steps": [
+    {
+     "step": "Principal Agreement",
+     "actor": "Principal",
+     "write": {
+      "Principal_Agreed_On": "2026-06-08"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Retail Partner Agreement",
+     "actor": "Retail Partner",
+     "write": {
+      "Retail_Partner_Agreed_On": "2026-06-08",
+      "Agreed_Slots": "Display in 5 stores and a leaflet"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Build",
+     "actor": "Trade Marketing",
+     "write": {
+      "Authority_Required": 1,
+      "Required_Authority_Level": 1,
+      "Required_Authority_Label": "Head of Sales"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Funds Approval",
+     "actor": "Commercial Finance",
+     "write": {
+      "Funds_Decision_Note": "Reduced from AED 170,000 to AED 160,000 to pace the envelope.",
+      "Funds_Approved_On": "2026-06-18"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Authority Approval",
+     "actor": "Approver",
+     "write": {
+      "Authority_Approved_On": "2026-06-20"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Publish Terms",
+     "actor": "Trade Marketing",
+     "write": {
+      "Terms_Language": "English and Arabic",
+      "Terms_Published_On": "2026-06-21"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Terms Acceptance",
+     "actor": "Retail Partner",
+     "write": {
+      "Terms_Accepted_On": "2026-06-24",
+      "Accepted_By_Name": "Ahmed Rahimi",
+      "ERP_Order_Reference": "SO-2026-0144"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Stock Readiness",
+     "actor": "Trade Marketing",
+     "write": {
+      "Stores_Verified": 5,
+      "Evidence_Coverage_Pct": 55.56,
+      "Open_Issues": 0
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Execution",
+     "actor": "Trade Marketing",
+     "write": {},
+     "action": "submit"
+    },
+    {
+     "step": "Claim and Settlement",
+     "actor": "Claims Analyst",
+     "write": {
+      "Claimed_Amount": 65100,
+      "Settled_Amount": 65100,
+      "Recovered_Amount": 0,
+      "Written_Off_Amount": 0
+     },
+     "action": "stop"
+    }
+   ]
+  },
+  {
+   "seedId": "PRM-2026-0145",
+   "source": "promotions",
+   "key": {
+    "Promotion_Reference": "PRM-2026-0145"
+   },
+   "derivedFields": [
+    "Primary_Category",
+    "Line_Count",
+    "Authority_Required",
+    "Required_Authority_Level",
+    "Required_Authority_Label",
+    "Stores_Verified",
+    "Evidence_Coverage_Pct",
+    "Open_Issues",
+    "Claimed_Amount",
+    "Settled_Amount",
+    "Recovered_Amount",
+    "Written_Off_Amount"
+   ],
+   "target": {
+    "step": "Claim and Settlement",
+    "action": "stop",
+    "why": "stage settle"
+   },
+   "start": {
+    "step": "Proposal",
+    "actor": "Trade Marketing",
+    "action": "submit"
+   },
+   "create": {
+    "Promotion_Title": "Souqline Summer Bulk",
+    "Promotion_Reference": "PRM-2026-0145",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-halden"
+     }
+    },
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-souqline"
+     }
+    },
+    "Support_Envelope": {
+     "$ref": {
+      "flow": "PG Support Envelope",
+      "seedId": "env-hal-fy26h2"
+     }
+    },
+    "Primary_Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-juices"
+     }
+    },
+    "Primary_Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-halden-chill"
+     }
+    },
+    "Seasonal_Window": {
+     "$ref": {
+      "flow": "PG Seasonal Window",
+      "seedId": "sw-summer-2026"
+     }
+    },
+    "Promotion_Owner": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-omar"
+     }
+    },
+    "Objective": "Volume rebate for trade buyers on juice",
+    "Success_Metric": "Incremental cases over baseline",
+    "Start_Date": "2026-07-15",
+    "End_Date": "2026-08-31",
+    "Origin": "Manual",
+    "Planned_Spend": 150000,
+    "Store_Count": 5,
+    "Line_Count": 3
+   },
+   "steps": [
+    {
+     "step": "Principal Agreement",
+     "actor": "Principal",
+     "write": {
+      "Principal_Agreed_On": "2026-05-25"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Retail Partner Agreement",
+     "actor": "Retail Partner",
+     "write": {
+      "Retail_Partner_Agreed_On": "2026-05-25",
+      "Agreed_Slots": "Rebate on cases above threshold"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Build",
+     "actor": "Trade Marketing",
+     "write": {
+      "Authority_Required": 1,
+      "Required_Authority_Level": 1,
+      "Required_Authority_Label": "Head of Sales"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Funds Approval",
+     "actor": "Commercial Finance",
+     "write": {
+      "Funds_Approved_On": "2026-06-04"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Authority Approval",
+     "actor": "Approver",
+     "write": {
+      "Authority_Approved_On": "2026-06-06"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Publish Terms",
+     "actor": "Trade Marketing",
+     "write": {
+      "Terms_Language": "English and Arabic",
+      "Terms_Published_On": "2026-06-07"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Terms Acceptance",
+     "actor": "Retail Partner",
+     "write": {
+      "Terms_Accepted_On": "2026-06-10",
+      "Accepted_By_Name": "Vikram Das",
+      "ERP_Order_Reference": "SO-2026-0145"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Stock Readiness",
+     "actor": "Trade Marketing",
+     "write": {
+      "Stores_Verified": 0,
+      "Evidence_Coverage_Pct": 0,
+      "Open_Issues": 0
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Execution",
+     "actor": "Trade Marketing",
+     "write": {},
+     "action": "submit"
+    },
+    {
+     "step": "Claim and Settlement",
+     "actor": "Claims Analyst",
+     "write": {
+      "Claimed_Amount": 150400,
+      "Settled_Amount": 144400,
+      "Recovered_Amount": 0,
+      "Written_Off_Amount": 0
+     },
+     "action": "stop"
+    }
+   ]
+  },
+  {
+   "seedId": "PRM-2026-0147",
+   "source": "promotions",
+   "key": {
+    "Promotion_Reference": "PRM-2026-0147"
+   },
+   "derivedFields": [
+    "Primary_Category",
+    "Line_Count",
+    "Authority_Required",
+    "Required_Authority_Level",
+    "Required_Authority_Label",
+    "Stores_Verified",
+    "Evidence_Coverage_Pct",
+    "Open_Issues",
+    "Claimed_Amount",
+    "Settled_Amount",
+    "Recovered_Amount",
+    "Written_Off_Amount"
+   ],
+   "target": {
+    "step": "Claim and Settlement",
+    "action": "stop",
+    "why": "stage settle"
+   },
+   "start": {
+    "step": "Proposal",
+    "actor": "Trade Marketing",
+    "action": "submit"
+   },
+   "create": {
+    "Promotion_Title": "Chill Back to School",
+    "Promotion_Reference": "PRM-2026-0147",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-halden"
+     }
+    },
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-dunefresh"
+     }
+    },
+    "Support_Envelope": {
+     "$ref": {
+      "flow": "PG Support Envelope",
+      "seedId": "env-hal-fy26h2"
+     }
+    },
+    "Primary_Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-juices"
+     }
+    },
+    "Primary_Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-halden-chill"
+     }
+    },
+    "Seasonal_Window": {
+     "$ref": {
+      "flow": "PG Seasonal Window",
+      "seedId": "sw-bts-2026"
+     }
+    },
+    "Promotion_Owner": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-omar"
+     }
+    },
+    "Objective": "Lunchbox juice with sampling",
+    "Success_Metric": "Incremental cases over baseline",
+    "Start_Date": "2026-08-17",
+    "End_Date": "2026-09-13",
+    "Origin": "Manual",
+    "Planned_Spend": 210000,
+    "Store_Count": 9,
+    "Line_Count": 12
+   },
+   "steps": [
+    {
+     "step": "Principal Agreement",
+     "actor": "Principal",
+     "write": {
+      "Principal_Agreed_On": "2026-06-10"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Retail Partner Agreement",
+     "actor": "Retail Partner",
+     "write": {
+      "Retail_Partner_Agreed_On": "2026-06-10",
+      "Agreed_Slots": "Display in all 9 stores"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Build",
+     "actor": "Trade Marketing",
+     "write": {
+      "Authority_Required": 1,
+      "Required_Authority_Level": 1,
+      "Required_Authority_Label": "Head of Sales"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Funds Approval",
+     "actor": "Commercial Finance",
+     "write": {
+      "Funds_Decision_Note": "Reduced from AED 225,000 to AED 210,000 to pace the envelope.",
+      "Funds_Approved_On": "2026-06-20"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Authority Approval",
+     "actor": "Approver",
+     "write": {
+      "Authority_Approved_On": "2026-06-22"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Publish Terms",
+     "actor": "Trade Marketing",
+     "write": {
+      "Terms_Language": "English and Arabic",
+      "Terms_Published_On": "2026-06-23"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Terms Acceptance",
+     "actor": "Retail Partner",
+     "write": {
+      "Terms_Accepted_On": "2026-06-26",
+      "Accepted_By_Name": "Ahmed Rahimi",
+      "ERP_Order_Reference": "SO-2026-0147"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Stock Readiness",
+     "actor": "Trade Marketing",
+     "write": {
+      "Stores_Verified": 9,
+      "Evidence_Coverage_Pct": 100,
+      "Open_Issues": 0
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Execution",
+     "actor": "Trade Marketing",
+     "write": {},
+     "action": "submit"
+    },
+    {
+     "step": "Claim and Settlement",
+     "actor": "Claims Analyst",
+     "write": {
+      "Claimed_Amount": 89100,
+      "Settled_Amount": 89100,
+      "Recovered_Amount": 0,
+      "Written_Off_Amount": 0
+     },
+     "action": "stop"
+    }
+   ]
+  },
+  {
+   "seedId": "PRM-2026-0149",
+   "source": "promotions",
+   "key": {
+    "Promotion_Reference": "PRM-2026-0149"
+   },
+   "derivedFields": [
+    "Primary_Category",
+    "Line_Count",
+    "Authority_Required",
+    "Required_Authority_Level",
+    "Required_Authority_Label",
+    "Readiness_Window_Closes_At",
+    "Stores_Confirmed",
+    "Stores_Short",
+    "Stores_Verified",
+    "Evidence_Coverage_Pct",
+    "Open_Issues"
+   ],
+   "target": {
+    "step": "Execution",
+    "action": "stop",
+    "why": "in execution"
+   },
+   "start": {
+    "step": "Proposal",
+    "actor": "Trade Marketing",
+    "action": "submit"
+   },
+   "create": {
+    "Promotion_Title": "Back to School Hair Care",
+    "Promotion_Reference": "PRM-2026-0149",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-verdalia"
+     }
+    },
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    "Support_Envelope": {
+     "$ref": {
+      "flow": "PG Support Envelope",
+      "seedId": "env-ver-fy26h2"
+     }
+    },
+    "Primary_Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-hair"
+     }
+    },
+    "Primary_Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-verdalia-botanics"
+     }
+    },
+    "Seasonal_Window": {
+     "$ref": {
+      "flow": "PG Seasonal Window",
+      "seedId": "sw-bts-2026"
+     }
+    },
+    "Promotion_Owner": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-rania"
+     }
+    },
+    "Objective": "Family hair care price support with display",
+    "Success_Metric": "Incremental cases over baseline",
+    "Start_Date": "2026-08-24",
+    "End_Date": "2026-09-29",
+    "Origin": "Manual",
+    "Planned_Spend": 280000,
+    "Store_Count": 14,
+    "Line_Count": 16
+   },
+   "steps": [
+    {
+     "step": "Principal Agreement",
+     "actor": "Principal",
+     "write": {
+      "Principal_Agreed_On": "2026-06-17"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Retail Partner Agreement",
+     "actor": "Retail Partner",
+     "write": {
+      "Retail_Partner_Agreed_On": "2026-06-17",
+      "Agreed_Slots": "Display in all 14 stores"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Build",
+     "actor": "Trade Marketing",
+     "write": {
+      "Authority_Required": 1,
+      "Required_Authority_Level": 2,
+      "Required_Authority_Label": "General Manager"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Funds Approval",
+     "actor": "Commercial Finance",
+     "write": {
+      "Funds_Decision_Note": "Reduced from AED 330,000 to AED 280,000 to pace the envelope.",
+      "Funds_Approved_On": "2026-06-27"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Authority Approval",
+     "actor": "Approver",
+     "write": {
+      "Authority_Approved_On": "2026-06-29"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Publish Terms",
+     "actor": "Trade Marketing",
+     "write": {
+      "Terms_Language": "English and Arabic",
+      "Terms_Published_On": "2026-06-30"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Terms Acceptance",
+     "actor": "Retail Partner",
+     "write": {
+      "Terms_Accepted_On": "2026-07-03",
+      "Accepted_By_Name": "Faisal Qureshi",
+      "ERP_Order_Reference": "SO-2026-0149"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Stock Readiness",
+     "actor": "Trade Marketing",
+     "write": {
+      "Readiness_Window_Closes_At": "2026-08-17T14:00:00Z",
+      "Stores_Confirmed": 14,
+      "Stores_Short": 0,
+      "Stores_Verified": 12,
+      "Evidence_Coverage_Pct": 85.71,
+      "Open_Issues": 1
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Execution",
+     "actor": "Trade Marketing",
+     "write": {},
+     "action": "stop"
+    }
+   ]
+  },
+  {
+   "seedId": "PRM-2026-0150",
+   "source": "promotions",
+   "key": {
+    "Promotion_Reference": "PRM-2026-0150"
+   },
+   "derivedFields": [
+    "Primary_Category",
+    "Line_Count",
+    "Authority_Required",
+    "Required_Authority_Level",
+    "Required_Authority_Label",
+    "Stores_Verified",
+    "Evidence_Coverage_Pct",
+    "Open_Issues"
+   ],
+   "target": {
+    "step": "Execution",
+    "action": "stop",
+    "why": "in execution"
+   },
+   "start": {
+    "step": "Proposal",
+    "actor": "Trade Marketing",
+    "action": "submit"
+   },
+   "create": {
+    "Promotion_Title": "Crisps Bulk Rebate",
+    "Promotion_Reference": "PRM-2026-0150",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-orchardline"
+     }
+    },
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-souqline"
+     }
+    },
+    "Support_Envelope": {
+     "$ref": {
+      "flow": "PG Support Envelope",
+      "seedId": "env-orc-fy26h2"
+     }
+    },
+    "Primary_Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-crisps"
+     }
+    },
+    "Primary_Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-orchard-crisps"
+     }
+    },
+    "Promotion_Owner": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-omar"
+     }
+    },
+    "Objective": "Volume rebate for cash and carry buyers",
+    "Success_Metric": "Incremental cases over baseline",
+    "Start_Date": "2026-09-01",
+    "End_Date": "2026-10-31",
+    "Origin": "Manual",
+    "Planned_Spend": 140000,
+    "Store_Count": 5,
+    "Line_Count": 3
+   },
+   "steps": [
+    {
+     "step": "Principal Agreement",
+     "actor": "Principal",
+     "write": {
+      "Principal_Agreed_On": "2026-07-13"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Retail Partner Agreement",
+     "actor": "Retail Partner",
+     "write": {
+      "Retail_Partner_Agreed_On": "2026-07-13",
+      "Agreed_Slots": "Rebate on cases above threshold"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Build",
+     "actor": "Trade Marketing",
+     "write": {
+      "Authority_Required": 0,
+      "Required_Authority_Level": 0,
+      "Required_Authority_Label": "None"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Funds Approval",
+     "actor": "Commercial Finance",
+     "write": {
+      "Funds_Approved_On": "2026-07-23"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Authority Approval",
+     "skipped": "condition Authority_Required = 1 is false"
+    },
+    {
+     "step": "Publish Terms",
+     "actor": "Trade Marketing",
+     "write": {
+      "Terms_Language": "English and Arabic",
+      "Terms_Published_On": "2026-07-24"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Terms Acceptance",
+     "actor": "Retail Partner",
+     "write": {
+      "Terms_Accepted_On": "2026-07-27",
+      "Accepted_By_Name": "Vikram Das",
+      "ERP_Order_Reference": "SO-2026-0150"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Stock Readiness",
+     "actor": "Trade Marketing",
+     "write": {
+      "Stores_Verified": 0,
+      "Evidence_Coverage_Pct": 0,
+      "Open_Issues": 0
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Execution",
+     "actor": "Trade Marketing",
+     "write": {},
+     "action": "stop"
+    }
+   ]
+  },
+  {
+   "seedId": "PRM-2026-0151",
+   "source": "promotions",
+   "key": {
+    "Promotion_Reference": "PRM-2026-0151"
+   },
+   "derivedFields": [
+    "Primary_Category",
+    "Line_Count",
+    "Authority_Required",
+    "Required_Authority_Level",
+    "Required_Authority_Label",
+    "Stores_Verified",
+    "Evidence_Coverage_Pct",
+    "Open_Issues"
+   ],
+   "target": {
+    "step": "Execution",
+    "action": "stop",
+    "why": "in execution"
+   },
+   "start": {
+    "step": "Proposal",
+    "actor": "Trade Marketing",
+    "action": "submit"
+   },
+   "create": {
+    "Promotion_Title": "Soap Bulk Deal",
+    "Promotion_Reference": "PRM-2026-0151",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-verdalia"
+     }
+    },
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-souqline"
+     }
+    },
+    "Support_Envelope": {
+     "$ref": {
+      "flow": "PG Support Envelope",
+      "seedId": "env-ver-fy26h2"
+     }
+    },
+    "Primary_Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-body"
+     }
+    },
+    "Primary_Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-verdalia-pure"
+     }
+    },
+    "Promotion_Owner": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-omar"
+     }
+    },
+    "Objective": "Free goods on soap and hand wash bulk packs",
+    "Success_Metric": "Incremental cases over baseline",
+    "Start_Date": "2026-09-10",
+    "End_Date": "2026-10-20",
+    "Origin": "Manual",
+    "Planned_Spend": 90000,
+    "Store_Count": 5,
+    "Line_Count": 7
+   },
+   "steps": [
+    {
+     "step": "Principal Agreement",
+     "actor": "Principal",
+     "write": {
+      "Principal_Agreed_On": "2026-07-20"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Retail Partner Agreement",
+     "actor": "Retail Partner",
+     "write": {
+      "Retail_Partner_Agreed_On": "2026-07-20",
+      "Agreed_Slots": "Pallet display in 5 stores"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Build",
+     "actor": "Trade Marketing",
+     "write": {
+      "Authority_Required": 0,
+      "Required_Authority_Level": 0,
+      "Required_Authority_Label": "None"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Funds Approval",
+     "actor": "Commercial Finance",
+     "write": {
+      "Funds_Decision_Note": "Reduced from AED 95,000 to AED 90,000 to pace the envelope.",
+      "Funds_Approved_On": "2026-07-30"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Authority Approval",
+     "skipped": "condition Authority_Required = 1 is false"
+    },
+    {
+     "step": "Publish Terms",
+     "actor": "Trade Marketing",
+     "write": {
+      "Terms_Language": "English and Arabic",
+      "Terms_Published_On": "2026-07-31"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Terms Acceptance",
+     "actor": "Retail Partner",
+     "write": {
+      "Terms_Accepted_On": "2026-08-03",
+      "Accepted_By_Name": "Vikram Das",
+      "ERP_Order_Reference": "SO-2026-0151"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Stock Readiness",
+     "actor": "Trade Marketing",
+     "write": {
+      "Stores_Verified": 3,
+      "Evidence_Coverage_Pct": 60,
+      "Open_Issues": 0
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Execution",
+     "actor": "Trade Marketing",
+     "write": {},
+     "action": "stop"
+    }
+   ]
+  },
+  {
+   "seedId": "PRM-2026-0152",
+   "source": "promotions",
+   "key": {
+    "Promotion_Reference": "PRM-2026-0152"
+   },
+   "derivedFields": [
+    "Primary_Category",
+    "Line_Count",
+    "Authority_Required",
+    "Required_Authority_Level",
+    "Required_Authority_Label"
+   ],
+   "target": {
+    "step": "Terms Acceptance",
+    "action": "stop",
+    "why": "terms sent, awaiting the retail partner"
+   },
+   "start": {
+    "step": "Proposal",
+    "actor": "Trade Marketing",
+    "action": "submit"
+   },
+   "create": {
+    "Promotion_Title": "National Day Hydration",
+    "Promotion_Reference": "PRM-2026-0152",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-halden"
+     }
+    },
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    "Support_Envelope": {
+     "$ref": {
+      "flow": "PG Support Envelope",
+      "seedId": "env-hal-fy26h2"
+     }
+    },
+    "Primary_Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-water"
+     }
+    },
+    "Primary_Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-halden-spring"
+     }
+    },
+    "Seasonal_Window": {
+     "$ref": {
+      "flow": "PG Seasonal Window",
+      "seedId": "sw-national-day-2026"
+     }
+    },
+    "Promotion_Owner": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-rania"
+     }
+    },
+    "Objective": "Water and sparkling for National Day gatherings",
+    "Success_Metric": "Incremental cases over baseline",
+    "Start_Date": "2026-11-25",
+    "End_Date": "2026-12-06",
+    "Origin": "Manual",
+    "Planned_Spend": 260000,
+    "Store_Count": 14,
+    "Line_Count": 16
+   },
+   "steps": [
+    {
+     "step": "Principal Agreement",
+     "actor": "Principal",
+     "write": {
+      "Principal_Agreed_On": "2026-08-10"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Retail Partner Agreement",
+     "actor": "Retail Partner",
+     "write": {
+      "Retail_Partner_Agreed_On": "2026-08-10"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Build",
+     "actor": "Trade Marketing",
+     "write": {
+      "Authority_Required": 1,
+      "Required_Authority_Level": 2,
+      "Required_Authority_Label": "General Manager"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Funds Approval",
+     "actor": "Commercial Finance",
+     "write": {
+      "Funds_Decision_Note": "Reduced from AED 300,000 to AED 260,000 to pace the envelope.",
+      "Funds_Approved_On": "2026-08-20"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Authority Approval",
+     "actor": "Approver",
+     "write": {
+      "Authority_Approved_On": "2026-08-22"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Publish Terms",
+     "actor": "Trade Marketing",
+     "write": {
+      "Terms_Language": "English and Arabic",
+      "Terms_Published_On": "2026-09-22"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Terms Acceptance",
+     "actor": "Retail Partner",
+     "write": {},
+     "action": "stop"
+    }
+   ]
+  },
+  {
+   "seedId": "PRM-2026-0153",
+   "source": "promotions",
+   "key": {
+    "Promotion_Reference": "PRM-2026-0153"
+   },
+   "derivedFields": [
+    "Primary_Category",
+    "Line_Count",
+    "Authority_Required",
+    "Required_Authority_Level",
+    "Required_Authority_Label",
+    "Readiness_Window_Closes_At",
+    "Stores_Confirmed",
+    "Stores_Short",
+    "Stores_Verified",
+    "Evidence_Coverage_Pct",
+    "Open_Issues"
+   ],
+   "target": {
+    "step": "Stock Readiness",
+    "action": "stop",
+    "why": "stock readiness"
+   },
+   "start": {
+    "step": "Proposal",
+    "actor": "Trade Marketing",
+    "action": "submit"
+   },
+   "create": {
+    "Promotion_Title": "Autumn Crisps Display",
+    "Promotion_Reference": "PRM-2026-0153",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-orchardline"
+     }
+    },
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    "Support_Envelope": {
+     "$ref": {
+      "flow": "PG Support Envelope",
+      "seedId": "env-orc-fy26h2"
+     }
+    },
+    "Primary_Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-crisps"
+     }
+    },
+    "Primary_Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-orchard-crisps"
+     }
+    },
+    "Promotion_Owner": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-rania"
+     }
+    },
+    "Objective": "Display-led crisps push after the summer",
+    "Success_Metric": "Incremental cases over baseline",
+    "Start_Date": "2026-10-05",
+    "End_Date": "2026-10-31",
+    "Origin": "Manual",
+    "Planned_Spend": 300000,
+    "Store_Count": 14,
+    "Line_Count": 16
+   },
+   "steps": [
+    {
+     "step": "Principal Agreement",
+     "actor": "Principal",
+     "write": {
+      "Principal_Agreed_On": "2026-08-03"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Retail Partner Agreement",
+     "actor": "Retail Partner",
+     "write": {
+      "Retail_Partner_Agreed_On": "2026-08-03",
+      "Agreed_Slots": "Gondola end in all 14 stores"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Build",
+     "actor": "Trade Marketing",
+     "write": {
+      "Authority_Required": 1,
+      "Required_Authority_Level": 2,
+      "Required_Authority_Label": "General Manager"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Funds Approval",
+     "actor": "Commercial Finance",
+     "write": {
+      "Funds_Decision_Note": "Reduced from AED 355,000 to AED 300,000 to pace the envelope.",
+      "Funds_Approved_On": "2026-08-13"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Authority Approval",
+     "actor": "Approver",
+     "write": {
+      "Authority_Approved_On": "2026-08-15"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Publish Terms",
+     "actor": "Trade Marketing",
+     "write": {
+      "Terms_Language": "English and Arabic",
+      "Terms_Published_On": "2026-08-16"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Terms Acceptance",
+     "actor": "Retail Partner",
+     "write": {
+      "Terms_Accepted_On": "2026-08-19",
+      "Accepted_By_Name": "Faisal Qureshi",
+      "ERP_Order_Reference": "SO-2026-0153"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Stock Readiness",
+     "actor": "Trade Marketing",
+     "write": {
+      "Readiness_Window_Closes_At": "2026-09-27T14:00:00Z",
+      "Stores_Confirmed": 9,
+      "Stores_Short": 2,
+      "Stores_Verified": 0,
+      "Evidence_Coverage_Pct": 0,
+      "Open_Issues": 0
+     },
+     "action": "stop"
+    }
+   ]
+  },
+  {
+   "seedId": "PRM-2026-0156",
+   "source": "promotions",
+   "key": {
+    "Promotion_Reference": "PRM-2026-0156"
+   },
+   "derivedFields": [
+    "Primary_Category",
+    "Line_Count",
+    "Authority_Required",
+    "Required_Authority_Level",
+    "Required_Authority_Label"
+   ],
+   "target": {
+    "step": "Build",
+    "action": "stop",
+    "why": "sent back by the funds step; send-back history not replayed"
+   },
+   "start": {
+    "step": "Proposal",
+    "actor": "Trade Marketing",
+    "action": "submit"
+   },
+   "create": {
+    "Promotion_Title": "Winter Festival Crisps",
+    "Promotion_Reference": "PRM-2026-0156",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-orchardline"
+     }
+    },
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-dunefresh"
+     }
+    },
+    "Support_Envelope": {
+     "$ref": {
+      "flow": "PG Support Envelope",
+      "seedId": "env-orc-fy26h2"
+     }
+    },
+    "Primary_Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-crisps"
+     }
+    },
+    "Primary_Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-orchard-crisps"
+     }
+    },
+    "Seasonal_Window": {
+     "$ref": {
+      "flow": "PG Seasonal Window",
+      "seedId": "sw-festival-2026"
+     }
+    },
+    "Promotion_Owner": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-omar"
+     }
+    },
+    "Objective": "Festival crisps display at Dunefresh",
+    "Success_Metric": "Incremental cases over baseline",
+    "Start_Date": "2026-12-10",
+    "End_Date": "2026-12-31",
+    "Origin": "Manual",
+    "Planned_Spend": 190000,
+    "Store_Count": 9,
+    "Line_Count": 9
+   },
+   "steps": [
+    {
+     "step": "Principal Agreement",
+     "actor": "Principal",
+     "write": {
+      "Principal_Agreed_On": "2026-08-31"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Retail Partner Agreement",
+     "actor": "Retail Partner",
+     "write": {
+      "Retail_Partner_Agreed_On": "2026-08-31"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Build",
+     "actor": "Trade Marketing",
+     "write": {
+      "Authority_Required": 1,
+      "Required_Authority_Level": 1,
+      "Required_Authority_Label": "Head of Sales"
+     },
+     "action": "stop"
+    }
+   ]
+  },
+  {
+   "seedId": "PRM-2026-0157",
+   "source": "promotions",
+   "key": {
+    "Promotion_Reference": "PRM-2026-0157"
+   },
+   "derivedFields": [
+    "Primary_Category",
+    "Line_Count",
+    "Authority_Required",
+    "Required_Authority_Level",
+    "Required_Authority_Label"
+   ],
+   "target": {
+    "step": "Authority Approval",
+    "action": "stop",
+    "why": "pending authority"
+   },
+   "start": {
+    "step": "Proposal",
+    "actor": "Trade Marketing",
+    "action": "submit"
+   },
+   "create": {
+    "Promotion_Title": "Winter Hair Rituals",
+    "Promotion_Reference": "PRM-2026-0157",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-verdalia"
+     }
+    },
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-dunefresh"
+     }
+    },
+    "Support_Envelope": {
+     "$ref": {
+      "flow": "PG Support Envelope",
+      "seedId": "env-ver-fy26h2"
+     }
+    },
+    "Primary_Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-hair"
+     }
+    },
+    "Primary_Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-verdalia-botanics"
+     }
+    },
+    "Promotion_Owner": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-omar"
+     }
+    },
+    "Objective": "Winter hair care price support",
+    "Success_Metric": "Incremental cases over baseline",
+    "Start_Date": "2026-11-01",
+    "End_Date": "2026-12-15",
+    "Origin": "Manual",
+    "Planned_Spend": 240000,
+    "Store_Count": 9,
+    "Line_Count": 8
+   },
+   "steps": [
+    {
+     "step": "Principal Agreement",
+     "actor": "Principal",
+     "write": {
+      "Principal_Agreed_On": "2026-09-07"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Retail Partner Agreement",
+     "actor": "Retail Partner",
+     "write": {
+      "Retail_Partner_Agreed_On": "2026-09-07"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Build",
+     "actor": "Trade Marketing",
+     "write": {
+      "Authority_Required": 1,
+      "Required_Authority_Level": 1,
+      "Required_Authority_Label": "Head of Sales"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Funds Approval",
+     "actor": "Commercial Finance",
+     "write": {
+      "Funds_Approved_On": "2026-09-17"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Authority Approval",
+     "actor": "Approver",
+     "write": {},
+     "action": "stop"
+    }
+   ]
+  },
+  {
+   "seedId": "PRM-2026-0158",
+   "source": "promotions",
+   "key": {
+    "Promotion_Reference": "PRM-2026-0158"
+   },
+   "derivedFields": [
+    "Primary_Category",
+    "Line_Count",
+    "Authority_Required",
+    "Required_Authority_Level",
+    "Required_Authority_Label"
+   ],
+   "target": {
+    "step": "Terms Acceptance",
+    "action": "stop",
+    "why": "terms sent, awaiting the retail partner"
+   },
+   "start": {
+    "step": "Proposal",
+    "actor": "Trade Marketing",
+    "action": "submit"
+   },
+   "create": {
+    "Promotion_Title": "New Year Juice Stack",
+    "Promotion_Reference": "PRM-2026-0158",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-halden"
+     }
+    },
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-dunefresh"
+     }
+    },
+    "Support_Envelope": {
+     "$ref": {
+      "flow": "PG Support Envelope",
+      "seedId": "env-hal-fy27h1"
+     }
+    },
+    "Primary_Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-juices"
+     }
+    },
+    "Primary_Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-halden-chill"
+     }
+    },
+    "Seasonal_Window": {
+     "$ref": {
+      "flow": "PG Seasonal Window",
+      "seedId": "sw-festival-2026"
+     }
+    },
+    "Promotion_Owner": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-omar"
+     }
+    },
+    "Objective": "Festival juice stacks at Dunefresh",
+    "Success_Metric": "Incremental cases over baseline",
+    "Start_Date": "2027-01-05",
+    "End_Date": "2027-02-01",
+    "Origin": "Manual",
+    "Planned_Spend": 380000,
+    "Store_Count": 9,
+    "Line_Count": 12
+   },
+   "steps": [
+    {
+     "step": "Principal Agreement",
+     "actor": "Principal",
+     "write": {
+      "Principal_Agreed_On": "2026-08-31"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Retail Partner Agreement",
+     "actor": "Retail Partner",
+     "write": {
+      "Retail_Partner_Agreed_On": "2026-08-31"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Build",
+     "actor": "Trade Marketing",
+     "write": {
+      "Authority_Required": 1,
+      "Required_Authority_Level": 1,
+      "Required_Authority_Label": "Head of Sales"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Funds Approval",
+     "actor": "Commercial Finance",
+     "write": {
+      "Funds_Decision_Note": "Reduced from AED 410,000 to AED 380,000 to pace the envelope.",
+      "Funds_Approved_On": "2026-09-04"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Authority Approval",
+     "actor": "Approver",
+     "write": {
+      "Authority_Approved_On": "2026-09-06"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Publish Terms",
+     "actor": "Trade Marketing",
+     "write": {
+      "Terms_Language": "English and Arabic",
+      "Terms_Published_On": "2026-09-10"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Terms Acceptance",
+     "actor": "Retail Partner",
+     "write": {},
+     "action": "stop"
+    }
+   ]
+  },
+  {
+   "seedId": "PRM-2026-0161",
+   "source": "promotions",
+   "key": {
+    "Promotion_Reference": "PRM-2026-0161"
+   },
+   "derivedFields": [
+    "Primary_Category",
+    "Line_Count",
+    "Authority_Required",
+    "Required_Authority_Level",
+    "Required_Authority_Label"
+   ],
+   "target": {
+    "step": "Publish Terms",
+    "action": "stop",
+    "why": "terms draft"
+   },
+   "start": {
+    "step": "Proposal",
+    "actor": "Trade Marketing",
+    "action": "submit"
+   },
+   "create": {
+    "Promotion_Title": "Spring Water Multipack",
+    "Promotion_Reference": "PRM-2026-0161",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-halden"
+     }
+    },
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    "Support_Envelope": {
+     "$ref": {
+      "flow": "PG Support Envelope",
+      "seedId": "env-hal-fy27h1"
+     }
+    },
+    "Primary_Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-water"
+     }
+    },
+    "Primary_Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-halden-spring"
+     }
+    },
+    "Promotion_Owner": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-rania"
+     }
+    },
+    "Objective": "Multipack water ahead of the heat",
+    "Success_Metric": "Incremental cases over baseline",
+    "Start_Date": "2027-04-01",
+    "End_Date": "2027-04-30",
+    "Origin": "Manual",
+    "Planned_Spend": 520000,
+    "Store_Count": 14,
+    "Line_Count": 17
+   },
+   "steps": [
+    {
+     "step": "Principal Agreement",
+     "actor": "Principal",
+     "write": {
+      "Principal_Agreed_On": "2026-09-01"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Retail Partner Agreement",
+     "actor": "Retail Partner",
+     "write": {
+      "Retail_Partner_Agreed_On": "2026-09-01"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Build",
+     "actor": "Trade Marketing",
+     "write": {
+      "Authority_Required": 1,
+      "Required_Authority_Level": 2,
+      "Required_Authority_Label": "General Manager"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Funds Approval",
+     "actor": "Commercial Finance",
+     "write": {
+      "Funds_Decision_Note": "Reduced from AED 618,400 to AED 520,000 to pace the envelope.",
+      "Funds_Approved_On": "2026-09-05"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Authority Approval",
+     "actor": "Approver",
+     "write": {
+      "Authority_Approved_On": "2026-09-07"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Publish Terms",
+     "actor": "Trade Marketing",
+     "write": {
+      "Terms_Language": "English and Arabic"
+     },
+     "action": "stop"
+    }
+   ]
+  },
+  {
+   "seedId": "PRM-2026-0163",
+   "source": "promotions",
+   "key": {
+    "Promotion_Reference": "PRM-2026-0163"
+   },
+   "derivedFields": [
+    "Primary_Category",
+    "Line_Count",
+    "Authority_Required",
+    "Required_Authority_Level",
+    "Required_Authority_Label"
+   ],
+   "target": {
+    "step": "Funds Approval",
+    "action": "stop",
+    "why": "pending funds"
+   },
+   "start": {
+    "step": "Proposal",
+    "actor": "Trade Marketing",
+    "action": "submit"
+   },
+   "create": {
+    "Promotion_Title": "Q1 Bars Listing",
+    "Promotion_Reference": "PRM-2026-0163",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-orchardline"
+     }
+    },
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-souqline"
+     }
+    },
+    "Support_Envelope": {
+     "$ref": {
+      "flow": "PG Support Envelope",
+      "seedId": "env-orc-fy27h1"
+     }
+    },
+    "Primary_Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-bars"
+     }
+    },
+    "Primary_Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-orchard-bars"
+     }
+    },
+    "Promotion_Owner": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-omar"
+     }
+    },
+    "Objective": "List two new bars at Souqline",
+    "Success_Metric": "Incremental cases over baseline",
+    "Start_Date": "2027-01-10",
+    "End_Date": "2027-03-31",
+    "Origin": "Manual",
+    "Planned_Spend": 120000,
+    "Store_Count": 5,
+    "Line_Count": 3
+   },
+   "steps": [
+    {
+     "step": "Principal Agreement",
+     "actor": "Principal",
+     "write": {
+      "Principal_Agreed_On": "2026-09-21"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Retail Partner Agreement",
+     "actor": "Retail Partner",
+     "write": {
+      "Retail_Partner_Agreed_On": "2026-09-21"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Build",
+     "actor": "Trade Marketing",
+     "write": {
+      "Authority_Required": 1,
+      "Required_Authority_Level": 1,
+      "Required_Authority_Label": "Head of Sales"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Funds Approval",
+     "actor": "Commercial Finance",
+     "write": {},
+     "action": "stop"
+    }
+   ]
+  },
+  {
+   "seedId": "PRM-2026-0166",
+   "source": "promotions",
+   "key": {
+    "Promotion_Reference": "PRM-2026-0166"
+   },
+   "derivedFields": [
+    "Primary_Category",
+    "Line_Count",
+    "Authority_Required",
+    "Required_Authority_Level",
+    "Required_Authority_Label"
+   ],
+   "target": {
+    "step": "Authority Approval",
+    "action": "stop",
+    "why": "pending authority"
+   },
+   "start": {
+    "step": "Proposal",
+    "actor": "Trade Marketing",
+    "action": "submit"
+   },
+   "create": {
+    "Promotion_Title": "Cash & Carry Ramadan Bulk",
+    "Promotion_Reference": "PRM-2026-0166",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-halden"
+     }
+    },
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-souqline"
+     }
+    },
+    "Support_Envelope": {
+     "$ref": {
+      "flow": "PG Support Envelope",
+      "seedId": "env-hal-fy27h1"
+     }
+    },
+    "Primary_Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-juices"
+     }
+    },
+    "Primary_Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-halden-chill"
+     }
+    },
+    "Seasonal_Window": {
+     "$ref": {
+      "flow": "PG Seasonal Window",
+      "seedId": "sw-ramadan-2027"
+     }
+    },
+    "Promotion_Owner": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-omar"
+     }
+    },
+    "Objective": "Pre-Ramadan bulk buying for trade customers",
+    "Success_Metric": "Incremental cases over baseline",
+    "Start_Date": "2027-01-25",
+    "End_Date": "2027-03-10",
+    "Origin": "Manual",
+    "Planned_Spend": 460000,
+    "Store_Count": 5,
+    "Line_Count": 9
+   },
+   "steps": [
+    {
+     "step": "Principal Agreement",
+     "actor": "Principal",
+     "write": {
+      "Principal_Agreed_On": "2026-09-14"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Retail Partner Agreement",
+     "actor": "Retail Partner",
+     "write": {
+      "Retail_Partner_Agreed_On": "2026-09-14"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Build",
+     "actor": "Trade Marketing",
+     "write": {
+      "Authority_Required": 1,
+      "Required_Authority_Level": 1,
+      "Required_Authority_Label": "Head of Sales"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Funds Approval",
+     "actor": "Commercial Finance",
+     "write": {
+      "Funds_Approved_On": "2026-09-18"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Authority Approval",
+     "actor": "Approver",
+     "write": {},
+     "action": "stop"
+    }
+   ]
+  },
+  {
+   "seedId": "PRM-2026-0168",
+   "source": "promotions",
+   "key": {
+    "Promotion_Reference": "PRM-2026-0168"
+   },
+   "derivedFields": [
+    "Primary_Category",
+    "Line_Count",
+    "Authority_Required",
+    "Required_Authority_Level",
+    "Required_Authority_Label"
+   ],
+   "target": {
+    "step": "Funds Approval",
+    "action": "reject",
+    "why": "funds step rejected"
+   },
+   "start": {
+    "step": "Proposal",
+    "actor": "Trade Marketing",
+    "action": "submit"
+   },
+   "create": {
+    "Promotion_Title": "Eid Hair Care Bulk",
+    "Promotion_Reference": "PRM-2026-0168",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-verdalia"
+     }
+    },
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-souqline"
+     }
+    },
+    "Support_Envelope": {
+     "$ref": {
+      "flow": "PG Support Envelope",
+      "seedId": "env-ver-fy27h1"
+     }
+    },
+    "Primary_Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-hair"
+     }
+    },
+    "Primary_Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-verdalia-botanics"
+     }
+    },
+    "Seasonal_Window": {
+     "$ref": {
+      "flow": "PG Seasonal Window",
+      "seedId": "sw-eid-fitr-2027"
+     }
+    },
+    "Promotion_Owner": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-omar"
+     }
+    },
+    "Objective": "Eid bulk rebate on hair care",
+    "Success_Metric": "Incremental cases over baseline",
+    "Start_Date": "2027-03-01",
+    "End_Date": "2027-03-20",
+    "Origin": "Manual",
+    "Planned_Spend": 130000,
+    "Store_Count": 5,
+    "Line_Count": 2
+   },
+   "steps": [
+    {
+     "step": "Principal Agreement",
+     "actor": "Principal",
+     "write": {
+      "Principal_Agreed_On": "2026-09-17"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Retail Partner Agreement",
+     "actor": "Retail Partner",
+     "write": {
+      "Retail_Partner_Agreed_On": "2026-09-17"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Build",
+     "actor": "Trade Marketing",
+     "write": {
+      "Authority_Required": 0,
+      "Required_Authority_Level": 0,
+      "Required_Authority_Label": "None"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Funds Approval",
+     "actor": "Commercial Finance",
+     "write": {
+      "Funds_Decision_Note": "An Eid rebate on the same range is already funded at Souqline. Not approved."
+     },
+     "action": "reject"
+    }
+   ]
+  },
+  {
+   "seedId": "PRM-2026-0170",
+   "source": "promotions",
+   "key": {
+    "Promotion_Reference": "PRM-2026-0170"
+   },
+   "derivedFields": [
+    "Primary_Category",
+    "Line_Count",
+    "Authority_Required",
+    "Required_Authority_Level",
+    "Required_Authority_Label"
+   ],
+   "target": {
+    "step": "Funds Approval",
+    "action": "stop",
+    "why": "pending funds"
+   },
+   "start": {
+    "step": "Proposal",
+    "actor": "Trade Marketing",
+    "action": "submit"
+   },
+   "create": {
+    "Promotion_Title": "Summer Prep Water",
+    "Promotion_Reference": "PRM-2026-0170",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-halden"
+     }
+    },
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-dunefresh"
+     }
+    },
+    "Support_Envelope": {
+     "$ref": {
+      "flow": "PG Support Envelope",
+      "seedId": "env-hal-fy27h1"
+     }
+    },
+    "Primary_Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-water"
+     }
+    },
+    "Primary_Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-halden-spring"
+     }
+    },
+    "Promotion_Owner": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-omar"
+     }
+    },
+    "Objective": "Early summer water stacks",
+    "Success_Metric": "Incremental cases over baseline",
+    "Start_Date": "2027-05-15",
+    "End_Date": "2027-06-30",
+    "Origin": "Manual",
+    "Planned_Spend": 360000,
+    "Store_Count": 9,
+    "Line_Count": 12
+   },
+   "steps": [
+    {
+     "step": "Principal Agreement",
+     "actor": "Principal",
+     "write": {
+      "Principal_Agreed_On": "2026-09-22"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Retail Partner Agreement",
+     "actor": "Retail Partner",
+     "write": {
+      "Retail_Partner_Agreed_On": "2026-09-22"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Build",
+     "actor": "Trade Marketing",
+     "write": {
+      "Authority_Required": 1,
+      "Required_Authority_Level": 1,
+      "Required_Authority_Label": "Head of Sales"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Funds Approval",
+     "actor": "Commercial Finance",
+     "write": {},
+     "action": "stop"
+    }
+   ]
+  },
+  {
+   "seedId": "PRM-2026-0172",
+   "source": "promotions",
+   "key": {
+    "Promotion_Reference": "PRM-2026-0172"
+   },
+   "derivedFields": [
+    "Primary_Category",
+    "Line_Count"
+   ],
+   "target": {
+    "step": "Proposal",
+    "action": "stop",
+    "why": "draft, envelope check before agreement (no proposalAgreedAt): Kissflow has no separate budget step"
+   },
+   "start": {
+    "step": "Proposal",
+    "actor": "Trade Marketing",
+    "action": "stop"
+   },
+   "create": {
+    "Promotion_Title": "Ramadan Suhoor Bars",
+    "Promotion_Reference": "PRM-2026-0172",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-orchardline"
+     }
+    },
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    "Support_Envelope": {
+     "$ref": {
+      "flow": "PG Support Envelope",
+      "seedId": "env-orc-fy27h1"
+     }
+    },
+    "Primary_Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-bars"
+     }
+    },
+    "Primary_Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-orchard-bars"
+     }
+    },
+    "Seasonal_Window": {
+     "$ref": {
+      "flow": "PG Seasonal Window",
+      "seedId": "sw-ramadan-2027"
+     }
+    },
+    "Promotion_Owner": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-rania"
+     }
+    },
+    "Objective": "Suhoor snacking with bars",
+    "Success_Metric": "Incremental cases over baseline",
+    "Start_Date": "2027-02-08",
+    "End_Date": "2027-03-09",
+    "Origin": "Manual",
+    "Planned_Spend": 230000,
+    "Store_Count": 14,
+    "Line_Count": 16
+   },
+   "steps": []
+  },
+  {
+   "seedId": "PRM-2026-0174",
+   "source": "promotions",
+   "key": {
+    "Promotion_Reference": "PRM-2026-0174"
+   },
+   "derivedFields": [
+    "Primary_Category",
+    "Line_Count"
+   ],
+   "target": {
+    "step": "Proposal",
+    "action": "stop",
+    "why": "draft proposal"
+   },
+   "start": {
+    "step": "Proposal",
+    "actor": "Trade Marketing",
+    "action": "stop"
+   },
+   "create": {
+    "Promotion_Title": "Ramadan Wellness 2027",
+    "Promotion_Reference": "PRM-2026-0174",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-verdalia"
+     }
+    },
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    "Support_Envelope": {
+     "$ref": {
+      "flow": "PG Support Envelope",
+      "seedId": "env-ver-fy27h1"
+     }
+    },
+    "Primary_Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-body"
+     }
+    },
+    "Primary_Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-verdalia-pure"
+     }
+    },
+    "Seasonal_Window": {
+     "$ref": {
+      "flow": "PG Seasonal Window",
+      "seedId": "sw-ramadan-2027"
+     }
+    },
+    "Promotion_Owner": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-rania"
+     }
+    },
+    "Objective": "Body care gifting for Ramadan",
+    "Success_Metric": "Incremental cases over baseline",
+    "Start_Date": "2027-02-08",
+    "End_Date": "2027-03-09",
+    "Origin": "Manual",
+    "Planned_Spend": 200000,
+    "Store_Count": 14,
+    "Line_Count": 3
+   },
+   "steps": []
+  },
+  {
+   "seedId": "PRM-2027-0007",
+   "source": "promotions",
+   "key": {
+    "Promotion_Reference": "PRM-2027-0007"
+   },
+   "derivedFields": [
+    "Primary_Category",
+    "Line_Count"
+   ],
+   "target": {
+    "step": "Proposal",
+    "action": "stop",
+    "why": "draft proposal"
+   },
+   "start": {
+    "step": "Proposal",
+    "actor": "Trade Marketing",
+    "action": "stop"
+   },
+   "create": {
+    "Promotion_Title": "Ramadan Hydration 2027",
+    "Promotion_Reference": "PRM-2027-0007",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-halden"
+     }
+    },
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    "Support_Envelope": {
+     "$ref": {
+      "flow": "PG Support Envelope",
+      "seedId": "env-hal-fy27h1"
+     }
+    },
+    "Primary_Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-juices"
+     }
+    },
+    "Primary_Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-halden-chill"
+     }
+    },
+    "Seasonal_Window": {
+     "$ref": {
+      "flow": "PG Seasonal Window",
+      "seedId": "sw-ramadan-2027"
+     }
+    },
+    "Promotion_Owner": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-rania"
+     }
+    },
+    "Objective": "Hydration through iftar: display-led, a lighter price-off and an iftar bundle",
+    "Success_Metric": "Incremental cases over the Ramadan baseline",
+    "Start_Date": "2027-02-08",
+    "End_Date": "2027-03-09",
+    "Origin": "Next-Cycle Planner",
+    "Source_Promotion_Number": "PRM-2026-0142",
+    "Source_Promotion_Id": {
+     "$kfId": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Planned_Spend": 610000,
+    "Store_Count": 14,
+    "Line_Count": 18
+   },
+   "steps": []
+  }
+ ]
+}

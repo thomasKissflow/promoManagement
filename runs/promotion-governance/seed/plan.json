@@ -1,0 +1,1989 @@
+{
+ "generatedFrom": {
+  "ir": "runs/current/app-spec.json",
+  "seed": "runs/promotion-governance/seed/seed-world.json",
+  "derived": "runs/promotion-governance/seed/derived.json",
+  "designNow": "2026-09-24T09:00:00+04:00"
+ },
+ "mode": "dry-run (offline; no Kissflow call was made)",
+ "totals": {
+  "flows": 34,
+  "rows": 5598,
+  "processItems": 48,
+  "boardCards": 5,
+  "validationErrors": 4877,
+  "validationWarnings": 8
+ },
+ "order": [
+  "1. PG Principal (form, 3)",
+  "2. PG Category (form, 9)",
+  "3. PG Retail Partner (form, 3)",
+  "4. PG Mechanic (form, 8)",
+  "5. PG Seasonal Window (form, 14)",
+  "6. PG Policy (form, 23)",
+  "7. PG AI Settings (form, 10)",
+  "8. PG Brand (form, 6)",
+  "9. PG SKU (form, 24)",
+  "10. PG Authority Matrix (form, 7)",
+  "11. PG Person (form, 18)",
+  "12. PG Store (form, 28)",
+  "13. PG Trade Budget (form, 6)",
+  "14. PG Support Envelope (form, 6)",
+  "15. PG ERP Invoice (form, 936)",
+  "16. PG Sell-Out (form, 3744)",
+  "17. PG Envelope Request (process, 8)",
+  "18. PG Promotion (process, 24)",
+  "19. PG Promotion Line (form, 244)",
+  "20. PG Store Readiness (form, 42)",
+  "21. PG Store Visit (form, 86)",
+  "22. PG Evidence (form, 79)",
+  "23. PG Scorecard (form, 5)",
+  "24. PG Claim (process, 12)",
+  "25. PG Claim Document (form, 12)",
+  "26. PG Settlement (form, 14)",
+  "27. PG Claim Line (form, 26)",
+  "28. PG Match Result (form, 26)",
+  "29. PG Claim Pack (process, 4)",
+  "30. PG Agent Run (form, 37)",
+  "31. PG AI Output (form, 7)",
+  "32. PG Claim Pack Line (form, 4)",
+  "33. PG Dispute (case, 5)",
+  "34. PG Activity Log (form, 118)"
+ ],
+ "counts": {
+  "PG Principal": 3,
+  "PG Category": 9,
+  "PG Retail Partner": 3,
+  "PG Mechanic": 8,
+  "PG Seasonal Window": 14,
+  "PG Policy": 23,
+  "PG AI Settings": 10,
+  "PG Brand": 6,
+  "PG SKU": 24,
+  "PG Authority Matrix": 7,
+  "PG Person": 18,
+  "PG Store": 28,
+  "PG Trade Budget": 6,
+  "PG Support Envelope": 6,
+  "PG ERP Invoice": 936,
+  "PG Sell-Out": 3744,
+  "PG Envelope Request": 8,
+  "PG Promotion": 24,
+  "PG Promotion Line": 244,
+  "PG Store Readiness": 42,
+  "PG Store Visit": 86,
+  "PG Evidence": 79,
+  "PG Scorecard": 5,
+  "PG Claim": 12,
+  "PG Claim Document": 12,
+  "PG Settlement": 14,
+  "PG Claim Line": 26,
+  "PG Match Result": 26,
+  "PG Claim Pack": 4,
+  "PG Agent Run": 37,
+  "PG AI Output": 7,
+  "PG Claim Pack Line": 4,
+  "PG Dispute": 5,
+  "PG Activity Log": 118
+ },
+ "collections": {
+  "principals": {
+   "seeded": true,
+   "flow": "PG Principal",
+   "records": 3,
+   "rows": 3
+  },
+  "categories": {
+   "seeded": true,
+   "flow": "PG Category",
+   "records": 9,
+   "rows": 9
+  },
+  "brands": {
+   "seeded": true,
+   "flow": "PG Brand",
+   "records": 6,
+   "rows": 6
+  },
+  "skus": {
+   "seeded": true,
+   "flow": "PG SKU",
+   "records": 24,
+   "rows": 24
+  },
+  "retailPartners": {
+   "seeded": true,
+   "flow": "PG Retail Partner",
+   "records": 3,
+   "rows": 3
+  },
+  "people": {
+   "seeded": true,
+   "flow": "PG Person",
+   "records": 18,
+   "rows": 18
+  },
+  "stores": {
+   "seeded": true,
+   "flow": "PG Store",
+   "records": 28,
+   "rows": 28
+  },
+  "mechanics": {
+   "seeded": true,
+   "flow": "PG Mechanic",
+   "records": 8,
+   "rows": 8
+  },
+  "seasonalWindows": {
+   "seeded": true,
+   "flow": "PG Seasonal Window",
+   "records": 14,
+   "rows": 14
+  },
+  "authorityRules": {
+   "seeded": true,
+   "flow": "PG Authority Matrix",
+   "records": 5,
+   "rows": 7
+  },
+  "policies": {
+   "seeded": true,
+   "flow": "PG Policy",
+   "records": 1,
+   "rows": 11
+  },
+  "agentPolicies": {
+   "seeded": true,
+   "flow": "PG Policy",
+   "records": 8,
+   "rows": 12
+  },
+  "aiSettings": {
+   "seeded": true,
+   "flow": "PG AI Settings",
+   "records": 1,
+   "rows": 10
+  },
+  "tradeBudgets": {
+   "seeded": true,
+   "flow": "PG Trade Budget",
+   "records": 6,
+   "rows": 6
+  },
+  "supportEnvelopes": {
+   "seeded": true,
+   "flow": "PG Support Envelope",
+   "records": 6,
+   "rows": 6
+  },
+  "envelopeRequests": {
+   "seeded": true,
+   "flow": "PG Envelope Request",
+   "records": 8,
+   "rows": 8
+  },
+  "promotions": {
+   "seeded": true,
+   "flow": "PG Promotion",
+   "records": 24,
+   "rows": 24
+  },
+  "tradeTerms": {
+   "seeded": "merged",
+   "into": "PG Promotion",
+   "reason": "ent-trade-terms lives on PG Promotion (Terms + Acceptance sections)",
+   "records": 15
+  },
+  "nextCycleRecommendations": {
+   "seeded": "merged",
+   "into": "PG Promotion",
+   "reason": "ent-next-cycle-recommendation lives on PG Promotion (Origin / Source Promotion / Next-Cycle Draft Id); the rationale is a PG AI Output row",
+   "records": 1
+  },
+  "promotionLines": {
+   "seeded": true,
+   "flow": "PG Promotion Line",
+   "records": 244,
+   "rows": 244
+  },
+  "storeReadiness": {
+   "seeded": true,
+   "flow": "PG Store Readiness",
+   "records": 42,
+   "rows": 42
+  },
+  "storeVisits": {
+   "seeded": true,
+   "flow": "PG Store Visit",
+   "records": 86,
+   "rows": 86
+  },
+  "evidence": {
+   "seeded": true,
+   "flow": "PG Evidence",
+   "records": 79,
+   "rows": 79
+  },
+  "sellOut": {
+   "seeded": true,
+   "flow": "PG Sell-Out",
+   "records": 3744,
+   "rows": 3744
+  },
+  "erpInvoices": {
+   "seeded": true,
+   "flow": "PG ERP Invoice",
+   "records": 117,
+   "rows": 936
+  },
+  "claims": {
+   "seeded": true,
+   "flow": "PG Claim",
+   "records": 12,
+   "rows": 12
+  },
+  "claimDocuments": {
+   "seeded": true,
+   "flow": "PG Claim Document",
+   "records": 12,
+   "rows": 12,
+   "from": "claims"
+  },
+  "claimLines": {
+   "seeded": true,
+   "flow": "PG Claim Line",
+   "records": 26,
+   "rows": 26
+  },
+  "matchResults": {
+   "seeded": true,
+   "flow": "PG Match Result",
+   "records": 26,
+   "rows": 26
+  },
+  "settlements": {
+   "seeded": true,
+   "flow": "PG Settlement",
+   "records": 14,
+   "rows": 14
+  },
+  "creditNotes": {
+   "seeded": "merged",
+   "into": "PG Settlement",
+   "reason": "ent-settlement: the credit note is PG Settlement (Credit_Note_Reference, texts, E-Invoice JSON)",
+   "records": 14
+  },
+  "claimPacks": {
+   "seeded": true,
+   "flow": "PG Claim Pack",
+   "records": 4,
+   "rows": 4
+  },
+  "claimPackLines": {
+   "seeded": true,
+   "flow": "PG Claim Pack Line",
+   "records": 4,
+   "rows": 4,
+   "from": "claimPacks"
+  },
+  "paymentConfirmations": {
+   "seeded": "merged",
+   "into": "PG Claim Pack",
+   "reason": "ent-payment-confirmation lives on PG Claim Pack (Payment section)",
+   "records": 1
+  },
+  "disputes": {
+   "seeded": true,
+   "flow": "PG Dispute",
+   "records": 5,
+   "rows": 5
+  },
+  "scorecards": {
+   "seeded": true,
+   "flow": "PG Scorecard",
+   "records": 5,
+   "rows": 5
+  },
+  "agentRuns": {
+   "seeded": true,
+   "flow": "PG Agent Run",
+   "records": 37,
+   "rows": 37
+  },
+  "aiOutputs": {
+   "seeded": true,
+   "flow": "PG AI Output",
+   "records": 7,
+   "rows": 7
+  },
+  "activity": {
+   "seeded": true,
+   "flow": "PG Activity Log",
+   "records": 118,
+   "rows": 118
+  },
+  "aiConversations": {
+   "seeded": false,
+   "reason": "empty in the seed (0 records): copilot sessions are written at runtime by the Custom UI (PG AI Conversation stays empty until then)",
+   "records": 0
+  }
+ },
+ "flows": [
+  {
+   "position": 1,
+   "flow": "PG Principal",
+   "flowId": "PG_Principal_A00",
+   "family": "form",
+   "wave": 3,
+   "rows": 3,
+   "sources": [
+    "principals"
+   ],
+   "file": "01-PG_Principal.json",
+   "requests": {
+    "preRead": 1,
+    "create": 1,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 2,
+   "flow": "PG Category",
+   "flowId": "PG_Category_A00",
+   "family": "form",
+   "wave": 3,
+   "rows": 9,
+   "sources": [
+    "categories"
+   ],
+   "file": "02-PG_Category.json",
+   "requests": {
+    "preRead": 1,
+    "create": 1,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 3,
+   "flow": "PG Retail Partner",
+   "flowId": "PG_Retail_Partner_A00",
+   "family": "form",
+   "wave": 3,
+   "rows": 3,
+   "sources": [
+    "retailPartners"
+   ],
+   "file": "03-PG_Retail_Partner.json",
+   "requests": {
+    "preRead": 1,
+    "create": 1,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 4,
+   "flow": "PG Mechanic",
+   "flowId": "PG_Mechanic_A00",
+   "family": "form",
+   "wave": 3,
+   "rows": 8,
+   "sources": [
+    "mechanics"
+   ],
+   "file": "04-PG_Mechanic.json",
+   "requests": {
+    "preRead": 1,
+    "create": 1,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 5,
+   "flow": "PG Seasonal Window",
+   "flowId": "PG_Seasonal_Window_A00",
+   "family": "form",
+   "wave": 3,
+   "rows": 14,
+   "sources": [
+    "seasonalWindows"
+   ],
+   "file": "05-PG_Seasonal_Window.json",
+   "requests": {
+    "preRead": 1,
+    "create": 1,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 6,
+   "flow": "PG Policy",
+   "flowId": "PG_Policy_A00",
+   "family": "form",
+   "wave": 3,
+   "rows": 23,
+   "sources": [
+    "policies",
+    "agentPolicies"
+   ],
+   "file": "06-PG_Policy.json",
+   "requests": {
+    "preRead": 1,
+    "create": 1,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 7,
+   "flow": "PG AI Settings",
+   "flowId": "PG_AI_Settings_A00",
+   "family": "form",
+   "wave": 3,
+   "rows": 10,
+   "sources": [
+    "aiSettings"
+   ],
+   "file": "07-PG_AI_Settings.json",
+   "requests": {
+    "preRead": 1,
+    "create": 1,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 8,
+   "flow": "PG Brand",
+   "flowId": "PG_Brand_A00",
+   "family": "form",
+   "wave": 4,
+   "rows": 6,
+   "sources": [
+    "brands"
+   ],
+   "file": "08-PG_Brand.json",
+   "requests": {
+    "preRead": 1,
+    "create": 1,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 9,
+   "flow": "PG SKU",
+   "flowId": "PG_SKU_A00",
+   "family": "form",
+   "wave": 4,
+   "rows": 24,
+   "sources": [
+    "skus"
+   ],
+   "file": "09-PG_SKU.json",
+   "requests": {
+    "preRead": 1,
+    "create": 1,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 10,
+   "flow": "PG Authority Matrix",
+   "flowId": "PG_Authority_Matrix_A00",
+   "family": "form",
+   "wave": 4,
+   "rows": 7,
+   "sources": [
+    "authorityRules"
+   ],
+   "file": "10-PG_Authority_Matrix.json",
+   "requests": {
+    "preRead": 1,
+    "create": 1,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 11,
+   "flow": "PG Person",
+   "flowId": "PG_Person_A00",
+   "family": "form",
+   "wave": 4,
+   "rows": 18,
+   "sources": [
+    "people"
+   ],
+   "file": "11-PG_Person.json",
+   "requests": {
+    "preRead": 1,
+    "create": 1,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 12,
+   "flow": "PG Store",
+   "flowId": "PG_Store_A00",
+   "family": "form",
+   "wave": 4,
+   "rows": 28,
+   "sources": [
+    "stores"
+   ],
+   "file": "12-PG_Store.json",
+   "requests": {
+    "preRead": 1,
+    "create": 1,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 13,
+   "flow": "PG Trade Budget",
+   "flowId": "PG_Trade_Budget_A00",
+   "family": "form",
+   "wave": 5,
+   "rows": 6,
+   "sources": [
+    "tradeBudgets"
+   ],
+   "file": "13-PG_Trade_Budget.json",
+   "requests": {
+    "preRead": 1,
+    "create": 1,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 14,
+   "flow": "PG Support Envelope",
+   "flowId": "PG_Support_Envelope_A00",
+   "family": "form",
+   "wave": 5,
+   "rows": 6,
+   "sources": [
+    "supportEnvelopes"
+   ],
+   "file": "14-PG_Support_Envelope.json",
+   "requests": {
+    "preRead": 1,
+    "create": 1,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 15,
+   "flow": "PG ERP Invoice",
+   "flowId": "PG_ERP_Invoice_A00",
+   "family": "form",
+   "wave": 5,
+   "rows": 936,
+   "sources": [
+    "erpInvoices"
+   ],
+   "file": "15-PG_ERP_Invoice.json",
+   "requests": {
+    "preRead": 5,
+    "create": 19,
+    "readBack": 5
+   }
+  },
+  {
+   "position": 16,
+   "flow": "PG Sell-Out",
+   "flowId": "PG_Sell_Out_A00",
+   "family": "form",
+   "wave": 5,
+   "rows": 3744,
+   "sources": [
+    "sellOut"
+   ],
+   "file": "16-PG_Sell_Out.json",
+   "requests": {
+    "preRead": 19,
+    "create": 75,
+    "readBack": 19
+   }
+  },
+  {
+   "position": 17,
+   "flow": "PG Envelope Request",
+   "flowId": "PG_Envelope_Request_A00",
+   "family": "process",
+   "wave": 6,
+   "rows": 8,
+   "sources": [
+    "envelopeRequests"
+   ],
+   "file": "17-PG_Envelope_Request.json",
+   "requests": {
+    "preRead": 1,
+    "create": 8,
+    "stepGet": 13,
+    "stepUpdate": 6,
+    "stepSubmit": 19,
+    "stepReject": 0,
+    "readBack": 8
+   }
+  },
+  {
+   "position": 18,
+   "flow": "PG Promotion",
+   "flowId": "PG_Promotion_A00",
+   "family": "process",
+   "wave": 6,
+   "rows": 24,
+   "sources": [
+    "promotions"
+   ],
+   "file": "18-PG_Promotion.json",
+   "requests": {
+    "preRead": 1,
+    "create": 24,
+    "stepGet": 140,
+    "stepUpdate": 144,
+    "stepSubmit": 164,
+    "stepReject": 1,
+    "readBack": 24
+   }
+  },
+  {
+   "position": 19,
+   "flow": "PG Promotion Line",
+   "flowId": "PG_Promotion_Line_A00",
+   "family": "form",
+   "wave": 7,
+   "rows": 244,
+   "sources": [
+    "promotionLines"
+   ],
+   "file": "19-PG_Promotion_Line.json",
+   "requests": {
+    "preRead": 2,
+    "create": 5,
+    "readBack": 2
+   }
+  },
+  {
+   "position": 20,
+   "flow": "PG Store Readiness",
+   "flowId": "PG_Store_Readiness_A00",
+   "family": "form",
+   "wave": 7,
+   "rows": 42,
+   "sources": [
+    "storeReadiness"
+   ],
+   "file": "20-PG_Store_Readiness.json",
+   "requests": {
+    "preRead": 1,
+    "create": 1,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 21,
+   "flow": "PG Store Visit",
+   "flowId": "PG_Store_Visit_A00",
+   "family": "form",
+   "wave": 7,
+   "rows": 86,
+   "sources": [
+    "storeVisits"
+   ],
+   "file": "21-PG_Store_Visit.json",
+   "requests": {
+    "preRead": 1,
+    "create": 2,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 22,
+   "flow": "PG Evidence",
+   "flowId": "PG_Evidence_A00",
+   "family": "form",
+   "wave": 7,
+   "rows": 79,
+   "sources": [
+    "evidence"
+   ],
+   "file": "22-PG_Evidence.json",
+   "requests": {
+    "preRead": 1,
+    "create": 2,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 23,
+   "flow": "PG Scorecard",
+   "flowId": "PG_Scorecard_A00",
+   "family": "form",
+   "wave": 7,
+   "rows": 5,
+   "sources": [
+    "scorecards"
+   ],
+   "file": "23-PG_Scorecard.json",
+   "requests": {
+    "preRead": 1,
+    "create": 1,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 24,
+   "flow": "PG Claim",
+   "flowId": "PG_Claim_A00",
+   "family": "process",
+   "wave": 8,
+   "rows": 12,
+   "sources": [
+    "claims"
+   ],
+   "file": "24-PG_Claim.json",
+   "requests": {
+    "preRead": 1,
+    "create": 12,
+    "stepGet": 24,
+    "stepUpdate": 23,
+    "stepSubmit": 33,
+    "stepReject": 0,
+    "readBack": 12
+   }
+  },
+  {
+   "position": 25,
+   "flow": "PG Claim Document",
+   "flowId": "PG_Claim_Document_A00",
+   "family": "form",
+   "wave": 8,
+   "rows": 12,
+   "sources": [
+    "claimDocuments"
+   ],
+   "file": "25-PG_Claim_Document.json",
+   "requests": {
+    "preRead": 1,
+    "create": 1,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 26,
+   "flow": "PG Settlement",
+   "flowId": "PG_Settlement_A00",
+   "family": "form",
+   "wave": 8,
+   "rows": 14,
+   "sources": [
+    "settlements"
+   ],
+   "file": "26-PG_Settlement.json",
+   "requests": {
+    "preRead": 1,
+    "create": 1,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 27,
+   "flow": "PG Claim Line",
+   "flowId": "PG_Claim_Line_A00",
+   "family": "form",
+   "wave": 8,
+   "rows": 26,
+   "sources": [
+    "claimLines"
+   ],
+   "file": "27-PG_Claim_Line.json",
+   "requests": {
+    "preRead": 1,
+    "create": 1,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 28,
+   "flow": "PG Match Result",
+   "flowId": "PG_Match_Result_A00",
+   "family": "form",
+   "wave": 8,
+   "rows": 26,
+   "sources": [
+    "matchResults"
+   ],
+   "file": "28-PG_Match_Result.json",
+   "requests": {
+    "preRead": 1,
+    "create": 1,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 29,
+   "flow": "PG Claim Pack",
+   "flowId": "PG_Claim_Pack_A00",
+   "family": "process",
+   "wave": 9,
+   "rows": 4,
+   "sources": [
+    "claimPacks"
+   ],
+   "file": "29-PG_Claim_Pack.json",
+   "requests": {
+    "preRead": 1,
+    "create": 4,
+    "stepGet": 7,
+    "stepUpdate": 5,
+    "stepSubmit": 8,
+    "stepReject": 0,
+    "readBack": 4
+   }
+  },
+  {
+   "position": 30,
+   "flow": "PG Agent Run",
+   "flowId": "PG_Agent_Run_A00",
+   "family": "form",
+   "wave": 3,
+   "rows": 37,
+   "sources": [
+    "agentRuns"
+   ],
+   "file": "30-PG_Agent_Run.json",
+   "requests": {
+    "preRead": 1,
+    "create": 1,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 31,
+   "flow": "PG AI Output",
+   "flowId": "PG_AI_Output_A00",
+   "family": "form",
+   "wave": 3,
+   "rows": 7,
+   "sources": [
+    "aiOutputs"
+   ],
+   "file": "31-PG_AI_Output.json",
+   "requests": {
+    "preRead": 1,
+    "create": 1,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 32,
+   "flow": "PG Claim Pack Line",
+   "flowId": "PG_Claim_Pack_Line_A00",
+   "family": "form",
+   "wave": 9,
+   "rows": 4,
+   "sources": [
+    "claimPackLines"
+   ],
+   "file": "32-PG_Claim_Pack_Line.json",
+   "requests": {
+    "preRead": 1,
+    "create": 1,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 33,
+   "flow": "PG Dispute",
+   "flowId": "PG_Dispute_A00",
+   "family": "case",
+   "wave": 10,
+   "rows": 5,
+   "sources": [
+    "disputes"
+   ],
+   "file": "33-PG_Dispute.json",
+   "requests": {
+    "statusRead": 1,
+    "create": 5,
+    "move": 9,
+    "readBack": 5
+   },
+   "boardMoves": [
+    {
+     "seedId": "DSP-2026-024",
+     "moves": [
+      "With Counterparty",
+      "Responded",
+      "Resolved"
+     ]
+    },
+    {
+     "seedId": "DSP-2026-027",
+     "moves": [
+      "With Counterparty"
+     ]
+    },
+    {
+     "seedId": "DSP-2026-028",
+     "moves": [
+      "With Counterparty",
+      "Responded",
+      "Written Off"
+     ]
+    },
+    {
+     "seedId": "DSP-2026-029",
+     "moves": [
+      "With Counterparty",
+      "Responded"
+     ]
+    },
+    {
+     "seedId": "DSP-2026-030",
+     "moves": []
+    }
+   ]
+  },
+  {
+   "position": 34,
+   "flow": "PG Activity Log",
+   "flowId": "PG_Activity_Log_A00",
+   "family": "form",
+   "wave": 4,
+   "rows": 118,
+   "sources": [
+    "activity"
+   ],
+   "file": "34-PG_Activity_Log.json",
+   "requests": {
+    "preRead": 1,
+    "create": 3,
+    "readBack": 1
+   }
+  }
+ ],
+ "advancement": {
+  "byRole": {
+   "Commercial Finance": {
+    "submit": 31,
+    "reject": 1,
+    "byFlow": {
+     "PG Envelope Request": 13,
+     "PG Promotion": 18,
+     "PG Claim": 1
+    }
+   },
+   "Principal": {
+    "submit": 30,
+    "reject": 0,
+    "byFlow": {
+     "PG Envelope Request": 6,
+     "PG Promotion": 21,
+     "PG Claim Pack": 3
+    }
+   },
+   "Trade Marketing": {
+    "submit": 77,
+    "reject": 0,
+    "byFlow": {
+     "PG Promotion": 77
+    }
+   },
+   "Retail Partner": {
+    "submit": 33,
+    "reject": 0,
+    "byFlow": {
+     "PG Promotion": 33
+    }
+   },
+   "Approver": {
+    "submit": 12,
+    "reject": 0,
+    "byFlow": {
+     "PG Promotion": 12
+    }
+   },
+   "Claims Analyst": {
+    "submit": 41,
+    "reject": 0,
+    "byFlow": {
+     "PG Promotion": 4,
+     "PG Claim": 32,
+     "PG Claim Pack": 5
+    }
+   }
+  },
+  "items": [
+   {
+    "flow": "PG Envelope Request",
+    "seedId": "ER-2026-004",
+    "key": {
+     "Request_Title": "Halden FY26 H2 Support"
+    },
+    "target": {
+     "step": "Closed",
+     "action": "stop",
+     "why": "approved and in use (its envelope exists): activation assumed done"
+    },
+    "path": [
+     "Request [Commercial Finance] submit",
+     "Principal Approval [Principal] submit +2 fields",
+     "Activation [Commercial Finance] submit",
+     "Closed"
+    ]
+   },
+   {
+    "flow": "PG Envelope Request",
+    "seedId": "ER-2026-005",
+    "key": {
+     "Request_Title": "Orchardline FY26 H2 Support"
+    },
+    "target": {
+     "step": "Closed",
+     "action": "stop",
+     "why": "approved and in use (its envelope exists): activation assumed done"
+    },
+    "path": [
+     "Request [Commercial Finance] submit",
+     "Principal Approval [Principal] submit +2 fields",
+     "Activation [Commercial Finance] submit",
+     "Closed"
+    ]
+   },
+   {
+    "flow": "PG Envelope Request",
+    "seedId": "ER-2026-006",
+    "key": {
+     "Request_Title": "Verdalia FY26 H2 Support"
+    },
+    "target": {
+     "step": "Closed",
+     "action": "stop",
+     "why": "approved and in use (its envelope exists): activation assumed done"
+    },
+    "path": [
+     "Request [Commercial Finance] submit",
+     "Principal Approval [Principal] submit +2 fields",
+     "Activation [Commercial Finance] submit",
+     "Closed"
+    ]
+   },
+   {
+    "flow": "PG Envelope Request",
+    "seedId": "ER-2026-011",
+    "key": {
+     "Request_Title": "Halden FY27 H1 Support"
+    },
+    "target": {
+     "step": "Closed",
+     "action": "stop",
+     "why": "approved and in use (its envelope exists): activation assumed done"
+    },
+    "path": [
+     "Request [Commercial Finance] submit",
+     "Principal Approval [Principal] submit +2 fields",
+     "Activation [Commercial Finance] submit",
+     "Closed"
+    ]
+   },
+   {
+    "flow": "PG Envelope Request",
+    "seedId": "ER-2026-013",
+    "key": {
+     "Request_Title": "Orchardline FY27 H1 Support"
+    },
+    "target": {
+     "step": "Closed",
+     "action": "stop",
+     "why": "approved and in use (its envelope exists): activation assumed done"
+    },
+    "path": [
+     "Request [Commercial Finance] submit",
+     "Principal Approval [Principal] submit +2 fields",
+     "Activation [Commercial Finance] submit",
+     "Closed"
+    ]
+   },
+   {
+    "flow": "PG Envelope Request",
+    "seedId": "ER-2026-014",
+    "key": {
+     "Request_Title": "Verdalia FY27 H1 Support"
+    },
+    "target": {
+     "step": "Closed",
+     "action": "stop",
+     "why": "approved and in use (its envelope exists): activation assumed done"
+    },
+    "path": [
+     "Request [Commercial Finance] submit",
+     "Principal Approval [Principal] submit +2 fields",
+     "Activation [Commercial Finance] submit",
+     "Closed"
+    ]
+   },
+   {
+    "flow": "PG Envelope Request",
+    "seedId": "ER-2026-017",
+    "key": {
+     "Request_Title": "Halden FY27 H2 Support"
+    },
+    "target": {
+     "step": "Principal Approval",
+     "action": "stop",
+     "why": "awaiting the principal"
+    },
+    "path": [
+     "Request [Commercial Finance] submit",
+     "Principal Approval [Principal] stop"
+    ]
+   },
+   {
+    "flow": "PG Envelope Request",
+    "seedId": "ER-2026-018",
+    "key": {
+     "Request_Title": "Orchardline FY26 H2 top-up"
+    },
+    "target": {
+     "step": "Request",
+     "action": "stop",
+     "why": "draft"
+    },
+    "path": [
+     "Request [Commercial Finance] stop"
+    ]
+   },
+   {
+    "flow": "PG Promotion",
+    "seedId": "PRM-2026-0131",
+    "key": {
+     "Promotion_Reference": "PRM-2026-0131"
+    },
+    "target": {
+     "step": "Closed",
+     "action": "stop",
+     "why": "closed"
+    },
+    "path": [
+     "Proposal [Trade Marketing] submit",
+     "Principal Agreement [Principal] submit +1 fields",
+     "Retail Partner Agreement [Retail Partner] submit +2 fields",
+     "Build [Trade Marketing] submit +3 fields",
+     "Funds Approval [Commercial Finance] submit +2 fields",
+     "Authority Approval [Approver] submit +1 fields",
+     "Publish Terms [Trade Marketing] submit +2 fields",
+     "Terms Acceptance [Retail Partner] submit +3 fields",
+     "Stock Readiness [Trade Marketing] submit +3 fields",
+     "Execution [Trade Marketing] submit",
+     "Claim and Settlement [Claims Analyst] submit +4 fields",
+     "Review [Trade Marketing] submit +4 fields",
+     "Closed"
+    ]
+   },
+   {
+    "flow": "PG Promotion",
+    "seedId": "PRM-2026-0133",
+    "key": {
+     "Promotion_Reference": "PRM-2026-0133"
+    },
+    "target": {
+     "step": "Closed",
+     "action": "stop",
+     "why": "closed"
+    },
+    "path": [
+     "Proposal [Trade Marketing] submit",
+     "Principal Agreement [Principal] submit +1 fields",
+     "Retail Partner Agreement [Retail Partner] submit +2 fields",
+     "Build [Trade Marketing] submit +3 fields",
+     "Funds Approval [Commercial Finance] submit +2 fields",
+     "Authority Approval [Approver] submit +1 fields",
+     "Publish Terms [Trade Marketing] submit +2 fields",
+     "Terms Acceptance [Retail Partner] submit +3 fields",
+     "Stock Readiness [Trade Marketing] submit +3 fields",
+     "Execution [Trade Marketing] submit",
+     "Claim and Settlement [Claims Analyst] submit +4 fields",
+     "Review [Trade Marketing] submit +4 fields",
+     "Closed"
+    ]
+   },
+   {
+    "flow": "PG Promotion",
+    "seedId": "PRM-2026-0135",
+    "key": {
+     "Promotion_Reference": "PRM-2026-0135"
+    },
+    "target": {
+     "step": "Closed",
+     "action": "stop",
+     "why": "closed"
+    },
+    "path": [
+     "Proposal [Trade Marketing] submit",
+     "Principal Agreement [Principal] submit +1 fields",
+     "Retail Partner Agreement [Retail Partner] submit +2 fields",
+     "Build [Trade Marketing] submit +3 fields",
+     "Funds Approval [Commercial Finance] submit +2 fields",
+     "Authority Approval [Approver] submit +1 fields",
+     "Publish Terms [Trade Marketing] submit +2 fields",
+     "Terms Acceptance [Retail Partner] submit +3 fields",
+     "Stock Readiness [Trade Marketing] submit +3 fields",
+     "Execution [Trade Marketing] submit",
+     "Claim and Settlement [Claims Analyst] submit +4 fields",
+     "Review [Trade Marketing] submit +4 fields",
+     "Closed"
+    ]
+   },
+   {
+    "flow": "PG Promotion",
+    "seedId": "PRM-2026-0137",
+    "key": {
+     "Promotion_Reference": "PRM-2026-0137"
+    },
+    "target": {
+     "step": "Review",
+     "action": "stop",
+     "why": "in review"
+    },
+    "path": [
+     "Proposal [Trade Marketing] submit",
+     "Principal Agreement [Principal] submit +1 fields",
+     "Retail Partner Agreement [Retail Partner] submit +2 fields",
+     "Build [Trade Marketing] submit +3 fields",
+     "Funds Approval [Commercial Finance] submit +2 fields",
+     "Authority Approval (skipped: condition Authority_Required = 1 is false)",
+     "Publish Terms [Trade Marketing] submit +2 fields",
+     "Terms Acceptance [Retail Partner] submit +3 fields",
+     "Stock Readiness [Trade Marketing] submit +3 fields",
+     "Execution [Trade Marketing] submit",
+     "Claim and Settlement [Claims Analyst] submit +4 fields",
+     "Review [Trade Marketing] stop +3 fields"
+    ]
+   },
+   {
+    "flow": "PG Promotion",
+    "seedId": "PRM-2026-0142",
+    "key": {
+     "Promotion_Reference": "PRM-2026-0142"
+    },
+    "target": {
+     "step": "Claim and Settlement",
+     "action": "stop",
+     "why": "stage claim"
+    },
+    "path": [
+     "Proposal [Trade Marketing] submit",
+     "Principal Agreement [Principal] submit +1 fields",
+     "Retail Partner Agreement [Retail Partner] submit +2 fields",
+     "Build [Trade Marketing] submit +3 fields",
+     "Funds Approval [Commercial Finance] submit +2 fields",
+     "Authority Approval [Approver] submit +1 fields",
+     "Publish Terms [Trade Marketing] submit +2 fields",
+     "Terms Acceptance [Retail Partner] submit +3 fields",
+     "Stock Readiness [Trade Marketing] submit +6 fields",
+     "Execution [Trade Marketing] submit",
+     "Claim and Settlement [Claims Analyst] stop +4 fields"
+    ]
+   },
+   {
+    "flow": "PG Promotion",
+    "seedId": "PRM-2026-0144",
+    "key": {
+     "Promotion_Reference": "PRM-2026-0144"
+    },
+    "target": {
+     "step": "Claim and Settlement",
+     "action": "stop",
+     "why": "stage settle"
+    },
+    "path": [
+     "Proposal [Trade Marketing] submit",
+     "Principal Agreement [Principal] submit +1 fields",
+     "Retail Partner Agreement [Retail Partner] submit +2 fields",
+     "Build [Trade Marketing] submit +3 fields",
+     "Funds Approval [Commercial Finance] submit +2 fields",
+     "Authority Approval [Approver] submit +1 fields",
+     "Publish Terms [Trade Marketing] submit +2 fields",
+     "Terms Acceptance [Retail Partner] submit +3 fields",
+     "Stock Readiness [Trade Marketing] submit +3 fields",
+     "Execution [Trade Marketing] submit",
+     "Claim and Settlement [Claims Analyst] stop +4 fields"
+    ]
+   },
+   {
+    "flow": "PG Promotion",
+    "seedId": "PRM-2026-0145",
+    "key": {
+     "Promotion_Reference": "PRM-2026-0145"
+    },
+    "target": {
+     "step": "Claim and Settlement",
+     "action": "stop",
+     "why": "stage settle"
+    },
+    "path": [
+     "Proposal [Trade Marketing] submit",
+     "Principal Agreement [Principal] submit +1 fields",
+     "Retail Partner Agreement [Retail Partner] submit +2 fields",
+     "Build [Trade Marketing] submit +3 fields",
+     "Funds Approval [Commercial Finance] submit +1 fields",
+     "Authority Approval [Approver] submit +1 fields",
+     "Publish Terms [Trade Marketing] submit +2 fields",
+     "Terms Acceptance [Retail Partner] submit +3 fields",
+     "Stock Readiness [Trade Marketing] submit +3 fields",
+     "Execution [Trade Marketing] submit",
+     "Claim and Settlement [Claims Analyst] stop +4 fields"
+    ]
+   },
+   {
+    "flow": "PG Promotion",
+    "seedId": "PRM-2026-0147",
+    "key": {
+     "Promotion_Reference": "PRM-2026-0147"
+    },
+    "target": {
+     "step": "Claim and Settlement",
+     "action": "stop",
+     "why": "stage settle"
+    },
+    "path": [
+     "Proposal [Trade Marketing] submit",
+     "Principal Agreement [Principal] submit +1 fields",
+     "Retail Partner Agreement [Retail Partner] submit +2 fields",
+     "Build [Trade Marketing] submit +3 fields",
+     "Funds Approval [Commercial Finance] submit +2 fields",
+     "Authority Approval [Approver] submit +1 fields",
+     "Publish Terms [Trade Marketing] submit +2 fields",
+     "Terms Acceptance [Retail Partner] submit +3 fields",
+     "Stock Readiness [Trade Marketing] submit +3 fields",
+     "Execution [Trade Marketing] submit",
+     "Claim and Settlement [Claims Analyst] stop +4 fields"
+    ]
+   },
+   {
+    "flow": "PG Promotion",
+    "seedId": "PRM-2026-0149",
+    "key": {
+     "Promotion_Reference": "PRM-2026-0149"
+    },
+    "target": {
+     "step": "Execution",
+     "action": "stop",
+     "why": "in execution"
+    },
+    "path": [
+     "Proposal [Trade Marketing] submit",
+     "Principal Agreement [Principal] submit +1 fields",
+     "Retail Partner Agreement [Retail Partner] submit +2 fields",
+     "Build [Trade Marketing] submit +3 fields",
+     "Funds Approval [Commercial Finance] submit +2 fields",
+     "Authority Approval [Approver] submit +1 fields",
+     "Publish Terms [Trade Marketing] submit +2 fields",
+     "Terms Acceptance [Retail Partner] submit +3 fields",
+     "Stock Readiness [Trade Marketing] submit +6 fields",
+     "Execution [Trade Marketing] stop"
+    ]
+   },
+   {
+    "flow": "PG Promotion",
+    "seedId": "PRM-2026-0150",
+    "key": {
+     "Promotion_Reference": "PRM-2026-0150"
+    },
+    "target": {
+     "step": "Execution",
+     "action": "stop",
+     "why": "in execution"
+    },
+    "path": [
+     "Proposal [Trade Marketing] submit",
+     "Principal Agreement [Principal] submit +1 fields",
+     "Retail Partner Agreement [Retail Partner] submit +2 fields",
+     "Build [Trade Marketing] submit +3 fields",
+     "Funds Approval [Commercial Finance] submit +1 fields",
+     "Authority Approval (skipped: condition Authority_Required = 1 is false)",
+     "Publish Terms [Trade Marketing] submit +2 fields",
+     "Terms Acceptance [Retail Partner] submit +3 fields",
+     "Stock Readiness [Trade Marketing] submit +3 fields",
+     "Execution [Trade Marketing] stop"
+    ]
+   },
+   {
+    "flow": "PG Promotion",
+    "seedId": "PRM-2026-0151",
+    "key": {
+     "Promotion_Reference": "PRM-2026-0151"
+    },
+    "target": {
+     "step": "Execution",
+     "action": "stop",
+     "why": "in execution"
+    },
+    "path": [
+     "Proposal [Trade Marketing] submit",
+     "Principal Agreement [Principal] submit +1 fields",
+     "Retail Partner Agreement [Retail Partner] submit +2 fields",
+     "Build [Trade Marketing] submit +3 fields",
+     "Funds Approval [Commercial Finance] submit +2 fields",
+     "Authority Approval (skipped: condition Authority_Required = 1 is false)",
+     "Publish Terms [Trade Marketing] submit +2 fields",
+     "Terms Acceptance [Retail Partner] submit +3 fields",
+     "Stock Readiness [Trade Marketing] submit +3 fields",
+     "Execution [Trade Marketing] stop"
+    ]
+   },
+   {
+    "flow": "PG Promotion",
+    "seedId": "PRM-2026-0152",
+    "key": {
+     "Promotion_Reference": "PRM-2026-0152"
+    },
+    "target": {
+     "step": "Terms Acceptance",
+     "action": "stop",
+     "why": "terms sent, awaiting the retail partner"
+    },
+    "path": [
+     "Proposal [Trade Marketing] submit",
+     "Principal Agreement [Principal] submit +1 fields",
+     "Retail Partner Agreement [Retail Partner] submit +1 fields",
+     "Build [Trade Marketing] submit +3 fields",
+     "Funds Approval [Commercial Finance] submit +2 fields",
+     "Authority Approval [Approver] submit +1 fields",
+     "Publish Terms [Trade Marketing] submit +2 fields",
+     "Terms Acceptance [Retail Partner] stop"
+    ]
+   },
+   {
+    "flow": "PG Promotion",
+    "seedId": "PRM-2026-0153",
+    "key": {
+     "Promotion_Reference": "PRM-2026-0153"
+    },
+    "target": {
+     "step": "Stock Readiness",
+     "action": "stop",
+     "why": "stock readiness"
+    },
+    "path": [
+     "Proposal [Trade Marketing] submit",
+     "Principal Agreement [Principal] submit +1 fields",
+     "Retail Partner Agreement [Retail Partner] submit +2 fields",
+     "Build [Trade Marketing] submit +3 fields",
+     "Funds Approval [Commercial Finance] submit +2 fields",
+     "Authority Approval [Approver] submit +1 fields",
+     "Publish Terms [Trade Marketing] submit +2 fields",
+     "Terms Acceptance [Retail Partner] submit +3 fields",
+     "Stock Readiness [Trade Marketing] stop +6 fields"
+    ]
+   },
+   {
+    "flow": "PG Promotion",
+    "seedId": "PRM-2026-0156",
+    "key": {
+     "Promotion_Reference": "PRM-2026-0156"
+    },
+    "target": {
+     "step": "Build",
+     "action": "stop",
+     "why": "sent back by the funds step; send-back history not replayed"
+    },
+    "path": [
+     "Proposal [Trade Marketing] submit",
+     "Principal Agreement [Principal] submit +1 fields",
+     "Retail Partner Agreement [Retail Partner] submit +1 fields",
+     "Build [Trade Marketing] stop +3 fields"
+    ]
+   },
+   {
+    "flow": "PG Promotion",
+    "seedId": "PRM-2026-0157",
+    "key": {
+     "Promotion_Reference": "PRM-2026-0157"
+    },
+    "target": {
+     "step": "Authority Approval",
+     "action": "stop",
+     "why": "pending authority"
+    },
+    "path": [
+     "Proposal [Trade Marketing] submit",
+     "Principal Agreement [Principal] submit +1 fields",
+     "Retail Partner Agreement [Retail Partner] submit +1 fields",
+     "Build [Trade Marketing] submit +3 fields",
+     "Funds Approval [Commercial Finance] submit +1 fields",
+     "Authority Approval [Approver] stop"
+    ]
+   },
+   {
+    "flow": "PG Promotion",
+    "seedId": "PRM-2026-0158",
+    "key": {
+     "Promotion_Reference": "PRM-2026-0158"
+    },
+    "target": {
+     "step": "Terms Acceptance",
+     "action": "stop",
+     "why": "terms sent, awaiting the retail partner"
+    },
+    "path": [
+     "Proposal [Trade Marketing] submit",
+     "Principal Agreement [Principal] submit +1 fields",
+     "Retail Partner Agreement [Retail Partner] submit +1 fields",
+     "Build [Trade Marketing] submit +3 fields",
+     "Funds Approval [Commercial Finance] submit +2 fields",
+     "Authority Approval [Approver] submit +1 fields",
+     "Publish Terms [Trade Marketing] submit +2 fields",
+     "Terms Acceptance [Retail Partner] stop"
+    ]
+   },
+   {
+    "flow": "PG Promotion",
+    "seedId": "PRM-2026-0161",
+    "key": {
+     "Promotion_Reference": "PRM-2026-0161"
+    },
+    "target": {
+     "step": "Publish Terms",
+     "action": "stop",
+     "why": "terms draft"
+    },
+    "path": [
+     "Proposal [Trade Marketing] submit",
+     "Principal Agreement [Principal] submit +1 fields",
+     "Retail Partner Agreement [Retail Partner] submit +1 fields",
+     "Build [Trade Marketing] submit +3 fields",
+     "Funds Approval [Commercial Finance] submit +2 fields",
+     "Authority Approval [Approver] submit +1 fields",
+     "Publish Terms [Trade Marketing] stop +1 fields"
+    ]
+   },
+   {
+    "flow": "PG Promotion",
+    "seedId": "PRM-2026-0163",
+    "key": {
+     "Promotion_Reference": "PRM-2026-0163"
+    },
+    "target": {
+     "step": "Funds Approval",
+     "action": "stop",
+     "why": "pending funds"
+    },
+    "path": [
+     "Proposal [Trade Marketing] submit",
+     "Principal Agreement [Principal] submit +1 fields",
+     "Retail Partner Agreement [Retail Partner] submit +1 fields",
+     "Build [Trade Marketing] submit +3 fields",
+     "Funds Approval [Commercial Finance] stop"
+    ]
+   },
+   {
+    "flow": "PG Promotion",
+    "seedId": "PRM-2026-0166",
+    "key": {
+     "Promotion_Reference": "PRM-2026-0166"
+    },
+    "target": {
+     "step": "Authority Approval",
+     "action": "stop",
+     "why": "pending authority"
+    },
+    "path": [
+     "Proposal [Trade Marketing] submit",
+     "Principal Agreement [Principal] submit +1 fields",
+     "Retail Partner Agreement [Retail Partner] submit +1 fields",
+     "Build [Trade Marketing] submit +3 fields",
+     "Funds Approval [Commercial Finance] submit +1 fields",
+     "Authority Approval [Approver] stop"
+    ]
+   },
+   {
+    "flow": "PG Promotion",
+    "seedId": "PRM-2026-0168",
+    "key": {
+     "Promotion_Reference": "PRM-2026-0168"
+    },
+    "target": {
+     "step": "Funds Approval",
+     "action": "reject",
+     "why": "funds step rejected"
+    },
+    "path": [
+     "Proposal [Trade Marketing] submit",
+     "Principal Agreement [Principal] submit +1 fields",
+     "Retail Partner Agreement [Retail Partner] submit +1 fields",
+     "Build [Trade Marketing] submit +3 fields",
+     "Funds Approval [Commercial Finance] reject +1 fields"
+    ]
+   },
+   {
+    "flow": "PG Promotion",
+    "seedId": "PRM-2026-0170",
+    "key": {
+     "Promotion_Reference": "PRM-2026-0170"
+    },
+    "target": {
+     "step": "Funds Approval",
+     "action": "stop",
+     "why": "pending funds"
+    },
+    "path": [
+     "Proposal [Trade Marketing] submit",
+     "Principal Agreement [Principal] submit +1 fields",
+     "Retail Partner Agreement [Retail Partner] submit +1 fields",
+     "Build [Trade Marketing] submit +3 fields",
+     "Funds Approval [Commercial Finance] stop"
+    ]
+   },
+   {
+    "flow": "PG Promotion",
+    "seedId": "PRM-2026-0172",
+    "key": {
+     "Promotion_Reference": "PRM-2026-0172"
+    },
+    "target": {
+     "step": "Proposal",
+     "action": "stop",
+     "why": "draft, envelope check before agreement (no proposalAgreedAt): Kissflow has no separate budget step"
+    },
+    "path": [
+     "Proposal [Trade Marketing] stop"
+    ]
+   },
+   {
+    "flow": "PG Promotion",
+    "seedId": "PRM-2026-0174",
+    "key": {
+     "Promotion_Reference": "PRM-2026-0174"
+    },
+    "target": {
+     "step": "Proposal",
+     "action": "stop",
+     "why": "draft proposal"
+    },
+    "path": [
+     "Proposal [Trade Marketing] stop"
+    ]
+   },
+   {
+    "flow": "PG Promotion",
+    "seedId": "PRM-2027-0007",
+    "key": {
+     "Promotion_Reference": "PRM-2027-0007"
+    },
+    "target": {
+     "step": "Proposal",
+     "action": "stop",
+     "why": "draft proposal"
+    },
+    "path": [
+     "Proposal [Trade Marketing] stop"
+    ]
+   },
+   {
+    "flow": "PG Claim",
+    "seedId": "DF-CLM-0588",
+    "key": {
+     "Claim_Reference": "DF-CLM-0588"
+    },
+    "target": {
+     "step": "Closed",
+     "action": "stop",
+     "why": "closed"
+    },
+    "path": [
+     "Intake [Claims Analyst] submit",
+     "Validation [Claims Analyst] submit +5 fields",
+     "Write-off Approval (skipped: condition Write_off_Amount > 0 is false)",
+     "Settlement [Claims Analyst] submit +4 fields",
+     "Closed"
+    ]
+   },
+   {
+    "flow": "PG Claim",
+    "seedId": "DN-PG-2187",
+    "key": {
+     "Claim_Reference": "DN-PG-2187"
+    },
+    "target": {
+     "step": "Closed",
+     "action": "stop",
+     "why": "closed"
+    },
+    "path": [
+     "Intake [Claims Analyst] submit",
+     "Validation [Claims Analyst] submit +5 fields",
+     "Write-off Approval (skipped: condition Write_off_Amount > 0 is false)",
+     "Settlement [Claims Analyst] submit +4 fields",
+     "Closed"
+    ]
+   },
+   {
+    "flow": "PG Claim",
+    "seedId": "DN-PG-2244",
+    "key": {
+     "Claim_Reference": "DN-PG-2244"
+    },
+    "target": {
+     "step": "Closed",
+     "action": "stop",
+     "why": "closed"
+    },
+    "path": [
+     "Intake [Claims Analyst] submit",
+     "Validation [Claims Analyst] submit +5 fields",
+     "Write-off Approval (skipped: condition Write_off_Amount > 0 is false)",
+     "Settlement [Claims Analyst] submit +4 fields",
+     "Closed"
+    ]
+   },
+   {
+    "flow": "PG Claim",
+    "seedId": "DF-CLM-0590",
+    "key": {
+     "Claim_Reference": "DF-CLM-0590"
+    },
+    "target": {
+     "step": "Closed",
+     "action": "stop",
+     "why": "closed"
+    },
+    "path": [
+     "Intake [Claims Analyst] submit",
+     "Validation [Claims Analyst] submit +5 fields",
+     "Write-off Approval [Commercial Finance] submit",
+     "Settlement [Claims Analyst] submit +4 fields",
+     "Closed"
+    ]
+   },
+   {
+    "flow": "PG Claim",
+    "seedId": "DN-PG-2263",
+    "key": {
+     "Claim_Reference": "DN-PG-2263"
+    },
+    "target": {
+     "step": "Settlement",
+     "action": "stop",
+     "why": "every line decided; disputes or settlements open"
+    },
+    "path": [
+     "Intake [Claims Analyst] submit",
+     "Validation [Claims Analyst] submit +5 fields",
+     "Write-off Approval (skipped: condition Write_off_Amount > 0 is false)",
+     "Settlement [Claims Analyst] stop +3 fields"
+    ]
+   },
+   {
+    "flow": "PG Claim",
+    "seedId": "SQ-DN-3290",
+    "key": {
+     "Claim_Reference": "SQ-DN-3290"
+    },
+    "target": {
+     "step": "Settlement",
+     "action": "stop",
+     "why": "every line decided; disputes or settlements open"
+    },
+    "path": [
+     "Intake [Claims Analyst] submit",
+     "Validation [Claims Analyst] submit +5 fields",
+     "Write-off Approval (skipped: condition Write_off_Amount > 0 is false)",
+     "Settlement [Claims Analyst] stop +3 fields"
+    ]
+   },
+   {
+    "flow": "PG Claim",
+    "seedId": "DN-PG-2291",
+    "key": {
+     "Claim_Reference": "DN-PG-2291"
+    },
+    "target": {
+     "step": "Validation",
+     "action": "stop",
+     "why": "AED 190800 still undecided"
+    },
+    "path": [
+     "Intake [Claims Analyst] submit",
+     "Validation [Claims Analyst] stop +5 fields"
+    ]
+   },
+   {
+    "flow": "PG Claim",
+    "seedId": "DF-CLM-0612",
+    "key": {
+     "Claim_Reference": "DF-CLM-0612"
+    },
+    "target": {
+     "step": "Closed",
+     "action": "stop",
+     "why": "closed"
+    },
+    "path": [
+     "Intake [Claims Analyst] submit",
+     "Validation [Claims Analyst] submit +5 fields",
+     "Write-off Approval (skipped: condition Write_off_Amount > 0 is false)",
+     "Settlement [Claims Analyst] submit +4 fields",
+     "Closed"
+    ]
+   },
+   {
+    "flow": "PG Claim",
+    "seedId": "DF-CLM-0613",
+    "key": {
+     "Claim_Reference": "DF-CLM-0613"
+    },
+    "target": {
+     "step": "Closed",
+     "action": "stop",
+     "why": "closed"
+    },
+    "path": [
+     "Intake [Claims Analyst] submit",
+     "Validation [Claims Analyst] submit +5 fields",
+     "Write-off Approval (skipped: condition Write_off_Amount > 0 is false)",
+     "Settlement [Claims Analyst] submit +4 fields",
+     "Closed"
+    ]
+   },
+   {
+    "flow": "PG Claim",
+    "seedId": "SQ-DN-3307",
+    "key": {
+     "Claim_Reference": "SQ-DN-3307"
+    },
+    "target": {
+     "step": "Closed",
+     "action": "stop",
+     "why": "closed"
+    },
+    "path": [
+     "Intake [Claims Analyst] submit",
+     "Validation [Claims Analyst] submit +5 fields",
+     "Write-off Approval (skipped: condition Write_off_Amount > 0 is false)",
+     "Settlement [Claims Analyst] submit +4 fields",
+     "Closed"
+    ]
+   },
+   {
+    "flow": "PG Claim",
+    "seedId": "DF-CLM-0614",
+    "key": {
+     "Claim_Reference": "DF-CLM-0614"
+    },
+    "target": {
+     "step": "Closed",
+     "action": "stop",
+     "why": "closed"
+    },
+    "path": [
+     "Intake [Claims Analyst] submit",
+     "Validation [Claims Analyst] submit +5 fields",
+     "Write-off Approval (skipped: condition Write_off_Amount > 0 is false)",
+     "Settlement [Claims Analyst] submit +4 fields",
+     "Closed"
+    ]
+   },
+   {
+    "flow": "PG Claim",
+    "seedId": "DF-CLM-0615",
+    "key": {
+     "Claim_Reference": "DF-CLM-0615"
+    },
+    "target": {
+     "step": "Closed",
+     "action": "stop",
+     "why": "closed"
+    },
+    "path": [
+     "Intake [Claims Analyst] submit",
+     "Validation [Claims Analyst] submit +5 fields",
+     "Write-off Approval (skipped: condition Write_off_Amount > 0 is false)",
+     "Settlement [Claims Analyst] submit +4 fields",
+     "Closed"
+    ]
+   },
+   {
+    "flow": "PG Claim Pack",
+    "seedId": "CP-2026-011",
+    "key": {
+     "Pack_Reference": "CP-2026-011"
+    },
+    "target": {
+     "step": "Closed",
+     "action": "stop",
+     "why": "paid"
+    },
+    "path": [
+     "Prepare [Claims Analyst] submit",
+     "Principal Confirmation [Principal] submit +2 fields",
+     "Statement of Account [Claims Analyst] submit +2 fields",
+     "Payment Confirmation [Principal] submit +3 fields",
+     "Closed"
+    ]
+   },
+   {
+    "flow": "PG Claim Pack",
+    "seedId": "CP-2026-012",
+    "key": {
+     "Pack_Reference": "CP-2026-012"
+    },
+    "target": {
+     "step": "Payment Confirmation",
+     "action": "stop",
+     "why": "confirmed, statement issued, awaiting payment"
+    },
+    "path": [
+     "Prepare [Claims Analyst] submit",
+     "Principal Confirmation [Principal] submit +2 fields",
+     "Statement of Account [Claims Analyst] submit +2 fields",
+     "Payment Confirmation [Principal] stop"
+    ]
+   },
+   {
+    "flow": "PG Claim Pack",
+    "seedId": "CP-2026-013",
+    "key": {
+     "Pack_Reference": "CP-2026-013"
+    },
+    "target": {
+     "step": "Principal Confirmation",
+     "action": "stop",
+     "why": "the principal disputed it (PG Dispute card); send-back not replayed"
+    },
+    "path": [
+     "Prepare [Claims Analyst] submit",
+     "Principal Confirmation [Principal] stop"
+    ]
+   },
+   {
+    "flow": "PG Claim Pack",
+    "seedId": "CP-2026-014",
+    "key": {
+     "Pack_Reference": "CP-2026-014"
+    },
+    "target": {
+     "step": "Prepare",
+     "action": "stop",
+     "why": "draft by the Principal Reporter"
+    },
+    "path": [
+     "Prepare [Claims Analyst] stop"
+    ]
+   }
+  ]
+ },
+ "requestEstimate": {
+  "preRead": 56,
+  "create": 182,
+  "stepGet": 184,
+  "stepUpdate": 178,
+  "stepSubmit": 224,
+  "stepReject": 1,
+  "boardStatusRead": 1,
+  "boardMove": 9,
+  "readBack": 105,
+  "total": 940,
+  "note": "Sequential calls at --gap 1500 ms ≈ 24 min of pacing. Dataform batches of 50; one GET per process hop (to read _current_context); board status ids read once per board; every flow read back once (dataform pages of 200). Excludes retries and Cloudflare cool-downs."
+ }
+}

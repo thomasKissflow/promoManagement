@@ -1,0 +1,3504 @@
+{
+ "flow": "PG Evidence",
+ "flowId": "PG_Evidence_A00",
+ "flowIdNote": "expected engine id (slug + _A00); confirm from runs/current/apply-state/id-map.json after the live apply",
+ "family": "form",
+ "flowType": "Form",
+ "position": 22,
+ "wave": 7,
+ "sources": [
+  "evidence"
+ ],
+ "key": [
+  "Evidence_Title"
+ ],
+ "dependsOn": [
+  "PG Store Visit",
+  "PG Promotion",
+  "PG Store"
+ ],
+ "endpoints": {
+  "create": "POST /form/2/{acc}/PG_Evidence_A00/batch?_application_id={app}",
+  "createBody": "array of rows, each with _is_created:true, at most 50 per call, calls sequential",
+  "readBack": "POST /form/2/{acc}/PG_Evidence_A00/allitems/list?_application_id={app}&page_size=200&page_number={n}"
+ },
+ "count": 79,
+ "rows": [
+  {
+   "seedId": "EV-2026-0131-jumeirah",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0131-jumeirah · Dunefresh Jumeirah"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0131-jumeirah · Dunefresh Jumeirah",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0131-jumeirah"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0131"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-jumeirah"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-07-02T06:20:00Z",
+    "Latitude": 25.212802,
+    "Longitude": 55.255847,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.94,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0131-karama",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0131-karama · Dunefresh Al Karama"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0131-karama · Dunefresh Al Karama",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0131-karama"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0131"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-karama"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-07-03T06:20:00Z",
+    "Latitude": 25.244902,
+    "Longitude": 55.302898,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.92,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0131-arabian-ranches",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0131-arabian-ranches · Dunefresh Arabian Ranches"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0131-arabian-ranches · Dunefresh Arabian Ranches",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0131-arabian-ranches"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0131"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-arabian-ranches"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-07-04T06:20:00Z",
+    "Latitude": 25.054808,
+    "Longitude": 55.269024,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.92,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0131-al-warqa",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0131-al-warqa · Dunefresh Al Warqa"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0131-al-warqa · Dunefresh Al Warqa",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0131-al-warqa"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0131"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-al-warqa"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-07-05T06:20:00Z",
+    "Latitude": 25.191801,
+    "Longitude": 55.413189,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.91,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0131-business-bay",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0131-business-bay · Dunefresh Business Bay"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0131-business-bay · Dunefresh Business Bay",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0131-business-bay"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0131"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-business-bay"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-07-06T06:20:00Z",
+    "Latitude": 25.186053,
+    "Longitude": 55.276123,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.93,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0131-khalidiyah",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0131-khalidiyah · Dunefresh Al Khalidiyah"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0131-khalidiyah · Dunefresh Al Khalidiyah",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0131-khalidiyah"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0131"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-khalidiyah"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Imran Sheikh",
+    "Captured_At": "2026-07-02T06:20:00Z",
+    "Latitude": 24.469884,
+    "Longitude": 54.347131,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.98,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0133-al-barsha",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0133-al-barsha · Palmgate Al Barsha"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0133-al-barsha · Palmgate Al Barsha",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0133-al-barsha"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0133"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-barsha"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-07-02T06:20:00Z",
+    "Latitude": 25.113709,
+    "Longitude": 55.200459,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.92,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0133-mirdif",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0133-mirdif · Palmgate Mirdif"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0133-mirdif · Palmgate Mirdif",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0133-mirdif"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0133"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-mirdif"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-07-03T06:20:00Z",
+    "Latitude": 25.217831,
+    "Longitude": 55.420965,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.92,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0133-silicon-oasis",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0133-silicon-oasis · Palmgate Silicon Oasis"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0133-silicon-oasis · Palmgate Silicon Oasis",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0133-silicon-oasis"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0133"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-silicon-oasis"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-07-04T06:20:00Z",
+    "Latitude": 25.118894,
+    "Longitude": 55.388971,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.96,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0133-motor-city",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0133-motor-city · Palmgate Motor City"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0133-motor-city · Palmgate Motor City",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0133-motor-city"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0133"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-motor-city"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-07-05T06:20:00Z",
+    "Latitude": 25.044962,
+    "Longitude": 55.235859,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.91,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0133-al-qusais",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0133-al-qusais · Palmgate Al Qusais"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0133-al-qusais · Palmgate Al Qusais",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0133-al-qusais"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0133"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-qusais"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-07-06T06:20:00Z",
+    "Latitude": 25.278807,
+    "Longitude": 55.377818,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.92,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0133-deira",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0133-deira · Palmgate Deira"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0133-deira · Palmgate Deira",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0133-deira"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0133"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-deira"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-07-02T06:20:00Z",
+    "Latitude": 25.271021,
+    "Longitude": 55.307117,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.96,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0133-jvc",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0133-jvc · Palmgate Jumeirah Village Circle"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0133-jvc · Palmgate Jumeirah Village Circle",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0133-jvc"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0133"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-jvc"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-07-03T06:20:00Z",
+    "Latitude": 25.058936,
+    "Longitude": 55.208819,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.92,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0133-marina",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0133-marina · Palmgate Dubai Marina"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0133-marina · Palmgate Dubai Marina",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0133-marina"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0133"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-marina"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-07-04T06:20:00Z",
+    "Latitude": 25.079942,
+    "Longitude": 55.139813,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.95,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0133-al-nahda",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0133-al-nahda · Palmgate Al Nahda"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0133-al-nahda · Palmgate Al Nahda",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0133-al-nahda"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0133"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-nahda"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Priya Nair",
+    "Captured_At": "2026-07-05T06:20:00Z",
+    "Latitude": 25.30001,
+    "Longitude": 55.373197,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.92,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0133-khalifa-city",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0133-khalifa-city · Palmgate Khalifa City"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0133-khalifa-city · Palmgate Khalifa City",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0133-khalifa-city"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0133"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-khalifa-city"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Imran Sheikh",
+    "Captured_At": "2026-07-02T06:20:00Z",
+    "Latitude": 24.418994,
+    "Longitude": 54.577996,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.97,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0133-al-reem",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0133-al-reem · Palmgate Al Reem Island"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0133-al-reem · Palmgate Al Reem Island",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0133-al-reem"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0133"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-reem"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Imran Sheikh",
+    "Captured_At": "2026-07-03T06:20:00Z",
+    "Latitude": 24.499156,
+    "Longitude": 54.406146,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.91,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0133-al-ain",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0133-al-ain · Palmgate Al Ain"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0133-al-ain · Palmgate Al Ain",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0133-al-ain"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0133"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-ain"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Imran Sheikh",
+    "Captured_At": "2026-07-04T06:20:00Z",
+    "Latitude": 24.207545,
+    "Longitude": 55.744559,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.93,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0133-rak",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0133-rak · Palmgate Ras Al Khaimah"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0133-rak · Palmgate Ras Al Khaimah",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0133-rak"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0133"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-rak"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Priya Nair",
+    "Captured_At": "2026-07-05T06:20:00Z",
+    "Latitude": 25.788905,
+    "Longitude": 55.942853,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.94,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0135-jumeirah",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0135-jumeirah · Dunefresh Jumeirah"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0135-jumeirah · Dunefresh Jumeirah",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0135-jumeirah"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0135"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-jumeirah"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-07-03T06:20:00Z",
+    "Latitude": 25.212822,
+    "Longitude": 55.255886,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.93,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0135-arabian-ranches",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0135-arabian-ranches · Dunefresh Arabian Ranches"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0135-arabian-ranches · Dunefresh Arabian Ranches",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0135-arabian-ranches"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0135"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-arabian-ranches"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-07-04T06:20:00Z",
+    "Latitude": 25.055157,
+    "Longitude": 55.268957,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.94,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0135-business-bay",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0135-business-bay · Dunefresh Business Bay"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0135-business-bay · Dunefresh Business Bay",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0135-business-bay"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0135"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-business-bay"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-07-05T06:20:00Z",
+    "Latitude": 25.186156,
+    "Longitude": 55.275813,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.98,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0135-khalidiyah",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0135-khalidiyah · Dunefresh Al Khalidiyah"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0135-khalidiyah · Dunefresh Al Khalidiyah",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0135-khalidiyah"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0135"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-khalidiyah"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Imran Sheikh",
+    "Captured_At": "2026-07-06T06:20:00Z",
+    "Latitude": 24.469929,
+    "Longitude": 54.346831,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.91,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0135-al-khan",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0135-al-khan · Dunefresh Al Khan"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0135-al-khan · Dunefresh Al Khan",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0135-al-khan"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0135"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-al-khan"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Priya Nair",
+    "Captured_At": "2026-07-07T06:20:00Z",
+    "Latitude": 25.323835,
+    "Longitude": 55.36009,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.93,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0137-al-barsha",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0137-al-barsha · Palmgate Al Barsha"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0137-al-barsha · Palmgate Al Barsha",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0137-al-barsha"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0137"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-barsha"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-07-11T06:20:00Z",
+    "Latitude": 25.113704,
+    "Longitude": 55.200349,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.92,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0137-mirdif",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0137-mirdif · Palmgate Mirdif"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0137-mirdif · Palmgate Mirdif",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0137-mirdif"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0137"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-mirdif"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-07-12T06:20:00Z",
+    "Latitude": 25.218062,
+    "Longitude": 55.420998,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.94,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0137-silicon-oasis",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0137-silicon-oasis · Palmgate Silicon Oasis"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0137-silicon-oasis · Palmgate Silicon Oasis",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0137-silicon-oasis"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0137"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-silicon-oasis"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-07-13T06:20:00Z",
+    "Latitude": 25.118874,
+    "Longitude": 55.389015,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.97,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0137-motor-city",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0137-motor-city · Palmgate Motor City"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0137-motor-city · Palmgate Motor City",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0137-motor-city"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0137"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-motor-city"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-07-14T06:20:00Z",
+    "Latitude": 25.045025,
+    "Longitude": 55.235825,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.94,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0137-al-qusais",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0137-al-qusais · Palmgate Al Qusais"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0137-al-qusais · Palmgate Al Qusais",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0137-al-qusais"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0137"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-qusais"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-07-15T06:20:00Z",
+    "Latitude": 25.27905,
+    "Longitude": 55.377805,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.94,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0137-deira",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0137-deira · Palmgate Deira"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0137-deira · Palmgate Deira",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0137-deira"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0137"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-deira"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-07-11T06:20:00Z",
+    "Latitude": 25.271186,
+    "Longitude": 55.306861,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.96,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0137-jvc",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0137-jvc · Palmgate Jumeirah Village Circle"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0137-jvc · Palmgate Jumeirah Village Circle",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0137-jvc"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0137"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-jvc"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-07-12T06:20:00Z",
+    "Latitude": 25.05889,
+    "Longitude": 55.209161,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.91,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0137-marina",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0137-marina · Palmgate Dubai Marina"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0137-marina · Palmgate Dubai Marina",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0137-marina"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0137"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-marina"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-07-13T06:20:00Z",
+    "Latitude": 25.079866,
+    "Longitude": 55.139932,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.96,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0137-al-nahda",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0137-al-nahda · Palmgate Al Nahda"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0137-al-nahda · Palmgate Al Nahda",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0137-al-nahda"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0137"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-nahda"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Priya Nair",
+    "Captured_At": "2026-07-14T06:20:00Z",
+    "Latitude": 25.299941,
+    "Longitude": 55.372898,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.9,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0137-al-majaz",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0137-al-majaz · Palmgate Al Majaz"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0137-al-majaz · Palmgate Al Majaz",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0137-al-majaz"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0137"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-majaz"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Priya Nair",
+    "Captured_At": "2026-07-15T06:20:00Z",
+    "Latitude": 25.325978,
+    "Longitude": 55.38481,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.96,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0137-khalifa-city",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0137-khalifa-city · Palmgate Khalifa City"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0137-khalifa-city · Palmgate Khalifa City",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0137-khalifa-city"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0137"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-khalifa-city"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Imran Sheikh",
+    "Captured_At": "2026-07-11T06:20:00Z",
+    "Latitude": 24.418894,
+    "Longitude": 54.578144,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.97,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0137-al-reem",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0137-al-reem · Palmgate Al Reem Island"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0137-al-reem · Palmgate Al Reem Island",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0137-al-reem"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0137"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-reem"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Imran Sheikh",
+    "Captured_At": "2026-07-12T06:20:00Z",
+    "Latitude": 24.498979,
+    "Longitude": 54.406161,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.9,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0137-al-ain",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0137-al-ain · Palmgate Al Ain"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0137-al-ain · Palmgate Al Ain",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0137-al-ain"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0137"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-ain"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Imran Sheikh",
+    "Captured_At": "2026-07-13T06:20:00Z",
+    "Latitude": 24.207335,
+    "Longitude": 55.744785,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.93,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0137-rak",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0137-rak · Palmgate Ras Al Khaimah"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0137-rak · Palmgate Ras Al Khaimah",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0137-rak"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0137"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-rak"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Priya Nair",
+    "Captured_At": "2026-07-14T06:20:00Z",
+    "Latitude": 25.789052,
+    "Longitude": 55.943172,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.9,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0142-al-barsha",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0142-al-barsha · Palmgate Al Barsha"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0142-al-barsha · Palmgate Al Barsha",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0142-al-barsha"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-barsha"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-07-03T06:20:00Z",
+    "Latitude": 25.113778,
+    "Longitude": 55.200119,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 3,
+    "SKUs_Expected": 3,
+    "AI_Confidence": 0.94,
+    "AI_Note": "display: Display present; skus: SKUs 3/3; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0142-mirdif",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0142-mirdif · Palmgate Mirdif"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0142-mirdif · Palmgate Mirdif",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0142-mirdif"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-mirdif"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-07-04T06:20:00Z",
+    "Latitude": 25.218137,
+    "Longitude": 55.421103,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 3,
+    "SKUs_Expected": 3,
+    "AI_Confidence": 0.97,
+    "AI_Note": "display: Display present; skus: SKUs 3/3; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0142-deira",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0142-deira · Palmgate Deira"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0142-deira · Palmgate Deira",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0142-deira"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-deira"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-07-03T06:20:00Z",
+    "Latitude": 25.271053,
+    "Longitude": 55.307183,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 3,
+    "SKUs_Expected": 3,
+    "AI_Confidence": 0.96,
+    "AI_Note": "display: Display present; skus: SKUs 3/3; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0142-jvc",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0142-jvc · Palmgate Jumeirah Village Circle"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0142-jvc · Palmgate Jumeirah Village Circle",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0142-jvc"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-jvc"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-07-04T06:20:00Z",
+    "Latitude": 25.05893,
+    "Longitude": 55.208819,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 3,
+    "SKUs_Expected": 3,
+    "AI_Confidence": 0.94,
+    "AI_Note": "display: Display present; skus: SKUs 3/3; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0142-marina",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0142-marina · Palmgate Dubai Marina"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0142-marina · Palmgate Dubai Marina",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0142-marina"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-marina"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-07-05T06:20:00Z",
+    "Latitude": 25.080026,
+    "Longitude": 55.139885,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 3,
+    "SKUs_Expected": 3,
+    "AI_Confidence": 0.9,
+    "AI_Note": "display: Display present; skus: SKUs 3/3; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0142-al-nahda",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0142-al-nahda · Palmgate Al Nahda"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0142-al-nahda · Palmgate Al Nahda",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0142-al-nahda"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-nahda"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Priya Nair",
+    "Captured_At": "2026-07-06T06:20:00Z",
+    "Latitude": 25.299964,
+    "Longitude": 55.373139,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 3,
+    "SKUs_Expected": 3,
+    "AI_Confidence": 0.92,
+    "AI_Note": "display: Display present; skus: SKUs 3/3; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0142-al-majaz",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0142-al-majaz · Palmgate Al Majaz"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0142-al-majaz · Palmgate Al Majaz",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0142-al-majaz"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-majaz"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Priya Nair",
+    "Captured_At": "2026-07-07T06:20:00Z",
+    "Latitude": 25.326115,
+    "Longitude": 55.385007,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 3,
+    "SKUs_Expected": 3,
+    "AI_Confidence": 0.97,
+    "AI_Note": "display: Display present; skus: SKUs 3/3; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0142-khalifa-city",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0142-khalifa-city · Palmgate Khalifa City"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0142-khalifa-city · Palmgate Khalifa City",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0142-khalifa-city"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-khalifa-city"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Imran Sheikh",
+    "Captured_At": "2026-07-03T06:20:00Z",
+    "Latitude": 24.418939,
+    "Longitude": 54.577883,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 3,
+    "SKUs_Expected": 3,
+    "AI_Confidence": 0.95,
+    "AI_Note": "display: Display present; skus: SKUs 3/3; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0142-al-reem",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0142-al-reem · Palmgate Al Reem Island"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0142-al-reem · Palmgate Al Reem Island",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0142-al-reem"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-reem"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Imran Sheikh",
+    "Captured_At": "2026-07-04T06:20:00Z",
+    "Latitude": 24.498813,
+    "Longitude": 54.406004,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 3,
+    "SKUs_Expected": 3,
+    "AI_Confidence": 0.96,
+    "AI_Note": "display: Display present; skus: SKUs 3/3; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0142-al-ain",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0142-al-ain · Palmgate Al Ain"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0142-al-ain · Palmgate Al Ain",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0142-al-ain"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-ain"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Imran Sheikh",
+    "Captured_At": "2026-07-05T06:20:00Z",
+    "Latitude": 24.207688,
+    "Longitude": 55.744511,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 3,
+    "SKUs_Expected": 3,
+    "AI_Confidence": 0.98,
+    "AI_Note": "display: Display present; skus: SKUs 3/3; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0142-rak",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0142-rak · Palmgate Ras Al Khaimah"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0142-rak · Palmgate Ras Al Khaimah",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0142-rak"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-rak"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Priya Nair",
+    "Captured_At": "2026-07-06T06:20:00Z",
+    "Latitude": 25.789138,
+    "Longitude": 55.942829,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 3,
+    "SKUs_Expected": 3,
+    "AI_Confidence": 0.95,
+    "AI_Note": "display: Display present; skus: SKUs 3/3; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0144-jumeirah",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0144-jumeirah · Dunefresh Jumeirah"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0144-jumeirah · Dunefresh Jumeirah",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0144-jumeirah"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0144"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-jumeirah"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-08-11T06:20:00Z",
+    "Latitude": 25.213129,
+    "Longitude": 55.256088,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 3,
+    "SKUs_Expected": 3,
+    "AI_Confidence": 0.9,
+    "AI_Note": "display: Display present; skus: SKUs 3/3; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0144-karama",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0144-karama · Dunefresh Al Karama"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0144-karama · Dunefresh Al Karama",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0144-karama"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0144"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-karama"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-08-12T06:20:00Z",
+    "Latitude": 25.245041,
+    "Longitude": 55.30307,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 3,
+    "SKUs_Expected": 3,
+    "AI_Confidence": 0.94,
+    "AI_Note": "display: Display present; skus: SKUs 3/3; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0144-business-bay",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0144-business-bay · Dunefresh Business Bay"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0144-business-bay · Dunefresh Business Bay",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0144-business-bay"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0144"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-business-bay"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-08-13T06:20:00Z",
+    "Latitude": 25.186198,
+    "Longitude": 55.275861,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 3,
+    "SKUs_Expected": 3,
+    "AI_Confidence": 0.96,
+    "AI_Note": "display: Display present; skus: SKUs 3/3; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0144-al-khan",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0144-al-khan · Dunefresh Al Khan"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0144-al-khan · Dunefresh Al Khan",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0144-al-khan"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0144"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-al-khan"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Priya Nair",
+    "Captured_At": "2026-08-14T06:20:00Z",
+    "Latitude": 25.323978,
+    "Longitude": 55.360021,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 3,
+    "SKUs_Expected": 3,
+    "AI_Confidence": 0.94,
+    "AI_Note": "display: Display present; skus: SKUs 3/3; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0144-khalidiyah",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0144-khalidiyah · Dunefresh Al Khalidiyah"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0144-khalidiyah · Dunefresh Al Khalidiyah",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0144-khalidiyah"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0144"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-khalidiyah"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Imran Sheikh",
+    "Captured_At": "2026-08-15T06:20:00Z",
+    "Latitude": 24.469996,
+    "Longitude": 54.347185,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 3,
+    "SKUs_Expected": 3,
+    "AI_Confidence": 0.93,
+    "AI_Note": "display: Display present; skus: SKUs 3/3; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0147-jumeirah",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0147-jumeirah · Dunefresh Jumeirah"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0147-jumeirah · Dunefresh Jumeirah",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0147-jumeirah"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0147"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-jumeirah"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-08-18T06:20:00Z",
+    "Latitude": 25.213053,
+    "Longitude": 55.255895,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.95,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0147-karama",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0147-karama · Dunefresh Al Karama"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0147-karama · Dunefresh Al Karama",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0147-karama"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0147"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-karama"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-08-19T06:20:00Z",
+    "Latitude": 25.245185,
+    "Longitude": 55.303128,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.93,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0147-arabian-ranches",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0147-arabian-ranches · Dunefresh Arabian Ranches"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0147-arabian-ranches · Dunefresh Arabian Ranches",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0147-arabian-ranches"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0147"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-arabian-ranches"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-08-20T06:20:00Z",
+    "Latitude": 25.054996,
+    "Longitude": 55.269112,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.96,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0147-al-warqa",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0147-al-warqa · Dunefresh Al Warqa"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0147-al-warqa · Dunefresh Al Warqa",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0147-al-warqa"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0147"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-al-warqa"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-08-21T06:20:00Z",
+    "Latitude": 25.19198,
+    "Longitude": 55.413091,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.98,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0147-business-bay",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0147-business-bay · Dunefresh Business Bay"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0147-business-bay · Dunefresh Business Bay",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0147-business-bay"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0147"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-business-bay"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-08-22T06:20:00Z",
+    "Latitude": 25.186027,
+    "Longitude": 55.275907,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.95,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0147-al-khan",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0147-al-khan · Dunefresh Al Khan"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0147-al-khan · Dunefresh Al Khan",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0147-al-khan"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0147"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-al-khan"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Priya Nair",
+    "Captured_At": "2026-08-18T06:20:00Z",
+    "Latitude": 25.324087,
+    "Longitude": 55.359876,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.92,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0147-ajman",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0147-ajman · Dunefresh Al Nuaimiya"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0147-ajman · Dunefresh Al Nuaimiya",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0147-ajman"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0147"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-ajman"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Priya Nair",
+    "Captured_At": "2026-08-19T06:20:00Z",
+    "Latitude": 25.392109,
+    "Longitude": 55.446054,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.95,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0147-khalidiyah",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0147-khalidiyah · Dunefresh Al Khalidiyah"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0147-khalidiyah · Dunefresh Al Khalidiyah",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0147-khalidiyah"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0147"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-khalidiyah"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Imran Sheikh",
+    "Captured_At": "2026-08-20T06:20:00Z",
+    "Latitude": 24.469908,
+    "Longitude": 54.346989,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.94,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0147-mussafah",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0147-mussafah · Dunefresh Mussafah"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0147-mussafah · Dunefresh Mussafah",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0147-mussafah"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0147"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-df-mussafah"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Imran Sheikh",
+    "Captured_At": "2026-08-21T06:20:00Z",
+    "Latitude": 24.35195,
+    "Longitude": 54.501933,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.93,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0149-al-barsha",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0149-al-barsha · Palmgate Al Barsha"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0149-al-barsha · Palmgate Al Barsha",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0149-al-barsha"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-barsha"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-08-25T06:20:00Z",
+    "Latitude": 25.113488,
+    "Longitude": 55.200459,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.97,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0149-silicon-oasis",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0149-silicon-oasis · Palmgate Silicon Oasis"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0149-silicon-oasis · Palmgate Silicon Oasis",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0149-silicon-oasis"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-silicon-oasis"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-08-27T06:20:00Z",
+    "Latitude": 25.119136,
+    "Longitude": 55.389059,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.91,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0149-motor-city",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0149-motor-city · Palmgate Motor City"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0149-motor-city · Palmgate Motor City",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0149-motor-city"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-motor-city"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-08-28T06:20:00Z",
+    "Latitude": 25.044836,
+    "Longitude": 55.23584,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.9,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0149-al-qusais",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0149-al-qusais · Palmgate Al Qusais"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0149-al-qusais · Palmgate Al Qusais",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0149-al-qusais"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-qusais"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-08-29T06:20:00Z",
+    "Latitude": 25.279087,
+    "Longitude": 55.378031,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.94,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0149-deira",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0149-deira · Palmgate Deira"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0149-deira · Palmgate Deira",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0149-deira"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-deira"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-08-25T06:20:00Z",
+    "Latitude": 25.270874,
+    "Longitude": 55.307057,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Partial",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.91,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Old price tag",
+    "Evidence_Verdict": "Needs Review"
+   }
+  },
+  {
+   "seedId": "EV-2026-0149-jvc",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0149-jvc · Palmgate Jumeirah Village Circle"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0149-jvc · Palmgate Jumeirah Village Circle",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0149-jvc"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-jvc"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-08-26T06:20:00Z",
+    "Latitude": 25.059103,
+    "Longitude": 55.208821,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.93,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0149-marina",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0149-marina · Palmgate Dubai Marina"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0149-marina · Palmgate Dubai Marina",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0149-marina"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-marina"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Joel Fernandes",
+    "Captured_At": "2026-08-27T06:20:00Z",
+    "Latitude": 25.080133,
+    "Longitude": 55.140055,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.91,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0149-al-nahda",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0149-al-nahda · Palmgate Al Nahda"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0149-al-nahda · Palmgate Al Nahda",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0149-al-nahda"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-nahda"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Priya Nair",
+    "Captured_At": "2026-08-28T06:20:00Z",
+    "Latitude": 25.29992,
+    "Longitude": 55.372926,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.92,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0149-al-majaz",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0149-al-majaz · Palmgate Al Majaz"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0149-al-majaz · Palmgate Al Majaz",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0149-al-majaz"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-majaz"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Priya Nair",
+    "Captured_At": "2026-08-29T06:20:00Z",
+    "Latitude": 25.325945,
+    "Longitude": 55.384945,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.93,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0149-khalifa-city",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0149-khalifa-city · Palmgate Khalifa City"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0149-khalifa-city · Palmgate Khalifa City",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0149-khalifa-city"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-khalifa-city"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Imran Sheikh",
+    "Captured_At": "2026-08-25T06:20:00Z",
+    "Latitude": 24.41902,
+    "Longitude": 54.577969,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.97,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0149-al-reem",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0149-al-reem · Palmgate Al Reem Island"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0149-al-reem · Palmgate Al Reem Island",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0149-al-reem"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-reem"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Imran Sheikh",
+    "Captured_At": "2026-08-26T06:20:00Z",
+    "Latitude": 24.499026,
+    "Longitude": 54.40605,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.98,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0149-al-ain",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0149-al-ain · Palmgate Al Ain"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0149-al-ain · Palmgate Al Ain",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0149-al-ain"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-ain"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Imran Sheikh",
+    "Captured_At": "2026-08-27T06:20:00Z",
+    "Latitude": 24.207319,
+    "Longitude": 55.744875,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.91,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0149-rak",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0149-rak · Palmgate Ras Al Khaimah"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0149-rak · Palmgate Ras Al Khaimah",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0149-rak"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-rak"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Priya Nair",
+    "Captured_At": "2026-08-28T06:20:00Z",
+    "Latitude": 25.789175,
+    "Longitude": 55.942805,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.97,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0151-sharjah-industrial",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0151-sharjah-industrial · Souqline Sharjah Industrial Area"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0151-sharjah-industrial · Souqline Sharjah Industrial Area",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0151-sharjah-industrial"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0151"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-sq-sharjah-industrial"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Priya Nair",
+    "Captured_At": "2026-09-17T06:20:00Z",
+    "Latitude": 25.308815,
+    "Longitude": 55.403137,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.95,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0151-mina",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0151-mina · Souqline Mina Zayed"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0151-mina · Souqline Mina Zayed",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0151-mina"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0151"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-sq-mina"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Imran Sheikh",
+    "Captured_At": "2026-09-18T06:20:00Z",
+    "Latitude": 24.511906,
+    "Longitude": 54.381016,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.96,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  },
+  {
+   "seedId": "EV-2026-0151-ajman-industrial",
+   "source": "evidence",
+   "key": {
+    "Evidence_Title": "EV-2026-0151-ajman-industrial · Souqline Ajman Industrial"
+   },
+   "derivedFields": [
+    "Evidence_Verdict"
+   ],
+   "fields": {
+    "Evidence_Title": "EV-2026-0151-ajman-industrial · Souqline Ajman Industrial",
+    "Store_Visit": {
+     "$ref": {
+      "flow": "PG Store Visit",
+      "seedId": "VS-2026-0151-ajman-industrial"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0151"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-sq-ajman-industrial"
+     }
+    },
+    "Evidence_Source": "Merchandiser",
+    "Captured_By_Name": "Priya Nair",
+    "Captured_At": "2026-09-19T06:20:00Z",
+    "Latitude": 25.395128,
+    "Longitude": 55.475008,
+    "Geofence_Check": "Pass",
+    "Display_Check": "Pass",
+    "Price_Check": "Pass",
+    "SKUs_Visible": 2,
+    "SKUs_Expected": 2,
+    "AI_Confidence": 0.93,
+    "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
+    "Evidence_Verdict": "Verified"
+   }
+  }
+ ]
+}

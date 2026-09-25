@@ -1,0 +1,174 @@
+{
+ "flow": "PG Category",
+ "flowId": "PG_Category_A00",
+ "flowIdNote": "expected engine id (slug + _A00); confirm from runs/current/apply-state/id-map.json after the live apply",
+ "family": "form",
+ "flowType": "Form",
+ "position": 2,
+ "wave": 3,
+ "sources": [
+  "categories"
+ ],
+ "key": [
+  "Category_Code"
+ ],
+ "dependsOn": [],
+ "endpoints": {
+  "create": "POST /form/2/{acc}/PG_Category_A00/batch?_application_id={app}",
+  "createBody": "array of rows, each with _is_created:true, at most 50 per call, calls sequential",
+  "readBack": "POST /form/2/{acc}/PG_Category_A00/allitems/list?_application_id={app}&page_size=200&page_number={n}"
+ },
+ "count": 9,
+ "rows": [
+  {
+   "seedId": "cat-beverages",
+   "source": "categories",
+   "key": {
+    "Category_Code": "cat-beverages"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Category_Name": "Beverages",
+    "Category_Code": "cat-beverages",
+    "Sort_Order": 1,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "cat-snacks",
+   "source": "categories",
+   "key": {
+    "Category_Code": "cat-snacks"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Category_Name": "Snacks",
+    "Category_Code": "cat-snacks",
+    "Sort_Order": 2,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "cat-personal-care",
+   "source": "categories",
+   "key": {
+    "Category_Code": "cat-personal-care"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Category_Name": "Personal care",
+    "Category_Code": "cat-personal-care",
+    "Sort_Order": 3,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "cat-juices",
+   "source": "categories",
+   "key": {
+    "Category_Code": "cat-juices"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Category_Name": "Juices",
+    "Category_Code": "cat-juices",
+    "Parent_Category": "Beverages",
+    "Sort_Order": 4,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "cat-water",
+   "source": "categories",
+   "key": {
+    "Category_Code": "cat-water"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Category_Name": "Water",
+    "Category_Code": "cat-water",
+    "Parent_Category": "Beverages",
+    "Sort_Order": 5,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "cat-crisps",
+   "source": "categories",
+   "key": {
+    "Category_Code": "cat-crisps"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Category_Name": "Crisps",
+    "Category_Code": "cat-crisps",
+    "Parent_Category": "Snacks",
+    "Sort_Order": 6,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "cat-bars",
+   "source": "categories",
+   "key": {
+    "Category_Code": "cat-bars"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Category_Name": "Snack bars",
+    "Category_Code": "cat-bars",
+    "Parent_Category": "Snacks",
+    "Sort_Order": 7,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "cat-hair",
+   "source": "categories",
+   "key": {
+    "Category_Code": "cat-hair"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Category_Name": "Hair care",
+    "Category_Code": "cat-hair",
+    "Parent_Category": "Personal care",
+    "Sort_Order": 8,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "cat-body",
+   "source": "categories",
+   "key": {
+    "Category_Code": "cat-body"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Category_Name": "Body care",
+    "Category_Code": "cat-body",
+    "Parent_Category": "Personal care",
+    "Sort_Order": 9,
+    "Is_Active": true
+   }
+  }
+ ]
+}

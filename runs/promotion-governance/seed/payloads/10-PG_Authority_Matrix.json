@@ -1,0 +1,185 @@
+{
+ "flow": "PG Authority Matrix",
+ "flowId": "PG_Authority_Matrix_A00",
+ "flowIdNote": "expected engine id (slug + _A00); confirm from runs/current/apply-state/id-map.json after the live apply",
+ "family": "form",
+ "flowType": "Form",
+ "position": 10,
+ "wave": 4,
+ "sources": [
+  "authorityRules"
+ ],
+ "key": [
+  "Rule_Name"
+ ],
+ "dependsOn": [
+  "PG Mechanic"
+ ],
+ "endpoints": {
+  "create": "POST /form/2/{acc}/PG_Authority_Matrix_A00/batch?_application_id={app}",
+  "createBody": "array of rows, each with _is_created:true, at most 50 per call, calls sequential",
+  "readBack": "POST /form/2/{acc}/PG_Authority_Matrix_A00/allitems/list?_application_id={app}&page_size=200&page_number={n}"
+ },
+ "count": 7,
+ "rows": [
+  {
+   "seedId": "auth-1",
+   "source": "authorityRules",
+   "key": {
+    "Rule_Name": "auth-1 · Below AED 150K: funds step only"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Rule_Name": "auth-1 · Below AED 150K: funds step only",
+    "Min_Amount": 0,
+    "Max_Amount": 149999,
+    "Required_Authority_Level": "None",
+    "Required_Authority_Level_Code": 0,
+    "Authority_Step_Required": 0,
+    "Rule_Order": 1,
+    "Rule_Notes": "Seed rule auth-1: steps funds; mechanics any; tiers any.",
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "auth-2#1",
+   "source": "authorityRules",
+   "key": {
+    "Rule_Name": "auth-2 · AED 150K–500K: Head of Sales [key]"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Rule_Name": "auth-2 · AED 150K–500K: Head of Sales [key]",
+    "Min_Amount": 150000,
+    "Max_Amount": 500000,
+    "Account_Tier": "Tier 2",
+    "Required_Authority_Level": "Head of Sales",
+    "Required_Authority_Level_Code": 1,
+    "Authority_Step_Required": 1,
+    "Rule_Order": 2,
+    "Rule_Notes": "Seed rule auth-2: steps funds + authority; mechanics any; tiers key, standard.",
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "auth-2#2",
+   "source": "authorityRules",
+   "key": {
+    "Rule_Name": "auth-2 · AED 150K–500K: Head of Sales [standard]"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Rule_Name": "auth-2 · AED 150K–500K: Head of Sales [standard]",
+    "Min_Amount": 150000,
+    "Max_Amount": 500000,
+    "Account_Tier": "Tier 3",
+    "Required_Authority_Level": "Head of Sales",
+    "Required_Authority_Level_Code": 1,
+    "Authority_Step_Required": 1,
+    "Rule_Order": 2,
+    "Rule_Notes": "Seed rule auth-2: steps funds + authority; mechanics any; tiers key, standard.",
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "auth-3",
+   "source": "authorityRules",
+   "key": {
+    "Rule_Name": "auth-3 · AED 150K–500K at a strategic account: General Manager"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Rule_Name": "auth-3 · AED 150K–500K at a strategic account: General Manager",
+    "Min_Amount": 150000,
+    "Max_Amount": 500000,
+    "Account_Tier": "Tier 1 Key Account",
+    "Required_Authority_Level": "General Manager",
+    "Required_Authority_Level_Code": 2,
+    "Authority_Step_Required": 1,
+    "Rule_Order": 3,
+    "Rule_Notes": "Seed rule auth-3: steps funds + authority; mechanics any; tiers strategic.",
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "auth-4",
+   "source": "authorityRules",
+   "key": {
+    "Rule_Name": "auth-4 · Above AED 500K: General Manager"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Rule_Name": "auth-4 · Above AED 500K: General Manager",
+    "Min_Amount": 500001,
+    "Required_Authority_Level": "General Manager",
+    "Required_Authority_Level_Code": 2,
+    "Authority_Step_Required": 1,
+    "Rule_Order": 4,
+    "Rule_Notes": "Seed rule auth-4: steps funds + authority; mechanics any; tiers any.",
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "auth-5#1",
+   "source": "authorityRules",
+   "key": {
+    "Rule_Name": "auth-5 · Listing fees and loyalty co-op: at least Head of Sales [mech-listing]"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Rule_Name": "auth-5 · Listing fees and loyalty co-op: at least Head of Sales [mech-listing]",
+    "Min_Amount": 0,
+    "Mechanic": {
+     "$ref": {
+      "flow": "PG Mechanic",
+      "seedId": "mech-listing"
+     }
+    },
+    "Required_Authority_Level": "Head of Sales",
+    "Required_Authority_Level_Code": 1,
+    "Authority_Step_Required": 1,
+    "Rule_Order": 5,
+    "Rule_Notes": "Seed rule auth-5: steps funds + authority; mechanics mech-listing, mech-loyalty; tiers any.",
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "auth-5#2",
+   "source": "authorityRules",
+   "key": {
+    "Rule_Name": "auth-5 · Listing fees and loyalty co-op: at least Head of Sales [mech-loyalty]"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Rule_Name": "auth-5 · Listing fees and loyalty co-op: at least Head of Sales [mech-loyalty]",
+    "Min_Amount": 0,
+    "Mechanic": {
+     "$ref": {
+      "flow": "PG Mechanic",
+      "seedId": "mech-loyalty"
+     }
+    },
+    "Required_Authority_Level": "Head of Sales",
+    "Required_Authority_Level_Code": 1,
+    "Authority_Step_Required": 1,
+    "Rule_Order": 5,
+    "Rule_Notes": "Seed rule auth-5: steps funds + authority; mechanics mech-listing, mech-loyalty; tiers any.",
+    "Is_Active": true
+   }
+  }
+ ]
+}

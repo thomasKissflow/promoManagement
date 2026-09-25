@@ -1,0 +1,1268 @@
+{
+ "flow": "PG Agent Run",
+ "flowId": "PG_Agent_Run_A00",
+ "flowIdNote": "expected engine id (slug + _A00); confirm from runs/current/apply-state/id-map.json after the live apply",
+ "family": "form",
+ "flowType": "Form",
+ "position": 30,
+ "wave": 3,
+ "sources": [
+  "agentRuns"
+ ],
+ "key": [
+  "Idempotency_Key"
+ ],
+ "dependsOn": [
+  "PG Claim",
+  "PG Claim Line",
+  "PG Claim Pack",
+  "PG Promotion"
+ ],
+ "endpoints": {
+  "create": "POST /form/2/{acc}/PG_Agent_Run_A00/batch?_application_id={app}",
+  "createBody": "array of rows, each with _is_created:true, at most 50 per call, calls sequential",
+  "readBack": "POST /form/2/{acc}/PG_Agent_Run_A00/allitems/list?_application_id={app}&page_size=200&page_number={n}"
+ },
+ "count": 37,
+ "rows": [
+  {
+   "seedId": "AR-INT-DN-PG-2187",
+   "source": "agentRuns",
+   "key": {
+    "Idempotency_Key": "claim_intake:DN-PG-2187"
+   },
+   "fields": {
+    "Run_Title": "AR-INT-DN-PG-2187 · Claim Intake",
+    "Agent": "Claim Intake",
+    "Trigger_Type": "Event",
+    "Trigger_Detail": "document.received",
+    "Started_At": "2026-08-06T06:06:00Z",
+    "Run_Outcome": "Done",
+    "Actions_Summary": "Read DN-PG-2187.pdf into 4 lines\nRead 4 lines\nLinked PRM-2026-0133\nStarted matching",
+    "Inputs_JSON": "{\"document\":\"DN-PG-2187.pdf\",\"partnerId\":\"rp-palmgate\"}",
+    "Actions_JSON": "[\"Read 4 lines\",\"Linked PRM-2026-0133\",\"Started matching\"]",
+    "Records_Touched": 5,
+    "Record_Type": "Claim",
+    "Record_Id": {
+     "$kfId": {
+      "flow": "PG Claim",
+      "seedId": "DN-PG-2187"
+     }
+    },
+    "Record_Number": "DN-PG-2187",
+    "Policy_Values_Applied": "{\"minExtractionConfidence\":0.85}",
+    "Confidence": 0.95,
+    "Undo_Reference": "{\"kind\":\"void_claim\",\"target\":{\"kind\":\"claim\",\"id\":\"DN-PG-2187\"}}",
+    "Undone": false,
+    "Idempotency_Key": "claim_intake:DN-PG-2187",
+    "AI_Tag": "AI + rules",
+    "AI_Model": "gemini-3.8-flash"
+   }
+  },
+  {
+   "seedId": "AR-EXC-DN-PG-2187-L3",
+   "source": "agentRuns",
+   "key": {
+    "Idempotency_Key": "exception_worker:DN-PG-2187-L3"
+   },
+   "fields": {
+    "Run_Title": "AR-EXC-DN-PG-2187-L3 · Exception Queue Worker",
+    "Agent": "Exception Queue Worker",
+    "Trigger_Type": "Event",
+    "Trigger_Detail": "line.failed_match",
+    "Started_At": "2026-08-06T10:05:40Z",
+    "Run_Outcome": "Escalated",
+    "Actions_Summary": "Unresolved line escalated to the Claims Analyst\nRe-checked with widened tolerance\nStill unresolved\nWrote a reasoned note",
+    "Inputs_JSON": "{\"claimLineId\":\"DN-PG-2187-L3\"}",
+    "Actions_JSON": "[\"Re-checked with widened tolerance\",\"Still unresolved\",\"Wrote a reasoned note\"]",
+    "Records_Touched": 1,
+    "Record_Type": "Claim Line",
+    "Record_Id": {
+     "$kfId": {
+      "flow": "PG Claim Line",
+      "seedId": "DN-PG-2187-L3"
+     }
+    },
+    "Record_Number": "DN-PG-2187-L3",
+    "Policy_Values_Applied": "{\"widenedTolerancePct\":0.03}",
+    "Confidence": 0.62,
+    "Escalated_To_Role": "Claims Analyst",
+    "Undone": false,
+    "Idempotency_Key": "exception_worker:DN-PG-2187-L3",
+    "AI_Tag": "AI + rules",
+    "AI_Model": "gemini-3.8-flash"
+   }
+  },
+  {
+   "seedId": "AR-SET-DN-PG-2187",
+   "source": "agentRuns",
+   "key": {
+    "Idempotency_Key": "straight_through_settler:DN-PG-2187-L1"
+   },
+   "fields": {
+    "Run_Title": "AR-SET-DN-PG-2187 · Straight-Through Settler",
+    "Agent": "Straight-Through Settler",
+    "Trigger_Type": "Event",
+    "Trigger_Detail": "line.matched",
+    "Started_At": "2026-08-06T22:20:00Z",
+    "Run_Outcome": "Done",
+    "Actions_Summary": "Settled AED 127,700 straight through\nSettled 3 lines\nDrafted credit note CN-2026-0402\nQueued the ERP posting",
+    "Inputs_JSON": "{\"claimId\":\"DN-PG-2187\",\"lines\":3}",
+    "Actions_JSON": "[\"Settled 3 lines\",\"Drafted credit note CN-2026-0402\",\"Queued the ERP posting\"]",
+    "Records_Touched": 5,
+    "Record_Type": "Claim Line",
+    "Record_Id": {
+     "$kfId": {
+      "flow": "PG Claim Line",
+      "seedId": "DN-PG-2187-L1"
+     }
+    },
+    "Record_Number": "DN-PG-2187-L1",
+    "Policy_Values_Applied": "{\"minConfidence\":0.9,\"valueLimit\":150000,\"evidenceGate\":true}",
+    "Confidence": 1,
+    "Undo_Reference": "{\"kind\":\"reverse_settlement\",\"target\":{\"kind\":\"settlement\",\"id\":\"STL-2026-0302\"}}",
+    "Undone": false,
+    "Idempotency_Key": "straight_through_settler:DN-PG-2187-L1",
+    "AI_Tag": "Rules"
+   }
+  },
+  {
+   "seedId": "AR-INT-DF-CLM-0588",
+   "source": "agentRuns",
+   "key": {
+    "Idempotency_Key": "claim_intake:DF-CLM-0588"
+   },
+   "fields": {
+    "Run_Title": "AR-INT-DF-CLM-0588 · Claim Intake",
+    "Agent": "Claim Intake",
+    "Trigger_Type": "Event",
+    "Trigger_Detail": "document.received",
+    "Started_At": "2026-08-10T07:21:00Z",
+    "Run_Outcome": "Done",
+    "Actions_Summary": "Read DF-CLM-0588.xlsx into 3 lines\nRead 3 lines\nLinked PRM-2026-0131\nStarted matching",
+    "Inputs_JSON": "{\"document\":\"DF-CLM-0588.xlsx\",\"partnerId\":\"rp-dunefresh\"}",
+    "Actions_JSON": "[\"Read 3 lines\",\"Linked PRM-2026-0131\",\"Started matching\"]",
+    "Records_Touched": 4,
+    "Record_Type": "Claim",
+    "Record_Id": {
+     "$kfId": {
+      "flow": "PG Claim",
+      "seedId": "DF-CLM-0588"
+     }
+    },
+    "Record_Number": "DF-CLM-0588",
+    "Policy_Values_Applied": "{\"minExtractionConfidence\":0.85}",
+    "Confidence": 0.99,
+    "Undo_Reference": "{\"kind\":\"void_claim\",\"target\":{\"kind\":\"claim\",\"id\":\"DF-CLM-0588\"}}",
+    "Undone": false,
+    "Idempotency_Key": "claim_intake:DF-CLM-0588",
+    "AI_Tag": "AI + rules",
+    "AI_Model": "gemini-3.8-flash"
+   }
+  },
+  {
+   "seedId": "AR-SET-DF-CLM-0588",
+   "source": "agentRuns",
+   "key": {
+    "Idempotency_Key": "straight_through_settler:DF-CLM-0588-L1"
+   },
+   "fields": {
+    "Run_Title": "AR-SET-DF-CLM-0588 · Straight-Through Settler",
+    "Agent": "Straight-Through Settler",
+    "Trigger_Type": "Event",
+    "Trigger_Detail": "line.matched",
+    "Started_At": "2026-08-10T22:10:00Z",
+    "Run_Outcome": "Done",
+    "Actions_Summary": "Settled AED 176,600 straight through\nSettled 3 lines\nDrafted credit note CN-2026-0401\nQueued the ERP posting",
+    "Inputs_JSON": "{\"claimId\":\"DF-CLM-0588\",\"lines\":3}",
+    "Actions_JSON": "[\"Settled 3 lines\",\"Drafted credit note CN-2026-0401\",\"Queued the ERP posting\"]",
+    "Records_Touched": 5,
+    "Record_Type": "Claim Line",
+    "Record_Id": {
+     "$kfId": {
+      "flow": "PG Claim Line",
+      "seedId": "DF-CLM-0588-L1"
+     }
+    },
+    "Record_Number": "DF-CLM-0588-L1",
+    "Policy_Values_Applied": "{\"minConfidence\":0.9,\"valueLimit\":150000,\"evidenceGate\":true}",
+    "Confidence": 1,
+    "Undo_Reference": "{\"kind\":\"reverse_settlement\",\"target\":{\"kind\":\"settlement\",\"id\":\"STL-2026-0301\"}}",
+    "Undone": false,
+    "Idempotency_Key": "straight_through_settler:DF-CLM-0588-L1",
+    "AI_Tag": "Rules"
+   }
+  },
+  {
+   "seedId": "AR-INT-DN-PG-2244",
+   "source": "agentRuns",
+   "key": {
+    "Idempotency_Key": "claim_intake:DN-PG-2244"
+   },
+   "fields": {
+    "Run_Title": "AR-INT-DN-PG-2244 · Claim Intake",
+    "Agent": "Claim Intake",
+    "Trigger_Type": "Event",
+    "Trigger_Detail": "document.received",
+    "Started_At": "2026-08-11T05:41:00Z",
+    "Run_Outcome": "Done",
+    "Actions_Summary": "Read DN-PG-2244.pdf into 1 lines\nRead 1 lines\nLinked PRM-2026-0142\nStarted matching",
+    "Inputs_JSON": "{\"document\":\"DN-PG-2244.pdf\",\"partnerId\":\"rp-palmgate\"}",
+    "Actions_JSON": "[\"Read 1 lines\",\"Linked PRM-2026-0142\",\"Started matching\"]",
+    "Records_Touched": 2,
+    "Record_Type": "Claim",
+    "Record_Id": {
+     "$kfId": {
+      "flow": "PG Claim",
+      "seedId": "DN-PG-2244"
+     }
+    },
+    "Record_Number": "DN-PG-2244",
+    "Policy_Values_Applied": "{\"minExtractionConfidence\":0.85}",
+    "Confidence": 0.96,
+    "Undo_Reference": "{\"kind\":\"void_claim\",\"target\":{\"kind\":\"claim\",\"id\":\"DN-PG-2244\"}}",
+    "Undone": false,
+    "Idempotency_Key": "claim_intake:DN-PG-2244",
+    "AI_Tag": "AI + rules",
+    "AI_Model": "gemini-3.8-flash"
+   }
+  },
+  {
+   "seedId": "AR-SET-DN-PG-2244",
+   "source": "agentRuns",
+   "key": {
+    "Idempotency_Key": "straight_through_settler:DN-PG-2244-L1"
+   },
+   "fields": {
+    "Run_Title": "AR-SET-DN-PG-2244 · Straight-Through Settler",
+    "Agent": "Straight-Through Settler",
+    "Trigger_Type": "Event",
+    "Trigger_Detail": "line.matched",
+    "Started_At": "2026-08-11T22:15:00Z",
+    "Run_Outcome": "Done",
+    "Actions_Summary": "Settled AED 22,800 straight through\nSettled 1 lines\nDrafted credit note CN-2026-0406\nQueued the ERP posting",
+    "Inputs_JSON": "{\"claimId\":\"DN-PG-2244\",\"lines\":1}",
+    "Actions_JSON": "[\"Settled 1 lines\",\"Drafted credit note CN-2026-0406\",\"Queued the ERP posting\"]",
+    "Records_Touched": 3,
+    "Record_Type": "Claim Line",
+    "Record_Id": {
+     "$kfId": {
+      "flow": "PG Claim Line",
+      "seedId": "DN-PG-2244-L1"
+     }
+    },
+    "Record_Number": "DN-PG-2244-L1",
+    "Policy_Values_Applied": "{\"minConfidence\":0.9,\"valueLimit\":150000,\"evidenceGate\":true}",
+    "Confidence": 1,
+    "Undo_Reference": "{\"kind\":\"reverse_settlement\",\"target\":{\"kind\":\"settlement\",\"id\":\"STL-2026-0306\"}}",
+    "Undone": false,
+    "Idempotency_Key": "straight_through_settler:DN-PG-2244-L1",
+    "AI_Tag": "Rules"
+   }
+  },
+  {
+   "seedId": "AR-PRP-CP-2026-011",
+   "source": "agentRuns",
+   "key": {
+    "Idempotency_Key": "principal_reporter:CP-2026-011"
+   },
+   "fields": {
+    "Run_Title": "AR-PRP-CP-2026-011 · Principal Reporter",
+    "Agent": "Principal Reporter",
+    "Trigger_Type": "Event",
+    "Trigger_Detail": "execution.completed",
+    "Started_At": "2026-08-11T23:00:00Z",
+    "Run_Outcome": "Done",
+    "Actions_Summary": "Drafted claim pack CP-2026-011 for the Claims Analyst to submit\nBuilt spend by mechanic\nCollected the evidence gallery\nDrafted the pack",
+    "Inputs_JSON": "{\"principalId\":\"pr-halden\",\"promotions\":1}",
+    "Actions_JSON": "[\"Built spend by mechanic\",\"Collected the evidence gallery\",\"Drafted the pack\"]",
+    "Records_Touched": 1,
+    "Record_Type": "Claim Pack",
+    "Record_Id": {
+     "$kfId": {
+      "flow": "PG Claim Pack",
+      "seedId": "CP-2026-011"
+     }
+    },
+    "Record_Number": "CP-2026-011",
+    "Policy_Values_Applied": "{\"minEvidenceCoverage\":0.9}",
+    "Escalated_To_Role": "Claims Analyst",
+    "Undo_Reference": "{\"kind\":\"discard_draft\",\"target\":{\"kind\":\"claimPack\",\"id\":\"CP-2026-011\"}}",
+    "Undone": false,
+    "Idempotency_Key": "principal_reporter:CP-2026-011",
+    "AI_Tag": "AI + rules",
+    "AI_Model": "gemini-3.8-flash"
+   }
+  },
+  {
+   "seedId": "AR-PRP-CP-2026-012",
+   "source": "agentRuns",
+   "key": {
+    "Idempotency_Key": "principal_reporter:CP-2026-012"
+   },
+   "fields": {
+    "Run_Title": "AR-PRP-CP-2026-012 · Principal Reporter",
+    "Agent": "Principal Reporter",
+    "Trigger_Type": "Event",
+    "Trigger_Detail": "execution.completed",
+    "Started_At": "2026-08-20T23:00:00Z",
+    "Run_Outcome": "Done",
+    "Actions_Summary": "Drafted claim pack CP-2026-012 for the Claims Analyst to submit\nBuilt spend by mechanic\nCollected the evidence gallery\nDrafted the pack",
+    "Inputs_JSON": "{\"principalId\":\"pr-orchardline\",\"promotions\":1}",
+    "Actions_JSON": "[\"Built spend by mechanic\",\"Collected the evidence gallery\",\"Drafted the pack\"]",
+    "Records_Touched": 1,
+    "Record_Type": "Claim Pack",
+    "Record_Id": {
+     "$kfId": {
+      "flow": "PG Claim Pack",
+      "seedId": "CP-2026-012"
+     }
+    },
+    "Record_Number": "CP-2026-012",
+    "Policy_Values_Applied": "{\"minEvidenceCoverage\":0.9}",
+    "Escalated_To_Role": "Claims Analyst",
+    "Undo_Reference": "{\"kind\":\"discard_draft\",\"target\":{\"kind\":\"claimPack\",\"id\":\"CP-2026-012\"}}",
+    "Undone": false,
+    "Idempotency_Key": "principal_reporter:CP-2026-012",
+    "AI_Tag": "AI + rules",
+    "AI_Model": "gemini-3.8-flash"
+   }
+  },
+  {
+   "seedId": "AR-INT-DF-CLM-0590",
+   "source": "agentRuns",
+   "key": {
+    "Idempotency_Key": "claim_intake:DF-CLM-0590"
+   },
+   "fields": {
+    "Run_Title": "AR-INT-DF-CLM-0590 · Claim Intake",
+    "Agent": "Claim Intake",
+    "Trigger_Type": "Event",
+    "Trigger_Detail": "document.received",
+    "Started_At": "2026-08-25T10:11:00Z",
+    "Run_Outcome": "Done",
+    "Actions_Summary": "Read DF-CLM-0590.xlsx into 3 lines\nRead 3 lines\nLinked PRM-2026-0135\nStarted matching",
+    "Inputs_JSON": "{\"document\":\"DF-CLM-0590.xlsx\",\"partnerId\":\"rp-dunefresh\"}",
+    "Actions_JSON": "[\"Read 3 lines\",\"Linked PRM-2026-0135\",\"Started matching\"]",
+    "Records_Touched": 4,
+    "Record_Type": "Claim",
+    "Record_Id": {
+     "$kfId": {
+      "flow": "PG Claim",
+      "seedId": "DF-CLM-0590"
+     }
+    },
+    "Record_Number": "DF-CLM-0590",
+    "Policy_Values_Applied": "{\"minExtractionConfidence\":0.85}",
+    "Confidence": 0.98,
+    "Undo_Reference": "{\"kind\":\"void_claim\",\"target\":{\"kind\":\"claim\",\"id\":\"DF-CLM-0590\"}}",
+    "Undone": false,
+    "Idempotency_Key": "claim_intake:DF-CLM-0590",
+    "AI_Tag": "AI + rules",
+    "AI_Model": "gemini-3.8-flash"
+   }
+  },
+  {
+   "seedId": "AR-EXC-DF-CLM-0590-L2",
+   "source": "agentRuns",
+   "key": {
+    "Idempotency_Key": "exception_worker:DF-CLM-0590-L2"
+   },
+   "fields": {
+    "Run_Title": "AR-EXC-DF-CLM-0590-L2 · Exception Queue Worker",
+    "Agent": "Exception Queue Worker",
+    "Trigger_Type": "Event",
+    "Trigger_Detail": "line.failed_match",
+    "Started_At": "2026-08-25T14:10:40Z",
+    "Run_Outcome": "Escalated",
+    "Actions_Summary": "Unresolved line escalated to the Claims Analyst\nRe-checked with widened tolerance\nStill unresolved\nWrote a reasoned note",
+    "Inputs_JSON": "{\"claimLineId\":\"DF-CLM-0590-L2\"}",
+    "Actions_JSON": "[\"Re-checked with widened tolerance\",\"Still unresolved\",\"Wrote a reasoned note\"]",
+    "Records_Touched": 1,
+    "Record_Type": "Claim Line",
+    "Record_Id": {
+     "$kfId": {
+      "flow": "PG Claim Line",
+      "seedId": "DF-CLM-0590-L2"
+     }
+    },
+    "Record_Number": "DF-CLM-0590-L2",
+    "Policy_Values_Applied": "{\"widenedTolerancePct\":0.03}",
+    "Confidence": 0.62,
+    "Escalated_To_Role": "Claims Analyst",
+    "Undone": false,
+    "Idempotency_Key": "exception_worker:DF-CLM-0590-L2",
+    "AI_Tag": "AI + rules",
+    "AI_Model": "gemini-3.8-flash"
+   }
+  },
+  {
+   "seedId": "AR-INT-DN-PG-2263",
+   "source": "agentRuns",
+   "key": {
+    "Idempotency_Key": "claim_intake:DN-PG-2263"
+   },
+   "fields": {
+    "Run_Title": "AR-INT-DN-PG-2263 · Claim Intake",
+    "Agent": "Claim Intake",
+    "Trigger_Type": "Event",
+    "Trigger_Detail": "document.received",
+    "Started_At": "2026-08-28T12:01:00Z",
+    "Run_Outcome": "Done",
+    "Actions_Summary": "Read DN-PG-2263.pdf into 3 lines\nRead 3 lines\nLinked PRM-2026-0137\nStarted matching",
+    "Inputs_JSON": "{\"document\":\"DN-PG-2263.pdf\",\"partnerId\":\"rp-palmgate\"}",
+    "Actions_JSON": "[\"Read 3 lines\",\"Linked PRM-2026-0137\",\"Started matching\"]",
+    "Records_Touched": 4,
+    "Record_Type": "Claim",
+    "Record_Id": {
+     "$kfId": {
+      "flow": "PG Claim",
+      "seedId": "DN-PG-2263"
+     }
+    },
+    "Record_Number": "DN-PG-2263",
+    "Policy_Values_Applied": "{\"minExtractionConfidence\":0.85}",
+    "Confidence": 0.93,
+    "Undo_Reference": "{\"kind\":\"void_claim\",\"target\":{\"kind\":\"claim\",\"id\":\"DN-PG-2263\"}}",
+    "Undone": false,
+    "Idempotency_Key": "claim_intake:DN-PG-2263",
+    "AI_Tag": "AI + rules",
+    "AI_Model": "gemini-3.8-flash"
+   }
+  },
+  {
+   "seedId": "AR-EXC-DN-PG-2263-L1",
+   "source": "agentRuns",
+   "key": {
+    "Idempotency_Key": "exception_worker:DN-PG-2263-L1"
+   },
+   "fields": {
+    "Run_Title": "AR-EXC-DN-PG-2263-L1 · Exception Queue Worker",
+    "Agent": "Exception Queue Worker",
+    "Trigger_Type": "Event",
+    "Trigger_Detail": "line.failed_match",
+    "Started_At": "2026-08-28T16:00:40Z",
+    "Run_Outcome": "Escalated",
+    "Actions_Summary": "Unresolved line escalated to the Claims Analyst\nRe-checked with widened tolerance\nStill unresolved\nWrote a reasoned note",
+    "Inputs_JSON": "{\"claimLineId\":\"DN-PG-2263-L1\"}",
+    "Actions_JSON": "[\"Re-checked with widened tolerance\",\"Still unresolved\",\"Wrote a reasoned note\"]",
+    "Records_Touched": 1,
+    "Record_Type": "Claim Line",
+    "Record_Id": {
+     "$kfId": {
+      "flow": "PG Claim Line",
+      "seedId": "DN-PG-2263-L1"
+     }
+    },
+    "Record_Number": "DN-PG-2263-L1",
+    "Policy_Values_Applied": "{\"widenedTolerancePct\":0.03}",
+    "Confidence": 0.62,
+    "Escalated_To_Role": "Claims Analyst",
+    "Undone": false,
+    "Idempotency_Key": "exception_worker:DN-PG-2263-L1",
+    "AI_Tag": "AI + rules",
+    "AI_Model": "gemini-3.8-flash"
+   }
+  },
+  {
+   "seedId": "AR-SET-DN-PG-2263",
+   "source": "agentRuns",
+   "key": {
+    "Idempotency_Key": "straight_through_settler:DN-PG-2263-L2"
+   },
+   "fields": {
+    "Run_Title": "AR-SET-DN-PG-2263 · Straight-Through Settler",
+    "Agent": "Straight-Through Settler",
+    "Trigger_Type": "Event",
+    "Trigger_Detail": "line.matched",
+    "Started_At": "2026-08-28T22:05:00Z",
+    "Run_Outcome": "Done",
+    "Actions_Summary": "Settled AED 78,750 straight through\nSettled 2 lines\nDrafted credit note CN-2026-0411\nQueued the ERP posting",
+    "Inputs_JSON": "{\"claimId\":\"DN-PG-2263\",\"lines\":2}",
+    "Actions_JSON": "[\"Settled 2 lines\",\"Drafted credit note CN-2026-0411\",\"Queued the ERP posting\"]",
+    "Records_Touched": 4,
+    "Record_Type": "Claim Line",
+    "Record_Id": {
+     "$kfId": {
+      "flow": "PG Claim Line",
+      "seedId": "DN-PG-2263-L2"
+     }
+    },
+    "Record_Number": "DN-PG-2263-L2",
+    "Policy_Values_Applied": "{\"minConfidence\":0.9,\"valueLimit\":150000,\"evidenceGate\":true}",
+    "Confidence": 1,
+    "Undo_Reference": "{\"kind\":\"reverse_settlement\",\"target\":{\"kind\":\"settlement\",\"id\":\"STL-2026-0311\"}}",
+    "Undone": false,
+    "Idempotency_Key": "straight_through_settler:DN-PG-2263-L2",
+    "AI_Tag": "Rules"
+   }
+  },
+  {
+   "seedId": "AR-PRP-CP-2026-013",
+   "source": "agentRuns",
+   "key": {
+    "Idempotency_Key": "principal_reporter:CP-2026-013"
+   },
+   "fields": {
+    "Run_Title": "AR-PRP-CP-2026-013 · Principal Reporter",
+    "Agent": "Principal Reporter",
+    "Trigger_Type": "Event",
+    "Trigger_Detail": "execution.completed",
+    "Started_At": "2026-09-05T23:00:00Z",
+    "Run_Outcome": "Done",
+    "Actions_Summary": "Drafted claim pack CP-2026-013 for the Claims Analyst to submit\nBuilt spend by mechanic\nCollected the evidence gallery\nDrafted the pack",
+    "Inputs_JSON": "{\"principalId\":\"pr-verdalia\",\"promotions\":1}",
+    "Actions_JSON": "[\"Built spend by mechanic\",\"Collected the evidence gallery\",\"Drafted the pack\"]",
+    "Records_Touched": 1,
+    "Record_Type": "Claim Pack",
+    "Record_Id": {
+     "$kfId": {
+      "flow": "PG Claim Pack",
+      "seedId": "CP-2026-013"
+     }
+    },
+    "Record_Number": "CP-2026-013",
+    "Policy_Values_Applied": "{\"minEvidenceCoverage\":0.9}",
+    "Escalated_To_Role": "Claims Analyst",
+    "Undo_Reference": "{\"kind\":\"discard_draft\",\"target\":{\"kind\":\"claimPack\",\"id\":\"CP-2026-013\"}}",
+    "Undone": false,
+    "Idempotency_Key": "principal_reporter:CP-2026-013",
+    "AI_Tag": "AI + rules",
+    "AI_Model": "gemini-3.8-flash"
+   }
+  },
+  {
+   "seedId": "AR-INT-SQ-DN-3290",
+   "source": "agentRuns",
+   "key": {
+    "Idempotency_Key": "claim_intake:SQ-DN-3290"
+   },
+   "fields": {
+    "Run_Title": "AR-INT-SQ-DN-3290 · Claim Intake",
+    "Agent": "Claim Intake",
+    "Trigger_Type": "Event",
+    "Trigger_Detail": "document.received",
+    "Started_At": "2026-09-15T08:31:00Z",
+    "Run_Outcome": "Done",
+    "Actions_Summary": "Read SQ-DN-3290.jpg into 1 lines\nRead 1 lines\nLinked PRM-2026-0145\nStarted matching",
+    "Inputs_JSON": "{\"document\":\"SQ-DN-3290.jpg\",\"partnerId\":\"rp-souqline\"}",
+    "Actions_JSON": "[\"Read 1 lines\",\"Linked PRM-2026-0145\",\"Started matching\"]",
+    "Records_Touched": 2,
+    "Record_Type": "Claim",
+    "Record_Id": {
+     "$kfId": {
+      "flow": "PG Claim",
+      "seedId": "SQ-DN-3290"
+     }
+    },
+    "Record_Number": "SQ-DN-3290",
+    "Policy_Values_Applied": "{\"minExtractionConfidence\":0.85}",
+    "Confidence": 0.9,
+    "Undo_Reference": "{\"kind\":\"void_claim\",\"target\":{\"kind\":\"claim\",\"id\":\"SQ-DN-3290\"}}",
+    "Undone": false,
+    "Idempotency_Key": "claim_intake:SQ-DN-3290",
+    "AI_Tag": "AI + rules",
+    "AI_Model": "gemini-3.8-flash"
+   }
+  },
+  {
+   "seedId": "AR-EXC-SQ-DN-3290-L1",
+   "source": "agentRuns",
+   "key": {
+    "Idempotency_Key": "exception_worker:SQ-DN-3290-L1"
+   },
+   "fields": {
+    "Run_Title": "AR-EXC-SQ-DN-3290-L1 · Exception Queue Worker",
+    "Agent": "Exception Queue Worker",
+    "Trigger_Type": "Event",
+    "Trigger_Detail": "line.failed_match",
+    "Started_At": "2026-09-15T12:30:40Z",
+    "Run_Outcome": "Escalated",
+    "Actions_Summary": "Unresolved line escalated to the Claims Analyst\nRe-checked with widened tolerance\nStill unresolved\nWrote a reasoned note",
+    "Inputs_JSON": "{\"claimLineId\":\"SQ-DN-3290-L1\"}",
+    "Actions_JSON": "[\"Re-checked with widened tolerance\",\"Still unresolved\",\"Wrote a reasoned note\"]",
+    "Records_Touched": 1,
+    "Record_Type": "Claim Line",
+    "Record_Id": {
+     "$kfId": {
+      "flow": "PG Claim Line",
+      "seedId": "SQ-DN-3290-L1"
+     }
+    },
+    "Record_Number": "SQ-DN-3290-L1",
+    "Policy_Values_Applied": "{\"widenedTolerancePct\":0.03}",
+    "Confidence": 0.62,
+    "Escalated_To_Role": "Claims Analyst",
+    "Undone": false,
+    "Idempotency_Key": "exception_worker:SQ-DN-3290-L1",
+    "AI_Tag": "AI + rules",
+    "AI_Model": "gemini-3.8-flash"
+   }
+  },
+  {
+   "seedId": "AR-INT-DN-PG-2291",
+   "source": "agentRuns",
+   "key": {
+    "Idempotency_Key": "claim_intake:DN-PG-2291"
+   },
+   "fields": {
+    "Run_Title": "AR-INT-DN-PG-2291 · Claim Intake",
+    "Agent": "Claim Intake",
+    "Trigger_Type": "Event",
+    "Trigger_Detail": "document.received",
+    "Started_At": "2026-09-23T18:15:00Z",
+    "Run_Outcome": "Done",
+    "Actions_Summary": "Read DN-PG-2291.pdf into 5 lines\nRead 5 lines\nLinked PRM-2026-0142\nStarted matching",
+    "Inputs_JSON": "{\"document\":\"DN-PG-2291.pdf\",\"partnerId\":\"rp-palmgate\"}",
+    "Actions_JSON": "[\"Read 5 lines\",\"Linked PRM-2026-0142\",\"Started matching\"]",
+    "Records_Touched": 6,
+    "Record_Type": "Claim",
+    "Record_Id": {
+     "$kfId": {
+      "flow": "PG Claim",
+      "seedId": "DN-PG-2291"
+     }
+    },
+    "Record_Number": "DN-PG-2291",
+    "Policy_Values_Applied": "{\"minExtractionConfidence\":0.85}",
+    "Confidence": 0.94,
+    "Undo_Reference": "{\"kind\":\"void_claim\",\"target\":{\"kind\":\"claim\",\"id\":\"DN-PG-2291\"}}",
+    "Undone": false,
+    "Idempotency_Key": "claim_intake:DN-PG-2291",
+    "AI_Tag": "AI + rules",
+    "AI_Model": "gemini-3.8-flash"
+   }
+  },
+  {
+   "seedId": "AR-INT-DF-CLM-0612",
+   "source": "agentRuns",
+   "key": {
+    "Idempotency_Key": "claim_intake:DF-CLM-0612"
+   },
+   "fields": {
+    "Run_Title": "AR-INT-DF-CLM-0612 · Claim Intake",
+    "Agent": "Claim Intake",
+    "Trigger_Type": "Event",
+    "Trigger_Detail": "document.received",
+    "Started_At": "2026-09-23T19:03:00Z",
+    "Run_Outcome": "Done",
+    "Actions_Summary": "Read DF-CLM-0612.xlsx into 1 lines\nRead 1 lines\nLinked PRM-2026-0147\nStarted matching",
+    "Inputs_JSON": "{\"document\":\"DF-CLM-0612.xlsx\",\"partnerId\":\"rp-dunefresh\"}",
+    "Actions_JSON": "[\"Read 1 lines\",\"Linked PRM-2026-0147\",\"Started matching\"]",
+    "Records_Touched": 2,
+    "Record_Type": "Claim",
+    "Record_Id": {
+     "$kfId": {
+      "flow": "PG Claim",
+      "seedId": "DF-CLM-0612"
+     }
+    },
+    "Record_Number": "DF-CLM-0612",
+    "Policy_Values_Applied": "{\"minExtractionConfidence\":0.85}",
+    "Confidence": 0.99,
+    "Undo_Reference": "{\"kind\":\"void_claim\",\"target\":{\"kind\":\"claim\",\"id\":\"DF-CLM-0612\"}}",
+    "Undone": false,
+    "Idempotency_Key": "claim_intake:DF-CLM-0612",
+    "AI_Tag": "AI + rules",
+    "AI_Model": "gemini-3.8-flash"
+   }
+  },
+  {
+   "seedId": "AR-INT-DF-CLM-0613",
+   "source": "agentRuns",
+   "key": {
+    "Idempotency_Key": "claim_intake:DF-CLM-0613"
+   },
+   "fields": {
+    "Run_Title": "AR-INT-DF-CLM-0613 · Claim Intake",
+    "Agent": "Claim Intake",
+    "Trigger_Type": "Event",
+    "Trigger_Detail": "document.received",
+    "Started_At": "2026-09-23T19:06:00Z",
+    "Run_Outcome": "Done",
+    "Actions_Summary": "Read DF-CLM-0613.xlsx into 1 lines\nRead 1 lines\nLinked PRM-2026-0144\nStarted matching",
+    "Inputs_JSON": "{\"document\":\"DF-CLM-0613.xlsx\",\"partnerId\":\"rp-dunefresh\"}",
+    "Actions_JSON": "[\"Read 1 lines\",\"Linked PRM-2026-0144\",\"Started matching\"]",
+    "Records_Touched": 2,
+    "Record_Type": "Claim",
+    "Record_Id": {
+     "$kfId": {
+      "flow": "PG Claim",
+      "seedId": "DF-CLM-0613"
+     }
+    },
+    "Record_Number": "DF-CLM-0613",
+    "Policy_Values_Applied": "{\"minExtractionConfidence\":0.85}",
+    "Confidence": 0.99,
+    "Undo_Reference": "{\"kind\":\"void_claim\",\"target\":{\"kind\":\"claim\",\"id\":\"DF-CLM-0613\"}}",
+    "Undone": false,
+    "Idempotency_Key": "claim_intake:DF-CLM-0613",
+    "AI_Tag": "AI + rules",
+    "AI_Model": "gemini-3.8-flash"
+   }
+  },
+  {
+   "seedId": "AR-INT-SQ-DN-3307",
+   "source": "agentRuns",
+   "key": {
+    "Idempotency_Key": "claim_intake:SQ-DN-3307"
+   },
+   "fields": {
+    "Run_Title": "AR-INT-SQ-DN-3307 · Claim Intake",
+    "Agent": "Claim Intake",
+    "Trigger_Type": "Event",
+    "Trigger_Detail": "document.received",
+    "Started_At": "2026-09-23T19:41:00Z",
+    "Run_Outcome": "Done",
+    "Actions_Summary": "Read SQ-DN-3307.jpg into 2 lines\nRead 2 lines\nLinked PRM-2026-0145\nStarted matching",
+    "Inputs_JSON": "{\"document\":\"SQ-DN-3307.jpg\",\"partnerId\":\"rp-souqline\"}",
+    "Actions_JSON": "[\"Read 2 lines\",\"Linked PRM-2026-0145\",\"Started matching\"]",
+    "Records_Touched": 3,
+    "Record_Type": "Claim",
+    "Record_Id": {
+     "$kfId": {
+      "flow": "PG Claim",
+      "seedId": "SQ-DN-3307"
+     }
+    },
+    "Record_Number": "SQ-DN-3307",
+    "Policy_Values_Applied": "{\"minExtractionConfidence\":0.85}",
+    "Confidence": 0.91,
+    "Undo_Reference": "{\"kind\":\"void_claim\",\"target\":{\"kind\":\"claim\",\"id\":\"SQ-DN-3307\"}}",
+    "Undone": false,
+    "Idempotency_Key": "claim_intake:SQ-DN-3307",
+    "AI_Tag": "AI + rules",
+    "AI_Model": "gemini-3.8-flash"
+   }
+  },
+  {
+   "seedId": "AR-INT-DF-CLM-0614",
+   "source": "agentRuns",
+   "key": {
+    "Idempotency_Key": "claim_intake:DF-CLM-0614"
+   },
+   "fields": {
+    "Run_Title": "AR-INT-DF-CLM-0614 · Claim Intake",
+    "Agent": "Claim Intake",
+    "Trigger_Type": "Event",
+    "Trigger_Detail": "document.received",
+    "Started_At": "2026-09-23T20:11:00Z",
+    "Run_Outcome": "Done",
+    "Actions_Summary": "Read DF-CLM-0614.xlsx into 1 lines\nRead 1 lines\nLinked PRM-2026-0144\nStarted matching",
+    "Inputs_JSON": "{\"document\":\"DF-CLM-0614.xlsx\",\"partnerId\":\"rp-dunefresh\"}",
+    "Actions_JSON": "[\"Read 1 lines\",\"Linked PRM-2026-0144\",\"Started matching\"]",
+    "Records_Touched": 2,
+    "Record_Type": "Claim",
+    "Record_Id": {
+     "$kfId": {
+      "flow": "PG Claim",
+      "seedId": "DF-CLM-0614"
+     }
+    },
+    "Record_Number": "DF-CLM-0614",
+    "Policy_Values_Applied": "{\"minExtractionConfidence\":0.85}",
+    "Confidence": 0.98,
+    "Undo_Reference": "{\"kind\":\"void_claim\",\"target\":{\"kind\":\"claim\",\"id\":\"DF-CLM-0614\"}}",
+    "Undone": false,
+    "Idempotency_Key": "claim_intake:DF-CLM-0614",
+    "AI_Tag": "AI + rules",
+    "AI_Model": "gemini-3.8-flash"
+   }
+  },
+  {
+   "seedId": "AR-INT-DF-CLM-0615",
+   "source": "agentRuns",
+   "key": {
+    "Idempotency_Key": "claim_intake:DF-CLM-0615"
+   },
+   "fields": {
+    "Run_Title": "AR-INT-DF-CLM-0615 · Claim Intake",
+    "Agent": "Claim Intake",
+    "Trigger_Type": "Event",
+    "Trigger_Detail": "document.received",
+    "Started_At": "2026-09-23T20:13:00Z",
+    "Run_Outcome": "Done",
+    "Actions_Summary": "Read DF-CLM-0615.xlsx into 1 lines\nRead 1 lines\nLinked PRM-2026-0147\nStarted matching",
+    "Inputs_JSON": "{\"document\":\"DF-CLM-0615.xlsx\",\"partnerId\":\"rp-dunefresh\"}",
+    "Actions_JSON": "[\"Read 1 lines\",\"Linked PRM-2026-0147\",\"Started matching\"]",
+    "Records_Touched": 2,
+    "Record_Type": "Claim",
+    "Record_Id": {
+     "$kfId": {
+      "flow": "PG Claim",
+      "seedId": "DF-CLM-0615"
+     }
+    },
+    "Record_Number": "DF-CLM-0615",
+    "Policy_Values_Applied": "{\"minExtractionConfidence\":0.85}",
+    "Confidence": 0.99,
+    "Undo_Reference": "{\"kind\":\"void_claim\",\"target\":{\"kind\":\"claim\",\"id\":\"DF-CLM-0615\"}}",
+    "Undone": false,
+    "Idempotency_Key": "claim_intake:DF-CLM-0615",
+    "AI_Tag": "AI + rules",
+    "AI_Model": "gemini-3.8-flash"
+   }
+  },
+  {
+   "seedId": "AR-SET-DN-PG-2291",
+   "source": "agentRuns",
+   "key": {
+    "Idempotency_Key": "straight_through_settler:DN-PG-2291-L1"
+   },
+   "fields": {
+    "Run_Title": "AR-SET-DN-PG-2291 · Straight-Through Settler",
+    "Agent": "Straight-Through Settler",
+    "Trigger_Type": "Event",
+    "Trigger_Detail": "line.matched",
+    "Started_At": "2026-09-23T22:05:00Z",
+    "Run_Outcome": "Done",
+    "Actions_Summary": "Settled AED 277,400 straight through\nSettled 3 lines\nDrafted credit note CN-2026-0418\nQueued the ERP posting",
+    "Inputs_JSON": "{\"claimId\":\"DN-PG-2291\",\"lines\":3}",
+    "Actions_JSON": "[\"Settled 3 lines\",\"Drafted credit note CN-2026-0418\",\"Queued the ERP posting\"]",
+    "Records_Touched": 5,
+    "Record_Type": "Claim Line",
+    "Record_Id": {
+     "$kfId": {
+      "flow": "PG Claim Line",
+      "seedId": "DN-PG-2291-L1"
+     }
+    },
+    "Record_Number": "DN-PG-2291-L1",
+    "Policy_Values_Applied": "{\"minConfidence\":0.9,\"valueLimit\":150000,\"evidenceGate\":true}",
+    "Confidence": 1,
+    "Undo_Reference": "{\"kind\":\"reverse_settlement\",\"target\":{\"kind\":\"settlement\",\"id\":\"STL-2026-0318\"}}",
+    "Undone": false,
+    "Idempotency_Key": "straight_through_settler:DN-PG-2291-L1",
+    "AI_Tag": "Rules"
+   }
+  },
+  {
+   "seedId": "AR-SET-DF-CLM-0612",
+   "source": "agentRuns",
+   "key": {
+    "Idempotency_Key": "straight_through_settler:DF-CLM-0612-L1"
+   },
+   "fields": {
+    "Run_Title": "AR-SET-DF-CLM-0612 · Straight-Through Settler",
+    "Agent": "Straight-Through Settler",
+    "Trigger_Type": "Event",
+    "Trigger_Detail": "line.matched",
+    "Started_At": "2026-09-23T22:07:00Z",
+    "Run_Outcome": "Done",
+    "Actions_Summary": "Settled AED 48,300 straight through\nSettled 1 lines\nDrafted credit note CN-2026-0419\nQueued the ERP posting",
+    "Inputs_JSON": "{\"claimId\":\"DF-CLM-0612\",\"lines\":1}",
+    "Actions_JSON": "[\"Settled 1 lines\",\"Drafted credit note CN-2026-0419\",\"Queued the ERP posting\"]",
+    "Records_Touched": 3,
+    "Record_Type": "Claim Line",
+    "Record_Id": {
+     "$kfId": {
+      "flow": "PG Claim Line",
+      "seedId": "DF-CLM-0612-L1"
+     }
+    },
+    "Record_Number": "DF-CLM-0612-L1",
+    "Policy_Values_Applied": "{\"minConfidence\":0.9,\"valueLimit\":150000,\"evidenceGate\":true}",
+    "Confidence": 1,
+    "Undo_Reference": "{\"kind\":\"reverse_settlement\",\"target\":{\"kind\":\"settlement\",\"id\":\"STL-2026-0319\"}}",
+    "Undone": false,
+    "Idempotency_Key": "straight_through_settler:DF-CLM-0612-L1",
+    "AI_Tag": "Rules"
+   }
+  },
+  {
+   "seedId": "AR-SET-DF-CLM-0613",
+   "source": "agentRuns",
+   "key": {
+    "Idempotency_Key": "straight_through_settler:DF-CLM-0613-L1"
+   },
+   "fields": {
+    "Run_Title": "AR-SET-DF-CLM-0613 · Straight-Through Settler",
+    "Agent": "Straight-Through Settler",
+    "Trigger_Type": "Event",
+    "Trigger_Detail": "line.matched",
+    "Started_At": "2026-09-23T22:08:00Z",
+    "Run_Outcome": "Done",
+    "Actions_Summary": "Settled AED 30,600 straight through\nSettled 1 lines\nDrafted credit note CN-2026-0420\nQueued the ERP posting",
+    "Inputs_JSON": "{\"claimId\":\"DF-CLM-0613\",\"lines\":1}",
+    "Actions_JSON": "[\"Settled 1 lines\",\"Drafted credit note CN-2026-0420\",\"Queued the ERP posting\"]",
+    "Records_Touched": 3,
+    "Record_Type": "Claim Line",
+    "Record_Id": {
+     "$kfId": {
+      "flow": "PG Claim Line",
+      "seedId": "DF-CLM-0613-L1"
+     }
+    },
+    "Record_Number": "DF-CLM-0613-L1",
+    "Policy_Values_Applied": "{\"minConfidence\":0.9,\"valueLimit\":150000,\"evidenceGate\":true}",
+    "Confidence": 1,
+    "Undo_Reference": "{\"kind\":\"reverse_settlement\",\"target\":{\"kind\":\"settlement\",\"id\":\"STL-2026-0320\"}}",
+    "Undone": false,
+    "Idempotency_Key": "straight_through_settler:DF-CLM-0613-L1",
+    "AI_Tag": "Rules"
+   }
+  },
+  {
+   "seedId": "AR-SET-SQ-DN-3307",
+   "source": "agentRuns",
+   "key": {
+    "Idempotency_Key": "straight_through_settler:SQ-DN-3307-L1"
+   },
+   "fields": {
+    "Run_Title": "AR-SET-SQ-DN-3307 · Straight-Through Settler",
+    "Agent": "Straight-Through Settler",
+    "Trigger_Type": "Event",
+    "Trigger_Detail": "line.matched",
+    "Started_At": "2026-09-23T22:10:00Z",
+    "Run_Outcome": "Done",
+    "Actions_Summary": "Settled AED 54,400 straight through\nSettled 2 lines\nDrafted credit note CN-2026-0421\nQueued the ERP posting",
+    "Inputs_JSON": "{\"claimId\":\"SQ-DN-3307\",\"lines\":2}",
+    "Actions_JSON": "[\"Settled 2 lines\",\"Drafted credit note CN-2026-0421\",\"Queued the ERP posting\"]",
+    "Records_Touched": 4,
+    "Record_Type": "Claim Line",
+    "Record_Id": {
+     "$kfId": {
+      "flow": "PG Claim Line",
+      "seedId": "SQ-DN-3307-L1"
+     }
+    },
+    "Record_Number": "SQ-DN-3307-L1",
+    "Policy_Values_Applied": "{\"minConfidence\":0.9,\"valueLimit\":150000,\"evidenceGate\":true}",
+    "Confidence": 1,
+    "Undo_Reference": "{\"kind\":\"reverse_settlement\",\"target\":{\"kind\":\"settlement\",\"id\":\"STL-2026-0321\"}}",
+    "Undone": false,
+    "Idempotency_Key": "straight_through_settler:SQ-DN-3307-L1",
+    "AI_Tag": "Rules"
+   }
+  },
+  {
+   "seedId": "AR-SET-DF-CLM-0614",
+   "source": "agentRuns",
+   "key": {
+    "Idempotency_Key": "straight_through_settler:DF-CLM-0614-L1"
+   },
+   "fields": {
+    "Run_Title": "AR-SET-DF-CLM-0614 · Straight-Through Settler",
+    "Agent": "Straight-Through Settler",
+    "Trigger_Type": "Event",
+    "Trigger_Detail": "line.matched",
+    "Started_At": "2026-09-23T22:12:00Z",
+    "Run_Outcome": "Done",
+    "Actions_Summary": "Settled AED 34,500 straight through\nSettled 1 lines\nDrafted credit note CN-2026-0422\nQueued the ERP posting",
+    "Inputs_JSON": "{\"claimId\":\"DF-CLM-0614\",\"lines\":1}",
+    "Actions_JSON": "[\"Settled 1 lines\",\"Drafted credit note CN-2026-0422\",\"Queued the ERP posting\"]",
+    "Records_Touched": 3,
+    "Record_Type": "Claim Line",
+    "Record_Id": {
+     "$kfId": {
+      "flow": "PG Claim Line",
+      "seedId": "DF-CLM-0614-L1"
+     }
+    },
+    "Record_Number": "DF-CLM-0614-L1",
+    "Policy_Values_Applied": "{\"minConfidence\":0.9,\"valueLimit\":150000,\"evidenceGate\":true}",
+    "Confidence": 1,
+    "Undo_Reference": "{\"kind\":\"reverse_settlement\",\"target\":{\"kind\":\"settlement\",\"id\":\"STL-2026-0322\"}}",
+    "Undone": false,
+    "Idempotency_Key": "straight_through_settler:DF-CLM-0614-L1",
+    "AI_Tag": "Rules"
+   }
+  },
+  {
+   "seedId": "AR-SET-DF-CLM-0615",
+   "source": "agentRuns",
+   "key": {
+    "Idempotency_Key": "straight_through_settler:DF-CLM-0615-L1"
+   },
+   "fields": {
+    "Run_Title": "AR-SET-DF-CLM-0615 · Straight-Through Settler",
+    "Agent": "Straight-Through Settler",
+    "Trigger_Type": "Event",
+    "Trigger_Detail": "line.matched",
+    "Started_At": "2026-09-23T22:13:00Z",
+    "Run_Outcome": "Done",
+    "Actions_Summary": "Settled AED 40,800 straight through\nSettled 1 lines\nDrafted credit note CN-2026-0423\nQueued the ERP posting",
+    "Inputs_JSON": "{\"claimId\":\"DF-CLM-0615\",\"lines\":1}",
+    "Actions_JSON": "[\"Settled 1 lines\",\"Drafted credit note CN-2026-0423\",\"Queued the ERP posting\"]",
+    "Records_Touched": 3,
+    "Record_Type": "Claim Line",
+    "Record_Id": {
+     "$kfId": {
+      "flow": "PG Claim Line",
+      "seedId": "DF-CLM-0615-L1"
+     }
+    },
+    "Record_Number": "DF-CLM-0615-L1",
+    "Policy_Values_Applied": "{\"minConfidence\":0.9,\"valueLimit\":150000,\"evidenceGate\":true}",
+    "Confidence": 1,
+    "Undo_Reference": "{\"kind\":\"reverse_settlement\",\"target\":{\"kind\":\"settlement\",\"id\":\"STL-2026-0323\"}}",
+    "Undone": false,
+    "Idempotency_Key": "straight_through_settler:DF-CLM-0615-L1",
+    "AI_Tag": "Rules"
+   }
+  },
+  {
+   "seedId": "AR-EXC-DN-PG-2291-L4",
+   "source": "agentRuns",
+   "key": {
+    "Idempotency_Key": "exception_worker:DN-PG-2291-L4"
+   },
+   "fields": {
+    "Run_Title": "AR-EXC-DN-PG-2291-L4 · Exception Queue Worker",
+    "Agent": "Exception Queue Worker",
+    "Trigger_Type": "Event",
+    "Trigger_Detail": "line.failed_match",
+    "Started_At": "2026-09-23T22:14:40Z",
+    "Run_Outcome": "Escalated",
+    "Actions_Summary": "Unresolved line escalated to the Claims Analyst\nRe-checked with widened tolerance\nStill unresolved\nWrote a reasoned note",
+    "Inputs_JSON": "{\"claimLineId\":\"DN-PG-2291-L4\"}",
+    "Actions_JSON": "[\"Re-checked with widened tolerance\",\"Still unresolved\",\"Wrote a reasoned note\"]",
+    "Records_Touched": 1,
+    "Record_Type": "Claim Line",
+    "Record_Id": {
+     "$kfId": {
+      "flow": "PG Claim Line",
+      "seedId": "DN-PG-2291-L4"
+     }
+    },
+    "Record_Number": "DN-PG-2291-L4",
+    "Policy_Values_Applied": "{\"widenedTolerancePct\":0.03}",
+    "Confidence": 0.62,
+    "Escalated_To_Role": "Claims Analyst",
+    "Undone": false,
+    "Idempotency_Key": "exception_worker:DN-PG-2291-L4",
+    "AI_Tag": "AI + rules",
+    "AI_Model": "gemini-3.8-flash"
+   }
+  },
+  {
+   "seedId": "AR-EXC-DN-PG-2291-L5",
+   "source": "agentRuns",
+   "key": {
+    "Idempotency_Key": "exception_worker:DN-PG-2291-L5"
+   },
+   "fields": {
+    "Run_Title": "AR-EXC-DN-PG-2291-L5 · Exception Queue Worker",
+    "Agent": "Exception Queue Worker",
+    "Trigger_Type": "Event",
+    "Trigger_Detail": "line.failed_match",
+    "Started_At": "2026-09-23T22:14:40Z",
+    "Run_Outcome": "Escalated",
+    "Actions_Summary": "Duplicate line escalated to the Claims Analyst\nFound duplicate of DN-PG-2244-L1\nWrote a reasoned note",
+    "Inputs_JSON": "{\"claimLineId\":\"DN-PG-2291-L5\"}",
+    "Actions_JSON": "[\"Found duplicate of DN-PG-2244-L1\",\"Wrote a reasoned note\"]",
+    "Records_Touched": 1,
+    "Record_Type": "Claim Line",
+    "Record_Id": {
+     "$kfId": {
+      "flow": "PG Claim Line",
+      "seedId": "DN-PG-2291-L5"
+     }
+    },
+    "Record_Number": "DN-PG-2291-L5",
+    "Policy_Values_Applied": "{\"widenedTolerancePct\":0.03}",
+    "Confidence": 0.99,
+    "Escalated_To_Role": "Claims Analyst",
+    "Undone": false,
+    "Idempotency_Key": "exception_worker:DN-PG-2291-L5",
+    "AI_Tag": "AI + rules",
+    "AI_Model": "gemini-3.8-flash"
+   }
+  },
+  {
+   "seedId": "AR-NCP-PRM-2026-0142",
+   "source": "agentRuns",
+   "key": {
+    "Idempotency_Key": "next_cycle_planner:PRM-2027-0007"
+   },
+   "fields": {
+    "Run_Title": "AR-NCP-PRM-2026-0142 · Next-Cycle Planner",
+    "Agent": "Next-Cycle Planner",
+    "Trigger_Type": "Event",
+    "Trigger_Detail": "review.opened",
+    "Started_At": "2026-09-23T22:40:00Z",
+    "Run_Outcome": "Done",
+    "Actions_Summary": "Drafted Ramadan Hydration 2027 for Trade Marketing to review\nRanked mechanics by return\nFitted the mix inside the envelope and the Ramadan window\nCreated draft PRM-2027-0007",
+    "Inputs_JSON": "{\"sourcePromotionId\":\"PRM-2026-0142\",\"envelopeId\":\"env-hal-fy27h1\"}",
+    "Actions_JSON": "[\"Ranked mechanics by return\",\"Fitted the mix inside the envelope and the Ramadan window\",\"Created draft PRM-2027-0007\"]",
+    "Records_Touched": 3,
+    "Record_Type": "Promotion",
+    "Record_Id": {
+     "$kfId": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2027-0007"
+     }
+    },
+    "Record_Number": "PRM-2027-0007",
+    "Policy_Values_Applied": "{\"maxEnvelopeShare\":0.3}",
+    "Confidence": 0.81,
+    "Escalated_To_Role": "Trade Marketing",
+    "Undo_Reference": "{\"kind\":\"discard_draft\",\"target\":{\"kind\":\"promotion\",\"id\":\"PRM-2027-0007\"}}",
+    "Undone": false,
+    "Idempotency_Key": "next_cycle_planner:PRM-2027-0007",
+    "AI_Tag": "AI + rules",
+    "AI_Model": "gemini-3.8-flash"
+   }
+  },
+  {
+   "seedId": "AR-BG-PRM-2027-0007",
+   "source": "agentRuns",
+   "key": {
+    "Idempotency_Key": "budget_guardian:PRM-2027-0007"
+   },
+   "fields": {
+    "Run_Title": "AR-BG-PRM-2027-0007 · Budget Guardian",
+    "Agent": "Budget Guardian",
+    "Trigger_Type": "Event",
+    "Trigger_Detail": "draft.changed",
+    "Started_At": "2026-09-23T22:42:00Z",
+    "Run_Outcome": "Escalated",
+    "Actions_Summary": "Reallocation proposal needs Commercial Finance\nWarned: envelope at 97% with this draft\nProposed moving AED 40,000 from PRM-2026-0158-L12",
+    "Inputs_JSON": "{\"envelopeId\":\"env-hal-fy27h1\",\"draft\":\"PRM-2027-0007\"}",
+    "Actions_JSON": "[\"Warned: envelope at 97% with this draft\",\"Proposed moving AED 40,000 from PRM-2026-0158-L12\"]",
+    "Records_Touched": 3,
+    "Record_Type": "Promotion",
+    "Record_Id": {
+     "$kfId": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2027-0007"
+     }
+    },
+    "Record_Number": "PRM-2027-0007",
+    "Policy_Values_Applied": "{\"warnPct\":0.9,\"holdPct\":1,\"maxLineCutShare\":0.6}",
+    "Escalated_To_Role": "Commercial Finance",
+    "Undone": false,
+    "Idempotency_Key": "budget_guardian:PRM-2027-0007",
+    "AI_Tag": "AI + rules",
+    "AI_Model": "gemini-3.8-flash"
+   }
+  },
+  {
+   "seedId": "AR-PRP-CP-2026-014",
+   "source": "agentRuns",
+   "key": {
+    "Idempotency_Key": "principal_reporter:CP-2026-014"
+   },
+   "fields": {
+    "Run_Title": "AR-PRP-CP-2026-014 · Principal Reporter",
+    "Agent": "Principal Reporter",
+    "Trigger_Type": "Event",
+    "Trigger_Detail": "execution.completed",
+    "Started_At": "2026-09-23T23:10:00Z",
+    "Run_Outcome": "Done",
+    "Actions_Summary": "Drafted claim pack CP-2026-014 for the Claims Analyst to submit\nBuilt spend by mechanic\nCollected the evidence gallery\nDrafted the pack",
+    "Inputs_JSON": "{\"principalId\":\"pr-halden\",\"promotions\":1}",
+    "Actions_JSON": "[\"Built spend by mechanic\",\"Collected the evidence gallery\",\"Drafted the pack\"]",
+    "Records_Touched": 1,
+    "Record_Type": "Claim Pack",
+    "Record_Id": {
+     "$kfId": {
+      "flow": "PG Claim Pack",
+      "seedId": "CP-2026-014"
+     }
+    },
+    "Record_Number": "CP-2026-014",
+    "Policy_Values_Applied": "{\"minEvidenceCoverage\":0.9}",
+    "Escalated_To_Role": "Claims Analyst",
+    "Undo_Reference": "{\"kind\":\"discard_draft\",\"target\":{\"kind\":\"claimPack\",\"id\":\"CP-2026-014\"}}",
+    "Undone": false,
+    "Idempotency_Key": "principal_reporter:CP-2026-014",
+    "AI_Tag": "AI + rules",
+    "AI_Model": "gemini-3.8-flash"
+   }
+  },
+  {
+   "seedId": "AR-EC-PRM-2026-0149",
+   "source": "agentRuns",
+   "key": {
+    "Idempotency_Key": "evidence_chaser:PRM-2026-0149"
+   },
+   "fields": {
+    "Run_Title": "AR-EC-PRM-2026-0149 · Evidence Chaser",
+    "Agent": "Evidence Chaser",
+    "Trigger_Type": "Clock",
+    "Trigger_Detail": "daily.06:00",
+    "Started_At": "2026-09-24T02:00:00Z",
+    "Run_Outcome": "Done",
+    "Actions_Summary": "Nudged the Mirdif visit five days before the window closes\nPinned a nudge for Joel Fernandes: Palmgate Mirdif has no proof\nKept today's visit on the route",
+    "Inputs_JSON": "{\"promotionId\":\"PRM-2026-0149\",\"storesWithoutProof\":1}",
+    "Actions_JSON": "[\"Pinned a nudge for Joel Fernandes: Palmgate Mirdif has no proof\",\"Kept today's visit on the route\"]",
+    "Records_Touched": 2,
+    "Record_Type": "Promotion",
+    "Record_Id": {
+     "$kfId": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Record_Number": "PRM-2026-0149",
+    "Policy_Values_Applied": "{\"chaseDaysBefore\":5,\"escalateDaysBefore\":2}",
+    "Undone": false,
+    "Idempotency_Key": "evidence_chaser:PRM-2026-0149",
+    "AI_Tag": "Rules"
+   }
+  },
+  {
+   "seedId": "AR-EC-PRM-2026-0151",
+   "source": "agentRuns",
+   "key": {
+    "Idempotency_Key": "evidence_chaser:PRM-2026-0151"
+   },
+   "fields": {
+    "Run_Title": "AR-EC-PRM-2026-0151 · Evidence Chaser",
+    "Agent": "Evidence Chaser",
+    "Trigger_Type": "Clock",
+    "Trigger_Detail": "daily.06:00",
+    "Started_At": "2026-09-24T02:01:00Z",
+    "Run_Outcome": "Done",
+    "Actions_Summary": "Two pallet displays still need proof\nPinned nudges for Souqline Al Quoz and Ras Al Khor",
+    "Inputs_JSON": "{\"promotionId\":\"PRM-2026-0151\",\"storesWithoutProof\":2}",
+    "Actions_JSON": "[\"Pinned nudges for Souqline Al Quoz and Ras Al Khor\"]",
+    "Records_Touched": 3,
+    "Record_Type": "Promotion",
+    "Record_Id": {
+     "$kfId": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0151"
+     }
+    },
+    "Record_Number": "PRM-2026-0151",
+    "Policy_Values_Applied": "{\"chaseDaysBefore\":5,\"escalateDaysBefore\":2}",
+    "Undone": false,
+    "Idempotency_Key": "evidence_chaser:PRM-2026-0151",
+    "AI_Tag": "Rules"
+   }
+  },
+  {
+   "seedId": "AR-DS-PRM-2026-0153",
+   "source": "agentRuns",
+   "key": {
+    "Idempotency_Key": "deadline_shepherd:PRM-2026-0153"
+   },
+   "fields": {
+    "Run_Title": "AR-DS-PRM-2026-0153 · Deadline Shepherd",
+    "Agent": "Deadline Shepherd",
+    "Trigger_Type": "Clock",
+    "Trigger_Detail": "daily.06:00",
+    "Started_At": "2026-09-24T02:02:00Z",
+    "Run_Outcome": "Done",
+    "Actions_Summary": "Readiness window for Autumn Crisps Display closes soon\nReminded Palmgate: 5 stores have not confirmed quantities\nListed the non-responders",
+    "Inputs_JSON": "{\"promotionId\":\"PRM-2026-0153\",\"unconfirmedStores\":5}",
+    "Actions_JSON": "[\"Reminded Palmgate: 5 stores have not confirmed quantities\",\"Listed the non-responders\"]",
+    "Records_Touched": 1,
+    "Record_Type": "Promotion",
+    "Record_Id": {
+     "$kfId": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0153"
+     }
+    },
+    "Record_Number": "PRM-2026-0153",
+    "Policy_Values_Applied": "{\"reminderHours\":1}",
+    "Undone": false,
+    "Idempotency_Key": "deadline_shepherd:PRM-2026-0153",
+    "AI_Tag": "Rules"
+   }
+  }
+ ]
+}

@@ -1,0 +1,795 @@
+{
+ "flow": "PG SKU",
+ "flowId": "PG_SKU_A00",
+ "flowIdNote": "expected engine id (slug + _A00); confirm from runs/current/apply-state/id-map.json after the live apply",
+ "family": "form",
+ "flowType": "Form",
+ "position": 9,
+ "wave": 4,
+ "sources": [
+  "skus"
+ ],
+ "key": [
+  "SKU_Code"
+ ],
+ "dependsOn": [
+  "PG Brand",
+  "PG Category"
+ ],
+ "endpoints": {
+  "create": "POST /form/2/{acc}/PG_SKU_A00/batch?_application_id={app}",
+  "createBody": "array of rows, each with _is_created:true, at most 50 per call, calls sequential",
+  "readBack": "POST /form/2/{acc}/PG_SKU_A00/allitems/list?_application_id={app}&page_size=200&page_number={n}"
+ },
+ "count": 24,
+ "rows": [
+  {
+   "seedId": "sku-hc-or15",
+   "source": "skus",
+   "key": {
+    "SKU_Code": "HC-OR-15"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "SKU_Name": "Halden Chill Orange 1.5L",
+    "SKU_Code": "HC-OR-15",
+    "Barcode": "6290004201000",
+    "Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-halden-chill"
+     }
+    },
+    "Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-juices"
+     }
+    },
+    "UOM": "Case",
+    "Units_Per_Case": 6,
+    "Unit_Cost": 31.2,
+    "List_Price": 46.8,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "sku-hc-lm15",
+   "source": "skus",
+   "key": {
+    "SKU_Code": "HC-LM-15"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "SKU_Name": "Halden Chill Lemon Mint 1.5L",
+    "SKU_Code": "HC-LM-15",
+    "Barcode": "6290004201037",
+    "Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-halden-chill"
+     }
+    },
+    "Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-juices"
+     }
+    },
+    "UOM": "Case",
+    "Units_Per_Case": 6,
+    "Unit_Cost": 26.8,
+    "List_Price": 40.2,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "sku-hc-ap15",
+   "source": "skus",
+   "key": {
+    "SKU_Code": "HC-AP-15"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "SKU_Name": "Halden Chill Apple 1.5L",
+    "SKU_Code": "HC-AP-15",
+    "Barcode": "6290004201074",
+    "Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-halden-chill"
+     }
+    },
+    "Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-juices"
+     }
+    },
+    "UOM": "Case",
+    "Units_Per_Case": 6,
+    "Unit_Cost": 35.6,
+    "List_Price": 53.4,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "sku-hc-or1",
+   "source": "skus",
+   "key": {
+    "SKU_Code": "HC-OR-1"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "SKU_Name": "Halden Chill Orange 1L",
+    "SKU_Code": "HC-OR-1",
+    "Barcode": "6290004201111",
+    "Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-halden-chill"
+     }
+    },
+    "Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-juices"
+     }
+    },
+    "UOM": "Case",
+    "Units_Per_Case": 12,
+    "Unit_Cost": 41.6,
+    "List_Price": 62.4,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "sku-hc-mg1",
+   "source": "skus",
+   "key": {
+    "SKU_Code": "HC-MG-1"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "SKU_Name": "Halden Chill Mango 1L",
+    "SKU_Code": "HC-MG-1",
+    "Barcode": "6290004201148",
+    "Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-halden-chill"
+     }
+    },
+    "Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-juices"
+     }
+    },
+    "UOM": "Case",
+    "Units_Per_Case": 12,
+    "Unit_Cost": 40,
+    "List_Price": 60,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "sku-hs-500",
+   "source": "skus",
+   "key": {
+    "SKU_Code": "HS-500-12"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "SKU_Name": "Halden Spring Water 500ml ×12",
+    "SKU_Code": "HS-500-12",
+    "Barcode": "6290004201185",
+    "Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-halden-spring"
+     }
+    },
+    "Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-water"
+     }
+    },
+    "UOM": "Case",
+    "Units_Per_Case": 4,
+    "Unit_Cost": 24,
+    "List_Price": 38,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "sku-hs-15",
+   "source": "skus",
+   "key": {
+    "SKU_Code": "HS-15-6"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "SKU_Name": "Halden Spring Water 1.5L ×6",
+    "SKU_Code": "HS-15-6",
+    "Barcode": "6290004201222",
+    "Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-halden-spring"
+     }
+    },
+    "Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-water"
+     }
+    },
+    "UOM": "Case",
+    "Units_Per_Case": 4,
+    "Unit_Cost": 20,
+    "List_Price": 32,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "sku-hs-sp330",
+   "source": "skus",
+   "key": {
+    "SKU_Code": "HS-SP-330"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "SKU_Name": "Halden Spring Sparkling 330ml ×24",
+    "SKU_Code": "HS-SP-330",
+    "Barcode": "6290004201259",
+    "Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-halden-spring"
+     }
+    },
+    "Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-water"
+     }
+    },
+    "UOM": "Case",
+    "Units_Per_Case": 1,
+    "Unit_Cost": 28,
+    "List_Price": 44,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "sku-oc-ss150",
+   "source": "skus",
+   "key": {
+    "SKU_Code": "OC-SS-150"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "SKU_Name": "Orchardline Crisps Sea Salt 150g",
+    "SKU_Code": "OC-SS-150",
+    "Barcode": "6290004201296",
+    "Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-orchard-crisps"
+     }
+    },
+    "Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-crisps"
+     }
+    },
+    "UOM": "Case",
+    "Units_Per_Case": 12,
+    "Unit_Cost": 13.2,
+    "List_Price": 21.6,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "sku-oc-cl150",
+   "source": "skus",
+   "key": {
+    "SKU_Code": "OC-CL-150"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "SKU_Name": "Orchardline Crisps Chilli Lime 150g",
+    "SKU_Code": "OC-CL-150",
+    "Barcode": "6290004201333",
+    "Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-orchard-crisps"
+     }
+    },
+    "Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-crisps"
+     }
+    },
+    "UOM": "Case",
+    "Units_Per_Case": 12,
+    "Unit_Cost": 13.2,
+    "List_Price": 21.6,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "sku-oc-co150",
+   "source": "skus",
+   "key": {
+    "SKU_Code": "OC-CO-150"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "SKU_Name": "Orchardline Crisps Cheese & Onion 150g",
+    "SKU_Code": "OC-CO-150",
+    "Barcode": "6290004201370",
+    "Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-orchard-crisps"
+     }
+    },
+    "Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-crisps"
+     }
+    },
+    "UOM": "Case",
+    "Units_Per_Case": 12,
+    "Unit_Cost": 13.2,
+    "List_Price": 21.6,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "sku-oc-ss45",
+   "source": "skus",
+   "key": {
+    "SKU_Code": "OC-SS-45"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "SKU_Name": "Orchardline Crisps Sea Salt 45g",
+    "SKU_Code": "OC-SS-45",
+    "Barcode": "6290004201407",
+    "Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-orchard-crisps"
+     }
+    },
+    "Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-crisps"
+     }
+    },
+    "UOM": "Case",
+    "Units_Per_Case": 48,
+    "Unit_Cost": 26.4,
+    "List_Price": 43.2,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "sku-ob-oh",
+   "source": "skus",
+   "key": {
+    "SKU_Code": "OB-OH-24"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "SKU_Name": "Orchardline Bars Oat & Honey",
+    "SKU_Code": "OB-OH-24",
+    "Barcode": "6290004201444",
+    "Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-orchard-bars"
+     }
+    },
+    "Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-bars"
+     }
+    },
+    "UOM": "Case",
+    "Units_Per_Case": 24,
+    "Unit_Cost": 38,
+    "List_Price": 60,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "sku-ob-da",
+   "source": "skus",
+   "key": {
+    "SKU_Code": "OB-DA-24"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "SKU_Name": "Orchardline Bars Date & Almond",
+    "SKU_Code": "OB-DA-24",
+    "Barcode": "6290004201481",
+    "Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-orchard-bars"
+     }
+    },
+    "Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-bars"
+     }
+    },
+    "UOM": "Case",
+    "Units_Per_Case": 24,
+    "Unit_Cost": 41,
+    "List_Price": 64.8,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "sku-ob-cc",
+   "source": "skus",
+   "key": {
+    "SKU_Code": "OB-CC-24"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "SKU_Name": "Orchardline Bars Cocoa Crunch",
+    "SKU_Code": "OB-CC-24",
+    "Barcode": "6290004201518",
+    "Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-orchard-bars"
+     }
+    },
+    "Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-bars"
+     }
+    },
+    "UOM": "Case",
+    "Units_Per_Case": 24,
+    "Unit_Cost": 38,
+    "List_Price": 60,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "sku-ob-pp",
+   "source": "skus",
+   "key": {
+    "SKU_Code": "OB-PP-24"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "SKU_Name": "Orchardline Bars Protein Peanut",
+    "SKU_Code": "OB-PP-24",
+    "Barcode": "6290004201555",
+    "Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-orchard-bars"
+     }
+    },
+    "Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-bars"
+     }
+    },
+    "UOM": "Case",
+    "Units_Per_Case": 24,
+    "Unit_Cost": 55,
+    "List_Price": 86.4,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "sku-vb-ash",
+   "source": "skus",
+   "key": {
+    "SKU_Code": "VB-ASH-400"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "SKU_Name": "Verdalia Botanics Argan Shampoo 400ml",
+    "SKU_Code": "VB-ASH-400",
+    "Barcode": "6290004201592",
+    "Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-verdalia-botanics"
+     }
+    },
+    "Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-hair"
+     }
+    },
+    "UOM": "Case",
+    "Units_Per_Case": 12,
+    "Unit_Cost": 118,
+    "List_Price": 190.8,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "sku-vb-aco",
+   "source": "skus",
+   "key": {
+    "SKU_Code": "VB-ACO-400"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "SKU_Name": "Verdalia Botanics Argan Conditioner 400ml",
+    "SKU_Code": "VB-ACO-400",
+    "Barcode": "6290004201629",
+    "Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-verdalia-botanics"
+     }
+    },
+    "Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-hair"
+     }
+    },
+    "UOM": "Case",
+    "Units_Per_Case": 12,
+    "Unit_Cost": 118,
+    "List_Price": 190.8,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "sku-vb-rsh",
+   "source": "skus",
+   "key": {
+    "SKU_Code": "VB-RSH-400"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "SKU_Name": "Verdalia Botanics Rosemary Shampoo 400ml",
+    "SKU_Code": "VB-RSH-400",
+    "Barcode": "6290004201666",
+    "Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-verdalia-botanics"
+     }
+    },
+    "Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-hair"
+     }
+    },
+    "UOM": "Case",
+    "Units_Per_Case": 12,
+    "Unit_Cost": 110,
+    "List_Price": 178.8,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "sku-vb-oil",
+   "source": "skus",
+   "key": {
+    "SKU_Code": "VB-OIL-200"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "SKU_Name": "Verdalia Botanics Hair Oil 200ml",
+    "SKU_Code": "VB-OIL-200",
+    "Barcode": "6290004201703",
+    "Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-verdalia-botanics"
+     }
+    },
+    "Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-hair"
+     }
+    },
+    "UOM": "Case",
+    "Units_Per_Case": 24,
+    "Unit_Cost": 176,
+    "List_Price": 285.6,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "sku-vp-oud",
+   "source": "skus",
+   "key": {
+    "SKU_Code": "VP-OUD-500"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "SKU_Name": "Verdalia Pure Oud Body Wash 500ml",
+    "SKU_Code": "VP-OUD-500",
+    "Barcode": "6290004201740",
+    "Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-verdalia-pure"
+     }
+    },
+    "Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-body"
+     }
+    },
+    "UOM": "Case",
+    "Units_Per_Case": 12,
+    "Unit_Cost": 88,
+    "List_Price": 142.8,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "sku-vp-alo",
+   "source": "skus",
+   "key": {
+    "SKU_Code": "VP-ALO-500"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "SKU_Name": "Verdalia Pure Aloe Body Wash 500ml",
+    "SKU_Code": "VP-ALO-500",
+    "Barcode": "6290004201777",
+    "Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-verdalia-pure"
+     }
+    },
+    "Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-body"
+     }
+    },
+    "UOM": "Case",
+    "Units_Per_Case": 12,
+    "Unit_Cost": 80,
+    "List_Price": 130.8,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "sku-vp-olv",
+   "source": "skus",
+   "key": {
+    "SKU_Code": "VP-OLV-125"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "SKU_Name": "Verdalia Pure Olive Soap 125g",
+    "SKU_Code": "VP-OLV-125",
+    "Barcode": "6290004201814",
+    "Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-verdalia-pure"
+     }
+    },
+    "Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-body"
+     }
+    },
+    "UOM": "Case",
+    "Units_Per_Case": 72,
+    "Unit_Cost": 104,
+    "List_Price": 172.8,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "sku-vp-hw",
+   "source": "skus",
+   "key": {
+    "SKU_Code": "VP-HW-250"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "SKU_Name": "Verdalia Pure Hand Wash 250ml",
+    "SKU_Code": "VP-HW-250",
+    "Barcode": "6290004201851",
+    "Brand": {
+     "$ref": {
+      "flow": "PG Brand",
+      "seedId": "br-verdalia-pure"
+     }
+    },
+    "Category": {
+     "$ref": {
+      "flow": "PG Category",
+      "seedId": "cat-body"
+     }
+    },
+    "UOM": "Case",
+    "Units_Per_Case": 24,
+    "Unit_Cost": 70,
+    "List_Price": 115.2,
+    "Is_Active": true
+   }
+  }
+ ]
+}
