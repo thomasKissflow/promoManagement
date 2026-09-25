@@ -2,7 +2,7 @@
 // SKUs, post-promo dip and trade ROI by mechanic, all from weekly sell-out at the promotion's retail partner.
 import type { Id, SellOutWeek, World } from "@/domain/types";
 import { addDays } from "@/lib/time";
-import { mondaysIn, round, sum, weekInWindow } from "./common";
+import { round, sum, weekInWindow, weekStartsIn } from "./common";
 import { isPriceOffMechanic, mechanicIdsWhere } from "./mechanics";
 
 export type UpliftWorld = Pick<World, "sellOut" | "skus" | "categories" | "promotions" | "promotionLines" | "mechanics">;
@@ -23,12 +23,13 @@ export const UPLIFT_PRE_WEEKS = 8;
 export const UPLIFT_POST_WEEKS = 2;
 
 /**
- * How much of a window the partner's sell-out covers: the Mondays it should have, and whether it has every one.
+ * How much of a window the partner's sell-out covers: the weekStarts it should have (on the series' own weekday), and whether it has every one.
  * A review (and a learned return) needs the whole window, so a window with a missing week, or no week at all, is incomplete.
  */
 export function sellOutCoverage(partnerWeeks: ReadonlySet<string>, start: string, end: string): { expectedWeeks: number; complete: boolean } {
-  const mondays = mondaysIn(start, end);
-  return { expectedWeeks: mondays.length, complete: mondays.length > 0 && mondays.every((m) => partnerWeeks.has(m)) };
+  const [anchor] = partnerWeeks;
+  const expected = weekStartsIn(start, end, anchor);
+  return { expectedWeeks: expected.length, complete: expected.length > 0 && expected.every((m) => partnerWeeks.has(m)) };
 }
 
 export interface SkuUplift {

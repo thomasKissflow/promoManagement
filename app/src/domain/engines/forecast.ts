@@ -2,7 +2,7 @@
 // plus the incremental cases each mechanic returned per AED 1,000 in past reviews → a volume and uplift range and ROI.
 import type { Id } from "@/domain/types";
 import { addDays } from "@/lib/time";
-import { mondaysIn, round, sum, weekInWindow } from "./common";
+import { round, sum, weekInWindow, weekStartsIn } from "./common";
 import { sellOutCoverage, upliftReview, type UpliftReview, type UpliftWorld } from "./uplift";
 
 export type ForecastWorld = UpliftWorld;
@@ -117,8 +117,8 @@ export function forecastPromotion(w: ForecastWorld, promotionId: Id, opts: { asO
   const skuIds = [...new Set(lines.filter((l) => l.skuId !== null).map((l) => l.skuId as Id))];
   const rows = w.sellOut.filter((r) => r.partnerId === p.partnerId && skuIds.includes(r.skuId) && r.weekStart < opts.asOf);
   const weeks = [...new Set(w.sellOut.filter((r) => r.partnerId === p.partnerId).map((r) => r.weekStart))].sort();
-  // Window length in Mondays; last year's window is the same dates YEAR_OFFSET_DAYS earlier (same weekdays).
-  const windowWeeks = mondaysIn(p.start, p.end).length;
+  // Window length in the series' weekStarts; last year's window is the same dates YEAR_OFFSET_DAYS earlier (same weekdays).
+  const windowWeeks = weekStartsIn(p.start, p.end, weeks[0]).length;
   const lyStart = addDays(p.start, -YEAR_OFFSET_DAYS);
   const lyEnd = addDays(p.end, -YEAR_OFFSET_DAYS);
   const lyWeeks = weeks.filter((wk) => weekInWindow(wk, lyStart, lyEnd) && wk < opts.asOf);

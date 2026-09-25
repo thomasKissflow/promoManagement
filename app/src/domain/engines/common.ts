@@ -29,15 +29,24 @@ export const weekInWindow = (weekStart: string, start: string, end: string): boo
 
 /** 1970-01-01 (Dubai day 0) was a Thursday, so the Dubai day indexes ≡ 4 (mod 7) are Mondays. */
 const MONDAY = 4;
+const weekday = (iso: string): number => ((dubaiDayIndex(Date.parse(iso)) % 7) + 7) % 7;
 
-/** The Dubai Mondays (00:00) from start to end, inclusive days: the weekStarts a complete sell-out series has for that window. */
-export function mondaysIn(start: string, end: string): string[] {
+/**
+ * The days (00:00) from start to end, inclusive, that fall on the same weekday as `anchor`, a weekStart of the series
+ * being counted (Mondays when there is no anchor). The demo world is re-dated to today by whole days, so a series'
+ * week starts on the design Monday's weekday moved by that offset: count by the data's own weekday, never a fixed one.
+ */
+export function weekStartsIn(start: string, end: string, anchor?: string): string[] {
+  const target = anchor === undefined ? MONDAY : weekday(anchor);
   const out: string[] = [];
   for (let d = dubaiDayIndex(Date.parse(start)); d <= dubaiDayIndex(Date.parse(end)); d += 1) {
-    if (((d % 7) + 7) % 7 === MONDAY) out.push(`${toDubaiIso(d * DAY_MS).slice(0, 10)}T00:00:00+04:00`);
+    if (((d % 7) + 7) % 7 === target) out.push(`${toDubaiIso(d * DAY_MS).slice(0, 10)}T00:00:00+04:00`);
   }
   return out;
 }
+
+/** The Dubai Mondays (00:00) from start to end, inclusive days (an unshifted series' weekStarts). */
+export const mondaysIn = (start: string, end: string): string[] => weekStartsIn(start, end);
 
 /** Fractional days from a to b. */
 export const daysBetween = (a: string, b: string): number => (Date.parse(b) - Date.parse(a)) / DAY_MS;
