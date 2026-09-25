@@ -7,7 +7,7 @@ import {
   authorityForPromotion, budgetGuardian, caughtBeforePayment, claimCycle, claimIntakeDecision, claimPackFigures, deadlineShepherd, envelopeWithPlan, evidenceChaser,
   evidenceCoverage, exceptionQueue, exceptionRecheck, executionStatus, forecastPromotion, fundsRiskForPromotion, geofenceCheck, learnReturns,
   lineAnomalies, matchClaim, matchClaimLine, overClaimsByPartner, predictBounce, readinessPosition, reallocationCandidates, reallocationEffect, reviewedBeforeNext,
-  rulesVerdict, settleOrEscalate, upliftReview
+  rulesVerdict, settleOrEscalate, undecidedAmount, upliftReview
 } from "./index";
 
 const NOW = "2026-09-24T09:00:00+04:00";
@@ -23,7 +23,6 @@ const agentPolicy = (w: World, agent: string) => {
   if (p === undefined) throw new Error(agent);
   return p;
 };
-const undecided = (l: ClaimLine) => l.claimedAmount - l.acceptedAmount - l.disputedAmount - l.recoveredAmount - l.writtenOffAmount;
 
 /** The world as the agents saw it at 22:00 the night before: the overnight claims read, nothing decided or settled. */
 function beforeOvernight(): World {
@@ -59,7 +58,7 @@ describe("Thread 1 · Summer Chill in the money half", () => {
     expect(claimIntakeDecision({ intakeConfidence: dn.intakeConfidence, promotionId: dn.promotionId, documentTotal: dn.documentTotal, lineAmounts: read, policy: agentPolicy(w, "claim_intake") })).toMatchObject({ action: "create", totalsDifference: 0 });
     expect([read.length, dn.documentTotal]).toEqual([5, 468_200]);
     const matches = matchClaim(w, "DN-PG-2291");
-    const decisions = matches.map((m) => settleOrEscalate({ match: m, anomalies: lineAnomalies(w, m.claimLineId), undecidedAmount: undecided(find(w.claimLines, m.claimLineId)), policy: agentPolicy(w, "straight_through_settler") }));
+    const decisions = matches.map((m) => settleOrEscalate({ match: m, anomalies: lineAnomalies(w, m.claimLineId), undecidedAmount: undecidedAmount(find(w.claimLines, m.claimLineId)), policy: agentPolicy(w, "straight_through_settler") }));
     expect(decisions.map((d) => d.action)).toEqual(["settle", "settle", "settle", "escalate", "escalate"]);
     for (const m of matches.slice(0, 3)) expect(m.confidence).toBeGreaterThanOrEqual(0.9);
     expect(decisions.reduce((a, d) => a + d.amount, 0)).toBe(277_400);
@@ -87,7 +86,7 @@ describe("Thread 1 · Summer Chill in the money half", () => {
   it("Act 1: overnight the Settler policy settles 9 lines for AED 486,000", () => {
     const w = beforeOvernight();
     const lines = w.claimLines.filter((l) => OVERNIGHT.includes(l.claimId) && !["DN-PG-2291-L4", "DN-PG-2291-L5"].includes(l.id));
-    const decide = (l: ClaimLine) => settleOrEscalate({ match: matchClaimLine(w, l.id), anomalies: lineAnomalies(w, l.id), undecidedAmount: undecided(l), policy: agentPolicy(w, "straight_through_settler") });
+    const decide = (l: ClaimLine) => settleOrEscalate({ match: matchClaimLine(w, l.id), anomalies: lineAnomalies(w, l.id), undecidedAmount: undecidedAmount(l), policy: agentPolicy(w, "straight_through_settler") });
     const settled = lines.filter((l) => decide(l).action === "settle");
     expect(lines).toHaveLength(9);
     expect(settled.map((l) => l.id)).toEqual(lines.map((l) => l.id));

@@ -1,5 +1,7 @@
 // The 2C domain engines: pure rules behind every number on screen and every agent decision (spec §3).
 // Screens (2D/2E) and the agent runtime (2F) import from here; nothing here does I/O or reads a clock.
+// common.ts stays outside the barrel (formatting and date helpers); undecidedAmount is the one helper screens share.
+export { undecidedAmount } from "./common";
 export * from "./envelope";
 export * from "./authority";
 export * from "./claimCalc";

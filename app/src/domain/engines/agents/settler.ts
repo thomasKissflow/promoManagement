@@ -3,7 +3,7 @@ import type { AgentPolicy, Id } from "@/domain/types";
 import type { Anomaly } from "../anomalies";
 import { n } from "../common";
 import type { LineMatch } from "../matching";
-import { policyValue, SWITCHED_OFF, type DecisionBase } from "./policy";
+import { POLICY_DEFAULTS, policyValue, SWITCHED_OFF, type DecisionBase } from "./policy";
 
 export interface SettlerInput {
   match: LineMatch;
@@ -23,8 +23,8 @@ export interface SettlerDecision extends DecisionBase {
 
 /** Acts alone when confidence ≥ threshold AND the evidence gate passed AND amount ≤ value limit AND the plan authorises it AND no anomaly. */
 export function settleOrEscalate(i: SettlerInput): SettlerDecision {
-  const minConfidence = policyValue(i.policy, "minConfidence", 0.9);
-  const valueLimit = policyValue(i.policy, "valueLimit", 150_000);
+  const minConfidence = policyValue(i.policy, "minConfidence", POLICY_DEFAULTS.straight_through_settler.minConfidence);
+  const valueLimit = policyValue(i.policy, "valueLimit", POLICY_DEFAULTS.straight_through_settler.valueLimit);
   const policyApplied = { minConfidence, valueLimit, evidenceGate: true };
   const base = { claimLineId: i.match.claimLineId, confidence: i.match.confidence, policyApplied };
   if (!i.policy.enabled) return { ...base, outcome: "skipped", action: "skip", amount: 0, reasons: [SWITCHED_OFF], escalatedTo: null };

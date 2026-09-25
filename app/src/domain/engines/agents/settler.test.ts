@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { AgentPolicy, World } from "@/domain/types";
 import { buildSeedWorld } from "@/seed/world";
 import { lineAnomalies } from "../anomalies";
+import { undecidedAmount } from "../common";
 import { matchClaimLine } from "../matching";
 import { settleOrEscalate } from "./settler";
 
@@ -20,8 +21,7 @@ const policy = (w: World, patch: Partial<AgentPolicy> = {}): AgentPolicy => {
 const decide = (w: World, lineId: string, pol = policy(w)) => {
   const line = w.claimLines.find((l) => l.id === lineId);
   if (line === undefined) throw new Error(lineId);
-  const undecided = line.claimedAmount - line.acceptedAmount - line.disputedAmount - line.recoveredAmount - line.writtenOffAmount;
-  return settleOrEscalate({ match: matchClaimLine(w, lineId), anomalies: lineAnomalies(w, lineId), undecidedAmount: undecided, policy: pol });
+  return settleOrEscalate({ match: matchClaimLine(w, lineId), anomalies: lineAnomalies(w, lineId), undecidedAmount: undecidedAmount(line), policy: pol });
 };
 
 describe("settleOrEscalate on DN-PG-2291", () => {

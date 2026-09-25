@@ -41,6 +41,25 @@ describe("exceptions and over-claims", () => {
   it("ranks the exception queue by value at risk: display AED 36,000, duplicate AED 22,800", () => {
     expect(exceptionQueue(w).map((x) => [x.claimLineId, x.valueAtRisk, x.confidence])).toEqual([["DN-PG-2291-L4", 36_000, 0.65], ["DN-PG-2291-L5", 22_800, 0.5]]);
   });
+  it("agrees with the Settler: a clean line above its value limit is an exception, with the Settler's reason", () => {
+    const w2 = buildSeedWorld();
+    // DN-PG-2291-L3 re-planned at AED 12.80 a case (10,500 planned cases): its 12,500 cases sold make AED 160,000, claimed in full and not yet decided.
+    const plan = w2.promotionLines.find((l) => l.id === "PRM-2026-0142-L3");
+    const line = w2.claimLines.find((l) => l.id === "DN-PG-2291-L3");
+    if (plan === undefined || line === undefined) throw new Error("seed");
+    Object.assign(plan, { unitRate: 12.8, plannedSpend: 134_400 });
+    Object.assign(line, { claimedAmount: 160_000, acceptedAmount: 0 });
+    expect(matchClaimLine(w2, line.id).checks).toEqual({ plan: "pass", evidence: "pass", erp: "pass", amount: "pass" });
+    const queue = exceptionQueue(w2);
+    expect(queue.map((x) => [x.claimLineId, x.valueAtRisk, x.confidence])).toEqual([["DN-PG-2291-L4", 36_000, 0.65], ["DN-PG-2291-L5", 22_800, 0.5], ["DN-PG-2291-L3", 0, 1]]);
+    expect(queue[2]).toMatchObject({ reasons: ["AED 160,000 is above the AED 150,000 limit."], settlerReasons: ["AED 160,000 is above the AED 150,000 limit."] });
+    expect(queue[0].settlerReasons).toEqual(["Confidence 0.65 is below 0.90.", "The evidence gate holds AED 36,000.", "AED 168,000 is above the AED 150,000 limit.", "The claimed amount is outside tolerance."]);
+    const settler = w2.agentPolicies.find((p) => p.agent === "straight_through_settler");
+    if (settler === undefined) throw new Error("seed");
+    const roomier = { ...settler, values: { ...settler.values, valueLimit: 200_000 } };
+    expect(exceptionQueue(w2, { settlerPolicy: roomier }).map((x) => x.claimLineId)).toEqual(["DN-PG-2291-L4", "DN-PG-2291-L5"]);
+    expect(overClaimsByPartner(w2, {}, { settlerPolicy: roomier })[0]).toEqual({ partnerId: "rp-palmgate", amount: 69_000 });
+  });
   it("caps value at risk at what is still undecided", () => {
     const m = matchClaimLine(w, "DN-PG-2291-L4");
     expect(valueAtRisk(m, [], 168_000)).toBe(36_000);

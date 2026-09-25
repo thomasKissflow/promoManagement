@@ -1,5 +1,5 @@
 // Small pure helpers shared by the 2C engines. No I/O and no clock: every "now" is passed in.
-import type { CheckState } from "@/domain/types";
+import type { CheckState, ClaimLine } from "@/domain/types";
 import { DAY_MS } from "@/lib/time";
 
 export const sum = (xs: readonly number[]): number => xs.reduce((a, b) => a + b, 0);
@@ -38,3 +38,8 @@ export const CHECK_SCORE: Record<CheckState, number> = { pass: 1, warn: 0.5, fai
 
 /** "14,200" — thousands separators, no currency (formatAed stays in lib/format for the UI). */
 export const n = (x: number): string => x.toLocaleString("en-US", { maximumFractionDigits: 2 });
+
+/** What is still to decide on a claim line: claimed − accepted − disputed − recovered − written off. Unrounded, the same sum as services/summary.ts. */
+export function undecidedAmount(l: Pick<ClaimLine, "claimedAmount" | "acceptedAmount" | "disputedAmount" | "recoveredAmount" | "writtenOffAmount">): number {
+  return l.claimedAmount - l.acceptedAmount - l.disputedAmount - l.recoveredAmount - l.writtenOffAmount;
+}

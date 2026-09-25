@@ -1,19 +1,19 @@
 // The four pilot metrics on the Executive cockpit (BRD §11), computed from records only.
-import type { ClaimLine, Id, Promotion, World } from "@/domain/types";
+import type { AgentPolicy, Id, Promotion, World } from "@/domain/types";
+import { defaultAgentPolicy } from "./agents/policy";
+import { settleOrEscalate } from "./agents/settler";
 import { lineAnomalies } from "./anomalies";
-import { daysBetween, round, sum } from "./common";
+import { daysBetween, round, sum, undecidedAmount } from "./common";
 import { matchClaimLine, type LineMatch, type MatchWorld } from "./matching";
 
 export type CockpitWorld = MatchWorld & Pick<World, "settlements" | "disputes" | "scorecards" | "skus">;
 
 export const PILOT_TARGETS = { claimCycleDays: 5, evidenceCoverage: 1, reviewedBeforeNext: 0.8 } as const;
 
-const undecided = (l: ClaimLine) => l.claimedAmount - l.acceptedAmount - l.disputedAmount - l.recoveredAmount - l.writtenOffAmount;
-
 /** Money at risk on a line awaiting a decision: the largest of what the gate holds, the over-tolerance variance and the anomalies, never more than is undecided. */
-export function valueAtRisk(match: LineMatch, anomalyAmounts: readonly number[], undecidedAmount: number): number {
+export function valueAtRisk(match: LineMatch, anomalyAmounts: readonly number[], undecided: number): number {
   const variance = match.calc.withinTolerance ? 0 : Math.max(0, match.calc.variance);
-  return round(Math.min(undecidedAmount, Math.max(match.gate.heldAmount, variance, ...anomalyAmounts, 0)), 2);
+  return round(Math.min(undecided, Math.max(match.gate.heldAmount, variance, ...anomalyAmounts, 0)), 2);
 }
 
 export interface ExceptionItem {
@@ -22,21 +22,43 @@ export interface ExceptionItem {
   partnerId: Id;
   valueAtRisk: number;
   confidence: number;
+  /** The match and anomaly facts, then any Settler reason they do not already state (so a clean line held by policy still says why). */
   reasons: string[];
+  /** Why the Straight-Through Settler would not settle the line, exactly as it says it. */
+  settlerReasons: string[];
 }
 
-/** Lines awaiting a decision that did not match cleanly, ranked by value at risk (the Claims desk and the cockpit list). */
-export function exceptionQueue(w: CockpitWorld): ExceptionItem[] {
+export interface ExceptionQueueOptions {
+  /** The Straight-Through Settler's policy from the Agent console; its POLICY_DEFAULTS when omitted. */
+  settlerPolicy?: AgentPolicy;
+}
+
+/**
+ * Lines awaiting a decision that the Straight-Through Settler would not settle, ranked by value at risk (the Claims
+ * desk and the cockpit list). A line is an exception unless settleOrEscalate would settle it, so the queue and the
+ * Settler agree on every condition: the four checks, anomalies, the value limit, minConfidence and the evidence gate.
+ */
+export function exceptionQueue(w: CockpitWorld, opts: ExceptionQueueOptions = {}): ExceptionItem[] {
+  const policy = opts.settlerPolicy ?? defaultAgentPolicy("straight_through_settler");
   const out: ExceptionItem[] = [];
   for (const l of w.claimLines) {
     const claim = w.claims.find((c) => c.id === l.claimId);
-    const open = undecided(l);
+    const open = undecidedAmount(l);
     if (claim === undefined || claim.status === "void" || open <= 0) continue;
     const m = matchClaimLine(w, l.id);
     const anomalies = lineAnomalies(w, l.id);
-    const clean = m.checks.plan === "pass" && m.checks.evidence === "pass" && m.checks.erp === "pass" && m.checks.amount === "pass" && anomalies.length === 0;
-    if (clean) continue;
-    out.push({ claimLineId: l.id, claimId: l.claimId, partnerId: claim.partnerId, valueAtRisk: valueAtRisk(m, anomalies.map((a) => a.amount), open), confidence: m.confidence, reasons: [...m.reasons, ...anomalies.map((a) => a.message)] });
+    const settler = settleOrEscalate({ match: m, anomalies, undecidedAmount: open, policy });
+    if (settler.action === "settle") continue;
+    const facts = [...m.reasons, ...anomalies.map((a) => a.message)];
+    out.push({
+      claimLineId: l.id,
+      claimId: l.claimId,
+      partnerId: claim.partnerId,
+      valueAtRisk: valueAtRisk(m, anomalies.map((a) => a.amount), open),
+      confidence: m.confidence,
+      reasons: [...facts, ...settler.reasons.filter((r) => !facts.includes(r))],
+      settlerReasons: settler.reasons
+    });
   }
   return out.sort((a, b) => b.valueAtRisk - a.valueAtRisk || a.claimLineId.localeCompare(b.claimLineId));
 }
@@ -45,9 +67,9 @@ export function exceptionQueue(w: CockpitWorld): ExceptionItem[] {
  * Over-claims caught per retail partner: value challenged on decided lines (disputed, recovered, written off) plus the
  * value at risk on lines still awaiting a decision. Optional window on the claim's receivedAt (inclusive ISO bounds).
  */
-export function overClaimsByPartner(w: CockpitWorld, range: { from?: string; to?: string } = {}): Array<{ partnerId: Id; amount: number }> {
+export function overClaimsByPartner(w: CockpitWorld, range: { from?: string; to?: string } = {}, opts: ExceptionQueueOptions = {}): Array<{ partnerId: Id; amount: number }> {
   const acc = new Map<Id, number>();
-  const queue = new Map(exceptionQueue(w).map((x) => [x.claimLineId, x.valueAtRisk]));
+  const queue = new Map(exceptionQueue(w, opts).map((x) => [x.claimLineId, x.valueAtRisk]));
   for (const c of w.claims.filter((x) => x.status !== "void" && (range.from === undefined || x.receivedAt >= range.from) && (range.to === undefined || x.receivedAt <= range.to))) {
     const lines = w.claimLines.filter((l) => l.claimId === c.id);
     const amount = sum(lines.map((l) => l.disputedAmount + l.recoveredAmount + l.writtenOffAmount + (queue.get(l.id) ?? 0)));
@@ -77,7 +99,7 @@ export function claimCycle(w: Pick<World, "claims" | "claimLines" | "settlements
     let open = lines.length === 0;
     for (const l of lines) {
       const allocs = live.flatMap((s) => s.allocations.filter((a) => a.lineId === l.id).map((a) => ({ at: s.approvedAt, amount: a.amount })));
-      if (undecided(l) > 0 || sum(allocs.map((a) => a.amount)) < l.acceptedAmount) open = true;
+      if (undecidedAmount(l) > 0 || sum(allocs.map((a) => a.amount)) < l.acceptedAmount) open = true;
       times.push(...allocs.map((a) => a.at), ...w.disputes.filter((d) => d.claimLineId === l.id).map((d) => d.raisedAt));
     }
     const last = [...times].sort().at(-1);
