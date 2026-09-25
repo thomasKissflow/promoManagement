@@ -1,0 +1,124 @@
+import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { actorFor } from "@/app/identity";
+import { AGENTS, type RoleKey } from "@/domain/types";
+import { formatAed, formatDateTime, formatPct } from "@/lib/format";
+import { Button } from "@/ui/Button";
+import { Panel } from "@/ui/Panel";
+import { StatusChip } from "@/ui/StatusChip";
+import { AiCard } from "@/ui/signature/AiCard";
+import { AgentChip, RulesChip } from "@/ui/signature/Chips";
+import { MatchRow } from "@/ui/signature/MatchRow";
+import { recordHref } from "../shared/links";
+import { SavedNote } from "../shared/SavedNote";
+import { useWrite } from "../shared/useWrite";
+import type { ClaimRecordView, LineView } from "./claimRecord.logic";
+
+/** A line the rules found nothing wrong with: every check passes and no anomaly. Only these can be accepted in one click. */
+export const isClean = (l: LineView) => Object.values(l.match.checks).every((c) => c === "pass") && l.anomalies.length === 0;
+
+function Amounts({ l, role }: { l: LineView; role: RoleKey }) {
+  const a = l.amounts;
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {a.settled > 0 && <StatusChip tone="proof">Settled {formatAed(a.settled)}</StatusChip>}
+      {a.accepted - a.settled > 0 && <StatusChip tone="attention">Accepted, not settled {formatAed(a.accepted - a.settled)}</StatusChip>}
+      {a.disputed > 0 && <StatusChip tone="critical">Disputed {formatAed(a.disputed)}</StatusChip>}
+      {a.recovered > 0 && <StatusChip tone="proof">Recovered {formatAed(a.recovered)}</StatusChip>}
+      {a.writtenOff > 0 && <StatusChip>Written off {formatAed(a.writtenOff)}</StatusChip>}
+      {a.undecided > 0 && <StatusChip tone="attention">Undecided {formatAed(a.undecided)}</StatusChip>}
+      {l.disputes.map((d) => {
+        const href = recordHref(role, "dispute", d.id);
+        return href === null ? (
+          <span key={d.id} className="font-mono text-xs text-muted">
+            {d.id}
+          </span>
+        ) : (
+          <Link key={d.id} to={href} className="font-mono text-xs text-primary hover:underline">
+            {d.id}
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
+
+function AcceptLine({ l }: { l: LineView }) {
+  const write = useWrite((s, amount: number) => s.claims.decideLine({ lineId: l.line.id, action: "accept", amount, by: actorFor("claims") }));
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Button size="sm" loading={write.pending} onClick={() => void write.run(l.amounts.undecided).catch(() => undefined)}>
+        Accept {formatAed(l.amounts.undecided, { fils: true })}
+      </Button>
+      <SavedNote saved={write.saved} error={write.error} />
+    </div>
+  );
+}
+
+function Explanation({ l }: { l: LineView }) {
+  const run = l.stored.run;
+  return (
+    <div className="space-y-2">
+      {l.match.reasons.length + l.anomalies.length > 0 ? (
+        <div className="space-y-1 text-sm">
+          <RulesChip label="Rules · computed now" />
+          <ul className="list-disc space-y-0.5 ps-5">
+            {l.match.reasons.map((r) => (
+              <li key={r}>{r}</li>
+            ))}
+            {l.anomalies.map((a) => (
+              <li key={a.kind}>{a.message}</li>
+            ))}
+          </ul>
+        </div>
+      ) : (
+        <p className="flex flex-wrap items-center gap-2 text-sm">
+          <RulesChip label="Rules · computed now" /> Plan, evidence, ERP invoice and amount all pass.
+        </p>
+      )}
+      {l.stored.explanation !== null && (
+        <AiCard title="Why this line did not match" tag={l.stored.explanation.tag} state={l.stored.explanation.state} model={l.stored.explanation.model} basis={l.stored.explanation.basis} generatedAt={l.stored.explanation.generatedAt}>
+          {l.stored.explanation.text}
+        </AiCard>
+      )}
+      {run !== null && (
+        <p className="flex flex-wrap items-center gap-2 text-xs text-muted">
+          <AgentChip name={AGENTS[run.agent].name} kind={AGENTS[run.agent].tag === "Rules" ? "rules" : "ai+rules"} />
+          {run.note} · {formatDateTime(run.at)}
+          {run.confidence !== null && ` · confidence ${formatPct(run.confidence)} at the time of the run`}
+          {run.undoneAt !== null && " · undone"}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Right side of Reconcile: one match row per line, confidence computed now by the 2C matching engine (F8). */
+export function MatchRows({ v, role, disputeAction }: { v: ClaimRecordView; role: RoleKey; disputeAction?: (l: LineView) => ReactNode }) {
+  return (
+    <Panel title="Lines matched against plan, evidence and ERP" bodyClassName="p-0">
+      <div data-scroll-x className="overflow-x-auto">
+        <div className="min-w-[40rem] px-4">
+          {v.lines.map((l) => (
+            <MatchRow
+              key={l.line.id}
+              reference={l.line.id}
+              description={l.line.description}
+              amount={l.line.claimedAmount}
+              checks={{ plan: l.match.checks.plan, evidence: l.match.checks.evidence, erp: l.match.checks.erp }}
+              confidence={l.match.confidence}
+              defaultOpen={!isClean(l) && l.amounts.undecided > 0}
+              decision={
+                <div className="space-y-2">
+                  <Amounts l={l} role={role} />
+                  {role === "claims" && l.amounts.undecided > 0 && (isClean(l) ? <AcceptLine l={l} /> : disputeAction?.(l))}
+                </div>
+              }
+              explanation={<Explanation l={l} />}
+            />
+          ))}
+        </div>
+      </div>
+    </Panel>
+  );
+}

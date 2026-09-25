@@ -25,7 +25,7 @@ export function EvidenceTile({ storeName, capturedAt, geofence, verdicts, photo,
     <figure className="overflow-hidden rounded-panel border border-border bg-bg">
       <div className="relative aspect-[4/3] bg-surface">
         {photo}
-        {illustrative && <StatusChip className="absolute start-2 top-2 bg-bg">Illustrative</StatusChip>}
+        {illustrative && <StatusChip className="absolute start-2 bottom-2 bg-bg">Illustrative</StatusChip>}
       </div>
       <figcaption className="space-y-2 p-3">
         <div className="flex items-center justify-between gap-2">

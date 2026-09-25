@@ -14,4 +14,9 @@ export const PAGES: Record<string, LazyExoticComponent<ComponentType>> = {
  * Record screens keyed "role/slug": the record opened from that nav page at /:role/:slug/:id, e.g.
  *   "claims/inbox" → ClaimRecord at #/claims/inbox/DN-PG-2291. A missing entry renders the record placeholder.
  */
-export const RECORD_PAGES: Record<string, LazyExoticComponent<ComponentType<{ id: string }>>> = {};
+const ClaimRecord = lazy(() => import("@/screens/claims/ClaimRecord"));
+
+export const RECORD_PAGES: Record<string, LazyExoticComponent<ComponentType<{ id: string }>>> = {
+  "claims/inbox": ClaimRecord,
+  "executive/money-trail": ClaimRecord
+};
