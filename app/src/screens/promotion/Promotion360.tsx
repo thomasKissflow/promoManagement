@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { FileSearch } from "lucide-react";
 import { scopeFor } from "@/app/identity";
 import { pagePath } from "@/app/roles";
@@ -21,12 +21,17 @@ import { EnvelopeBar } from "@/ui/signature/EnvelopeBar";
 import { LifecycleStrip } from "@/ui/signature/LifecycleStrip";
 import { PACK_STATUS_LABEL } from "../packs/claimPack.logic";
 import { EvidenceCard } from "../shared/EvidenceCard";
+import { promotionStatusLabel } from "../shared/labels";
+import { readinessWindow, type ReadinessWindow } from "../shared/readiness.logic";
+import { ShepherdCard } from "../shared/ShepherdCard";
+import { termsDocument, termsStep, type TermsDocument, type TermsStep } from "../shared/terms.logic";
 import { Loaded } from "../shared/Loaded";
 import { recordHref } from "../shared/links";
 import { ProofMark } from "../shared/ProofMark";
 import { ScreenHeader } from "../shared/ScreenHeader";
 import { StatStrip } from "../shared/StatStrip";
 import { PROMOTION_KEYS, promotion360View, tabsFor, type Promotion360View, type TabKey } from "./promotion360.logic";
+import { TermsPanel } from "./TermsPanel";
 
 const TAB_LABEL: Record<TabKey, string> = { plan: "Plan", budget: "Budget", approvals: "Approvals", terms: "Terms", readiness: "Readiness", execution: "Execution", claims: "Claims", review: "Review", activity: "Activity" };
 const DECISION = { approved: "Approved", approved_with_note: "Approved with note", sent_back: "Sent back", rejected: "Rejected" } as const;
@@ -123,9 +128,18 @@ function Claims({ v }: { v: Promotion360View }) {
   );
 }
 
-function Body({ v, people }: { v: Promotion360View; people: Parameters<typeof EvidenceCard>[0]["people"] }) {
+interface Extras {
+  terms: TermsDocument | null;
+  step: TermsStep | null;
+  readiness: ReadinessWindow | null;
+}
+
+function Body({ v, people, x }: { v: Promotion360View; people: Parameters<typeof EvidenceCard>[0]["people"]; x: Extras }) {
   const { role } = useSession();
   const tabs = tabsFor(role);
+  const [params] = useSearchParams();
+  const asked = params.get("tab");
+  const initialTab = tabs.find((t) => t === asked) ?? tabs[0];
   const p = v.promotion;
   return (
     <div className="space-y-6 p-4 sm:p-6">
@@ -135,7 +149,7 @@ function Body({ v, people }: { v: Promotion360View; people: Parameters<typeof Ev
             {p.name} · <span className="font-mono text-base">{p.id}</span>
           </>
         }
-        chips={<StatusChip tone={p.status === "approved" || p.status === "closed" ? "proof" : "attention"}>{p.status.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase())}</StatusChip>}
+        chips={<StatusChip tone={p.status === "approved" || p.status === "closed" ? "proof" : "attention"}>{promotionStatusLabel(p)}</StatusChip>}
         meta={`${v.brandName} × ${v.partnerName} · ${formatDate(p.start)} to ${formatDate(p.end)} · owner ${v.ownerName}`}
       />
       <div className="rounded-panel border border-border p-4">
@@ -151,7 +165,7 @@ function Body({ v, people }: { v: Promotion360View; people: Parameters<typeof Ev
           { label: "Envelope with this plan", value: formatPct(v.budget.utilisationWithPreview), note: v.envelopeName }
         ]}
       />
-      <Tabs defaultValue={tabs[0]}>
+      <Tabs defaultValue={initialTab}>
         <div data-scroll-x className="overflow-x-auto">
           <TabsList label="Promotion sections" className="min-w-max">
             {tabs.map((t) => (
@@ -210,32 +224,34 @@ function Body({ v, people }: { v: Promotion360View; people: Parameters<typeof Ev
           </Panel>
         </TabsContent>
         <TabsContent value="terms">
-          <Panel title="Trade terms">
-            {v.terms === null ? (
+          {x.terms !== null && x.step !== null ? (
+            <TermsPanel doc={x.terms} step={x.step} />
+          ) : (
+            <Panel title="Trade terms">
               <p className="text-sm text-muted">Terms are generated once the promotion is approved.</p>
-            ) : (
-              <p className="text-sm">
-                <span className="font-mono text-xs">{v.terms.id}</span> · {v.terms.status === "accepted" ? `Accepted ${v.terms.acceptedAt !== null ? formatDate(v.terms.acceptedAt) : ""}` : v.terms.status} · slots: {v.terms.slotsCommitted ?? "not committed yet"}
-                {v.terms.erpOrderRef !== null && ` · order ${v.terms.erpOrderRef} recorded to the simulated ERP`}
-              </p>
-            )}
-          </Panel>
+            </Panel>
+          )}
         </TabsContent>
         <TabsContent value="readiness">
-          <Panel title="Stock readiness" bodyClassName="p-0">
-            <DataTable
-              caption="Stock readiness by store"
-              rows={v.readiness}
-              rowKey={(x) => x.record.id}
-              empty={<p className="p-4 text-sm text-muted">Readiness is checked once the terms are accepted.</p>}
-              columns={[
-                { key: "store", header: "Store", cell: (x) => x.storeName },
-                { key: "planned", header: "Planned", align: "end", cell: (x) => x.record.plannedQty.toLocaleString("en-US") },
-                { key: "short", header: "Stock short", align: "end", cell: (x) => (x.position.stockShortfall > 0 ? <StatusChip tone="attention">{x.position.stockShortfall.toLocaleString("en-US")} cases</StatusChip> : "None") },
-                { key: "receipt", header: "Receipt", align: "end", hideOnMobile: true, cell: (x) => (x.position.receiptVariance === null ? <span className="text-muted">Not received</span> : x.position.receiptVariance < 0 ? <StatusChip tone="attention">{Math.abs(x.position.receiptVariance)} short</StatusChip> : "In full") }
-              ]}
-            />
-          </Panel>
+          <div className="grid items-start gap-6 xl:grid-cols-12">
+            <Panel title="Stock readiness" className="xl:col-span-8" bodyClassName="p-0" actions={<RulesChip label="Against simulated ERP stock" />}>
+              <DataTable
+                caption="Stock readiness by store"
+                rows={v.readiness}
+                rowKey={(r) => r.record.id}
+                empty={<p className="p-4 text-sm text-muted">Readiness is checked once the terms are accepted.</p>}
+                columns={[
+                  { key: "store", header: "Store", cell: (r) => r.storeName },
+                  { key: "planned", header: "Planned", align: "end", cell: (r) => r.record.plannedQty.toLocaleString("en-US") },
+                  { key: "stock", header: "ERP stock", align: "end", hideOnMobile: true, cell: (r) => r.record.erpStockQty.toLocaleString("en-US") },
+                  { key: "short", header: "Stock short", align: "end", cell: (r) => (r.position.stockShortfall > 0 ? <StatusChip tone="attention">{r.position.stockShortfall.toLocaleString("en-US")} cases</StatusChip> : "None") },
+                  { key: "confirmed", header: "Confirmed", align: "end", hideOnMobile: true, cell: (r) => (r.record.confirmedQty === null ? <span className="text-muted">{x.readiness?.locked ? "Locked" : "Not yet"}</span> : r.record.confirmedQty.toLocaleString("en-US")) },
+                  { key: "receipt", header: "Receipt", align: "end", hideOnMobile: true, cell: (r) => (r.position.receiptVariance === null ? <span className="text-muted">Not received</span> : r.position.receiptVariance < 0 ? <StatusChip tone="attention">{Math.abs(r.position.receiptVariance)} short</StatusChip> : "In full") }
+                ]}
+              />
+            </Panel>
+            {x.readiness !== null && <ShepherdCard s={x.readiness.shepherd} className="xl:col-span-4" />}
+          </div>
         </TabsContent>
         <TabsContent value="execution">
           <Panel title="Execution" actions={<RulesChip label="Live status by rules" />}>
@@ -296,17 +312,18 @@ export default function Promotion360({ id }: { id: string }) {
     // The session scope: a brand owner sees only the promotions it funds, a retailer only its own.
     const scope = scopeFor(role, slice.data.people);
     const outside = v !== null && ((scope.principalId !== undefined && v.promotion.principalId !== scope.principalId) || (scope.partnerId !== undefined && v.promotion.partnerId !== scope.partnerId));
-    return { v: outside ? null : v, people: slice.data.people };
+    const x: Extras = { terms: termsDocument(slice.data, id), step: termsStep(slice.data, id), readiness: readinessWindow(slice.data, id, asOf) };
+    return { v: outside ? null : v, people: slice.data.people, x };
   }, [slice.data, id, asOf, role]);
   return (
     <Loaded slice={{ ...slice, data: view }} label="This promotion" skeleton={<PageSkeleton />}>
-      {({ v, people }) =>
+      {({ v, people, x }) =>
         v === null ? (
           <div className="p-6">
             <EmptyState icon={<FileSearch />} title={`Promotion ${id} was not found`} body="Check the reference, or open it from a claim or claim pack." action={<Link to={pagePath(role, role === "claims" ? "desk" : "promotions")} className="text-primary underline">Back</Link>} />
           </div>
         ) : (
-          <Body v={v} people={people} />
+          <Body v={v} people={people} x={x} />
         )
       }
     </Loaded>

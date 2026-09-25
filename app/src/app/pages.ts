@@ -9,6 +9,8 @@ const Reviews = lazy(() => import("@/screens/trade/Reviews"));
 const Builder = lazy(() => import("@/screens/trade/Builder"));
 const Approvals = lazy(() => import("@/screens/finance/Approvals"));
 const Decisions = lazy(() => import("@/screens/approver/Decisions"));
+const RetailTerms = lazy(() => import("@/screens/retail/Terms"));
+const RetailReadiness = lazy(() => import("@/screens/retail/Readiness"));
 
 export const PAGES: Record<string, LazyExoticComponent<ComponentType>> = {
   "executive/cockpit": lazy(() => import("@/screens/executive/Cockpit")),
@@ -17,6 +19,8 @@ export const PAGES: Record<string, LazyExoticComponent<ComponentType>> = {
   "claims/disputes": lazy(() => import("@/screens/claims/DisputesBoard")),
   "retail/desk": lazy(() => import("@/screens/retail/RetailDesk")),
   "retail/disputes": lazy(() => import("@/screens/retail/RetailDisputes")),
+  "retail/terms": RetailTerms,
+  "retail/readiness": RetailReadiness,
   "claims/claim-packs": ClaimPacks,
   "principal/overview": lazy(() => import("@/screens/principal/Overview")),
   "principal/claim-packs": ClaimPacks,
@@ -42,6 +46,8 @@ export const RECORD_PAGES: Record<string, LazyExoticComponent<ComponentType<{ id
   "executive/money-trail": ClaimRecord,
   "claims/disputes": lazy(() => import("@/screens/claims/DisputeRecord")),
   "retail/disputes": lazy(() => import("@/screens/retail/RetailDisputeRecord")),
+  "retail/terms": RetailTerms,
+  "retail/readiness": RetailReadiness,
   "claims/claim-packs": ClaimPackRecord,
   "principal/claim-packs": ClaimPackRecord,
   "claims/desk": Promotion360,

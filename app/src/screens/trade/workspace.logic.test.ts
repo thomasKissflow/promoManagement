@@ -38,9 +38,10 @@ describe("workspaceView · needs you", () => {
     expect(v.disputes.map((d) => [d.dispute.id, d.principalName, d.packId, d.promotionName, d.kamName, d.status, d.reason, d.dispute.amount])).toEqual([["DSP-2026-029", "Verdalia Personal Care", "CP-2026-013", "Summer Body Care", "Omar Haddad", "Responded", "Missing evidence", 25_000]]);
     expect(v.disputes[0].sla.label).toBe("Due in 2 days");
   });
-  it("adds the reviews still in draft, Summer Chill first, and counts five items that need a decision", () => {
+  it("adds the reviews still in draft, Summer Chill first, and Spring Water Multipack's terms drafted but not sent: six items", () => {
     expect(v.reviews.map((r) => r.promotionId)).toEqual(["PRM-2026-0142", "PRM-2026-0137"]);
-    expect(v.needsCount).toBe(5);
+    expect(v.termsToSend.map((t) => [t.promotion.id, t.next, t.since])).toEqual([["PRM-2026-0161", "send", "2026-09-09T11:00:00+04:00"]]);
+    expect(v.needsCount).toBe(6);
   });
   it("drops the draft from Needs you once it has been submitted", () => {
     const next: World = structuredClone(w);
@@ -89,6 +90,21 @@ describe("workspaceView · pipeline, in market and windows", () => {
   });
   it("lists overnight agent runs that report to Trade Marketing, newest first", () => {
     expect(v.agentRuns.map((r) => r.id)).toEqual(["AR-DS-PRM-2026-0153", "AR-EC-PRM-2026-0151", "AR-EC-PRM-2026-0149", "AR-NCP-PRM-2026-0142"]);
+  });
+  it("Act 8: once Ramadan is approved its terms wait to be generated, then sent; sending takes them out of Needs you", async () => {
+    const svc = createDemoServices({ clock: { now: () => Date.parse(NOW), worldOffsetMs: 0 }, storage: memoryStore() });
+    const rania = { kind: "human" as const, personId: "ps-rania" };
+    const RH = "PRM-2027-0007";
+    const lines = await svc.promotions.lines(RH);
+    await svc.promotions.updateDraft(RH, { lines: lines.map(({ mechanicId, skuId, storeId, plannedQty, unitRate, targetQty, note }) => ({ mechanicId, skuId, storeId, plannedQty, unitRate, note, targetQty: mechanicId === "mech-display" && targetQty === null ? 600 : targetQty })), agreeProposal: true }, rania);
+    await svc.promotions.submit(RH, rania);
+    await svc.promotions.approveFunds(RH, { byPersonId: "ps-arjun", note: "With the reallocation", next: "authority" });
+    await svc.promotions.approveAuthority(RH, { byPersonId: "ps-tariq" });
+    expect(workspaceView(svc.debugWorld(), NOW).termsToSend.map((t) => [t.promotion.id, t.next])).toEqual([[RH, "generate"], ["PRM-2026-0161", "send"]]);
+    await svc.execution.generateTerms(RH, rania);
+    expect(workspaceView(svc.debugWorld(), NOW).termsToSend[0]).toMatchObject({ promotion: { id: RH }, next: "send" });
+    await svc.execution.sendTerms("TT-2027-0007", rania);
+    expect(workspaceView(svc.debugWorld(), NOW).termsToSend.map((t) => t.promotion.id)).toEqual(["PRM-2026-0161"]);
   });
   it("moves with a services write: submitting the send-back takes it out of Needs you", async () => {
     const svc = createDemoServices({ clock: { now: () => Date.parse(NOW), worldOffsetMs: 0 }, storage: memoryStore() });

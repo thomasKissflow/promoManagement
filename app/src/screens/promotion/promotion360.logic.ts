@@ -12,7 +12,7 @@ import { personName } from "../shared/people";
 export const PROMOTION_KEYS = [
   "promotions", "promotionLines", "mechanics", "skus", "categories", "stores", "supportEnvelopes", "claims", "claimLines", "settlements", "evidence", "storeVisits",
   "storeReadiness", "tradeTerms", "people", "retailPartners", "principals", "brands", "claimPacks", "paymentConfirmations", "disputes", "activity", "aiOutputs",
-  "scorecards", "sellOut"
+  "scorecards", "sellOut", "agentPolicies"
 ] as const;
 export type PromotionSlice = Pick<World, (typeof PROMOTION_KEYS)[number]>;
 

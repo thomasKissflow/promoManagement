@@ -1,5 +1,5 @@
 // Plain words for stored enums, shared so every screen says the same thing.
-import type { ClaimFormat, DisputeReason, DisputeStatus } from "@/domain/types";
+import type { ClaimFormat, DisputeReason, DisputeStatus, Promotion } from "@/domain/types";
 
 export const DISPUTE_STATUS_LABEL: Record<DisputeStatus, string> = {
   raised: "Raised",
@@ -22,3 +22,12 @@ export const CLAIM_FORMAT_LABEL: Record<ClaimFormat, string> = {
   excel_claim: "Excel claim",
   scanned_image: "Scanned image"
 };
+
+/**
+ * A promotion's status in words. An approved plan whose trade terms the retail partner has accepted (stage readiness)
+ * is Scheduled: committed on both sides and waiting for its window (Act 8).
+ */
+export function promotionStatusLabel(p: Pick<Promotion, "status" | "stage">): string {
+  if (p.status === "approved" && p.stage === "readiness") return "Scheduled";
+  return p.status.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+}

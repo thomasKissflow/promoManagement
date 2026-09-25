@@ -13,7 +13,7 @@ import { daysBetween, onCalendar, STATUS_LABEL } from "./calendar.logic";
 
 export const WORKSPACE_KEYS = [
   "promotions", "promotionLines", "mechanics", "skus", "brands", "retailPartners", "principals", "people", "stores", "supportEnvelopes", "claims", "claimLines", "settlements",
-  "disputes", "claimPacks", "evidence", "storeVisits", "seasonalWindows", "scorecards", "nextCycleRecommendations", "agentRuns", "aiOutputs", "policies"
+  "disputes", "claimPacks", "evidence", "storeVisits", "seasonalWindows", "scorecards", "nextCycleRecommendations", "agentRuns", "aiOutputs", "policies", "tradeTerms"
 ] as const;
 export type WorkspaceSlice = Pick<World, (typeof WORKSPACE_KEYS)[number]>;
 
@@ -61,6 +61,16 @@ export interface KamDispute {
   reason: string;
   status: string;
   sla: SlaClock;
+}
+
+/** An approved plan at publish whose trade terms are not generated or not yet sent (Act 8). */
+export interface TermsToSend {
+  promotion: Promotion;
+  partnerName: string;
+  /** "generate" when there are no terms yet, "send" when a draft is waiting. */
+  next: "generate" | "send";
+  /** When the plan was approved, or when the draft was generated. */
+  since: string;
 }
 
 export interface ReviewDue {
@@ -114,6 +124,7 @@ export interface WorkspaceView {
   draft: AgentDraft | null;
   sentBack: SentBack[];
   disputes: KamDispute[];
+  termsToSend: TermsToSend[];
   reviews: ReviewDue[];
   needsCount: number;
   stages: StageCount[];
@@ -247,6 +258,16 @@ export function workspaceView(w: WorkspaceSlice, asOf: string): WorkspaceView {
     })
     .sort((a, b) => a.dispute.slaDueAt.localeCompare(b.dispute.slaDueAt));
 
+  const termsToSend: TermsToSend[] = w.promotions
+    .filter((p) => p.status === "approved" && p.stage === "publish")
+    .flatMap((p): TermsToSend[] => {
+      const terms = w.tradeTerms.find((t) => t.promotionId === p.id);
+      if (terms !== undefined && terms.status !== "draft") return [];
+      const approvedAt = p.approvals[p.approvals.length - 1]?.at ?? p.createdAt;
+      return [{ promotion: p, partnerName: partner(p.partnerId), next: terms === undefined ? "generate" : "send", since: terms?.generatedAt ?? approvedAt }];
+    })
+    .sort((a, b) => b.since.localeCompare(a.since));
+
   const reviews: ReviewDue[] = w.scorecards
     .filter((s) => s.status === "draft")
     .map((s) => {
@@ -280,8 +301,9 @@ export function workspaceView(w: WorkspaceSlice, asOf: string): WorkspaceView {
     draft,
     sentBack,
     disputes,
+    termsToSend,
     reviews,
-    needsCount: (draft !== null ? 1 : 0) + sentBack.length + disputes.length + reviews.length,
+    needsCount: (draft !== null ? 1 : 0) + sentBack.length + disputes.length + termsToSend.length + reviews.length,
     stages,
     pipeline,
     inMarket: market,

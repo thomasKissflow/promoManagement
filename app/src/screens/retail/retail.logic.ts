@@ -3,9 +3,10 @@
 import type { Claim, Dispute, World } from "@/domain/types";
 import { OPEN_DISPUTE, undecidedAmount } from "../claims/desk.logic";
 import { DISPUTE_KEYS } from "../shared/disputeView.logic";
+import { partnerWindows, type Countdown, type WindowPhase } from "../shared/readiness.logic";
 import { slaClock, type SlaClock } from "../shared/sla";
 
-export const RETAIL_KEYS = [...DISPUTE_KEYS, "tradeTerms", "storeReadiness", "creditNotes"] as const;
+export const RETAIL_KEYS = [...DISPUTE_KEYS, "tradeTerms", "storeReadiness", "creditNotes", "agentPolicies"] as const;
 export type RetailSlice = Pick<World, (typeof RETAIL_KEYS)[number]>;
 
 
@@ -24,7 +25,8 @@ export interface RetailDeskView {
   disputes: PartnerDispute[];
   awaiting: PartnerDispute[];
   termsToAccept: Array<{ id: string; promotionName: string }>;
-  readiness: Array<{ promotionId: string; promotionName: string; stores: number; clock: SlaClock }>;
+  /** Open readiness windows with stores still to confirm; the countdown and reminder are the Deadline Shepherd's (Rules). */
+  readiness: Array<{ promotionId: string; promotionName: string; stores: number; countdown: Countdown; phase: WindowPhase }>;
   claims: Array<{ claim: Claim; settled: number; disputed: number; undecided: number }>;
   settledTotal: number;
   creditNotes: number;
@@ -41,19 +43,19 @@ export function retailDeskView(w: RetailSlice, asOf: string, partnerId: string):
   const disputes = partnerDisputes(w, asOf, partnerId);
   const promos = w.promotions.filter((p) => p.partnerId === partnerId);
   const name = (id: string) => promos.find((p) => p.id === id)?.name ?? id;
-  const readinessBy = new Map<string, { stores: number; confirmBy: string }>();
-  for (const r of w.storeReadiness.filter((x) => promos.some((p) => p.id === x.promotionId) && x.confirmedQty === null && x.confirmBy > asOf)) {
-    const cur = readinessBy.get(r.promotionId);
-    readinessBy.set(r.promotionId, { stores: (cur?.stores ?? 0) + 1, confirmBy: cur === undefined || r.confirmBy < cur.confirmBy ? r.confirmBy : cur.confirmBy });
-  }
   const claims = w.claims.filter((c) => c.partnerId === partnerId && c.status !== "void").sort((a, b) => b.receivedAt.localeCompare(a.receivedAt));
   const live = w.settlements.filter((s) => s.status !== "reversed" && claims.some((c) => c.id === s.claimId));
   return {
     partnerName: w.retailPartners.find((p) => p.id === partnerId)?.name ?? partnerId,
     disputes,
     awaiting: disputes.filter((d) => d.awaitingReply),
-    termsToAccept: w.tradeTerms.filter((t) => t.partnerId === partnerId && t.status === "sent").map((t) => ({ id: t.id, promotionName: name(t.promotionId) })),
-    readiness: [...readinessBy.entries()].map(([promotionId, r]) => ({ promotionId, promotionName: name(promotionId), stores: r.stores, clock: slaClock(r.confirmBy, asOf) })),
+    termsToAccept: w.tradeTerms
+      .filter((t) => t.partnerId === partnerId && t.status === "sent")
+      .sort((a, b) => (b.sentAt ?? "").localeCompare(a.sentAt ?? ""))
+      .map((t) => ({ id: t.id, promotionName: name(t.promotionId) })),
+    readiness: partnerWindows(w, partnerId, asOf)
+      .filter((x) => x.open && x.unconfirmed > 0)
+      .map((x) => ({ promotionId: x.promotionId, promotionName: x.promotionName, stores: x.unconfirmed, countdown: x.countdown, phase: x.phase })),
     claims: claims.slice(0, 6).map((c) => {
       const lines = w.claimLines.filter((l) => l.claimId === c.id);
       return { claim: c, settled: live.filter((s) => s.claimId === c.id).reduce((a, s) => a + s.amount, 0), disputed: lines.reduce((a, l) => a + l.disputedAmount, 0), undecided: lines.reduce((a, l) => a + undecidedAmount(l), 0) };

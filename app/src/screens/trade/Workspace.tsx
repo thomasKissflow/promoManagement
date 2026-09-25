@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, CalendarRange, CircleCheck, Undo2 } from "lucide-react";
+import { ArrowRight, CalendarRange, CircleCheck, FileText, Undo2 } from "lucide-react";
 import { pagePath } from "@/app/roles";
 import { AGENTS, type AgentRun } from "@/domain/types";
 import { formatAed, formatDate, formatDateTime, formatDays, formatPct, relativeTime } from "@/lib/format";
@@ -121,7 +121,7 @@ function DraftCard({ d }: { d: AgentDraft }) {
 }
 
 function NeedsYou({ v }: { v: WorkspaceView }) {
-  if (v.needsCount === 0) return <EmptyState icon={<CircleCheck />} title="Nothing needs you" body="Agent drafts, send-backs, disputes routed to you and reviews to finalise appear here." />;
+  if (v.needsCount === 0) return <EmptyState icon={<CircleCheck />} title="Nothing needs you" body="Agent drafts, send-backs, trade terms to send, disputes routed to you and reviews to finalise appear here." />;
   return (
     <div className="space-y-5">
       {v.draft !== null && (
@@ -152,6 +152,33 @@ function NeedsYou({ v }: { v: WorkspaceView }) {
                     <span className="whitespace-nowrap text-sm tabular-nums">{formatAed(s.promotion.requestedSpend ?? s.promotion.plannedSpend)} requested</span>
                   </span>
                   {s.note !== null && <span className="col-span-2 text-sm">“{s.note}”</span>}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {v.termsToSend.length > 0 && (
+        <section aria-label="Trade terms to send" className="space-y-2">
+          <SectionTitle count={v.termsToSend.length}>Trade terms to send</SectionTitle>
+          <ul className="divide-y divide-border rounded-panel border border-border">
+            {v.termsToSend.map((t) => (
+              <li key={t.promotion.id}>
+                <Link to={`${promotionLink(t.promotion.id)}?tab=terms`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-3 py-2.5 hover:bg-surface">
+                  <span className="min-w-0">
+                    <span className="block font-medium">
+                      {t.promotion.name} <span className="font-mono text-xs font-normal text-muted">{t.promotion.id}</span>
+                    </span>
+                    <span className="block text-xs text-muted">
+                      {t.partnerName} · {t.next === "generate" ? `approved ${formatDateTime(t.since)}; terms not generated yet` : `terms drafted ${formatDateTime(t.since)}, not sent`}
+                    </span>
+                  </span>
+                  <span className="flex flex-col items-end gap-1">
+                    <StatusChip tone="attention" icon={<FileText aria-hidden />}>
+                      {t.next === "generate" ? "Generate terms" : "Send terms"}
+                    </StatusChip>
+                    <span className="whitespace-nowrap text-sm tabular-nums">{formatAed(t.promotion.plannedSpend)}</span>
+                  </span>
                 </Link>
               </li>
             ))}
@@ -452,7 +479,7 @@ export default function Workspace() {
           <StatStrip
             label="Workspace figures"
             stats={[
-              { label: "Needs you", value: String(v.needsCount), note: v.draft !== null ? "Start with the agent draft" : "Send-backs, disputes and reviews" },
+              { label: "Needs you", value: String(v.needsCount), note: v.draft !== null ? "Start with the agent draft" : v.termsToSend.length > 0 ? "Start with the trade terms" : "Send-backs, disputes and reviews" },
               { label: "Open pipeline", value: `${v.stats.openCount} promotions`, note: `${formatAed(v.stats.openSpend, { compact: true })} planned`, to: pagePath("trade", "calendar") },
               { label: "Awaiting approval", value: String(v.stats.awaitingCount), note: `${formatAed(v.stats.awaitingSpend, { compact: true })} in approval` },
               { label: "In market now", value: String(v.inMarket.length), note: `${v.stats.inMarketVerified} of ${v.stats.inMarketStores} display stores verified` },

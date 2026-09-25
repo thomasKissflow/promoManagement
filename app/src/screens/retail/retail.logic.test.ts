@@ -75,3 +75,28 @@ describe("the dispute reply", () => {
     expect(replyReady(gate, { kind: "note", body: "  " })).toBe(false);
   });
 });
+
+describe("Act 8 on Faisal's desk: the Deadline Shepherd's countdown and reminder for Ramadan Hydration 2027", () => {
+  it("lists the terms to accept newest first, then counts down the readiness window and reminds at T−1h", async () => {
+    const svc = createDemoServices({ clock: { now: () => Date.parse(DEMO_DESIGN_NOW), worldOffsetMs: 0 }, storage: memoryStore() });
+    const rania = { kind: "human" as const, personId: "ps-rania" };
+    const RH = "PRM-2027-0007";
+    const lines = await svc.promotions.lines(RH);
+    await svc.promotions.updateDraft(RH, { lines: lines.map(({ mechanicId, skuId, storeId, plannedQty, unitRate, targetQty, note }) => ({ mechanicId, skuId, storeId, plannedQty, unitRate, note, targetQty: mechanicId === "mech-display" && targetQty === null ? 600 : targetQty })), agreeProposal: true }, rania);
+    await svc.promotions.submit(RH, rania);
+    await svc.promotions.approveFunds(RH, { byPersonId: "ps-arjun", note: "With the reallocation", next: "authority" });
+    await svc.promotions.approveAuthority(RH, { byPersonId: "ps-tariq" });
+    await svc.execution.generateTerms(RH, rania);
+    await svc.execution.sendTerms("TT-2027-0007", rania);
+    expect(retailDeskView(svc.debugWorld(), DEMO_DESIGN_NOW, "rp-palmgate").termsToAccept.map((t) => t.id)).toEqual(["TT-2027-0007", "TT-2026-0152"]);
+    await svc.execution.acceptTerms("TT-2027-0007", { byPersonId: "ps-faisal", slotsCommitted: "Gondola ends in all 14 stores" });
+    const desk = retailDeskView(svc.debugWorld(), DEMO_DESIGN_NOW, "rp-palmgate");
+    expect(desk.readiness.map((r) => [r.promotionName, r.stores, r.countdown.label, r.phase])).toEqual([
+      ["Ramadan Hydration 2027", 14, "Closes in 3 days 9 h", "open"],
+      ["Autumn Crisps Display", 5, "Closes in 3 days 9 h", "open"]
+    ]);
+    const reminder = retailDeskView(svc.debugWorld(), "2026-09-27T17:00:00+04:00", "rp-palmgate").readiness[0];
+    expect([reminder.phase, reminder.countdown.label, reminder.countdown.tone]).toEqual(["reminder", "Reminder · closes in 1 h", "attention"]);
+    expect(retailDeskView(svc.debugWorld(), "2026-09-27T18:00:00+04:00", "rp-palmgate").readiness).toEqual([]);
+  });
+});

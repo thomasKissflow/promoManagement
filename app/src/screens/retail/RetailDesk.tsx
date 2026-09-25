@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { CircleCheck } from "lucide-react";
+import { BellRing, CircleCheck, Clock } from "lucide-react";
 import { scopeFor } from "@/app/identity";
-import { pagePath } from "@/app/roles";
+import { pagePath, recordPath } from "@/app/roles";
 import { useSession } from "@/app/session";
 import { formatAed, formatDate } from "@/lib/format";
 import { useAsOf } from "@/services/clock-context";
@@ -35,11 +35,20 @@ function NeedsResponse({ v }: { v: RetailDeskView }) {
           <ul className="divide-y divide-border rounded-panel border border-border">
             {v.readiness.map((r) => (
               <li key={r.promotionId}>
-                <Link to={pagePath("retail", "readiness")} className="flex min-h-11 flex-wrap items-center gap-2 px-3 py-2.5 hover:bg-surface">
+                <Link to={recordPath("retail", "readiness", r.promotionId)} className="flex min-h-11 flex-wrap items-center gap-2 px-3 py-2.5 hover:bg-surface">
                   <span className="min-w-0 flex-1 font-medium">{r.promotionName}</span>
-                  <span className="text-sm text-muted">{r.stores} stores</span>
-                  <StatusChip tone={r.clock.tone}>{r.clock.label.replace(/^Due in/, "Closes in")}</StatusChip>
+                  <span className="text-sm text-muted">
+                    {r.stores} {r.stores === 1 ? "store" : "stores"}
+                  </span>
+                  <StatusChip tone={r.countdown.tone} icon={r.phase === "reminder" ? <BellRing aria-hidden /> : <Clock aria-hidden />}>
+                    {r.countdown.label}
+                  </StatusChip>
                 </Link>
+                {r.phase === "reminder" && (
+                  <p role="status" className="flex flex-wrap items-center gap-2 border-t border-border bg-attention-soft px-3 py-2 text-sm text-attention-ink">
+                    <AgentChip name="Deadline Shepherd" kind="rules" /> Reminder: the window for {r.promotionName} closes within the hour. {r.stores === 1 ? "Confirm the last store or it locks unconfirmed." : `Confirm the ${r.stores} stores or they lock unconfirmed.`}
+                  </p>
+                )}
               </li>
             ))}
           </ul>
@@ -54,7 +63,7 @@ function NeedsResponse({ v }: { v: RetailDeskView }) {
           <ul className="divide-y divide-border rounded-panel border border-border">
             {v.termsToAccept.map((t) => (
               <li key={t.id}>
-                <Link to={pagePath("retail", "terms")} className="flex min-h-11 items-center gap-2 px-3 py-2.5 hover:bg-surface">
+                <Link to={recordPath("retail", "terms", t.id)} className="flex min-h-11 items-center gap-2 px-3 py-2.5 hover:bg-surface">
                   <span className="min-w-0 flex-1 font-medium">{t.promotionName}</span>
                   <span className="font-mono text-xs text-muted">{t.id}</span>
                 </Link>
