@@ -23,6 +23,7 @@ export type AiFeature =
   | "approvalBrief"
   | "termsTranslator"
   | "photoCheck"
+  | "copilot"
   | "selfTest";
 
 export interface AiFeatureInfo {
@@ -45,6 +46,7 @@ export const AI_FEATURES: readonly AiFeatureInfo[] = [
   { key: "approvalBrief", label: "Approval brief", where: "Act 7 · decisions", catalogue: "F4" },
   { key: "termsTranslator", label: "Trade terms in Arabic", where: "Act 8 · terms", catalogue: "F5" },
   { key: "photoCheck", label: "Shelf photo check", where: "Act 9 · field capture", catalogue: "F6" },
+  { key: "copilot", label: "Copilot (Ask)", where: "Act 1 · Ask panel, every role", catalogue: "F11" },
   { key: "selfTest", label: "Self-test", where: "Admin · AI settings", catalogue: "—" }
 ];
 

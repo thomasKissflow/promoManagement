@@ -88,8 +88,16 @@ export function requestBody(p: AiPrompt<unknown>): Record<string, unknown> {
   };
 }
 
-interface GeminiResponse {
-  candidates?: Array<{ content?: { parts?: Array<{ text?: string; thought?: boolean }> }; finishReason?: string }>;
+/** A Gemini content part as the API returns it: text, a thought, or a function call (with its thought signature). */
+export interface GeminiPart {
+  text?: string;
+  thought?: boolean;
+  thoughtSignature?: string;
+  functionCall?: { id?: string; name?: string; args?: Record<string, unknown> };
+}
+
+export interface GeminiResponse {
+  candidates?: Array<{ content?: { role?: string; parts?: GeminiPart[] }; finishReason?: string }>;
   promptFeedback?: { blockReason?: string };
   usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number; thoughtsTokenCount?: number };
   modelVersion?: string;
@@ -120,16 +128,15 @@ export interface CallOptions {
 }
 
 /**
- * One feature call: a timeout per attempt and one retry on a 5xx or a network failure. Token usage comes back with
- * the answer (and with a parse failure, so the meter still counts what was spent).
+ * One generateContent round trip for any body: a timeout per attempt and one retry on a 5xx or a network failure.
+ * Returns the raw response and its measured usage; the caller reads the answer (callGemini, the copilot's tool loop).
  */
-export async function callGemini<R>(p: AiPrompt<R>, o: CallOptions): Promise<AiResult<R>> {
+export async function postGenerate(body: unknown, feature: AiFeature, o: CallOptions & { timeoutMs?: number }): Promise<{ res: GeminiResponse; usage: AiUsage }> {
   const model = o.model ?? AI_MODEL;
   const now = o.now ?? Date.now;
   const sleep = o.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
-  const timeoutMs = p.timeoutMs ?? AI_TIMEOUT_MS.text;
+  const timeoutMs = o.timeoutMs ?? AI_TIMEOUT_MS.text;
   const started = now();
-  const body = requestBody(p);
   let last: AiError | null = null;
   for (let attempt = 1; attempt <= 2; attempt++) {
     const ctl = new AbortController();
@@ -159,7 +166,7 @@ export async function callGemini<R>(p: AiPrompt<R>, o: CallOptions): Promise<AiR
     const u = res.usageMetadata ?? {};
     const out = n(u.candidatesTokenCount) + n(u.thoughtsTokenCount);
     const usage: AiUsage = {
-      feature: p.feature,
+      feature,
       model: res.modelVersion ?? model,
       inputTokens: n(u.promptTokenCount),
       outputTokens: out,
@@ -168,12 +175,21 @@ export async function callGemini<R>(p: AiPrompt<R>, o: CallOptions): Promise<AiR
       costUsd: costUsd(n(u.promptTokenCount), out),
       attempts: attempt
     };
-    try {
-      return { value: p.parse(answerJson(res)), usage };
-    } catch (e) {
-      if (e instanceof AiError) throw new AiError(e.reason, e.message, usage);
-      throw new AiError(e instanceof GroundingError ? "ungrounded" : "malformed", e instanceof Error ? e.message : "The answer could not be read.", usage);
-    }
+    return { res, usage };
   }
   throw last ?? new AiError("http", "The model service failed.");
+}
+
+/**
+ * One feature call: a timeout per attempt and one retry on a 5xx or a network failure. Token usage comes back with
+ * the answer (and with a parse failure, so the meter still counts what was spent).
+ */
+export async function callGemini<R>(p: AiPrompt<R>, o: CallOptions): Promise<AiResult<R>> {
+  const { res, usage } = await postGenerate(requestBody(p), p.feature, { ...o, timeoutMs: p.timeoutMs });
+  try {
+    return { value: p.parse(answerJson(res)), usage };
+  } catch (e) {
+    if (e instanceof AiError) throw new AiError(e.reason, e.message, usage);
+    throw new AiError(e instanceof GroundingError ? "ungrounded" : "malformed", e instanceof Error ? e.message : "The answer could not be read.", usage);
+  }
 }
