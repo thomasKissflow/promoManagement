@@ -39,7 +39,7 @@ export const PAGES: Record<string, LazyExoticComponent<ComponentType>> = {
 };
 
 /** Presenter-only developer routes (App.tsx mounts them behind PresenterOnly). */
-export const DEV_PATHS = ["/dev/gallery", "/dev/data", "/dev/throw"] as const;
+export const DEV_PATHS = ["/dev/gallery", "/dev/data", "/dev/throw", "/dev/kf"] as const;
 
 /**
  * Record screens keyed "role/slug": the record opened from that nav page at /:role/:slug/:id, e.g.

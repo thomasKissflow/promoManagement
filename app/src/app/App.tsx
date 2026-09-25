@@ -17,7 +17,8 @@ import { SessionProvider, useSession } from "./session";
 const Gallery = lazy(() => import("@/dev/Gallery"));
 const Throw = lazy(() => import("@/dev/Throw"));
 const DataPage = lazy(() => import("@/dev/DataPage"));
-const DEV_SCREENS: Record<(typeof DEV_PATHS)[number], LazyExoticComponent<ComponentType>> = { "/dev/gallery": Gallery, "/dev/data": DataPage, "/dev/throw": Throw };
+const KfDiagPage = lazy(() => import("@/dev/KfDiagPage"));
+const DEV_SCREENS: Record<(typeof DEV_PATHS)[number], LazyExoticComponent<ComponentType>> = { "/dev/gallery": Gallery, "/dev/data": DataPage, "/dev/throw": Throw, "/dev/kf": KfDiagPage };
 
 function Home() {
   const { role } = useSession();

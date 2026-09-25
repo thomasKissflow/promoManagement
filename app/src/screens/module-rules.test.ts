@@ -1,12 +1,12 @@
 // Spec §3 for screens: like ui/ and shell/, screens read only through the services hooks, the provider and the
-// clock context, never the demo implementation, the seed or the presenter layer. Tests may use the seed.
+// clock context, never the demo or Kissflow implementation, the seed or the presenter layer. Tests may use the seed.
 // Also the RTL convention carried from 2A: logical utilities (ms-, pe-, start-, text-end…), never physical ones.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 const ROOT = path.resolve(__dirname);
-const FORBIDDEN_IMPORT = /from\s+["'](?:@\/services\/demo|@\/seed|@\/demo)(?:\/[^"']*)?["']/;
+const FORBIDDEN_IMPORT = /from\s+["'](?:@\/services\/demo|@\/services\/kissflow|@\/seed|@\/demo)(?:\/[^"']*)?["']/;
 const PHYSICAL = /(?<![\w-])(?:-?(?:ml|mr|pl|pr|left|right)-[\w[.]|text-(?:left|right)(?![\w-])|rounded-[lr]-|border-[lr](?![\w-])|border-[lr]-)/;
 
 function sources(dir: string): string[] {
@@ -22,7 +22,7 @@ describe("screens module rules", () => {
   it("finds the screen sources", () => {
     expect(files.length).toBeGreaterThan(5);
   });
-  it("never import the demo implementation, the seed or the presenter layer", () => {
+  it("never import the demo or Kissflow implementation, the seed or the presenter layer", () => {
     expect(files.filter((f) => FORBIDDEN_IMPORT.test(readFileSync(f, "utf8"))).map((f) => path.relative(ROOT, f))).toEqual([]);
   });
   it("tells physical utilities from logical ones", () => {

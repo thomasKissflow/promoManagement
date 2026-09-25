@@ -1,6 +1,6 @@
 import * as Menu from "@radix-ui/react-dropdown-menu";
 import { useNavigate } from "react-router-dom";
-import { ChevronDown, LayoutDashboard } from "lucide-react";
+import { ChevronDown, LayoutDashboard, PlugZap } from "lucide-react";
 import { pagePath, ROLE_ORDER, ROLES, type RoleKey } from "@/app/roles";
 import { cn } from "@/lib/cn";
 
@@ -45,6 +45,9 @@ export function PresenterMenu({ role, collapsed = false, tone = "rail" }: { role
           <Menu.Separator className="my-1 h-px bg-border" />
           <Menu.Item onSelect={() => navigate("/dev/gallery")} className="flex cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-sm outline-none data-[highlighted]:bg-surface">
             <LayoutDashboard className="size-4" aria-hidden /> Component gallery
+          </Menu.Item>
+          <Menu.Item onSelect={() => navigate("/dev/kf")} className="flex cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-sm outline-none data-[highlighted]:bg-surface">
+            <PlugZap className="size-4" aria-hidden /> Kissflow connection
           </Menu.Item>
         </Menu.Content>
       </Menu.Portal>
