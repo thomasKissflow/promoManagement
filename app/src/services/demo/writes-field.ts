@@ -1,6 +1,8 @@
 // Demo writes for terms, stock readiness, store visits and evidence.
-import type { Evidence } from "@/domain/types";
-import type { ExecutionApi } from "../contracts";
+import type { Evidence, Promotion, StoreReadiness, World } from "@/domain/types";
+import { addDays, dubaiDayStart, shiftIso } from "@/lib/time";
+import { READINESS_TIER_QTY, simulatedErpStock } from "@/seed/execution";
+import { READINESS_WINDOW_DAYS, type ExecutionApi } from "../contracts";
 import { copyOf, human, invalid, log, must, mustIso, nextNumber, refuse } from "./support";
 import type { DemoStore } from "./store";
 
@@ -8,18 +10,78 @@ const wholeQty = (q: number) => {
   if (!Number.isInteger(q) || q < 0) invalid("Quantity must be a whole number of zero or more.");
 };
 
+const READINESS_CLOSES_AT_MS = 18 * 3_600_000;
+
+export function readinessDeadline(acceptedAtIso: string): string {
+  return shiftIso(addDays(dubaiDayStart(acceptedAtIso.slice(0, 10)), READINESS_WINDOW_DAYS), READINESS_CLOSES_AT_MS);
+}
+
+/**
+ * Stock readiness for every store in scope (BR12): planned cases are the store's sell-out targets on the plan (the
+ * tier quantity when it has none), checked against the simulated ERP's stock of the brand's range at that moment.
+ */
+function openReadiness(w: World, p: Promotion, nowIso: string): number {
+  if (w.storeReadiness.some((r) => r.promotionId === p.id)) return 0;
+  const lines = w.promotionLines.filter((l) => l.promotionId === p.id);
+  const confirmBy = readinessDeadline(nowIso);
+  const rows: StoreReadiness[] = p.storeIds.map((storeId) => {
+    const st = must(w.stores.find((x) => x.id === storeId), `Store ${storeId}`);
+    const targets = lines.filter((l) => l.storeId === storeId && l.targetQty !== null).map((l) => l.targetQty as number);
+    return {
+      id: `RD-${p.id.slice(4)}-${storeId.split("-").slice(2).join("-")}`,
+      promotionId: p.id,
+      storeId,
+      plannedQty: targets.length > 0 ? targets.reduce((a, b) => a + b, 0) : READINESS_TIER_QTY[st.tier],
+      erpStockQty: simulatedErpStock(storeId, p.brandId),
+      checkedAt: nowIso,
+      confirmBy,
+      confirmedQty: null,
+      confirmedAt: null,
+      receivedQty: null,
+      receivedAt: null,
+      redispatchRequested: false
+    };
+  });
+  w.storeReadiness.push(...rows);
+  return rows.length;
+}
+
 export function executionWrites(s: DemoStore): Omit<ExecutionApi, "terms" | "readiness" | "visits" | "evidence"> {
   return {
+    generateTerms: async (promotionId, by) =>
+      s.write(["tradeTerms"], (w) => {
+        const p = must(w.promotions.find((x) => x.id === promotionId), `Promotion ${promotionId}`);
+        if (p.status !== "approved" || p.stage !== "publish") refuse(`${p.name} must be approved and at publish before its trade terms are generated.`);
+        if (w.tradeTerms.some((t) => t.promotionId === p.id)) refuse(`${p.name} already has trade terms.`);
+        const partner = must(w.retailPartners.find((r) => r.id === p.partnerId), `Retail partner ${p.partnerId}`);
+        const t = { id: `TT-${p.id.slice(4)}`, promotionId: p.id, partnerId: p.partnerId, language: "en+ar" as const, status: "draft" as const, generatedAt: s.nowIso(), sentAt: null, acceptedAt: null, acceptedById: null, slotsCommitted: null, erpOrderRef: null };
+        w.tradeTerms.push(t);
+        log(w, s.nowIso(), by, "terms.generated", { kind: "tradeTerms", id: t.id }, `Generated trade terms for ${p.name} in ${partner.name}'s format, English and Arabic`);
+        return copyOf(t);
+      }),
+    sendTerms: async (id, by) =>
+      s.write(["tradeTerms"], (w) => {
+        const t = must(w.tradeTerms.find((x) => x.id === id), `Trade terms ${id}`);
+        if (t.status !== "draft") refuse("Only draft terms can be sent.");
+        const p = must(w.promotions.find((x) => x.id === t.promotionId), `Promotion ${t.promotionId}`);
+        const partner = must(w.retailPartners.find((r) => r.id === t.partnerId), `Retail partner ${t.partnerId}`);
+        Object.assign(t, { status: "sent", sentAt: s.nowIso() });
+        log(w, s.nowIso(), by, "terms.sent", { kind: "tradeTerms", id }, `Sent trade terms for ${p.name} to ${partner.name}`);
+        return copyOf(t);
+      }),
     acceptTerms: async (id, input) =>
-      s.write(["tradeTerms", "promotions"], (w) => {
+      s.write(["tradeTerms", "promotions", "storeReadiness"], (w) => {
         const t = must(w.tradeTerms.find((x) => x.id === id), `Trade terms ${id}`);
         if (t.status !== "sent") refuse("Only terms that were sent can be accepted.");
         if (input.slotsCommitted.trim() === "") invalid("Say which slots are committed.");
         const p = must(w.promotions.find((x) => x.id === t.promotionId), `Promotion ${t.promotionId}`);
-        Object.assign(t, { status: "accepted", acceptedAt: s.nowIso(), acceptedById: input.byPersonId, slotsCommitted: input.slotsCommitted, erpOrderRef: `SO-${p.id.slice(4)}` });
-        p.partnerCommitment = input.slotsCommitted;
+        const slots = input.slotsCommitted.trim();
+        Object.assign(t, { status: "accepted", acceptedAt: s.nowIso(), acceptedById: input.byPersonId, slotsCommitted: slots, erpOrderRef: `SO-${p.id.slice(4)}` });
+        p.partnerCommitment = slots;
         if (p.stage === "publish") p.stage = "readiness";
-        log(w, s.nowIso(), human(input.byPersonId), "terms.accepted", { kind: "tradeTerms", id }, `Accepted terms for ${p.name}; order recorded to the simulated ERP`);
+        const opened = openReadiness(w, p, s.nowIso());
+        const readiness = opened > 0 ? `; store quantities for ${opened} stores open for confirmation` : "";
+        log(w, s.nowIso(), human(input.byPersonId), "terms.accepted", { kind: "tradeTerms", id }, `Accepted terms for ${p.name}; order ${t.erpOrderRef} recorded to the simulated ERP${readiness}`);
         return copyOf(t);
       }),
     confirmReadiness: async (id, input) =>

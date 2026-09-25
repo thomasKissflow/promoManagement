@@ -89,6 +89,42 @@ export const storeReadiness: StoreReadiness[] = [
   ...readinessFor("PRM-2026-0153", { checked: "2026-09-20", confirmBy: "2026-09-27", pending: [pg("jvc"), pg("marina"), pg("al-nahda"), pg("al-ain"), pg("rak")], short: [pg("al-nahda"), pg("al-ain")], received: false })
 ];
 
+// ── Simulated ERP stock ────────────────────────────────────────────────────────
+// Not a world collection: the ERP is outside Kissflow. Accepting trade terms reads it once per store and stores the
+// figure on the readiness row as "ERP stock at check time" (the app-spec's Stock Readiness attribute).
+
+/** Planned cases per store when a promotion sets no sell-out target for it (the readiness fallback, by tier). */
+export const READINESS_TIER_QTY = TIER_QTY;
+
+/** Cases of a brand's range the simulated ERP holds for a store's delivery, by store tier, unless listed below. */
+const ERP_STOCK_BY_TIER = { A: 1_600, B: 1_300, C: 1_000 } as const;
+
+/**
+ * Act 8: the Halden Chill range at Palmgate, store by store. Al Ain and Ras Al Khaimah hold less than Ramadan
+ * Hydration plans for them (600 cases each), so exactly 2 of the 14 stores are short when the terms are accepted.
+ */
+const ERP_STOCK: Record<string, number> = {
+  "st-pg-al-barsha|br-halden-chill": 1_640,
+  "st-pg-mirdif|br-halden-chill": 1_580,
+  "st-pg-silicon-oasis|br-halden-chill": 1_240,
+  "st-pg-motor-city|br-halden-chill": 1_310,
+  "st-pg-al-qusais|br-halden-chill": 1_180,
+  "st-pg-deira|br-halden-chill": 1_720,
+  "st-pg-jvc|br-halden-chill": 1_260,
+  "st-pg-marina|br-halden-chill": 1_610,
+  "st-pg-al-nahda|br-halden-chill": 1_150,
+  "st-pg-al-majaz|br-halden-chill": 1_090,
+  "st-pg-khalifa-city|br-halden-chill": 1_530,
+  "st-pg-al-reem|br-halden-chill": 1_470,
+  "st-pg-al-ain|br-halden-chill": 444,
+  "st-pg-rak|br-halden-chill": 468
+};
+
+/** The simulated ERP's stock of a brand's range for one store's delivery, in cases. */
+export function simulatedErpStock(storeId: string, brandId: string): number {
+  return ERP_STOCK[`${storeId}|${brandId}`] ?? ERP_STOCK_BY_TIER[store(storeId).tier];
+}
+
 // ── Visits and evidence ────────────────────────────────────────────────────────
 interface ExecPlan {
   promotionId: string;

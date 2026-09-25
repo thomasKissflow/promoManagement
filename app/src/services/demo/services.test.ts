@@ -159,6 +159,56 @@ describe("demo services: execution", () => {
   });
 });
 
+describe("demo services: Act 8 terms and readiness on Ramadan Hydration 2027 (carry R-3)", () => {
+  const RH = "PRM-2027-0007";
+  async function atPublish(svc: DemoServices): Promise<void> {
+    const lines = await svc.promotions.lines(RH);
+    const fixed = lines.map(({ mechanicId, skuId, storeId, plannedQty, unitRate, targetQty, note }) => ({ mechanicId, skuId, storeId, plannedQty, unitRate, note, targetQty: mechanicId === "mech-display" && targetQty === null ? 600 : targetQty }));
+    await svc.promotions.updateDraft(RH, { lines: fixed, agreeProposal: true }, rania);
+    await svc.promotions.submit(RH, rania);
+    await svc.promotions.approveFunds(RH, { byPersonId: "ps-arjun", note: "With the reallocation", next: "authority" });
+    await svc.promotions.approveAuthority(RH, { byPersonId: "ps-tariq" });
+  }
+  it("generates the bilingual terms, sends them, and acceptance schedules the plan and opens readiness for 14 stores, 2 short of ERP stock", async () => {
+    const svc = make();
+    await refusedWith(svc.execution.generateTerms(RH, rania), "invalid_state");
+    await atPublish(svc);
+    const draft = await svc.execution.generateTerms(RH, rania);
+    expect(draft).toMatchObject({ id: "TT-2027-0007", partnerId: "rp-palmgate", language: "en+ar", status: "draft", generatedAt: DEMO_DESIGN_NOW, sentAt: null });
+    await refusedWith(svc.execution.generateTerms(RH, rania), "invalid_state");
+    await refusedWith(svc.execution.acceptTerms(draft.id, { byPersonId: "ps-faisal", slotsCommitted: "Gondola ends" }), "invalid_state");
+    expect(await svc.execution.sendTerms(draft.id, rania)).toMatchObject({ status: "sent", sentAt: DEMO_DESIGN_NOW });
+    expect((await svc.promotions.get(RH))?.stage).toBe("publish");
+    await refusedWith(svc.execution.sendTerms(draft.id, rania), "invalid_state");
+    await refusedWith(svc.execution.acceptTerms(draft.id, { byPersonId: "ps-faisal", slotsCommitted: "  " }), "invalid_input");
+    const accepted = await svc.execution.acceptTerms(draft.id, { byPersonId: "ps-faisal", slotsCommitted: " Gondola end in all 14 stores from 8 Feb 2027 " });
+    expect(accepted).toMatchObject({ status: "accepted", acceptedById: "ps-faisal", slotsCommitted: "Gondola end in all 14 stores from 8 Feb 2027", erpOrderRef: "SO-2027-0007" });
+    expect(await svc.promotions.get(RH)).toMatchObject({ stage: "readiness", status: "approved", partnerCommitment: "Gondola end in all 14 stores from 8 Feb 2027" });
+    const rows = await svc.execution.readiness({ promotionId: RH });
+    expect(rows).toHaveLength(14);
+    expect(new Set(rows.map((r) => r.confirmBy))).toEqual(new Set(["2026-09-27T18:00:00+04:00"]));
+    expect(rows.every((r) => r.checkedAt === DEMO_DESIGN_NOW && r.confirmedQty === null && r.receivedQty === null)).toBe(true);
+    expect(rows.find((r) => r.id === "RD-2027-0007-marina")).toMatchObject({ plannedQty: 1_200, erpStockQty: 1_610 });
+    expect(rows.filter((r) => r.erpStockQty < r.plannedQty).map((r) => [r.storeId, r.plannedQty, r.erpStockQty])).toEqual([["st-pg-al-ain", 600, 444], ["st-pg-rak", 600, 468]]);
+    expect((await svc.activity.list({ limit: 1 }))[0].summary).toBe("Accepted terms for Ramadan Hydration 2027; order SO-2027-0007 recorded to the simulated ERP; store quantities for 14 stores open for confirmation");
+    intact(svc);
+  });
+  it("confirms quantities until the deadline, records a receipt 24 cases short with a re-dispatch, and refuses at 18:00 on 27 Sep", async () => {
+    const storage = memoryStore();
+    const svc = make(storage);
+    await atPublish(svc);
+    await svc.execution.generateTerms(RH, rania);
+    await svc.execution.sendTerms("TT-2027-0007", rania);
+    await svc.execution.acceptTerms("TT-2027-0007", { byPersonId: "ps-faisal", slotsCommitted: "Gondola ends" });
+    await svc.execution.confirmReadiness("RD-2027-0007-deira", { byPersonId: "ps-faisal", confirmedQty: 1_200 });
+    const short = await svc.execution.recordReceipt("RD-2027-0007-deira", { byPersonId: "ps-faisal", receivedQty: 1_176 });
+    expect([short.receivedQty, short.redispatchRequested]).toEqual([1_176, true]);
+    const later = createDemoServices({ clock: { now: () => Date.parse("2026-09-27T18:00:00+04:00"), worldOffsetMs: 0 }, storage });
+    await expect(later.execution.confirmReadiness("RD-2027-0007-marina", { byPersonId: "ps-faisal", confirmedQty: 1_200 })).rejects.toMatchObject({ code: "invalid_state", message: "The confirmation window has closed." });
+    intact(later);
+  });
+});
+
 describe("demo services: the readiness lock matches the Deadline Shepherd", () => {
   it("refuses a confirmation at the deadline itself (the Shepherd locks at the deadline) and takes one a second before", async () => {
     const confirmBy = make().debugWorld().storeReadiness.find((r) => r.id === "RD-2026-0153-jvc")?.confirmBy;

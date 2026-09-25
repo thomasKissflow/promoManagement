@@ -52,6 +52,14 @@ export function formatDate(iso: string): string {
   return `${p.d} ${MONTHS[p.mo - 1]} ${p.y}`;
 }
 
+const MONTHS_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+
+/** The Arabic side of a bilingual document: Dubai date, Arabic month name, Western digits ("8 فبراير 2027"). */
+export function formatDateAr(iso: string): string {
+  const p = dubaiParts(iso);
+  return `${p.d} ${MONTHS_AR[p.mo - 1]} ${p.y}`;
+}
+
 export function formatDateTime(iso: string): string {
   const p = dubaiParts(iso);
   return `${p.d} ${MONTHS[p.mo - 1]} ${p.y}, ${p.h}:${p.mi}`;

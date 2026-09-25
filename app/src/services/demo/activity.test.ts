@@ -76,6 +76,15 @@ const CASES: Record<string, Case> = {
     await once(() => svc.promotions.advance("PRM-2026-0137", "closed", rania));
     await never(() => svc.promotions.advance("PRM-2026-0149", "publish", rania));
   },
+  "execution.generateTerms": async (svc, once, never) => {
+    await svc.promotions.approveFunds("PRM-2026-0163", { byPersonId: "ps-arjun", next: "none" });
+    await once(() => svc.execution.generateTerms("PRM-2026-0163", rania));
+    await never(() => svc.execution.generateTerms("PRM-2026-0163", rania));
+  },
+  "execution.sendTerms": async (svc, once, never) => {
+    await once(() => svc.execution.sendTerms("TT-2026-0161", rania));
+    await never(() => svc.execution.sendTerms("TT-2026-0152", rania));
+  },
   "execution.acceptTerms": async (svc, once, never) => {
     await once(() => svc.execution.acceptTerms("TT-2026-0152", { byPersonId: "ps-faisal", slotsCommitted: "Gondola end in all 14 stores" }));
     await never(() => svc.execution.acceptTerms("TT-2026-0142", { byPersonId: "ps-faisal", slotsCommitted: "again" }));
@@ -202,7 +211,7 @@ function writeNames(): string[] {
 describe("activity log, write by write (BR14)", () => {
   it("covers every demo write", () => {
     expect(Object.keys(CASES).sort()).toEqual(writeNames());
-    expect(writeNames()).toHaveLength(38);
+    expect(writeNames()).toHaveLength(40);
   });
   for (const [name, run] of Object.entries(CASES)) {
     it(`${name}: one entry on success, none on refusal`, async () => {

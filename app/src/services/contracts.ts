@@ -26,6 +26,9 @@ export class ServiceError extends Error {
  */
 export const SUPPORTED_UNDO_KINDS: ReadonlySet<UndoKind> = new Set<UndoKind>(["void_claim", "reverse_settlement", "discard_draft"]);
 
+/** Stock readiness (BR12): the retail partner confirms store quantities until 18:00 Dubai on this day after accepting the terms. */
+export const READINESS_WINDOW_DAYS: number = 3;
+
 export interface ServicesChange {
   collections: CollectionKey[];
 }
@@ -181,6 +184,15 @@ export interface ExecutionApi {
   /** `on` is a Dubai calendar date "YYYY-MM-DD" matched against scheduledFor. */
   visits(f?: { promotionId?: string; storeId?: string; merchandiserId?: string; status?: StoreVisit["status"][]; on?: string }): Promise<StoreVisit[]>;
   evidence(f?: { promotionId?: string; storeId?: string }): Promise<Evidence[]>;
+  /** An approved promotion at publish gets one set of bilingual (EN + AR) terms, as a draft; the document is filled from the locked plan. */
+  generateTerms(promotionId: string, by: Actor): Promise<TradeTerms>;
+  /** Draft → sent: the terms wait on the retail partner; the promotion stays at publish until they are accepted. */
+  sendTerms(id: string, by: Actor): Promise<TradeTerms>;
+  /**
+   * Sent → accepted: records the order to the simulated ERP and moves the promotion from publish to readiness (Scheduled).
+   * The first acceptance also opens stock readiness: one row per store in scope, planned cases checked against the
+   * simulated ERP's stock, confirmable until 18:00 Dubai on the third day after acceptance.
+   */
   acceptTerms(id: string, input: { byPersonId: string; slotsCommitted: string }): Promise<TradeTerms>;
   /** BR12: a whole number ≥ 0, never blank. */
   confirmReadiness(id: string, input: { byPersonId: string; confirmedQty: number }): Promise<StoreReadiness>;

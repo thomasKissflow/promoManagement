@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatAed, formatDate, formatDateTime, formatDays, formatPct, relativeTime } from "./format";
+import { formatAed, formatDate, formatDateAr, formatDateTime, formatDays, formatPct, relativeTime } from "./format";
 
 describe("formatAed", () => {
   it("groups thousands", () => expect(formatAed(468200)).toBe("AED 468,200"));
@@ -27,6 +27,7 @@ describe("dates (Asia/Dubai)", () => {
   it("formats a date", () => expect(formatDate("2026-09-24T05:00:00Z")).toBe("24 Sep 2026"));
   it("shifts to Dubai time across midnight UTC", () => expect(formatDate("2026-09-23T21:30:00Z")).toBe("24 Sep 2026"));
   it("formats date and time", () => expect(formatDateTime("2026-09-24T10:05:00Z")).toBe("24 Sep 2026, 14:05"));
+  it("formats the Arabic side of a bilingual document in Dubai time", () => expect(formatDateAr("2027-02-07T21:30:00Z")).toBe("8 فبراير 2027"));
 });
 
 describe("relativeTime", () => {
