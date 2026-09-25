@@ -78,7 +78,7 @@ export function ReplyForm({ v }: { v: DisputeView }) {
           {mode === "note" && <textarea aria-label="Your reply" value={note} onChange={(e) => setNote(e.target.value)} rows={4} className="w-full rounded-control border border-border bg-bg p-3 text-sm" />}
         </div>
       )}
-      {photos && <AiCard title="AI photo check" state="preview" connectsIn="Phase 8" />}
+      {photos && <AiCard title="AI photo check" state="preview" connectsIn="the final pass" />}
       {ready && (
         <div className="rounded-panel border border-border bg-surface p-3 text-sm">
           <p className="text-xs text-muted">Your reply will read</p>

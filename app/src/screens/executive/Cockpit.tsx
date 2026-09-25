@@ -167,7 +167,7 @@ export default function Cockpit() {
                       emphasisKey={v.overClaims[0].partnerId}
                       data={v.overClaims.map((o) => ({ key: o.partnerId, label: o.name, value: o.amount, display: formatAed(o.amount), note: o.topClaimId !== null ? `Largest: ${o.topClaimId}` : undefined, to: o.topClaimId !== null ? claimLink(o.topClaimId) : undefined }))}
                     />
-                    <p className="text-xs text-muted">Disputed, recovered and written off, plus value at risk on lines awaiting a decision. The copilot answers questions like this from the same records once it connects in Phase 10.</p>
+                    <p className="text-xs text-muted">Disputed, recovered and written off, plus value at risk on lines awaiting a decision. Ask the copilot (Ask, in the top bar) a question like this: it answers from the same records.</p>
                   </div>
                 )
               }

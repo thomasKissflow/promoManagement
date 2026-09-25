@@ -40,11 +40,11 @@ function ScopedLiveCounts({ role }: { role: RoleKey }) {
   return <LiveCounts role={role} scope={scopeFor(role, people.data)} />;
 }
 
-/** Honest scaffold: the shell and data are real, the screen arrives in a later Phase 2 plan. */
+/** Honest scaffold: the shell and data are real, the screen arrives in the final pass (plan 2G merged into it, D20). */
 export function PagePlaceholder({ role, page }: { role: RoleKey; page: NavPage }) {
   return (
     <div className="space-y-4 p-6">
-      <EmptyState icon={<page.icon />} title={`${page.label} is built in a later Phase 2 plan`} body={`${ROLES[role].label} · ${page.archetype} page · ${TIER_LABEL[page.tier]}. The navigation, design system, shell and data behind it are live.`} />
+      <EmptyState icon={<page.icon />} title={`${page.label} is built in the final pass`} body={`${ROLES[role].label} · ${page.archetype} page · ${TIER_LABEL[page.tier]}. The navigation, design system, shell and data behind it are live.`} />
       <ScopedLiveCounts role={role} />
     </div>
   );

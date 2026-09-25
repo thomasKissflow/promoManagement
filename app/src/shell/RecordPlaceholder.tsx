@@ -8,7 +8,7 @@ export function RecordPlaceholder({ role, page, id }: { role: RoleKey; page: Nav
     <div className="p-6">
       <EmptyState
         icon={<page.icon />}
-        title={`Record ${id} opens here in a later Phase 2 plan`}
+        title={`Record ${id} opens here in the final pass`}
         body={`The record page for ${page.label} is a ${TIER_LABEL[page.tier]}. The route, shell and data behind it are live.`}
         action={
           <Link to={pagePath(role, page.slug)} className="text-primary underline">

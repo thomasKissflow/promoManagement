@@ -382,7 +382,7 @@ function UpdateStep({ v, personId, asOf }: { v: CaptureView; personId: string; a
                 Speak
               </Button>
               <span id="voice-note" className="text-xs text-muted">
-                <StatusChip tone="ai">AI voice · preview</StatusChip> connects in Phase 10; type the update for now.
+                <StatusChip tone="ai">Voice update · coming in the final pass</StatusChip> Type the update for now.
               </span>
             </div>
           </div>

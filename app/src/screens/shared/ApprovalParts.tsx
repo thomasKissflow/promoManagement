@@ -277,7 +277,7 @@ export function GuardianCompare({ g, role, planName }: { g: GuardianView; role: 
           </div>
         )}
         {g.note !== null && (
-          <AiCard title="Why this line" tag={g.note.tag} state="preview" connectsIn="Phase 8" basis={g.note.basis}>
+          <AiCard title="Why this line" tag={g.note.tag} state="preview" connectsIn="the final pass" basis={g.note.basis}>
             {g.note.text}
           </AiCard>
         )}

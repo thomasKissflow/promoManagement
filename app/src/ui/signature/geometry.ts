@@ -118,7 +118,7 @@ export function shelfScene(seed: string, opts: ShelfOptions): ShelfScene {
 export function aiFooter(p: { state: AiState; model?: string; basis?: string; generatedAt?: string; now: number; connectsIn?: string; stored?: boolean; illustrative?: boolean; offReason?: string }): string {
   if (p.state === "preview") {
     // Phase 7: a fallback shown because the model was not used says why (no key, switched off, the call failed).
-    const head = p.offReason !== undefined ? `AI not used: ${p.offReason}` : `AI preview · connects in ${p.connectsIn ?? "Phase 7"}`;
+    const head = p.offReason !== undefined ? `AI not used: ${p.offReason}` : `AI preview · connects in ${p.connectsIn ?? "the final pass"}`;
     if (p.stored !== true) return head;
     // An illustrative text is written by code from the computed facts to show what the model will write: never model output.
     return [head, p.illustrative === true ? "illustrative text written from the computed facts, not model output" : "stored text", ...(p.basis !== undefined ? [`basis: ${p.basis}`] : [])].join(" · ");

@@ -162,7 +162,7 @@ export function ForecastStep({ v }: { v: BuilderView }) {
               </p>
             </div>
           </Panel>
-          <AiCard title="Why this range" tag="AI + rules" state="preview" connectsIn="Phase 8" basis="the forecast engine's drivers and learned returns" />
+          <AiCard title="Why this range" tag="AI + rules" state="preview" connectsIn="the final pass" basis="the forecast engine's drivers and learned returns" />
         </div>
       </div>
     </div>
@@ -302,7 +302,7 @@ export function BudgetStep({ v }: { v: BuilderView }) {
               </div>
             )}
             {b.note !== null && (
-              <AiCard title="Why this line" tag={b.note.tag} state="preview" connectsIn="Phase 8" basis={b.note.basis}>
+              <AiCard title="Why this line" tag={b.note.tag} state="preview" connectsIn="the final pass" basis={b.note.basis}>
                 {b.note.text}
               </AiCard>
             )}

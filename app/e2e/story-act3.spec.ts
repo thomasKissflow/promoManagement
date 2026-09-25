@@ -24,9 +24,9 @@ test("Act 3 · Settle it without a fight: Faisal replies on his phone; 58,800 di
   await replyAsRetailer(page);
   await page.setViewportSize({ width: 1440, height: 900 });
 
-  // Mariam checks Faisal's photo (the AI check on partner photos connects in Phase 8), accepts it, resolves and settles.
+  // Mariam checks Faisal's photo (the AI check on partner photos connects in the final pass), accepts it, resolves and settles.
   await page.goto("/?as=claims#/claims/disputes/DSP-2026-031");
-  await expect(page.getByRole("region", { name: "Check the partner's photo" })).toContainText("AI preview · connects in Phase 8");
+  await expect(page.getByRole("region", { name: "Check the partner's photo" })).toContainText("AI preview · connects in the final pass");
   await expect(page.getByText("Taken inside the promotion window.")).toBeVisible();
   await settleAsAnalyst(page);
 

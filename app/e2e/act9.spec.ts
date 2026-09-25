@@ -71,10 +71,10 @@ test("Act 9 · fast-forward into Ramadan, Joel captures Al Barsha on his phone, 
   await expect(photo.getByRole("figure")).toContainText("At the store");
   await expect(checklist.getByLabel(/Shelf photo taken at the store/)).toBeChecked();
 
-  // The update, typed (voice is a preview): it becomes an execution update and an exception, the price issue.
+  // The update, typed (voice comes in the final pass, D20): it becomes an execution update and an exception, the price issue.
   const update = page.getByRole("region", { name: "Update" });
   await expect(update.getByRole("button", { name: "Speak" })).toBeDisabled();
-  await expect(update).toContainText("connects in Phase 10");
+  await expect(update).toContainText("Voice update · coming in the final pass");
   await update.getByLabel("What did you find?").fill("Price tag is wrong, store manager will fix by 4 pm");
   await expect(update.getByLabel("What this update becomes")).toContainText("An exception: price issue at Palmgate Al Barsha, store manager to fix by 16:00 today");
   await update.getByRole("button", { name: "Log update and raise the price issue" }).click();
@@ -113,6 +113,10 @@ test("Act 9 · fast-forward into Ramadan, Joel captures Al Barsha on his phone, 
   await expect(chase).toContainText("Palmgate Mirdif: The window closes in 5 days.");
   await expect(chase).not.toContainText("st-pg-");
   await expect(rh.getByLabel("Stores for Ramadan Hydration 2027: 12 verified, 1 issue, 1 not yet visited")).toBeVisible();
+  // The in-house store map (Phase 9 lite): shape and colour per state, and the legend in words.
+  const map = rh.getByRole("figure", { name: "Store map: Ramadan Hydration 2027" });
+  await expect(map.getByRole("img", { name: /Store map: Ramadan Hydration 2027/ })).toBeVisible();
+  await expect(map.getByRole("list", { name: /^Stores for Ramadan Hydration 2027/ }).getByRole("listitem")).toHaveText(["12 verified", "1 issue", "1 not yet visited"]);
   await expect(rh.getByRole("region", { name: "Dubai: 6 of 8 verified" })).toContainText("Al Barsha");
   await expect(page.getByRole("status", { name: "Demo clock" })).toHaveText("Demo clock: fast-forwarded to 4 Mar 2027");
   expect({ at: "execution", ...(await expectFits(page)) }).toEqual({ at: "execution", overflowing: [], mainOverflows: false });
