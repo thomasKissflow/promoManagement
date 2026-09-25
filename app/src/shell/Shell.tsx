@@ -7,6 +7,7 @@ import { usePersistentFlag } from "@/lib/storage";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { AskPanel } from "./AskPanel";
 import { CommandPalette } from "./CommandPalette";
+import { DemoClockBar } from "./DemoClockBar";
 import type { PaletteItem } from "./palette";
 import { Rail } from "./Rail";
 import { TopBar } from "./TopBar";
@@ -59,6 +60,7 @@ export function Shell({ role, page, children }: { role: RoleKey; page: NavPage; 
       <Rail role={role} collapsed={collapsed} canToggle={!narrow} onToggle={() => { if (!narrow) setCollapsedPref(!collapsedPref); }} />
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar meta={ROLES[role]} page={page} askOpen={askOpen} onToggleAsk={() => setAskOpen(!askOpen)} onOpenSearch={openSearch} />
+        <DemoClockBar />
         <main id="main" tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto focus:outline-none">
           {children}
         </main>

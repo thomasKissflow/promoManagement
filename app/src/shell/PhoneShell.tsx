@@ -5,6 +5,7 @@ import { useSession } from "@/app/session";
 import { cn } from "@/lib/cn";
 import { ThemeToggle } from "@/ui/ThemeToggle";
 import { CommandPalette } from "./CommandPalette";
+import { DemoClockBar } from "./DemoClockBar";
 import { PresenterMenu } from "./PresenterMenu";
 import { useCommandK, usePaletteItems } from "./Shell";
 
@@ -40,6 +41,7 @@ export function PhoneShell({ role, page, children }: { role: RoleKey; page: NavP
           <h1 className="text-md font-semibold">{page.label}</h1>
           <span className="ml-auto text-xs text-muted">{ROLES[role].person}</span>
         </header>
+        <DemoClockBar />
         <main id="main" tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto focus:outline-none">
           {children}
         </main>
