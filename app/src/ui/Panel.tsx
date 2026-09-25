@@ -7,7 +7,7 @@ export function Panel({ title, actions, children, className, bodyClassName }: { 
   return (
     <section aria-labelledby={title !== undefined ? headingId : undefined} className={cn("min-w-0 rounded-panel border border-border bg-bg", className)}>
       {hasHeader && (
-        <header className="flex h-11 items-center justify-between gap-3 border-b border-border px-4">
+        <header className="flex min-h-11 items-center justify-between gap-3 border-b border-border px-4 py-1.5">
           {title !== undefined && (
             <h2 id={headingId} className="text-md font-semibold">
               {title}

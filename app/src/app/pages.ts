@@ -6,6 +6,7 @@ import { lazy, type ComponentType, type LazyExoticComponent } from "react";
  */
 const ClaimPacks = lazy(() => import("@/screens/packs/ClaimPacks"));
 const Reviews = lazy(() => import("@/screens/trade/Reviews"));
+const Builder = lazy(() => import("@/screens/trade/Builder"));
 
 export const PAGES: Record<string, LazyExoticComponent<ComponentType>> = {
   "executive/cockpit": lazy(() => import("@/screens/executive/Cockpit")),
@@ -19,7 +20,8 @@ export const PAGES: Record<string, LazyExoticComponent<ComponentType>> = {
   "principal/claim-packs": ClaimPacks,
   "trade/workspace": lazy(() => import("@/screens/trade/Workspace")),
   "trade/calendar": lazy(() => import("@/screens/trade/Calendar")),
-  "trade/reviews": Reviews
+  "trade/reviews": Reviews,
+  "trade/new": Builder
 };
 
 /**
@@ -41,5 +43,6 @@ export const RECORD_PAGES: Record<string, LazyExoticComponent<ComponentType<{ id
   "executive/promotions": Promotion360,
   "principal/promotions": Promotion360,
   "trade/promotions": Promotion360,
-  "trade/reviews": Reviews
+  "trade/reviews": Reviews,
+  "trade/new": Builder
 };
