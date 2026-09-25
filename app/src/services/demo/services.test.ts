@@ -470,10 +470,15 @@ describe("demo services: claim packs, learning, agents, activity", () => {
     expect((await svc.promotions.get("PRM-2027-0007"))?.status).toBe("withdrawn");
     await svc.agents.undo("AR-PRP-CP-2026-014", { byPersonId: "ps-mariam" });
     expect((await svc.claimPacks.get("CP-2026-014"))?.status).toBe("withdrawn");
+    await svc.promotions.setHold("PRM-2026-0172", { hold: true, reason: "Above the hold share.", by: { kind: "agent", agent: "budget_guardian" } });
+    const holdRun = await runWith("release_hold", { kind: "promotion", id: "PRM-2026-0172" }, "t-hold");
+    await svc.agents.undo(holdRun.id, { byPersonId: "ps-arjun" });
+    expect((await svc.promotions.get("PRM-2026-0172"))?.hold).toBeNull();
+    await refusedWith(svc.agents.undo((await runWith("release_hold", { kind: "promotion", id: "PRM-2026-0172" }, "t-hold-2")).id, { byPersonId: "ps-arjun" }), "invalid_state");
     // Unsupported: refused, and neither the run, the target nor the log changes.
     const unsupported: Array<[UndoKind, AgentRun["recordsTouched"][number]]> = [
       ["reopen_line", { kind: "claimLine", id: "DN-PG-2291-L4" }],
-      ["release_hold", { kind: "promotion", id: "PRM-2026-0158" }],
+      ["release_hold", { kind: "claim", id: "DN-PG-2291" }],
       ["reopen_window", { kind: "storeReadiness", id: "RD-2026-0153-jvc" }],
       ["discard_draft", { kind: "claim", id: "DN-PG-2291" }]
     ];
@@ -485,7 +490,40 @@ describe("demo services: claim packs, learning, agents, activity", () => {
       expect(after.agentRuns.find((r) => r.id === run.id)?.undoneAt, kind).toBeNull();
       expect(after, kind).toEqual(before);
     }
-    expect([...SUPPORTED_UNDO_KINDS].sort()).toEqual(["discard_draft", "reverse_settlement", "void_claim"]);
+    expect([...SUPPORTED_UNDO_KINDS].sort()).toEqual(["discard_draft", "release_hold", "reverse_settlement", "void_claim"]);
+    intact(svc);
+  });
+  it("holds a plan in progress for the Budget Guardian and refuses to submit it until the hold is released (2F)", async () => {
+    const svc = make();
+    const guardian: Actor = { kind: "agent", agent: "budget_guardian" };
+    const held = await svc.promotions.setHold("PRM-2026-0172", { hold: true, reason: "This plan takes the envelope to 104% of its cap.", by: guardian });
+    expect(held.hold).toEqual({ at: DEMO_DESIGN_NOW, by: guardian, reason: "This plan takes the envelope to 104% of its cap." });
+    await expect(svc.promotions.submit("PRM-2026-0172", rania)).rejects.toMatchObject({ code: "invalid_state", message: "Ramadan Suhoor Bars is held by the Budget Guardian: This plan takes the envelope to 104% of its cap. Release the hold before submitting." });
+    await refusedWith(svc.promotions.setHold("PRM-2026-0172", { hold: true, reason: "Again.", by: guardian }), "invalid_state");
+    await refusedWith(svc.promotions.setHold("PRM-2026-0142", { hold: true, reason: "Approved plans are locked.", by: guardian }), "invalid_state");
+    await svc.promotions.setHold("PRM-2026-0172", { hold: false, reason: "Back under the hold share.", by: guardian });
+    expect((await svc.promotions.submit("PRM-2026-0172", rania)).status).toBe("pending_funds");
+    expect((await svc.activity.list({ recordRef: { kind: "promotion", id: "PRM-2026-0172" }, limit: 3 })).map((a) => a.action)).toEqual(["promotion.submitted", "promotion.hold_released", "promotion.held"]);
+    intact(svc);
+  });
+  it("pins a nudge on a planned visit only, as the agent (2F)", async () => {
+    const svc = make();
+    const v = await svc.execution.nudgeVisit("VS-2026-0149-mirdif", { agent: "evidence_chaser", text: "Visit due today and no photo yet." });
+    expect(v.nudges).toEqual([{ at: DEMO_DESIGN_NOW, agent: "evidence_chaser", text: "Visit due today and no photo yet." }]);
+    expect((await svc.activity.list({ limit: 1 }))[0]).toMatchObject({ action: "visit.nudged", actor: { kind: "agent", agent: "evidence_chaser" }, summary: "Nudged Joel Fernandes about Palmgate Mirdif (simulated message)" });
+    await refusedWith(svc.execution.nudgeVisit("VS-2026-0149-mirdif", { agent: "evidence_chaser", text: "  " }), "invalid_input");
+    intact(svc);
+  });
+  it("validates a policy edit and keeps the Guardian's shares and the envelope thresholds as one source (M3)", async () => {
+    const svc = make();
+    await svc.agents.updatePolicy("ap-budget-guardian", { byPersonId: "ps-leena", values: { warnPct: 0.85 } });
+    expect(await svc.masters.policy()).toMatchObject({ envelopeWarnPct: 0.85, envelopeHoldPct: 1 });
+    await refusedWith(svc.agents.updatePolicy("ap-budget-guardian", { byPersonId: "ps-leena", values: { warnPct: 1.2 } }), "invalid_input");
+    await refusedWith(svc.agents.updatePolicy("ap-settler", { byPersonId: "ps-leena", values: { valueLimit: -1 } }), "invalid_input");
+    await refusedWith(svc.agents.updatePolicy("ap-settler", { byPersonId: "ps-leena", values: { speed: 3 } }), "invalid_input");
+    expect((await svc.agents.updatePolicy("ap-settler", { byPersonId: "ps-leena", enabled: false })).enabled).toBe(false);
+    expect((await svc.activity.list({ limit: 1 }))[0].summary).toBe("Switched the Straight-Through Settler off");
+    expect((await svc.masters.policy()).envelopeWarnPct).toBe(0.85);
     intact(svc);
   });
   it("offers no seeded undo that would be refused", () => {

@@ -105,6 +105,14 @@ const CASES: Record<string, Case> = {
     await once(() => svc.execution.logUpdate("VS-2026-0149-mirdif", { byPersonId: "ps-joel", text: "Price tag is wrong, store manager will fix by 4 pm", issue: { check: "price", owner: "store manager", dueAt: "2026-09-24T16:00:00+04:00" } }));
     await never(() => svc.execution.logUpdate("VS-2026-0149-mirdif", { byPersonId: "ps-joel", text: "  ", issue: null }));
   },
+  "execution.nudgeVisit": async (svc, once, never) => {
+    await once(() => svc.execution.nudgeVisit("VS-2026-0149-mirdif", { agent: "evidence_chaser", text: "Visit due today and no photo yet." }));
+    await never(() => svc.execution.nudgeVisit("VS-2026-0142-al-barsha", { agent: "evidence_chaser", text: "Already visited." }));
+  },
+  "promotions.setHold": async (svc, once, never) => {
+    await once(() => svc.promotions.setHold("PRM-2026-0172", { hold: true, reason: "Above the hold share.", by: { kind: "agent", agent: "budget_guardian" } }));
+    await never(() => svc.promotions.setHold("PRM-2026-0142", { hold: true, reason: "Approved plans are locked.", by: { kind: "agent", agent: "budget_guardian" } }));
+  },
   "execution.recordVisit": async (svc, once, never) => {
     await once(() => svc.execution.recordVisit("VS-2026-0149-mirdif", { byPersonId: "ps-joel", checklist: [{ label: "Display built", done: true }] }));
     await never(() => svc.execution.recordVisit("VS-2026-0142-al-barsha", { byPersonId: "ps-joel", checklist: [] }));
@@ -219,7 +227,7 @@ function writeNames(): string[] {
 describe("activity log, write by write (BR14)", () => {
   it("covers every demo write", () => {
     expect(Object.keys(CASES).sort()).toEqual(writeNames());
-    expect(writeNames()).toHaveLength(42);
+    expect(writeNames()).toHaveLength(44);
   });
   for (const [name, run] of Object.entries(CASES)) {
     it(`${name}: one entry on success, none on refusal`, async () => {

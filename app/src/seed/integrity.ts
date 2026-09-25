@@ -101,6 +101,7 @@ export function integrityErrors(w: World): string[] {
     fk(l, "principals", x.principalId), fk(l, "brands", x.brandId), fk(l, "retailPartners", x.partnerId), fk(l, "supportEnvelopes", x.envelopeId), fk(l, "people", x.ownerId);
     fk(l, "seasonalWindows", x.seasonalWindowId), fk(l, "nextCycleRecommendations", x.sourceRecommendationId), fks(l, "stores", x.storeIds), fks(l, "mechanics", x.mechanicIds);
     x.approvals.forEach((a) => fk(l, "people", a.byId));
+    if (x.hold) actor(l, x.hold.by);
   });
   w.promotionLines.forEach((x) => {
     const l = `promotion line ${x.id}`;

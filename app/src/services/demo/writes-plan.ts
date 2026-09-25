@@ -143,6 +143,7 @@ export function promotionWrites(s: DemoStore): Omit<PromotionsApi, "list" | "get
       s.write(["promotions"], (w) => {
         const p = find(w, id);
         if (p.status !== "draft" && p.status !== "sent_back") refuse(`${p.name} has already been submitted.`);
+        if (p.hold) refuse(`${p.name} is held by the Budget Guardian: ${p.hold.reason} Release the hold before submitting.`);
         if (!(p.plannedSpend > 0)) invalid("Add at least one line with spend before submitting.");
         if (p.status === "sent_back") p.revision += 1;
         p.status = "pending_funds";
@@ -150,6 +151,22 @@ export function promotionWrites(s: DemoStore): Omit<PromotionsApi, "list" | "get
         p.requestedSpend = p.requestedSpend ?? p.plannedSpend;
         p.submittedAt = s.nowIso();
         log(w, s.nowIso(), by, "promotion.submitted", { kind: "promotion", id }, `Submitted ${p.name} for funds approval at ${formatAed(p.plannedSpend)}`);
+        return copyOf(p);
+      }),
+    setHold: async (id, input) =>
+      s.write(["promotions"], (w) => {
+        const p = find(w, id);
+        const reason = input.reason.trim();
+        if (reason === "") invalid("Say why the plan is held or released.");
+        if (input.hold) {
+          if (p.status !== "draft" && p.status !== "sent_back") refuse(`Only a plan in progress can be held; ${p.name} is not.`);
+          if (p.hold) refuse(`${p.name} is already held.`);
+          p.hold = { at: s.nowIso(), by: input.by, reason };
+        } else {
+          if (!p.hold) refuse(`${p.name} is not held.`);
+          p.hold = null;
+        }
+        log(w, s.nowIso(), input.by, input.hold ? "promotion.held" : "promotion.hold_released", { kind: "promotion", id }, input.hold ? `Held ${p.name}` : `Released the hold on ${p.name}`, reason);
         return copyOf(p);
       }),
     approveFunds: async (id, input) =>

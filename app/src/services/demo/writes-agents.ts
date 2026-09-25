@@ -1,7 +1,7 @@
 // Demo writes for stored AI outputs, reviews, agent runs and policies, and the raw activity log.
-import { RECORD_KIND_COLLECTION, type ClaimLine, type Dispute, type RecordRef, type World } from "@/domain/types";
+import { AGENTS, RECORD_KIND_COLLECTION, type ClaimLine, type Dispute, type RecordRef, type World } from "@/domain/types";
 import type { ActivityApi, AgentsApi, LearningApi } from "../contracts";
-import { copyOf, human, log, must, mustIso, nextNumber, refuse } from "./support";
+import { copyOf, human, invalid, log, must, mustIso, nextNumber, refuse } from "./support";
 import type { DemoStore } from "./store";
 
 function resolves(w: World, ref: RecordRef): boolean {
@@ -37,11 +37,22 @@ export function learningWrites(s: DemoStore): Pick<LearningApi, "saveAiOutput" |
 export function agentWrites(s: DemoStore): Pick<AgentsApi, "updatePolicy" | "logRun" | "undo"> {
   return {
     updatePolicy: async (id, input) =>
-      s.write(["agentPolicies"], (w) => {
+      s.write(["agentPolicies", "policies"], (w) => {
         const p = must(w.agentPolicies.find((x) => x.id === id), `Agent policy ${id}`);
+        const values = input.values ?? {};
+        for (const [k, v] of Object.entries(values)) {
+          if (!(k in p.values)) invalid(`The ${AGENTS[p.agent].name} policy has no value called ${k}.`);
+          if (typeof v !== "number" || !Number.isFinite(v) || v < 0) invalid(`${k} must be a number of zero or more.`);
+        }
+        const merged = { ...p.values, ...values };
+        if (p.agent === "budget_guardian" && merged.warnPct > merged.holdPct) invalid("The warning share must not be above the hold share.");
         if (input.enabled !== undefined) p.enabled = input.enabled;
-        if (input.values !== undefined) p.values = { ...p.values, ...input.values };
-        log(w, s.nowIso(), human(input.byPersonId), "agent.policy_updated", { kind: "agentPolicy", id }, `Updated the ${p.agent.replace(/_/g, " ")} policy`);
+        p.values = merged;
+        // M3: the Guardian's warn and hold shares ARE the envelope thresholds; keep the one Policy record in step.
+        if (p.agent === "budget_guardian" && ("warnPct" in values || "holdPct" in values)) for (const pol of w.policies) Object.assign(pol, { envelopeWarnPct: merged.warnPct, envelopeHoldPct: merged.holdPct });
+        const name = AGENTS[p.agent].name;
+        const summary = input.values === undefined && input.enabled !== undefined ? `Switched the ${name} ${input.enabled ? "on" : "off"}` : `Updated the ${name} policy`;
+        log(w, s.nowIso(), human(input.byPersonId), "agent.policy_updated", { kind: "agentPolicy", id }, summary);
         return copyOf(p);
       }),
     logRun: async (input) => {
@@ -90,8 +101,14 @@ export function agentWrites(s: DemoStore): Pick<AgentsApi, "updatePolicy" | "log
             } else refuse(NO_UNDO);
             break;
           }
+          case "release_hold": {
+            if (target.kind !== "promotion") refuse(NO_UNDO);
+            const p = must(w.promotions.find((x) => x.id === target.id), `Promotion ${target.id}`);
+            if (!p.hold) refuse(`${p.name} is no longer held.`);
+            p.hold = null;
+            break;
+          }
           case "reopen_line":
-          case "release_hold":
           case "reopen_window":
             return refuse(NO_UNDO);
           default: {

@@ -151,6 +151,18 @@ export function executionWrites(s: DemoStore): Omit<ExecutionApi, "terms" | "rea
         log(w, s.nowIso(), human(input.byPersonId), issue === null ? "visit.update" : "visit.exception", { kind: "storeVisit", id: visitId }, `Execution update at ${st.name}${raised}`, text);
         return copyOf(v);
       }),
+    nudgeVisit: async (visitId, input) =>
+      s.write(["storeVisits"], (w) => {
+        const v = must(w.storeVisits.find((x) => x.id === visitId), `Visit ${visitId}`);
+        if (v.status !== "scheduled") refuse("Only a planned visit can be nudged.");
+        const text = input.text.trim();
+        if (text === "") invalid("Say what the nudge is about.");
+        const st = must(w.stores.find((x) => x.id === v.storeId), `Store ${v.storeId}`);
+        const rep = must(w.people.find((x) => x.id === v.merchandiserId), `Person ${v.merchandiserId}`);
+        v.nudges = [...(v.nudges ?? []), { at: s.nowIso(), agent: input.agent, text }];
+        log(w, s.nowIso(), { kind: "agent", agent: input.agent }, "visit.nudged", { kind: "storeVisit", id: visitId }, `Nudged ${rep.name} about ${st.name} (simulated message)`, text);
+        return copyOf(v);
+      }),
     addEvidence: async (input, by) =>
       s.write(["evidence"], (w) => {
         must(w.promotions.find((p) => p.id === input.promotionId), `Promotion ${input.promotionId}`);

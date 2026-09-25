@@ -1,4 +1,4 @@
-import type { Aed, Id, IsoDateTime } from "./common";
+import type { Aed, AgentKey, Id, IsoDateTime } from "./common";
 
 /** The state of one check (evidence verdicts, match checks): chips always carry a text label too. */
 export type CheckState = "pass" | "warn" | "fail";
@@ -46,6 +46,15 @@ export interface StoreVisit {
   note: string | null;
   /** Execution updates from the field (2E, Act 9), oldest first. Absent on seeded visits, which have none. */
   updates?: VisitUpdate[];
+  /** Nudges an agent pinned for this visit (2F: the Evidence Chaser), oldest first. A simulated message; absent until the first. */
+  nudges?: VisitNudge[];
+}
+
+/** A nudge pinned in the merchandiser's Today view: a simulated message, never sent anywhere. */
+export interface VisitNudge {
+  at: IsoDateTime;
+  agent: AgentKey;
+  text: string;
 }
 
 export type EvidenceCheck = "display" | "skus" | "price";

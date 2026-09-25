@@ -1,4 +1,4 @@
-import type { Aed, Id, IsoDateTime } from "./common";
+import type { Actor, Aed, Id, IsoDateTime } from "./common";
 
 /** The 10 lifecycle stages in order, as the LifecycleStrip shows them. */
 export const PROMOTION_STAGES = [
@@ -66,6 +66,14 @@ export interface Promotion {
   approvals: ApprovalEntry[];
   revision: number;
   createdAt: IsoDateTime;
+  /** The Budget Guardian's hold on a plan in progress above the envelope's hold share (2F); submit is refused while it holds. Absent or null = not held. */
+  hold?: PromotionHold | null;
+}
+
+export interface PromotionHold {
+  at: IsoDateTime;
+  by: Actor;
+  reason: string;
 }
 
 export interface PromotionLine {

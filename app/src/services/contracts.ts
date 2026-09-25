@@ -22,9 +22,10 @@ export class ServiceError extends Error {
 
 /**
  * The agent undo kinds that agents.undo() can compensate (2F shows Undo only for these). "discard_draft" works on a
- * promotion or a claim pack. Any other kind is refused with "This action has no automatic undo yet." and changes nothing.
+ * promotion or a claim pack; "release_hold" lifts the Budget Guardian's hold on a plan (2F). Any other kind is refused
+ * with "This action has no automatic undo yet." and changes nothing.
  */
-export const SUPPORTED_UNDO_KINDS: ReadonlySet<UndoKind> = new Set<UndoKind>(["void_claim", "reverse_settlement", "discard_draft"]);
+export const SUPPORTED_UNDO_KINDS: ReadonlySet<UndoKind> = new Set<UndoKind>(["void_claim", "reverse_settlement", "discard_draft", "release_hold"]);
 
 /** Stock readiness (BR12): the retail partner confirms store quantities until 18:00 Dubai on this day after accepting the terms. */
 export const READINESS_WINDOW_DAYS: number = 3;
@@ -187,7 +188,13 @@ export interface PromotionsApi {
   createDraft(input: DraftInput, by: Actor): Promise<Promotion>;
   /** Drafts and sent-back promotions only: an approved plan is locked (BR4). */
   updateDraft(id: string, patch: DraftPatch, by: Actor): Promise<Promotion>;
+  /** Refused while the Budget Guardian holds the plan (Promotion.hold). */
   submit(id: string, by: Actor): Promise<Promotion>;
+  /**
+   * The Budget Guardian holds a plan in progress (draft or sent back) above the envelope's hold share, or a hold is
+   * released (by the Guardian when the plan is back under, or by a person). One write, one activity entry.
+   */
+  setHold(id: string, input: { hold: boolean; reason: string; by: Actor }): Promise<Promotion>;
   /** `next` comes from the 2C authority engine: whether the matrix needs an authority step. */
   approveFunds(id: string, input: { byPersonId: string; note?: string | null; next: "authority" | "none" }): Promise<Promotion>;
   approveAuthority(id: string, input: { byPersonId: string; note?: string | null }): Promise<Promotion>;
@@ -222,6 +229,8 @@ export interface ExecutionApi {
   recordVisit(id: string, input: { byPersonId: string; checklist: StoreVisit["checklist"]; note?: string | null; visitedAt?: string }): Promise<StoreVisit>;
   /** Appends an execution update to a visit; with `issue` it is also the exception (one write, one activity entry). */
   logUpdate(visitId: string, input: VisitUpdateInput): Promise<StoreVisit>;
+  /** The Evidence Chaser's nudge (2F): pins a simulated message for the merchandiser on a planned visit (StoreVisit.nudges). */
+  nudgeVisit(visitId: string, input: { agent: AgentKey; text: string }): Promise<StoreVisit>;
   addEvidence(input: EvidenceInput, by: Actor): Promise<Evidence>;
   overrideVerdict(evidenceId: string, input: { byPersonId: string; check: EvidenceCheck; state: CheckState; note: string }): Promise<Evidence>;
 }
@@ -287,6 +296,11 @@ export interface AgentsApi {
   /** Newest first. */
   runs(f?: { agent?: AgentKey; since?: string; recordRef?: RecordRef }): Promise<AgentRun[]>;
   policies(): Promise<AgentPolicy[]>;
+  /**
+   * The Agent console's edit: the on/off switch and the policy's existing values (finite, zero or more). The Budget
+   * Guardian's warnPct and holdPct are the envelope thresholds, so they are written to Policy.envelopeWarnPct and
+   * envelopeHoldPct in the same write (one source, M3: screens read them through thresholdsFromPolicy).
+   */
   updatePolicy(id: string, input: { byPersonId: string; enabled?: boolean; values?: Record<string, number> }): Promise<AgentPolicy>;
   /** Idempotent: a second run with the same idempotencyKey returns the first. */
   logRun(input: Omit<AgentRun, "id" | "undoneAt">): Promise<AgentRun>;
