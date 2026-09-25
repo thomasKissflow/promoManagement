@@ -8,7 +8,6 @@ import { DEMO_DESIGN_NOW } from "@/seed/constants";
 import { integrityErrors } from "@/seed/integrity";
 import { shiftWorld } from "@/seed/shift";
 import { buildSeedWorld } from "@/seed/world";
-import { ServiceError } from "../contracts";
 import { kissflowFactory } from "../factories";
 import { createFakeKissflow, type FakeKissflow, type FakeOptions } from "./fakeTransport";
 import { hydrate, noSeriesCache } from "./hydrate";
@@ -33,32 +32,7 @@ function setup(opts: FakeOptions = {}, offsetMs = 0): { svc: KissflowServices; f
 const steps = (fake: FakeKissflow, from = 0) =>
   fake.calls.slice(from).filter((c) => c.ok && /\/(submit|reject|sendback)$/.test(c.path.split("?")[0] ?? "")).map((c) => c.path.split("/").at(-1));
 
-describe("Kissflow writes: D22 (step-Mandatory routing helpers)", () => {
-  it("refuses a submit honestly while D22 is pending, keeps the screen as it was, and a retry after D22 continues from Build", async () => {
-    const { svc, fake } = setup({ d22Applied: false });
-    const err = await svc.promotions.submit("PRM-2026-0174", rania).catch((e: unknown) => e);
-    expect(err).toBeInstanceOf(ServiceError);
-    expect((err as ServiceError).code).toBe("invalid_state");
-    expect((err as ServiceError).message).toMatch(/refused to save Authority Required and Required Authority Level on PG Promotion PRM-2026-0174 at the Build step/);
-    expect((err as ServiceError).message).toMatch(/Decision D22 makes them Editable/);
-    expect((err as ServiceError).message).toMatch(/Already saved in Kissflow: .*submitted at Proposal/);
-    expect((await svc.promotions.get("PRM-2026-0174"))?.status).toBe("draft");
-    expect(fake.item("promotion", "PRM-2026-0174")).toMatchObject({ _status: "InProgress", _current_step: "Build" });
-    fake.options.d22Applied = true;
-    const again = await svc.promotions.submit("PRM-2026-0174", rania);
-    expect(again).toMatchObject({ status: "pending_funds", stage: "approve" });
-    expect(fake.item("promotion", "PRM-2026-0174")).toMatchObject({ _current_step: "Funds Approval", Authority_Required: 1, Required_Authority_Level: 2 });
-  });
-
-  it("refuses to close a claim while Write-off Amount is Mandatory at Validation, and sends nothing for the line first", async () => {
-    const { svc, fake } = setup({ d22Applied: false });
-    await svc.claims.ingestDocument({ documentNumber: "DF-CLM-0640", partnerId: "rp-dunefresh", principalId: "pr-halden", promotionId: "PRM-2026-0147", format: "excel_claim", language: "en", channel: "partner_upload", sourceDocumentName: "DF-CLM-0640.xlsx", documentTotal: 4_000, intakeConfidence: 0.97, intakeSource: "ai", lines: [{ promotionLineIds: [], mechanicId: "mech-sampling", skuId: null, storeIds: [], description: "Sampling", retailerRef: "DF-0640-1", periodStart: T("2026-08-17"), periodEnd: T("2026-09-13"), claimedQty: 3, claimedAmount: 4_000 }] }, { kind: "agent", agent: "claim_intake" });
-    expect(fake.item("claim", "DF-CLM-0640")).toMatchObject({ _current_step: "Validation" });
-    await expect(svc.claims.decideLine({ lineId: "DF-CLM-0640-L1", action: "accept", amount: 4_000, by: mariam })).rejects.toThrow(/Write off Amount .*Validation step.*D22/);
-    expect((await svc.claims.get("DF-CLM-0640"))?.status).toBe("open");
-    expect(fake.item("claimLine", "DF-CLM-0640-L1")).toMatchObject({ Accepted_Amount: 0 });
-  });
-});
+// D22 is applied on the live app (25 Sep): the pre-D22 refusal tests were retired; the submit and claim-close walks below run with D22 applied.
 
 describe("Kissflow writes: dates", () => {
   it("un-shifts every date by the world offset and writes DateTimes in UTC without milliseconds", async () => {
