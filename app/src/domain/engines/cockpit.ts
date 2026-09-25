@@ -1,0 +1,168 @@
+// The four pilot metrics on the Executive cockpit (BRD §11), computed from records only.
+import type { ClaimLine, Id, Promotion, World } from "@/domain/types";
+import { lineAnomalies } from "./anomalies";
+import { daysBetween, round, sum } from "./common";
+import { matchClaimLine, type LineMatch, type MatchWorld } from "./matching";
+
+export type CockpitWorld = MatchWorld & Pick<World, "settlements" | "disputes" | "scorecards" | "skus">;
+
+export const PILOT_TARGETS = { claimCycleDays: 5, evidenceCoverage: 1, reviewedBeforeNext: 0.8 } as const;
+
+const undecided = (l: ClaimLine) => l.claimedAmount - l.acceptedAmount - l.disputedAmount - l.recoveredAmount - l.writtenOffAmount;
+
+/** Money at risk on a line awaiting a decision: the largest of what the gate holds, the over-tolerance variance and the anomalies, never more than is undecided. */
+export function valueAtRisk(match: LineMatch, anomalyAmounts: readonly number[], undecidedAmount: number): number {
+  const variance = match.calc.withinTolerance ? 0 : Math.max(0, match.calc.variance);
+  return round(Math.min(undecidedAmount, Math.max(match.gate.heldAmount, variance, ...anomalyAmounts, 0)), 2);
+}
+
+export interface ExceptionItem {
+  claimLineId: Id;
+  claimId: Id;
+  partnerId: Id;
+  valueAtRisk: number;
+  confidence: number;
+  reasons: string[];
+}
+
+/** Lines awaiting a decision that did not match cleanly, ranked by value at risk (the Claims desk and the cockpit list). */
+export function exceptionQueue(w: CockpitWorld): ExceptionItem[] {
+  const out: ExceptionItem[] = [];
+  for (const l of w.claimLines) {
+    const claim = w.claims.find((c) => c.id === l.claimId);
+    const open = undecided(l);
+    if (claim === undefined || claim.status === "void" || open <= 0) continue;
+    const m = matchClaimLine(w, l.id);
+    const anomalies = lineAnomalies(w, l.id);
+    const clean = m.checks.plan === "pass" && m.checks.evidence === "pass" && m.checks.erp === "pass" && m.checks.amount === "pass" && anomalies.length === 0;
+    if (clean) continue;
+    out.push({ claimLineId: l.id, claimId: l.claimId, partnerId: claim.partnerId, valueAtRisk: valueAtRisk(m, anomalies.map((a) => a.amount), open), confidence: m.confidence, reasons: [...m.reasons, ...anomalies.map((a) => a.message)] });
+  }
+  return out.sort((a, b) => b.valueAtRisk - a.valueAtRisk || a.claimLineId.localeCompare(b.claimLineId));
+}
+
+/**
+ * Over-claims caught per retail partner: value challenged on decided lines (disputed, recovered, written off) plus the
+ * value at risk on lines still awaiting a decision. Optional window on the claim's receivedAt (inclusive ISO bounds).
+ */
+export function overClaimsByPartner(w: CockpitWorld, range: { from?: string; to?: string } = {}): Array<{ partnerId: Id; amount: number }> {
+  const acc = new Map<Id, number>();
+  const queue = new Map(exceptionQueue(w).map((x) => [x.claimLineId, x.valueAtRisk]));
+  for (const c of w.claims.filter((x) => x.status !== "void" && (range.from === undefined || x.receivedAt >= range.from) && (range.to === undefined || x.receivedAt <= range.to))) {
+    const lines = w.claimLines.filter((l) => l.claimId === c.id);
+    const amount = sum(lines.map((l) => l.disputedAmount + l.recoveredAmount + l.writtenOffAmount + (queue.get(l.id) ?? 0)));
+    acc.set(c.partnerId, (acc.get(c.partnerId) ?? 0) + amount);
+  }
+  return [...acc.entries()].map(([partnerId, amount]) => ({ partnerId, amount: round(amount, 2) })).sort((a, b) => b.amount - a.amount || a.partnerId.localeCompare(b.partnerId));
+}
+
+export interface ClaimCycle {
+  /** Mean days from receipt to the last line decision, over fully decided claims; null when none. */
+  averageDays: number | null;
+  claims: Array<{ claimId: Id; days: number }>;
+  /** Claims still waiting for a decision on at least one line. */
+  openClaimIds: Id[];
+}
+
+/**
+ * A line is decided when nothing on it is undecided and its accepted amount is settled. Its decision time is the
+ * latest of its settlement allocations and the disputes raised on it (acceptance is recorded by settling).
+ */
+export function claimCycle(w: Pick<World, "claims" | "claimLines" | "settlements" | "disputes">): ClaimCycle {
+  const live = w.settlements.filter((s) => s.status !== "reversed");
+  const out: ClaimCycle = { averageDays: null, claims: [], openClaimIds: [] };
+  for (const c of w.claims.filter((x) => x.status !== "void")) {
+    const lines = w.claimLines.filter((l) => l.claimId === c.id);
+    const times: string[] = [];
+    let open = lines.length === 0;
+    for (const l of lines) {
+      const allocs = live.flatMap((s) => s.allocations.filter((a) => a.lineId === l.id).map((a) => ({ at: s.approvedAt, amount: a.amount })));
+      if (undecided(l) > 0 || sum(allocs.map((a) => a.amount)) < l.acceptedAmount) open = true;
+      times.push(...allocs.map((a) => a.at), ...w.disputes.filter((d) => d.claimLineId === l.id).map((d) => d.raisedAt));
+    }
+    const last = [...times].sort().at(-1);
+    if (open || last === undefined) out.openClaimIds.push(c.id);
+    else out.claims.push({ claimId: c.id, days: round(daysBetween(c.receivedAt, last), 2) });
+  }
+  out.averageDays = out.claims.length === 0 ? null : round(sum(out.claims.map((x) => x.days)) / out.claims.length, 1);
+  return out;
+}
+
+export interface EvidenceCoverage {
+  /** Claimed value backed by proof ÷ claimed value, over live claims. */
+  share: number;
+  claimed: number;
+  proven: number;
+  held: number;
+}
+
+/** "% of spend with evidence": how much of what retail partners claimed is backed by the proof its mechanic needs. */
+export function evidenceCoverage(w: MatchWorld): EvidenceCoverage {
+  const live = new Set(w.claims.filter((c) => c.status !== "void").map((c) => c.id));
+  const matches = w.claimLines.filter((l) => live.has(l.claimId)).map((l) => matchClaimLine(w, l.id));
+  const claimed = sum(w.claimLines.filter((l) => live.has(l.claimId)).map((l) => l.claimedAmount));
+  const held = round(sum(matches.map((m) => m.gate.heldAmount)), 2);
+  return { share: claimed > 0 ? round((claimed - held) / claimed, 4) : 1, claimed, proven: round(claimed - held, 2), held };
+}
+
+export interface CaughtBeforePayment {
+  /** Value stopped by a line dispute before it was paid (all dispute states). */
+  caught: number;
+  /** Of which the retail partner conceded: money kept. */
+  recovered: number;
+  writtenOff: number;
+  disputeIds: Id[];
+}
+
+export function caughtBeforePayment(w: Pick<World, "claimLines" | "disputes">): CaughtBeforePayment {
+  const lineDisputes = w.disputes.filter((d) => d.claimLineId !== null);
+  return {
+    caught: sum(lineDisputes.map((d) => d.amount)),
+    recovered: sum(w.claimLines.map((l) => l.recoveredAmount)),
+    writtenOff: sum(w.claimLines.map((l) => l.writtenOffAmount)),
+    disputeIds: lineDisputes.map((d) => d.id)
+  };
+}
+
+export interface ReviewedBeforeNext {
+  /** Reviewed in time ÷ due; null when nothing is due yet. */
+  share: number | null;
+  due: Array<{ promotionId: Id; nextId: Id; nextApprovedAt: string; reviewedAt: string | null; inTime: boolean }>;
+}
+
+const finalApprovalAt = (p: Promotion): string | null => (p.status === "approved" || p.status === "closed" ? ([...p.approvals].map((a) => a.at).sort().at(-1) ?? null) : null);
+
+/**
+ * BR11 as a metric: for each promotion that has ended, its next cycle is the first later proposal for the same retail
+ * partner sharing a mechanic, created after it ended and since approved. It counts as reviewed in time when its
+ * scorecard was finalised no later than that approval.
+ */
+export function reviewedBeforeNext(w: Pick<World, "promotions" | "scorecards">, asOf: string): ReviewedBeforeNext {
+  const ended = w.promotions.filter((p) => (p.status === "approved" || p.status === "closed") && daysBetween(p.end, asOf) >= 1);
+  const due: ReviewedBeforeNext["due"] = [];
+  for (const p of ended) {
+    const next = w.promotions
+      .filter((q) => q.id !== p.id && q.partnerId === p.partnerId && q.createdAt > p.end && q.mechanicIds.some((m) => p.mechanicIds.includes(m)))
+      .map((q) => ({ q, at: finalApprovalAt(q) }))
+      .filter((x): x is { q: Promotion; at: string } => x.at !== null && x.at <= asOf)
+      .sort((a, b) => a.at.localeCompare(b.at))[0];
+    if (next === undefined) continue;
+    const sc = w.scorecards.find((s) => s.promotionId === p.id && s.status === "final");
+    const reviewedAt = sc?.finalisedAt ?? null;
+    due.push({ promotionId: p.id, nextId: next.q.id, nextApprovedAt: next.at, reviewedAt, inTime: reviewedAt !== null && reviewedAt <= next.at });
+  }
+  return { share: due.length === 0 ? null : round(due.filter((d) => d.inTime).length / due.length, 4), due };
+}
+
+export interface PilotMetrics {
+  claimCycleDays: number | null;
+  evidenceCoverage: number;
+  caughtBeforePayment: number;
+  reviewedBeforeNext: number | null;
+  recovered: number;
+}
+
+export function pilotMetrics(w: CockpitWorld, asOf: string): PilotMetrics {
+  const caught = caughtBeforePayment(w);
+  return { claimCycleDays: claimCycle(w).averageDays, evidenceCoverage: evidenceCoverage(w).share, caughtBeforePayment: caught.caught, reviewedBeforeNext: reviewedBeforeNext(w, asOf).share, recovered: caught.recovered };
+}
