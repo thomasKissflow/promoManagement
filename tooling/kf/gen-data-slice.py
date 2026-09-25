@@ -25,8 +25,12 @@ LISTS = {
     "PG Claim Format": ["PDF Deduction Note", "Excel Claim", "Image", "Email Body"],
     "PG UOM": ["Unit", "Case", "Pack"],
     "PG Pack Cadence": ["Per Promotion", "Monthly"],
-    "PG Claim Calc Rule": ["Units x Discount per Unit", "Free Units x Unit Cost", "Fee x Stores x Weeks",
-                           "Fixed Fee per SKU per Store"],
+    # GATE-12 (controller, 2026-09-25): one item per ClaimFormula in app/src/domain/types/master.ts, in its order:
+    # units_x_unit_rate, free_units_x_unit_cost, units_above_threshold_x_rate, fee_x_store_weeks,
+    # fee_x_sku_stores, fixed_fee, sessions_x_cost, spend_x_coop_rate (seed code -> item: mapping.mjs V.calcRule)
+    "PG Claim Calc Rule": ["Units x Discount per Unit", "Free Units x Unit Cost", "Units above Threshold x Rate",
+                           "Fee x Stores x Weeks", "Fixed Fee per SKU per Store", "Fixed Fee", "Sessions x Cost",
+                           "Spend x Co-op Rate"],
     "PG Authority Level": ["None", "Head of Sales", "General Manager", "Finance Director"],
     "PG Date Source": ["Calendar API", "Manual"],
     "PG Policy Scope": ["Claims", "Evidence", "Budget", "Disputes", "Readiness", "Agents", "Authority"],
@@ -222,6 +226,9 @@ form("PG Envelope Request",
     sec("Request", [
         T("Request Title", required=True), SEQ("Request Number", "ENR-"),
         S("Request Type", "PG Request Type", required=True),
+        # GATE-13 (controller ruling 5): stays required. The IR already has a "new envelope" concept (ARCH-08,
+        # ent-support-envelope lifecycle): CF creates the PG Support Envelope row at status Requested first, then
+        # raises this request against it; Activation flips it. The seed creates that Requested row for ER-2026-017.
         R("Support Envelope", "PG Support Envelope", extra=["Envelope Reference"], required=True),
         # coherence J-CF2/J-CF4, open question 8 (controller): the allocation row this request targets or
         # produced; lookup = the allocation's title; AutoFill off (never set anywhere in this slice)
@@ -267,7 +274,9 @@ form("PG Promotion",
         S("Terms Language", "PG Language"), TA("Terms Text English"), TA("Terms Text Arabic"),
         A("Terms Document"), D("Terms Published On"),
     ]) + sec("Acceptance", [
-        D("Terms Accepted On"), T("Accepted By Name"), N("Committed Slots"), TA("Acceptance Note"),
+        # GATE-14 (controller): the partner's commitment is free text ("End-cap in 6 stores"), like Requested /
+        # Agreed Slots -- Text, not Number
+        D("Terms Accepted On"), T("Accepted By Name"), T("Committed Slots"), TA("Acceptance Note"),
         T("ERP Order Reference"),
     ]) + sec("Execution", [
         DT("Readiness Window Closes At"), N("Stores Confirmed"), N("Stores Short"),
@@ -298,7 +307,9 @@ form("PG Plan Change",
 form("PG Promotion Line", [
     T("Line Title", required=True), N("Line Order"),
     R("Promotion", "PG Promotion", extra=["Promotion Reference"], required=True),
-    R("SKU", "PG SKU", extra=["SKU Code"], required=True),
+    # GATE-11 (controller): SKU optional -- store-level lines (display, listing, flyer, sampling, loyalty) have
+    # no SKU; Mechanic stays the required discriminator
+    R("SKU", "PG SKU", extra=["SKU Code"]),
     R("Store", "PG Store", extra=["Store Code"]),
     R("Mechanic", "PG Mechanic", required=True),
     R("Plan Change", "PG Plan Change"),
@@ -466,8 +477,9 @@ form("PG Dispute", [
 form("PG ERP Invoice", [
     T("Invoice Number", required=True), D("Invoice Date", required=True),
     S("Invoice Type", "PG Invoice Type"),
+    # GATE-10 (controller): invoices are per retail partner and principal -- Store optional, Retail Partner required
     R("Retail Partner", "PG Retail Partner", required=True),
-    R("Store", "PG Store", extra=["Store Code"], required=True),
+    R("Store", "PG Store", extra=["Store Code"]),
     R("SKU", "PG SKU", extra=["SKU Code"], required=True),
     T("Promo Code"), N("Quantity"), N("Unit Price"), N("Discount Per Unit"),
     F("Gross Amount", "Quantity * Unit_Price"), F("Discount Amount", "Quantity * Discount_Per_Unit"),
@@ -476,7 +488,10 @@ form("PG ERP Invoice", [
 ])
 form("PG Sell-Out", [
     T("Sell-Out Title", required=True),
-    R("Store", "PG Store", extra=["Store Code"], required=True),
+    # GATE-09 (controller): sell-out is reported per retail partner (required; AutoFill off like every
+    # Reference here); store-level sell-out stays possible, so Store is optional
+    R("Retail Partner", "PG Retail Partner", required=True),
+    R("Store", "PG Store", extra=["Store Code"]),
     R("SKU", "PG SKU", extra=["SKU Code"], required=True),
     D("Week Start", required=True), N("Units Sold"), N("Sales Value"), N("Average Price"),
     B("Is Promo Week"), T("Promo Code"), S("Data Source", "PG Data Source"), B("Is Simulated"),

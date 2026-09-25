@@ -95,8 +95,12 @@
    "items": [
     "Units x Discount per Unit",
     "Free Units x Unit Cost",
+    "Units above Threshold x Rate",
     "Fee x Stores x Weeks",
-    "Fixed Fee per SKU per Store"
+    "Fixed Fee per SKU per Store",
+    "Fixed Fee",
+    "Sessions x Cost",
+    "Spend x Co-op Rate"
    ]
   },
   {
@@ -2216,7 +2220,7 @@
     {
      "id": "Committed_Slots",
      "name": "Committed Slots",
-     "type": "Number",
+     "type": "Text",
      "section": "Acceptance"
     },
     {
@@ -2499,7 +2503,6 @@
      "id": "SKU",
      "name": "SKU",
      "type": "Reference",
-     "required": true,
      "ref": "PG SKU",
      "lookup": [
       {
@@ -4441,7 +4444,6 @@
      "id": "Store",
      "name": "Store",
      "type": "Reference",
-     "required": true,
      "ref": "PG Store",
      "lookup": [
       {
@@ -4541,10 +4543,23 @@
      "required": true
     },
     {
+     "id": "Retail_Partner",
+     "name": "Retail Partner",
+     "type": "Reference",
+     "required": true,
+     "ref": "PG Retail Partner",
+     "lookup": [
+      {
+       "name": "Retail Partner Name",
+       "id": "Retail_Partner_Name",
+       "type": "Text"
+      }
+     ]
+    },
+    {
      "id": "Store",
      "name": "Store",
      "type": "Reference",
-     "required": true,
      "ref": "PG Store",
      "lookup": [
       {

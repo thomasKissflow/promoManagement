@@ -60,3 +60,11 @@ Defaults applied so the pipeline is not blocked; each is a `proposed` entry in `
 
 9. **O2, where the Gemini key lives** (design spec §8/§11). PG AI Settings is now readable by the 6 internal roles (decisions GATE-04), so it can no longer hold the key. If you approve storing the key in Kissflow for the POC, it needs a separate Admin-only flow. If not, the key stays in the builder's Gemini connection and the in-page path needs another key source.
    **Default applied:** no secret is stored in Kissflow; PG AI Settings holds prompts, model ids and policies only.
+
+## Seeding dry-run gate (2026-09-25)
+
+10. **How a New Envelope request gets its envelope** (decisions GATE-13).
+    - **The two models disagree.** The IR (ARCH-08, the domain lifecycle) creates a PG Support Envelope row at status Requested before the request. The approved UI creates the envelope only when the principal approves (`decideRequest`, id `env-<request id>`).
+    - **Default applied:** the IR model. Support Envelope stays required, and the seed adds the Requested row `env-er-2026-017` for ER-2026-017.
+    - **What this means for the services:** they must flip that row at Activation instead of creating a new one, and every envelope list or total must filter on status.
+    - **The alternative:** make the reference optional (one line), which matches the UI.

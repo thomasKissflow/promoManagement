@@ -78,7 +78,7 @@ engine-gap memory. Ids below are `ARCH-nn` so later stages can cite them.
 - **Status:** proposed
 
 ### Envelope funding — Support Envelope + Envelope Allocation dataforms, Envelope Request process
-- **Ref:** ARCH-08. Commercial Finance creates the envelope row at status Requested (plus allocation rows by category), then raises PG Envelope Request (Request → Principal Approval → Activation → Closed) referencing it; Activation flips the dataform rows Active/Approved. Request types: New envelope, Top-up, Reallocation.
+- **Ref:** ARCH-08. Commercial Finance creates the envelope row at status Requested (plus allocation rows by category), then raises PG Envelope Request (Request → Principal Approval → Activation → Closed) referencing it; Activation flips the dataform rows Active/Approved. Request types: New envelope, Top-up, Reallocation. Confirmed 2026-09-25 after the seeding dry-run (GATE-13): the request's Support Envelope stays required, and a New Envelope request references the Requested row.
 - **Why:** no reference write-back into a process after its start step and no Form↔Process cycle; allocation by category serves J-CF2/J-PR1 and makes BR1 coverage checkable.
 - **Alternatives:** envelope as the Process itself (running positions then only writable at a step); Activation writes a new envelope ref back into the request (autofill/step-permission traps, CAFM).
 - **Status:** proposed
@@ -173,7 +173,7 @@ engine-gap memory. Ids below are `ARCH-nn` so later stages can cite them.
 - **Status:** proposed
 
 ### Simulated facts — ERP invoices and sell-out are dataforms linked by soft key
-- **Ref:** ARCH-24. PG ERP Invoice (sell-in, labelled simulated) carries the promotion number as text; PG Sell-Out is weekly per store × SKU. Performance actuals are computed from them and summarised on PG Scorecard.
+- **Ref:** ARCH-24. PG ERP Invoice (sell-in, labelled simulated) carries the promotion number as text; PG Sell-Out is weekly per retail partner × SKU (revised 2026-09-25, GATE-09: it was per store × SKU; Store is now optional on both facts, GATE-09/GATE-10). Performance actuals are computed from them and summarised on PG Scorecard.
 - **Why:** BR15 ERP boundary (a real ERP would not hold a Kissflow link); these feed the triple match (F8), forecast (F1) and uplift (F10).
 - **Status:** proposed
 
@@ -356,4 +356,77 @@ Implemented in `app-spec.json` and in `slices/data.json` (via `tooling/kf/gen-da
   7. The API user in all 8 roles, verified with the per-role GET.
   8. `runs/current/apply-report.json`.
 - **Retry policy:** `tooling/kf/client.mjs` now retries 5xx only for GET; writes retry only on 423/429 (final-review ruling).
+- **Status:** accepted by controller
+
+## Seeding dry-run gate — controller rulings on `seed/SEEDING-PLAN.md` (2026-09-25)
+
+The offline seeding pipeline (`tooling/kf/seed/*.mjs`, ff45032) found 4,877 validation errors from 5 root causes, 8 `step.scope` warnings and one type mismatch.
+
+**Where the fixes live:**
+- `tooling/kf/gen-data-slice.py` → `slices/data.json` → `app-spec.json`. Fields and lists are merged with the `merge-data-slice.py` logic; `architecture.er_map`, the `domain` wording and the flow descriptions are edited to match.
+- The seed side is in `tooling/kf/seed/mapping.mjs` and `build-payloads.mjs`.
+
+**Scope of change:** every change is additive or relaxes a constraint. No step permission, section, workflow or grant changed, so the C3 back-ref fix and the grants plan are untouched. The offline dry-run shows the same 37 flows, 212 grants and Permission entities per process; only the list items grow, from 259 to 263.
+
+### PG Sell-Out is per retail partner; Store optional
+- **Ref:** GATE-09 (seeding gap 1, 3,744 errors).
+- **Change:** a new required Reference `Retail Partner` → PG Retail Partner, placed before `Store`. Its lookup is `Retail Partner Name`, with AutoFill off per DATA-02. `Store` becomes optional, so store-level sell-out stays possible. ARCH-24 is revised. `er_map` gains PG Sell-Out → PG Retail Partner (N:1, required) and marks Store optional.
+- **Why:** the seed, and the UI's matching and uplift engines, use weekly sell-out per SKU × retail partner. Store-level seed rows would change every engine number (D18).
+- **Status:** accepted by controller
+
+### PG ERP Invoice: Store optional
+- **Ref:** GATE-10 (gap 2, 936 errors).
+- **Change:** `Store` is optional. `Retail Partner` was already required and stays that way. The principal is derived through SKU → Brand → Principal; no field was added.
+- **Why:** the simulated invoices run distributor → retail partner, per principal, not per store.
+- **Status:** accepted by controller
+
+### PG Promotion Line: SKU optional
+- **Ref:** GATE-11 (gap 3, 188 errors).
+- **Change:** `SKU` is optional; `Mechanic` stays the required discriminator. The `er_map` entry and the ent-promotion-line wording are updated.
+- **Why:** store-level lines (display, listing, flyer, sampling, loyalty) have no SKU by design.
+- **Status:** accepted by controller
+
+### PG Claim Calc Rule holds all 8 claim formulas
+- **Ref:** GATE-12 (gap 4, 8 errors).
+- **Change:** four items are added: `Units above Threshold x Rate`, `Fixed Fee`, `Sessions x Cost` and `Spend x Co-op Rate`. The four original items are unchanged. PG Mechanic's description now lists the 8 mechanics.
+- **Order:** the items follow `ClaimFormula` in `app/src/domain/types/master.ts` (main checkout, read only): `units_x_unit_rate`, `free_units_x_unit_cost`, `units_above_threshold_x_rate`, `fee_x_store_weeks`, `fee_x_sku_stores`, `fixed_fee`, `sessions_x_cost`, `spend_x_coop_rate`.
+- **Seed map:** code → item is `mapping.mjs` `V.calcRule`.
+- **Status:** accepted by controller
+
+### PG Envelope Request keeps a required Support Envelope; a new envelope is the Requested envelope row
+- **Ref:** GATE-13 (gap 5, 1 error; controller ruling 5).
+- **Ruling:** make the reference optional, unless the IR already has a separate "new envelope" or "requested allocation" concept.
+- **Finding:** the IR has one. ARCH-08 and the ent-support-envelope lifecycle (`Requested → Approved by Principal → Active`) say Commercial Finance creates the PG Support Envelope row at status Requested, then raises the request against it, and Activation flips the row.
+- **Change:** that concept is used, so the reference stays required and no IR field changed. The `er_map` note records this. The "requested allocation" concept (PG Envelope Allocation rows at Proposed, the GATE-05 reference) was not needed.
+- **Seed:** `mapping.mjs` `requestedEnvelopes` derives the Requested envelope row for ER-2026-017, the one pending New Envelope request with no envelope:
+  - id `env-er-2026-017`, the id the UI's `decideRequest` gives the envelope on approval;
+  - cap = the requested AED 2,600,000;
+  - the request's principal, period and categories, and the FY27 trade budget;
+  - commitments 0;
+  - `Approval Request Number` = ER-2026-017.
+
+  PG Support Envelope goes from 6 rows to 7.
+- **Why not optional:** it keeps BR1 coverage and own-party scoping on the envelope's Principal reference. It also avoids the write-back into the request after its start step, which ARCH-08 rejected.
+- **Divergence to settle:** the UI creates the envelope only when the principal approves (`app/src/services/demo/writes-plan.ts` `decideRequest`; `EnvelopeRequest.envelopeId` means "created once approved").
+  - The Kissflow services must flip the Requested row at Activation instead.
+  - Every envelope list and total must filter on status.
+  - Reverting to optional takes one line in `gen-data-slice.py`, plus dropping `requestedEnvelopes`.
+- **Status:** accepted by controller (the conditional branch of ruling 5)
+
+### PG Promotion Committed Slots is Text
+- **Ref:** GATE-14 (the seeding type mismatch).
+- **Change:** `Committed Slots` (section Acceptance) goes from Number to Text. This is the only type change.
+- **Why:** the partner's commitment is free text ("End-cap in 6 stores"), like `Requested Slots` and `Agreed Slots`, and the UI stores `TradeTerms.slotsCommitted` as a string.
+- **Seed:** the value is now written at Terms Acceptance for the 12 accepted promotions.
+- **Reviewed, not changed:** PG Store Visit `Planned Date` stays a Date. The seed's `scheduledFor` has a time, but the UI only ever uses the calendar day (`evidenceChaser`, `summary.visitsToday`, and the `on` filter in `reads`).
+- **Status:** accepted by controller
+
+### Step-scope warnings: no step permission widened; the related record holds the value
+- **Ref:** GATE-15 (8 `step.scope` warnings).
+- **Change:** no step permission changed. Each of the 8 fields stays blank on its process item, because its section is Editable only at a later step than the one where the seeded item stops, and a related record already stores the value. The item gets the field at its own step later (UI / services), per `architecture.derived_values.step_scope_rule`.
+- **Check:** `build-payloads.mjs` confirms that the holder row in the payload set carries the same value (`mapping.mjs` `STEP_SCOPE_ACCEPTED`), then logs the drop as info `step.scope.accepted`. An unlisted drop, or one whose holder check fails, stays a warning.
+- **The 8 fields:**
+  - PRM-2026-0142 (stops at Claim and Settlement): Actual Volume, Baselined Uplift Pct and Trade ROI are on PG Scorecard SC-PRM-2026-0142 (draft). Next-Cycle Draft Id is on PG Promotion PRM-2027-0007 as `Source Promotion Id`.
+  - PRM-2026-0156 (sent back, stops at Build): Funds Decision Note is on PG Activity Log ACT-0087 as `Reason` (promotion.funds_sent_back). The send-back is not replayed, because no REST send-back route is verified.
+  - DN-PG-2291 (stops at Validation): Settled Amount (277,400) is on PG Settlement STL-2026-0318. Recovered Amount and Written Off Amount (both 0) are on its 5 PG Claim Line rows.
 - **Status:** accepted by controller

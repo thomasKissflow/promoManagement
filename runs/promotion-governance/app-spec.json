@@ -639,7 +639,7 @@
         ],
         "relationships": [
           "A SKU belongs to one Brand and one Category",
-          "A Promotion Line targets one SKU",
+          "A Promotion Line targets at most one SKU (store-level lines have none)",
           "A Claim Line references a SKU via its Promotion Line"
         ],
         "evidence": "brd.md \u00a77 Masters"
@@ -816,7 +816,7 @@
       {
         "id": "ent-promotion-line",
         "name": "Promotion Line",
-        "description": "A single SKU x store (or partner-wide) plan line within a Promotion.",
+        "description": "A plan line within a Promotion: one mechanic on a SKU, a store, both, or partner-wide.",
         "key_attributes": [
           "SKU",
           "store or partner",
@@ -826,7 +826,7 @@
         ],
         "relationships": [
           "A Promotion Line belongs to one Promotion",
-          "A Promotion Line targets one SKU and one Store (or partner-wide)",
+          "A Promotion Line targets at most one SKU and at most one Store (store-level lines have no SKU; a line with neither is partner-wide)",
           "A Claim Line matches against one Promotion Line"
         ],
         "evidence": "brd.md \u00a77 Work; research/03-source-jaleel-scope.md per-outlet plan grid"
@@ -1451,8 +1451,12 @@
       "items": [
         "Units x Discount per Unit",
         "Free Units x Unit Cost",
+        "Units above Threshold x Rate",
         "Fee x Stores x Weeks",
-        "Fixed Fee per SKU per Store"
+        "Fixed Fee per SKU per Store",
+        "Fixed Fee",
+        "Sessions x Cost",
+        "Spend x Co-op Rate"
       ]
     },
     {
@@ -2335,7 +2339,7 @@
     {
       "name": "PG Mechanic",
       "flowType": "Form",
-      "description": "Mechanic library: price-off, free goods, display, listing, with claim-calc rule code and tolerance.",
+      "description": "Mechanic library: price-off, free goods, volume rebate, display, listing, flyer, sampling and loyalty co-op, each with its claim-calc rule (8 PG Claim Calc Rule items) and tolerance.",
       "from_entity": [
         "ent-mechanic"
       ],
@@ -3663,7 +3667,7 @@
         {
           "id": "Committed_Slots",
           "name": "Committed Slots",
-          "type": "Number",
+          "type": "Text",
           "section": "Acceptance"
         },
         {
@@ -4091,7 +4095,7 @@
     {
       "name": "PG Promotion Line",
       "flowType": "Form",
-      "description": "One plan line: SKU x store (or partner-wide) x mechanic, planned quantity and spend, actuals. References its promotion.",
+      "description": "One plan line: a mechanic on a SKU, a store, both, or partner-wide (store-level lines such as display, listing and flyer carry no SKU), with planned quantity and spend, and actuals. References its promotion.",
       "from_entity": [
         "ent-promotion-line"
       ],
@@ -4131,7 +4135,6 @@
           "id": "SKU",
           "name": "SKU",
           "type": "Reference",
-          "required": true,
           "ref": "PG SKU",
           "lookup": [
             {
@@ -6544,7 +6547,7 @@
     {
       "name": "PG ERP Invoice",
       "flowType": "Form",
-      "description": "SIMULATED ERP sell-in invoice lines (partner, store, SKU, qty, value, promo code) used for the triple match and sell-in actuals.",
+      "description": "SIMULATED ERP sell-in invoice lines (retail partner, SKU, qty, value, promo code; Store optional, since invoices are per partner and principal) used for the triple match and sell-in actuals.",
       "from_entity": [
         "ent-performance-actuals"
       ],
@@ -6586,7 +6589,6 @@
           "id": "Store",
           "name": "Store",
           "type": "Reference",
-          "required": true,
           "ref": "PG Store",
           "lookup": [
             {
@@ -6679,7 +6681,7 @@
     {
       "name": "PG Sell-Out",
       "flowType": "Form",
-      "description": "SIMULATED weekly retailer sell-out per store and SKU: baseline, forecast and uplift input.",
+      "description": "SIMULATED weekly retailer sell-out per retail partner and SKU (Store optional, for store-level feeds): baseline, forecast and uplift input.",
       "from_entity": [
         "ent-performance-actuals"
       ],
@@ -6692,10 +6694,23 @@
           "required": true
         },
         {
+          "id": "Retail_Partner",
+          "name": "Retail Partner",
+          "type": "Reference",
+          "required": true,
+          "ref": "PG Retail Partner",
+          "lookup": [
+            {
+              "name": "Retail Partner Name",
+              "id": "Retail_Partner_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
           "id": "Store",
           "name": "Store",
           "type": "Reference",
-          "required": true,
           "ref": "PG Store",
           "lookup": [
             {
@@ -10273,7 +10288,7 @@
         "ref_holder": "PG Envelope Request",
         "field_intent": "Support Envelope",
         "optional": false,
-        "note": "envelope row exists (status Requested) before the request, so no write-back and no cycle"
+        "note": "envelope row exists (status Requested) before the request, so no write-back and no cycle; kept required after the seeding dry-run (GATE-13): a New Envelope request references that Requested row"
       },
       {
         "from": "PG Promotion",
@@ -10350,7 +10365,8 @@
         "cardinality": "N:1",
         "ref_holder": "PG Promotion Line",
         "field_intent": "SKU",
-        "optional": false
+        "optional": true,
+        "note": "blank on store-level lines (display, listing, flyer, sampling, loyalty); Mechanic stays required (GATE-11)"
       },
       {
         "from": "PG Promotion Line",
@@ -10625,11 +10641,21 @@
       },
       {
         "from": "PG Sell-Out",
+        "to": "PG Retail Partner",
+        "cardinality": "N:1",
+        "ref_holder": "PG Sell-Out",
+        "field_intent": "Retail Partner",
+        "optional": false,
+        "note": "sell-out is reported per retail partner; AutoFill off (GATE-09)"
+      },
+      {
+        "from": "PG Sell-Out",
         "to": "PG Store",
         "cardinality": "N:1",
         "ref_holder": "PG Sell-Out",
         "field_intent": "Store",
-        "optional": false
+        "optional": true,
+        "note": "blank = partner-level week (the seed and the matching/uplift engines); store-level sell-out stays possible (GATE-09)"
       },
       {
         "from": "PG Sell-Out",
@@ -10653,7 +10679,8 @@
         "cardinality": "N:1",
         "ref_holder": "PG ERP Invoice",
         "field_intent": "Store",
-        "optional": false
+        "optional": true,
+        "note": "blank = partner-level invoice (distributor -> retail partner, per principal); Retail Partner stays required (GATE-10)"
       },
       {
         "from": "PG ERP Invoice",
