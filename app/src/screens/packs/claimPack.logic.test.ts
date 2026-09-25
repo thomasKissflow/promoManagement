@@ -7,7 +7,8 @@ import { createDemoServices } from "@/services/demo";
 import { draftDispute, sendDispute } from "../claims/dispute.logic";
 import { disputeView } from "../shared/disputeView.logic";
 import { sendReply } from "../retail/response.logic";
-import { LIVE_PACK_STATUSES, livePackFor, packRows, packView } from "./claimPack.logic";
+import { illustrativeNarrative, LIVE_PACK_STATUSES, livePackFor, packResolveProposal, packRows, packView } from "./claimPack.logic";
+import { integrityErrors } from "@/seed/integrity";
 
 const mariam = { kind: "human" as const, personId: "ps-mariam" };
 const faisal = { kind: "human" as const, personId: "ps-faisal" };
@@ -80,5 +81,39 @@ describe("packView", () => {
     expect(livePackFor(svc.debugWorld(), "PRM-2026-0142")).toMatchObject({ id: "CP-2026-014", status: "disputed" });
     await expect(svc.claimPacks.draft(again, reporter)).rejects.toThrow("already in claim pack CP-2026-014");
     expect(livePackFor(seed, "PRM-2026-0133")).toBeNull();
+  });
+});
+
+describe("claim-pack dispute resolution (2D carry)", () => {
+  it("proposes upholding the disputed amount when evidence covers the pack, and the pack is settled with the existing services", async () => {
+    const svc = createDemoServices({ clock: { now: () => Date.parse(DEMO_DESIGN_NOW), worldOffsetMs: 0 }, storage: memoryStore() });
+    const v = packView(svc.debugWorld(), "CP-2026-013", DEMO_DESIGN_NOW);
+    if (v === null) throw new Error("seed");
+    expect([v.pack.status, v.openPackDispute?.id, v.conceded, v.amountDue]).toEqual(["disputed", "DSP-2026-029", 0, v.amount]);
+    const proposal = packResolveProposal(v);
+    expect(proposal).toEqual({ upheld: 25_000, conceded: 0, basis: `Evidence covers ${Math.round(v.live.evidenceCoverage * 100)}% of the settled spend now, so the disputed AED 25,000 is upheld.` });
+    // The analyst concedes 5,000 of it after all: upheld is "accepted", conceded is "written off".
+    await svc.disputes.resolve("DSP-2026-029", { byPersonId: "ps-mariam", recovered: 0, accepted: 20_000, writtenOff: 5_000, note: proposal?.basis });
+    const after = packView(svc.debugWorld(), "CP-2026-013", DEMO_DESIGN_NOW);
+    expect([after?.pack.status, after?.openPackDispute, after?.conceded, after?.amountDue]).toEqual(["submitted", null, 5_000, v.amount - 5_000]);
+    expect(packResolveProposal(after ?? v)).toBeNull();
+    await svc.claimPacks.confirm("CP-2026-013", { byPersonId: "ps-lina" });
+    await svc.claimPacks.recordPayment("CP-2026-013", { byPersonId: "ps-lina", amount: after?.amountDue ?? 0, reference: "VD-PAY-1", proofDocumentName: "VD-PAY-1.pdf" });
+    expect((await svc.claimPacks.get("CP-2026-013"))?.status).toBe("paid");
+    expect(integrityErrors(svc.debugWorld())).toEqual([]);
+  });
+  it("concedes the share of a disputed pack that has no proof", () => {
+    const w = buildSeedWorld();
+    const v = packView(w, "CP-2026-013", DEMO_DESIGN_NOW);
+    if (v === null) throw new Error("seed");
+    const thin = { ...v, live: { ...v.live, evidenceCoverage: 0.9 } };
+    const p = packResolveProposal(thin);
+    expect(p?.conceded).toBe(Math.min(25_000, Math.round(v.amount * 0.1 * 100) / 100));
+    expect((p?.upheld ?? 0) + (p?.conceded ?? 0)).toBe(25_000);
+  });
+  it("writes an illustrative narrative from the computed figures only", () => {
+    const v = packView(buildSeedWorld(), "CP-2026-011", DEMO_DESIGN_NOW);
+    if (v === null) throw new Error("seed");
+    expect(illustrativeNarrative(v)).toMatch(/^Spring Water Summer Stack: AED [\d,]+ claimed across .+\. Evidence covers \d+% of the settled spend\./);
   });
 });

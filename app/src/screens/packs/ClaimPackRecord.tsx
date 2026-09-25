@@ -20,7 +20,7 @@ import { recordHref } from "../shared/links";
 import { ProofMark } from "../shared/ProofMark";
 import { ScreenHeader } from "../shared/ScreenHeader";
 import { StatStrip } from "../shared/StatStrip";
-import { PACK_KEYS, PACK_STATUS_LABEL, packView, visibleToPrincipal, type PackView } from "./claimPack.logic";
+import { illustrativeNarrative, PACK_KEYS, PACK_STATUS_LABEL, packView, visibleToPrincipal, type PackView } from "./claimPack.logic";
 import { PackActions } from "./PackActions";
 
 function Statement({ v }: { v: PackView }) {
@@ -41,11 +41,19 @@ function Statement({ v }: { v: PackView }) {
               <td className="py-1.5 text-end tabular-nums">{formatAed(m.amount)}</td>
             </tr>
           ))}
+          {v.conceded > 0 && (
+            <tr className="border-b border-border">
+              <th scope="row" className="py-1.5 text-start font-normal">
+                Conceded in the dispute
+              </th>
+              <td className="py-1.5 text-end tabular-nums">{formatAed(-v.conceded, { fils: true })}</td>
+            </tr>
+          )}
           <tr>
             <th scope="row" className="py-1.5 text-start font-semibold">
               Total
             </th>
-            <td className="py-1.5 text-end font-semibold tabular-nums">{formatAed(v.amount)}</td>
+            <td className="py-1.5 text-end font-semibold tabular-nums">{formatAed(v.amountDue, { fils: true })}</td>
           </tr>
         </tbody>
       </table>
@@ -97,7 +105,7 @@ function Body({ v, people }: { v: PackView; people: Parameters<typeof EvidenceCa
       <StatStrip
         label="Pack figures"
         stats={[
-          { label: "Claimed from the brand owner", value: formatAed(v.amount), note: v.amountIsLive ? "Settled spend, computed now" : "Fixed at submission" },
+          { label: "Claimed from the brand owner", value: formatAed(v.amount), note: v.amountIsLive ? "Settled spend, computed now" : v.conceded > 0 ? `${formatAed(v.conceded)} conceded; ${formatAed(v.amountDue)} due` : "Fixed at submission" },
           { label: "Settled spend with evidence", value: formatPct(v.live.evidenceCoverage), note: `Policy: at least ${formatPct(v.minCoverage)}` },
           { label: "Stores proven by photo", value: `${v.evidence.verified} of ${v.evidence.total}` },
           { label: "Sell-out uplift", value: firstUplift === undefined ? "Not reviewed yet" : `+${formatPct(firstUplift.upliftPct, 1)}`, note: firstUplift === undefined ? undefined : "Over the seasonal baseline" },
@@ -140,9 +148,13 @@ function Body({ v, people }: { v: PackView; people: Parameters<typeof EvidenceCa
           <Panel title={role === "principal" ? "Your decision" : "Next step"}>
             <PackActions v={v} role={role} />
           </Panel>
-          {v.narrative !== null && (
+          {v.narrative !== null ? (
             <AiCard title="What the support bought · written at the time of drafting" tag={v.narrative.tag} state={v.narrative.state} model={v.narrative.model} basis={v.narrative.basis} generatedAt={v.narrative.generatedAt}>
               {v.narrative.text}
+            </AiCard>
+          ) : (
+            <AiCard title="What the support bought" tag="AI + rules" state="preview" connectsIn="Phase 7" illustrative basis="the pack figures on this page">
+              {illustrativeNarrative(v)}
             </AiCard>
           )}
           {v.pack.statementNo !== null && (

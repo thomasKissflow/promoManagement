@@ -34,7 +34,8 @@ export const PAGES: Record<string, LazyExoticComponent<ComponentType>> = {
   "approver/decisions": Decisions,
   "trade/execution": lazy(() => import("@/screens/trade/Execution")),
   "field/today": lazy(() => import("@/screens/field/Today")),
-  "field/capture": FieldCapture
+  "field/capture": FieldCapture,
+  "admin/agents": lazy(() => import("@/screens/admin/AgentConsole"))
 };
 
 /**
