@@ -39,3 +39,15 @@ export async function settleAsAnalyst(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Approve settlement of AED 144,000" }).click();
   await expect(page.getByText(/Saved to the demo data/)).toBeVisible();
 }
+
+/** Act 6, the short way: Rania fixes the two targets and the agreement on the builder's review step, then submits Ramadan. */
+export async function submitRamadan(page: Page): Promise<void> {
+  await page.goto("/?as=trade#/trade/new/PRM-2027-0007?step=review");
+  const review = page.getByRole("region", { name: "Step 6 of 6: Review & submit" });
+  await review.getByLabel("Sell-out target for Palmgate Al Ain, cases").fill("600");
+  await review.getByLabel("Sell-out target for Palmgate Ras Al Khaimah, cases").fill("600");
+  await review.getByRole("button", { name: "Save fixes" }).click();
+  await expect(review.getByText(/Saved to the demo data/)).toBeVisible();
+  await review.getByRole("button", { name: "Submit for funds approval · AED 610,000" }).click();
+  await expect(review.getByRole("region", { name: "Submitted" })).toContainText("Sent to funds approval");
+}

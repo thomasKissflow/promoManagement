@@ -3,7 +3,7 @@ import { trackErrors } from "./helpers";
 
 test("a placeholder landing shows live counts from the services seam", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/?as=finance#/");
+  await page.goto("/?as=finance#/finance/envelopes");
   const live = page.getByRole("region", { name: "Live counts" });
   await expect(live).toBeVisible();
   await expect(live.getByText("Demo data")).toBeVisible();
