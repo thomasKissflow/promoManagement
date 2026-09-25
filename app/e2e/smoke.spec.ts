@@ -32,12 +32,13 @@ test("⌘K opens the palette and navigates", async ({ page }) => {
   await expect(page).toHaveURL(/#\/claims\/disputes$/);
 });
 
-test("Ask opens a docked panel with an honest AI preview", async ({ page }) => {
+test("Ask opens a docked panel with the copilot's suggested questions and says honestly when AI is off", async ({ page }) => {
   await page.goto("/?as=executive#/");
   await page.getByRole("button", { name: "Ask" }).click();
   const panel = page.getByRole("complementary", { name: "Ask" });
   await expect(panel).toBeVisible();
-  await expect(panel.getByText("AI preview · connects in Phase 10")).toBeVisible();
+  await expect(panel.getByRole("list", { name: "Suggested questions" }).getByRole("button", { name: "Which retailer over-claimed most this quarter?" })).toBeVisible();
+  await expect(panel.getByText("AI is off: AI calls are stubbed in this test run.")).toBeVisible();
 });
 
 test("the skip link moves focus to the content without changing the route", async ({ page }) => {

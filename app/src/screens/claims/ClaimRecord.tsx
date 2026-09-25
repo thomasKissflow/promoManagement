@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { FileSearch, Gavel } from "lucide-react";
 import { pagePath } from "@/app/roles";
 import { useSession } from "@/app/session";
@@ -30,14 +30,25 @@ function Body({ v, w }: { v: ClaimRecordView; w: ClaimSlice }) {
   const asOf = useAsOf();
   const people = w.people;
   const [open, setOpen] = useState<DisputeDraft | null>(null);
+  const [prefill, setPrefill] = useState<string[] | undefined>(undefined);
+  const [params, setParams] = useSearchParams();
   const draft = useMemo(() => {
     const me = w.people.find((p) => p.id === ROLE_PERSON.claims);
     return role === "claims" && me !== undefined ? draftDispute(w, v.claim.id, asOf, { name: me.name, title: me.title }) : null;
   }, [w, v.claim.id, asOf, role]);
-  const openComposer = () => {
+  const openComposer = (lineIds?: string[]) => {
+    setPrefill(lineIds);
     setOpen(draft);
     window.requestAnimationFrame(() => document.getElementById("dispute-composer")?.scrollIntoView({ block: "start" }));
   };
+  // Ask's "Draft a dispute" (Phase 10) links here with ?draft=<line ids>: the composer opens with those lines picked,
+  // and the parameter is dropped so closing the composer does not reopen it.
+  const asked = params.get("draft");
+  useEffect(() => {
+    if (asked === null) return;
+    if (draft !== null) openComposer(asked.split(",").filter((x) => x !== ""));
+    setParams({}, { replace: true });
+  }, [asked, draft]);
   const promoHref = v.promotion === null ? null : recordHref(role, "promotion", v.promotion.id);
   const photoLines = v.lines.filter((l) => l.stores !== null);
   return (
@@ -56,7 +67,7 @@ function Body({ v, w }: { v: ClaimRecordView; w: ClaimSlice }) {
         }
         actions={
           draft !== null && open === null ? (
-            <Button variant="primary" icon={<Gavel />} onClick={openComposer}>
+            <Button variant="primary" icon={<Gavel />} onClick={() => openComposer()}>
               Draft dispute · {formatAed(draft.total, { fils: true })}
             </Button>
           ) : undefined
@@ -88,7 +99,7 @@ function Body({ v, w }: { v: ClaimRecordView; w: ClaimSlice }) {
       />
       {open !== null && (
         <div id="dispute-composer" className="scroll-mt-4">
-          <DisputeComposer draft={open} onClose={() => setOpen(null)} />
+          <DisputeComposer key={(prefill ?? []).join(",")} draft={open} initialLineIds={prefill} onClose={() => setOpen(null)} />
         </div>
       )}
       <div className="grid items-start gap-6 xl:grid-cols-12">
@@ -102,7 +113,7 @@ function Body({ v, w }: { v: ClaimRecordView; w: ClaimSlice }) {
             role={role}
             disputeAction={(l) =>
               draft?.items.some((x) => x.lineId === l.line.id) === true ? (
-                <Button size="sm" icon={<Gavel />} onClick={openComposer}>
+                <Button size="sm" icon={<Gavel />} onClick={() => openComposer()}>
                   Draft dispute
                 </Button>
               ) : null

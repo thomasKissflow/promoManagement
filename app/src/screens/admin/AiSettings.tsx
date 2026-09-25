@@ -128,7 +128,7 @@ export default function AiSettings() {
                 </li>
               ))}
             </ul>
-            <p className="mt-2 text-xs text-muted">A feature switched off shows its stored or illustrative text, labelled. Voice and the copilot arrive in Phase 10.</p>
+            <p className="mt-2 text-xs text-muted">A feature switched off shows its stored or illustrative text, labelled; the copilot then answers its suggested questions from the rules. Voice arrives in the final pass.</p>
           </Panel>
           <Panel
             title="Measured cost"

@@ -1,34 +1,40 @@
+import { lazy, Suspense } from "react";
 import { X } from "lucide-react";
-import { AiCard } from "@/ui/signature/AiCard";
+import { Skeleton } from "@/ui/Skeleton";
 
-/** Docked copilot panel (never a floating bubble). The copilot connects in Phase 10. */
-export function AskPanel({ onClose }: { onClose: () => void }) {
+// Loaded when Ask first opens, so the tools and engines it uses stay out of the first page load.
+const Copilot = lazy(() => import("@/screens/copilot/Copilot").then((m) => ({ default: m.Copilot })));
+
+/**
+ * Docked copilot panel (never a floating bubble). On a phone it sits in a modal dialog (Shell), and following an
+ * action or a source closes it so the record is visible.
+ */
+export function AskPanel({ onClose, modal = false }: { onClose: () => void; modal?: boolean }) {
   return (
     <aside
       aria-label="Ask"
       onKeyDown={(e) => {
         if (e.key === "Escape") onClose();
       }}
-      className="flex h-full w-[min(380px,100vw)] shrink-0 flex-col border-l border-border bg-bg"
+      className="flex h-full w-[min(400px,100vw)] shrink-0 flex-col border-s border-border bg-bg"
     >
       <header className="flex h-12 items-center gap-2 border-b border-border px-4">
         <span className="rounded-[4px] bg-ai px-1.5 py-px text-xs font-semibold text-on-ai">AI</span>
         <h2 className="text-md font-semibold">Ask</h2>
-        <button type="button" onClick={onClose} aria-label="Close Ask" className="ml-auto inline-flex size-8 items-center justify-center rounded-control hover:bg-surface">
+        <button type="button" onClick={onClose} aria-label="Close Ask" className="ms-auto inline-flex size-8 items-center justify-center rounded-control hover:bg-surface">
           <X className="size-4" aria-hidden />
         </button>
       </header>
-      <div className="flex-1 space-y-3 overflow-y-auto p-4">
-        <AiCard title="Copilot" state="preview" connectsIn="Phase 10" />
-        <p className="text-sm text-muted">Ask questions like "Which retailer over-claimed most this quarter?" and get an answer with a chart built from your records. Actions such as drafting a dispute always ask you to confirm first.</p>
-      </div>
-      <div className="border-t border-border p-3">
-        <label htmlFor="ask-input" className="sr-only">
-          Ask a question
-        </label>
-        <textarea id="ask-input" disabled rows={2} placeholder="Which retailer over-claimed most this quarter?" className="w-full resize-none rounded-control border border-border bg-surface p-2 text-sm text-muted" />
-        <p className="mt-1 text-xs text-muted">The copilot connects in Phase 10.</p>
-      </div>
+      <Suspense
+        fallback={
+          <div role="status" aria-label="Loading Ask" className="space-y-2 p-4">
+            <Skeleton className="h-4 w-3/4" />
+            <Skeleton className="h-24 w-full" />
+          </div>
+        }
+      >
+        <Copilot onNavigate={() => (modal ? onClose() : undefined)} />
+      </Suspense>
     </aside>
   );
 }

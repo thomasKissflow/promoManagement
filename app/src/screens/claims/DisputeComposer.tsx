@@ -22,9 +22,11 @@ import { sendDispute, type DisputeDraft } from "./dispute.logic";
  * send. The model drafts a bilingual letter on request (F9, Phase 7) from the same picked facts; the analyst copies it
  * into the letter and edits before sending. The code template stays as the fallback.
  */
-export function DisputeComposer({ draft, onClose }: { draft: DisputeDraft; onClose: () => void }) {
+export function DisputeComposer({ draft, onClose, initialLineIds }: { draft: DisputeDraft; onClose: () => void; initialLineIds?: readonly string[] }) {
   const letterId = useId();
-  const [included, setIncluded] = useState<Set<string>>(() => new Set(draft.items.map((x) => x.lineId)));
+  // Ask (Phase 10) may pre-fill the lines to dispute; the analyst still reviews the lines and the letter and sends.
+  const picked = initialLineIds === undefined ? [] : draft.items.filter((x) => initialLineIds.includes(x.lineId)).map((x) => x.lineId);
+  const [included, setIncluded] = useState<Set<string>>(() => new Set(picked.length > 0 ? picked : draft.items.map((x) => x.lineId)));
   const [letter, setLetter] = useState(draft.letter);
   const [sent, setSent] = useState<string[] | null>(null);
   const items = draft.items.filter((x) => included.has(x.lineId));
@@ -76,6 +78,7 @@ export function DisputeComposer({ draft, onClose }: { draft: DisputeDraft; onClo
   return (
     <Panel title="Draft dispute" actions={<RulesChip label="Lines and evidence picked by rules" />}>
       <div className="space-y-4">
+        {picked.length > 0 && <p className="text-sm text-muted">Opened from Ask with {picked.length === 1 ? "this line" : "these lines"} picked. Nothing has been sent: review the lines and the letter, then send.</p>}
         <fieldset className="space-y-2">
           <legend className="text-sm font-semibold">Lines to dispute</legend>
           {draft.items.map((x) => (

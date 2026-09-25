@@ -81,7 +81,7 @@ export function Shell({ role, page, children }: { role: RoleKey; page: NavPage; 
             className="fixed inset-y-0 right-0 z-50 outline-none"
           >
             <Dialog.Title className="sr-only">Ask</Dialog.Title>
-            <AskPanel onClose={() => setAskOpen(false)} />
+            <AskPanel modal onClose={() => setAskOpen(false)} />
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
