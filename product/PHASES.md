@@ -22,3 +22,5 @@ Every phase ends with a summary, then an explicit "approved" from Thomas before 
 | 13 | **Hardening & delivery** | Full QA per role, accessibility and mobile audit, three-layer de-brand audit, demo guide (acts + side trips), production & cost doc, pitch write-up, HANDOFF, optional demo film | read-back |
 
 **Why this order:** the UI and all deterministic logic are proven first on demo data (fast iteration, no tenant risk). The capability probes then shape the Kissflow blueprint before anything real is built. AI and agents come after the backend is live, so they run against real records. Integrations and the Portal that turn on inside Kissflow come last, because they need a human, as in CAFM Phase 9.
+
+> **Lean scope (D20, 2026-09-25):** Phase 2 finishes as 2C → 2D (Acts 1–4) → 2E (Acts 5–9, built from a scope list) → 2F (presenter + agents on demo data). 2G merges into the final pass. Phases 7 and 8 are merged. Phase 9 is lite (simulated ERP + static map). Phase 10 is the copilot, with voice optional. Phase 11 is dropped. Phases 12 and 13 become one light final pass.
