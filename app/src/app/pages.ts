@@ -24,6 +24,7 @@ export const PAGES: Record<string, LazyExoticComponent<ComponentType>> = {
  */
 const ClaimRecord = lazy(() => import("@/screens/claims/ClaimRecord"));
 const ClaimPackRecord = lazy(() => import("@/screens/packs/ClaimPackRecord"));
+const Promotion360 = lazy(() => import("@/screens/promotion/Promotion360"));
 
 export const RECORD_PAGES: Record<string, LazyExoticComponent<ComponentType<{ id: string }>>> = {
   "claims/inbox": ClaimRecord,
@@ -31,5 +32,9 @@ export const RECORD_PAGES: Record<string, LazyExoticComponent<ComponentType<{ id
   "claims/disputes": lazy(() => import("@/screens/claims/DisputeRecord")),
   "retail/disputes": lazy(() => import("@/screens/retail/RetailDisputeRecord")),
   "claims/claim-packs": ClaimPackRecord,
-  "principal/claim-packs": ClaimPackRecord
+  "principal/claim-packs": ClaimPackRecord,
+  "claims/desk": Promotion360,
+  "executive/promotions": Promotion360,
+  "principal/promotions": Promotion360,
+  "trade/promotions": Promotion360
 };
