@@ -17,6 +17,7 @@ export const PAGES: Record<string, LazyExoticComponent<ComponentType>> = {
   "claims/claim-packs": ClaimPacks,
   "principal/overview": lazy(() => import("@/screens/principal/Overview")),
   "principal/claim-packs": ClaimPacks,
+  "trade/workspace": lazy(() => import("@/screens/trade/Workspace")),
   "trade/calendar": lazy(() => import("@/screens/trade/Calendar")),
   "trade/reviews": Reviews
 };

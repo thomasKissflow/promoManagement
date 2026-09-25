@@ -1,0 +1,100 @@
+import { describe, expect, it } from "vitest";
+import { envelopeWithPlan, executionStatus, predictBounce } from "@/domain/engines";
+import type { World } from "@/domain/types";
+import { memoryStore } from "@/lib/storage";
+import { DEMO_DESIGN_NOW } from "@/seed/constants";
+import { buildSeedWorld } from "@/seed/world";
+import { createDemoServices } from "@/services/demo";
+import { inMarketNow, workspaceView } from "./workspace.logic";
+
+const NOW = DEMO_DESIGN_NOW;
+
+describe("workspaceView · needs you", () => {
+  const w = buildSeedWorld();
+  const v = workspaceView(w, NOW);
+
+  it("puts the Next-Cycle Planner's draft first: Ramadan Hydration 2027, with its stored run and reasons", () => {
+    expect(v.draft?.promotion.id).toBe("PRM-2027-0007");
+    expect([v.draft?.sourceName, v.draft?.brandName, v.draft?.partnerName]).toEqual(["Summer Chill", "Halden Chill", "Palmgate Hypermarkets"]);
+    expect(v.draft?.run).toMatchObject({ id: "AR-NCP-PRM-2026-0142", agent: "next_cycle_planner", confidence: 0.81 });
+    expect(v.draft?.mix.map((m) => [m.name, m.plannedSpend, m.reason])).toEqual([
+      ["Display", 252_000, "Display support outperformed price-off at hypermarkets"],
+      ["Price-off", 198_000, "A lighter price-off protects margin"],
+      ["Free goods", 160_000, "An iftar bundle targets the evening basket"]
+    ]);
+    expect(v.draft?.rationale?.id).toBe("AI-NCR-NCR-2026-0142");
+  });
+  it("checks the draft live with the engines: the envelope at 97% with it, and the 2 stores the bounce predictor flags", () => {
+    const rh = w.promotions.find((p) => p.id === "PRM-2027-0007");
+    if (rh === undefined) throw new Error("PRM-2027-0007 missing");
+    expect(v.draft?.envelope).toEqual(envelopeWithPlan(rh, w.supportEnvelopes, w));
+    expect(Math.round((v.draft?.envelope.utilisationWithPreview ?? 0) * 100)).toBe(97);
+    expect(v.draft?.storesWithoutTargets).toEqual(["Palmgate Al Ain", "Palmgate Ras Al Khaimah"]);
+    expect(predictBounce(w, rh.id).storesWithoutTargets).toHaveLength(2);
+    expect(v.draft?.blocking).toEqual(["Add the three-party agreement."]);
+  });
+  it("lists the send-back with the funds step's note, and the brand owner's claim-pack dispute routed to the account's KAM", () => {
+    expect(v.sentBack.map((s) => [s.promotion.id, s.byName, s.ownerName, s.note])).toEqual([["PRM-2026-0156", "Arjun Menon", "Omar Haddad", "Display fee is above the Dunefresh rate card. Resubmit at AED 190,000 or below."]]);
+    expect(v.disputes.map((d) => [d.dispute.id, d.principalName, d.packId, d.promotionName, d.kamName, d.status, d.reason, d.dispute.amount])).toEqual([["DSP-2026-029", "Verdalia Personal Care", "CP-2026-013", "Summer Body Care", "Omar Haddad", "Responded", "Missing evidence", 25_000]]);
+    expect(v.disputes[0].sla.label).toBe("Due in 2 days");
+  });
+  it("adds the reviews still in draft, Summer Chill first, and counts five items that need a decision", () => {
+    expect(v.reviews.map((r) => r.promotionId)).toEqual(["PRM-2026-0142", "PRM-2026-0137"]);
+    expect(v.needsCount).toBe(5);
+  });
+  it("drops the draft from Needs you once it has been submitted", () => {
+    const next: World = structuredClone(w);
+    const rh = next.promotions.find((p) => p.id === "PRM-2027-0007");
+    if (rh === undefined) throw new Error("PRM-2027-0007 missing");
+    rh.status = "pending_funds";
+    expect(workspaceView(next, NOW).draft).toBeNull();
+  });
+});
+
+describe("workspaceView · pipeline, in market and windows", () => {
+  const w = buildSeedWorld();
+  const v = workspaceView(w, NOW);
+
+  it("counts the pipeline by lifecycle stage with the rejected plan left out", () => {
+    expect(v.stages.map((s) => [s.key, s.count])).toEqual([
+      ["proposal", 2], ["budget", 1], ["build", 1], ["approve", 4], ["publish", 3], ["readiness", 1], ["execute", 3], ["claim", 1], ["settle", 3], ["review", 1], ["closed", 3]
+    ]);
+    expect(v.pipeline.map((r) => r.promotion.id)).not.toContain("PRM-2026-0168");
+    expect(v.pipeline).toHaveLength(23);
+    expect(v.stages.find((s) => s.key === "approve")?.spend).toBe(1_180_000);
+    expect(v.stats).toMatchObject({ openCount: 20, awaitingCount: 4, awaitingSpend: 1_180_000 });
+  });
+  it("shows live execution for the promotions in market, with the evidence gate over their display spend", () => {
+    expect(v.inMarket.map((m) => m.promotion.id)).toEqual(["PRM-2026-0149", "PRM-2026-0151", "PRM-2026-0150"]);
+    const hair = v.inMarket[0];
+    expect(hair.status).toEqual(executionStatus(hair.promotion, w.evidence, w.storeVisits));
+    expect(hair.status.text).toBe("12 of 14 stores verified; 1 price issue; 1 store not yet visited");
+    expect(hair.issues).toEqual([{ storeName: "Palmgate Deira", what: "Price tag wrong" }, { storeName: "Palmgate Mirdif", what: "Not yet visited" }]);
+    expect([hair.gate?.spend, hair.gate?.meetsThreshold, hair.gate?.heldAmount, hair.daysLeft, hair.chaser?.id]).toEqual([140_000, false, 20_000, 6, "AR-EC-PRM-2026-0149"]);
+    // A volume rebate is proven by the ERP invoice: no shelf gate, no store issues.
+    const rebate = v.inMarket[2];
+    expect([rebate.gate, rebate.issues, rebate.otherProof]).toEqual([null, [], ["ERP invoice"]]);
+    expect([v.stats.inMarketVerified, v.stats.inMarketStores]).toEqual([15, 19]);
+  });
+  it("uses the window rule for in market: approved and today inside the window, its last day included", () => {
+    const hair = w.promotions.find((p) => p.id === "PRM-2026-0149");
+    if (hair === undefined) throw new Error("PRM-2026-0149 missing");
+    expect([inMarketNow(hair, "2026-09-29T23:59:00+04:00"), inMarketNow(hair, "2026-09-30T00:00:00+04:00"), inMarketNow({ ...hair, status: "draft" }, NOW)]).toEqual([true, false, false]);
+  });
+  it("looks ahead to the next seasonal windows with the promotions planned in each", () => {
+    expect(v.windows.map((x) => [x.window.name, x.daysUntil, x.promotions.length])).toEqual([
+      ["UAE National Day 2026", 69, 1], ["Winter shopping festival 2026", 82, 2], ["Ramadan 2027 (approx.)", 137, 4], ["Eid al-Fitr 2027 (approx.)", 167, 0]
+    ]);
+    expect(v.windows[2].plannedSpend).toBe(1_500_000);
+  });
+  it("lists overnight agent runs that report to Trade Marketing, newest first", () => {
+    expect(v.agentRuns.map((r) => r.id)).toEqual(["AR-DS-PRM-2026-0153", "AR-EC-PRM-2026-0151", "AR-EC-PRM-2026-0149", "AR-NCP-PRM-2026-0142"]);
+  });
+  it("moves with a services write: submitting the send-back takes it out of Needs you", async () => {
+    const svc = createDemoServices({ clock: { now: () => Date.parse(NOW), worldOffsetMs: 0 }, storage: memoryStore() });
+    const before = workspaceView(svc.debugWorld(), NOW);
+    expect(before.sentBack).toHaveLength(1);
+    await svc.promotions.submit("PRM-2026-0156", { kind: "human", personId: "ps-omar" });
+    expect(workspaceView(svc.debugWorld(), NOW).sentBack).toHaveLength(0);
+  });
+});
