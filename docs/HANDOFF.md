@@ -1,6 +1,6 @@
 # Handoff — Promotion Governance
 
-Status at branch `phase-2-ui`, HEAD `4a6bdbc`. Sources: `product/PHASES.md`, `DECISIONS.md` (D1–D23, D20 is
+Status at branch `phase-2-ui`, updated 26 Sep (overnight hardening). Sources: `product/PHASES.md`, `DECISIONS.md` (D1–D23, D20 is
 the lean-scope ruling), the phase reports under `.superpowers/sdd/`, and the backend worktree's
 `runs/promotion-governance/` (read-only from here).
 
@@ -13,8 +13,8 @@ the lean-scope ruling), the phase reports under `.superpowers/sdd/`, and the bac
 | 2 | Product UI on demo data | **Done.** Every ★ and ◆ screen, the domain rules engines, the seed world, the guided demo + clock + reset, agents' rules logic on demo data, Playwright gate — built across plans 2A–2G. |
 | 3 | Kissflow capability probes | **Done.** D15 recorded the live findings (line dataforms not child tables, SequenceNumber usable, Geolocation fails, no runtime aggregates, boards and grants work). |
 | 4 | Solution blueprint | **Done.** D17: 37 flows, 8 roles, 690 fields (after the Phase 5 gap check), 55 lists, 212 grants. Verifier PASS WITH FIXES; coherence gate open with fixes; every storyline act mapped and seedable. |
-| 5 | Backend build + seed | **Structure live, seed incomplete.** Roles, flows, fields and grants are applied and audited clean in Kissflow (base apply plus the additive Phase 5 gap-check delta, `apply-delta-report.json`). Seeding is **not finished**: only 130 of 5,599 rows are live (the trial run). D22 (below) and the full seed both wait for Thomas — see "The exact commands" below. |
-| 6 | Connect UI ↔ Kissflow | **Code done, never run live end to end.** The read side (`544593f`, `89828ae`) and write side (`6ae8f71`) are both built and tested — 886 Vitest passing at that point (including a 39-test shared contract suite run against each service), 128 Playwright — but every write was rehearsed against a simulated Kissflow, offline. `kf:contract -- --apply` (the live write check) has not been run. |
+| 5 | Backend build + seed | **Done.** Roles, flows, fields and grants applied and audited clean; D22 applied live; the full seed is live (5,599 rows, 34 flows verified, 0 field mismatches). Kissflow also holds 181 rows from the two live contract checks (nothing is deleted): the app leaves out the `[TEST]` records and every row pointing at one; only two "Updated the Claim Intake policy" log rows show (the policy itself is unchanged). |
+| 6 | Connect UI ↔ Kissflow | **Done; the in-Kissflow role walk is Thomas's.** `kf:contract --apply` ran live 45/45 (25 Sep); the Custom UI is deployed (component `CCEFelgSnxqI`). The read-only live sweep (26 Sep) renders every page and story record on Kissflow data with the same story numbers as demo data. The presenter's data switch (Kissflow live / Rehearsal) and the honest Reset on live data landed on 26 Sep and are **not deployed yet**: `cd app && BUNDLE_AI_KEY=1 npm run deploy:kissflow -- --apply`. |
 | 7 | AI features | **Done.** Merged into `phase-2-ui` at `08d248d`. 9 of 12 catalogued AI features are live on Gemini (`gemini-3.8-flash`); 3 stay labelled previews (forecast narrative, funds-risk "why", Budget Guardian's explanation) plus the retail partner's counter-photo, which is checked by a person on purpose (D19). |
 | 8 | Agents | **Done, merged into Phase 7 per D20.** All 8 agents run in-page against whichever data source is loaded (demo or Kissflow) — the agent console, Run now, Run all and undo are live. Not yet run against a *fully seeded* live Kissflow backend, because Phase 5/6 aren't finished live. |
 | 9 | External integrations | **Done, lite per D20.** Simulated ERP adapter + posting queue, e-invoice-style credit note, an in-house store map, and integration-ready tiles for calendar/FX/weather/maps (none actually connected). |
@@ -50,6 +50,7 @@ From `app/`:
 | `npm run copilot:check` | Spends real Gemini tokens (~$0.0073 for 3 questions) against the Ask panel's tools and function-calling loop. |
 | `npm run kf:check` | Reads live Kissflow and reports row counts per flow against the plan, integrity errors, load time. Needs the Kissflow keys in `.env`. |
 | `npm run kf:check -- --replay` | The same check, offline, against the seeding payloads instead of a live read. |
+| `KF_LIVE=1 PG_PORT=5194 npx playwright test e2e/kf-live-sweep.spec.ts` | The read-only live sweep: every nav page of the 9 roles at 1280, the phone role at 390 and the story records, on demo and on Kissflow data, with the story numbers checked; page texts land in `test-results/kf-live-sweep/` for a diff. Needs a dev server on that port started without `KF_PROXY_WRITES`; it aborts any write itself. `KF_LIVE_REALTIME=1` walks at the real time instead of the design instant. |
 
 ## The exact commands for the live Kissflow steps
 
@@ -185,7 +186,9 @@ add them to the same roles the seeding API user already holds, since SDK calls a
 
 ## Test totals
 
-- **Vitest: 975 passing** (at `4a6bdbc`, per the Phase 9-lite report).
-- **Playwright: 139 passing** (same commit).
+- **Vitest: 992 passing** (overnight hardening, 26 Sep).
+- **Playwright: 144 passing, 2 skipped** (the live sweep, which runs only with `KF_LIVE=1`).
+- **Live sweep (26 Sep):** 70 pages on Kissflow data and 70 on demo data, 0 findings, 0 write attempts; every story
+  number the same on both.
 - **Zip size: 1.74 MB**, default build (no `BUNDLE_AI_KEY`), verified today — well under Kissflow's 5 MB
   ceiling.

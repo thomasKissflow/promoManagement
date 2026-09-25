@@ -155,4 +155,16 @@ describe("rows left out of the world", () => {
     expect(world.scorecards.find((s) => s.id === "SC-PRM-2026-0131")?.createdAt).toBe("2026-08-04T02:30:00+04:00");
     expect(world.scorecards.find((s) => s.id === "SC-PRM-2026-0132")?.createdAt).toBe("2026-07-31T00:00:00+04:00");
   });
+  it("leaves out an AI output that names a left-out dispute card, though AI outputs are read before disputes (the live kf:contract letters)", () => {
+    const raw = sample();
+    const promo = (raw.promotion ?? [])[0] as KfRow;
+    raw.promotion = [...(raw.promotion ?? []), { ...promo, _id: "kTest", Promotion_Title: "[TEST] contract run", Promotion_Reference: "PRM-2027-0099" }];
+    raw.claim = [{ _id: "kTestClm", Claim_Title: "[TEST]-CLM-1 · contract run", Claim_Reference: "[TEST]-CLM-1", Promotion: r("kTest") }];
+    raw.aiOutput = [{ _id: "kAiN1", Output_Title: "AI-N-0001 · F9 Dispute Letter", AI_Feature: "F9 Dispute Letter", Record_Type: "Dispute", Record_Id: "PGD-0006", Record_Number: "DSP-2026-031", AI_Tag: "AI", Output_Text: "[TEST] letter", Generated_At: "2026-09-25T17:44:00Z" }];
+    raw.dispute = [{ _id: "PGD-0006", Dispute_Title: "DSP-2026-031 · Over-claim vs Plan · AED 500", Claim: r("kTestClm"), Disputed_Amount: 500, _status_name: "Resolved", _status_id: "Status_r" }];
+    const { world } = inverse(raw);
+    expect(world.disputes.map((d) => d.id)).not.toContain("DSP-2026-031");
+    expect(world.aiOutputs.map((o) => o.id)).not.toContain("AI-N-0001");
+    expect(integrityErrors(world).filter((e) => e.includes("AI-N-0001"))).toEqual([]);
+  });
 });

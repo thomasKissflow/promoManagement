@@ -678,9 +678,14 @@ const MAP: Partial<Record<CollectionKey | "requestedEnvelopes" | "claimDocuments
     fields: {
       Output_Title: text((r) => `${r.id} · ${(V.aiFeature as Rec)[r.kind]}`), AI_Feature: list("kind", V.aiFeature), ...recordFields((r) => r.recordRef), AI_Tag: list("tag"), Output_Text: text("text"), Output_Text_Arabic: text("textAr"),
       Sources: text("basis"), AI_Model: text("model"), Generated_At: dt("generatedAt"), Is_Current: bool((r) => r.state !== "stale"), AI_State: list("state", V.aiState),
+      // The recommendation a rationale carries (GATE-21), and a live text's facts fingerprint, so a stored live text is
+      // reused in the next session instead of generated and saved again.
       Output_JSON: text((r, c) => {
         const n = r.recordRef.kind === "recommendation" ? c.get("nextCycleRecommendations", r.recordRef.id) : undefined;
-        return n ? JSON.stringify({ recommendation: { id: n.id, scorecardId: n.scorecardId, sourcePromotionId: n.sourcePromotionId, createdPromotionId: n.createdPromotionId, createdAt: n.createdAt, agentRunId: n.agentRunId, proposedMix: n.proposedMix } }) : undefined;
+        const out: Rec = {};
+        if (n) out.recommendation = { id: n.id, scorecardId: n.scorecardId, sourcePromotionId: n.sourcePromotionId, createdPromotionId: n.createdPromotionId, createdAt: n.createdAt, agentRunId: n.agentRunId, proposedMix: n.proposedMix };
+        if (r.live) out.live = r.live;
+        return Object.keys(out).length > 0 ? JSON.stringify(out) : undefined;
       })
     }
   },

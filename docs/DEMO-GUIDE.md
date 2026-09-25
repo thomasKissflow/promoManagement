@@ -8,22 +8,33 @@ phase 2E/2F/9-lite build reports under `.superpowers/sdd/`.
 ## Setup
 
 **Where to run it**
-- **Standalone dev server:** `cd app && npm run dev` → `http://127.0.0.1:5192`. This is the recommended way to
-  present today: only 130 of the seed's 5,599 rows are live in Kissflow so far (see `docs/HANDOFF.md`), so the
-  full storyline only runs end to end on demo data until seeding finishes.
-- **Inside Kissflow, once deployed:** `https://<KF_DOMAIN>/view/application/Promotion_Management_POC_A00/ui`
-  (`docs/DEPLOY.md`).
+- **Standalone dev server:** `cd app && npm run dev` → `http://127.0.0.1:5192`. Demo data, always resettable.
+  `?data=kf` reads the live Kissflow app through the dev proxy instead (reads only unless the server was started
+  with `KF_PROXY_WRITES=1`).
+- **Inside Kissflow:** `https://<KF_DOMAIN>/view/application/Promotion_Management_POC_A00/ui` (`docs/DEPLOY.md`).
+  All 5,599 seed rows are live there. **Live data is single-use:** nothing in Kissflow is ever deleted, so every
+  write the storyline makes (Act 2's dispute, the approvals, Act 9's simulated field activity, Run now) stays,
+  and the next walk starts from where this one ended. Rehearse on **Rehearsal** data (below), and switch back to
+  Kissflow for the real run.
 
 **Roles.** `?as=<role>` jumps straight to a role's landing page: `executive`, `claims`, `trade`, `finance`,
 `approver`, `field`, `principal`, `retail`, `admin`. Without it, the app uses the last role stored in the
 browser, or falls back to the Executive cockpit. In presenter mode, the "Viewing as" switcher in the rail (or
 the phone shell) does the same thing with a click.
 
-**Presenter mode.** On automatically outside the Kissflow iframe; off inside it until a later dev-runtime
-role probe lands. Force it either way with `?dev=1` / `?dev=0` (useful to preview exactly what a real,
-non-presenter user sees). It adds: the role switcher, the guided demo panel, the presenter menu (top bar:
-"Component gallery" and "Kissflow connection", i.e. `/dev/kf`), and the amber demo-clock bar whenever the
-clock is fast-forwarded.
+**Presenter mode.** On automatically outside the Kissflow iframe. Inside Kissflow it turns on when the
+dev-runtime probe answers (`kf.app.getRoles()` resolves only in a builder/developer session, master.md §6.7);
+if it doesn't come on, press **Alt+Shift+P** (Option+Shift+P on a Mac) inside the app: that toggles presenter
+mode and remembers it in this browser. `?dev=1` / `?dev=0` still force it either way (useful to preview exactly
+what a real, non-presenter user sees). It adds: the role switcher, the guided demo panel, the data switch, the
+presenter menu (top bar: "Component gallery" and "Kissflow connection", i.e. `/dev/kf`), and the amber
+demo-clock bar whenever the clock is fast-forwarded.
+
+**Data switch: Kissflow (live) or Rehearsal (local demo data).** In the guided panel (under the progress bar),
+on `/dev/kf` and on `/dev/data`. Inside Kissflow the default is Kissflow. Rehearsal runs the same app on the
+local demo seed, writes nothing to Kissflow, and every screen shows an amber **Rehearsal: local demo data** chip.
+The choice is kept in this browser and applied with a reload. A `?data=` in the address still wins. Outside
+Kissflow the switch moves the page between `?data=kf` and demo data.
 
 **Guided demo panel.** Open or close it with the **G** key, or the "Guided demo" button in the top bar. It
 docks beside the app on screens 1024px and wider (folding under the page instead, so the app keeps its own
@@ -35,6 +46,10 @@ Go button that switches role, navigates to the right page, and opens the right r
 - The guided panel's own **Reset** resets the data, the clock, *and* the panel's own place in the script.
 
 Use the guided panel's Reset before presenting, so you don't restart parked on a later act.
+
+**On live Kissflow data there is no data reset.** The guided panel's "Reset demo…" says so plainly (nothing in
+Kissflow is ever deleted) and offers **Switch to rehearsal** or **Restart the guide only** (Act 1 and real time,
+data untouched); `/dev/data` shows the same note instead of its Reset button.
 
 **Fast-forward.** Act 9's Go button moves the demo clock into the Ramadan window — a visible, labelled
 control, never hidden. While it's engaged, every screen shows an amber bar: "Demo clock: fast-forwarded to
@@ -223,6 +238,21 @@ real Gemini calls), plus the Ask panel copilot.
    the seed records were written once to build the seed, not generated live — though they still carry a
    model label as if they were live. Only what you trigger on stage (Draft dispute in Act 2, the copilot,
    Run now in the agent console) calls Gemini in real time.
+
+8. **Present after 07:30 IST (06:00 Dubai).** The overnight agent runs sit between 01:00 and 06:00 Dubai time on
+   today's calendar, so before 06:00 Dubai some are still "in the future" and the cockpit's overnight strip
+   ("settled 9 lines, AED 486K") is incomplete. Same on demo and Kissflow data.
+9. **Kissflow data differs from demo data in four small, honest ways** (the read-only live sweep, 26 Sep; every
+   story number is identical): a Kissflow Date field keeps no time of day, so such values show as a day without a
+   time (Faisal's terms "Accepted 19 Aug 2026"); Ramadan Suhoor Bars reads as Proposal, not Budget, because it has
+   no agreement date in Kissflow; Summer Bars Sampling's review "opened" shows its promotion's end date (Kissflow
+   has no created field for a scorecard); and SKUs are keyed by their SKU code.
+10. **After Act 2 on live data, Kissflow's own board shows two DSP-2026-031 cards.** The live contract check on
+    25 Sep left a Resolved test card with that title (on a `[TEST]` claim; nothing is ever deleted). The app leaves
+    it out and shows only the dispute Act 2 raises.
+11. **On live data, AI cards save what they generate.** The approval brief, review verdict, claim pack narrative,
+    match explanations and planner rationale generate once on first view (bundled key) and save an AI Output row
+    in Kissflow; from this build on, a later session reuses it instead of generating and saving it again.
 
 **A few smaller things worth knowing before a projector demo:**
 - The guided panel's Reset restores the data, clock *and* script position; `/dev/data`'s own Reset does not

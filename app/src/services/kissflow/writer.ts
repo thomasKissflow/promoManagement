@@ -365,7 +365,8 @@ export async function persistChange(deps: WriterDeps, before: World, after: Worl
 
   async function findByKey(flow: FlowKey, key: string): Promise<KfRow | undefined> {
     const rows = await transport.listAll(FLOWS[flow], { pageSize: 200 });
-    const hit = rows.find((r) => businessIdOf(flow, r) === key);
+    // The newest row with the key: an older one may be a left-out row with the same title (a kf:contract [TEST] card).
+    const hit = rows.filter((r) => businessIdOf(flow, r) === key).sort((a, b) => String(b._created_at ?? "").localeCompare(String(a._created_at ?? "")))[0];
     const aiid = hit === undefined ? null : text(hit._activity_instance_id);
     if (hit !== undefined && aiid !== null) ids.activityInstance.set(hit._id, aiid);
     return hit;

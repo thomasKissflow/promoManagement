@@ -217,3 +217,14 @@ describe("Kissflow writes: read-back, retry, nothing deleted", () => {
     expect(row?.Record_Id).toBe(fake.idMap().byBusinessId.promotion.get("PRM-2026-0142"));
   });
 });
+
+describe("Kissflow writes: a live AI text survives a reload", () => {
+  it("keeps the facts fingerprint in Output_JSON, so the next session reuses the text instead of generating and saving it again", async () => {
+    const { svc, fake } = setup({ d22Applied: true });
+    const live = { factsKey: "facts-v1", inputTokens: 900, outputTokens: 120, latencyMs: 1400 };
+    const saved = await svc.learning.saveAiOutput({ kind: "review_verdict", recordRef: { kind: "scorecard", id: "SC-PRM-2026-0142" }, tag: "AI + rules", state: "ready", model: "gemini-test", basis: "facts", generatedAt: "2026-09-24T09:00:00+04:00", text: "Verdict", textAr: null, live }, rania);
+    expect(JSON.parse(String(fake.rows("aiOutput").at(-1)?.Output_JSON))).toEqual({ live });
+    const reread = await hydrate(fake, { offsetMs: 0, cache: noSeriesCache });
+    expect(reread.world.aiOutputs.find((o) => o.id === saved.id)?.live).toEqual(live);
+  });
+});

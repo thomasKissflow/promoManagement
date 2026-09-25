@@ -164,7 +164,17 @@ const isRetired = (flow: FlowKey, row: KfRow): boolean => (text(row[FLOWS[flow].
 function leftOut(raw: RawFlows, includeTest: boolean): Set<string> {
   const out = new Set<string>();
   const pointsAtOut = (row: KfRow) => Object.entries(row).some(([k, v]) => !k.startsWith("_") && ((refId(v) !== null && out.has(refId(v) as string)) || (k === "Record_Id" && typeof v === "string" && out.has(v))));
-  for (const flow of Object.keys(FLOWS) as FlowKey[]) for (const row of raw[flow] ?? []) if (isRetired(flow, row) || (!includeTest && isTestRow(flow, row)) || pointsAtOut(row)) out.add(row._id);
+  // Until nothing more is left out: a row may point at one read later (an AI output's Record_Id names a dispute card
+  // on a [TEST] claim, and AI outputs are read before disputes). Live, 26 Sep: the kf:contract letters AI-N-0001/0002.
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const flow of Object.keys(FLOWS) as FlowKey[])
+      for (const row of raw[flow] ?? [])
+        if (!out.has(row._id) && (isRetired(flow, row) || (!includeTest && isTestRow(flow, row)) || pointsAtOut(row))) {
+          out.add(row._id);
+          grew = true;
+        }
+  }
   return out;
 }
 
@@ -430,8 +440,10 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean } = {}): In
       model: text(row.AI_Model) ?? "", basis: text(row.Sources) ?? "", generatedAt: dateTime(row.Generated_At) ?? "", text: text(row.Output_Text) ?? "", textAr: text(row.Output_Text_Arabic)
     };
     aiRefs.push({ out, type: text(row.Record_Type), number: text(row.Record_Number), feature: text(row.AI_Feature) });
-    const rec = json<{ recommendation?: Omit<NextCycleRecommendation, "rationaleId"> }>(row.Output_JSON)?.recommendation;
+    const meta = json<{ recommendation?: Omit<NextCycleRecommendation, "rationaleId">; live?: AiOutput["live"] }>(row.Output_JSON);
+    const rec = meta?.recommendation;
     if (rec !== undefined) w.nextCycleRecommendations.push({ ...rec, rationaleId: id });
+    if (typeof meta?.live?.factsKey === "string") out.live = meta.live;
   }
   const recommendationFor = (promotionId: string) => w.nextCycleRecommendations.find((r) => r.createdPromotionId === promotionId) ?? null;
 
