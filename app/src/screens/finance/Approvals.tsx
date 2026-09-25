@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, CircleCheck, ClipboardCheck, Route } from "lucide-react";
-import { ROLE_PERSON } from "@/app/identity";
+import { actorFor, ROLE_PERSON } from "@/app/identity";
 import { pagePath } from "@/app/roles";
 import { AGENTS, type StageKey } from "@/domain/types";
 import { formatAed, formatDate, formatDays, relativeTime } from "@/lib/format";
@@ -15,6 +15,7 @@ import { StatusChip } from "@/ui/StatusChip";
 import { AgentChip, RulesChip } from "@/ui/signature/Chips";
 import { LifecycleStrip } from "@/ui/signature/LifecycleStrip";
 import type { ApprovalFacts } from "../shared/approval.logic";
+import { FundsRiskNote } from "../shared/LiveNotes";
 import { BAND_TONE, ENVELOPE_TONE, EnvelopeImpactBlock, FundsRiskBlock, GuardianCompare, PromotionRef, Trail, VerdictBlock } from "../shared/ApprovalParts";
 import { decisionChoices, type DecisionKind } from "../shared/decision.logic";
 import { DecisionForm } from "../shared/DecisionForm";
@@ -163,7 +164,10 @@ function Detail({ f, decidedHere, write, onDecide }: { f: ApprovalFacts; decided
           <EnvelopeImpactBlock e={f.envelope} planAmount={p.plannedSpend} />
         </Panel>
         <Panel title="Funds risk" actions={<RulesChip label="Funds risk · Rules" />}>
-          <FundsRiskBlock risk={f.risk} role="finance" banner={f.banner} />
+          <div className="space-y-4">
+            <FundsRiskBlock risk={f.risk} role="finance" banner={f.banner} />
+            <FundsRiskNote promotionId={p.id} risk={f.risk} banner={f.banner} by={actorFor("finance")} />
+          </div>
         </Panel>
       </div>
 
@@ -206,7 +210,7 @@ function Detail({ f, decidedHere, write, onDecide }: { f: ApprovalFacts; decided
       </Panel>
 
       <Panel title="Budget Guardian on this envelope" actions={<AgentChip name={AGENTS.budget_guardian.name} kind="ai+rules" />}>
-        <GuardianCompare g={f.guardian} role="finance" planName={p.name} />
+        <GuardianCompare g={f.guardian} role="finance" planName={p.name} promotionId={p.id} by={actorFor("finance")} />
       </Panel>
 
       <Panel title="Approval trail">

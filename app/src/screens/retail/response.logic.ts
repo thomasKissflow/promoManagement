@@ -1,6 +1,6 @@
 // The retail partner's reply to a dispute (Act 3): per store, concede or send a photo; for anything else, concede
 // or reply in words. The reply text is built by code from the choices. Photos are checked by rules for their date
-// now and by a person for the display; the AI photo check (F6) on partner photos arrives in Phase 8: they are stored without their image in this POC.
+// now and by a person for the display; the AI photo check (F6) reads a partner photo when it is attached and its reading is stored on the evidence; the image itself is not stored in this POC.
 import type { Actor } from "@/domain/types";
 import { formatAed } from "@/lib/format";
 import { dubaiDayStart, shiftIso } from "@/lib/time";
@@ -13,7 +13,7 @@ export type Reply = { kind: "stores"; decisions: StoreDecision[] } | { kind: "co
 const join = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 
 /** A real calendar date from the date input ("2026-02-30" is not). Writes accept only canonical Dubai dates. */
-function isCalendarDate(date: string): boolean {
+export function isCalendarDate(date: string): boolean {
   try {
     dubaiDayStart(date);
     return true;
@@ -48,9 +48,11 @@ export function replyReady(v: DisputeView, reply: Reply): boolean {
 
 /**
  * Sends the reply, one write after another: each photo becomes an Evidence record (the partner's, no location on an
- * uploaded file, display not yet checked) posted to the thread, then the closing message.
+ * uploaded file, display not yet checked) posted to the thread, then the closing message. Returns each photo's
+ * Evidence id by store, so the screen can store the AI photo check's reading on it.
  */
-export async function sendReply(s: Services, v: DisputeView, reply: Reply, by: Actor & { kind: "human" }): Promise<void> {
+export async function sendReply(s: Services, v: DisputeView, reply: Reply, by: Actor & { kind: "human" }): Promise<Record<string, string>> {
+  const evidenceIds: Record<string, string> = {};
   if (reply.kind === "stores") {
     for (const d of reply.decisions) {
       if (d.action !== "counter" || v.promotion === null) continue;
@@ -72,8 +74,10 @@ export async function sendReply(s: Services, v: DisputeView, reply: Reply, by: A
         },
         by
       );
+      evidenceIds[d.storeId] = ev.id;
       await s.disputes.respond(v.dispute.id, { by, body: `Photo from our staff for ${store?.name ?? d.storeId}.`, evidenceId: ev.id });
     }
   }
   await s.disputes.respond(v.dispute.id, { by, body: replySummary(v, reply) });
+  return evidenceIds;
 }

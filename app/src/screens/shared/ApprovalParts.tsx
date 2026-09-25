@@ -2,16 +2,16 @@
 // parts, the Budget Guardian's live proposal beside its stored run, the rules verdict and the approval trail.
 import { Link } from "react-router-dom";
 import { Check, CircleAlert, CircleCheck, CircleDot, TriangleAlert } from "lucide-react";
-import type { RoleKey } from "@/domain/types";
+import type { Actor, RoleKey } from "@/domain/types";
 import { formatAed, formatDateTime, formatPct, relativeTime } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { useNow } from "@/services/clock-context";
 import { StatusChip, type Tone } from "@/ui/StatusChip";
-import { AiCard } from "@/ui/signature/AiCard";
 import { EnvelopeBar } from "@/ui/signature/EnvelopeBar";
 import { RulesChip } from "@/ui/signature/Chips";
 import type { EnvelopeImpact, GuardianView, RiskView, TrailEntry } from "./approval.logic";
 import { recordHref } from "./links";
+import { GuardianNote } from "./LiveNotes";
 import type { RulesVerdictResult } from "@/domain/engines";
 
 export const BAND_TONE: Record<RiskView["band"], Tone> = { low: "proof", medium: "attention", high: "critical" };
@@ -202,8 +202,8 @@ export function VerdictBlock({ verdict }: { verdict: RulesVerdictResult }) {
   );
 }
 
-/** The Guardian's live check (Rules) beside its stored run ("at the time of the run"). */
-export function GuardianCompare({ g, role, planName }: { g: GuardianView; role: RoleKey; planName: string }) {
+/** The Guardian's live check (Rules) beside its stored run ("at the time of the run"), and its live explanation (G6). */
+export function GuardianCompare({ g, role, planName, promotionId, by }: { g: GuardianView; role: RoleKey; planName: string; promotionId: string; by: Actor }) {
   const now = useNow();
   const p = g.proposal;
   const d = g.decision;
@@ -276,11 +276,12 @@ export function GuardianCompare({ g, role, planName }: { g: GuardianView; role: 
             </p>
           </div>
         )}
-        {g.note !== null && (
-          <AiCard title="Why this line" tag={g.note.tag} state="preview" connectsIn="the final pass" basis={g.note.basis}>
-            {g.note.text}
-          </AiCard>
-        )}
+        <GuardianNote
+          promotionId={promotionId}
+          stored={g.note}
+          by={by}
+          facts={p === null ? null : { planName, pctWithPlan: g.pctWithPlan, reasons: d.reasons, maxLineCutShare: Number(d.policyApplied.maxLineCutShare ?? 0.6), proposal: p }}
+        />
       </section>
     </div>
   );

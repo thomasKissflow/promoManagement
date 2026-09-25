@@ -24,9 +24,10 @@ test("Act 3 · Settle it without a fight: Faisal replies on his phone; 58,800 di
   await replyAsRetailer(page);
   await page.setViewportSize({ width: 1440, height: 900 });
 
-  // Mariam checks Faisal's photo (the AI check on partner photos connects in the final pass), accepts it, resolves and settles.
+  // Mariam checks Faisal's photo (the model is stubbed here, so no AI reading was stored with it; ai-final.spec.ts has the
+  // live one), accepts it, resolves and settles.
   await page.goto("/?as=claims#/claims/disputes/DSP-2026-031");
-  await expect(page.getByRole("region", { name: "Check the partner's photo" })).toContainText("AI preview · connects in the final pass");
+  await expect(page.getByRole("region", { name: "Check the partner's photo" })).toContainText("AI not used: no AI reading was stored with this photo");
   await expect(page.getByText("Taken inside the promotion window.")).toBeVisible();
   await settleAsAnalyst(page);
 

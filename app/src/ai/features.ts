@@ -361,3 +361,54 @@ export function priceReading(o: PhotoObservation, e: PhotoExpect): PriceReading 
   if (f(o.priceTagRead) === f(e.regularPrice)) return "old";
   return "other";
 }
+
+// ── F6 on a retail partner's counter-photo (Act 3): is the display there? The model reports what it sees; code adds the
+// date check; a person still confirms the display (D19), because the partner's photo carries no location. ──────────
+export interface DisplayExpect {
+  storeName: string;
+  /** The brand's promoted range on the gondola end. */
+  skuNames: string[];
+}
+export interface DisplayObservation {
+  displayPresent: boolean;
+  skusSeen: string[];
+  confidence: number;
+  note: string;
+}
+
+export function displayCheckPrompt(image: { mimeType: string; base64: string }, e: DisplayExpect): AiPrompt<DisplayObservation> {
+  return {
+    feature: "partnerPhotoCheck",
+    system: "You inspect shelf photos a retailer sent as evidence to a distributor in the UAE. Report only what is visible in the image. You do not decide whether the evidence is accepted; code and a person do. All brands are fictional.",
+    parts: [
+      { inlineData: { mimeType: image.mimeType, data: image.base64 } },
+      {
+        text: [
+          `The retailer says this photo shows the promotional display (a gondola end with a branded header or banner) at ${e.storeName}.`,
+          e.skuNames.length > 0 ? `The promoted SKUs are: ${e.skuNames.join("; ")}.` : "",
+          "Report: is a promotional display present; which of those exact SKU names are visibly faced (copy the names from the list, only the ones you can see).",
+          "Give your confidence 0–1 in the whole reading, and a one-sentence note of what you see. Numbers in the note are not allowed; describe, do not judge."
+        ].filter((l) => l !== "").join("\n")
+      }
+    ],
+    schema: {
+      type: "OBJECT",
+      properties: {
+        displayPresent: { type: "BOOLEAN" },
+        skusSeen: e.skuNames.length > 0 ? { type: "ARRAY", items: { type: "STRING", enum: e.skuNames } } : { type: "ARRAY", items: { type: "STRING" } },
+        confidence: { type: "NUMBER" },
+        note: str("One sentence, no numbers.")
+      },
+      required: ["displayPresent", "skusSeen", "confidence", "note"]
+    },
+    temperature: 0,
+    timeoutMs: AI_TIMEOUT_MS.document,
+    parse: (json) => {
+      const o = (json ?? {}) as Record<string, unknown>;
+      if (typeof o.displayPresent !== "boolean") throw new AiError("malformed", "The model did not say whether a display is present.");
+      const seen = Array.isArray(o.skusSeen) ? [...new Set(o.skusSeen.filter((x): x is string => typeof x === "string" && e.skuNames.includes(x)))] : [];
+      const note = typeof o.note === "string" ? o.note.trim() : "";
+      return { displayPresent: o.displayPresent, skusSeen: seen, confidence: clamp01(num(o.confidence)), note: numbersIn(note).length > 0 ? "" : note };
+    }
+  };
+}
