@@ -5,7 +5,7 @@ export function Panel({ title, actions, children, className, bodyClassName }: { 
   const headingId = useId();
   const hasHeader = title !== undefined || actions !== undefined;
   return (
-    <section aria-labelledby={title !== undefined ? headingId : undefined} className={cn("rounded-panel border border-border bg-bg", className)}>
+    <section aria-labelledby={title !== undefined ? headingId : undefined} className={cn("min-w-0 rounded-panel border border-border bg-bg", className)}>
       {hasHeader && (
         <header className="flex h-11 items-center justify-between gap-3 border-b border-border px-4">
           {title !== undefined && (

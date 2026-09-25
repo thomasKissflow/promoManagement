@@ -1,6 +1,6 @@
 import { shelfScene, type ShelfOptions } from "./geometry";
 
-/** Clearly illustrative shelf "photo" for seeded evidence (no real imagery, no brands). */
+/** Clearly illustrative shelf "photo" for seeded evidence (no real imagery, no brands). EvidenceTile labels it "Illustrative". */
 export function ShelfIllustration({ seed, display, priceTag, brandHue }: { seed: string } & ShelfOptions) {
   const s = shelfScene(seed, { display, priceTag, brandHue });
   return (
@@ -29,9 +29,6 @@ export function ShelfIllustration({ seed, display, priceTag, brandHue }: { seed:
           </text>
         </g>
       )}
-      <text x="8" y="146" fontSize="7" fill="oklch(0.45 0.01 262)">
-        Illustrative
-      </text>
     </svg>
   );
 }

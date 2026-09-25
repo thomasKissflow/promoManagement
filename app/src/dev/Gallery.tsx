@@ -10,6 +10,9 @@ import { Skeleton } from "@/ui/Skeleton";
 import { StatusChip } from "@/ui/StatusChip";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/Tabs";
 import { ThemeToggle } from "@/ui/ThemeToggle";
+import { BarList } from "@/ui/charts/BarList";
+import { ColumnAxis, ColumnChart } from "@/ui/charts/ColumnChart";
+import { DivergingBars } from "@/ui/charts/DivergingBars";
 import { AiCard } from "@/ui/signature/AiCard";
 import { AgentChip, RulesChip } from "@/ui/signature/Chips";
 import { EnvelopeBar } from "@/ui/signature/EnvelopeBar";
@@ -81,13 +84,14 @@ export default function Gallery() {
               rows={ROWS}
               rowKey={(r) => r.ref}
               onRowClick={() => undefined}
+              rowLabel={(r) => `Open ${r.ref}`}
               selectedKey="PRM-2026-0142"
               columns={[
                 { key: "ref", header: "Reference", cell: (r) => <span className="font-mono text-xs">{r.ref}</span>, width: "9rem" },
                 { key: "name", header: "Promotion", cell: (r) => r.name },
                 { key: "partner", header: "Retail partner", cell: (r) => r.partner },
                 { key: "stage", header: "Stage", cell: (r) => <StatusChip tone="primary">{r.stage}</StatusChip> },
-                { key: "spend", header: "Planned spend", align: "right", cell: (r) => <Money value={r.spend} /> }
+                { key: "spend", header: "Planned spend", align: "end", cell: (r) => <Money value={r.spend} /> }
               ]}
             />
           </Panel>
@@ -163,7 +167,7 @@ export default function Gallery() {
               decision={<StatusChip tone="critical">Evidence gate: 3 stores blocked</StatusChip>}
               explanation={
                 <AiCard title="Why this line didn't match" tag="AI + rules" state="ready" basis="plan, 14 visits, ERP invoice" generatedAt="2026-09-24T09:58:00Z" now={NOW} rulesVerdict={<RulesChip label="Gate: blocked" />}>
-                  Verified photos exist for 11 of the 14 stores. Al Barsha, Mirdif and Silicon Oasis have no visit on record inside the promotion window, so AED 36,000 of this line is held.
+                  Verified photos exist for 11 of the 14 stores. Silicon Oasis, Motor City and Al Qusais have no photo and their planned visits were missed, so AED 36,000 of this line is held.
                 </AiCard>
               }
             />
@@ -172,9 +176,9 @@ export default function Gallery() {
 
         <Section title="Evidence tiles">
           <div className="grid gap-4 sm:grid-cols-3">
-            <EvidenceTile storeName="Palmgate Al Barsha" capturedAt="2026-08-12T08:40:00Z" geofence="inside" source="ai" verdicts={[{ label: "Display", state: "pass" }, { label: "SKUs 4/5", state: "warn" }, { label: "Price tag", state: "fail" }]} photo={<ShelfIllustration seed="barsha" display priceTag="old" brandHue={30} />} />
-            <EvidenceTile storeName="Palmgate Mirdif" capturedAt="2026-08-13T11:05:00Z" geofence="inside" source="ai" verdicts={[{ label: "Display", state: "pass" }, { label: "SKUs 5/5", state: "pass" }, { label: "Price tag", state: "pass" }]} photo={<ShelfIllustration seed="mirdif" display priceTag="promo" brandHue={30} />} />
-            <EvidenceTile storeName="Palmgate Silicon Oasis" capturedAt="2026-08-14T15:20:00Z" geofence="outside" source="pending" overriddenBy="Mariam Saleh" verdicts={[{ label: "Display", state: "fail" }]} photo={<ShelfIllustration seed="oasis" display={false} priceTag="none" brandHue={30} />} />
+            <EvidenceTile storeName="Palmgate Al Barsha" capturedAt="2026-08-12T08:40:00Z" geofence="inside" source="ai" illustrative verdicts={[{ label: "Display", state: "pass" }, { label: "SKUs 4/5", state: "warn" }, { label: "Price tag", state: "fail" }]} photo={<ShelfIllustration seed="barsha" display priceTag="old" brandHue={30} />} />
+            <EvidenceTile storeName="Palmgate Mirdif" capturedAt="2026-08-13T11:05:00Z" geofence="inside" source="ai" illustrative verdicts={[{ label: "Display", state: "pass" }, { label: "SKUs 5/5", state: "pass" }, { label: "Price tag", state: "pass" }]} photo={<ShelfIllustration seed="mirdif" display priceTag="promo" brandHue={30} />} />
+            <EvidenceTile storeName="Palmgate Deira" capturedAt="2026-08-14T15:20:00Z" geofence="outside" source="rules" illustrative overriddenBy="Mariam Saleh" verdicts={[{ label: "Display", state: "fail" }]} photo={<ShelfIllustration seed="oasis" display={false} priceTag="none" brandHue={30} />} />
           </div>
         </Section>
 
@@ -191,6 +195,38 @@ export default function Gallery() {
             </AiCard>
             <AiCard title="Forecast drivers" state="preview" />
             <AiCard title="Dispute letter" state="unavailable" />
+          </div>
+        </Section>
+
+        <Section title="Charts">
+          <div className="grid gap-6 md:grid-cols-3">
+            <BarList
+              label="Over-claimed by retailer, sample"
+              emphasisKey="pg"
+              data={[
+                { key: "pg", label: "Palmgate Hypermarkets", value: 69_000, display: "AED 69,000" },
+                { key: "sq", label: "Souqline Cash & Carry", value: 6_000, display: "AED 6,000" },
+                { key: "df", label: "Dunefresh Supermarkets", value: 3_400, display: "AED 3,400" }
+              ]}
+            />
+            <DivergingBars
+              label="Return on trade spend by mechanic, sample"
+              axis={(v) => `${Math.round(v * 100)}%`}
+              positiveLabel="Returns more than it costs"
+              negativeLabel="Returns less than it costs"
+              data={[
+                { key: "display", label: "Display", value: -0.55, display: "−55%" },
+                { key: "price", label: "Price-off", value: -0.72, display: "−72%" },
+                { key: "bundle", label: "Bundle", value: 0.08, display: "+8%" }
+              ]}
+            />
+            <div>
+              <ColumnChart
+                label="Leakage caught per month, sample"
+                data={["Apr", "May", "Jun", "Jul", "Aug", "Sep"].map((m, i) => ({ key: m, label: m, value: [0, 0, 0, 0, 11_400, 8_200][i], display: ["0", "0", "0", "0", "11.4K", "8.2K"][i] }))}
+              />
+              <ColumnAxis labels={["Apr", "May", "Jun", "Jul", "Aug", "Sep"]} />
+            </div>
           </div>
         </Section>
 

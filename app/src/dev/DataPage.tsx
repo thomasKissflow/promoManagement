@@ -52,7 +52,7 @@ export default function DataPage() {
           Reset demo
         </Button>
       </section>
-      <DataTable caption="Records per entity" columns={[{ key: "key", header: "Entity", cell: (r) => r.key }, { key: "count", header: "Records", align: "right", cell: (r) => <span className="tabular-nums">{r.count}</span> }]} rows={rows} rowKey={(r) => r.key} />
+      <DataTable caption="Records per entity" columns={[{ key: "key", header: "Entity", cell: (r) => r.key }, { key: "count", header: "Records", align: "end", cell: (r) => <span className="tabular-nums">{r.count}</span> }]} rows={rows} rowKey={(r) => r.key} />
     </main>
   );
 }

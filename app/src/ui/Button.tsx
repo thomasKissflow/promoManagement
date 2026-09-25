@@ -13,8 +13,8 @@ const VARIANT: Record<Variant, string> = {
 };
 
 const SIZE: Record<Size, string> = {
-  sm: "h-7 gap-1.5 px-2.5 text-sm [&_svg]:size-3.5",
-  md: "h-8 gap-2 px-3 text-base [&_svg]:size-4"
+  sm: "min-h-7 gap-1.5 px-2.5 py-0.5 text-sm [&_svg]:size-3.5",
+  md: "min-h-8 gap-2 px-3 py-1 text-base [&_svg]:size-4"
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -35,7 +35,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       disabled={disabled === true || loading}
       aria-busy={loading || undefined}
       className={cn(
-        "inline-flex items-center justify-center whitespace-nowrap rounded-control font-medium transition-colors duration-150 ease-out-quart",
+        "inline-flex max-w-full items-center justify-center rounded-control text-center font-medium transition-colors duration-150 ease-out-quart [&_svg]:shrink-0",
         "disabled:cursor-not-allowed disabled:opacity-50",
         VARIANT[variant],
         SIZE[size],
