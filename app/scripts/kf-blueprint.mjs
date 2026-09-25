@@ -1,0 +1,36 @@
+#!/usr/bin/env node
+// Regenerates src/services/kissflow/blueprint.json from the Kissflow blueprint IR (the backend worktree's
+// runs/promotion-governance/app-spec.json, read only). The write side of the Kissflow services needs three facts the
+// IR holds: each field's type and section, each process step's section permissions (with the per-field overrides such
+// as the D22 routing helpers), and the board's statuses. Nothing else of the IR is bundled.
+//
+//   node scripts/kf-blueprint.mjs [path/to/app-spec.json]
+import { readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const src = path.resolve(process.argv[2] ?? path.join(APP, "..", "..", "Promotion Management-backend", "runs", "promotion-governance", "app-spec.json"));
+const ir = JSON.parse(readFileSync(src, "utf8"));
+
+const out = { source: "runs/promotion-governance/app-spec.json (backend worktree, blueprint v1.1)", flows: {} };
+for (const f of ir.forms) {
+  const byName = new Map(f.fields.map((x) => [x.name, x.id]));
+  const flow = { family: f.flowType === "Process" ? "process" : f.flowType === "Case" ? "case" : "form", fields: Object.fromEntries(f.fields.map((x) => [x.id, [x.type, x.section ?? null]])) };
+  const step = (s) => {
+    const perms = {}, fieldPerms = {};
+    for (const [k, v] of Object.entries(s.field_permissions ?? {})) {
+      if (byName.has(k) && !f.fields.some((x) => x.section === k)) fieldPerms[byName.get(k)] = v;
+      else perms[k] = v;
+    }
+    const cond = /^\s*([A-Za-z_]+)\s*(=|>|<|>=|<=)\s*(-?\d+(?:\.\d+)?)\s*$/.exec(s.condition ?? "");
+    return { name: s.name, ...(s.actor ? { actor: s.actor } : {}), perms, ...(Object.keys(fieldPerms).length ? { fieldPerms } : {}), ...(cond ? { when: [cond[1], cond[2], Number(cond[3])] } : {}) };
+  };
+  if (f.workflow?.steps)
+    flow.steps = f.workflow.steps.map((s) => (s.branches ? { name: s.name, parallel: s.branches.map((b) => (b.steps ?? [b]).map(step)) } : step(s)));
+  if (f.statuses) flow.statuses = f.statuses.map((s) => s.name);
+  out.flows[f.name] = flow;
+}
+const file = path.join(APP, "src", "services", "kissflow", "blueprint.json");
+writeFileSync(file, JSON.stringify(out) + "\n");
+console.log(`wrote ${path.relative(APP, file)}: ${Object.keys(out.flows).length} flows from ${src}`);

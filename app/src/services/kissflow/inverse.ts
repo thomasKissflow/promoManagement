@@ -26,8 +26,10 @@ export interface KfIdMap {
   byBusinessId: Record<FlowKey, Map<string, string>>;
   /** Kissflow item id → { flow, business id }. */
   byItemId: Map<string, { flow: FlowKey; id: string }>;
-  /** Process items: Kissflow item id → the activity instance id the list returned (part 2 re-reads the current one). */
+  /** Process items: Kissflow item id → the activity instance id the list returned (the writer re-reads the current one). */
   activityInstance: Map<string, string>;
+  /** Board status name → Kissflow status id, as the cards read at load carry them (the writer's moves need the id). */
+  statusIds: Map<string, string>;
 }
 
 export interface InverseResult {
@@ -118,7 +120,7 @@ function monthsBetween(startIso: string, endIso: string): string[] {
 }
 
 /** A person's id: "ps-" + the first name (PG Person has no code; the seed's ids follow this rule). */
-function personIdFor(name: string, taken: Set<string>): string {
+export function personIdFor(name: string, taken: Set<string>): string {
   const first = (name.trim().split(/\s+/)[0] ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
   const base = `ps-${first || "person"}`;
   if (!taken.has(base)) return base;
@@ -129,7 +131,7 @@ function personIdFor(name: string, taken: Set<string>): string {
 }
 
 /** The seed id a row carries in its business-key field, or null when it has none. */
-function businessIdOf(flow: FlowKey, row: KfRow): string | null {
+export function businessIdOf(flow: FlowKey, row: KfRow): string | null {
   const key = FLOWS[flow].businessKey;
   switch (flow) {
     case "tradeBudget": {
@@ -143,10 +145,30 @@ function businessIdOf(flow: FlowKey, row: KfRow): string | null {
   }
 }
 
-/** Rows the in-app self-test creates are titled "[TEST …]": they are never part of the world. */
-const isTestRow = (flow: FlowKey, row: KfRow): boolean => (text(row[FLOWS[flow].businessKey]) ?? "").includes("[TEST");
+/**
+ * Rows left out of the world: rows titled "[TEST …]" (the in-app self-test and the kf:contract run), rows the writer
+ * retired instead of deleting ("[RETIRED] …", a promotion line dropped by a plan edit), and every row that points at one
+ * of those (a [TEST] promotion's lines, claims and activity rows). Nothing in Kissflow is deleted.
+ */
+const TITLE_FIELD: Partial<Record<FlowKey, string>> = { promotion: "Promotion_Title", claim: "Claim_Title", claimPack: "Pack_Title", envelopeRequest: "Request_Title" };
+const isTestRow = (flow: FlowKey, row: KfRow): boolean => {
+  const key = text(row[FLOWS[flow].businessKey]) ?? "";
+  const title = TITLE_FIELD[flow] !== undefined ? (text(row[TITLE_FIELD[flow] as string]) ?? "") : "";
+  return key.includes("[TEST") || title.startsWith("[TEST");
+};
+const isRetired = (flow: FlowKey, row: KfRow): boolean => (text(row[FLOWS[flow].businessKey]) ?? "").startsWith("[RETIRED");
+/**
+ * Item ids of the left-out rows, parents first (the flows are read in FLOW_KEYS order: masters, then records).
+ * `includeTest` keeps the [TEST] rows (the kf:contract run reads its own records back); retired rows always go.
+ */
+function leftOut(raw: RawFlows, includeTest: boolean): Set<string> {
+  const out = new Set<string>();
+  const pointsAtOut = (row: KfRow) => Object.entries(row).some(([k, v]) => !k.startsWith("_") && ((refId(v) !== null && out.has(refId(v) as string)) || (k === "Record_Id" && typeof v === "string" && out.has(v))));
+  for (const flow of Object.keys(FLOWS) as FlowKey[]) for (const row of raw[flow] ?? []) if (isRetired(flow, row) || (!includeTest && isTestRow(flow, row)) || pointsAtOut(row)) out.add(row._id);
+  return out;
+}
 
-export function inverse(raw: RawFlows): InverseResult {
+export function inverse(raw: RawFlows, opts: { includeTest?: boolean } = {}): InverseResult {
   const seen = new Set<string>();
   const warnings: string[] = [];
   /** One line per distinct problem, capped: a flow read before its masters must not flood the page. */
@@ -156,11 +178,12 @@ export function inverse(raw: RawFlows): InverseResult {
     if (warnings.length < 200) warnings.push(s);
     else if (warnings.length === 200) warnings.push("… more warnings not shown");
   };
-  const rows = (flow: FlowKey): KfRow[] => (raw[flow] ?? []).filter((r) => !isTestRow(flow, r));
+  const excluded = leftOut(raw, opts.includeTest === true);
+  const rows = (flow: FlowKey): KfRow[] => (raw[flow] ?? []).filter((r) => !excluded.has(r._id));
   const w = EMPTY_WORLD();
 
   // ── pass 1: business ids for every row, and the id map ────────────────────────────────────────────────────────
-  const ids: KfIdMap = { byBusinessId: Object.fromEntries(Object.keys(FLOWS).map((k) => [k, new Map()])) as KfIdMap["byBusinessId"], byItemId: new Map(), activityInstance: new Map() };
+  const ids: KfIdMap = { byBusinessId: Object.fromEntries(Object.keys(FLOWS).map((k) => [k, new Map()])) as KfIdMap["byBusinessId"], byItemId: new Map(), activityInstance: new Map(), statusIds: new Map() };
   const takenPeople = new Set<string>();
   const bizRows = new Map<FlowKey, Array<{ id: string; row: KfRow }>>();
   for (const flow of Object.keys(FLOWS) as FlowKey[]) {
@@ -182,6 +205,8 @@ export function inverse(raw: RawFlows): InverseResult {
       ids.byItemId.set(row._id, { flow, id });
       const aiid = text(row._activity_instance_id);
       if (aiid !== null) ids.activityInstance.set(row._id, aiid);
+      const statusName = text(row._status_name), statusId = text(row._status_id);
+      if (FLOWS[flow].family === "case" && statusName !== null && statusId !== null) ids.statusIds.set(statusName, statusId);
       list.push({ id, row });
     }
     bizRows.set(flow, list);
@@ -446,7 +471,8 @@ export function inverse(raw: RawFlows): InverseResult {
           [stage, status] = [agreedAt !== null ? "budget" : "proposal", "draft"];
           break;
         case "Build":
-          [stage, status] = last?.decision === "sent_back" ? ["build", "sent_back"] : ["build", "draft"];
+          // Sent back to Build, or agreed by the three parties and still being built (the services' "budget" stage).
+          [stage, status] = last?.decision === "sent_back" ? ["build", "sent_back"] : agreedAt !== null ? ["budget", "draft"] : ["build", "draft"];
           break;
         case "Funds Approval": [stage, status] = ["approve", "pending_funds"]; break;
         case "Authority Approval": [stage, status] = ["approve", "pending_authority"]; break;

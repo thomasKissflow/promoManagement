@@ -153,6 +153,25 @@ export default function KfDiagPage() {
       <Section title="Not stored in Kissflow: how the reader fills it">
         <ul className="list-disc space-y-0.5 ps-5">{RECONSTRUCTED.map((e) => <li key={e}>{e}</li>)}</ul>
       </Section>
+      {kf !== null && (
+        <Section title="Last writes (saved to Kissflow first, then read back)">
+          {kf.writeLog().length === 0 ? (
+            <p className="text-muted">No write in this session yet.</p>
+          ) : (
+            <ul className="space-y-1 text-xs">
+              {kf.writeLog().slice().reverse().map((w, i) => (
+                <li key={i} className={w.ok ? "" : "text-critical-ink"}>
+                  <span className="font-mono">{w.ok ? "ok " : "ERR"} {w.at.slice(11, 19)}</span> · {w.collections.join(", ")}
+                  {w.report !== undefined ? ` · ${w.report.calls} calls` : ""}
+                  {w.error !== undefined ? ` · ${w.error}` : ""}
+                  {w.report?.steps.map((st) => <div key={st} className="ps-4 font-mono">{st}</div>)}
+                  {(w.report?.waiting.length ?? 0) > 0 && <div className="ps-4 text-muted">Waits for its step: {w.report?.waiting.join(", ")}</div>}
+                </li>
+              ))}
+            </ul>
+          )}
+        </Section>
+      )}
       {conn !== null && (
         <Section title="Last calls">
           <ul className="space-y-0.5 font-mono text-xs">

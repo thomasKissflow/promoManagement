@@ -4,7 +4,7 @@ import { addDays, dubaiDayStart, shiftIso } from "@/lib/time";
 import { READINESS_TIER_QTY, simulatedErpStock } from "@/seed/execution";
 import { READINESS_WINDOW_DAYS, type ExecutionApi } from "../contracts";
 import { copyOf, human, invalid, log, must, mustIso, nextNumber, refuse } from "./support";
-import type { DemoStore } from "./store";
+import type { WriteStore } from "./store";
 
 const wholeQty = (q: number) => {
   if (!Number.isInteger(q) || q < 0) invalid("Quantity must be a whole number of zero or more.");
@@ -48,7 +48,7 @@ function openReadiness(w: World, p: Promotion, nowIso: string): number {
   return rows.length;
 }
 
-export function executionWrites(s: DemoStore): Omit<ExecutionApi, "terms" | "readiness" | "visits" | "evidence"> {
+export function executionWrites(s: WriteStore): Omit<ExecutionApi, "terms" | "readiness" | "visits" | "evidence"> {
   return {
     generateTerms: async (promotionId, by) =>
       s.write(["tradeTerms"], (w) => {

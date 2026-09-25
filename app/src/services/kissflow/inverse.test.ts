@@ -126,3 +126,20 @@ describe("the inverse mapping on sample Kissflow items", () => {
     expect(integrityErrors(out.world)).toContain("brand br-halden-spring points to principals/, which does not exist");
   });
 });
+
+describe("rows left out of the world", () => {
+  it("leaves out [TEST] items, [RETIRED] rows and every row that points at one, and keeps the board's status ids", () => {
+    const raw = sample();
+    const promo = (raw.promotion ?? [])[0] as KfRow;
+    raw.promotion = [...(raw.promotion ?? []), { ...promo, _id: "kTest", Promotion_Title: "[TEST] contract run", Promotion_Reference: "PRM-2027-0099" }];
+    raw.promotionLine = [...(raw.promotionLine ?? []), { _id: "kTestL1", Line_Title: "PRM-2027-0099-L1 · Price-off · x", Promotion: r("kTest"), Mechanic: r("kMe"), Planned_Quantity: 1, Planned_Spend: 1 }, { _id: "kOld", Line_Title: "[RETIRED] PRM-2026-0131-L9 · Price-off · x", Promotion: r(promo._id), Mechanic: r("kMe"), Planned_Quantity: 1, Planned_Spend: 1 }];
+    raw.activityLog = [...(raw.activityLog ?? []), { _id: "kTestA", Log_Title: "ACT-9999 · test", Occurred_At: "2026-09-24T05:00:00Z", Actor_Type: "Agent", Agent: "Budget Guardian", Action: "note.added", Record_Type: "Promotion", Record_Id: "kTest", Record_Number: "PRM-2027-0099", Detail: "test" }];
+    raw.dispute = [{ _id: "PGD-0001", Dispute_Title: "DSP-2026-001 · Other · AED 1", Disputed_Amount: 1, _status_name: "Raised", _status_id: "Status_x1" }];
+    const { world, ids } = inverse(raw);
+    expect(world.promotions.map((p) => p.id)).not.toContain("PRM-2027-0099");
+    expect(world.promotionLines.map((l) => l.id)).not.toContain("PRM-2027-0099-L1");
+    expect(world.promotionLines.some((l) => l.id.includes("L9"))).toBe(false);
+    expect(world.activity.map((a) => a.id)).not.toContain("ACT-9999");
+    expect(ids.statusIds.get("Raised")).toBe("Status_x1");
+  });
+});

@@ -9,7 +9,7 @@
 // with a read-only probe inside Kissflow, then uses the one the host honours.
 import { dependencies } from "../../../package.json";
 import type { FlowDef } from "./flows";
-import { describeError, pageAll, rowsOf, totalOf, traced, type CallTrace, type KfRow, type KfTransport, type TransportStatus } from "./transport";
+import { describeError, kfError, pageAll, rowsOf, totalOf, traced, type CallTrace, type KfRow, type KfTransport, type TransportStatus } from "./transport";
 
 interface Query {
   Data?: KfRow[];
@@ -73,9 +73,17 @@ export async function connectSdk(timeoutMs = 8000): Promise<SdkTransport> {
     trace,
     bodyEncoding: "string",
     async api(method, path, body) {
-      const url = path.replaceAll("{acc}", acc);
+      // "Most calls need ?_application_id={app} — when in doubt, add it" (master.md §3); the dev proxy adds it the same way.
+      let url = path.replaceAll("{acc}", acc);
+      if (kf.app._id && !/[?&]_application_id=/.test(url)) url += `${url.includes("?") ? "&" : "?"}_application_id=${kf.app._id}`;
       const args = method === "GET" ? { method } : { method, headers: { "Content-Type": "application/json" }, body: t.bodyEncoding === "string" ? JSON.stringify(body ?? {}) : (body ?? {}) };
-      return traced(trace, `kf.api ${method} ${url.split("?")[0]}`, () => kf.api(url, args));
+      return traced(trace, `kf.api ${method} ${url.split("?")[0]}`, async () => {
+        try {
+          return await kf.api(url, args);
+        } catch (e) {
+          throw kfError(null, e);
+        }
+      });
     },
     async listAll(flow: FlowDef, list) {
       const q = (page: number) => ({ pageNumber: page, pageSize: list.pageSize });

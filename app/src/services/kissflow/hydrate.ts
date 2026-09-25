@@ -79,7 +79,7 @@ export const noSeriesCache: SeriesCache = { get: () => undefined, set: () => und
 
 export async function hydrate(
   transport: KfTransport,
-  opts: { offsetMs: number; onProgress?: (p: HydrateProgress) => void; cache?: SeriesCache; lanes?: number; flows?: readonly FlowDef[]; now?: () => number }
+  opts: { offsetMs: number; onProgress?: (p: HydrateProgress) => void; cache?: SeriesCache; lanes?: number; flows?: readonly FlowDef[]; now?: () => number; includeTest?: boolean }
 ): Promise<Hydrated> {
   const now = opts.now ?? (() => Date.now());
   const started = now();
@@ -126,7 +126,7 @@ export async function hydrate(
     while (next < flows.length) await load(next++);
   }));
 
-  const { world, ids, warnings } = inverse(raw);
+  const { world, ids, warnings } = inverse(raw, { includeTest: opts.includeTest });
   const shifted = shiftWorld(world, opts.offsetMs);
   return { world: shifted, ids, flows: loads, warnings, integrity: integrityErrors(shifted), offsetMs: opts.offsetMs, ms: now() - started, loadedAt: new Date(now()).toISOString() };
 }

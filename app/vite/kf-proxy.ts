@@ -36,7 +36,7 @@ export function readKfEnv(envFile: string): KfEnv | null {
 
 /** Read-only endpoints that use POST (list bodies carry paging and column choices, never data). */
 const READ_POSTS = [/^\/form\/2\/[^/]+\/[^/]+\/allitems\/list$/, /^\/process\/2\/[^/]+\/[^/]+\/myitems\/[a-z]+$/, /^\/case\/2\/[^/]+\/[^/]+\/list$/];
-const ALLOWED_ROOTS = /^\/(form|process|case|flow|user|app_role)\/2\//;
+const ALLOWED_ROOTS = /^\/(form|process|case|flow|user|app_role|metadata)\/2\//;
 
 function send(res: ServerResponse, status: number, body: unknown): void {
   res.statusCode = status;
@@ -72,6 +72,8 @@ export function kfProxy(opts: { envFile: string; allowWrites?: boolean }): Plugi
           const [pathPart, query = ""] = url.split("?", 2) as [string, string?];
           const path = pathPart.replaceAll("{acc}", env.accountId).replaceAll("%7Bacc%7D", env.accountId);
           if (!ALLOWED_ROOTS.test(path)) return send(res, 400, { error: `Not a Kissflow REST path: ${pathPart}` });
+          // Metadata is read only through the proxy (the write side reads board statuses there); a blueprint change never goes through it.
+          if (path.startsWith("/metadata/") && method !== "GET") return send(res, 403, { error: "The dev proxy never writes Kissflow metadata" });
           const isRead = method === "GET" || (method === "POST" && READ_POSTS.some((r) => r.test(path)));
           if (!isRead && !allowWrites) return send(res, 403, { error: `Writes are blocked by the dev proxy (${method} ${pathPart}). Start the dev server with KF_PROXY_WRITES=1 to allow them.` });
           if (method !== "GET" && method !== "POST" && method !== "PUT") return send(res, 405, { error: `Method ${method} is not proxied` });

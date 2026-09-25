@@ -1,16 +1,18 @@
 // BR14, write by write: every successful write appends exactly one activity entry; every refusal appends none
-// and leaves the whole world as it was. The table must name every write the demo services expose.
+// and leaves the whole world as it was. The table must name every write the services expose. It runs on the demo
+// services (demo/activity.test.ts) and on the Kissflow services over the simulated Kissflow
+// (kissflow/services.contract.test.ts), where each write must also leave exactly one PG Activity Log row in Kissflow.
 import { describe, expect, it } from "vitest";
 import type { Actor } from "@/domain/types";
 import { memoryStore } from "@/lib/storage";
 import { DEMO_DESIGN_NOW } from "@/seed/constants";
-import { ServiceError } from "../contracts";
-import { createDemoServices, type DemoServices } from "./index";
-import { createDemoStore } from "./store";
-import { activityWrites, agentWrites, learningWrites } from "./writes-agents";
-import { executionWrites } from "./writes-field";
-import { claimPackWrites, claimWrites, disputeWrites, settlementWrites } from "./writes-money";
-import { envelopeWrites, promotionWrites } from "./writes-plan";
+import { ServiceError } from "./contracts";
+import { createDemoStore } from "./demo/store";
+import { activityWrites, agentWrites, learningWrites } from "./demo/writes-agents";
+import { executionWrites } from "./demo/writes-field";
+import { claimPackWrites, claimWrites, disputeWrites, settlementWrites } from "./demo/writes-money";
+import { envelopeWrites, promotionWrites } from "./demo/writes-plan";
+import type { ServicesFactory, TestServices } from "./factories";
 
 const rania: Actor = { kind: "human", personId: "ps-rania" };
 const mariam: Actor = { kind: "human", personId: "ps-mariam" };
@@ -20,7 +22,7 @@ const T = (date: string) => `${date}T00:00:00+04:00`;
 
 type Step = (call: () => Promise<unknown>) => Promise<void>;
 /** Set up what the write needs, then pass the one successful call to `once` and the one refused call to `never`. */
-type Case = (svc: DemoServices, once: Step, never: Step) => Promise<void>;
+type Case = (svc: TestServices, once: Step, never: Step) => Promise<void>;
 
 const draftInput = { name: "Eid Juice Stack", brandId: "br-halden-chill", partnerId: "rp-dunefresh", envelopeId: "env-hal-fy27h1", ownerId: "ps-omar", start: T("2027-03-10"), end: T("2027-03-20"), seasonalWindowId: null, objective: "Eid baskets", successMetric: "Incremental cases", lines: [{ mechanicId: "mech-price-off", skuId: "sku-hc-or15", storeId: null, plannedQty: 5_000, unitRate: 7, targetQty: null, note: null }] };
 const requestInput = { kind: "top_up" as const, principalId: "pr-orchardline", envelopeId: "env-orc-fy27h1", name: "Orchardline FY27 H1 top-up", amount: 100_000, brandIds: ["br-orchard-bars"], periodStart: T("2027-01-01"), periodEnd: T("2027-06-30"), objective: "Ramadan bars", requestedById: "ps-arjun" };
@@ -214,8 +216,8 @@ const CASES: Record<string, Case> = {
   }
 };
 
-/** Every write method, read off the demo write factories themselves, as "api.method". */
-function writeNames(): string[] {
+/** Every write method, read off the shared write factories themselves, as "api.method". */
+export function writeNames(): string[] {
   const s = createDemoStore({ storage: memoryStore(), offsetMs: 0, now: () => Date.parse(DEMO_DESIGN_NOW) });
   const groups: Array<[string, object]> = [
     ["envelopes", envelopeWrites(s)], ["promotions", promotionWrites(s)], ["execution", executionWrites(s)], ["claims", claimWrites(s)], ["disputes", disputeWrites(s)],
@@ -224,29 +226,34 @@ function writeNames(): string[] {
   return groups.flatMap(([api, writes]) => Object.keys(writes).map((m) => `${api}.${m}`)).sort();
 }
 
-describe("activity log, write by write (BR14)", () => {
-  it("covers every demo write", () => {
-    expect(Object.keys(CASES).sort()).toEqual(writeNames());
-    expect(writeNames()).toHaveLength(44);
-  });
-  for (const [name, run] of Object.entries(CASES)) {
-    it(`${name}: one entry on success, none on refusal`, async () => {
-      const svc = createDemoServices({ clock: { now: () => Date.parse(DEMO_DESIGN_NOW), worldOffsetMs: 0 }, storage: memoryStore() });
-      const calls = { once: 0, never: 0 };
-      const once: Step = async (call) => {
-        calls.once += 1;
-        const before = svc.debugWorld().activity.length;
-        await call();
-        expect(svc.debugWorld().activity.length - before).toBe(1);
-      };
-      const never: Step = async (call) => {
-        calls.never += 1;
-        const before = svc.debugWorld();
-        await expect(call()).rejects.toBeInstanceOf(ServiceError);
-        expect(svc.debugWorld()).toEqual(before);
-      };
-      await run(svc, once, never);
-      expect(calls).toEqual({ once: 1, never: 1 });
+export function activityContract(f: ServicesFactory): void {
+  describe(`activity log, write by write (BR14), ${f.name} services`, () => {
+    it("covers every write", () => {
+      expect(Object.keys(CASES).sort()).toEqual(writeNames());
+      expect(writeNames()).toHaveLength(44);
     });
-  }
-});
+    for (const [name, run] of Object.entries(CASES)) {
+      it(`${name}: one entry on success, none on refusal`, async () => {
+        const svc = f.make();
+        const calls = { once: 0, never: 0 };
+        const stored = () => f.storedActivityCount?.(svc) ?? 0;
+        const once: Step = async (call) => {
+          calls.once += 1;
+          const before = svc.debugWorld().activity.length, kf = stored();
+          await call();
+          expect(svc.debugWorld().activity.length - before).toBe(1);
+          if (f.storedActivityCount !== undefined) expect(stored() - kf, `${f.name}: PG Activity Log rows`).toBe(1);
+        };
+        const never: Step = async (call) => {
+          calls.never += 1;
+          const before = svc.debugWorld(), kf = stored();
+          await expect(call()).rejects.toBeInstanceOf(ServiceError);
+          expect(svc.debugWorld()).toEqual(before);
+          expect(stored()).toBe(kf);
+        };
+        await run(svc, once, never);
+        expect(calls).toEqual({ once: 1, never: 1 });
+      });
+    }
+  });
+}

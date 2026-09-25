@@ -48,10 +48,39 @@ export interface KfTransport {
    */
   listAll(flow: FlowDef, opts: ListOptions): Promise<KfRow[]>;
   /** Raw REST as the transport's user. `path` starts with "/" and may use {acc} for the account id. */
-  api(method: "GET" | "POST", path: string, body?: unknown): Promise<unknown>;
+  api(method: HttpMethod, path: string, body?: unknown): Promise<unknown>;
   status(): TransportStatus;
   /** Newest last; the diagnostics page shows it. */
   readonly trace: readonly CallTrace[];
+}
+
+export type HttpMethod = "GET" | "POST" | "PUT";
+
+/**
+ * A call Kissflow refused, with what it said: HTTP status, error code (KISSFLOW_ERROR_050313), error type
+ * (PermissionDeniedToUpdate) and message. Never a header or a key. The write side reads these to explain a refusal.
+ */
+export class KfCallError extends Error {
+  readonly status: number | null;
+  readonly code: string | null;
+  readonly type: string | null;
+  constructor(status: number | null, code: string | null, type: string | null, message: string) {
+    super([status, code, type, message].filter((x) => x !== null && x !== "").join(" ").replace(/\s+/g, " ").trim());
+    this.name = "KfCallError";
+    this.status = status;
+    this.code = code;
+    this.type = type;
+  }
+}
+
+/** A Kissflow error body ({ type, error_code, en_message, message }) or anything else a host rejects with, as a KfCallError. */
+export function kfError(status: number | null, body: unknown): KfCallError {
+  if (body instanceof KfCallError) return body;
+  const o = (body !== null && typeof body === "object" ? body : {}) as Record<string, unknown>;
+  const str = (v: unknown) => (typeof v === "string" && v.trim() !== "" ? v : null);
+  const st = status ?? (typeof o.status === "number" ? o.status : typeof o.statusCode === "number" ? o.statusCode : null);
+  const msg = str(o.en_message) ?? str(o.message) ?? str(o.error) ?? (typeof body === "string" ? body.slice(0, 200) : body instanceof Error ? body.message : "");
+  return new KfCallError(st, str(o.error_code), str(o.type), msg ?? "");
 }
 
 /** The host has answered list calls as { Data, count }, { items, total } or a bare array: accept all of them. */

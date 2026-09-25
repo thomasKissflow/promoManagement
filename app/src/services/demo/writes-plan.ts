@@ -4,7 +4,7 @@ import type { Actor, ApprovalEntry, Promotion, PromotionLine, PromotionStage, Wo
 import { formatAed } from "@/lib/format";
 import type { DraftInput, EnvelopesApi, LineInput, PromotionsApi } from "../contracts";
 import { copyOf, human, invalid, log, must, mustIso, nextNumber, refuse } from "./support";
-import type { DemoStore } from "./store";
+import type { WriteStore } from "./store";
 
 const AFTER_APPROVAL: PromotionStage[] = ["publish", "readiness", "execute", "claim", "settle", "review", "closed"];
 
@@ -33,7 +33,7 @@ function checkEnvelope(w: World, envelopeId: string, brandId: string, start: str
   if (env.status !== "approved" || !env.brandIds.includes(brandId) || start < env.periodStart || end > env.periodEnd) invalid(`${env.name} does not cover this brand and window.`);
 }
 
-export function envelopeWrites(s: DemoStore): Pick<EnvelopesApi, "createRequest" | "submitRequest" | "decideRequest"> {
+export function envelopeWrites(s: WriteStore): Pick<EnvelopesApi, "createRequest" | "submitRequest" | "decideRequest"> {
   return {
     createRequest: async (input, by) =>
       s.write(["envelopeRequests"], (w) => {
@@ -82,7 +82,7 @@ export function envelopeWrites(s: DemoStore): Pick<EnvelopesApi, "createRequest"
   };
 }
 
-export function promotionWrites(s: DemoStore): Omit<PromotionsApi, "list" | "get" | "lines"> {
+export function promotionWrites(s: WriteStore): Omit<PromotionsApi, "list" | "get" | "lines"> {
   const find = (w: World, id: string) => must(w.promotions.find((p) => p.id === id), `Promotion ${id}`);
   const approval = (w: World, id: string, entry: Omit<ApprovalEntry, "at">, next: Partial<Promotion>, action: string, summary: string) => {
     const p = find(w, id);

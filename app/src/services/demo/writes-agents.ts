@@ -2,7 +2,7 @@
 import { AGENTS, RECORD_KIND_COLLECTION, type ClaimLine, type Dispute, type RecordRef, type World } from "@/domain/types";
 import type { ActivityApi, AgentsApi, LearningApi } from "../contracts";
 import { copyOf, human, invalid, log, must, mustIso, nextNumber, refuse } from "./support";
-import type { DemoStore } from "./store";
+import type { WriteStore } from "./store";
 
 function resolves(w: World, ref: RecordRef): boolean {
   return (w[RECORD_KIND_COLLECTION[ref.kind]] as Array<{ id: string }>).some((r) => r.id === ref.id);
@@ -12,7 +12,7 @@ function resolves(w: World, ref: RecordRef): boolean {
 const NO_UNDO = "This action has no automatic undo yet.";
 const OPEN_DISPUTE = new Set<Dispute["status"]>(["raised", "with_retailer", "responded"]);
 
-export function learningWrites(s: DemoStore): Pick<LearningApi, "saveAiOutput" | "finaliseScorecard"> {
+export function learningWrites(s: WriteStore): Pick<LearningApi, "saveAiOutput" | "finaliseScorecard"> {
   return {
     saveAiOutput: async (input, by) =>
       s.write(["aiOutputs"], (w) => {
@@ -34,7 +34,7 @@ export function learningWrites(s: DemoStore): Pick<LearningApi, "saveAiOutput" |
   };
 }
 
-export function agentWrites(s: DemoStore): Pick<AgentsApi, "updatePolicy" | "logRun" | "undo"> {
+export function agentWrites(s: WriteStore): Pick<AgentsApi, "updatePolicy" | "logRun" | "undo"> {
   return {
     updatePolicy: async (id, input) =>
       s.write(["agentPolicies", "policies"], (w) => {
@@ -123,7 +123,7 @@ export function agentWrites(s: DemoStore): Pick<AgentsApi, "updatePolicy" | "log
   };
 }
 
-export function activityWrites(s: DemoStore): Pick<ActivityApi, "append"> {
+export function activityWrites(s: WriteStore): Pick<ActivityApi, "append"> {
   return {
     append: async (input) =>
       s.write(["activity"], (w) => {

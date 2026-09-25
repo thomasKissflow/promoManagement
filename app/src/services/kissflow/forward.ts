@@ -1,0 +1,789 @@
+// World → Kissflow rows: the seeding map (tooling/kf/seed/mapping.mjs, backend worktree) carried into the app, so the
+// write side sends exactly what seeding stored and the reader (inverse.ts) reads it back. Field ids, value transforms,
+// vocabularies and derived figures follow the map one for one; a change to either must be made in both.
+//
+// Dates: the app's World is shifted onto today (hydrate applies the demo clock's whole-day offset); Kissflow holds the
+// design-date world. `designView` un-shifts every collection it serves by the same offset, so every Date, DateTime and
+// every instant inside a JSON field goes back in the unshifted frame. DateTime values are UTC without milliseconds.
+//
+// Derived figures (D15: no runtime aggregates) come from the app's own 2C engines, computed on the same view, the way
+// export-seed.mjs computed them for the seed. They are marked `derived`: when a process step does not let one be
+// written, it is left for the step that does (seeding's accepted step-scope drops), never refused.
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { authorityForPromotion, claimPackFigures, envelopePosition, executionStatus, matchClaimLine, thresholdsFromPolicy, upliftReview } from "@/domain/engines";
+import type { CollectionKey, World } from "@/domain/types";
+import { shiftWorld } from "@/seed/shift";
+import { FLOWS, type FlowKey } from "./flows";
+import { DISTRIBUTOR_NAME, V } from "./vocab";
+
+type Rec = any;
+
+/** A value on its way to Kissflow. References stay symbolic (flow + business key) until the writer resolves them. */
+export type KfValue = string | number | boolean | { $ref: { flow: FlowKey; key: string } } | { $kfId: { flow: FlowKey; key: string } };
+
+export interface FwdRow {
+  flow: FlowKey;
+  /** The business key the reader's id map uses for this row (hydrate/inverse businessIdOf). */
+  key: string;
+  fields: Record<string, KfValue>;
+  /** Field ids whose value is a derived figure (may wait for its step; never refused). */
+  derived: Set<string>;
+  /** The World record the row came from. */
+  source: { collection: CollectionKey; id: string };
+}
+
+// ── the view the map reads: un-shifted lazily, per collection, with the engines' derived figures cached ─────────
+export interface View {
+  all(c: CollectionKey): Rec[];
+  get(c: CollectionKey, id: string | null | undefined): Rec | undefined;
+  d: Derived;
+}
+interface Derived {
+  authority(p: Rec): any;
+  envelope(id: string): any;
+  match(lineId: string): any;
+  execution(pid: string): any;
+  claimPack(id: string): any;
+  uplift(pid: string): any;
+}
+
+export function designView(world: World, offsetMs: number): View {
+  const cache = new Map<CollectionKey, Rec[]>();
+  const index = new Map<CollectionKey, Map<string, Rec>>();
+  const all = (c: CollectionKey): Rec[] => {
+    let v = cache.get(c);
+    if (v === undefined) {
+      v = offsetMs === 0 ? (world[c] as Rec[]) : shiftWorld(world[c] as Rec[], -offsetMs);
+      cache.set(c, v);
+    }
+    return v;
+  };
+  const get = (c: CollectionKey, id: string | null | undefined): Rec | undefined => {
+    if (id === null || id === undefined) return undefined;
+    let m = index.get(c);
+    if (m === undefined) {
+      m = new Map(all(c).map((r: Rec) => [r.id, r]));
+      index.set(c, m);
+    }
+    return m.get(id);
+  };
+  const w = new Proxy({} as World, { get: (_t, k) => (typeof k === "string" ? all(k as CollectionKey) : undefined) });
+  const memo = <T>(fn: (k: string) => T) => {
+    const m = new Map<string, T | undefined>();
+    return (k: string): T | undefined => {
+      if (!m.has(k)) {
+        try {
+          m.set(k, fn(k));
+        } catch {
+          m.set(k, undefined); // an engine that cannot compute leaves the figure blank, as export-seed.mjs did
+        }
+      }
+      return m.get(k);
+    };
+  };
+  const auth = memo((pid) => authorityForPromotion(get("promotions", pid), w));
+  const d: Derived = {
+    authority: (p) => auth(p.id),
+    envelope: memo((id) => envelopePosition(get("supportEnvelopes", id), w, { thresholds: thresholdsFromPolicy(all("policies")[0]) })),
+    match: memo((lineId) => matchClaimLine(w, lineId)),
+    execution: memo((pid) => {
+      const x = executionStatus(get("promotions", pid), all("evidence"), all("storeVisits"));
+      return { total: x.total, verified: x.verifiedStoreIds.length, issues: x.issues.length };
+    }),
+    claimPack: memo((id) => claimPackFigures(w, id)),
+    uplift: memo((pid) => upliftReview(w, pid))
+  };
+  return { all, get, d };
+}
+
+// ── value transforms (mapping.mjs TRANSFORMS) ───────────────────────────────────────────────────────────────────
+const CANONICAL = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+04:00$/;
+type Get = (r: Rec, c: View) => unknown;
+interface Spec {
+  t: "text" | "num" | "pct" | "date" | "dt" | "bool" | "list" | "ref" | "kfid";
+  get: Get;
+  aed?: boolean;
+  map?: Record<string, string>;
+  flow?: FlowKey;
+  derived?: boolean;
+}
+const at = (g: string | Get): Get => (typeof g === "string" ? (r) => r[g] : g);
+const text = (g: string | Get): Spec => ({ t: "text", get: at(g) });
+const num = (g: string | Get): Spec => ({ t: "num", get: at(g) });
+const aed = (g: string | Get): Spec => ({ t: "num", aed: true, get: at(g) });
+const pct = (g: string | Get): Spec => ({ t: "pct", get: at(g) });
+const date = (g: string | Get): Spec => ({ t: "date", get: at(g) });
+const dt = (g: string | Get): Spec => ({ t: "dt", get: at(g) });
+const bool = (g: string | Get): Spec => ({ t: "bool", get: at(g) });
+const list = (g: string | Get, map?: Record<string, string>): Spec => ({ t: "list", get: at(g), map });
+const ref = (flow: FlowKey, g: string | Get): Spec => ({ t: "ref", flow, get: at(g) });
+const kfid = (flow: FlowKey, g: string | Get): Spec => ({ t: "kfid", flow, get: at(g) });
+const constant = (s: Spec, value: unknown): Spec => ({ ...s, get: () => value });
+const derived = (s: Spec): Spec => ({ ...s, derived: true });
+
+/** Canonical Dubai ISO → UTC "YYYY-MM-DDTHH:mm:ssZ" (Kissflow refuses milliseconds). */
+export const kfDateTime = (iso: string): string => new Date(iso).toISOString().replace(/\.\d{3}Z$/, "Z");
+
+function transform(s: Spec, v: unknown, c: View): KfValue | undefined {
+  if (v === null || v === undefined || v === "") return undefined;
+  switch (s.t) {
+    case "text": {
+      const t = String(v).trim();
+      return t === "" ? undefined : t;
+    }
+    case "num": {
+      const n = Number(v);
+      if (!Number.isFinite(n)) return undefined;
+      return s.aed ? Math.round(n * 100) / 100 : n;
+    }
+    case "pct": {
+      const n = Number(v);
+      return Number.isFinite(n) ? Math.round(n * 100 * 100) / 100 : undefined;
+    }
+    case "bool":
+      return Boolean(v);
+    case "date":
+      return typeof v === "string" && CANONICAL.test(v) ? v.slice(0, 10) : undefined;
+    case "dt":
+      return typeof v === "string" && CANONICAL.test(v) ? kfDateTime(v) : undefined;
+    case "list": {
+      const out = s.map ? s.map[String(v)] : String(v);
+      return out === undefined ? undefined : out;
+    }
+    case "ref":
+    case "kfid": {
+      const key = businessKeyOf(s.flow as FlowKey, String(v), c);
+      if (key === undefined) return undefined;
+      return s.t === "ref" ? { $ref: { flow: s.flow as FlowKey, key } } : { $kfId: { flow: s.flow as FlowKey, key } };
+    }
+  }
+}
+
+/** A World id → the business key its Kissflow row carries (SKUs are keyed by their code; everything else by its id). */
+export function businessKeyOf(flow: FlowKey, worldId: string, c: View): string | undefined {
+  if (flow === "sku") return c.get("skus", worldId)?.code ?? worldId;
+  return worldId;
+}
+
+// ── helpers the map shares ───────────────────────────────────────────────────────────────────────────────────────
+const sum = (xs: unknown[]): number => xs.reduce<number>((a, b) => a + (Number(b) || 0), 0);
+const actorName = (a: Rec, c: View): string | undefined => (a?.kind === "human" ? c.get("people", a.personId)?.name : a?.kind === "agent" ? (V.agent as Rec)[a.agent] : undefined);
+const STAGE_ORDER = ["proposal", "budget", "build", "approve", "publish", "readiness", "execute", "claim", "settle", "review", "closed"];
+const reached = (p: Rec, stage: string) => STAGE_ORDER.indexOf(p.stage) >= STAGE_ORDER.indexOf(stage);
+const lastIssue = (v: Rec) => [...(v.updates ?? [])].reverse().find((u: Rec) => u.issue)?.issue;
+const termsOf = (pid: string, c: View) => c.all("tradeTerms").find((t: Rec) => t.promotionId === pid);
+const paymentOf = (packId: string, c: View) => c.all("paymentConfirmations").find((p: Rec) => p.claimPackId === packId);
+/** GATE-13: a New Envelope request with no envelope yet stands on a Requested PG Support Envelope row (kept when rejected). */
+export const isRequestedNewEnvelope = (r: Rec): boolean => r.kind === "new" && !r.envelopeId && r.status !== "approved";
+export const requestedEnvelopeId = (r: Rec): string => `env-${String(r.id).toLowerCase()}`;
+const requestedBudget = (r: Rec, c: View) => {
+  const fy = `FY${String(r.periodStart).slice(2, 4)}`;
+  return c.all("tradeBudgets").find((b: Rec) => b.principalId === r.principalId && b.fiscalYear === fy) ?? c.all("tradeBudgets").find((b: Rec) => b.principalId === r.principalId);
+};
+const recFlow: Record<string, FlowKey> = {
+  promotion: "promotion", promotionLine: "promotionLine", envelope: "supportEnvelope", envelopeRequest: "envelopeRequest", tradeTerms: "promotion", storeReadiness: "storeReadiness", storeVisit: "storeVisit",
+  evidence: "evidence", claim: "claim", claimLine: "claimLine", dispute: "dispute", settlement: "settlement", creditNote: "settlement", claimPack: "claimPack", scorecard: "scorecard", recommendation: "promotion",
+  agentPolicy: "policy", agentRun: "agentRun", aiOutput: "aiOutput"
+};
+const recType: Record<string, string | undefined> = {
+  promotion: "Promotion", promotionLine: "Promotion Line", envelope: "Support Envelope", envelopeRequest: "Envelope Request", tradeTerms: "Promotion", storeReadiness: "Store Readiness", storeVisit: "Store Visit",
+  evidence: "Evidence", claim: "Claim", claimLine: "Claim Line", dispute: "Dispute", settlement: "Settlement", creditNote: "Settlement", claimPack: "Claim Pack", scorecard: "Scorecard", recommendation: "Promotion",
+  agentPolicy: "Policy", agentRun: undefined, aiOutput: undefined
+};
+/** The host record id of a RecordRef (terms and recommendations live on the promotion, credit notes on the settlement). */
+function recHost(ref: Rec, c: View): string | undefined {
+  if (!ref) return undefined;
+  switch (ref.kind) {
+    case "tradeTerms": return c.get("tradeTerms", ref.id)?.promotionId;
+    case "creditNote": return c.get("creditNotes", ref.id)?.settlementId;
+    case "recommendation": {
+      const r = c.get("nextCycleRecommendations", ref.id);
+      return r?.createdPromotionId ?? r?.sourcePromotionId;
+    }
+    case "agentPolicy": return undefined;
+    default: return ref.id;
+  }
+}
+const recordFields = (getRef: (r: Rec, c: View) => Rec) => ({
+  Record_Type: list((r, c) => recType[getRef(r, c)?.kind] ?? undefined),
+  Record_Id: { t: "kfid", get: (r: Rec, c: View) => recHost(getRef(r, c), c), flowOf: (r: Rec, c: View) => recFlow[getRef(r, c)?.kind] } as Spec & { flowOf: (r: Rec, c: View) => FlowKey | undefined },
+  Record_Number: text((r, c) => getRef(r, c)?.id)
+});
+
+// ── derived statuses (mapping.mjs) ───────────────────────────────────────────────────────────────────────────────
+export function claimLineStatus(l: Rec, c: View): string {
+  const settled = sum(c.all("settlements").filter((s: Rec) => s.status !== "reversed").flatMap((s: Rec) => s.allocations).filter((a: Rec) => a.lineId === l.id).map((a: Rec) => a.amount));
+  const decided = l.acceptedAmount + l.disputedAmount + l.recoveredAmount + l.writtenOffAmount;
+  const m = c.all("matchResults").find((x: Rec) => x.claimLineId === l.id);
+  if (l.disputedAmount > 0) return "Disputed";
+  if (settled > 0 && settled >= l.acceptedAmount && decided >= l.claimedAmount) return "Settled";
+  if (decided >= l.claimedAmount && l.recoveredAmount > 0) return "Recovered";
+  if (decided >= l.claimedAmount && l.writtenOffAmount > 0 && l.acceptedAmount === 0) return "Written Off";
+  if (decided >= l.claimedAmount) return "Accepted";
+  if (m?.agentDecision === "escalated") return "Exception";
+  if (m) return "Matched";
+  return "Submitted";
+}
+function matchOutcome(lineId: string, c: View): string | undefined {
+  const m = c.d.match(lineId);
+  if (!m) return undefined;
+  if (m.duplicateOfLineId) return "Duplicate";
+  const states = Object.values(m.checks);
+  if (states.includes("fail")) return "Mismatch";
+  if (states.every((s) => s === "pass")) return m.calc.variance === 0 ? "Matched" : "Within Tolerance";
+  return "Needs Review";
+}
+function readinessStatus(r: Rec): string {
+  if (r.redispatchRequested) return "Re-dispatched";
+  if (r.receivedQty !== null && r.confirmedQty !== null && r.receivedQty !== r.confirmedQty) return "Adjusted";
+  if (r.receivedQty !== null) return "Ready";
+  if (r.confirmedQty !== null) return "Confirmed";
+  if (r.erpStockQty < r.plannedQty) return "Shortfall Flagged";
+  return "Checked";
+}
+function evidenceVerdict(e: Rec): string {
+  if (e.source === "pending") return "Pending";
+  const s = e.verdicts.map((v: Rec) => v.state);
+  return s.includes("fail") ? "Rejected" : s.includes("warn") ? "Needs Review" : "Verified";
+}
+function promoLineSums(pid: string, c: View): { claimed?: number; settled?: number; recovered?: number; writtenOff?: number } {
+  const live = new Set(c.all("claims").filter((x: Rec) => x.status !== "void").map((x: Rec) => x.id));
+  const lines = c.all("claimLines").filter((l: Rec) => l.promotionId === pid && live.has(l.claimId));
+  if (!lines.length) return {};
+  const ids = new Set(lines.map((l: Rec) => l.id));
+  return {
+    claimed: sum(lines.map((l: Rec) => l.claimedAmount)),
+    settled: sum(c.all("settlements").filter((s: Rec) => s.status !== "reversed").flatMap((s: Rec) => s.allocations).filter((a: Rec) => ids.has(a.lineId)).map((a: Rec) => a.amount)),
+    recovered: sum(lines.map((l: Rec) => l.recoveredAmount)),
+    writtenOff: sum(lines.map((l: Rec) => l.writtenOffAmount))
+  };
+}
+function claimSums(claimId: string, c: View) {
+  const lines = c.all("claimLines").filter((l: Rec) => l.claimId === claimId);
+  return { accepted: sum(lines.map((l: Rec) => l.acceptedAmount)), disputed: sum(lines.map((l: Rec) => l.disputedAmount)), recovered: sum(lines.map((l: Rec) => l.recoveredAmount)), writtenOff: sum(lines.map((l: Rec) => l.writtenOffAmount)) };
+}
+const POLICY_KEYS: Record<string, { name: string; scope: string; unit: string }> = {
+  claimTolerancePct: { name: "Claim tolerance", scope: "Claims", unit: "share (0-1)" },
+  evidenceCoverageThreshold: { name: "Evidence coverage threshold", scope: "Evidence", unit: "share (0-1)" },
+  straightThroughConfidence: { name: "Straight-through minimum confidence", scope: "Claims", unit: "share (0-1)" },
+  straightThroughValueLimit: { name: "Straight-through value limit", scope: "Claims", unit: "AED" },
+  intakeConfidenceMin: { name: "Claim intake minimum confidence", scope: "Claims", unit: "share (0-1)" },
+  disputeSlaDays: { name: "Dispute SLA", scope: "Disputes", unit: "days" },
+  envelopeWarnPct: { name: "Envelope warning share", scope: "Budget", unit: "share (0-1)" },
+  envelopeHoldPct: { name: "Envelope hold share", scope: "Budget", unit: "share (0-1)" },
+  geofenceRadiusM: { name: "Geofence radius", scope: "Evidence", unit: "m" },
+  readinessReminderHours: { name: "Readiness reminder", scope: "Readiness", unit: "hours" },
+  evidenceChaseDaysBefore: { name: "Evidence chase lead time", scope: "Evidence", unit: "days" }
+};
+const AGENT_TAG: Record<string, string> = { claim_intake: "AI + rules", exception_worker: "AI + rules", straight_through_settler: "Rules", principal_reporter: "AI + rules", next_cycle_planner: "AI + rules", budget_guardian: "AI + rules", evidence_chaser: "Rules", deadline_shepherd: "Rules" };
+const PACK_LINE_STATUS: Record<string, string> = { draft: "Included", submitted: "Included", confirmed: "Confirmed", paid: "Confirmed", disputed: "Disputed", withdrawn: "Excluded" };
+
+// ── the map: World collection → Kissflow rows ────────────────────────────────────────────────────────────────────
+interface CollectionMap {
+  flow: FlowKey;
+  fields: Record<string, Spec>;
+  /** One record → several rows (x is what the field getters see). */
+  rows?: (r: Rec, c: View) => Rec[];
+  /** The row's business key (hydrate's businessIdOf); default: the record id. */
+  key?: (x: Rec, c: View) => string;
+  filter?: (r: Rec, c: View) => boolean;
+}
+
+const MAP: Partial<Record<CollectionKey | "requestedEnvelopes" | "claimDocuments" | "claimPackLines", CollectionMap>> = {
+  principals: {
+    flow: "principal",
+    fields: {
+      Principal_Name: text("name"), Principal_Code: text("id"), Market: text("market"), Trade_Contact_Name: text((r, c) => c.get("people", r.contactId)?.name),
+      Claim_Pack_Cadence: derived(list((r, c) => c.all("supportEnvelopes").find((e: Rec) => e.principalId === r.id)?.reportingCadence, V.cadence)), Reporting_Expectations: text("reportingExpectation"), Is_Active: constant(bool(() => 0), true)
+    }
+  },
+  categories: {
+    flow: "category",
+    fields: {
+      Category_Name: text("name"), Category_Code: text("id"), Parent_Category: text((r, c) => (r.parentId ? c.get("categories", r.parentId)?.name : undefined)),
+      Sort_Order: num((r, c) => c.all("categories").findIndex((x: Rec) => x.id === r.id) + 1), Is_Active: constant(bool(() => 0), true)
+    }
+  },
+  brands: { flow: "brand", fields: { Brand_Name: text("name"), Brand_Code: text("id"), Principal: ref("principal", "principalId"), Category: ref("category", "categoryId"), Is_Active: constant(bool(() => 0), true) } },
+  skus: {
+    flow: "sku", key: (r) => r.code,
+    fields: {
+      SKU_Name: text("name"), SKU_Code: text("code"), Barcode: text("barcode"), Brand: ref("brand", "brandId"), Category: ref("category", "categoryId"), UOM: list("uom", V.uom), Units_Per_Case: num("unitsPerCase"),
+      Unit_Cost: aed("unitCost"), List_Price: aed("listPrice"), Is_Active: constant(bool(() => 0), true)
+    }
+  },
+  retailPartners: {
+    flow: "retailPartner",
+    fields: {
+      Retail_Partner_Name: text("name"), Partner_Code: text("id"), Banner_Format: list("format", V.channel), Account_Tier: list("tier", V.accountTier), Claim_Format: list("claimFormat", V.claimFormat),
+      Claims_Contact_Name: text((r, c) => c.get("people", r.contactId)?.name), Store_Count: derived(num((r, c) => c.all("stores").filter((s: Rec) => s.partnerId === r.id).length)), Is_Active: constant(bool(() => 0), true), Retail_Group: text("group")
+    }
+  },
+  people: {
+    flow: "person",
+    fields: {
+      Person_Name: text("name"), Persona: list("role", V.persona), Job_Title: text("title"), Org_Type: list("orgKind", V.orgType),
+      Organisation_Name: text((r, c) => (r.orgKind === "distributor" ? DISTRIBUTOR_NAME : r.orgKind === "principal" ? c.get("principals", r.orgId)?.name : c.get("retailPartners", r.orgId)?.name)),
+      Principal: ref("principal", (r) => (r.orgKind === "principal" ? r.orgId : undefined)), Retail_Partner: ref("retailPartner", (r) => (r.orgKind === "retail" ? r.orgId : undefined)),
+      Authority_Level: list((r) => (r.role === "approver" ? r.approverLevel : undefined), V.authorityLevel as Rec), Authority_Level_Code: num((r) => (r.role === "approver" ? r.approverLevel : undefined)), Is_Active: constant(bool(() => 0), true)
+    }
+  },
+  stores: {
+    flow: "store",
+    fields: {
+      Store_Name: text("name"), Store_Code: text("id"), Retail_Partner: ref("retailPartner", "partnerId"), City: text("city"), Channel: list("channel", V.channel), Store_Tier: list("tier"), Latitude: num("lat"), Longitude: num("lng"),
+      Is_Active: constant(bool(() => 0), true)
+    }
+  },
+  mechanics: {
+    flow: "mechanic",
+    fields: {
+      Mechanic_Name: text("name"), Mechanic_Code: text("id"), Claim_Calc_Rule: list((r) => r.claimRule.formula, V.calcRule), Claim_Calc_Description: text((r) => `${r.claimRule.description} (qty unit: ${r.claimRule.qtyUnit}; proof: ${r.claimRule.evidence})`),
+      Tolerance_Pct: pct((r) => r.claimRule.tolerancePct), Requires_Photo_Evidence: bool((r) => r.claimRule.evidence === "photo"), Is_Active: constant(bool(() => 0), true), Short_Name: text("shortName")
+    }
+  },
+  seasonalWindows: {
+    flow: "seasonalWindow",
+    fields: { Window_Name: text("name"), Window_Code: text("id"), Window_Start: date("start"), Window_End: date("end"), Window_Year: num((r) => Number(String(r.start).slice(0, 4))), Date_Source: constant(list(() => 0), "Manual"), Dates_Estimated: bool("approximate") }
+  },
+  authorityRules: {
+    flow: "authorityMatrix",
+    rows: (r) => {
+      const mechs = r.mechanicIds.length ? r.mechanicIds : [null];
+      const tiers = r.partnerTiers.length ? r.partnerTiers : [null];
+      const out: Rec[] = [];
+      for (const m of mechs) for (const t of tiers) out.push({ rule: r, mechanicId: m, tier: t, suffix: mechs.length * tiers.length > 1 ? ` [${[m, t].filter(Boolean).join(", ")}]` : "" });
+      return out;
+    },
+    key: (x) => x.rule.id,
+    fields: {
+      Rule_Name: text((x) => `${x.rule.id} · ${x.rule.label}${x.suffix}`), Min_Amount: aed((x) => x.rule.minAmount), Max_Amount: aed((x) => x.rule.maxAmount), Mechanic: ref("mechanic", (x) => x.mechanicId),
+      Account_Tier: list((x) => x.tier, V.accountTier), Required_Authority_Level: list((x) => x.rule.approverLevel, V.authorityLevel as Rec), Required_Authority_Level_Code: num((x) => x.rule.approverLevel),
+      Authority_Step_Required: num((x) => (x.rule.steps.includes("authority") ? 1 : 0)), Rule_Order: num((x, c) => c.all("authorityRules").findIndex((y: Rec) => y.id === x.rule.id) + 1),
+      Rule_Notes: text((x) => `Seed rule ${x.rule.id}: steps ${x.rule.steps.join(" + ")}; mechanics ${x.rule.mechanicIds.join(", ") || "any"}; tiers ${x.rule.partnerTiers.join(", ") || "any"}.`), Is_Active: constant(bool(() => 0), true)
+    }
+  },
+  policies: {
+    flow: "policy",
+    rows: (r) => Object.entries(POLICY_KEYS).map(([k, meta]) => ({ policy: r, k, meta, value: r[k] })),
+    key: (x) => `policy.${x.k}`,
+    fields: {
+      Policy_Name: text((x) => x.meta.name), Policy_Key: text((x) => `policy.${x.k}`), Policy_Scope: list((x) => x.meta.scope), Numeric_Value: num((x) => x.value), Value_Unit: text((x) => x.meta.unit),
+      Is_Enabled: constant(bool(() => 0), true), Policy_Description: text((x) => `${x.meta.name}. Seed record ${x.policy.id}.`)
+    }
+  },
+  agentPolicies: {
+    flow: "policy",
+    rows: (r) => Object.entries(r.values).map(([k, value]) => ({ ap: r, k, value })),
+    key: (x) => `agent.${x.ap.agent}.${x.k}`,
+    fields: {
+      Policy_Name: text((x) => `${(V.agent as Rec)[x.ap.agent]}: ${x.k}`), Policy_Key: text((x) => `agent.${x.ap.agent}.${x.k}`), Policy_Scope: constant(list(() => 0), "Agents"), Agent: list((x) => x.ap.agent, V.agent),
+      Numeric_Value: num((x) => x.value),
+      Value_Unit: text((x) => (/Pct$|Share$|Confidence$|Coverage$/.test(x.k) ? "share (0-1)" : /Limit$/.test(x.k) ? "AED" : /Days/.test(x.k) ? "days" : /Hours$/.test(x.k) ? "hours" : "number")),
+      Is_Enabled: bool((x) => x.ap.enabled), Honesty_Tag: list((x) => x.ap.agent, AGENT_TAG), Policy_Description: text((x) => `Agent console threshold. Seed record ${x.ap.id}.`)
+    }
+  },
+  aiSettings: {
+    flow: "aiSettings",
+    rows: (r) =>
+      [
+        { k: "model", name: "Model", text: r.model },
+        { k: "live_model", name: "Live (voice) model", text: r.liveModel },
+        { k: "key_status", name: "Gemini key status", text: r.keyStatus },
+        { k: "daily_call_cap", name: "Daily call cap", num: r.dailyCallCap },
+        ...Object.entries(r.features).map(([f, on]) => ({ k: `feature.${f}`, name: `Feature: ${f}`, enabled: on }))
+      ].map((x) => ({ ...x, s: r })),
+    key: (x) => x.k,
+    fields: { Setting_Name: text((x) => x.name), Setting_Key: text((x) => x.k), Setting_Value: text((x) => x.text), Numeric_Value: num((x) => x.num), Is_Enabled: bool((x) => x.enabled), Setting_Notes: text((x) => `Seed record ${x.s.id}.`) }
+  },
+  tradeBudgets: {
+    flow: "tradeBudget",
+    fields: {
+      Budget_Title: text((r, c) => `${c.get("principals", r.principalId)?.name} ${r.fiscalYear} trade budget`), Principal: ref("principal", "principalId"), Fiscal_Year: text("fiscalYear"), Budget_Amount: aed("amount"),
+      Enveloped_Amount: derived(aed((r, c) => sum(c.all("supportEnvelopes").filter((e: Rec) => e.tradeBudgetId === r.id).map((e: Rec) => e.cap)))), Budget_Notes: text((r) => `Seed record ${r.id}.`)
+    }
+  },
+  supportEnvelopes: {
+    flow: "supportEnvelope",
+    fields: {
+      Envelope_Title: text("name"), Envelope_Reference: text("id"), Principal: ref("principal", "principalId"), Trade_Budget: ref("tradeBudget", "tradeBudgetId"), Period_Start: date("periodStart"), Period_End: date("periodEnd"),
+      Envelope_Status: list("status", V.envelopeStatus), Support_Rate_Pct: pct("supportRatePct"), Envelope_Cap: aed("cap"),
+      Approved_Commitments: derived(aed((r, c) => sum(c.all("promotions").filter((p: Rec) => p.envelopeId === r.id && (p.status === "approved" || p.status === "closed")).map((p: Rec) => p.plannedSpend)))),
+      Pending_Commitments: derived(aed((r, c) => sum(c.all("promotions").filter((p: Rec) => p.envelopeId === r.id && (p.status === "pending_funds" || p.status === "pending_authority")).map((p: Rec) => p.plannedSpend)))),
+      Claimed_Amount: derived(aed((r, c) => c.d.envelope(r.id)?.claimed)), Settled_Amount: derived(aed((r, c) => c.d.envelope(r.id)?.settled)),
+      Budget_Guard_State: derived(list((r, c) => c.d.envelope(r.id)?.tone, { normal: "OK", attention: "Warning", critical: "Hold" })),
+      Categories_Covered: text((r, c) => r.categoryIds.map((id: string) => c.get("categories", id)?.name).join(", ")), Expected_Reporting: text((r) => (V.cadence as Rec)[r.reportingCadence]),
+      Principal_Approved_On: date("approvedAt"), Approval_Request_Number: derived(text((r, c) => c.all("envelopeRequests").find((q: Rec) => q.kind === "new" && q.envelopeId === r.id)?.id)),
+      Positions_Updated_At: derived(constant(dt(() => 0), "2026-09-24T09:00:00+04:00")), Brand_Codes: text((r) => r.brandIds.join(", "))
+    }
+  },
+  requestedEnvelopes: {
+    // GATE-13: the Requested envelope row of a New Envelope request with no envelope yet, under the id decideRequest gives it.
+    flow: "supportEnvelope", filter: (r) => isRequestedNewEnvelope(r), key: (r) => requestedEnvelopeId(r),
+    fields: {
+      Envelope_Title: text("name"), Envelope_Reference: derived(text((r) => requestedEnvelopeId(r))), Principal: ref("principal", "principalId"), Trade_Budget: derived(ref("tradeBudget", (r, c) => requestedBudget(r, c)?.id)),
+      Period_Start: date("periodStart"), Period_End: date("periodEnd"), Envelope_Status: constant(list(() => 0), "Requested"), Envelope_Cap: derived(aed("amount")), Approved_Commitments: constant(aed(() => 0), 0),
+      Pending_Commitments: constant(aed(() => 0), 0),
+      Categories_Covered: derived(text((r, c) => [...new Set(r.brandIds.map((id: string) => c.get("brands", id)?.categoryId))].map((id) => c.get("categories", id as string)?.name).join(", "))),
+      Approval_Request_Number: text("id"), Positions_Updated_At: derived(constant(dt(() => 0), "2026-09-24T09:00:00+04:00")), Brand_Codes: text((r) => r.brandIds.join(", "))
+    }
+  },
+  envelopeRequests: {
+    flow: "envelopeRequest",
+    fields: {
+      Request_Title: text("name"), Request_Reference: text("id"), Brand_Codes: text((r) => r.brandIds.join(", ")), Request_Type: list("kind", V.requestType),
+      Support_Envelope: ref("supportEnvelope", (r) => r.envelopeId ?? (isRequestedNewEnvelope(r) ? requestedEnvelopeId(r) : undefined)),
+      Principal_Name: text((r, c) => c.get("principals", r.principalId)?.name), Requested_Amount: aed("amount"),
+      // The envelope's cap as it stands: derived from another record (the map writes it at the Request step only).
+      Current_Cap: derived(aed((r, c) => (r.kind === "top_up" ? c.get("supportEnvelopes", r.envelopeId)?.cap : undefined))),
+      Proposed_Cap: derived(aed((r, c) => (r.kind === "top_up" ? (c.get("supportEnvelopes", r.envelopeId)?.cap ?? 0) + r.amount : r.amount))),
+      Requested_Period_Start: date("periodStart"), Requested_Period_End: date("periodEnd"), Justification: text("objective"), Principal_Decision_Note: text("note"), Principal_Decided_On: date("decidedAt"),
+      Approved_Amount: derived(aed((r) => (r.status === "approved" ? r.amount : undefined)))
+    }
+  },
+  promotions: {
+    flow: "promotion",
+    fields: {
+      Promotion_Title: text("name"), Promotion_Reference: text("id"), Principal: ref("principal", "principalId"), Retail_Partner: ref("retailPartner", "partnerId"), Support_Envelope: ref("supportEnvelope", "envelopeId"),
+      Primary_Category: derived(ref("category", (r, c) => c.get("brands", r.brandId)?.categoryId)), Primary_Brand: ref("brand", "brandId"), Seasonal_Window: ref("seasonalWindow", "seasonalWindowId"),
+      Promotion_Owner: ref("person", "ownerId"), Objective: text("objective"), Success_Metric: text("successMetric"), Start_Date: date("start"), End_Date: date("end"), Origin: list("origin", V.origin),
+      Source_Promotion_Number: text((r, c) => (r.sourceRecommendationId ? c.get("nextCycleRecommendations", r.sourceRecommendationId)?.sourcePromotionId : undefined)),
+      Source_Promotion_Id: kfid("promotion", (r, c) => (r.sourceRecommendationId ? c.get("nextCycleRecommendations", r.sourceRecommendationId)?.sourcePromotionId : undefined)),
+      Planned_Spend: aed("plannedSpend"), Store_Count: num((r) => r.storeIds.length), Store_Codes: text((r) => r.storeIds.join(", ")),
+      On_Hold: bool((r) => (r.hold ? true : undefined)), Held_By: text((r, c) => (r.hold ? actorName(r.hold.by, c) : undefined)), Held_At: dt((r) => r.hold?.at), Hold_Reason: text((r) => r.hold?.reason),
+      Line_Count: derived(num((r, c) => c.all("promotionLines").filter((l: Rec) => l.promotionId === r.id).length)),
+      Principal_Agreed_On: date("proposalAgreedAt"), Retail_Partner_Agreed_On: date("proposalAgreedAt"), Agreed_Slots: text("partnerCommitment"),
+      Authority_Required: derived(num((r, c) => (reached(r, "build") ? c.d.authority(r)?.authorityRequired : undefined))),
+      Required_Authority_Level: derived(num((r, c) => (reached(r, "build") ? c.d.authority(r)?.requiredLevel : undefined))),
+      Required_Authority_Label: derived(list((r, c) => (reached(r, "build") ? c.d.authority(r)?.requiredLevel : undefined), V.authorityLevel as Rec)),
+      Requested_Spend: aed("requestedSpend"),
+      Funds_Decision_Note: text((r) => r.approvals.find((a: Rec) => a.step === "funds")?.note),
+      Funds_Approved_On: date((r) => r.approvals.find((a: Rec) => a.step === "funds" && String(a.decision).startsWith("approved"))?.at),
+      Authority_Decision_Note: text((r) => r.approvals.find((a: Rec) => a.step === "authority")?.note),
+      Authority_Approved_On: date((r) => r.approvals.find((a: Rec) => a.step === "authority" && String(a.decision).startsWith("approved"))?.at),
+      Terms_Language: list((r, c) => termsOf(r.id, c)?.language, V.language), Terms_Generated_At: dt((r, c) => termsOf(r.id, c)?.generatedAt), Terms_Published_On: date((r, c) => termsOf(r.id, c)?.sentAt),
+      Terms_Accepted_On: date((r, c) => termsOf(r.id, c)?.acceptedAt), Accepted_By_Name: text((r, c) => { const t = termsOf(r.id, c); return t?.acceptedById ? c.get("people", t.acceptedById)?.name : undefined; }),
+      Committed_Slots: text((r, c) => termsOf(r.id, c)?.slotsCommitted), ERP_Order_Reference: text((r, c) => termsOf(r.id, c)?.erpOrderRef),
+      Readiness_Window_Closes_At: derived(dt((r, c) => c.all("storeReadiness").filter((x: Rec) => x.promotionId === r.id).map((x: Rec) => x.confirmBy).sort().at(-1))),
+      Stores_Confirmed: derived(num((r, c) => { const rows = c.all("storeReadiness").filter((x: Rec) => x.promotionId === r.id); return rows.length ? rows.filter((x: Rec) => x.confirmedQty !== null).length : undefined; })),
+      Stores_Short: derived(num((r, c) => { const rows = c.all("storeReadiness").filter((x: Rec) => x.promotionId === r.id); return rows.length ? rows.filter((x: Rec) => x.erpStockQty < x.plannedQty).length : undefined; })),
+      Stores_Verified: derived(num((r, c) => (reached(r, "readiness") ? c.d.execution(r.id)?.verified : undefined))),
+      Evidence_Coverage_Pct: derived(pct((r, c) => { const x = c.d.execution(r.id); return reached(r, "readiness") && x && x.total ? x.verified / x.total : undefined; })),
+      Open_Issues: derived(num((r, c) => (reached(r, "readiness") ? c.d.execution(r.id)?.issues : undefined))),
+      Claimed_Amount: derived(aed((r, c) => promoLineSums(r.id, c).claimed)), Settled_Amount: derived(aed((r, c) => promoLineSums(r.id, c).settled)),
+      Recovered_Amount: derived(aed((r, c) => promoLineSums(r.id, c).recovered)), Written_Off_Amount: derived(aed((r, c) => promoLineSums(r.id, c).writtenOff)),
+      Actual_Volume: derived(num((r, c) => (c.all("scorecards").some((s: Rec) => s.promotionId === r.id) ? c.d.uplift(r.id)?.actualUnits : undefined))),
+      Baselined_Uplift_Pct: derived(pct((r, c) => (c.all("scorecards").some((s: Rec) => s.promotionId === r.id) ? c.d.uplift(r.id)?.upliftPct : undefined))),
+      Trade_ROI: derived(num((r, c) => (c.all("scorecards").some((s: Rec) => s.promotionId === r.id) ? c.d.uplift(r.id)?.roi : undefined))),
+      Reviewed_On: date((r, c) => c.all("scorecards").find((s: Rec) => s.promotionId === r.id && s.status === "final")?.finalisedAt),
+      Next_Cycle_Draft_Id: kfid("promotion", (r, c) => c.all("nextCycleRecommendations").find((n: Rec) => n.sourcePromotionId === r.id)?.createdPromotionId)
+    }
+  },
+  promotionLines: {
+    flow: "promotionLine",
+    fields: {
+      Line_Title: text((r, c) => `${r.id} · ${c.get("mechanics", r.mechanicId)?.shortName} · ${r.skuId ? c.get("skus", r.skuId)?.name : r.storeId ? c.get("stores", r.storeId)?.name : "partner-wide"}`),
+      Line_Order: num((r) => Number(/-L(\d+)$/.exec(r.id)?.[1])), Promotion: ref("promotion", "promotionId"), SKU: ref("sku", "skuId"), Store: ref("store", "storeId"), Mechanic: ref("mechanic", "mechanicId"),
+      Line_Status: derived(list((r, c) => ({ draft: "Draft", sent_back: "Draft", pending_funds: "Draft", pending_authority: "Draft", approved: "Active", closed: "Active", rejected: "Cancelled", withdrawn: "Cancelled" } as Rec)[c.get("promotions", r.promotionId)?.status])),
+      Discount_Per_Unit: aed((r) => (r.mechanicId === "mech-price-off" || r.mechanicId === "mech-qps" ? r.unitRate : undefined)), Unit_Cost: aed((r) => (r.mechanicId === "mech-foc" ? r.unitRate : undefined)),
+      Free_Units: num((r) => (r.mechanicId === "mech-foc" ? r.plannedQty : undefined)), Display_Fee: aed((r) => (["mech-display", "mech-flyer", "mech-sampling"].includes(r.mechanicId) ? r.unitRate : undefined)),
+      Listing_Fee: aed((r) => (r.mechanicId === "mech-listing" ? r.unitRate : undefined)), Planned_Quantity: num("plannedQty"), Planned_Spend: aed("plannedSpend"), Line_Reason: text("note"), Unit_Rate: aed("unitRate"),
+      Target_Quantity: num("targetQty")
+    }
+  },
+  storeReadiness: {
+    flow: "storeReadiness",
+    fields: {
+      Readiness_Title: text((r, c) => `${r.id} · ${c.get("stores", r.storeId)?.name}`), Promotion: ref("promotion", "promotionId"),
+      Promotion_Line: derived(ref("promotionLine", (r, c) => { const ls = c.all("promotionLines").filter((l: Rec) => l.promotionId === r.promotionId && l.storeId === r.storeId); return ls.length === 1 ? ls[0].id : undefined; })),
+      Store: ref("store", "storeId"), Readiness_Status: derived(list((r) => readinessStatus(r))), Planned_Quantity: num("plannedQty"), ERP_Stock_Quantity: num("erpStockQty"),
+      Shortfall_Quantity: derived(num((r) => Math.max(0, r.plannedQty - r.erpStockQty))), Confirmed_Quantity: num("confirmedQty"), Received_Quantity: num("receivedQty"),
+      Variance_Resolution: list((r) => (r.redispatchRequested ? "Re-dispatch" : r.receivedQty !== null ? "None" : undefined)), Confirmation_Deadline: dt("confirmBy"), Confirmed_At: dt("confirmedAt"), Stock_Checked_At: dt("checkedAt"),
+      Received_At: dt("receivedAt")
+    }
+  },
+  storeVisits: {
+    flow: "storeVisit",
+    fields: {
+      Visit_Title: text((r, c) => `${r.id} · ${c.get("stores", r.storeId)?.name}`), Promotion: ref("promotion", "promotionId"), Store: ref("store", "storeId"), Merchandiser: ref("person", "merchandiserId"),
+      Visit_Status: list("status", V.visitStatus), Planned_Date: date("scheduledFor"), Visited_At: dt("visitedAt"), Checklist_Total: num((r) => r.checklist.length), Checklist_Done: num((r) => r.checklist.filter((x: Rec) => x.done).length),
+      Completion_Pct: derived(pct((r) => (r.checklist.length ? r.checklist.filter((x: Rec) => x.done).length / r.checklist.length : undefined))), Issue_Note: text("note"), Scheduled_For: dt("scheduledFor"),
+      Checklist_JSON: text((r) => JSON.stringify(r.checklist)), Updates_JSON: text((r) => (r.updates?.length ? JSON.stringify(r.updates) : undefined)),
+      Issue_Type: list((r) => lastIssue(r)?.check, V.issueType), Issue_Status: list((r) => (lastIssue(r) ? "Open" : undefined)), Issue_Owner: text((r) => lastIssue(r)?.owner), Fix_By: dt((r) => lastIssue(r)?.dueAt),
+      Nudges_JSON: text((r) => (r.nudges?.length ? JSON.stringify(r.nudges) : undefined)), Nudge_Count: num((r) => (r.nudges?.length ? r.nudges.length : undefined)), Last_Nudged_At: dt((r) => r.nudges?.at(-1)?.at)
+    }
+  },
+  evidence: {
+    flow: "evidence",
+    fields: {
+      Evidence_Title: text((r, c) => `${r.id} · ${c.get("stores", r.storeId)?.name}`), Store_Visit: ref("storeVisit", "visitId"), Promotion: ref("promotion", "promotionId"), Store: ref("store", "storeId"),
+      Evidence_Source: list((r) => r.capturedBy.kind, V.evidenceSource), Captured_By_Name: text((r, c) => c.get("people", r.capturedBy.personId)?.name), Captured_At: dt("capturedAt"), Latitude: num("lat"), Longitude: num("lng"),
+      Geofence_Check: list("geofence", V.geofence), Display_Check: list((r) => r.verdicts.find((v: Rec) => v.check === "display")?.state, V.check), Price_Check: list((r) => r.verdicts.find((v: Rec) => v.check === "price")?.state, V.check),
+      SKUs_Visible: num((r) => { const m = /(\d+)\s*\/\s*(\d+)/.exec(r.verdicts.find((v: Rec) => v.check === "skus")?.label ?? ""); return m ? Number(m[1]) : undefined; }),
+      SKUs_Expected: num((r) => { const m = /(\d+)\s*\/\s*(\d+)/.exec(r.verdicts.find((v: Rec) => v.check === "skus")?.label ?? ""); return m ? Number(m[2]) : undefined; }),
+      AI_Confidence: num("aiConfidence"), AI_Note: text((r) => r.verdicts.map((v: Rec) => `${v.check}: ${v.label}`).join("; ")), Evidence_Verdict: derived(list((r) => evidenceVerdict(r))),
+      Override_Verdict: list((r) => r.override?.state, V.overrideVerdict), Override_Reason: text((r) => r.override?.note), Override_By_Name: text((r, c) => (r.override ? c.get("people", r.override.byId)?.name : undefined)),
+      Check_Source: list((r) => (r.source === "pending" ? undefined : r.source), V.checkSource), Illustration_JSON: text((r) => (r.photo ? JSON.stringify(r.photo) : undefined))
+    }
+  },
+  sellOut: {
+    flow: "sellOut",
+    fields: {
+      Sell_Out_Title: text("id"), Retail_Partner: ref("retailPartner", "partnerId"), SKU: ref("sku", "skuId"), Week_Start: date("weekStart"), Units_Sold: num("units"),
+      Data_Source: constant(list(() => 0), "Retailer EPOS (simulated)"), Is_Simulated: constant(bool(() => 0), true)
+    }
+  },
+  erpInvoices: {
+    flow: "erpInvoice",
+    rows: (inv) => inv.lines.map((l: Rec, i: number) => ({ inv, l, i })),
+    key: (x) => x.inv.id,
+    fields: {
+      Invoice_Number: text((x) => x.inv.id), Invoice_Date: date((x) => x.inv.invoiceDate), Invoice_Type: constant(list(() => 0), "Sell-in Invoice"), Retail_Partner: ref("retailPartner", (x) => x.inv.partnerId),
+      SKU: ref("sku", (x) => x.l.skuId), Quantity: num((x) => x.l.qty), Unit_Price: aed((x) => x.l.unitPrice), Data_Source: constant(list(() => 0), "Distributor ERP (simulated)"), Is_Simulated: constant(bool(() => 0), true)
+    }
+  },
+  claims: {
+    flow: "claim",
+    fields: {
+      Claim_Title: text((r, c) => `${c.get("retailPartners", r.partnerId)?.name} ${r.id}`), Claim_Reference: text("id"), Promotion: ref("promotion", "promotionId"), Retail_Partner: ref("retailPartner", "partnerId"),
+      Retailer_Document_Number: text("id"), Claim_Format: list("format", V.claimFormat), Claim_Language: list("language", V.language), Claim_Date: date("receivedAt"),
+      Claim_Period_From: derived(date((r, c) => c.all("claimLines").filter((l: Rec) => l.claimId === r.id).map((l: Rec) => l.periodStart).sort()[0])),
+      Claim_Period_To: derived(date((r, c) => c.all("claimLines").filter((l: Rec) => l.claimId === r.id).map((l: Rec) => l.periodEnd).sort().at(-1))),
+      Claimed_Total: aed("documentTotal"), Planned_Spend: aed((r, c) => (r.promotionId ? c.get("promotions", r.promotionId)?.plannedSpend : undefined)),
+      Line_Count: derived(num((r, c) => c.all("claimLines").filter((l: Rec) => l.claimId === r.id).length)), Intake_Confidence: num("intakeConfidence"), Intake_By: list("intakeSource", V.intakeBy),
+      Accepted_Amount: derived(aed((r, c) => claimSums(r.id, c).accepted)), Disputed_Amount: derived(aed((r, c) => claimSums(r.id, c).disputed)),
+      Evidence_Blocked_Amount: derived(aed((r, c) => sum(c.all("claimLines").filter((l: Rec) => l.claimId === r.id).map((l: Rec) => c.d.match(l.id)?.gate.heldAmount)))),
+      Duplicate_Amount: derived(aed((r, c) => sum(c.all("claimLines").filter((l: Rec) => l.claimId === r.id && c.d.match(l.id)?.duplicateOfLineId).map((l: Rec) => l.claimedAmount)))),
+      Write_off_Amount: derived(aed((r, c) => claimSums(r.id, c).writtenOff)),
+      Settled_Amount: derived(aed((r, c) => sum(c.all("settlements").filter((s: Rec) => s.claimId === r.id && s.status !== "reversed").map((s: Rec) => s.amount)))),
+      Recovered_Amount: derived(aed((r, c) => claimSums(r.id, c).recovered)), Written_Off_Amount: derived(aed((r, c) => claimSums(r.id, c).writtenOff)),
+      Settlement_Completed_On: derived(date((r, c) => (r.status === "closed" ? c.all("settlements").filter((s: Rec) => s.claimId === r.id).map((s: Rec) => s.approvedAt).sort().at(-1) : undefined)))
+    }
+  },
+  claimDocuments: {
+    flow: "claimDocument",
+    fields: {
+      Document_Title: text("sourceDocumentName"), Retailer_Document_Number: text("id"), Retail_Partner: ref("retailPartner", "partnerId"), Claim: ref("claim", "id"), Document_Format: list("format", V.claimFormat),
+      Document_Language: list("language", V.language), Intake_Channel: list("channel", V.intakeChannel), Received_At: dt("receivedAt"), Document_Status: derived(list((r) => (r.status === "void" ? "Void" : "Linked"))),
+      Extraction_Source: list("intakeSource", V.extractionSource), Extraction_Confidence: num("intakeConfidence"), Extracted_Total: aed("documentTotal"),
+      Extracted_Line_Count: derived(num((r, c) => c.all("claimLines").filter((l: Rec) => l.claimId === r.id).length)), Extracted_Promotion_Reference: text("promotionId")
+    }
+  },
+  claimLines: {
+    flow: "claimLine",
+    fields: {
+      Claim_Line_Title: text((r) => `${r.id} · ${r.description}`), Line_Order: num("lineNo"), Claim: ref("claim", "claimId"),
+      Promotion_Line: ref("promotionLine", (r) => (r.promotionLineIds.length === 1 ? r.promotionLineIds[0] : undefined)), SKU: ref("sku", "skuId"), Store: ref("store", (r) => (r.storeIds.length === 1 ? r.storeIds[0] : undefined)),
+      Claimed_Description: text("description"), Claimed_Mechanic: text((r, c) => c.get("mechanics", r.mechanicId)?.name), Claimed_Quantity: num("claimedQty"), Claimed_Amount: aed("claimedAmount"),
+      Expected_Amount: derived(aed((r, c) => c.d.match(r.id)?.calc.expectedAmount)), Match_Confidence: derived(num((r, c) => c.d.match(r.id)?.confidence)),
+      Plan_Check: derived(list((r, c) => c.d.match(r.id)?.checks.plan, V.check)), Evidence_Check: derived(list((r, c) => c.d.match(r.id)?.checks.evidence, V.check)), ERP_Check: derived(list((r, c) => c.d.match(r.id)?.checks.erp, V.check)),
+      Evidence_Stores_Verified: derived(num((r, c) => c.d.match(r.id)?.gate.verifiedStoreIds.length)), Evidence_Stores_Required: derived(num((r, c) => c.d.match(r.id)?.gate.requiredStoreIds.length)),
+      Evidence_Blocked_Amount: derived(aed((r, c) => c.d.match(r.id)?.gate.heldAmount)), Duplicate_Flag: derived(bool((r, c) => Boolean(c.d.match(r.id)?.duplicateOfLineId))),
+      Duplicate_Of_Reference: text((r, c) => c.d.match(r.id)?.duplicateOfLineId), Claim_Line_Status: derived(list((r, c) => claimLineStatus(r, c))),
+      Accepted_Amount: aed("acceptedAmount"), Disputed_Amount: aed("disputedAmount"), Recovered_Amount: aed("recoveredAmount"), Written_Off_Amount: aed("writtenOffAmount"),
+      Decided_By: list((r, c) => (c.all("matchResults").find((m: Rec) => m.claimLineId === r.id)?.agentDecision === "straight_through" ? "agent" : undefined), V.actorType),
+      Settlement: ref("settlement", (r, c) => c.all("settlements").find((s: Rec) => s.allocations.some((a: Rec) => a.lineId === r.id))?.id), Retailer_Line_Reference: text("retailerRef"),
+      Promotion_Line_Refs: text((r) => r.promotionLineIds.join(", ")), Store_Codes: text((r) => r.storeIds.join(", ")), Period_From: date("periodStart"), Period_To: date("periodEnd")
+    }
+  },
+  matchResults: {
+    flow: "matchResult",
+    fields: {
+      Match_Title: text("id"), Claim_Line: ref("claimLine", "claimLineId"), Match_Attempt: constant(num(() => 0), 1), Matched_At: dt("matchedAt"), Matched_By: list((r) => (r.agentRunId ? "agent" : "human"), V.actorType),
+      Matching_Agent: list((r, c) => (r.agentRunId ? c.get("agentRuns", r.agentRunId)?.agent : undefined), V.agent), Plan_Check: derived(list((r, c) => c.d.match(r.claimLineId)?.checks.plan, V.check)),
+      Evidence_Check: derived(list((r, c) => c.d.match(r.claimLineId)?.checks.evidence, V.check)), ERP_Check: derived(list((r, c) => c.d.match(r.claimLineId)?.checks.erp, V.check)),
+      Claimed_Amount: aed((r, c) => c.get("claimLines", r.claimLineId)?.claimedAmount), Expected_Amount: derived(aed((r, c) => c.d.match(r.claimLineId)?.calc.expectedAmount)),
+      Tolerance_Pct_Applied: pct((r, c) => c.get("mechanics", c.get("claimLines", r.claimLineId)?.mechanicId)?.claimRule.tolerancePct), Confidence_Score: derived(num((r, c) => c.d.match(r.claimLineId)?.confidence)),
+      Match_Outcome: derived(list((r, c) => matchOutcome(r.claimLineId, c))),
+      Rules_Trace: derived(text((r, c) => { const m = c.d.match(r.claimLineId); return m ? [m.calc.working, ...m.reasons].filter(Boolean).join("\n") : undefined; })),
+      Explanation: text((r, c) => (r.explanationId ? c.get("aiOutputs", r.explanationId)?.text : undefined)), Is_Current: constant(bool(() => 0), true),
+      AI_Model: text((r, c) => (r.explanationId ? c.get("aiOutputs", r.explanationId)?.model : undefined)), AI_Generated_At: dt((r, c) => (r.explanationId ? c.get("aiOutputs", r.explanationId)?.generatedAt : undefined))
+    }
+  },
+  settlements: {
+    flow: "settlement",
+    fields: {
+      Settlement_Title: text((r) => `${r.id} · ${r.claimId}`), Credit_Note_Reference: text("creditNoteId"), Claim: ref("claim", "claimId"), Settlement_Amount: aed("amount"), Settled_Line_Count: num((r) => r.allocations.length),
+      Settlement_Route: list((r) => (r.approvedBy.kind === "agent" ? "Straight-Through" : "Analyst Approved")), Settled_By: list((r) => r.approvedBy.kind, V.actorType), Settled_By_Name: text((r, c) => actorName(r.approvedBy, c)),
+      Approved_At: dt("approvedAt"), ERP_Posting_Status: list((r) => (r.status === "reversed" ? "Reversed" : (V.erpPosting as Rec)[r.erpPosting])), Reversed: bool((r) => r.status === "reversed"),
+      Allocations_JSON: text((r) => JSON.stringify(r.allocations))
+    }
+  },
+  claimPacks: {
+    flow: "claimPack",
+    fields: {
+      Pack_Title: text((r, c) => `${c.get("principals", r.principalId)?.name} claim pack ${r.id}`), Pack_Reference: text("id"), Principal: ref("principal", "principalId"),
+      Promotion: ref("promotion", (r) => (r.promotionIds.length === 1 ? r.promotionIds[0] : undefined)), Pack_Cadence: list("cadence", V.cadence), Pack_Period_From: date("periodStart"), Pack_Period_To: date("periodEnd"),
+      Pack_Amount: aed("amount"), Promotion_Count: num((r) => r.promotionIds.length), Evidence_Coverage_Pct: derived(pct((r, c) => c.d.claimPack(r.id)?.evidenceCoverage)),
+      Pack_Summary: text((r, c) => (r.narrativeId ? c.get("aiOutputs", r.narrativeId)?.text : undefined)), Principal_Confirmed_On: date("confirmedAt"),
+      Confirmed_Amount: derived(aed((r) => (r.status === "confirmed" || r.status === "paid" ? r.amount : undefined))), Statement_Number: text("statementNo"), Statement_Amount: derived(aed((r) => (r.statementNo ? r.amount : undefined))),
+      Payment_Amount: aed((r, c) => paymentOf(r.id, c)?.amount), Payment_Date: date((r, c) => paymentOf(r.id, c)?.paidAt), Payment_Reference: text((r, c) => paymentOf(r.id, c)?.reference)
+    }
+  },
+  claimPackLines: {
+    flow: "claimPackLine",
+    rows: (p) => p.promotionIds.map((promotionId: string) => ({ p, promotionId })),
+    key: (x) => `${x.p.id} · ${x.promotionId}`,
+    fields: {
+      Pack_Line_Title: text((x) => `${x.p.id} · ${x.promotionId}`), Claim_Pack: ref("claimPack", (x) => x.p.id), Promotion: ref("promotion", (x) => x.promotionId),
+      Planned_Spend: aed((x, c) => c.get("promotions", x.promotionId)?.plannedSpend), Stores_Verified: derived(num((x, c) => c.d.execution(x.promotionId)?.verified)),
+      Stores_Total: derived(num((x, c) => c.d.execution(x.promotionId)?.total)), Evidence_Coverage_Pct: derived(pct((x, c) => { const e = c.d.execution(x.promotionId); return e && e.total ? e.verified / e.total : undefined; })),
+      Uplift_Pct: derived(pct((x, c) => (c.all("scorecards").some((s: Rec) => s.promotionId === x.promotionId) ? c.d.uplift(x.promotionId)?.upliftPct : undefined))),
+      Pack_Line_Status: derived(list((x) => x.p.status, PACK_LINE_STATUS))
+    }
+  },
+  disputes: {
+    flow: "dispute",
+    fields: {
+      Dispute_Title: text((r) => `${r.id} · ${(V.disputeReason as Rec)[r.reason]} · AED ${r.amount}`),
+      Promotion: ref("promotion", (r, c) => (r.claimId ? c.get("claims", r.claimId)?.promotionId : r.claimPackId ? c.get("claimPacks", r.claimPackId)?.promotionIds[0] : undefined)),
+      Claim: ref("claim", "claimId"), Claim_Line: ref("claimLine", "claimLineId"), Claim_Pack: ref("claimPack", "claimPackId"), Counterparty: list((r) => (r.claimPackId ? "Principal" : "Retail Partner")),
+      Raised_By: list((r, c) => (r.raisedBy.kind === "agent" ? "Distributor" : ({ principal: "Principal", retail: "Retail Partner" } as Rec)[c.get("people", r.raisedBy.personId)?.orgKind] ?? "Distributor")),
+      Dispute_Reason: list("reason", V.disputeReason), Disputed_Amount: aed("amount"), Recovered_Amount: aed((r) => r.outcome?.recovered), Accepted_Amount: aed((r) => r.outcome?.accepted), Written_Off_Amount: aed((r) => r.outcome?.writtenOff),
+      Raised_At: dt("raisedAt"), SLA_Days: derived(num((r) => Math.round((Date.parse(r.slaDueAt) - Date.parse(r.raisedAt)) / 864e5))), SLA_Due_Date: date("slaDueAt"), Escalated: constant(num(() => 0), 0),
+      Dispute_Owner_Name: text((r, c) => { const own = r.thread.find((m: Rec) => m.actor.kind === "human" && c.get("people", m.actor.personId)?.orgKind === "distributor"); return own ? c.get("people", own.actor.personId)?.name : undefined; }),
+      Counterparty_Response: text((r, c) => r.thread.filter((m: Rec) => m.actor.kind === "human" && c.get("people", m.actor.personId)?.orgKind !== "distributor" && !(r.raisedBy.kind === "human" && m.actor.personId === r.raisedBy.personId)).map((m: Rec) => m.body).at(-1)),
+      Responded_At: dt((r, c) => r.thread.filter((m: Rec) => m.actor.kind === "human" && c.get("people", m.actor.personId)?.orgKind !== "distributor" && !(r.raisedBy.kind === "human" && m.actor.personId === r.raisedBy.personId)).map((m: Rec) => m.at).at(-1)),
+      Resolution_Outcome: derived(list((r) => { const o = r.outcome; if (!o) return undefined; if (o.recovered >= r.amount) return "Recovered"; if (o.recovered > 0) return "Partially Recovered"; if (o.writtenOff > 0) return "Written Off"; if (o.accepted > 0) return "Accepted Counter-Evidence"; return "Withdrawn"; })),
+      Resolved_At: dt("resolvedAt"),
+      Resolution_Note: text((r, c) => (r.outcome ? r.thread.slice(1).filter((m: Rec) => m.actor.kind === "human" && c.get("people", m.actor.personId)?.orgKind === "distributor").map((m: Rec) => m.body).at(-1) : undefined)),
+      Store_Codes: text((r) => r.storeIds.join(", ")), Thread_JSON: text((r) => JSON.stringify(r.thread))
+    }
+  },
+  scorecards: {
+    flow: "scorecard",
+    fields: {
+      Scorecard_Title: text((r, c) => `${r.id} · ${c.get("promotions", r.promotionId)?.name}`), Promotion: ref("promotion", "promotionId"), Scorecard_Scope: constant(list(() => 0), "Overall"),
+      Planned_Spend: aed((r, c) => c.get("promotions", r.promotionId)?.plannedSpend), Actual_Volume: derived(num((r, c) => c.d.uplift(r.promotionId)?.actualUnits)), Baseline_Volume: derived(num((r, c) => c.d.uplift(r.promotionId)?.baselineUnits)),
+      Incremental_Volume: derived(num((r, c) => c.d.uplift(r.promotionId)?.grossIncrementalUnits)), Cannibalisation_Volume: derived(num((r, c) => c.d.uplift(r.promotionId)?.cannibalisedUnits)),
+      Post_Promo_Dip_Volume: derived(num((r, c) => c.d.uplift(r.promotionId)?.dipUnits)), Baselined_Uplift_Pct: derived(pct((r, c) => c.d.uplift(r.promotionId)?.upliftPct)), Trade_ROI: derived(num((r, c) => c.d.uplift(r.promotionId)?.roi)),
+      Evidence_Coverage_Pct: derived(pct((r, c) => { const e = c.d.execution(r.promotionId); return e && e.total ? e.verified / e.total : undefined; })), Reviewed_On: date("finalisedAt"),
+      AI_Verdict_Narrative: text((r, c) => (r.verdictId ? c.get("aiOutputs", r.verdictId)?.text : c.all("aiOutputs").find((o: Rec) => o.recordRef.kind === "scorecard" && o.recordRef.id === r.id)?.text)),
+      AI_Model: text((r, c) => (r.verdictId ? c.get("aiOutputs", r.verdictId)?.model : c.all("aiOutputs").find((o: Rec) => o.recordRef.kind === "scorecard" && o.recordRef.id === r.id)?.model))
+    }
+  },
+  agentRuns: {
+    flow: "agentRun",
+    fields: {
+      Run_Title: text((r) => `${r.id} · ${(V.agent as Rec)[r.agent]}`), Agent: list("agent", V.agent), Trigger_Type: list((r) => r.trigger.kind, V.trigger), Trigger_Detail: text((r) => r.trigger.event), Started_At: dt("at"),
+      Run_Outcome: list((r) => (r.undoneAt ? "Undone" : (V.runOutcome as Rec)[r.outcome])), Actions_Summary: text((r) => [r.note, ...r.actions].join("\n")), Inputs_JSON: text((r) => JSON.stringify(r.inputs)),
+      Actions_JSON: text((r) => JSON.stringify(r.actions)), Records_Touched: num((r) => r.recordsTouched.length), ...recordFields((r) => r.recordsTouched[0]), Policy_Values_Applied: text((r) => JSON.stringify(r.policyApplied)),
+      Confidence: num("confidence"), Escalated_To_Role: text((r) => (r.escalatedTo ? (V.persona as Rec)[r.escalatedTo] : undefined)), Undo_Reference: text((r) => (r.undo ? JSON.stringify(r.undo) : undefined)),
+      Undone: bool((r) => r.undoneAt !== null), Undone_At: dt("undoneAt"), Idempotency_Key: text("idempotencyKey"), AI_Tag: list("agent", AGENT_TAG), AI_Model: text("model"), Tokens_Total: num("tokens"),
+      Records_Touched_JSON: text((r) => JSON.stringify(r.recordsTouched))
+    }
+  },
+  aiOutputs: {
+    flow: "aiOutput",
+    fields: {
+      Output_Title: text((r) => `${r.id} · ${(V.aiFeature as Rec)[r.kind]}`), AI_Feature: list("kind", V.aiFeature), ...recordFields((r) => r.recordRef), AI_Tag: list("tag"), Output_Text: text("text"), Output_Text_Arabic: text("textAr"),
+      Sources: text("basis"), AI_Model: text("model"), Generated_At: dt("generatedAt"), Is_Current: bool((r) => r.state !== "stale"), AI_State: list("state", V.aiState),
+      Output_JSON: text((r, c) => {
+        const n = r.recordRef.kind === "recommendation" ? c.get("nextCycleRecommendations", r.recordRef.id) : undefined;
+        return n ? JSON.stringify({ recommendation: { id: n.id, scorecardId: n.scorecardId, sourcePromotionId: n.sourcePromotionId, createdPromotionId: n.createdPromotionId, createdAt: n.createdAt, agentRunId: n.agentRunId, proposedMix: n.proposedMix } }) : undefined;
+      })
+    }
+  },
+  activity: {
+    flow: "activityLog",
+    fields: {
+      Log_Title: text((r) => `${r.id} · ${r.summary}`), Occurred_At: dt("at"), Actor_Type: list((r) => r.actor.kind, V.actorType), Actor_Name: text((r, c) => actorName(r.actor, c)),
+      Actor_Role: text((r, c) => (r.actor.kind === "human" ? (V.persona as Rec)[c.get("people", r.actor.personId)?.role] : "Agent")), Agent: list((r) => (r.actor.kind === "agent" ? r.actor.agent : undefined), V.agent),
+      Action: text("action"), ...recordFields((r) => r.recordRef), Detail: text("summary"), Reason: text("note")
+    }
+  }
+};
+
+/** World collections whose records are carried on another flow's rows: a change to one is a change to its host. */
+export const MERGED_INTO: Partial<Record<CollectionKey, (r: Rec, c: View) => Array<{ collection: CollectionKey; id: string }>>> = {
+  tradeTerms: (t) => [{ collection: "promotions", id: t.promotionId }],
+  creditNotes: (n) => [{ collection: "settlements", id: n.settlementId }],
+  paymentConfirmations: (p) => [{ collection: "claimPacks", id: p.claimPackId }],
+  nextCycleRecommendations: (n) => [...(n.createdPromotionId ? [{ collection: "promotions" as const, id: n.createdPromotionId }] : []), { collection: "promotions", id: n.sourcePromotionId }, ...(n.rationaleId ? [{ collection: "aiOutputs" as const, id: n.rationaleId }] : [])]
+};
+/** Rows derived from a collection besides its own (the claim document of a claim, the lines of a pack, a Requested envelope). */
+const ALSO: Partial<Record<CollectionKey, Array<keyof typeof MAP>>> = { claims: ["claimDocuments"], claimPacks: ["claimPackLines"], envelopeRequests: ["requestedEnvelopes"] };
+
+function rowsFor(mapKey: keyof typeof MAP, collection: CollectionKey, r: Rec, c: View): FwdRow[] {
+  const m = MAP[mapKey];
+  if (m === undefined) return [];
+  if (m.filter && !m.filter(r, c)) return [];
+  const xs = m.rows ? m.rows(r, c) : [r];
+  return xs.map((x) => {
+    const fields: Record<string, KfValue> = {};
+    const der = new Set<string>();
+    for (const [id, s] of Object.entries(m.fields)) {
+      let v: KfValue | undefined;
+      const flowOf = (s as Spec & { flowOf?: (r: Rec, c: View) => FlowKey | undefined }).flowOf;
+      if (flowOf !== undefined) {
+        const f = flowOf(x, c), host = s.get(x, c);
+        v = f === undefined || host === undefined || host === null ? undefined : transform({ ...s, t: "kfid", flow: f }, host, c);
+      } else v = transform(s, s.get(x, c), c);
+      if (v !== undefined) fields[id] = v;
+      if (s.derived) der.add(id);
+    }
+    return { flow: m.flow, key: m.key ? m.key(x, c) : String(r.id), fields, derived: der, source: { collection, id: String(r.id) } };
+  });
+}
+
+/** Every Kissflow row one World record stands for (its own flow's rows plus any rows derived from it). */
+export function forwardRecord(collection: CollectionKey, r: Rec, c: View): FwdRow[] {
+  const own = MAP[collection] !== undefined ? rowsFor(collection, collection, r, c) : [];
+  return [...own, ...(ALSO[collection] ?? []).flatMap((k) => rowsFor(k, collection, r, c))];
+}
+
+/** Every Kissflow row of a whole world (the simulated Kissflow's seed): flow → rows, in the reader's flow order. */
+export function forwardWorld(world: World, offsetMs = 0): FwdRow[] {
+  const c = designView(world, offsetMs);
+  return (Object.keys(world) as CollectionKey[]).flatMap((k) => (world[k] as Rec[]).flatMap((r) => forwardRecord(k, r, c)));
+}
+
+/** Where a World record's process item should stand (mapping.mjs TARGETS, with the services' own stages). */
+export interface StepTarget {
+  step: string;
+  action: "stop" | "reject" | "stay";
+}
+export function processTarget(collection: CollectionKey, r: Rec, c: View): StepTarget | null {
+  switch (collection) {
+    case "promotions": {
+      const tt = termsOf(r.id, c);
+      if (r.status === "rejected") return { step: "", action: "reject" };
+      if (r.status === "withdrawn") return { step: "", action: "reject" };
+      switch (r.stage) {
+        case "proposal": return { step: "Proposal", action: "stop" };
+        // The three-party agreement is Kissflow's parallel Principal / Retail Partner arms: once agreed, the plan waits at Build.
+        case "budget": return { step: r.proposalAgreedAt ? "Build" : "Proposal", action: "stop" };
+        case "build": return { step: "Build", action: "stop" };
+        case "approve": return { step: r.status === "pending_authority" ? "Authority Approval" : "Funds Approval", action: "stop" };
+        case "publish": return { step: tt?.status === "sent" ? "Terms Acceptance" : "Publish Terms", action: "stop" };
+        case "readiness": return { step: "Stock Readiness", action: "stop" };
+        case "execute": return { step: "Execution", action: "stop" };
+        case "claim": case "settle": return { step: "Claim and Settlement", action: "stop" };
+        case "review": return { step: "Review", action: "stop" };
+        case "closed": return { step: "Closed", action: "stop" };
+      }
+      return null;
+    }
+    case "envelopeRequests":
+      return ({ draft: { step: "Request", action: "stop" }, pending: { step: "Principal Approval", action: "stop" }, approved: { step: "Closed", action: "stop" }, rejected: { step: "", action: "reject" } } as Record<string, StepTarget>)[r.status] ?? null;
+    case "claims":
+      // An open claim stays where it is (Validation, or Settlement once every line is decided): only closing and voiding move it.
+      if (r.status === "closed") return { step: "Closed", action: "stop" };
+      if (r.status === "void") return { step: "", action: "reject" };
+      return { step: "Validation", action: "stay" };
+    case "claimPacks":
+      return ({
+        draft: { step: "Prepare", action: "stop" }, submitted: { step: "Principal Confirmation", action: "stop" }, disputed: { step: "Principal Confirmation", action: "stop" }, paid: { step: "Closed", action: "stop" },
+        withdrawn: { step: "", action: "reject" }, confirmed: { step: r.statementNo ? "Payment Confirmation" : "Statement of Account", action: "stop" }
+      } as Record<string, StepTarget>)[r.status] ?? null;
+    default:
+      return null;
+  }
+}
+
+/** The board status a dispute stands in (the Kissflow item-status names). */
+export const disputeStatusName = (r: Rec): string => (V.disputeStatus as Rec)[r.status];
+
+/** The process flows and the World collection that holds each item. */
+export const PROCESS_COLLECTION: Partial<Record<FlowKey, CollectionKey>> = { promotion: "promotions", envelopeRequest: "envelopeRequests", claim: "claims", claimPack: "claimPacks" };
+export const isProcessFlow = (f: FlowKey): boolean => FLOWS[f].family === "process";

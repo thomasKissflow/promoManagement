@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { memoryStore } from "@/lib/storage";
 import { DAY_MS } from "@/lib/time";
 import { DEMO_DESIGN_NOW } from "@/seed/constants";
-import { ServiceError } from "../contracts";
 import { createDemoServices } from "../demo";
 import { FLOW_LIST, FLOWS } from "./flows";
 import { hydrate, type SeriesCache } from "./hydrate";
@@ -59,8 +58,8 @@ describe("hydrate", () => {
   });
 });
 
-describe("the Kissflow services (part 1: reads)", () => {
-  it("serve reads from the hydrated world and refuse every write without changing anything", async () => {
+describe("the Kissflow services", () => {
+  it("serve reads from the hydrated world", async () => {
     const transport = createFixtureTransport(rows);
     const hydrated = await hydrate(transport, { offsetMs: clock.worldOffsetMs, cache: memoryCache() });
     const s = createKissflowServices({ transport, hydrated, clock });
@@ -68,13 +67,19 @@ describe("the Kissflow services (part 1: reads)", () => {
     expect((await s.promotions.list()).map((p) => p.id)).toEqual(["PRM-2026-0131"]);
     expect((await s.masters.principals())[0]?.name).toBe("Halden Beverages");
     expect((await s.summary()).counts.promotions).toBe(1);
-    for (const [api, methods] of Object.entries(WRITE_METHODS))
-      for (const m of methods) {
-        const fn = (s as unknown as Record<string, Record<string, () => Promise<unknown>>>)[api]?.[m];
-        await expect(fn?.(), `${api}.${m}`).rejects.toThrow(ServiceError);
-      }
-    await expect(s.promotions.submit("PRM-2026-0131", { kind: "human", personId: "ps-omar" })).rejects.toThrow("Saving to Kissflow is not wired yet (promotions.submit)");
-    expect((await s.promotions.get("PRM-2026-0131"))?.status).toBe("draft");
+  });
+
+  it("refuse a write the rules refuse without calling Kissflow, and report a write Kissflow cannot take plainly", async () => {
+    const transport = createFixtureTransport(rows);
+    const hydrated = await hydrate(transport, { offsetMs: clock.worldOffsetMs, cache: memoryCache() });
+    const s = createKissflowServices({ transport, hydrated, clock });
+    await expect(s.promotions.approveFunds("PRM-2026-0131", { byPersonId: "ps-arjun", next: "none" })).rejects.toMatchObject({ code: "invalid_state", message: "Summer is not awaiting the funds step." });
+    expect(transport.trace).toHaveLength(FLOW_LIST.length);
+    // The fixture has no REST: a write the rules allow is refused with what the transport said, and nothing is kept.
+    const before = s.debugWorld().activity.length;
+    await expect(s.activity.append({ actor: { kind: "agent", agent: "budget_guardian" }, action: "note.added", recordRef: { kind: "promotion", id: "PRM-2026-0131" }, summary: "Called", note: null })).rejects.toMatchObject({ code: "invalid_state", message: expect.stringMatching(/^Kissflow did not answer the change to PG Activity Log ACT-0001 \(The fixture transport has no REST\)\. Nothing was changed in Kissflow\. Try again\.$/) });
+    expect(s.debugWorld().activity.length).toBe(before);
+    expect(s.writeLog().at(-1)).toMatchObject({ ok: false });
   });
 
   it("cover every method of the contract: each is a read or a listed write", () => {

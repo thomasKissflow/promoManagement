@@ -1,19 +1,26 @@
 // The Kissflow implementation of Services (Phase 6). Reads are served from a World hydrated from the live app
-// (hydrate.ts), through the same read module as the demo, so screens get identical shapes. Part 1 wires reads only:
-// every write refuses with a clear "not wired yet" ServiceError and changes nothing (part 2 writes Kissflow first,
-// then reads back).
-import type { World } from "@/domain/types";
+// (hydrate.ts), through the same read module as the demo, so screens get identical shapes. Writes run the same rules
+// as the demo (the shared write modules) against a draft World; writer.ts saves the change to Kissflow first, reads it
+// back, and only then does the draft become the World the screens read (BR14: one PG Activity Log row per write).
+import type { CollectionKey, World } from "@/domain/types";
 import { toDubaiIso } from "@/lib/time";
+import { integrityErrors } from "@/seed/integrity";
 import { ServiceError, type Services, type ServicesListener } from "../contracts";
-import { activityReads, agentReads, claimPackReads, claimReads, disputeReads, envelopeReads, executionReads, learningReads, mastersReads, performanceReads, promotionReads, settlementReads, type WorldReader } from "../reads";
+import type { WriteStore } from "../demo/store";
+import { activityWrites, agentWrites, learningWrites } from "../demo/writes-agents";
+import { executionWrites } from "../demo/writes-field";
+import { claimPackWrites, claimWrites, disputeWrites, settlementWrites } from "../demo/writes-money";
+import { envelopeWrites, promotionWrites } from "../demo/writes-plan";
+import { activityReads, agentReads, claimPackReads, claimReads, disputeReads, envelopeReads, executionReads, learningReads, mastersReads, performanceReads, promotionReads, settlementReads } from "../reads";
 import { summarize } from "../summary";
 import { hydrate, type Hydrated, type HydrateProgress } from "./hydrate";
 import type { KfTransport } from "./transport";
+import { persistChange, type PersistReport } from "./writer";
 
 export type { Hydrated, HydrateProgress } from "./hydrate";
 export type { KfTransport, TransportStatus } from "./transport";
 
-/** Every write in the contract, by API: what part 2 wires. */
+/** Every write in the contract, by API (44): each is saved to Kissflow by writer.ts. */
 export const WRITE_METHODS = {
   envelopes: ["createRequest", "submitRequest", "decideRequest"],
   promotions: ["createDraft", "updateDraft", "submit", "setHold", "approveFunds", "approveAuthority", "sendBack", "reject", "advance"],
@@ -27,16 +34,6 @@ export const WRITE_METHODS = {
   activity: ["append"]
 } as const;
 
-type WriteApi = keyof typeof WRITE_METHODS;
-
-export function notWiredYet(api: string, method: string): ServiceError {
-  return new ServiceError("invalid_state", `Saving to Kissflow is not wired yet (${api}.${method}); nothing was changed. Use ?data=demo to try this step on demo data.`);
-}
-
-function refusals<A extends WriteApi>(api: A): Record<(typeof WRITE_METHODS)[A][number], () => Promise<never>> {
-  return Object.fromEntries(WRITE_METHODS[api].map((m) => [m, () => Promise.reject(notWiredYet(api, m))])) as Record<(typeof WRITE_METHODS)[A][number], () => Promise<never>>;
-}
-
 /** Where the Kissflow services came from, for /dev/kf. */
 export interface KissflowConnection {
   transport: KfTransport;
@@ -49,37 +46,86 @@ export interface KissflowServices extends Services {
   connection(): KissflowConnection;
   /** Re-reads every flow (the session cache still serves sell-out and ERP invoices) and notifies every collection. */
   reload(onProgress?: (p: HydrateProgress) => void): Promise<Hydrated>;
+  /** /dev/kf: the last writes (what each sent to Kissflow, what waits for a later step, or why it was refused). */
+  writeLog(): WriteLog[];
   /** /dev/kf only: a deep copy of the hydrated world. */
   debugWorld(): World;
+}
+
+/** The last writes, newest last, for /dev/kf: what each one sent and what waits for a later step. */
+export interface WriteLog {
+  at: string;
+  collections: CollectionKey[];
+  ok: boolean;
+  report?: PersistReport;
+  error?: string;
 }
 
 export function createKissflowServices(opts: { transport: KfTransport; hydrated: Hydrated; clock: { now(): number; readonly worldOffsetMs: number } }): KissflowServices {
   let hydrated = opts.hydrated;
   const listeners = new Set<ServicesListener>();
-  const store: WorldReader = { world: () => hydrated.world };
   const nowIso = () => toDubaiIso(opts.clock.now());
+  const writes: WriteLog[] = [];
+  const emit = (collections: CollectionKey[]) => listeners.forEach((l) => l({ collections }));
+  let queue: Promise<unknown> = Promise.resolve();
+
+  const store: WriteStore = {
+    world: () => hydrated.world,
+    nowIso,
+    // One write at a time: each starts from the World the previous one left.
+    write<T>(collections: CollectionKey[], fn: (w: World) => T): Promise<T> {
+      const run = async (): Promise<T> => {
+        const touched = [...new Set<CollectionKey>([...collections, "activity"])];
+        const before = hydrated.world;
+        const draft = { ...before } as World;
+        for (const k of touched) (draft as unknown as Record<string, unknown>)[k] = structuredClone(before[k]);
+        const result = fn(draft); // the shared rules: a refusal throws here and nothing is sent
+        // The integrity check on the would-be world. While seeding is partial Kissflow may already hold a broken
+        // record (hydrated.integrity): only a problem this write would add refuses it.
+        const draftErrors = integrityErrors(draft);
+        const known = new Set(hydrated.integrity);
+        const broken = draftErrors.filter((e) => !known.has(e));
+        if (broken.length > 0) throw new ServiceError("invalid_input", `This change was not saved: ${broken[0]}.`);
+        const log: WriteLog = { at: new Date(opts.clock.now()).toISOString(), collections: touched, ok: false };
+        writes.push(log);
+        if (writes.length > 30) writes.shift();
+        try {
+          log.report = await persistChange({ transport: opts.transport, ids: hydrated.ids, offsetMs: hydrated.offsetMs }, before, draft, touched);
+          log.ok = true;
+        } catch (e) {
+          log.error = e instanceof Error ? e.message : String(e);
+          throw e;
+        }
+        hydrated = { ...hydrated, world: draft, integrity: draftErrors };
+        emit(touched);
+        return result;
+      };
+      const p = queue.then(run, run);
+      queue = p.catch(() => undefined);
+      return p;
+    }
+  };
 
   async function reload(onProgress?: (p: HydrateProgress) => void): Promise<Hydrated> {
     hydrated = await hydrate(opts.transport, { offsetMs: opts.clock.worldOffsetMs, onProgress });
-    const all = Object.keys(hydrated.world) as Array<keyof World>;
-    listeners.forEach((l) => l({ collections: all }));
+    emit(Object.keys(hydrated.world) as CollectionKey[]);
     return hydrated;
   }
 
   return {
     kind: "kissflow",
     masters: mastersReads(store),
-    envelopes: { ...envelopeReads(store), ...refusals("envelopes") },
-    promotions: { ...promotionReads(store), ...refusals("promotions") },
-    execution: { ...executionReads(store), ...refusals("execution") },
+    envelopes: { ...envelopeReads(store), ...envelopeWrites(store) },
+    promotions: { ...promotionReads(store), ...promotionWrites(store) },
+    execution: { ...executionReads(store), ...executionWrites(store) },
     performance: performanceReads(store),
-    claims: { ...claimReads(store), ...refusals("claims") },
-    disputes: { ...disputeReads(store), ...refusals("disputes") },
-    settlements: { ...settlementReads(store), ...refusals("settlements") },
-    claimPacks: { ...claimPackReads(store), ...refusals("claimPacks") },
-    learning: { ...learningReads(store), ...refusals("learning") },
-    agents: { ...agentReads(store), ...refusals("agents") },
-    activity: { ...activityReads(store), ...refusals("activity") },
+    claims: { ...claimReads(store), ...claimWrites(store) },
+    disputes: { ...disputeReads(store), ...disputeWrites(store) },
+    settlements: { ...settlementReads(store), ...settlementWrites(store) },
+    claimPacks: { ...claimPackReads(store), ...claimPackWrites(store) },
+    learning: { ...learningReads(store), ...learningWrites(store) },
+    agents: { ...agentReads(store), ...agentWrites(store) },
+    activity: { ...activityReads(store), ...activityWrites(store) },
     summary: async (scope) => summarize(hydrated.world, nowIso(), scope),
     subscribe(listener) {
       listeners.add(listener);
@@ -90,6 +136,7 @@ export function createKissflowServices(opts: { transport: KfTransport; hydrated:
       await reload();
     },
     connection: () => ({ transport: opts.transport, hydrated }),
+    writeLog: () => [...writes],
     reload,
     debugWorld: () => structuredClone(hydrated.world)
   };

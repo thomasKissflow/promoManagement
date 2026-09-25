@@ -3,7 +3,7 @@
 // module, in the request, or in the built bundle. The built zip never takes this path (the middleware exists only
 // under `vite` serve).
 import type { FlowDef } from "./flows";
-import { pageAll, rowsOf, totalOf, traced, type CallTrace, type KfRow, type KfTransport, type TransportStatus } from "./transport";
+import { kfError, pageAll, rowsOf, totalOf, traced, type CallTrace, type HttpMethod, type KfRow, type KfTransport, type TransportStatus } from "./transport";
 
 /** What the middleware says about itself at /kf-proxy/__status. No key, ever. */
 export interface ProxyStatus {
@@ -22,7 +22,7 @@ export async function connectProxy(opts: { base?: string; fetch?: typeof fetch; 
   const f = opts.fetch ?? globalThis.fetch.bind(globalThis);
   const trace: CallTrace[] = [];
 
-  async function call(method: "GET" | "POST", path: string, body?: unknown): Promise<unknown> {
+  async function call(method: HttpMethod, path: string, body?: unknown): Promise<unknown> {
     const res = await f(`${base}${path}`, { method, headers: { "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
     const textBody = await res.text();
     let parsed: unknown = textBody;
@@ -31,10 +31,7 @@ export async function connectProxy(opts: { base?: string; fetch?: typeof fetch; 
     } catch {
       // not JSON (an HTML error page): keep the text for the message
     }
-    if (!res.ok) {
-      const o = (parsed !== null && typeof parsed === "object" ? parsed : {}) as { error_code?: string; message?: string; error?: string };
-      throw new Error(`${res.status} ${o.error_code ?? ""} ${o.message ?? o.error ?? String(textBody).slice(0, 160)}`.replace(/\s+/g, " ").trim());
-    }
+    if (!res.ok) throw kfError(res.status, parsed !== null && typeof parsed === "object" ? parsed : String(textBody).slice(0, 160));
     return parsed;
   }
 

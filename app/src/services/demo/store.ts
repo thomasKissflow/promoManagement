@@ -23,7 +23,19 @@ interface Snapshot {
   collections: Partial<World>;
 }
 
-export interface DemoStore {
+/**
+ * What the write modules (writes-*.ts) need. The demo store runs a write against its live world; the Kissflow store
+ * (services/kissflow) runs it against a draft, saves the change to Kissflow, reads it back, and only then keeps the draft,
+ * so its write resolves later. The rules in the write modules are the same for both.
+ */
+export interface WriteStore {
+  /** The live world. Callers must not mutate it outside write(). */
+  world(): World;
+  nowIso(): string;
+  write<T>(collections: CollectionKey[], fn: (w: World) => T): T | Promise<T>;
+}
+
+export interface DemoStore extends WriteStore {
   /** The live world. Callers must not mutate it outside write(). */
   world(): World;
   nowIso(): string;

@@ -5,7 +5,7 @@ import { addDays } from "@/lib/time";
 import type { ClaimPacksApi, ClaimsApi, DisputesApi, SettlementsApi } from "../contracts";
 import { undecidedAmount } from "../summary";
 import { copyOf, human, invalid, log, must, mustIso, mustSlaDays, nextNumber, refuse, roundMoney } from "./support";
-import type { DemoStore } from "./store";
+import type { WriteStore } from "./store";
 
 const OPEN = new Set<Dispute["status"]>(["raised", "with_retailer", "responded"]);
 /** A pack still in play (not yet confirmed, paid or withdrawn): a promotion sits in at most one of these. */
@@ -24,7 +24,7 @@ export function settledAmount(w: World, lineId: string): number {
   return w.settlements.filter((st) => st.status !== "reversed").flatMap((st) => st.allocations).filter((a) => a.lineId === lineId).reduce((sum, a) => sum + a.amount, 0);
 }
 
-export function claimWrites(s: DemoStore): Pick<ClaimsApi, "ingestDocument" | "recordMatch" | "decideLine"> {
+export function claimWrites(s: WriteStore): Pick<ClaimsApi, "ingestDocument" | "recordMatch" | "decideLine"> {
   return {
     ingestDocument: async (input, by) =>
       s.write(["claims", "claimLines"], (w) => {
@@ -87,7 +87,7 @@ export function claimWrites(s: DemoStore): Pick<ClaimsApi, "ingestDocument" | "r
   };
 }
 
-export function disputeWrites(s: DemoStore): Omit<DisputesApi, "list" | "get"> {
+export function disputeWrites(s: WriteStore): Omit<DisputesApi, "list" | "get"> {
   const open = (w: World, id: string) => {
     const d = must(w.disputes.find((x) => x.id === id), `Dispute ${id}`);
     if (!OPEN.has(d.status)) refuse(`${d.id} is already closed.`);
@@ -146,7 +146,7 @@ export function disputeWrites(s: DemoStore): Omit<DisputesApi, "list" | "get"> {
   };
 }
 
-export function settlementWrites(s: DemoStore): Omit<SettlementsApi, "list" | "creditNotes"> {
+export function settlementWrites(s: WriteStore): Omit<SettlementsApi, "list" | "creditNotes"> {
   return {
     approve: async (input) =>
       s.write(["settlements", "creditNotes"], (w) => {
@@ -192,7 +192,7 @@ export function settlementWrites(s: DemoStore): Omit<SettlementsApi, "list" | "c
   };
 }
 
-export function claimPackWrites(s: DemoStore): Omit<ClaimPacksApi, "list" | "get" | "payments"> {
+export function claimPackWrites(s: WriteStore): Omit<ClaimPacksApi, "list" | "get" | "payments"> {
   const find = (w: World, id: string) => must(w.claimPacks.find((p) => p.id === id), `Claim pack ${id}`);
   return {
     draft: async (input, by) =>
