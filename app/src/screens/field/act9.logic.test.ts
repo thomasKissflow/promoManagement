@@ -7,7 +7,8 @@ import { DEMO_DESIGN_NOW } from "@/seed/constants";
 import { integrityErrors } from "@/seed/integrity";
 import { buildSeedWorld } from "@/seed/world";
 import { createDemoServices, type DemoServices } from "@/services/demo";
-import { ACT9_PROMOTION_ID, act9State, act9Target, isSimulatedEvidence, isSimulatedVisit, isUsablePhoto, merchandiserFor, nearStore, rangeSize, runSimulation, simulationPlan } from "../shared/fieldActivity.logic";
+import { createDemoClock } from "@/demo/clock";
+import { ACT9_PROMOTION_ID, act9State, act9Target, fastForwardIntoAct9, isSimulatedEvidence, isSimulatedVisit, isUsablePhoto, merchandiserFor, moveClockTo, nearStore, rangeSize, runSimulation, simulationPlan } from "../shared/fieldActivity.logic";
 import { captureInput, captureView, completionChecklist, demoLocation, fixAtCapture, geofenceText, illustrativeChecks, nextVisitId, parseUpdate, skuState, verdictsFrom } from "./capture.logic";
 import { chaseWithUsablePhotos, storeTasks, todayView } from "./today.logic";
 
@@ -206,5 +207,43 @@ describe("Field · Capture at Palmgate Al Barsha", () => {
       ["Palmgate Mirdif", "The window closes in 5 days.", false]
     ]);
     expect(integrityErrors(d.svc.debugWorld())).toEqual([]);
+  });
+});
+
+describe("the shared presenter control (the Act 9 card and the guided demo's Act 9 step)", () => {
+  /** The real demo clock on a fixed real time at the design instant, driving the same services. */
+  function presenterDemo() {
+    const clock = createDemoClock({ designNowIso: DEMO_DESIGN_NOW, realNow: () => Date.parse(DEMO_DESIGN_NOW), storage: memoryStore() });
+    return { clock, svc: createDemoServices({ clock, storage: memoryStore() }) };
+  }
+  it("changes nothing before Ramadan is approved", async () => {
+    const { clock, svc } = presenterDemo();
+    const before = svc.debugWorld().activity.length;
+    expect((await fastForwardIntoAct9(svc, clock)).kind).toBe("not_approved");
+    expect(clock.fastForwardMs()).toBe(0);
+    expect(svc.debugWorld().activity).toHaveLength(before);
+  });
+  it("moves the clock into the window and writes the simulated field activity once", async () => {
+    const { clock, svc } = presenterDemo();
+    await ramadanScheduled(svc);
+    const steps: number[] = [];
+    const outcome = await fastForwardIntoAct9(svc, clock, (done) => steps.push(done));
+    expect(outcome).toMatchObject({ kind: "ran", target: TARGET, result: { photos: 12, visitsPlanned: 14, visitsCompleted: 12, advanced: true } });
+    expect(toDubaiIso(clock.now())).toBe(TARGET);
+    expect(steps.at(-1)).toBe(39);
+    expect(integrityErrors(svc.debugWorld())).toEqual([]);
+    // A second press (the card after the guide, or Previous then Next) writes nothing and keeps the clock.
+    const again = await fastForwardIntoAct9(svc, clock);
+    expect(again.kind).toBe("done");
+    expect(toDubaiIso(clock.now())).toBe(TARGET);
+  });
+  it("resets a leftover fast-forward before landing on the target, but never moves back on the target day", () => {
+    const { clock } = presenterDemo();
+    clock.fastForward(3 * 86_400_000);
+    moveClockTo(clock, TARGET);
+    expect(toDubaiIso(clock.now())).toBe(TARGET);
+    clock.fastForward(60 * 60_000);
+    moveClockTo(clock, TARGET);
+    expect(toDubaiIso(clock.now())).toBe("2027-03-04T11:40:00+04:00");
   });
 });

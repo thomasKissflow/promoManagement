@@ -9,7 +9,7 @@ import { useWorldSlice } from "@/services/hooks";
 import { useDemoClock, useServices } from "@/services/provider";
 import { Button } from "@/ui/Button";
 import { StatusChip } from "@/ui/StatusChip";
-import { act9State, runSimulation, simulationPlan, SIMULATED_LABEL, type SimResult } from "./fieldActivity.logic";
+import { act9State, fastForwardIntoAct9, SIMULATED_LABEL, type SimResult } from "./fieldActivity.logic";
 
 const SIM_KEYS = ["promotions", "stores", "storeVisits", "evidence", "people", "skus", "policies"] as const;
 
@@ -36,19 +36,15 @@ function Card({ className }: { className?: string }) {
   const running = progress !== null && result === null && error === null;
 
   const run = async () => {
-    if (slice.data === undefined || state.kind !== "ready") return;
+    if (state.kind !== "ready") return;
     setError(null);
     setResult(null);
     setProgress({ done: 0, total: state.steps });
     try {
-      // Land on the target instant, unless the demo is already on that day (moving back would put saved work in the future).
-      if (asOf.slice(0, 10) !== state.target.slice(0, 10)) {
-        clock.reset();
-        const delta = Date.parse(state.target) - clock.now();
-        if (delta > 0) clock.fastForward(delta);
-      }
-      const plan = simulationPlan(slice.data, state.promotion, state.target);
-      setResult(await runSimulation(services, state.promotion, plan, (done, total) => setProgress({ done, total })));
+      // The same control the guided demo's Act 9 step presses: move the clock into the window, then write what is missing.
+      const outcome = await fastForwardIntoAct9(services, clock, (done, total) => setProgress({ done, total }));
+      if (outcome.kind === "ran") setResult(outcome.result);
+      else setProgress(null);
     } catch (e) {
       setError(e);
     }

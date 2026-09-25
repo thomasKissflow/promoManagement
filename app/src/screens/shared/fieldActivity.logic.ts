@@ -4,7 +4,8 @@
 import { capturedInWindow, geofenceCheck, isVerified, type LatLng } from "@/domain/engines";
 import type { Actor, Evidence, EvidenceVerdict, Id, Promotion, Store, StoreVisit, World } from "@/domain/types";
 import { hashString } from "@/lib/rng";
-import { addDays, dubaiDayIndex, shiftIso } from "@/lib/time";
+import { addDays, dubaiDayIndex, shiftIso, toDubaiIso } from "@/lib/time";
+import { readCollection } from "@/services/collections";
 import type { EvidenceInput, Services, VisitInput } from "@/services/contracts";
 
 export const ACT9_PROMOTION_ID = "PRM-2027-0007";
@@ -208,3 +209,46 @@ export async function runSimulation(s: Pick<Services, "execution" | "promotions"
   return result;
 }
 
+// ── The presenter control, shared by the Act 9 card and the guided demo ─────
+/** The clock controls the fast-forward needs: the demo clock (tests pass one with a fixed real time). */
+export interface PresenterClock {
+  now(): number;
+  reset(): void;
+  fastForward(ms: number): void;
+}
+
+/** The engines' asOf for a clock: demo "now" floored to the minute, in canonical Dubai form. */
+const asOfFor = (clock: Pick<PresenterClock, "now">) => toDubaiIso(Math.floor(clock.now() / 60_000) * 60_000);
+
+/** Lands the clock on the target instant, unless the demo is already on that day: moving back would put saved work in the future. */
+export function moveClockTo(clock: PresenterClock, target: string): void {
+  if (asOfFor(clock).slice(0, 10) === target.slice(0, 10)) return;
+  clock.reset();
+  const delta = Date.parse(target) - clock.now();
+  if (delta > 0) clock.fastForward(delta);
+}
+
+const SIM_KEYS = ["promotions", "stores", "storeVisits", "evidence", "people", "skus", "policies"] as const;
+
+/** The collections the simulation reads, fresh through the services (never a cached slice). */
+export async function readSimWorld(s: Services): Promise<SimWorld> {
+  const entries = await Promise.all(SIM_KEYS.map(async (k) => [k, await readCollection(s, k)] as const));
+  return Object.fromEntries(entries) as SimWorld;
+}
+
+/** What one press did: moved and wrote, or the state that stopped it (nothing changed). */
+export type Act9Outcome = { kind: "ran"; promotion: Promotion; target: string; result: SimResult } | Exclude<Act9State, { kind: "ready" }>;
+
+/**
+ * The whole Act 9 control, used by the presenter card on Today and Execution and by the guided demo's Act 9 step. When
+ * Ramadan is approved it moves the demo clock into the window and writes the simulated field activity, once; otherwise
+ * (not approved yet, already there, window over) it changes nothing and says why.
+ */
+export async function fastForwardIntoAct9(s: Services, clock: PresenterClock, onStep?: (done: number, total: number) => void): Promise<Act9Outcome> {
+  const w = await readSimWorld(s);
+  const state = act9State(w, asOfFor(clock));
+  if (state.kind !== "ready") return state;
+  moveClockTo(clock, state.target);
+  const result = await runSimulation(s, state.promotion, simulationPlan(w, state.promotion, state.target), onStep);
+  return { kind: "ran", promotion: state.promotion, target: state.target, result };
+}
