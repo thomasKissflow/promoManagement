@@ -1,0 +1,153 @@
+import { useId, useState } from "react";
+import { Link } from "react-router-dom";
+import { CheckCheck, Send } from "lucide-react";
+import { ROLE_PERSON } from "@/app/identity";
+import type { DisputeReason, RoleKey } from "@/domain/types";
+import { formatAed, formatDateTime } from "@/lib/format";
+import { Button } from "@/ui/Button";
+import { StatusChip } from "@/ui/StatusChip";
+import { DISPUTE_REASON_LABEL } from "../shared/labels";
+import { recordHref } from "../shared/links";
+import { SavedNote } from "../shared/SavedNote";
+import { useWrite } from "../shared/useWrite";
+import type { PackView } from "./claimPack.logic";
+
+const input = "h-11 w-full rounded-control border border-border bg-bg px-2 text-sm sm:h-8";
+
+function Submit({ v }: { v: PackView }) {
+  const write = useWrite((s, amount: number) => s.claimPacks.submit(v.pack.id, { byPersonId: ROLE_PERSON.claims, amount }));
+  return (
+    <div className="space-y-2">
+      <p className="text-sm">
+        Submitting fixes the amount at <span className="font-medium tabular-nums">{formatAed(v.live.amount)}</span>, the settled spend computed now, and sends the pack to {v.principalName}.
+      </p>
+      {v.openLineDisputes.length > 0 && <p className="text-sm text-attention-ink">{v.openLineDisputes.length} disputes on these promotions are still open; their lines are not in the amount.</p>}
+      {v.submit.reason !== null && <p className="text-sm text-critical-ink">{v.submit.reason}</p>}
+      <div className="flex flex-wrap items-center gap-2">
+        <Button variant="primary" icon={<Send />} disabled={!v.submit.allowed} loading={write.pending} onClick={() => void write.run(v.live.amount).catch(() => undefined)}>
+          Submit to {v.principalName} · {formatAed(v.live.amount)}
+        </Button>
+        <SavedNote saved={write.saved} error={write.error} />
+      </div>
+    </div>
+  );
+}
+
+function ConfirmOrDispute({ v }: { v: PackView }) {
+  const ids = { amount: useId(), reason: useId(), body: useId() };
+  const [disputing, setDisputing] = useState(false);
+  const [amount, setAmount] = useState("");
+  const [reason, setReason] = useState<DisputeReason>("missing_evidence");
+  const [body, setBody] = useState("");
+  const confirm = useWrite((s, _: void) => s.claimPacks.confirm(v.pack.id, { byPersonId: ROLE_PERSON.principal }));
+  const dispute = useWrite((s, a: number) => s.claimPacks.dispute(v.pack.id, { byPersonId: ROLE_PERSON.principal, amount: a, reason, body, slaDays: v.slaDays }));
+  const a = Number(amount) || 0;
+  const valid = a > 0 && a <= v.amount && body.trim() !== "";
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <Button variant="primary" icon={<CheckCheck />} className="min-h-11 sm:min-h-8" loading={confirm.pending} onClick={() => void confirm.run(undefined).catch(() => undefined)}>
+          Confirm {formatAed(v.amount)}
+        </Button>
+        <Button className="min-h-11 sm:min-h-8" onClick={() => setDisputing(!disputing)} aria-expanded={disputing}>
+          Dispute part of it
+        </Button>
+        <SavedNote saved={confirm.saved} error={confirm.error} />
+      </div>
+      {disputing && (
+        <div className="space-y-2 rounded-panel border border-border p-3">
+          <label htmlFor={ids.amount} className="block text-sm font-medium">
+            Amount you dispute (AED)
+          </label>
+          <input id={ids.amount} inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d]/g, ""))} className={input} />
+          <label htmlFor={ids.reason} className="block text-sm font-medium">
+            Reason
+          </label>
+          <select id={ids.reason} value={reason} onChange={(e) => setReason(e.target.value as DisputeReason)} className={input}>
+            {(["missing_evidence", "over_claim", "not_in_plan", "price_mismatch", "duplicate"] as const).map((r) => (
+              <option key={r} value={r}>
+                {DISPUTE_REASON_LABEL[r]}
+              </option>
+            ))}
+          </select>
+          <label htmlFor={ids.body} className="block text-sm font-medium">
+            What is wrong
+          </label>
+          <textarea id={ids.body} value={body} onChange={(e) => setBody(e.target.value)} rows={3} className="w-full rounded-control border border-border bg-bg p-2 text-sm" />
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="danger" disabled={!valid} loading={dispute.pending} onClick={() => void dispute.run(a).catch(() => undefined)}>
+              Send the dispute
+            </Button>
+            <SavedNote saved={dispute.saved} error={dispute.error} />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function RecordPayment({ v }: { v: PackView }) {
+  const ids = { ref: useId(), file: useId() };
+  const [reference, setReference] = useState("");
+  const [file, setFile] = useState("");
+  const write = useWrite((s, _: void) => s.claimPacks.recordPayment(v.pack.id, { byPersonId: ROLE_PERSON.principal, amount: v.amount, reference, proofDocumentName: file }));
+  return (
+    <div className="space-y-2">
+      <p className="text-sm">Record the payment of {formatAed(v.amount)} against statement {v.pack.statementNo}.</p>
+      <label htmlFor={ids.ref} className="block text-sm font-medium">
+        Payment reference
+      </label>
+      <input id={ids.ref} value={reference} onChange={(e) => setReference(e.target.value)} className={input} />
+      <label htmlFor={ids.file} className="block text-sm font-medium">
+        Payment proof
+      </label>
+      <input id={ids.file} type="file" accept=".pdf,image/*" onChange={(e) => setFile(e.target.files?.[0]?.name ?? "")} className="block w-full text-sm file:me-2 file:h-9 file:rounded-control file:border file:border-border file:bg-bg file:px-3" />
+      <p className="text-xs text-muted">Demo data: only the file name is kept.</p>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button variant="primary" disabled={reference.trim() === "" || file === ""} loading={write.pending} onClick={() => void write.run(undefined).catch(() => undefined)}>
+          Record payment
+        </Button>
+        <SavedNote saved={write.saved} error={write.error} />
+      </div>
+    </div>
+  );
+}
+
+/** What each side can do with the pack now: the analyst submits a draft; the brand owner confirms or disputes, then pays. */
+export function PackActions({ v, role }: { v: PackView; role: RoleKey }) {
+  const s = v.pack.status;
+  if (role === "claims" && s === "draft") return <Submit v={v} />;
+  if (role === "principal" && s === "submitted") return <ConfirmOrDispute v={v} />;
+  if (role === "principal" && s === "confirmed") return <RecordPayment v={v} />;
+  if (s === "paid" && v.payment !== null) {
+    return (
+      <p className="flex flex-wrap items-center gap-2 text-sm">
+        <StatusChip tone="proof">Paid</StatusChip> {formatAed(v.payment.amount)} · reference <span className="font-mono text-xs">{v.payment.reference}</span> · {formatDateTime(v.payment.paidAt)} · proof {v.payment.proofDocumentName}
+      </p>
+    );
+  }
+  if (s === "disputed") {
+    const d = v.packDisputes.find((x) => x.status !== "resolved" && x.status !== "written_off");
+    const href = d === undefined ? null : recordHref(role, "dispute", d.id);
+    return (
+      <p className="text-sm">
+        {v.principalName} disputed part of this pack. It stays the live pack for its promotions until the dispute is settled
+        {d !== undefined && href !== null ? (
+          <>
+            {" "}
+            (
+            <Link to={href} className="font-mono text-xs text-primary hover:underline">
+              {d.id}
+            </Link>
+            )
+          </>
+        ) : null}
+        .
+      </p>
+    );
+  }
+  if (s === "submitted") return <p className="text-sm text-muted">With {v.principalName} for confirmation.</p>;
+  if (s === "confirmed") return <p className="text-sm text-muted">Confirmed by {v.principalName}; payment is recorded when it arrives.</p>;
+  if (s === "draft") return <p className="text-sm text-muted">A draft: the Claims Analyst submits it.</p>;
+  return <p className="text-sm text-muted">Withdrawn.</p>;
+}
