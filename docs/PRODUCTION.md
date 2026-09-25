@@ -179,8 +179,24 @@ maths below, not a measured or sourced usage figure):
 - **Total, this assumption:** **≈$5/month in 2026, ≈$10/month in 2027** at list price — a small number
   against any real production budget at this volume.
 
-**Not included in the above** (no measured basis exists yet): voice (Gemini Live, Phase 10 was scoped as
-optional and wasn't built); usage on the two native IDP/Gemini "showcase" connectors, if built in the builder
+**Final pass** (`npm run ai:check`, 26 Sep 2026: 15 of 15 ok, 33.5 s in total, 10,122 input and 3,208 output tokens,
+≈$0.020 for the whole pass of 15 calls). The six new calls:
+
+| Feature | Latency | Tokens in / out | Cost |
+|---|---|---|---|
+| F1 · Why this forecast range | 2.0 s | 879 / 154 | $0.0012 |
+| G6 · Budget Guardian's explanation | 1.6 s | 572 / 78 | $0.0007 |
+| F2 · Funds risk explanation | 1.5 s | 527 / 56 | $0.0006 |
+| F6 · Photo check on a partner's photo (image in) | 2.0 s | 1,273 / 115 | $0.0014 |
+| F12 · Voice update, a 3.7 s spoken clip (16 kHz WAV, 119 KB) | 2.6 s | 367 / 66 | $0.0005 |
+| F12 · Voice update, the same sentence typed | 1.9 s | 277 / 62 | $0.0004 |
+
+Voice is a recorded clip sent to `generateContent`, not Gemini Live: at about $0.0005 an update, 20 merchandisers ×
+10 updates a working day × ~22 days ≈ 4,400 updates ≈ **$2.20/month** at 2026 list price (a stated assumption, like
+the ones above).
+
+**Not included in the above** (no measured basis exists yet): Gemini Live streaming (out of scope; the recorded clip
+covers Act 9); usage on the two native IDP/Gemini "showcase" connectors, if built in the builder
 under Thomas's own connector keys (separate Google Cloud billing, outside this app's meter); and any volume
 well past the stated assumption — the relationship above is linear in claims and questions, so re-run the
 same maths at your own numbers.

@@ -1,7 +1,11 @@
-// npm run ai:check: calls every Phase 7 AI feature once through the /ai-proxy dev middleware (a Vite dev server started
-// here, so the key stays server-side) on the seed world's own facts, and prints latency, tokens and the estimated cost.
+// npm run ai:check: calls every AI feature once through the /ai-proxy dev middleware (a Vite dev server started here, so
+// the key stays server-side) on the seed world's own facts, and prints latency, tokens and the estimated cost. The final
+// pass adds F1, G6, F2, the partner photo check and the voice update: a short clip of the story sentence spoken by macOS
+// `say` (16 kHz mono WAV, the format the Capture screen's recorder sends), and the same sentence typed.
 // Manual: it spends real tokens (a few US cents). Never prints the key.
-import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { createServer } from "vite";
 import { AI_MODEL, AI_PRICE_USD_PER_MTOK, type AiFeature } from "@/ai/config";
@@ -9,6 +13,7 @@ import { checkReading } from "@/ai/features";
 import { proxyTransport, type AiPrompt } from "@/ai/gemini";
 import { formatUsd } from "@/ai/meter";
 import { runAi } from "@/ai/runtime";
+import { voiceUpdatePrompt, type VoiceUpdate } from "@/ai/voice";
 import { memoryStore } from "@/lib/storage";
 import { DEMO_DESIGN_NOW } from "@/seed/constants";
 import { buildSeedWorld } from "@/seed/world";
@@ -17,8 +22,11 @@ import { claimRecordView } from "@/screens/claims/claimRecord.logic";
 import { draftDispute } from "@/screens/claims/dispute.logic";
 import { packView } from "@/screens/packs/claimPack.logic";
 import {
-  approvalBriefSpec, claimReaderSpec, disputeLetterSpec, matchExplanationSpec, packNarrativeSpec, photoCheckSpec, photoExpect, plannerRationaleSpec, readingNote, reviewVerdictSpec, termsTranslationSpec
+  approvalBriefSpec, claimReaderSpec, disputeLetterSpec, forecastExplanationSpec, fundsRiskNoteSpec, guardianNoteSpec, matchExplanationSpec, packNarrativeSpec, partnerPhotoSpec, photoCheckSpec, photoExpect, plannerRationaleSpec, readingNote,
+  reviewVerdictSpec, termsTranslationSpec
 } from "@/screens/shared/aiFacts.logic";
+import { voiceToUpdate } from "@/screens/field/capture.logic";
+import { builderView } from "@/screens/trade/builder.logic";
 import { termsDocument } from "@/screens/shared/terms.logic";
 import { reviewView } from "@/screens/trade/reviews.logic";
 
@@ -38,6 +46,23 @@ const decision = must(decisionsView(w, "PRM-2027-0007", "ps-tariq", NOW).selecte
 const rec = must(w.nextCycleRecommendations.find((r) => r.createdPromotionId === "PRM-2027-0007"), "recommendation");
 const shortName = (id: string) => w.mechanics.find((m) => m.id === id)?.shortName ?? id;
 const expect = must(photoExpect("Palmgate Al Barsha", w.skus.filter((s) => s.brandId === "br-halden-chill"), "sku-hc-or15", 5), "photo expectation");
+const builder = must(builderView(w, "PRM-2027-0007", NOW), "Ramadan builder view");
+const proposal = must(builder.budget.proposal, "Guardian proposal");
+const STORY = "Price tag is wrong, store manager will fix by 4 pm";
+const VOICE_CTX = { storeName: "Palmgate Al Barsha", promotionName: "Ramadan Hydration 2027" };
+/** The story sentence spoken by macOS `say`, as 16 kHz mono 16-bit WAV (what the recorder sends). */
+function spokenStory(): { mimeType: string; base64: string; bytes: number } {
+  const file = path.join(mkdtempSync(path.join(tmpdir(), "pg-voice-")), "story.wav");
+  execFileSync("say", ["-o", file, "--file-format=WAVE", "--data-format=LEI16@16000", STORY]);
+  const buf = readFileSync(file);
+  return { mimeType: "audio/wav", base64: buf.toString("base64"), bytes: buf.length };
+}
+const clip = spokenStory();
+const showVoice = (v: unknown) => {
+  const u = v as VoiceUpdate;
+  const d = voiceToUpdate(u, "2027-03-04T10:20:00+04:00");
+  return `heard "${u.transcript}" → issue ${u.issue ?? "none"}, fixBy ${u.fixBy ?? "none"}, note "${u.note}" → code: exception ${d.issue ?? "none"}, owner ${d.owner ?? "none"}, due ${d.dueAt ?? "none"}`;
+};
 
 const checks: Array<{ feature: AiFeature; label: string; prompt: AiPrompt<unknown>; show: (v: unknown) => string }> = [
   {
@@ -56,7 +81,22 @@ const checks: Array<{ feature: AiFeature; label: string; prompt: AiPrompt<unknow
   },
   { feature: "approvalBrief", label: "Approval brief (Ramadan Hydration 2027)", prompt: approvalBriefSpec(decision.facts, decision.forecast, decision.brief).prompt() as AiPrompt<unknown>, show: (v) => JSON.stringify(v).slice(0, 240) },
   { feature: "termsTranslator", label: "Trade terms in Arabic", prompt: termsTranslationSpec(must(termsDocument(w, "PRM-2027-0007"), "terms")).prompt() as AiPrompt<unknown>, show: (v) => JSON.stringify(v).slice(0, 200) },
-  { feature: "photoCheck", label: "Shelf photo check (Al Barsha PNG)", prompt: photoCheckSpec({ mimeType: "image/png", base64: b64("samples/shelf-al-barsha-illustrative.png") }, expect) as AiPrompt<unknown>, show: (v) => JSON.stringify(v) }
+  { feature: "photoCheck", label: "Shelf photo check (Al Barsha PNG)", prompt: photoCheckSpec({ mimeType: "image/png", base64: b64("samples/shelf-al-barsha-illustrative.png") }, expect) as AiPrompt<unknown>, show: (v) => JSON.stringify(v) },
+  // Final pass
+  { feature: "forecastExplainer", label: "F1 · Why this forecast range", prompt: forecastExplanationSpec(builder.promotion.name, builder.forecast).prompt(), show: (v) => (v as { text: string }).text },
+  {
+    feature: "guardianNote", label: "G6 · Budget Guardian's explanation",
+    prompt: guardianNoteSpec({ planName: builder.promotion.name, pctWithPlan: builder.budget.pct, reasons: builder.budget.guardian.reasons, maxLineCutShare: Number(builder.budget.guardian.policyApplied.maxLineCutShare ?? 0.6), proposal }).prompt(),
+    show: (v) => (v as { text: string }).text
+  },
+  { feature: "fundsRiskNote", label: "F2 · Funds risk explanation", prompt: fundsRiskNoteSpec(decision.facts.risk, decision.facts.banner).prompt(), show: (v) => (v as { text: string }).text },
+  {
+    feature: "partnerPhotoCheck", label: "F6 · Partner photo check (PNG)",
+    prompt: partnerPhotoSpec({ mimeType: "image/png", base64: b64("samples/shelf-al-barsha-illustrative.png") }, { storeName: "Palmgate Motor City", skuNames: expect.skuNames }) as AiPrompt<unknown>,
+    show: (v) => JSON.stringify(v)
+  },
+  { feature: "voiceUpdate", label: `F12 · Voice update (say WAV, ${Math.round(clip.bytes / 1024)} KB)`, prompt: voiceUpdatePrompt({ audio: clip }, VOICE_CTX) as AiPrompt<unknown>, show: showVoice },
+  { feature: "voiceUpdate", label: "F12 · Voice update (typed text)", prompt: voiceUpdatePrompt({ text: STORY }, VOICE_CTX) as AiPrompt<unknown>, show: showVoice }
 ];
 
 const server = await createServer({ configFile: path.join(root, "vite.config.ts"), server: { port: Number(process.env.AI_CHECK_PORT ?? 5198), strictPort: false }, logLevel: "error" });
