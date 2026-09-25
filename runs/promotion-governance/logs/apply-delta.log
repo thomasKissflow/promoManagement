@@ -1,0 +1,34 @@
+10:43:35 IR gates: 0 problem(s); 34 new field(s) on 14 flow(s); 2 list op(s)
+10:43:35 rebuild: base == live manifest for 37/37 flows; 14 flow(s) change: PG_Retail_Partner_A00, PG_Mechanic_A00, PG_Support_Envelope_A00, PG_Envelope_Request_A00, PG_Promotion_A00, PG_Promotion_Line_A00, PG_Store_Readiness_A00, PG_Store_Visit_A00, PG_Evidence_A00, PG_Claim_Line_A00, PG_Settlement_A00, PG_Dispute_A00, PG_Agent_Run_A00, PG_AI_Output_A00
+10:43:35   PG_Retail_Partner_A00      +2 entities {"Column":1,"Field":1}; 2 grown
+10:43:35   PG_Mechanic_A00            +2 entities {"Column":1,"Field":1}; 2 grown
+10:43:35   PG_Support_Envelope_A00    +2 entities {"Column":1,"Field":1}; 2 grown
+10:43:35   PG_Envelope_Request_A00    +13 entities {"Row":1,"Column":2,"Field":2,"Permission":8}; 6 grown
+10:43:35   PG_Promotion_A00           +110 entities {"Row":5,"Column":7,"Field":7,"Permission":91}; 17 grown
+10:43:35   PG_Promotion_Line_A00      +5 entities {"Row":1,"Column":2,"Field":2}; 2 grown
+10:43:35   PG_Store_Readiness_A00     +5 entities {"Row":1,"Column":2,"Field":2}; 2 grown
+10:43:35   PG_Store_Visit_A00         +15 entities {"Row":5,"Column":5,"Field":5}; 2 grown
+10:43:35   PG_Evidence_A00            +5 entities {"Column":2,"Row":1,"Field":2}; 3 grown
+10:43:35   PG_Claim_Line_A00          +14 entities {"Row":4,"Column":5,"Field":5}; 2 grown
+10:43:35   PG_Settlement_A00          +3 entities {"Row":1,"Column":1,"Field":1}; 2 grown
+10:43:35   PG_Dispute_A00             +6 entities {"Row":2,"Column":2,"Field":2}; 2 grown
+10:43:35   PG_Agent_Run_A00           +6 entities {"Row":2,"Column":2,"Field":2}; 2 grown
+10:43:35   PG_AI_Output_A00           +2 entities {"Column":1,"Field":1}; 2 grown
+10:43:47 list PG Issue Type (PG_Issue_Type_A00): written
+10:44:02 list PG AI State (PG_AI_State_A00): written
+10:44:17 flow PG_Retail_Partner_A00: draft 200, publish 200, new fields 1/1 in model, 1 resolved
+10:44:32 flow PG_Mechanic_A00: draft 200, publish 200, new fields 1/1 in model, 1 resolved
+10:44:47 flow PG_Support_Envelope_A00: draft 200, publish 200, new fields 1/1 in model, 1 resolved
+10:45:02 flow PG_Promotion_Line_A00: draft 200, publish 200, new fields 2/2 in model, 2 resolved
+10:45:17 flow PG_Store_Readiness_A00: draft 200, publish 200, new fields 2/2 in model, 2 resolved
+10:45:32 flow PG_Store_Visit_A00: draft 200, publish 200, new fields 5/5 in model, 5 resolved
+10:45:47 flow PG_Evidence_A00: draft 200, publish 200, new fields 2/2 in model, 2 resolved
+10:46:02 flow PG_Claim_Line_A00: draft 200, publish 200, new fields 5/5 in model, 5 resolved
+10:46:17 flow PG_Settlement_A00: draft 200, publish 200, new fields 1/1 in model, 1 resolved
+10:46:32 flow PG_Agent_Run_A00: draft 200, publish 200, new fields 2/2 in model, 2 resolved
+10:46:47 flow PG_AI_Output_A00: draft 200, publish 200, new fields 1/1 in model, 1 resolved
+10:47:02 flow PG_Dispute_A00: draft 200, publish 200, new fields 2/2 in model, 2 resolved
+10:47:29 flow PG_Envelope_Request_A00: draft 200, publish 200, new fields 2/2 in model, 2 resolved, C3 93/93 linked
+10:47:56 flow PG_Promotion_A00: draft 200, publish 200, new fields 7/7 in model, 7 resolved, C3 1184/1184 linked
+10:47:56 applied OK — 88 request(s), 0 challenge(s)
+exit 0

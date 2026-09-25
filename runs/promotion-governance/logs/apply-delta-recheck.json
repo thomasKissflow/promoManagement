@@ -1,0 +1,618 @@
+{
+ "mode": "dry-run",
+ "startedAt": "2026-09-25T10:53:26.721Z",
+ "app": "Promotion_Management_POC_A00",
+ "baseRef": "4d2ee72",
+ "ir": "runs/current/app-spec.json",
+ "gap": 3000,
+ "ok": true,
+ "steps": {
+  "irGates": {
+   "problems": [],
+   "fieldAdds": [
+    {
+     "flow": "PG Retail Partner",
+     "fields": [
+      "Retail_Group:Text"
+     ]
+    },
+    {
+     "flow": "PG Mechanic",
+     "fields": [
+      "Short_Name:Text"
+     ]
+    },
+    {
+     "flow": "PG Support Envelope",
+     "fields": [
+      "Brand_Codes:Text"
+     ]
+    },
+    {
+     "flow": "PG Envelope Request",
+     "fields": [
+      "Request_Reference:Text [Request]",
+      "Brand_Codes:Text [Request]"
+     ]
+    },
+    {
+     "flow": "PG Promotion",
+     "fields": [
+      "Store_Codes:Textarea [Plan]",
+      "On_Hold:Boolean [Plan]",
+      "Held_By:Text [Plan]",
+      "Held_At:DateTime [Plan]",
+      "Hold_Reason:Textarea [Plan]",
+      "Requested_Spend:Number [Routing]",
+      "Terms_Generated_At:DateTime [Terms]"
+     ]
+    },
+    {
+     "flow": "PG Promotion Line",
+     "fields": [
+      "Unit_Rate:Number",
+      "Target_Quantity:Number"
+     ]
+    },
+    {
+     "flow": "PG Store Readiness",
+     "fields": [
+      "Stock_Checked_At:DateTime",
+      "Received_At:DateTime"
+     ]
+    },
+    {
+     "flow": "PG Store Visit",
+     "fields": [
+      "Scheduled_For:DateTime",
+      "Checklist_JSON:Textarea",
+      "Issue_Owner:Text",
+      "Updates_JSON:Textarea",
+      "Nudges_JSON:Textarea"
+     ]
+    },
+    {
+     "flow": "PG Evidence",
+     "fields": [
+      "Check_Source:Select <PG AI Tag>",
+      "Illustration_JSON:Textarea"
+     ]
+    },
+    {
+     "flow": "PG Claim Line",
+     "fields": [
+      "Retailer_Line_Reference:Text",
+      "Promotion_Line_Refs:Textarea",
+      "Store_Codes:Textarea",
+      "Period_From:Date",
+      "Period_To:Date"
+     ]
+    },
+    {
+     "flow": "PG Settlement",
+     "fields": [
+      "Allocations_JSON:Textarea"
+     ]
+    },
+    {
+     "flow": "PG Dispute",
+     "fields": [
+      "Store_Codes:Textarea",
+      "Thread_JSON:Textarea"
+     ]
+    },
+    {
+     "flow": "PG Agent Run",
+     "fields": [
+      "Tokens_Total:Number",
+      "Records_Touched_JSON:Textarea"
+     ]
+    },
+    {
+     "flow": "PG AI Output",
+     "fields": [
+      "AI_State:Select <PG AI State>"
+     ]
+    }
+   ],
+   "listOps": [
+    {
+     "list": "PG Issue Type",
+     "op": "append",
+     "add": [
+      "Missing SKUs"
+     ],
+     "items": [
+      "None",
+      "Price Tag",
+      "Missing Display",
+      "Out of Stock",
+      "Planogram",
+      "Other",
+      "Missing SKUs"
+     ],
+     "gen": "PG_Issue_Type_A00"
+    },
+    {
+     "list": "PG AI State",
+     "op": "create",
+     "items": [
+      "Ready",
+      "Preview",
+      "Stale",
+      "Unavailable"
+     ],
+     "gen": "PG_AI_State_A00"
+    }
+   ]
+  },
+  "rebuild": {
+   "flows": 37,
+   "baseMatchesManifest": true,
+   "baseMismatch": [],
+   "changed": [
+    "PG_Retail_Partner_A00",
+    "PG_Mechanic_A00",
+    "PG_Support_Envelope_A00",
+    "PG_Envelope_Request_A00",
+    "PG_Promotion_A00",
+    "PG_Promotion_Line_A00",
+    "PG_Store_Readiness_A00",
+    "PG_Store_Visit_A00",
+    "PG_Evidence_A00",
+    "PG_Claim_Line_A00",
+    "PG_Settlement_A00",
+    "PG_Dispute_A00",
+    "PG_Agent_Run_A00",
+    "PG_AI_Output_A00"
+   ],
+   "caseflowChanged": [],
+   "alreadyApplied": [
+    "PG_Retail_Partner_A00",
+    "PG_Mechanic_A00",
+    "PG_Support_Envelope_A00",
+    "PG_Envelope_Request_A00",
+    "PG_Promotion_A00",
+    "PG_Promotion_Line_A00",
+    "PG_Store_Readiness_A00",
+    "PG_Store_Visit_A00",
+    "PG_Evidence_A00",
+    "PG_Claim_Line_A00",
+    "PG_Settlement_A00",
+    "PG_Dispute_A00",
+    "PG_Agent_Run_A00",
+    "PG_AI_Output_A00"
+   ]
+  },
+  "entityDiff": [
+   {
+    "flow": "PG_Retail_Partner_A00",
+    "type": "form",
+    "added": 2,
+    "addedByKind": {
+     "Column": 1,
+     "Field": 1
+    },
+    "changed": [
+     "Model PG_Retail_Partner_A00: Model::Field+1",
+     "Row Row_4uh3jx: Row::Column+1"
+    ],
+    "refused": []
+   },
+   {
+    "flow": "PG_Mechanic_A00",
+    "type": "form",
+    "added": 2,
+    "addedByKind": {
+     "Column": 1,
+     "Field": 1
+    },
+    "changed": [
+     "Model PG_Mechanic_A00: Model::Field+1",
+     "Row Row_10v88on: Row::Column+1"
+    ],
+    "refused": []
+   },
+   {
+    "flow": "PG_Support_Envelope_A00",
+    "type": "form",
+    "added": 2,
+    "addedByKind": {
+     "Column": 1,
+     "Field": 1
+    },
+    "changed": [
+     "Model PG_Support_Envelope_A00: Model::Field+1",
+     "Row Row_4vzu93: Row::Column+1"
+    ],
+    "refused": []
+   },
+   {
+    "flow": "PG_Envelope_Request_A00",
+    "type": "process",
+    "added": 13,
+    "addedByKind": {
+     "Row": 1,
+     "Column": 2,
+     "Field": 2,
+     "Permission": 8
+    },
+    "changed": [
+     "Model PG_Envelope_Request_A00: Model::Field+2",
+     "Column Column_u6vi6e: Column::Row+1",
+     "Activity Activity_1gu1flw: Activity::Permission+2",
+     "Activity Activity_vm66pu: Activity::Permission+2",
+     "Activity Activity_1shi0j1: Activity::Permission+2",
+     "Activity Activity_urtkt1: Activity::Permission+2"
+    ],
+    "refused": []
+   },
+   {
+    "flow": "PG_Promotion_A00",
+    "type": "process",
+    "added": 110,
+    "addedByKind": {
+     "Row": 5,
+     "Column": 7,
+     "Field": 7,
+     "Permission": 91
+    },
+    "changed": [
+     "Model PG_Promotion_A00: Model::Field+7",
+     "Column Column_1w3t0a2: Column::Row+4",
+     "Column Column_1w3t0a3: Column::Row+1",
+     "Row Row_1w3ry0c: Row::Column+1",
+     "Activity Activity_elmtkc: Activity::Permission+7",
+     "Activity Activity_w7yvqu: Activity::Permission+7",
+     "Activity Activity_1rh7gsx: Activity::Permission+7",
+     "Activity Activity_18kuk5o: Activity::Permission+7",
+     "Activity Activity_1u04dlt: Activity::Permission+7",
+     "Activity Activity_kvugqy: Activity::Permission+7",
+     "Activity Activity_1edj62m: Activity::Permission+7",
+     "Activity Activity_kdh7xq: Activity::Permission+7",
+     "Activity Activity_180i8ri: Activity::Permission+7",
+     "Activity Activity_dm6nhs: Activity::Permission+7",
+     "Activity Activity_1r008e2: Activity::Permission+7",
+     "Activity Activity_1ojjjri: Activity::Permission+7",
+     "Activity Activity_1eyu7jq: Activity::Permission+7"
+    ],
+    "refused": []
+   },
+   {
+    "flow": "PG_Promotion_Line_A00",
+    "type": "form",
+    "added": 5,
+    "addedByKind": {
+     "Row": 1,
+     "Column": 2,
+     "Field": 2
+    },
+    "changed": [
+     "Model PG_Promotion_Line_A00: Model::Field+2",
+     "Column Column_9gtzfy: Column::Row+1"
+    ],
+    "refused": []
+   },
+   {
+    "flow": "PG_Store_Readiness_A00",
+    "type": "form",
+    "added": 5,
+    "addedByKind": {
+     "Row": 1,
+     "Column": 2,
+     "Field": 2
+    },
+    "changed": [
+     "Model PG_Store_Readiness_A00: Model::Field+2",
+     "Column Column_m9vhbe: Column::Row+1"
+    ],
+    "refused": []
+   },
+   {
+    "flow": "PG_Store_Visit_A00",
+    "type": "form",
+    "added": 15,
+    "addedByKind": {
+     "Row": 5,
+     "Column": 5,
+     "Field": 5
+    },
+    "changed": [
+     "Model PG_Store_Visit_A00: Model::Field+5",
+     "Column Column_5wcfjv: Column::Row+5"
+    ],
+    "refused": []
+   },
+   {
+    "flow": "PG_Evidence_A00",
+    "type": "form",
+    "added": 5,
+    "addedByKind": {
+     "Column": 2,
+     "Row": 1,
+     "Field": 2
+    },
+    "changed": [
+     "Model PG_Evidence_A00: Model::Field+2",
+     "Column Column_1jycf1f: Column::Row+1",
+     "Row Row_1yofxxu: Row::Column+1"
+    ],
+    "refused": []
+   },
+   {
+    "flow": "PG_Claim_Line_A00",
+    "type": "form",
+    "added": 14,
+    "addedByKind": {
+     "Row": 4,
+     "Column": 5,
+     "Field": 5
+    },
+    "changed": [
+     "Model PG_Claim_Line_A00: Model::Field+5",
+     "Column Column_1sqkk31: Column::Row+4"
+    ],
+    "refused": []
+   },
+   {
+    "flow": "PG_Settlement_A00",
+    "type": "form",
+    "added": 3,
+    "addedByKind": {
+     "Row": 1,
+     "Column": 1,
+     "Field": 1
+    },
+    "changed": [
+     "Model PG_Settlement_A00: Model::Field+1",
+     "Column Column_nm69wl: Column::Row+1"
+    ],
+    "refused": []
+   },
+   {
+    "flow": "PG_Dispute_A00",
+    "type": "case",
+    "added": 6,
+    "addedByKind": {
+     "Row": 2,
+     "Column": 2,
+     "Field": 2
+    },
+    "changed": [
+     "Model PG_Dispute_A00: Model::Field+2",
+     "Column Column_3dswou: Column::Row+2"
+    ],
+    "refused": []
+   },
+   {
+    "flow": "PG_Agent_Run_A00",
+    "type": "form",
+    "added": 6,
+    "addedByKind": {
+     "Row": 2,
+     "Column": 2,
+     "Field": 2
+    },
+    "changed": [
+     "Model PG_Agent_Run_A00: Model::Field+2",
+     "Column Column_gl04cj: Column::Row+2"
+    ],
+    "refused": []
+   },
+   {
+    "flow": "PG_AI_Output_A00",
+    "type": "form",
+    "added": 2,
+    "addedByKind": {
+     "Column": 1,
+     "Field": 1
+    },
+    "changed": [
+     "Model PG_AI_Output_A00: Model::Field+1",
+     "Row Row_1lf3x7r: Row::Column+1"
+    ],
+    "refused": []
+   }
+  ],
+  "lists": [
+   {
+    "list": "PG Issue Type",
+    "op": "append",
+    "id": "PG_Issue_Type_A00",
+    "liveBefore": 7,
+    "action": "already",
+    "ok": true
+   },
+   {
+    "list": "PG AI State",
+    "op": "create",
+    "id": "PG_AI_State_A00",
+    "liveBefore": 4,
+    "action": "already",
+    "ok": true
+   }
+  ],
+  "flows": [
+   {
+    "flow": "PG_Retail_Partner_A00",
+    "type": "form",
+    "conflicts": [],
+    "dangling": [],
+    "hygiene": [],
+    "newFields": [
+     "Retail_Group"
+    ],
+    "draft": "already merged"
+   },
+   {
+    "flow": "PG_Mechanic_A00",
+    "type": "form",
+    "conflicts": [],
+    "dangling": [],
+    "hygiene": [],
+    "newFields": [
+     "Short_Name"
+    ],
+    "draft": "already merged"
+   },
+   {
+    "flow": "PG_Support_Envelope_A00",
+    "type": "form",
+    "conflicts": [],
+    "dangling": [],
+    "hygiene": [],
+    "newFields": [
+     "Brand_Codes"
+    ],
+    "draft": "already merged"
+   },
+   {
+    "flow": "PG_Promotion_Line_A00",
+    "type": "form",
+    "conflicts": [],
+    "dangling": [],
+    "hygiene": [],
+    "newFields": [
+     "Unit_Rate",
+     "Target_Quantity"
+    ],
+    "draft": "already merged"
+   },
+   {
+    "flow": "PG_Store_Readiness_A00",
+    "type": "form",
+    "conflicts": [],
+    "dangling": [],
+    "hygiene": [],
+    "newFields": [
+     "Stock_Checked_At",
+     "Received_At"
+    ],
+    "draft": "already merged"
+   },
+   {
+    "flow": "PG_Store_Visit_A00",
+    "type": "form",
+    "conflicts": [],
+    "dangling": [],
+    "hygiene": [],
+    "newFields": [
+     "Scheduled_For",
+     "Checklist_JSON",
+     "Issue_Owner",
+     "Updates_JSON",
+     "Nudges_JSON"
+    ],
+    "draft": "already merged"
+   },
+   {
+    "flow": "PG_Evidence_A00",
+    "type": "form",
+    "conflicts": [],
+    "dangling": [],
+    "hygiene": [],
+    "newFields": [
+     "Check_Source",
+     "Illustration_JSON"
+    ],
+    "draft": "already merged"
+   },
+   {
+    "flow": "PG_Claim_Line_A00",
+    "type": "form",
+    "conflicts": [],
+    "dangling": [],
+    "hygiene": [],
+    "newFields": [
+     "Retailer_Line_Reference",
+     "Promotion_Line_Refs",
+     "Store_Codes",
+     "Period_From",
+     "Period_To"
+    ],
+    "draft": "already merged"
+   },
+   {
+    "flow": "PG_Settlement_A00",
+    "type": "form",
+    "conflicts": [],
+    "dangling": [],
+    "hygiene": [],
+    "newFields": [
+     "Allocations_JSON"
+    ],
+    "draft": "already merged"
+   },
+   {
+    "flow": "PG_Agent_Run_A00",
+    "type": "form",
+    "conflicts": [],
+    "dangling": [],
+    "hygiene": [],
+    "newFields": [
+     "Tokens_Total",
+     "Records_Touched_JSON"
+    ],
+    "draft": "already merged"
+   },
+   {
+    "flow": "PG_AI_Output_A00",
+    "type": "form",
+    "conflicts": [],
+    "dangling": [],
+    "hygiene": [],
+    "newFields": [
+     "AI_State"
+    ],
+    "draft": "already merged"
+   },
+   {
+    "flow": "PG_Dispute_A00",
+    "type": "case",
+    "conflicts": [],
+    "dangling": [],
+    "hygiene": [],
+    "newFields": [
+     "Store_Codes",
+     "Thread_JSON"
+    ],
+    "draft": "already merged"
+   },
+   {
+    "flow": "PG_Envelope_Request_A00",
+    "type": "process",
+    "conflicts": [],
+    "dangling": [],
+    "hygiene": [],
+    "newFields": [
+     "Request_Reference",
+     "Brand_Codes"
+    ],
+    "draft": "already merged"
+   },
+   {
+    "flow": "PG_Promotion_A00",
+    "type": "process",
+    "conflicts": [],
+    "dangling": [],
+    "hygiene": [],
+    "newFields": [
+     "Store_Codes",
+     "On_Hold",
+     "Held_By",
+     "Held_At",
+     "Hold_Reason",
+     "Requested_Spend",
+     "Terms_Generated_At"
+    ],
+    "draft": "already merged"
+   }
+  ]
+ },
+ "finishedAt": "2026-09-25T10:54:20.956Z",
+ "pacing": {
+  "requests": 19,
+  "challenges": 0,
+  "consecutive": 0
+ }
+}

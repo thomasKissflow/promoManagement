@@ -1,0 +1,130 @@
+{
+ "mode": "audit",
+ "at": "2026-09-25T10:53:13.479Z",
+ "app": "Promotion_Management_POC_A00",
+ "ok": true,
+ "missingRoles": [],
+ "members": [
+  {
+   "role": "Trade Marketing",
+   "id": "RoEFoT8cR7xb",
+   "member": true,
+   "userCount": 1,
+   "attempts": 0
+  },
+  {
+   "role": "Commercial Finance",
+   "id": "RoEFoTEybYAK",
+   "member": true,
+   "userCount": 1,
+   "attempts": 0
+  },
+  {
+   "role": "Approver",
+   "id": "RoEFoTLIxdp0",
+   "member": true,
+   "userCount": 1,
+   "attempts": 0
+  },
+  {
+   "role": "Field Merchandiser",
+   "id": "RoEFoTRdJcuD",
+   "member": true,
+   "userCount": 1,
+   "attempts": 0
+  },
+  {
+   "role": "Claims Analyst",
+   "id": "RoEFoTXzE8vO",
+   "member": true,
+   "userCount": 1,
+   "attempts": 0
+  },
+  {
+   "role": "Executive",
+   "id": "RoEFoTdKsr6G",
+   "member": true,
+   "userCount": 1,
+   "attempts": 0
+  },
+  {
+   "role": "Principal",
+   "id": "RoEFoTjfgW04",
+   "member": true,
+   "userCount": 1,
+   "attempts": 0
+  },
+  {
+   "role": "Retail Partner",
+   "id": "RoEFoTq0puOy",
+   "member": true,
+   "userCount": 1,
+   "attempts": 0
+  }
+ ],
+ "stepPerms": [
+  {
+   "compiled": 93,
+   "processId": "PG_Envelope_Request_A00",
+   "status": 200,
+   "permissions": 93,
+   "backrefs": 93,
+   "booleanComparisons": 0,
+   "conditions": [],
+   "mandatory": 0
+  },
+  {
+   "compiled": 1184,
+   "processId": "PG_Promotion_A00",
+   "status": 200,
+   "permissions": 1184,
+   "backrefs": 1184,
+   "booleanComparisons": 0,
+   "conditions": [
+    "Authority Approval: Authority_Required = 1"
+   ],
+   "mandatory": 2
+  },
+  {
+   "compiled": 95,
+   "processId": "PG_Plan_Change_A00",
+   "status": 200,
+   "permissions": 95,
+   "backrefs": 95,
+   "booleanComparisons": 0,
+   "conditions": [
+    "Authority Approval: Authority_Required = 1"
+   ],
+   "mandatory": 2
+  },
+  {
+   "compiled": 166,
+   "processId": "PG_Claim_A00",
+   "status": 200,
+   "permissions": 166,
+   "backrefs": 166,
+   "booleanComparisons": 0,
+   "conditions": [
+    "Write-off Approval: Write_off_Amount > 0"
+   ],
+   "mandatory": 1
+  },
+  {
+   "compiled": 136,
+   "processId": "PG_Claim_Pack_A00",
+   "status": 200,
+   "permissions": 136,
+   "backrefs": 136,
+   "booleanComparisons": 0,
+   "conditions": [],
+   "mandatory": 0
+  }
+ ],
+ "grants": {
+  "checked": 212,
+  "flows": 37,
+  "mismatches": [],
+  "unverifiable": []
+ }
+}
+exit 0
