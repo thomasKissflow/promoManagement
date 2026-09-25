@@ -75,3 +75,16 @@ export async function fastForwardDemoClock(page: Page, ms: number): Promise<void
   await page.evaluate((v) => window.localStorage.setItem("pg.demo.fastForwardMs", String(v)), ms);
   await page.reload();
 }
+
+/** Act 8, the short way: Rania generates and sends Ramadan's terms, Faisal accepts them and commits the slots. Ramadan is Scheduled. */
+export async function acceptRamadanTerms(page: Page): Promise<void> {
+  await page.goto("/?as=trade#/trade/promotions/PRM-2027-0007?tab=terms");
+  const panel = page.getByRole("region", { name: "Trade terms" });
+  await panel.getByRole("button", { name: "Generate trade terms" }).click();
+  await panel.getByRole("button", { name: "Send to Palmgate Hypermarkets" }).click();
+  await expect(panel).toContainText("waiting on Faisal Qureshi at Palmgate Hypermarkets");
+  await page.goto("/?as=retail#/retail/terms/TT-2027-0007");
+  await page.getByLabel("Gondola-end slots you commit").fill("Gondola end in all 14 stores for the 4 weeks from 8 Feb 2027");
+  await page.getByRole("button", { name: "Accept terms and commit slots" }).click();
+  await expect(page.getByRole("region", { name: "Terms accepted" })).toContainText("Ramadan Hydration 2027 is Scheduled");
+}
