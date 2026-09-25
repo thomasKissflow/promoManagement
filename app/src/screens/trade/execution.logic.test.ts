@@ -9,7 +9,8 @@ import { createDemoServices, type DemoServices } from "@/services/demo";
 import { cockpitView } from "../executive/cockpit.logic";
 import { captureInput, captureView, demoLocation, fixAtCapture, illustrativeChecks } from "../field/capture.logic";
 import { ACT9_PROMOTION_ID, act9Target, runSimulation, simulationPlan } from "../shared/fieldActivity.logic";
-import { executionView, storesByCity } from "./execution.logic";
+import { legendSentence } from "@/ui/map/storeMap.logic";
+import { executionView, storeMapPoints, storesByCity } from "./execution.logic";
 
 const RH = ACT9_PROMOTION_ID;
 const rania: Actor = { kind: "human", personId: "ps-rania" };
@@ -97,6 +98,16 @@ describe("Trade · Execution", () => {
       ["Al Ain", 1, 1],
       ["Ras Al Khaimah", 1, 1]
     ]);
+  });
+  it("draws the same stores on the map, each by its evidence state, with the store's own coordinates", () => {
+    const v = executionView(buildSeedWorld(), DEMO_DESIGN_NOW);
+    const hair = v.promotions.find((x) => x.promotion.id === "PRM-2026-0149");
+    const points = storeMapPoints(hair?.stores ?? []);
+    expect(points).toHaveLength(hair?.stores.length ?? -1);
+    expect(points.find((p) => p.id === "st-pg-rak")).toMatchObject({ label: "Palmgate Ras Al Khaimah", city: "Ras Al Khaimah", lat: 25.789, lng: 55.943 });
+    const legend = [{ key: "verified", label: "verified" }, { key: "issue", label: "issue" }, { key: "missed", label: "visit missed" }, { key: "not_visited", label: "not yet visited" }];
+    const verified = hair?.stores.filter((c) => c.state === "verified").length ?? 0;
+    expect(legendSentence(points, legend)).toMatch(new RegExp(`^${verified} verified`));
   });
 });
 

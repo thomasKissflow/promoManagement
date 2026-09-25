@@ -11,6 +11,8 @@ import { EmptyState } from "@/ui/EmptyState";
 import { Panel } from "@/ui/Panel";
 import { PageSkeleton } from "@/ui/Skeleton";
 import { StatusChip, type Tone } from "@/ui/StatusChip";
+import { StoreMap, type LegendItem } from "@/ui/map/StoreMap";
+import { legendSentence } from "@/ui/map/storeMap.logic";
 import { AgentChip, RulesChip } from "@/ui/signature/Chips";
 import { EvidenceCard } from "../shared/EvidenceCard";
 import { FastForwardCard } from "../shared/FastForwardCard";
@@ -20,14 +22,21 @@ import { Loaded } from "../shared/Loaded";
 import { ProofMark } from "../shared/ProofMark";
 import { ScreenHeader } from "../shared/ScreenHeader";
 import { StatStrip } from "../shared/StatStrip";
-import { EXECUTION_KEYS, executionView, storesByCity, type ExecutionPromotion, type StoreCell, type StoreState } from "./execution.logic";
+import { EXECUTION_KEYS, executionView, storeMapPoints, storesByCity, type ExecutionPromotion, type StoreCell, type StoreState } from "./execution.logic";
 
-const STATE: Record<StoreState, { label: string; tone: Tone; dot: string }> = {
-  verified: { label: "Verified", tone: "proof", dot: "bg-proof" },
-  issue: { label: "Issue", tone: "critical", dot: "bg-critical" },
-  missed: { label: "Visit missed", tone: "critical", dot: "bg-critical" },
-  not_visited: { label: "Not yet visited", tone: "neutral", dot: "bg-muted" }
+const STATE: Record<StoreState, { label: string; tone: Tone }> = {
+  verified: { label: "Verified", tone: "proof" },
+  issue: { label: "Issue", tone: "critical" },
+  missed: { label: "Visit missed", tone: "critical" },
+  not_visited: { label: "Not yet visited", tone: "neutral" }
 };
+/** Shape and colour both carry the state on the map, and the legend says it in words (never colour alone). */
+const MAP_LEGEND: LegendItem[] = [
+  { key: "verified", label: STATE.verified.label.toLowerCase(), shape: "circle", color: "proof" },
+  { key: "issue", label: STATE.issue.label.toLowerCase(), shape: "triangle", color: "critical" },
+  { key: "missed", label: STATE.missed.label.toLowerCase(), shape: "diamond", color: "critical" },
+  { key: "not_visited", label: STATE.not_visited.label.toLowerCase(), shape: "ring", color: "muted" }
+];
 const CHECK_TEXT = { display: "no display", skus: "SKUs missing", price: "price tag wrong" } as const;
 const ACTION_LABEL = { escalate: "Escalated", nudge: "Nudged", replan: "Re-plan", none: "No action" } as const;
 
@@ -35,39 +44,29 @@ const promotionLink = (id: string) => `${recordHref("trade", "promotion", id) ??
 
 function EvidenceMap({ m }: { m: ExecutionPromotion }) {
   const groups = storesByCity(m.stores);
-  const counts = (["verified", "issue", "missed", "not_visited"] as const).map((s) => [s, m.stores.filter((c) => c.state === s).length] as const).filter(([, n]) => n > 0);
-  const [first, ...rest] = groups;
-  const group = (g: (typeof groups)[number], wide: boolean) => (
-    <section key={g.city} aria-label={`${g.city}: ${g.verified} of ${g.stores.length} verified`} className="min-w-0 space-y-1.5">
-      <h4 className="flex items-baseline justify-between gap-2 text-xs font-semibold text-muted">
-        <span>{g.city}</span>
-        <span className="font-normal tabular-nums">
-          {g.verified} of {g.stores.length} verified
-        </span>
-      </h4>
-      <ul className={cn("grid gap-1.5", wide && "sm:grid-cols-2")}>
-        {g.stores.map((c) => (
-          <StoreRow key={c.storeId} c={c} />
-        ))}
-      </ul>
-    </section>
-  );
+  const points = storeMapPoints(m.stores);
   return (
     <div className="space-y-3">
-      <p aria-label={`Stores for ${m.promotion.name}: ${counts.map(([s, n]) => `${n} ${STATE[s].label.toLowerCase()}`).join(", ")}`} className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
-        {counts.map(([s, n]) => (
-          <span key={s} className="inline-flex items-center gap-1">
-            <span className={cn("inline-block size-2 rounded-full", STATE[s].dot)} aria-hidden />
-            <span className="tabular-nums text-ink">{n}</span> {STATE[s].label.toLowerCase()}
-          </span>
-        ))}
-      </p>
-      {first !== undefined && (
-        <div className={cn("grid gap-4", rest.length > 0 && "lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]")}>
-          {group(first, true)}
-          {rest.length > 0 && <div className="min-w-0 space-y-3">{rest.map((g) => group(g, false))}</div>}
-        </div>
-      )}
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <StoreMap points={points} legend={MAP_LEGEND} title={`Store map: ${m.promotion.name}`} legendLabel={`Stores for ${m.promotion.name}: ${legendSentence(points, MAP_LEGEND)}`} />
+        <section aria-label="Stores by city" className="min-w-0 space-y-3">
+          {groups.map((g) => (
+            <section key={g.city} aria-label={`${g.city}: ${g.verified} of ${g.stores.length} verified`} className="min-w-0 space-y-1.5">
+              <h4 className="flex items-baseline justify-between gap-2 text-xs font-semibold text-muted">
+                <span>{g.city}</span>
+                <span className="font-normal tabular-nums">
+                  {g.verified} of {g.stores.length} verified
+                </span>
+              </h4>
+              <ul className={cn("grid gap-1.5", g.stores.length > 1 && "sm:grid-cols-2")}>
+                {g.stores.map((c) => (
+                  <StoreRow key={c.storeId} c={c} />
+                ))}
+              </ul>
+            </section>
+          ))}
+        </section>
+      </div>
     </div>
   );
 }

@@ -12,6 +12,7 @@ const Decisions = lazy(() => import("@/screens/approver/Decisions"));
 const RetailTerms = lazy(() => import("@/screens/retail/Terms"));
 const RetailReadiness = lazy(() => import("@/screens/retail/Readiness"));
 const FieldCapture = lazy(() => import("@/screens/field/Capture"));
+const Settlements = lazy(() => import("@/screens/settlements/Settlements"));
 
 export const PAGES: Record<string, LazyExoticComponent<ComponentType>> = {
   "executive/cockpit": lazy(() => import("@/screens/executive/Cockpit")),
@@ -36,7 +37,10 @@ export const PAGES: Record<string, LazyExoticComponent<ComponentType>> = {
   "field/today": lazy(() => import("@/screens/field/Today")),
   "field/capture": FieldCapture,
   "admin/agents": lazy(() => import("@/screens/admin/AgentConsole")),
-  "admin/ai": lazy(() => import("@/screens/admin/AiSettings"))
+  "admin/ai": lazy(() => import("@/screens/admin/AiSettings")),
+  "admin/integrations": lazy(() => import("@/screens/admin/Integrations")),
+  "claims/settlements": Settlements,
+  "retail/credit-notes": Settlements
 };
 
 /** Presenter-only developer routes (App.tsx mounts them behind PresenterOnly). */
@@ -49,6 +53,7 @@ export const DEV_PATHS = ["/dev/gallery", "/dev/data", "/dev/throw", "/dev/kf"] 
 const ClaimRecord = lazy(() => import("@/screens/claims/ClaimRecord"));
 const ClaimPackRecord = lazy(() => import("@/screens/packs/ClaimPackRecord"));
 const Promotion360 = lazy(() => import("@/screens/promotion/Promotion360"));
+const CreditNoteRecord = lazy(() => import("@/screens/settlements/CreditNoteRecord"));
 
 export const RECORD_PAGES: Record<string, LazyExoticComponent<ComponentType<{ id: string }>>> = {
   "claims/inbox": ClaimRecord,
@@ -69,5 +74,8 @@ export const RECORD_PAGES: Record<string, LazyExoticComponent<ComponentType<{ id
   "approver/portfolio": Promotion360,
   "finance/approvals": Approvals,
   "approver/decisions": Decisions,
-  "field/capture": FieldCapture
+  "field/capture": FieldCapture,
+  "claims/settlements": CreditNoteRecord,
+  "retail/credit-notes": CreditNoteRecord,
+  "admin/integrations": CreditNoteRecord
 };

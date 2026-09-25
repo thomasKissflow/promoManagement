@@ -96,3 +96,55 @@
     }
   }
 }
+
+/* Print (Phase 9 lite): a page with a [data-print-root] document prints that document alone, on white, in the light
+   tokens whatever the theme. Everything that is neither the document, inside it, nor one of its ancestors is taken out
+   of the flow; the ancestors (the shell) lose their fixed heights, clipping and chrome, so the document starts at the
+   top of the paper and runs on to a second page if it must. [data-no-print] controls never print. */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  html,
+  body {
+    background: oklch(1 0 0) !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  body:has([data-print-root]) *:not([data-print-root], [data-print-root] *, :has([data-print-root])) {
+    display: none !important;
+  }
+  body:has([data-print-root]) *:has([data-print-root]) {
+    display: block !important;
+    position: static !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    max-width: none !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  [data-print-root] {
+    border: none !important;
+    --bg: oklch(1 0 0);
+    --surface: oklch(0.978 0.003 262);
+    --border: oklch(0.915 0.006 262);
+    --ink: oklch(0.22 0.018 262);
+    --muted: oklch(0.53 0.018 262);
+    --proof: oklch(0.52 0.125 152);
+    --proof-soft: oklch(0.968 0.03 152);
+    --critical-ink: oklch(0.5 0.18 30);
+    --critical-soft: oklch(0.968 0.025 30);
+    color: var(--ink);
+    background: var(--bg);
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  [data-no-print] {
+    display: none !important;
+  }
+}

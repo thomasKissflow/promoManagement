@@ -110,6 +110,9 @@ const range = (point: number, r: number): ForecastRange => ({ low: round(point *
 const addRanges = (xs: ForecastRange[]): ForecastRange => ({ low: round(sum(xs.map((x) => x.low)), 2), point: round(sum(xs.map((x) => x.point)), 2), high: round(sum(xs.map((x) => x.high)), 2) });
 const scale = (x: ForecastRange, k: number): ForecastRange => ({ low: round(x.low * k, 2), point: round(x.point * k, 2), high: round(x.high * k, 2) });
 
+/** The weather factor when no weather feed is connected (this demo): no adjustment. Screens label it a demo value. */
+export const DEFAULT_WEATHER_FACTOR = 1;
+
 export function forecastPromotion(w: ForecastWorld, promotionId: Id, opts: { asOf: string; weatherFactor?: number; returns?: LearnedReturn[] }): Forecast {
   const p = w.promotions.find((x) => x.id === promotionId);
   if (p === undefined) throw new Error(`promotion ${promotionId} not found`);
@@ -129,7 +132,7 @@ export function forecastPromotion(w: ForecastWorld, promotionId: Id, opts: { asO
   const baselineSource: Forecast["baselineSource"] = lyWeeks.length >= MIN_HISTORY_WEEKS ? "last_year" : "recent";
   const recent = perWeek(recentWeeks);
   const seasonal = baselineSource === "last_year" ? perWeek(lyWeeks) : recent;
-  const weather = opts.weatherFactor ?? 1;
+  const weather = opts.weatherFactor ?? DEFAULT_WEATHER_FACTOR;
   const baselineUnits = round(seasonal * windowWeeks * weather, 2);
 
   const learned = opts.returns ?? learnReturns(w, p.id, opts.asOf);

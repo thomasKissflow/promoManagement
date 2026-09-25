@@ -3,7 +3,7 @@
 import { recordPath } from "@/app/roles";
 import type { RoleKey } from "@/domain/types";
 
-export type LinkedKind = "claim" | "promotion" | "dispute" | "claimPack" | "review" | "draft" | "decision";
+export type LinkedKind = "claim" | "promotion" | "dispute" | "claimPack" | "review" | "draft" | "decision" | "creditNote";
 
 /** The nav page each record opens under, per role. Every pair is registered in RECORD_PAGES by the 2D screen tasks. */
 export const RECORD_ROUTES: Record<LinkedKind, Partial<Record<RoleKey, string>>> = {
@@ -17,7 +17,9 @@ export const RECORD_ROUTES: Record<LinkedKind, Partial<Record<RoleKey, string>>>
   /** A plan in progress, keyed by the promotion's id (2E: Trade Marketing's builder under New promotion). */
   draft: { trade: "new" },
   /** A promotion at an approval step, keyed by its id (2E, Act 7): the funds step and the authority step. */
-  decision: { finance: "approvals", approver: "decisions" }
+  decision: { finance: "approvals", approver: "decisions" },
+  /** The e-invoice style credit note, keyed by its id (Phase 9 lite): the analyst's Settlements, the partner's Credit notes, the ERP queue. */
+  creditNote: { claims: "settlements", retail: "credit-notes", admin: "integrations" }
 };
 
 export function recordHref(role: RoleKey, kind: LinkedKind, id: string): string | null {

@@ -6,6 +6,7 @@ import type { AgentRun, Evidence, EvidenceCheck, Id, Promotion, VisitUpdate, Wor
 import { chaseWithUsablePhotos } from "../field/today.logic";
 import { isSimulatedEvidence } from "../shared/fieldActivity.logic";
 import { personName } from "../shared/people";
+import type { MapPoint } from "@/ui/map/storeMap.logic";
 import { daysBetween } from "./calendar.logic";
 import { inMarketNow } from "./workspace.logic";
 
@@ -179,4 +180,9 @@ export function storesByCity(cells: readonly StoreCell[]): Array<{ city: string;
       return { city, verified: stores.filter((c) => c.state === "verified").length, stores };
     })
     .sort((a, b) => b.stores.length - a.stores.length || a.city.localeCompare(b.city));
+}
+
+/** The promotion's stores as map points, each drawn by its evidence state (the map's legend keys are the StoreState values). */
+export function storeMapPoints(cells: readonly StoreCell[]): MapPoint[] {
+  return cells.map((c) => ({ id: c.storeId, label: c.name, city: c.city, lat: c.lat, lng: c.lng, kind: c.state }));
 }

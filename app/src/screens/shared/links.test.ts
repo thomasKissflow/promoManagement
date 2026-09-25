@@ -14,6 +14,7 @@ describe("record links", () => {
     expect([recordHref("trade", "draft", "PRM-2027-0007"), recordHref("finance", "draft", "PRM-2027-0007")]).toEqual(["/trade/new/PRM-2027-0007", null]);
     expect([recordHref("finance", "decision", "PRM-2027-0007"), recordHref("approver", "decision", "PRM-2027-0007"), recordHref("trade", "decision", "PRM-2027-0007")]).toEqual(["/finance/approvals/PRM-2027-0007", "/approver/decisions/PRM-2027-0007", null]);
     expect([recordHref("finance", "promotion", "PRM-2026-0158"), recordHref("approver", "promotion", "PRM-2026-0158")]).toEqual(["/finance/funds/PRM-2026-0158", "/approver/portfolio/PRM-2026-0158"]);
+    expect([recordHref("claims", "creditNote", "CN-2026-0418"), recordHref("retail", "creditNote", "CN-2026-0418"), recordHref("executive", "creditNote", "CN-2026-0418")]).toEqual(["/claims/settlements/CN-2026-0418", "/retail/credit-notes/CN-2026-0418", null]);
     // The encode side of the record-id round trip (claim-record.spec.ts checks the decode side through the hash route).
     expect(recordHref("claims", "claim", "DN/NOPE")).toBe("/claims/inbox/DN%2FNOPE");
   });

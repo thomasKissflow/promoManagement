@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { actorFor, ROLE_PERSON } from "@/app/identity";
 import type { Person, RoleKey } from "@/domain/types";
 import { formatAed, formatDateTime } from "@/lib/format";
@@ -6,6 +7,9 @@ import { Button } from "@/ui/Button";
 import { Panel } from "@/ui/Panel";
 import { StatusChip } from "@/ui/StatusChip";
 import { AgentChip } from "@/ui/signature/Chips";
+import { erpDocumentNo, postingOf } from "@/integrations/erp";
+import { PostToErp } from "../settlements/PostToErp";
+import { recordHref } from "../shared/links";
 import { actorName } from "../shared/people";
 import { SavedNote } from "../shared/SavedNote";
 import { useWrite } from "../shared/useWrite";
@@ -53,6 +57,17 @@ function ApproveSettlement({ v, pending, onApprove }: { v: ClaimRecordView; pend
   );
 }
 
+/** The credit note opens as its e-invoice style document where the role has a route for it. */
+function CreditNoteLink({ role, id }: { role: RoleKey; id: string }) {
+  const href = recordHref(role, "creditNote", id);
+  if (href === null) return <span className="font-mono text-xs">{id}</span>;
+  return (
+    <Link to={href} className="font-mono text-xs text-primary hover:underline">
+      {id}
+    </Link>
+  );
+}
+
 /** Settlements and their credit notes; the Settler's settlements carry its undo while the ERP posting is queued. */
 export function SettlementsPanel({ v, role, people }: { v: ClaimRecordView; role: RoleKey; people: readonly Person[] }) {
   // Held here, not in ApproveSettlement, so the read-back note stays once the approved amount leaves the list.
@@ -73,6 +88,7 @@ export function SettlementsPanel({ v, role, people }: { v: ClaimRecordView; role
                   <span className="font-medium tabular-nums">{formatAed(s.amount)}</span>
                   <StatusChip tone={s.status === "reversed" ? "critical" : "proof"}>{s.status === "reversed" ? "Reversed" : s.status === "posted" ? "Posted" : "Approved"}</StatusChip>
                   <StatusChip>{s.erpPosting === "posted" ? "Posted to ERP (simulated)" : "ERP posting queued (simulated)"}</StatusChip>
+                  {s.erpPosting === "posted" && s.status !== "reversed" && <span className="font-mono text-xs text-muted">{erpDocumentNo(s.id)}</span>}
                 </div>
                 <p className="flex flex-wrap items-center gap-2 text-muted">
                   {byAgent && s.approvedBy.kind === "agent" ? <AgentChip name="Straight-Through Settler" kind="rules" /> : <span>{actorName(people, s.approvedBy)}</span>}
@@ -82,10 +98,11 @@ export function SettlementsPanel({ v, role, people }: { v: ClaimRecordView; role
                   </span>
                   {cn !== null && (
                     <span>
-                      · credit note <span className="font-mono text-xs">{cn.id}</span>, e-invoice style, {cn.status === "void" ? "void" : "issued"}
+                      · credit note <CreditNoteLink role={role} id={cn.id} />, e-invoice style, {cn.status === "void" ? "void" : "issued"}
                     </span>
                   )}
                 </p>
+                <PostToErp posting={postingOf(s, cn === null ? [] : [cn])} />
                 {role === "claims" && agent !== undefined && <UndoSettlement a={agent} />}
               </li>
             );
