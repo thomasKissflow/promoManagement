@@ -10,7 +10,7 @@
   "envelopeRequests"
  ],
  "key": [
-  "Request_Title"
+  "Request_Reference"
  ],
  "dependsOn": [
   "PG Support Envelope"
@@ -28,7 +28,7 @@
    "seedId": "ER-2026-004",
    "source": "envelopeRequests",
    "key": {
-    "Request_Title": "Halden FY26 H2 Support"
+    "Request_Reference": "ER-2026-004"
    },
    "derivedFields": [
     "Proposed_Cap",
@@ -46,6 +46,8 @@
    },
    "create": {
     "Request_Title": "Halden FY26 H2 Support",
+    "Request_Reference": "ER-2026-004",
+    "Brand_Codes": "br-halden-chill, br-halden-spring",
     "Request_Type": "New Envelope",
     "Support_Envelope": {
      "$ref": {
@@ -86,7 +88,7 @@
    "seedId": "ER-2026-005",
    "source": "envelopeRequests",
    "key": {
-    "Request_Title": "Orchardline FY26 H2 Support"
+    "Request_Reference": "ER-2026-005"
    },
    "derivedFields": [
     "Proposed_Cap",
@@ -104,6 +106,8 @@
    },
    "create": {
     "Request_Title": "Orchardline FY26 H2 Support",
+    "Request_Reference": "ER-2026-005",
+    "Brand_Codes": "br-orchard-crisps, br-orchard-bars",
     "Request_Type": "New Envelope",
     "Support_Envelope": {
      "$ref": {
@@ -144,7 +148,7 @@
    "seedId": "ER-2026-006",
    "source": "envelopeRequests",
    "key": {
-    "Request_Title": "Verdalia FY26 H2 Support"
+    "Request_Reference": "ER-2026-006"
    },
    "derivedFields": [
     "Proposed_Cap",
@@ -162,6 +166,8 @@
    },
    "create": {
     "Request_Title": "Verdalia FY26 H2 Support",
+    "Request_Reference": "ER-2026-006",
+    "Brand_Codes": "br-verdalia-botanics, br-verdalia-pure",
     "Request_Type": "New Envelope",
     "Support_Envelope": {
      "$ref": {
@@ -202,7 +208,7 @@
    "seedId": "ER-2026-011",
    "source": "envelopeRequests",
    "key": {
-    "Request_Title": "Halden FY27 H1 Support"
+    "Request_Reference": "ER-2026-011"
    },
    "derivedFields": [
     "Proposed_Cap",
@@ -220,6 +226,8 @@
    },
    "create": {
     "Request_Title": "Halden FY27 H1 Support",
+    "Request_Reference": "ER-2026-011",
+    "Brand_Codes": "br-halden-chill, br-halden-spring",
     "Request_Type": "New Envelope",
     "Support_Envelope": {
      "$ref": {
@@ -260,7 +268,7 @@
    "seedId": "ER-2026-013",
    "source": "envelopeRequests",
    "key": {
-    "Request_Title": "Orchardline FY27 H1 Support"
+    "Request_Reference": "ER-2026-013"
    },
    "derivedFields": [
     "Proposed_Cap",
@@ -278,6 +286,8 @@
    },
    "create": {
     "Request_Title": "Orchardline FY27 H1 Support",
+    "Request_Reference": "ER-2026-013",
+    "Brand_Codes": "br-orchard-crisps, br-orchard-bars",
     "Request_Type": "New Envelope",
     "Support_Envelope": {
      "$ref": {
@@ -318,7 +328,7 @@
    "seedId": "ER-2026-014",
    "source": "envelopeRequests",
    "key": {
-    "Request_Title": "Verdalia FY27 H1 Support"
+    "Request_Reference": "ER-2026-014"
    },
    "derivedFields": [
     "Proposed_Cap",
@@ -336,6 +346,8 @@
    },
    "create": {
     "Request_Title": "Verdalia FY27 H1 Support",
+    "Request_Reference": "ER-2026-014",
+    "Brand_Codes": "br-verdalia-botanics, br-verdalia-pure",
     "Request_Type": "New Envelope",
     "Support_Envelope": {
      "$ref": {
@@ -376,7 +388,7 @@
    "seedId": "ER-2026-017",
    "source": "envelopeRequests",
    "key": {
-    "Request_Title": "Halden FY27 H2 Support"
+    "Request_Reference": "ER-2026-017"
    },
    "derivedFields": [
     "Proposed_Cap"
@@ -393,6 +405,8 @@
    },
    "create": {
     "Request_Title": "Halden FY27 H2 Support",
+    "Request_Reference": "ER-2026-017",
+    "Brand_Codes": "br-halden-chill, br-halden-spring",
     "Request_Type": "New Envelope",
     "Support_Envelope": {
      "$ref": {
@@ -420,7 +434,7 @@
    "seedId": "ER-2026-018",
    "source": "envelopeRequests",
    "key": {
-    "Request_Title": "Orchardline FY26 H2 top-up"
+    "Request_Reference": "ER-2026-018"
    },
    "derivedFields": [
     "Proposed_Cap"
@@ -437,6 +451,8 @@
    },
    "create": {
     "Request_Title": "Orchardline FY26 H2 top-up",
+    "Request_Reference": "ER-2026-018",
+    "Brand_Codes": "br-orchard-crisps, br-orchard-bars",
     "Request_Type": "Top-up",
     "Support_Envelope": {
      "$ref": {

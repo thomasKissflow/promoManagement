@@ -44,7 +44,8 @@
     "Settled_By_Name": "Straight-Through Settler",
     "Approved_At": "2026-08-10T22:10:00Z",
     "ERP_Posting_Status": "Posted",
-    "Reversed": false
+    "Reversed": false,
+    "Allocations_JSON": "[{\"lineId\":\"DF-CLM-0588-L1\",\"amount\":58400},{\"lineId\":\"DF-CLM-0588-L2\",\"amount\":58200},{\"lineId\":\"DF-CLM-0588-L3\",\"amount\":60000}]"
    }
   },
   {
@@ -69,7 +70,8 @@
     "Settled_By_Name": "Straight-Through Settler",
     "Approved_At": "2026-08-06T22:20:00Z",
     "ERP_Posting_Status": "Posted",
-    "Reversed": false
+    "Reversed": false,
+    "Allocations_JSON": "[{\"lineId\":\"DN-PG-2187-L1\",\"amount\":58500},{\"lineId\":\"DN-PG-2187-L2\",\"amount\":61200},{\"lineId\":\"DN-PG-2187-L4\",\"amount\":8000}]"
    }
   },
   {
@@ -94,7 +96,8 @@
     "Settled_By_Name": "Mariam Saleh",
     "Approved_At": "2026-08-20T07:00:00Z",
     "ERP_Posting_Status": "Posted",
-    "Reversed": false
+    "Reversed": false,
+    "Allocations_JSON": "[{\"lineId\":\"DN-PG-2187-L3\",\"amount\":104000}]"
    }
   },
   {
@@ -119,7 +122,8 @@
     "Settled_By_Name": "Straight-Through Settler",
     "Approved_At": "2026-08-11T22:15:00Z",
     "ERP_Posting_Status": "Posted",
-    "Reversed": false
+    "Reversed": false,
+    "Allocations_JSON": "[{\"lineId\":\"DN-PG-2244-L1\",\"amount\":22800}]"
    }
   },
   {
@@ -144,7 +148,8 @@
     "Settled_By_Name": "Mariam Saleh",
     "Approved_At": "2026-09-05T06:00:00Z",
     "ERP_Posting_Status": "Posted",
-    "Reversed": false
+    "Reversed": false,
+    "Allocations_JSON": "[{\"lineId\":\"DF-CLM-0590-L1\",\"amount\":49000},{\"lineId\":\"DF-CLM-0590-L2\",\"amount\":30000},{\"lineId\":\"DF-CLM-0590-L3\",\"amount\":25000}]"
    }
   },
   {
@@ -169,7 +174,8 @@
     "Settled_By_Name": "Straight-Through Settler",
     "Approved_At": "2026-08-28T22:05:00Z",
     "ERP_Posting_Status": "Posted",
-    "Reversed": false
+    "Reversed": false,
+    "Allocations_JSON": "[{\"lineId\":\"DN-PG-2263-L2\",\"amount\":37350},{\"lineId\":\"DN-PG-2263-L3\",\"amount\":41400}]"
    }
   },
   {
@@ -194,7 +200,8 @@
     "Settled_By_Name": "Mariam Saleh",
     "Approved_At": "2026-09-09T11:00:00Z",
     "ERP_Posting_Status": "Posted",
-    "Reversed": false
+    "Reversed": false,
+    "Allocations_JSON": "[{\"lineId\":\"DN-PG-2263-L1\",\"amount\":30800}]"
    }
   },
   {
@@ -219,7 +226,8 @@
     "Settled_By_Name": "Mariam Saleh",
     "Approved_At": "2026-09-22T08:00:00Z",
     "ERP_Posting_Status": "Posted",
-    "Reversed": false
+    "Reversed": false,
+    "Allocations_JSON": "[{\"lineId\":\"SQ-DN-3290-L1\",\"amount\":90000}]"
    }
   },
   {
@@ -244,7 +252,8 @@
     "Settled_By_Name": "Straight-Through Settler",
     "Approved_At": "2026-09-23T22:05:00Z",
     "ERP_Posting_Status": "Requested",
-    "Reversed": false
+    "Reversed": false,
+    "Allocations_JSON": "[{\"lineId\":\"DN-PG-2291-L1\",\"amount\":99400},{\"lineId\":\"DN-PG-2291-L2\",\"amount\":78000},{\"lineId\":\"DN-PG-2291-L3\",\"amount\":100000}]"
    }
   },
   {
@@ -269,7 +278,8 @@
     "Settled_By_Name": "Straight-Through Settler",
     "Approved_At": "2026-09-23T22:07:00Z",
     "ERP_Posting_Status": "Requested",
-    "Reversed": false
+    "Reversed": false,
+    "Allocations_JSON": "[{\"lineId\":\"DF-CLM-0612-L1\",\"amount\":48300}]"
    }
   },
   {
@@ -294,7 +304,8 @@
     "Settled_By_Name": "Straight-Through Settler",
     "Approved_At": "2026-09-23T22:08:00Z",
     "ERP_Posting_Status": "Requested",
-    "Reversed": false
+    "Reversed": false,
+    "Allocations_JSON": "[{\"lineId\":\"DF-CLM-0613-L1\",\"amount\":30600}]"
    }
   },
   {
@@ -319,7 +330,8 @@
     "Settled_By_Name": "Straight-Through Settler",
     "Approved_At": "2026-09-23T22:10:00Z",
     "ERP_Posting_Status": "Requested",
-    "Reversed": false
+    "Reversed": false,
+    "Allocations_JSON": "[{\"lineId\":\"SQ-DN-3307-L1\",\"amount\":28000},{\"lineId\":\"SQ-DN-3307-L2\",\"amount\":26400}]"
    }
   },
   {
@@ -344,7 +356,8 @@
     "Settled_By_Name": "Straight-Through Settler",
     "Approved_At": "2026-09-23T22:12:00Z",
     "ERP_Posting_Status": "Requested",
-    "Reversed": false
+    "Reversed": false,
+    "Allocations_JSON": "[{\"lineId\":\"DF-CLM-0614-L1\",\"amount\":34500}]"
    }
   },
   {
@@ -369,7 +382,8 @@
     "Settled_By_Name": "Straight-Through Settler",
     "Approved_At": "2026-09-23T22:13:00Z",
     "ERP_Posting_Status": "Requested",
-    "Reversed": false
+    "Reversed": false,
+    "Allocations_JSON": "[{\"lineId\":\"DF-CLM-0615-L1\",\"amount\":40800}]"
    }
   }
  ]

@@ -56,7 +56,9 @@
     "Undone": false,
     "Idempotency_Key": "claim_intake:DN-PG-2187",
     "AI_Tag": "AI + rules",
-    "AI_Model": "gemini-3.8-flash"
+    "AI_Model": "gemini-3.8-flash",
+    "Tokens_Total": 4800,
+    "Records_Touched_JSON": "[{\"kind\":\"claim\",\"id\":\"DN-PG-2187\"},{\"kind\":\"claimLine\",\"id\":\"DN-PG-2187-L1\"},{\"kind\":\"claimLine\",\"id\":\"DN-PG-2187-L2\"},{\"kind\":\"claimLine\",\"id\":\"DN-PG-2187-L3\"},{\"kind\":\"claimLine\",\"id\":\"DN-PG-2187-L4\"}]"
    }
   },
   {
@@ -90,7 +92,9 @@
     "Undone": false,
     "Idempotency_Key": "exception_worker:DN-PG-2187-L3",
     "AI_Tag": "AI + rules",
-    "AI_Model": "gemini-3.8-flash"
+    "AI_Model": "gemini-3.8-flash",
+    "Tokens_Total": 900,
+    "Records_Touched_JSON": "[{\"kind\":\"claimLine\",\"id\":\"DN-PG-2187-L3\"}]"
    }
   },
   {
@@ -123,7 +127,8 @@
     "Undo_Reference": "{\"kind\":\"reverse_settlement\",\"target\":{\"kind\":\"settlement\",\"id\":\"STL-2026-0302\"}}",
     "Undone": false,
     "Idempotency_Key": "straight_through_settler:DN-PG-2187-L1",
-    "AI_Tag": "Rules"
+    "AI_Tag": "Rules",
+    "Records_Touched_JSON": "[{\"kind\":\"claimLine\",\"id\":\"DN-PG-2187-L1\"},{\"kind\":\"claimLine\",\"id\":\"DN-PG-2187-L2\"},{\"kind\":\"claimLine\",\"id\":\"DN-PG-2187-L4\"},{\"kind\":\"settlement\",\"id\":\"STL-2026-0302\"},{\"kind\":\"creditNote\",\"id\":\"CN-2026-0402\"}]"
    }
   },
   {
@@ -157,7 +162,9 @@
     "Undone": false,
     "Idempotency_Key": "claim_intake:DF-CLM-0588",
     "AI_Tag": "AI + rules",
-    "AI_Model": "gemini-3.8-flash"
+    "AI_Model": "gemini-3.8-flash",
+    "Tokens_Total": 3900,
+    "Records_Touched_JSON": "[{\"kind\":\"claim\",\"id\":\"DF-CLM-0588\"},{\"kind\":\"claimLine\",\"id\":\"DF-CLM-0588-L1\"},{\"kind\":\"claimLine\",\"id\":\"DF-CLM-0588-L2\"},{\"kind\":\"claimLine\",\"id\":\"DF-CLM-0588-L3\"}]"
    }
   },
   {
@@ -190,7 +197,8 @@
     "Undo_Reference": "{\"kind\":\"reverse_settlement\",\"target\":{\"kind\":\"settlement\",\"id\":\"STL-2026-0301\"}}",
     "Undone": false,
     "Idempotency_Key": "straight_through_settler:DF-CLM-0588-L1",
-    "AI_Tag": "Rules"
+    "AI_Tag": "Rules",
+    "Records_Touched_JSON": "[{\"kind\":\"claimLine\",\"id\":\"DF-CLM-0588-L1\"},{\"kind\":\"claimLine\",\"id\":\"DF-CLM-0588-L2\"},{\"kind\":\"claimLine\",\"id\":\"DF-CLM-0588-L3\"},{\"kind\":\"settlement\",\"id\":\"STL-2026-0301\"},{\"kind\":\"creditNote\",\"id\":\"CN-2026-0401\"}]"
    }
   },
   {
@@ -224,7 +232,9 @@
     "Undone": false,
     "Idempotency_Key": "claim_intake:DN-PG-2244",
     "AI_Tag": "AI + rules",
-    "AI_Model": "gemini-3.8-flash"
+    "AI_Model": "gemini-3.8-flash",
+    "Tokens_Total": 2100,
+    "Records_Touched_JSON": "[{\"kind\":\"claim\",\"id\":\"DN-PG-2244\"},{\"kind\":\"claimLine\",\"id\":\"DN-PG-2244-L1\"}]"
    }
   },
   {
@@ -257,7 +267,8 @@
     "Undo_Reference": "{\"kind\":\"reverse_settlement\",\"target\":{\"kind\":\"settlement\",\"id\":\"STL-2026-0306\"}}",
     "Undone": false,
     "Idempotency_Key": "straight_through_settler:DN-PG-2244-L1",
-    "AI_Tag": "Rules"
+    "AI_Tag": "Rules",
+    "Records_Touched_JSON": "[{\"kind\":\"claimLine\",\"id\":\"DN-PG-2244-L1\"},{\"kind\":\"settlement\",\"id\":\"STL-2026-0306\"},{\"kind\":\"creditNote\",\"id\":\"CN-2026-0406\"}]"
    }
   },
   {
@@ -291,7 +302,9 @@
     "Undone": false,
     "Idempotency_Key": "principal_reporter:CP-2026-011",
     "AI_Tag": "AI + rules",
-    "AI_Model": "gemini-3.8-flash"
+    "AI_Model": "gemini-3.8-flash",
+    "Tokens_Total": 2400,
+    "Records_Touched_JSON": "[{\"kind\":\"claimPack\",\"id\":\"CP-2026-011\"}]"
    }
   },
   {
@@ -325,7 +338,9 @@
     "Undone": false,
     "Idempotency_Key": "principal_reporter:CP-2026-012",
     "AI_Tag": "AI + rules",
-    "AI_Model": "gemini-3.8-flash"
+    "AI_Model": "gemini-3.8-flash",
+    "Tokens_Total": 2400,
+    "Records_Touched_JSON": "[{\"kind\":\"claimPack\",\"id\":\"CP-2026-012\"}]"
    }
   },
   {
@@ -359,7 +374,9 @@
     "Undone": false,
     "Idempotency_Key": "claim_intake:DF-CLM-0590",
     "AI_Tag": "AI + rules",
-    "AI_Model": "gemini-3.8-flash"
+    "AI_Model": "gemini-3.8-flash",
+    "Tokens_Total": 3900,
+    "Records_Touched_JSON": "[{\"kind\":\"claim\",\"id\":\"DF-CLM-0590\"},{\"kind\":\"claimLine\",\"id\":\"DF-CLM-0590-L1\"},{\"kind\":\"claimLine\",\"id\":\"DF-CLM-0590-L2\"},{\"kind\":\"claimLine\",\"id\":\"DF-CLM-0590-L3\"}]"
    }
   },
   {
@@ -393,7 +410,9 @@
     "Undone": false,
     "Idempotency_Key": "exception_worker:DF-CLM-0590-L2",
     "AI_Tag": "AI + rules",
-    "AI_Model": "gemini-3.8-flash"
+    "AI_Model": "gemini-3.8-flash",
+    "Tokens_Total": 900,
+    "Records_Touched_JSON": "[{\"kind\":\"claimLine\",\"id\":\"DF-CLM-0590-L2\"}]"
    }
   },
   {
@@ -427,7 +446,9 @@
     "Undone": false,
     "Idempotency_Key": "claim_intake:DN-PG-2263",
     "AI_Tag": "AI + rules",
-    "AI_Model": "gemini-3.8-flash"
+    "AI_Model": "gemini-3.8-flash",
+    "Tokens_Total": 3900,
+    "Records_Touched_JSON": "[{\"kind\":\"claim\",\"id\":\"DN-PG-2263\"},{\"kind\":\"claimLine\",\"id\":\"DN-PG-2263-L1\"},{\"kind\":\"claimLine\",\"id\":\"DN-PG-2263-L2\"},{\"kind\":\"claimLine\",\"id\":\"DN-PG-2263-L3\"}]"
    }
   },
   {
@@ -461,7 +482,9 @@
     "Undone": false,
     "Idempotency_Key": "exception_worker:DN-PG-2263-L1",
     "AI_Tag": "AI + rules",
-    "AI_Model": "gemini-3.8-flash"
+    "AI_Model": "gemini-3.8-flash",
+    "Tokens_Total": 900,
+    "Records_Touched_JSON": "[{\"kind\":\"claimLine\",\"id\":\"DN-PG-2263-L1\"}]"
    }
   },
   {
@@ -494,7 +517,8 @@
     "Undo_Reference": "{\"kind\":\"reverse_settlement\",\"target\":{\"kind\":\"settlement\",\"id\":\"STL-2026-0311\"}}",
     "Undone": false,
     "Idempotency_Key": "straight_through_settler:DN-PG-2263-L2",
-    "AI_Tag": "Rules"
+    "AI_Tag": "Rules",
+    "Records_Touched_JSON": "[{\"kind\":\"claimLine\",\"id\":\"DN-PG-2263-L2\"},{\"kind\":\"claimLine\",\"id\":\"DN-PG-2263-L3\"},{\"kind\":\"settlement\",\"id\":\"STL-2026-0311\"},{\"kind\":\"creditNote\",\"id\":\"CN-2026-0411\"}]"
    }
   },
   {
@@ -528,7 +552,9 @@
     "Undone": false,
     "Idempotency_Key": "principal_reporter:CP-2026-013",
     "AI_Tag": "AI + rules",
-    "AI_Model": "gemini-3.8-flash"
+    "AI_Model": "gemini-3.8-flash",
+    "Tokens_Total": 2400,
+    "Records_Touched_JSON": "[{\"kind\":\"claimPack\",\"id\":\"CP-2026-013\"}]"
    }
   },
   {
@@ -562,7 +588,9 @@
     "Undone": false,
     "Idempotency_Key": "claim_intake:SQ-DN-3290",
     "AI_Tag": "AI + rules",
-    "AI_Model": "gemini-3.8-flash"
+    "AI_Model": "gemini-3.8-flash",
+    "Tokens_Total": 2100,
+    "Records_Touched_JSON": "[{\"kind\":\"claim\",\"id\":\"SQ-DN-3290\"},{\"kind\":\"claimLine\",\"id\":\"SQ-DN-3290-L1\"}]"
    }
   },
   {
@@ -596,7 +624,9 @@
     "Undone": false,
     "Idempotency_Key": "exception_worker:SQ-DN-3290-L1",
     "AI_Tag": "AI + rules",
-    "AI_Model": "gemini-3.8-flash"
+    "AI_Model": "gemini-3.8-flash",
+    "Tokens_Total": 900,
+    "Records_Touched_JSON": "[{\"kind\":\"claimLine\",\"id\":\"SQ-DN-3290-L1\"}]"
    }
   },
   {
@@ -630,7 +660,9 @@
     "Undone": false,
     "Idempotency_Key": "claim_intake:DN-PG-2291",
     "AI_Tag": "AI + rules",
-    "AI_Model": "gemini-3.8-flash"
+    "AI_Model": "gemini-3.8-flash",
+    "Tokens_Total": 5700,
+    "Records_Touched_JSON": "[{\"kind\":\"claim\",\"id\":\"DN-PG-2291\"},{\"kind\":\"claimLine\",\"id\":\"DN-PG-2291-L1\"},{\"kind\":\"claimLine\",\"id\":\"DN-PG-2291-L2\"},{\"kind\":\"claimLine\",\"id\":\"DN-PG-2291-L3\"},{\"kind\":\"claimLine\",\"id\":\"DN-PG-2291-L4\"},{\"kind\":\"claimLine\",\"id\":\"DN-PG-2291-L5\"}]"
    }
   },
   {
@@ -664,7 +696,9 @@
     "Undone": false,
     "Idempotency_Key": "claim_intake:DF-CLM-0612",
     "AI_Tag": "AI + rules",
-    "AI_Model": "gemini-3.8-flash"
+    "AI_Model": "gemini-3.8-flash",
+    "Tokens_Total": 2100,
+    "Records_Touched_JSON": "[{\"kind\":\"claim\",\"id\":\"DF-CLM-0612\"},{\"kind\":\"claimLine\",\"id\":\"DF-CLM-0612-L1\"}]"
    }
   },
   {
@@ -698,7 +732,9 @@
     "Undone": false,
     "Idempotency_Key": "claim_intake:DF-CLM-0613",
     "AI_Tag": "AI + rules",
-    "AI_Model": "gemini-3.8-flash"
+    "AI_Model": "gemini-3.8-flash",
+    "Tokens_Total": 2100,
+    "Records_Touched_JSON": "[{\"kind\":\"claim\",\"id\":\"DF-CLM-0613\"},{\"kind\":\"claimLine\",\"id\":\"DF-CLM-0613-L1\"}]"
    }
   },
   {
@@ -732,7 +768,9 @@
     "Undone": false,
     "Idempotency_Key": "claim_intake:SQ-DN-3307",
     "AI_Tag": "AI + rules",
-    "AI_Model": "gemini-3.8-flash"
+    "AI_Model": "gemini-3.8-flash",
+    "Tokens_Total": 3000,
+    "Records_Touched_JSON": "[{\"kind\":\"claim\",\"id\":\"SQ-DN-3307\"},{\"kind\":\"claimLine\",\"id\":\"SQ-DN-3307-L1\"},{\"kind\":\"claimLine\",\"id\":\"SQ-DN-3307-L2\"}]"
    }
   },
   {
@@ -766,7 +804,9 @@
     "Undone": false,
     "Idempotency_Key": "claim_intake:DF-CLM-0614",
     "AI_Tag": "AI + rules",
-    "AI_Model": "gemini-3.8-flash"
+    "AI_Model": "gemini-3.8-flash",
+    "Tokens_Total": 2100,
+    "Records_Touched_JSON": "[{\"kind\":\"claim\",\"id\":\"DF-CLM-0614\"},{\"kind\":\"claimLine\",\"id\":\"DF-CLM-0614-L1\"}]"
    }
   },
   {
@@ -800,7 +840,9 @@
     "Undone": false,
     "Idempotency_Key": "claim_intake:DF-CLM-0615",
     "AI_Tag": "AI + rules",
-    "AI_Model": "gemini-3.8-flash"
+    "AI_Model": "gemini-3.8-flash",
+    "Tokens_Total": 2100,
+    "Records_Touched_JSON": "[{\"kind\":\"claim\",\"id\":\"DF-CLM-0615\"},{\"kind\":\"claimLine\",\"id\":\"DF-CLM-0615-L1\"}]"
    }
   },
   {
@@ -833,7 +875,8 @@
     "Undo_Reference": "{\"kind\":\"reverse_settlement\",\"target\":{\"kind\":\"settlement\",\"id\":\"STL-2026-0318\"}}",
     "Undone": false,
     "Idempotency_Key": "straight_through_settler:DN-PG-2291-L1",
-    "AI_Tag": "Rules"
+    "AI_Tag": "Rules",
+    "Records_Touched_JSON": "[{\"kind\":\"claimLine\",\"id\":\"DN-PG-2291-L1\"},{\"kind\":\"claimLine\",\"id\":\"DN-PG-2291-L2\"},{\"kind\":\"claimLine\",\"id\":\"DN-PG-2291-L3\"},{\"kind\":\"settlement\",\"id\":\"STL-2026-0318\"},{\"kind\":\"creditNote\",\"id\":\"CN-2026-0418\"}]"
    }
   },
   {
@@ -866,7 +909,8 @@
     "Undo_Reference": "{\"kind\":\"reverse_settlement\",\"target\":{\"kind\":\"settlement\",\"id\":\"STL-2026-0319\"}}",
     "Undone": false,
     "Idempotency_Key": "straight_through_settler:DF-CLM-0612-L1",
-    "AI_Tag": "Rules"
+    "AI_Tag": "Rules",
+    "Records_Touched_JSON": "[{\"kind\":\"claimLine\",\"id\":\"DF-CLM-0612-L1\"},{\"kind\":\"settlement\",\"id\":\"STL-2026-0319\"},{\"kind\":\"creditNote\",\"id\":\"CN-2026-0419\"}]"
    }
   },
   {
@@ -899,7 +943,8 @@
     "Undo_Reference": "{\"kind\":\"reverse_settlement\",\"target\":{\"kind\":\"settlement\",\"id\":\"STL-2026-0320\"}}",
     "Undone": false,
     "Idempotency_Key": "straight_through_settler:DF-CLM-0613-L1",
-    "AI_Tag": "Rules"
+    "AI_Tag": "Rules",
+    "Records_Touched_JSON": "[{\"kind\":\"claimLine\",\"id\":\"DF-CLM-0613-L1\"},{\"kind\":\"settlement\",\"id\":\"STL-2026-0320\"},{\"kind\":\"creditNote\",\"id\":\"CN-2026-0420\"}]"
    }
   },
   {
@@ -932,7 +977,8 @@
     "Undo_Reference": "{\"kind\":\"reverse_settlement\",\"target\":{\"kind\":\"settlement\",\"id\":\"STL-2026-0321\"}}",
     "Undone": false,
     "Idempotency_Key": "straight_through_settler:SQ-DN-3307-L1",
-    "AI_Tag": "Rules"
+    "AI_Tag": "Rules",
+    "Records_Touched_JSON": "[{\"kind\":\"claimLine\",\"id\":\"SQ-DN-3307-L1\"},{\"kind\":\"claimLine\",\"id\":\"SQ-DN-3307-L2\"},{\"kind\":\"settlement\",\"id\":\"STL-2026-0321\"},{\"kind\":\"creditNote\",\"id\":\"CN-2026-0421\"}]"
    }
   },
   {
@@ -965,7 +1011,8 @@
     "Undo_Reference": "{\"kind\":\"reverse_settlement\",\"target\":{\"kind\":\"settlement\",\"id\":\"STL-2026-0322\"}}",
     "Undone": false,
     "Idempotency_Key": "straight_through_settler:DF-CLM-0614-L1",
-    "AI_Tag": "Rules"
+    "AI_Tag": "Rules",
+    "Records_Touched_JSON": "[{\"kind\":\"claimLine\",\"id\":\"DF-CLM-0614-L1\"},{\"kind\":\"settlement\",\"id\":\"STL-2026-0322\"},{\"kind\":\"creditNote\",\"id\":\"CN-2026-0422\"}]"
    }
   },
   {
@@ -998,7 +1045,8 @@
     "Undo_Reference": "{\"kind\":\"reverse_settlement\",\"target\":{\"kind\":\"settlement\",\"id\":\"STL-2026-0323\"}}",
     "Undone": false,
     "Idempotency_Key": "straight_through_settler:DF-CLM-0615-L1",
-    "AI_Tag": "Rules"
+    "AI_Tag": "Rules",
+    "Records_Touched_JSON": "[{\"kind\":\"claimLine\",\"id\":\"DF-CLM-0615-L1\"},{\"kind\":\"settlement\",\"id\":\"STL-2026-0323\"},{\"kind\":\"creditNote\",\"id\":\"CN-2026-0423\"}]"
    }
   },
   {
@@ -1032,7 +1080,9 @@
     "Undone": false,
     "Idempotency_Key": "exception_worker:DN-PG-2291-L4",
     "AI_Tag": "AI + rules",
-    "AI_Model": "gemini-3.8-flash"
+    "AI_Model": "gemini-3.8-flash",
+    "Tokens_Total": 900,
+    "Records_Touched_JSON": "[{\"kind\":\"claimLine\",\"id\":\"DN-PG-2291-L4\"}]"
    }
   },
   {
@@ -1066,7 +1116,9 @@
     "Undone": false,
     "Idempotency_Key": "exception_worker:DN-PG-2291-L5",
     "AI_Tag": "AI + rules",
-    "AI_Model": "gemini-3.8-flash"
+    "AI_Model": "gemini-3.8-flash",
+    "Tokens_Total": 900,
+    "Records_Touched_JSON": "[{\"kind\":\"claimLine\",\"id\":\"DN-PG-2291-L5\"}]"
    }
   },
   {
@@ -1101,7 +1153,9 @@
     "Undone": false,
     "Idempotency_Key": "next_cycle_planner:PRM-2027-0007",
     "AI_Tag": "AI + rules",
-    "AI_Model": "gemini-3.8-flash"
+    "AI_Model": "gemini-3.8-flash",
+    "Tokens_Total": 3100,
+    "Records_Touched_JSON": "[{\"kind\":\"promotion\",\"id\":\"PRM-2027-0007\"},{\"kind\":\"recommendation\",\"id\":\"NCR-2026-0142\"},{\"kind\":\"scorecard\",\"id\":\"SC-PRM-2026-0142\"}]"
    }
   },
   {
@@ -1134,7 +1188,9 @@
     "Undone": false,
     "Idempotency_Key": "budget_guardian:PRM-2027-0007",
     "AI_Tag": "AI + rules",
-    "AI_Model": "gemini-3.8-flash"
+    "AI_Model": "gemini-3.8-flash",
+    "Tokens_Total": 700,
+    "Records_Touched_JSON": "[{\"kind\":\"promotion\",\"id\":\"PRM-2027-0007\"},{\"kind\":\"envelope\",\"id\":\"env-hal-fy27h1\"},{\"kind\":\"promotionLine\",\"id\":\"PRM-2026-0158-L12\"}]"
    }
   },
   {
@@ -1168,7 +1224,9 @@
     "Undone": false,
     "Idempotency_Key": "principal_reporter:CP-2026-014",
     "AI_Tag": "AI + rules",
-    "AI_Model": "gemini-3.8-flash"
+    "AI_Model": "gemini-3.8-flash",
+    "Tokens_Total": 2400,
+    "Records_Touched_JSON": "[{\"kind\":\"claimPack\",\"id\":\"CP-2026-014\"}]"
    }
   },
   {
@@ -1199,7 +1257,8 @@
     "Policy_Values_Applied": "{\"chaseDaysBefore\":5,\"escalateDaysBefore\":2}",
     "Undone": false,
     "Idempotency_Key": "evidence_chaser:PRM-2026-0149",
-    "AI_Tag": "Rules"
+    "AI_Tag": "Rules",
+    "Records_Touched_JSON": "[{\"kind\":\"promotion\",\"id\":\"PRM-2026-0149\"},{\"kind\":\"storeVisit\",\"id\":\"VS-2026-0149-mirdif\"}]"
    }
   },
   {
@@ -1230,7 +1289,8 @@
     "Policy_Values_Applied": "{\"chaseDaysBefore\":5,\"escalateDaysBefore\":2}",
     "Undone": false,
     "Idempotency_Key": "evidence_chaser:PRM-2026-0151",
-    "AI_Tag": "Rules"
+    "AI_Tag": "Rules",
+    "Records_Touched_JSON": "[{\"kind\":\"promotion\",\"id\":\"PRM-2026-0151\"},{\"kind\":\"storeVisit\",\"id\":\"VS-2026-0151-al-quoz\"},{\"kind\":\"storeVisit\",\"id\":\"VS-2026-0151-ras-al-khor\"}]"
    }
   },
   {
@@ -1261,7 +1321,8 @@
     "Policy_Values_Applied": "{\"reminderHours\":1}",
     "Undone": false,
     "Idempotency_Key": "deadline_shepherd:PRM-2026-0153",
-    "AI_Tag": "Rules"
+    "AI_Tag": "Rules",
+    "Records_Touched_JSON": "[{\"kind\":\"promotion\",\"id\":\"PRM-2026-0153\"}]"
    }
   }
  ]

@@ -70,7 +70,8 @@
     "Expected_Reporting": "Per Promotion",
     "Principal_Approved_On": "2026-04-15",
     "Approval_Request_Number": "ER-2026-004",
-    "Positions_Updated_At": "2026-09-24T05:00:00Z"
+    "Positions_Updated_At": "2026-09-24T05:00:00Z",
+    "Brand_Codes": "br-halden-chill, br-halden-spring"
    }
   },
   {
@@ -119,7 +120,8 @@
     "Expected_Reporting": "Per Promotion",
     "Principal_Approved_On": "2026-08-20",
     "Approval_Request_Number": "ER-2026-011",
-    "Positions_Updated_At": "2026-09-24T05:00:00Z"
+    "Positions_Updated_At": "2026-09-24T05:00:00Z",
+    "Brand_Codes": "br-halden-chill, br-halden-spring"
    }
   },
   {
@@ -168,7 +170,8 @@
     "Expected_Reporting": "Monthly",
     "Principal_Approved_On": "2026-04-16",
     "Approval_Request_Number": "ER-2026-005",
-    "Positions_Updated_At": "2026-09-24T05:00:00Z"
+    "Positions_Updated_At": "2026-09-24T05:00:00Z",
+    "Brand_Codes": "br-orchard-crisps, br-orchard-bars"
    }
   },
   {
@@ -217,7 +220,8 @@
     "Expected_Reporting": "Monthly",
     "Principal_Approved_On": "2026-09-02",
     "Approval_Request_Number": "ER-2026-013",
-    "Positions_Updated_At": "2026-09-24T05:00:00Z"
+    "Positions_Updated_At": "2026-09-24T05:00:00Z",
+    "Brand_Codes": "br-orchard-crisps, br-orchard-bars"
    }
   },
   {
@@ -266,7 +270,8 @@
     "Expected_Reporting": "Per Promotion",
     "Principal_Approved_On": "2026-04-17",
     "Approval_Request_Number": "ER-2026-006",
-    "Positions_Updated_At": "2026-09-24T05:00:00Z"
+    "Positions_Updated_At": "2026-09-24T05:00:00Z",
+    "Brand_Codes": "br-verdalia-botanics, br-verdalia-pure"
    }
   },
   {
@@ -315,7 +320,8 @@
     "Expected_Reporting": "Per Promotion",
     "Principal_Approved_On": "2026-09-08",
     "Approval_Request_Number": "ER-2026-014",
-    "Positions_Updated_At": "2026-09-24T05:00:00Z"
+    "Positions_Updated_At": "2026-09-24T05:00:00Z",
+    "Brand_Codes": "br-verdalia-botanics, br-verdalia-pure"
    }
   },
   {
@@ -359,7 +365,8 @@
     "Pending_Commitments": 0,
     "Categories_Covered": "Juices, Water",
     "Approval_Request_Number": "ER-2026-017",
-    "Positions_Updated_At": "2026-09-24T05:00:00Z"
+    "Positions_Updated_At": "2026-09-24T05:00:00Z",
+    "Brand_Codes": "br-halden-chill, br-halden-spring"
    }
   }
  ]

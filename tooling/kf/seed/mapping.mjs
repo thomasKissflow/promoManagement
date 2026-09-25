@@ -136,6 +136,8 @@ const sum = (xs) => xs.reduce((a, b) => a + (Number(b) || 0), 0);
 const STAGE_ORDER = ["proposal", "budget", "build", "approve", "publish", "readiness", "execute", "claim", "settle", "review", "closed"];
 const reached = (p, stage) => STAGE_ORDER.indexOf(p.stage) >= STAGE_ORDER.indexOf(stage);
 const ymd = (iso) => (iso ? iso.slice(0, 10) : undefined);
+// the latest field update on a visit that raised an exception (StoreVisit.updates, 2E / Act 9)
+const lastIssue = (v) => [...(v.updates ?? [])].reverse().find((u) => u.issue)?.issue;
 // GATE-13: a New Envelope request with no envelope yet gets a Requested PG Support Envelope row (requestedEnvelopes)
 function isRequestedNewEnvelope(r) { return r.kind === "new" && !r.envelopeId && (r.status === "pending" || r.status === "draft"); }
 function requestedEnvelopeId(r) { return `env-${r.id.toLowerCase()}`; } // decideRequest's id for the approved envelope
@@ -283,9 +285,9 @@ export const COLLECTIONS = {
       Claim_Format: list("PG Claim Format", "claimFormat", V.claimFormat),
       Claims_Contact_Name: text((r, c) => c.get("people", r.contactId)?.name),
       Store_Count: derived(num((r, c) => c.all("stores").filter((s) => s.partnerId === r.id).length), "count of the partner's seed stores"),
-      Is_Active: constant(bool(), true, "the seed has no inactive masters")
-    },
-    unmapped: { group: "no IR field for the parent retail group (e.g. 'Palmgate Retail Group'); propose Text 'Retail Group' on PG Retail Partner" }
+      Is_Active: constant(bool(), true, "the seed has no inactive masters"),
+      Retail_Group: text("group") // GATE-23
+    }
   },
   people: {
     flow: "PG Person", key: ["Person_Name"],
@@ -326,9 +328,9 @@ export const COLLECTIONS = {
       Claim_Calc_Description: text((r) => `${r.claimRule.description} (qty unit: ${r.claimRule.qtyUnit}; proof: ${r.claimRule.evidence})`),
       Tolerance_Pct: pct((r) => r.claimRule.tolerancePct),
       Requires_Photo_Evidence: bool((r) => r.claimRule.evidence === "photo"),
-      Is_Active: constant(bool(), true, "the seed has no inactive masters")
-    },
-    unmapped: { shortName: "no IR field (UI label only); propose Text 'Short Name' or derive in the UI" }
+      Is_Active: constant(bool(), true, "the seed has no inactive masters"),
+      Short_Name: text("shortName") // GATE-23
+    }
   },
   seasonalWindows: {
     flow: "PG Seasonal Window", key: ["Window_Code"],
@@ -341,7 +343,7 @@ export const COLLECTIONS = {
       Date_Source: constant(list("PG Date Source"), "Manual", "seed dates are authored by hand; the calendar integration confirms estimates later"),
       Dates_Estimated: bool("approximate")
     },
-    unmapped: { kind: "no IR field for the window kind (religious/national/retail/school/season); propose Select 'Window Kind' + list PG Window Kind" }
+    unmapped: { kind: "UI-only (GATE-24): no screen reads the window kind; the name carries it" }
   },
   authorityRules: {
     flow: "PG Authority Matrix", key: ["Rule_Name"],
@@ -454,9 +456,10 @@ export const COLLECTIONS = {
       Expected_Reporting: text((r) => V.cadence[r.reportingCadence]),
       Principal_Approved_On: date("approvedAt"),
       Approval_Request_Number: derived(text((r, c) => c.all("envelopeRequests").find((q) => q.kind === "new" && q.envelopeId === r.id)?.id), "the approved 'new' envelope request that created it"),
-      Positions_Updated_At: constant(dt(), "2026-09-24T09:00:00+04:00", "positions computed at the design instant DEMO_DESIGN_NOW")
+      Positions_Updated_At: constant(dt(), "2026-09-24T09:00:00+04:00", "positions computed at the design instant DEMO_DESIGN_NOW"),
+      Brand_Codes: text((r) => r.brandIds.join(", ")) // GATE-18: comma-separated Brand Codes (= brand seed ids)
     },
-    unmapped: { brandIds: "no IR field for covered brands (categories are carried in Categories_Covered); propose Text 'Brands Covered'", approvedById: "no IR field; Principal_Approved_On carries the date (the approver is the principal contact)" }
+    unmapped: { approvedById: "UI-only (GATE-24): Principal_Approved_On carries the date; the approver is the principal's contact (PG Principal.Trade_Contact_Name)" }
   },
   requestedEnvelopes: {
     // GATE-13 (controller ruling 5). Not a World collection: the Requested PG Support Envelope row of a New Envelope
@@ -482,13 +485,16 @@ export const COLLECTIONS = {
       Pending_Commitments: constant(aed(), 0, "nothing commits against a Requested envelope (BR1)"),
       Categories_Covered: derived(text((r, c) => [...new Set(r.brandIds.map((id) => c.get("brands", id)?.categoryId))].map((id) => c.get("categories", id)?.name).join(", ")), "the requested brands' categories (as decideRequest derives categoryIds)"),
       Approval_Request_Number: text("id"),
-      Positions_Updated_At: constant(dt(), "2026-09-24T09:00:00+04:00", "positions computed at the design instant DEMO_DESIGN_NOW")
+      Positions_Updated_At: constant(dt(), "2026-09-24T09:00:00+04:00", "positions computed at the design instant DEMO_DESIGN_NOW"),
+      Brand_Codes: text((r) => r.brandIds.join(", ")) // GATE-18: the requested brands (decideRequest copies them onto the envelope)
     }
   },
   envelopeRequests: {
-    flow: "PG Envelope Request", key: ["Request_Title"], target: TARGETS.envelopeRequests,
+    flow: "PG Envelope Request", key: ["Request_Reference"], target: TARGETS.envelopeRequests,
     fields: {
       Request_Title: text("name"),
+      Request_Reference: text("id"), // GATE-18: the display number (ER-2026-017); Request_Number stays the server sequence
+      Brand_Codes: text((r) => r.brandIds.join(", ")), // GATE-18
       Request_Type: list("PG Request Type", "kind", V.requestType),
       // a pending New Envelope request references its Requested envelope row (requestedEnvelopes below, GATE-13)
       Support_Envelope: ref("PG Support Envelope", (r) => r.envelopeId ?? (isRequestedNewEnvelope(r) ? requestedEnvelopeId(r) : undefined)),
@@ -504,8 +510,7 @@ export const COLLECTIONS = {
       Approved_Amount: derived(aed((r) => (r.status === "approved" ? r.amount : undefined)), "an approved request is approved in full (the seed has no partial approvals)")
     },
     unmapped: {
-      id: "PG Envelope Request has no Text reference field (Request_Number is a server SequenceNumber); the ER id survives on PG Support Envelope.Approval_Request_Number. Propose Text 'Request Reference'",
-      brandIds: "no IR field; propose Text 'Brands Covered'", requestedById: "the creator is the API user; no IR field", submittedAt: "system submit time", decidedById: "no IR field (the principal contact decides)", status: "drives the step target (plan.json)"
+      requestedById: "UI-only (GATE-24): the PG Activity Log row (envelope.requested) names the actor; the creator on Kissflow is the API user", submittedAt: "UI-only (GATE-24): the activity row's Occurred_At", decidedById: "UI-only (GATE-24): the principal's contact decides; the activity row names them", status: "drives the step target (plan.json)"
     }
   },
   promotions: {
@@ -530,6 +535,12 @@ export const COLLECTIONS = {
       Source_Promotion_Id: kfid("PG Promotion", (r, c) => (r.sourceRecommendationId ? c.get("nextCycleRecommendations", r.sourceRecommendationId)?.sourcePromotionId : undefined)),
       Planned_Spend: aed("plannedSpend"),
       Store_Count: num((r) => r.storeIds.length),
+      Store_Codes: text((r) => r.storeIds.join(", ")), // GATE-17: the scope (comma-separated Store Codes); Plan, written at create
+      // GATE-16: the Budget Guardian's hold on a plan in progress (Plan section, Editable at Proposal + Build); none in the seed
+      On_Hold: bool((r) => (r.hold ? true : undefined)),
+      Held_By: text((r, c) => (r.hold ? actorName(r.hold.by, c) : undefined)),
+      Held_At: dt((r) => r.hold?.at),
+      Hold_Reason: text((r) => r.hold?.reason),
       Line_Count: derived(num((r, c) => c.all("promotionLines").filter((l) => l.promotionId === r.id).length), "count of the promotion's lines"),
       // Principal / Retail Partner Agreement (parallel arms)
       Principal_Agreed_On: date("proposalAgreedAt"),
@@ -539,6 +550,7 @@ export const COLLECTIONS = {
       Authority_Required: derived(num((r, c) => (reached(r, "build") ? c.d.authority[r.id]?.authorityRequired : undefined)), "authorityForPromotion().authorityRequired (from Build on)"),
       Required_Authority_Level: derived(num((r, c) => (reached(r, "build") ? c.d.authority[r.id]?.requiredLevel : undefined)), "authorityForPromotion().requiredLevel (from Build on)"),
       Required_Authority_Label: derived(list("PG Authority Level", (r, c) => (reached(r, "build") ? c.d.authority[r.id]?.requiredLevel : undefined), V.authorityLevel), "authorityForPromotion().requiredLevel (from Build on)"),
+      Requested_Spend: aed("requestedSpend"), // GATE-17: the amount first submitted to funds (Routing, written at the Build submit)
       // Funds / Authority Decision — from the approvals history
       Funds_Decision_Note: text((r) => r.approvals.find((a) => a.step === "funds")?.note),
       Funds_Approved_On: date((r) => r.approvals.find((a) => a.step === "funds" && a.decision.startsWith("approved"))?.at),
@@ -546,6 +558,7 @@ export const COLLECTIONS = {
       Authority_Approved_On: date((r) => r.approvals.find((a) => a.step === "authority" && a.decision.startsWith("approved"))?.at),
       // Terms / Acceptance — merged from tradeTerms (ent-trade-terms lives on PG Promotion)
       Terms_Language: list("PG Language", (r, c) => c.all("tradeTerms").find((t) => t.promotionId === r.id)?.language, V.language),
+      Terms_Generated_At: dt((r, c) => c.all("tradeTerms").find((t) => t.promotionId === r.id)?.generatedAt), // GATE-20
       Terms_Published_On: date((r, c) => c.all("tradeTerms").find((t) => t.promotionId === r.id)?.sentAt),
       Terms_Accepted_On: date((r, c) => c.all("tradeTerms").find((t) => t.promotionId === r.id)?.acceptedAt),
       Accepted_By_Name: text((r, c) => { const t = c.all("tradeTerms").find((x) => x.promotionId === r.id); return t?.acceptedById ? c.get("people", t.acceptedById)?.name : undefined; }),
@@ -572,16 +585,15 @@ export const COLLECTIONS = {
     },
     unmapped: {
       stage: "drives the step target (plan.json)", status: "drives the step target (plan.json)",
-      storeIds: "scope lives on PG Promotion Line / Store Readiness rows; Store_Count carries the size. Propose Textarea 'Store Scope' if the builder must round-trip it",
-      mechanicIds: "derivable from PG Promotion Line.Mechanic (kept equal by the seed)",
-      requestedSpend: "no IR field for the amount first submitted to funds; propose Number 'Requested Spend' (Routing)",
-      submittedAt: "system submit time", revision: "no IR field (revisions go through PG Plan Change)", createdAt: "system create time",
-      approvals: "partially: notes + dates of approved decisions; decision codes (approved_with_note / sent_back) and approver ids have no IR field",
+      mechanicIds: "UI-only (GATE-24): derived from PG Promotion Line.Mechanic (kept equal by the seed and services)",
+      submittedAt: "UI-only (GATE-24): the promotion.submitted PG Activity Log row", revision: "UI-only (GATE-24): not shown by any screen; the count of promotion.funds_sent_back activity rows",
+      createdAt: "UI-only (GATE-24): the promotion.created activity row, else the earliest activity row",
+      approvals: "partially: notes + dates of approved decisions on the item; the approver and decision code of every step are the promotion.funds_* / promotion.authority_* PG Activity Log rows (UI-only, GATE-24)",
       sourceRecommendationId: "resolved to Source_Promotion_Number / Source_Promotion_Id"
     }
   },
-  tradeTerms: { mergeInto: "PG Promotion", why: "ent-trade-terms lives on PG Promotion (Terms + Acceptance sections)", unmapped: { id: "the TT id has no IR field (one terms set per promotion)", partnerId: "same as the promotion's partner", status: "drives the promotion's publish-stage step", generatedAt: "no IR field", slotsCommitted: "PG Promotion.Committed_Slots (Text since GATE-14)", acceptedById: "Accepted_By_Name" } },
-  nextCycleRecommendations: { mergeInto: "PG Promotion", why: "ent-next-cycle-recommendation lives on PG Promotion (Origin / Source Promotion / Next-Cycle Draft Id); the rationale is a PG AI Output row", unmapped: { id: "no IR field; kept as Record_Number on the rationale's AI Output", scorecardId: "no IR field", createdAt: "no IR field", agentRunId: "the run is a PG Agent Run row", proposedMix: "no IR field; the created draft's PG Promotion Line rows carry the mix", rationaleId: "PG AI Output row" } },
+  tradeTerms: { mergeInto: "PG Promotion", why: "ent-trade-terms lives on PG Promotion (Terms + Acceptance sections)", unmapped: { id: "UI-only (GATE-24): TT-<promotion number>, one terms set per promotion", partnerId: "the promotion's partner", status: "UI-only (GATE-24): the step + dates (Publish Terms with Terms_Generated_At = draft; Terms_Published_On = sent; Terms_Accepted_On = accepted)", generatedAt: "PG Promotion.Terms_Generated_At (GATE-20)", slotsCommitted: "PG Promotion.Committed_Slots (Text since GATE-14)", acceptedById: "Accepted_By_Name" } },
+  nextCycleRecommendations: { mergeInto: "PG Promotion", why: "ent-next-cycle-recommendation lives on PG Promotion (Origin / Source Promotion / Next-Cycle Draft Id); the whole record (scorecard, time, run, proposed mix) is the rationale PG AI Output row's Output_JSON (GATE-21)", unmapped: { rationaleId: "the PG AI Output row that carries it" } },
   promotionLines: {
     flow: "PG Promotion Line", key: ["Line_Title"],
     fields: {
@@ -600,9 +612,10 @@ export const COLLECTIONS = {
       Listing_Fee: aed((r) => (r.mechanicId === "mech-listing" ? r.unitRate : undefined)),
       Planned_Quantity: num("plannedQty"),
       Planned_Spend: aed("plannedSpend"),
-      Line_Reason: text("note")
-    },
-    unmapped: { unitRate: "lands on the mechanic's rate field (Discount_Per_Unit / Unit_Cost / Display_Fee / Listing_Fee); loyalty co-op (spend × rate) has no rate field — propose Number 'Unit Rate' on PG Promotion Line", targetQty: "no IR field for the sell-out target (the bounce predictor reads it); propose Number 'Target Quantity' (Forecast_Quantity is a forecast, not a target)" }
+      Line_Reason: text("note"),
+      Unit_Rate: aed("unitRate"), // GATE-21: AED per qty unit for every mechanic (the mechanic's own rate field is kept too)
+      Target_Quantity: num("targetQty") // GATE-21: the sell-out target the bounce predictor and readiness read
+    }
   },
   storeReadiness: {
     flow: "PG Store Readiness", key: ["Readiness_Title"],
@@ -619,9 +632,11 @@ export const COLLECTIONS = {
       Received_Quantity: num("receivedQty"),
       Variance_Resolution: list("PG Variance Resolution", (r) => (r.redispatchRequested ? "Re-dispatch" : r.receivedQty !== null ? "None" : undefined)),
       Confirmation_Deadline: dt("confirmBy"),
-      Confirmed_At: dt("confirmedAt")
+      Confirmed_At: dt("confirmedAt"),
+      Stock_Checked_At: dt("checkedAt"), // GATE-20: when the simulated ERP stock was read
+      Received_At: dt("receivedAt") // GATE-20
     },
-    unmapped: { id: "kept in Readiness_Title", checkedAt: "no IR field for the ERP stock check time; propose DateTime 'Checked At'", receivedAt: "no IR field; propose DateTime 'Received At'", redispatchRequested: "Readiness_Status / Variance_Resolution" }
+    unmapped: { id: "kept in Readiness_Title", redispatchRequested: "Readiness_Status / Variance_Resolution" }
   },
   storeVisits: {
     flow: "PG Store Visit", key: ["Visit_Title"],
@@ -636,9 +651,22 @@ export const COLLECTIONS = {
       Checklist_Total: num((r) => r.checklist.length),
       Checklist_Done: num((r) => r.checklist.filter((x) => x.done).length),
       Completion_Pct: derived(pct((r) => (r.checklist.length ? r.checklist.filter((x) => x.done).length / r.checklist.length : undefined)), "done ÷ total checklist items"),
-      Issue_Note: text("note")
+      Issue_Note: text("note"),
+      // GATE-19: the planned instant, the checklist items, and the field updates / agent nudges as ordered JSON
+      // (seed ISO instants kept inside the JSON; Phase 6 shifts them with the rest). The scalar Issue_* and Nudge_*
+      // fields carry the latest exception / nudge. The seed has no updates or nudges (the services add them).
+      Scheduled_For: dt("scheduledFor"),
+      Checklist_JSON: text((r) => JSON.stringify(r.checklist)),
+      Updates_JSON: text((r) => (r.updates?.length ? JSON.stringify(r.updates) : undefined)),
+      Issue_Type: list("PG Issue Type", (r) => lastIssue(r)?.check, { display: "Missing Display", price: "Price Tag", skus: "Missing SKUs" }),
+      Issue_Status: list("PG Issue Status", (r) => (lastIssue(r) ? "Open" : undefined)),
+      Issue_Owner: text((r) => lastIssue(r)?.owner),
+      Fix_By: dt((r) => lastIssue(r)?.dueAt),
+      Nudges_JSON: text((r) => (r.nudges?.length ? JSON.stringify(r.nudges) : undefined)),
+      Nudge_Count: num((r) => (r.nudges?.length ? r.nudges.length : undefined)),
+      Last_Nudged_At: dt((r) => r.nudges?.at(-1)?.at)
     },
-    unmapped: { id: "kept in Visit_Title", checklist: "counts only (Checklist_Total/Done); item labels have no IR field — propose Textarea 'Checklist JSON'", scheduledFor: "Planned_Date keeps the day; the scheduled time of day is lost (IR Planned Date is a Date)" }
+    unmapped: { id: "kept in Visit_Title" }
   },
   evidence: {
     flow: "PG Evidence", key: ["Evidence_Title"],
@@ -662,9 +690,13 @@ export const COLLECTIONS = {
       Evidence_Verdict: derived(list("PG Evidence Verdict", (r) => evidenceVerdict(r)), "all checks pass → Verified; any warn → Needs Review; any fail → Rejected (mapping.evidenceVerdict)"),
       Override_Verdict: list("PG Evidence Verdict", (r) => r.override?.state, { pass: "Verified", warn: "Needs Review", fail: "Rejected" }),
       Override_Reason: text((r) => r.override?.note),
-      Override_By_Name: text((r, c) => (r.override ? c.get("people", r.override.byId)?.name : undefined))
+      Override_By_Name: text((r, c) => (r.override ? c.get("people", r.override.byId)?.name : undefined)),
+      // GATE-22: who checked the photo (AI or Rules; blank while pending) — AI honesty on the evidence card — and the
+      // illustrative shelf spec {kind: "illustration", seed, display, priceTag, brandHue}, never a real photo
+      Check_Source: list("PG AI Tag", (r) => (r.source === "pending" ? undefined : r.source), { ai: "AI", rules: "Rules" }),
+      Illustration_JSON: text((r) => (r.photo ? JSON.stringify(r.photo) : undefined))
     },
-    unmapped: { id: "kept in Evidence_Title", photo: "seeded evidence is an illustrative ShelfIllustration spec {seed, display, priceTag, brandHue}, never a real photo: no IR field holds it (Photo is an Image, Photo_Url a Text). Propose Textarea 'Illustration JSON' or a documented Photo_Url 'illustration:' URI", source: "ai/rules/pending: Evidence_Verdict carries pending; the AI-vs-rules origin has no IR field" }
+    unmapped: { id: "kept in Evidence_Title" }
   },
   sellOut: {
     flow: "PG Sell-Out", key: ["Sell_Out_Title"],
@@ -781,14 +813,17 @@ export const COLLECTIONS = {
       Recovered_Amount: aed("recoveredAmount"),
       Written_Off_Amount: aed("writtenOffAmount"),
       Decided_By: list("PG Actor Type", (r, c) => (c.all("matchResults").find((m) => m.claimLineId === r.id)?.agentDecision === "straight_through" ? "agent" : undefined), V.actorType),
-      Settlement: ref("PG Settlement", (r, c) => c.all("settlements").find((s) => s.allocations.some((a) => a.lineId === r.id))?.id)
+      Settlement: ref("PG Settlement", (r, c) => c.all("settlements").find((s) => s.allocations.some((a) => a.lineId === r.id))?.id),
+      // GATE-21: the duplicate rule's retailer reference, every plan line and store the line claims (comma-separated
+      // soft keys; the single references above stay for one-to-one lines), and the line's own period
+      Retailer_Line_Reference: text("retailerRef"),
+      Promotion_Line_Refs: text((r) => r.promotionLineIds.join(", ")),
+      Store_Codes: text((r) => r.storeIds.join(", ")),
+      Period_From: date("periodStart"),
+      Period_To: date("periodEnd")
     },
     unmapped: {
-      id: "kept in Claim_Line_Title", promotionId: "via Claim → Promotion", mechanicId: "Claimed_Mechanic (name); no Mechanic reference on PG Claim Line",
-      promotionLineIds: "single Reference only: filled when the line claims exactly one plan line (21 of 26); display lines claim 5–14 plan lines. Propose Textarea 'Promotion Line Refs' (soft keys)",
-      storeIds: "single Reference only: filled for one store; multi-store lines carry the count in Evidence_Stores_Required. Propose Textarea 'Store Codes'",
-      retailerRef: "no IR field for the retailer's own line reference, which the duplicate rule uses; propose Text 'Retailer Line Reference'",
-      periodStart: "rolled up to PG Claim.Claim_Period_From; propose Date 'Period From' on the line", periodEnd: "rolled up to PG Claim.Claim_Period_To; propose Date 'Period To'"
+      id: "kept in Claim_Line_Title", promotionId: "via Claim → Promotion", mechanicId: "UI-only (GATE-24): Claimed_Mechanic holds the mechanic's unique name"
     }
   },
   matchResults: {
@@ -814,7 +849,7 @@ export const COLLECTIONS = {
       AI_Model: text((r, c) => (r.explanationId ? c.get("aiOutputs", r.explanationId)?.model : undefined)),
       AI_Generated_At: dt((r, c) => (r.explanationId ? c.get("aiOutputs", r.explanationId)?.generatedAt : undefined))
     },
-    unmapped: { promotionLineIds: "the line's plan lines (see PG Claim Line)", erpInvoiceIds: "no IR field; propose Textarea 'ERP Invoice Refs'", evidenceIds: "no IR field; propose Textarea 'Evidence Refs'", duplicateOfLineId: "PG Claim Line.Duplicate_Of_Reference", agentDecision: "Match_Outcome + PG Claim Line.Decided_By", agentRunId: "Matching_Agent (the run itself is a PG Agent Run row)" }
+    unmapped: { promotionLineIds: "PG Claim Line.Promotion_Line_Refs (GATE-21)", erpInvoiceIds: "UI-only (GATE-24): match inputs the runtime records; matchClaimLine() recomputes from the world", evidenceIds: "UI-only (GATE-24): as erpInvoiceIds", duplicateOfLineId: "PG Claim Line.Duplicate_Of_Reference", agentDecision: "UI-only (GATE-24): straight_through = PG Claim Line.Decided_By Agent; escalated = the Exception Queue Worker's escalated run", agentRunId: "Matching_Agent (the run itself is a PG Agent Run row)" }
   },
   settlements: {
     flow: "PG Settlement", key: ["Credit_Note_Reference"],
@@ -829,11 +864,12 @@ export const COLLECTIONS = {
       Settled_By_Name: text((r, c) => actorName(r.approvedBy, c)),
       Approved_At: dt("approvedAt"),
       ERP_Posting_Status: list("PG ERP Posting Status", (r) => (r.status === "reversed" ? "Reversed" : V.erpPosting[r.erpPosting])),
-      Reversed: bool((r) => r.status === "reversed")
+      Reversed: bool((r) => r.status === "reversed"),
+      Allocations_JSON: text((r) => JSON.stringify(r.allocations)) // GATE-21: per-line settled amounts [{lineId, amount}]
     },
-    unmapped: { id: "kept in Settlement_Title (Settlement_Number is the server CN- SequenceNumber)", allocations: "the reverse link PG Claim Line.Settlement; per-line allocated amounts have no IR field", status: "ERP_Posting_Status / Reversed" }
+    unmapped: { id: "kept in Settlement_Title (Settlement_Number is the server CN- SequenceNumber)", status: "ERP_Posting_Status / Reversed" }
   },
-  creditNotes: { mergeInto: "PG Settlement", why: "ent-settlement: the credit note is PG Settlement (Credit_Note_Reference, texts, E-Invoice JSON)", unmapped: { id: "= PG Settlement.Credit_Note_Reference (written from settlement.creditNoteId)", settlementId: "the host row", partnerId: "via Claim", amount: "equals Settlement_Amount (1:1)", issuedAt: "no IR field; propose DateTime 'Issued At' (Posted_At is the ERP posting time)", language: "always en+ar; the texts are generated by code (not in the seed)", format: "always e_invoice_style", status: "no IR field for void credit notes (none in the seed)" } },
+  creditNotes: { mergeInto: "PG Settlement", why: "ent-settlement: the credit note is PG Settlement (Credit_Note_Reference, texts, E-Invoice JSON)", unmapped: { id: "= PG Settlement.Credit_Note_Reference (written from settlement.creditNoteId)", settlementId: "the host row", partnerId: "via Claim", amount: "equals Settlement_Amount (1:1)", issuedAt: "UI-only (GATE-24): no screen reads it; Approved_At is the settlement instant", language: "always en+ar; the texts are generated by code (not in the seed)", format: "always e_invoice_style", status: "UI-only (GATE-24): no void credit notes; a reversal is PG Settlement.Reversed" } },
   claimPacks: {
     flow: "PG Claim Pack", key: ["Pack_Reference"], target: TARGETS.claimPacks,
     fields: {
@@ -856,7 +892,7 @@ export const COLLECTIONS = {
       Payment_Date: date((r, c) => c.all("paymentConfirmations").find((p) => p.claimPackId === r.id)?.paidAt),
       Payment_Reference: text((r, c) => c.all("paymentConfirmations").find((p) => p.claimPackId === r.id)?.reference)
     },
-    unmapped: { promotionIds: "PG Claim Pack Line rows (one per promotion); Promotion is filled for single-promotion packs", status: "drives the step target (plan.json)", draftedBy: "the Principal Reporter run is a PG Agent Run row", draftedAt: "no IR field", submittedAt: "system submit time", confirmedById: "no IR field (the principal contact)", narrativeId: "Pack_Summary + PG AI Output row" }
+    unmapped: { promotionIds: "PG Claim Pack Line rows (one per promotion); Promotion is filled for single-promotion packs", status: "drives the step target (plan.json)", draftedBy: "UI-only (GATE-24): the Principal Reporter's PG Agent Run row (Record_Id = the pack)", draftedAt: "UI-only (GATE-24): that run's Started_At", submittedAt: "UI-only (GATE-24): the claimPack.submitted activity row", confirmedById: "UI-only (GATE-24): the principal's contact", narrativeId: "Pack_Summary + PG AI Output row" }
   },
   claimPackLines: {
     // Not a World collection: one PG Claim Pack Line per (pack × promotion), expanding ClaimPack.promotionIds.
@@ -875,7 +911,7 @@ export const COLLECTIONS = {
       Pack_Line_Status: derived(list("PG Pack Line Status", (x) => x.p.status, V.packLineStatus), "from the pack status")
     }
   },
-  paymentConfirmations: { mergeInto: "PG Claim Pack", why: "ent-payment-confirmation lives on PG Claim Pack (Payment section)", unmapped: { id: "no IR field (one payment per pack)", proofDocumentName: "Payment_Proof is an Attachment; files are not seeded (a document name is not a file)", recordedById: "no IR field" } },
+  paymentConfirmations: { mergeInto: "PG Claim Pack", why: "ent-payment-confirmation lives on PG Claim Pack (Payment section)", unmapped: { id: "UI-only (GATE-24): one payment per pack", proofDocumentName: "UI-only (GATE-24): Payment_Proof is an Attachment; files are not seeded (a document name is not a file)", recordedById: "UI-only (GATE-24): the activity row names the actor" } },
   disputes: {
     flow: "PG Dispute", key: ["Dispute_Title"], board: true,
     fields: {
@@ -900,9 +936,11 @@ export const COLLECTIONS = {
       Responded_At: dt((r, c) => r.thread.filter((m) => m.actor.kind === "human" && c.get("people", m.actor.personId)?.orgKind !== "distributor" && !(r.raisedBy.kind === "human" && m.actor.personId === r.raisedBy.personId)).map((m) => m.at).at(-1)),
       Resolution_Outcome: derived(list("PG Resolution Outcome", (r) => { const o = r.outcome; if (!o) return undefined; if (o.recovered >= r.amount) return "Recovered"; if (o.recovered > 0) return "Partially Recovered"; if (o.writtenOff > 0) return "Written Off"; if (o.accepted > 0) return "Accepted Counter-Evidence"; return "Withdrawn"; }), "from the outcome amounts"),
       Resolved_At: dt("resolvedAt"),
-      Resolution_Note: text((r, c) => (r.outcome ? r.thread.slice(1).filter((m) => m.actor.kind === "human" && c.get("people", m.actor.personId)?.orgKind === "distributor").map((m) => m.body).at(-1) : undefined))
+      Resolution_Note: text((r, c) => (r.outcome ? r.thread.slice(1).filter((m) => m.actor.kind === "human" && c.get("people", m.actor.personId)?.orgKind === "distributor").map((m) => m.body).at(-1) : undefined)),
+      Store_Codes: text((r) => r.storeIds.join(", ")), // GATE-21
+      Thread_JSON: text((r) => JSON.stringify(r.thread)) // GATE-21: the full thread [{at, actor, body, evidenceId}]
     },
-    unmapped: { id: "kept in Dispute_Title (the card number is the board's PGD- prefix)", partnerId: "via Claim", principalId: "via Claim Pack", storeIds: "no IR field; propose Textarea 'Store Codes'", status: "drives the board moves (plan.json)", letterId: "PG AI Output row (none seeded)", thread: "partially (Counterparty_Response / Resolution_Note / Dispute_Owner_Name); the full thread could go to board card notes (POST …/{item}/note, shape unverified)" }
+    unmapped: { id: "kept in Dispute_Title (the card number is the board's PGD- prefix)", partnerId: "via Claim", principalId: "via Claim Pack", status: "drives the board moves (plan.json)", letterId: "UI-only (GATE-24): the dispute_letter PG AI Output row (Record_Id = the card); none seeded" }
   },
 
   // ── learning ──
@@ -925,7 +963,7 @@ export const COLLECTIONS = {
       AI_Verdict_Narrative: text((r, c) => (r.verdictId ? c.get("aiOutputs", r.verdictId)?.text : c.all("aiOutputs").find((o) => o.recordRef.kind === "scorecard" && o.recordRef.id === r.id)?.text)),
       AI_Model: text((r, c) => (r.verdictId ? c.get("aiOutputs", r.verdictId)?.model : c.all("aiOutputs").find((o) => o.recordRef.kind === "scorecard" && o.recordRef.id === r.id)?.model))
     },
-    unmapped: { status: "draft/final: Reviewed_On is blank for drafts; no IR status field (propose Select 'Scorecard Status')", createdAt: "no IR field", finalisedById: "no IR field" }
+    unmapped: { status: "UI-only (GATE-24): final ⇔ Reviewed_On is set", createdAt: "UI-only (GATE-24): no screen reads it", finalisedById: "UI-only (GATE-24): the scorecard.finalised activity row names the reviewer" }
   },
 
   // ── agents & AI (dataforms) ──
@@ -953,9 +991,11 @@ export const COLLECTIONS = {
       Undone_At: dt("undoneAt"),
       Idempotency_Key: text("idempotencyKey"),
       AI_Tag: list("PG AI Tag", "agent", V.agentTag),
-      AI_Model: text("model")
+      AI_Model: text("model"),
+      Tokens_Total: num("tokens"), // GATE-22: the UI's single total (Tokens_In / Tokens_Out stay for split counts)
+      Records_Touched_JSON: text((r) => JSON.stringify(r.recordsTouched)) // GATE-22: every RecordRef, in order
     },
-    unmapped: { id: "kept in Run_Title", recordsTouched: "the first record is the soft key; all of them are counted in Records_Touched (the full list stays in the UI's Agent Run log)", tokens: "a single total; the IR splits Tokens_In / Tokens_Out. Propose Number 'Tokens Total' or accept an unsplit Tokens_In" }
+    unmapped: { id: "kept in Run_Title" }
   },
   aiOutputs: {
     flow: "PG AI Output", key: ["Output_Title"],
@@ -971,9 +1011,12 @@ export const COLLECTIONS = {
       Sources: text("basis"),
       AI_Model: text("model"),
       Generated_At: dt("generatedAt"),
-      Is_Current: bool((r) => r.state !== "stale")
+      Is_Current: bool((r) => r.state !== "stale"),
+      AI_State: list("PG AI State", "state", { ready: "Ready", preview: "Preview", stale: "Stale", unavailable: "Unavailable" }), // GATE-22
+      // GATE-21: the Next-Cycle Planner's stored decision rides on its rationale row (the only output about it)
+      Output_JSON: text((r, c) => { const n = r.recordRef.kind === "recommendation" ? c.get("nextCycleRecommendations", r.recordRef.id) : undefined; return n ? JSON.stringify({ recommendation: { id: n.id, scorecardId: n.scorecardId, sourcePromotionId: n.sourcePromotionId, createdPromotionId: n.createdPromotionId, createdAt: n.createdAt, agentRunId: n.agentRunId, proposedMix: n.proposedMix } }) : undefined; })
     },
-    unmapped: { id: "kept in Output_Title", state: "ready/preview/stale/unavailable: only 'stale' is carried (Is_Current); propose Select 'AI State'" }
+    unmapped: { id: "kept in Output_Title" }
   },
   activity: {
     flow: "PG Activity Log", key: ["Log_Title"],

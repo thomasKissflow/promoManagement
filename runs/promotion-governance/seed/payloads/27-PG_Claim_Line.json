@@ -89,7 +89,11 @@
       "flow": "PG Settlement",
       "seedId": "STL-2026-0301"
      }
-    }
+    },
+    "Retailer_Line_Reference": "DF-0588-1",
+    "Promotion_Line_Refs": "PRM-2026-0131-L1",
+    "Period_From": "2026-07-01",
+    "Period_To": "2026-07-31"
    }
   },
   {
@@ -155,7 +159,11 @@
       "flow": "PG Settlement",
       "seedId": "STL-2026-0301"
      }
-    }
+    },
+    "Retailer_Line_Reference": "DF-0588-2",
+    "Promotion_Line_Refs": "PRM-2026-0131-L2",
+    "Period_From": "2026-07-01",
+    "Period_To": "2026-07-31"
    }
   },
   {
@@ -209,7 +217,12 @@
       "flow": "PG Settlement",
       "seedId": "STL-2026-0301"
      }
-    }
+    },
+    "Retailer_Line_Reference": "DF-0588-3",
+    "Promotion_Line_Refs": "PRM-2026-0131-L3, PRM-2026-0131-L4, PRM-2026-0131-L5, PRM-2026-0131-L6, PRM-2026-0131-L7, PRM-2026-0131-L8",
+    "Store_Codes": "st-df-jumeirah, st-df-karama, st-df-arabian-ranches, st-df-al-warqa, st-df-business-bay, st-df-khalidiyah",
+    "Period_From": "2026-07-01",
+    "Period_To": "2026-07-31"
    }
   },
   {
@@ -275,7 +288,11 @@
       "flow": "PG Settlement",
       "seedId": "STL-2026-0302"
      }
-    }
+    },
+    "Retailer_Line_Reference": "PG-PO-7702",
+    "Promotion_Line_Refs": "PRM-2026-0133-L1",
+    "Period_From": "2026-07-01",
+    "Period_To": "2026-07-31"
    }
   },
   {
@@ -341,7 +358,11 @@
       "flow": "PG Settlement",
       "seedId": "STL-2026-0302"
      }
-    }
+    },
+    "Retailer_Line_Reference": "PG-PO-7703",
+    "Promotion_Line_Refs": "PRM-2026-0133-L2",
+    "Period_From": "2026-07-01",
+    "Period_To": "2026-07-31"
    }
   },
   {
@@ -394,7 +415,12 @@
       "flow": "PG Settlement",
       "seedId": "STL-2026-0305"
      }
-    }
+    },
+    "Retailer_Line_Reference": "PG-DS-7704",
+    "Promotion_Line_Refs": "PRM-2026-0133-L3, PRM-2026-0133-L4, PRM-2026-0133-L5, PRM-2026-0133-L6, PRM-2026-0133-L7, PRM-2026-0133-L8, PRM-2026-0133-L9, PRM-2026-0133-L10, PRM-2026-0133-L11, PRM-2026-0133-L12, PRM-2026-0133-L13, PRM-2026-0133-L14, PRM-2026-0133-L15, PRM-2026-0133-L16",
+    "Store_Codes": "st-pg-al-barsha, st-pg-mirdif, st-pg-silicon-oasis, st-pg-motor-city, st-pg-al-qusais, st-pg-deira, st-pg-jvc, st-pg-marina, st-pg-al-nahda, st-pg-al-majaz, st-pg-khalifa-city, st-pg-al-reem, st-pg-al-ain, st-pg-rak",
+    "Period_From": "2026-07-01",
+    "Period_To": "2026-07-31"
    }
   },
   {
@@ -454,7 +480,11 @@
       "flow": "PG Settlement",
       "seedId": "STL-2026-0302"
      }
-    }
+    },
+    "Retailer_Line_Reference": "PG-FL-7705",
+    "Promotion_Line_Refs": "PRM-2026-0133-L17",
+    "Period_From": "2026-07-01",
+    "Period_To": "2026-07-31"
    }
   },
   {
@@ -520,7 +550,11 @@
       "flow": "PG Settlement",
       "seedId": "STL-2026-0306"
      }
-    }
+    },
+    "Retailer_Line_Reference": "PG-PO-7731",
+    "Promotion_Line_Refs": "PRM-2026-0142-L2",
+    "Period_From": "2026-07-01",
+    "Period_To": "2026-07-14"
    }
   },
   {
@@ -585,7 +619,11 @@
       "flow": "PG Settlement",
       "seedId": "STL-2026-0309"
      }
-    }
+    },
+    "Retailer_Line_Reference": "DF-0590-1",
+    "Promotion_Line_Refs": "PRM-2026-0135-L1",
+    "Period_From": "2026-07-01",
+    "Period_To": "2026-08-15"
    }
   },
   {
@@ -644,7 +682,11 @@
       "flow": "PG Settlement",
       "seedId": "STL-2026-0309"
      }
-    }
+    },
+    "Retailer_Line_Reference": "DF-0590-2",
+    "Promotion_Line_Refs": "PRM-2026-0135-L8",
+    "Period_From": "2026-07-01",
+    "Period_To": "2026-08-15"
    }
   },
   {
@@ -697,7 +739,12 @@
       "flow": "PG Settlement",
       "seedId": "STL-2026-0309"
      }
-    }
+    },
+    "Retailer_Line_Reference": "DF-0590-3",
+    "Promotion_Line_Refs": "PRM-2026-0135-L3, PRM-2026-0135-L4, PRM-2026-0135-L5, PRM-2026-0135-L6, PRM-2026-0135-L7",
+    "Store_Codes": "st-df-jumeirah, st-df-arabian-ranches, st-df-business-bay, st-df-khalidiyah, st-df-al-khan",
+    "Period_From": "2026-07-01",
+    "Period_To": "2026-08-15"
    }
   },
   {
@@ -756,7 +803,11 @@
       "flow": "PG Settlement",
       "seedId": "STL-2026-0312"
      }
-    }
+    },
+    "Retailer_Line_Reference": "PG-SM-7790",
+    "Promotion_Line_Refs": "PRM-2026-0137-L1",
+    "Period_From": "2026-07-10",
+    "Period_To": "2026-08-10"
    }
   },
   {
@@ -822,7 +873,11 @@
       "flow": "PG Settlement",
       "seedId": "STL-2026-0311"
      }
-    }
+    },
+    "Retailer_Line_Reference": "PG-PO-7791",
+    "Promotion_Line_Refs": "PRM-2026-0137-L2",
+    "Period_From": "2026-07-10",
+    "Period_To": "2026-08-10"
    }
   },
   {
@@ -888,7 +943,11 @@
       "flow": "PG Settlement",
       "seedId": "STL-2026-0311"
      }
-    }
+    },
+    "Retailer_Line_Reference": "PG-PO-7792",
+    "Promotion_Line_Refs": "PRM-2026-0137-L3",
+    "Period_From": "2026-07-10",
+    "Period_To": "2026-08-10"
    }
   },
   {
@@ -953,7 +1012,11 @@
       "flow": "PG Settlement",
       "seedId": "STL-2026-0314"
      }
-    }
+    },
+    "Retailer_Line_Reference": "SQ-3290-1",
+    "Promotion_Line_Refs": "PRM-2026-0145-L3",
+    "Period_From": "2026-07-15",
+    "Period_To": "2026-08-31"
    }
   },
   {
@@ -1019,7 +1082,11 @@
       "flow": "PG Settlement",
       "seedId": "STL-2026-0318"
      }
-    }
+    },
+    "Retailer_Line_Reference": "PG-PO-7810",
+    "Promotion_Line_Refs": "PRM-2026-0142-L1",
+    "Period_From": "2026-07-01",
+    "Period_To": "2026-08-31"
    }
   },
   {
@@ -1085,7 +1152,11 @@
       "flow": "PG Settlement",
       "seedId": "STL-2026-0318"
      }
-    }
+    },
+    "Retailer_Line_Reference": "PG-PO-7811",
+    "Promotion_Line_Refs": "PRM-2026-0142-L2",
+    "Period_From": "2026-07-15",
+    "Period_To": "2026-08-31"
    }
   },
   {
@@ -1151,7 +1222,11 @@
       "flow": "PG Settlement",
       "seedId": "STL-2026-0318"
      }
-    }
+    },
+    "Retailer_Line_Reference": "PG-PO-7812",
+    "Promotion_Line_Refs": "PRM-2026-0142-L3",
+    "Period_From": "2026-07-01",
+    "Period_To": "2026-08-31"
    }
   },
   {
@@ -1198,7 +1273,12 @@
     "Accepted_Amount": 0,
     "Disputed_Amount": 0,
     "Recovered_Amount": 0,
-    "Written_Off_Amount": 0
+    "Written_Off_Amount": 0,
+    "Retailer_Line_Reference": "PG-DS-7813",
+    "Promotion_Line_Refs": "PRM-2026-0142-L4, PRM-2026-0142-L5, PRM-2026-0142-L6, PRM-2026-0142-L7, PRM-2026-0142-L8, PRM-2026-0142-L9, PRM-2026-0142-L10, PRM-2026-0142-L11, PRM-2026-0142-L12, PRM-2026-0142-L13, PRM-2026-0142-L14, PRM-2026-0142-L15, PRM-2026-0142-L16, PRM-2026-0142-L17",
+    "Store_Codes": "st-pg-al-barsha, st-pg-mirdif, st-pg-silicon-oasis, st-pg-motor-city, st-pg-al-qusais, st-pg-deira, st-pg-jvc, st-pg-marina, st-pg-al-nahda, st-pg-al-majaz, st-pg-khalifa-city, st-pg-al-reem, st-pg-al-ain, st-pg-rak",
+    "Period_From": "2026-07-01",
+    "Period_To": "2026-08-31"
    }
   },
   {
@@ -1258,7 +1338,11 @@
     "Accepted_Amount": 0,
     "Disputed_Amount": 0,
     "Recovered_Amount": 0,
-    "Written_Off_Amount": 0
+    "Written_Off_Amount": 0,
+    "Retailer_Line_Reference": "PG-PO-7731",
+    "Promotion_Line_Refs": "PRM-2026-0142-L2",
+    "Period_From": "2026-07-01",
+    "Period_To": "2026-07-14"
    }
   },
   {
@@ -1324,7 +1408,11 @@
       "flow": "PG Settlement",
       "seedId": "STL-2026-0319"
      }
-    }
+    },
+    "Retailer_Line_Reference": "DF-0612-1",
+    "Promotion_Line_Refs": "PRM-2026-0147-L1",
+    "Period_From": "2026-08-17",
+    "Period_To": "2026-09-13"
    }
   },
   {
@@ -1390,7 +1478,11 @@
       "flow": "PG Settlement",
       "seedId": "STL-2026-0320"
      }
-    }
+    },
+    "Retailer_Line_Reference": "DF-0613-1",
+    "Promotion_Line_Refs": "PRM-2026-0144-L1",
+    "Period_From": "2026-08-10",
+    "Period_To": "2026-09-10"
    }
   },
   {
@@ -1456,7 +1548,11 @@
       "flow": "PG Settlement",
       "seedId": "STL-2026-0321"
      }
-    }
+    },
+    "Retailer_Line_Reference": "SQ-3307-1",
+    "Promotion_Line_Refs": "PRM-2026-0145-L1",
+    "Period_From": "2026-07-15",
+    "Period_To": "2026-08-31"
    }
   },
   {
@@ -1522,7 +1618,11 @@
       "flow": "PG Settlement",
       "seedId": "STL-2026-0321"
      }
-    }
+    },
+    "Retailer_Line_Reference": "SQ-3307-2",
+    "Promotion_Line_Refs": "PRM-2026-0145-L2",
+    "Period_From": "2026-07-15",
+    "Period_To": "2026-08-31"
    }
   },
   {
@@ -1576,7 +1676,12 @@
       "flow": "PG Settlement",
       "seedId": "STL-2026-0322"
      }
-    }
+    },
+    "Retailer_Line_Reference": "DF-0614-1",
+    "Promotion_Line_Refs": "PRM-2026-0144-L4, PRM-2026-0144-L5, PRM-2026-0144-L6, PRM-2026-0144-L7, PRM-2026-0144-L8",
+    "Store_Codes": "st-df-jumeirah, st-df-karama, st-df-business-bay, st-df-al-khan, st-df-khalidiyah",
+    "Period_From": "2026-08-10",
+    "Period_To": "2026-09-10"
    }
   },
   {
@@ -1642,7 +1747,11 @@
       "flow": "PG Settlement",
       "seedId": "STL-2026-0323"
      }
-    }
+    },
+    "Retailer_Line_Reference": "DF-0615-1",
+    "Promotion_Line_Refs": "PRM-2026-0147-L2",
+    "Period_From": "2026-08-17",
+    "Period_To": "2026-09-13"
    }
   }
  ]

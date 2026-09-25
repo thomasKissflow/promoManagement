@@ -48,7 +48,8 @@
     "Sources": "deduction note PDF, English and Arabic",
     "AI_Model": "gemini-3.8-flash",
     "Generated_At": "2026-09-23T18:15:00Z",
-    "Is_Current": true
+    "Is_Current": true,
+    "AI_State": "Ready"
    }
   },
   {
@@ -73,7 +74,8 @@
     "Sources": "plan, visit log and shelf evidence",
     "AI_Model": "gemini-3.8-flash",
     "Generated_At": "2026-09-23T22:20:00Z",
-    "Is_Current": true
+    "Is_Current": true,
+    "AI_State": "Ready"
    }
   },
   {
@@ -98,7 +100,8 @@
     "Sources": "earlier deductions from Palmgate",
     "AI_Model": "gemini-3.8-flash",
     "Generated_At": "2026-09-23T22:21:00Z",
-    "Is_Current": true
+    "Is_Current": true,
+    "AI_State": "Ready"
    }
   },
   {
@@ -123,7 +126,9 @@
     "Sources": "Summer Chill review and the Halden FY27 H1 envelope",
     "AI_Model": "gemini-3.8-flash",
     "Generated_At": "2026-09-23T22:40:00Z",
-    "Is_Current": true
+    "Is_Current": true,
+    "AI_State": "Ready",
+    "Output_JSON": "{\"recommendation\":{\"id\":\"NCR-2026-0142\",\"scorecardId\":\"SC-PRM-2026-0142\",\"sourcePromotionId\":\"PRM-2026-0142\",\"createdPromotionId\":\"PRM-2027-0007\",\"createdAt\":\"2026-09-24T02:40:00+04:00\",\"agentRunId\":\"AR-NCP-PRM-2026-0142\",\"proposedMix\":[{\"mechanicId\":\"mech-display\",\"plannedSpend\":252000,\"reason\":\"Display support outperformed price-off at hypermarkets\"},{\"mechanicId\":\"mech-price-off\",\"plannedSpend\":198000,\"reason\":\"A lighter price-off protects margin\"},{\"mechanicId\":\"mech-foc\",\"plannedSpend\":160000,\"reason\":\"An iftar bundle targets the evening basket\"}]}}"
    }
   },
   {
@@ -148,7 +153,8 @@
     "Sources": "envelope position and committed lines",
     "AI_Model": "gemini-3.8-flash",
     "Generated_At": "2026-09-23T22:42:00Z",
-    "Is_Current": true
+    "Is_Current": true,
+    "AI_State": "Ready"
    }
   },
   {
@@ -173,7 +179,8 @@
     "Sources": "sell-out baseline, claims and evidence",
     "AI_Model": "gemini-3.8-flash",
     "Generated_At": "2026-09-23T22:30:00Z",
-    "Is_Current": true
+    "Is_Current": true,
+    "AI_State": "Ready"
    }
   },
   {
@@ -198,7 +205,8 @@
     "Sources": "plan, settlements and shelf evidence",
     "AI_Model": "gemini-3.8-flash",
     "Generated_At": "2026-09-23T23:10:00Z",
-    "Is_Current": true
+    "Is_Current": true,
+    "AI_State": "Ready"
    }
   }
  ]

@@ -58,7 +58,8 @@
     "Line_Status": "Active",
     "Discount_Per_Unit": 12.5,
     "Planned_Quantity": 4800,
-    "Planned_Spend": 60000
+    "Planned_Spend": 60000,
+    "Unit_Rate": 12.5
    }
   },
   {
@@ -94,7 +95,8 @@
     "Line_Status": "Active",
     "Discount_Per_Unit": 10,
     "Planned_Quantity": 6000,
-    "Planned_Spend": 60000
+    "Planned_Spend": 60000,
+    "Unit_Rate": 10
    }
   },
   {
@@ -130,7 +132,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2500,
     "Planned_Quantity": 4,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 2500,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -166,7 +170,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2500,
     "Planned_Quantity": 4,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 2500,
+    "Target_Quantity": 900
    }
   },
   {
@@ -202,7 +208,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2500,
     "Planned_Quantity": 4,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 2500,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -238,7 +246,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2500,
     "Planned_Quantity": 4,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 2500,
+    "Target_Quantity": 900
    }
   },
   {
@@ -274,7 +284,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2500,
     "Planned_Quantity": 4,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 2500,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -310,7 +322,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2500,
     "Planned_Quantity": 4,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 2500,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -346,7 +360,8 @@
     "Line_Status": "Active",
     "Discount_Per_Unit": 3,
     "Planned_Quantity": 20000,
-    "Planned_Spend": 60000
+    "Planned_Spend": 60000,
+    "Unit_Rate": 3
    }
   },
   {
@@ -382,7 +397,8 @@
     "Line_Status": "Active",
     "Discount_Per_Unit": 3,
     "Planned_Quantity": 20000,
-    "Planned_Spend": 60000
+    "Planned_Spend": 60000,
+    "Unit_Rate": 3
    }
   },
   {
@@ -418,7 +434,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 8000
+    "Planned_Spend": 8000,
+    "Unit_Rate": 2000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -454,7 +472,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 8000
+    "Planned_Spend": 8000,
+    "Unit_Rate": 2000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -490,7 +510,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 8000
+    "Planned_Spend": 8000,
+    "Unit_Rate": 2000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -526,7 +548,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 8000
+    "Planned_Spend": 8000,
+    "Unit_Rate": 2000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -562,7 +586,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 8000
+    "Planned_Spend": 8000,
+    "Unit_Rate": 2000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -598,7 +624,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 8000
+    "Planned_Spend": 8000,
+    "Unit_Rate": 2000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -634,7 +662,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 8000
+    "Planned_Spend": 8000,
+    "Unit_Rate": 2000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -670,7 +700,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 8000
+    "Planned_Spend": 8000,
+    "Unit_Rate": 2000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -706,7 +738,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 8000
+    "Planned_Spend": 8000,
+    "Unit_Rate": 2000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -742,7 +776,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 8000
+    "Planned_Spend": 8000,
+    "Unit_Rate": 2000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -778,7 +814,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 8000
+    "Planned_Spend": 8000,
+    "Unit_Rate": 2000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -814,7 +852,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 8000
+    "Planned_Spend": 8000,
+    "Unit_Rate": 2000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -850,7 +890,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 8000
+    "Planned_Spend": 8000,
+    "Unit_Rate": 2000,
+    "Target_Quantity": 600
    }
   },
   {
@@ -886,7 +928,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 8000
+    "Planned_Spend": 8000,
+    "Unit_Rate": 2000,
+    "Target_Quantity": 600
    }
   },
   {
@@ -917,7 +961,8 @@
     "Display_Fee": 8000,
     "Planned_Quantity": 1,
     "Planned_Spend": 8000,
-    "Line_Reason": "Summer snack flyer, page 3"
+    "Line_Reason": "Summer snack flyer, page 3",
+    "Unit_Rate": 8000
    }
   },
   {
@@ -953,7 +998,8 @@
     "Line_Status": "Active",
     "Discount_Per_Unit": 25,
     "Planned_Quantity": 2000,
-    "Planned_Spend": 50000
+    "Planned_Spend": 50000,
+    "Unit_Rate": 25
    }
   },
   {
@@ -989,7 +1035,8 @@
     "Line_Status": "Active",
     "Discount_Per_Unit": 18,
     "Planned_Quantity": 2500,
-    "Planned_Spend": 45000
+    "Planned_Spend": 45000,
+    "Unit_Rate": 18
    }
   },
   {
@@ -1025,7 +1072,9 @@
     "Line_Status": "Active",
     "Display_Fee": 1000,
     "Planned_Quantity": 5,
-    "Planned_Spend": 5000
+    "Planned_Spend": 5000,
+    "Unit_Rate": 1000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -1061,7 +1110,9 @@
     "Line_Status": "Active",
     "Display_Fee": 1000,
     "Planned_Quantity": 5,
-    "Planned_Spend": 5000
+    "Planned_Spend": 5000,
+    "Unit_Rate": 1000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -1097,7 +1148,9 @@
     "Line_Status": "Active",
     "Display_Fee": 1000,
     "Planned_Quantity": 5,
-    "Planned_Spend": 5000
+    "Planned_Spend": 5000,
+    "Unit_Rate": 1000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -1133,7 +1186,9 @@
     "Line_Status": "Active",
     "Display_Fee": 1000,
     "Planned_Quantity": 5,
-    "Planned_Spend": 5000
+    "Planned_Spend": 5000,
+    "Unit_Rate": 1000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -1169,7 +1224,9 @@
     "Line_Status": "Active",
     "Display_Fee": 1000,
     "Planned_Quantity": 5,
-    "Planned_Spend": 5000
+    "Planned_Spend": 5000,
+    "Unit_Rate": 1000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -1199,7 +1256,8 @@
     "Line_Status": "Active",
     "Planned_Quantity": 240000,
     "Planned_Spend": 30000,
-    "Line_Reason": "Loyalty points on member spend"
+    "Line_Reason": "Loyalty points on member spend",
+    "Unit_Rate": 0.13
    }
   },
   {
@@ -1230,7 +1288,8 @@
     "Display_Fee": 1100,
     "Planned_Quantity": 28,
     "Planned_Spend": 30800,
-    "Line_Reason": "In-store sampling sessions"
+    "Line_Reason": "In-store sampling sessions",
+    "Unit_Rate": 1100
    }
   },
   {
@@ -1266,7 +1325,8 @@
     "Line_Status": "Active",
     "Discount_Per_Unit": 9,
     "Planned_Quantity": 4400,
-    "Planned_Spend": 39600
+    "Planned_Spend": 39600,
+    "Unit_Rate": 9
    }
   },
   {
@@ -1302,7 +1362,8 @@
     "Line_Status": "Active",
     "Discount_Per_Unit": 9,
     "Planned_Quantity": 4400,
-    "Planned_Spend": 39600
+    "Planned_Spend": 39600,
+    "Unit_Rate": 9
    }
   },
   {
@@ -1338,7 +1399,8 @@
     "Line_Status": "Active",
     "Discount_Per_Unit": 7,
     "Planned_Quantity": 12000,
-    "Planned_Spend": 84000
+    "Planned_Spend": 84000,
+    "Unit_Rate": 7
    }
   },
   {
@@ -1374,7 +1436,8 @@
     "Line_Status": "Active",
     "Discount_Per_Unit": 6,
     "Planned_Quantity": 14000,
-    "Planned_Spend": 84000
+    "Planned_Spend": 84000,
+    "Unit_Rate": 6
    }
   },
   {
@@ -1410,7 +1473,8 @@
     "Line_Status": "Active",
     "Discount_Per_Unit": 8,
     "Planned_Quantity": 10500,
-    "Planned_Spend": 84000
+    "Planned_Spend": 84000,
+    "Unit_Rate": 8
    }
   },
   {
@@ -1446,7 +1510,9 @@
     "Line_Status": "Active",
     "Display_Fee": 1500,
     "Planned_Quantity": 8,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 1500,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -1482,7 +1548,9 @@
     "Line_Status": "Active",
     "Display_Fee": 1500,
     "Planned_Quantity": 8,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 1500,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -1518,7 +1586,9 @@
     "Line_Status": "Active",
     "Display_Fee": 1500,
     "Planned_Quantity": 8,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 1500,
+    "Target_Quantity": 900
    }
   },
   {
@@ -1554,7 +1624,9 @@
     "Line_Status": "Active",
     "Display_Fee": 1500,
     "Planned_Quantity": 8,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 1500,
+    "Target_Quantity": 900
    }
   },
   {
@@ -1590,7 +1662,9 @@
     "Line_Status": "Active",
     "Display_Fee": 1500,
     "Planned_Quantity": 8,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 1500,
+    "Target_Quantity": 900
    }
   },
   {
@@ -1626,7 +1700,9 @@
     "Line_Status": "Active",
     "Display_Fee": 1500,
     "Planned_Quantity": 8,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 1500,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -1662,7 +1738,9 @@
     "Line_Status": "Active",
     "Display_Fee": 1500,
     "Planned_Quantity": 8,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 1500,
+    "Target_Quantity": 900
    }
   },
   {
@@ -1698,7 +1776,9 @@
     "Line_Status": "Active",
     "Display_Fee": 1500,
     "Planned_Quantity": 8,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 1500,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -1734,7 +1814,9 @@
     "Line_Status": "Active",
     "Display_Fee": 1500,
     "Planned_Quantity": 8,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 1500,
+    "Target_Quantity": 900
    }
   },
   {
@@ -1770,7 +1852,9 @@
     "Line_Status": "Active",
     "Display_Fee": 1500,
     "Planned_Quantity": 8,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 1500,
+    "Target_Quantity": 900
    }
   },
   {
@@ -1806,7 +1890,9 @@
     "Line_Status": "Active",
     "Display_Fee": 1500,
     "Planned_Quantity": 8,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 1500,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -1842,7 +1928,9 @@
     "Line_Status": "Active",
     "Display_Fee": 1500,
     "Planned_Quantity": 8,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 1500,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -1878,7 +1966,9 @@
     "Line_Status": "Active",
     "Display_Fee": 1500,
     "Planned_Quantity": 8,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 1500,
+    "Target_Quantity": 600
    }
   },
   {
@@ -1914,7 +2004,9 @@
     "Line_Status": "Active",
     "Display_Fee": 1500,
     "Planned_Quantity": 8,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 1500,
+    "Target_Quantity": 600
    }
   },
   {
@@ -1950,7 +2042,8 @@
     "Line_Status": "Active",
     "Discount_Per_Unit": 12,
     "Planned_Quantity": 2700,
-    "Planned_Spend": 32400
+    "Planned_Spend": 32400,
+    "Unit_Rate": 12
    }
   },
   {
@@ -1986,7 +2079,8 @@
     "Line_Status": "Active",
     "Discount_Per_Unit": 9,
     "Planned_Quantity": 3600,
-    "Planned_Spend": 32400
+    "Planned_Spend": 32400,
+    "Unit_Rate": 9
    }
   },
   {
@@ -2022,7 +2116,8 @@
     "Line_Status": "Active",
     "Discount_Per_Unit": 13,
     "Planned_Quantity": 3900,
-    "Planned_Spend": 50700
+    "Planned_Spend": 50700,
+    "Unit_Rate": 13
    }
   },
   {
@@ -2058,7 +2153,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2300,
     "Planned_Quantity": 3,
-    "Planned_Spend": 6900
+    "Planned_Spend": 6900,
+    "Unit_Rate": 2300,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -2094,7 +2191,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2300,
     "Planned_Quantity": 3,
-    "Planned_Spend": 6900
+    "Planned_Spend": 6900,
+    "Unit_Rate": 2300,
+    "Target_Quantity": 900
    }
   },
   {
@@ -2130,7 +2229,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2300,
     "Planned_Quantity": 3,
-    "Planned_Spend": 6900
+    "Planned_Spend": 6900,
+    "Unit_Rate": 2300,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -2166,7 +2267,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2300,
     "Planned_Quantity": 3,
-    "Planned_Spend": 6900
+    "Planned_Spend": 6900,
+    "Unit_Rate": 2300,
+    "Target_Quantity": 900
    }
   },
   {
@@ -2202,7 +2305,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2300,
     "Planned_Quantity": 3,
-    "Planned_Spend": 6900
+    "Planned_Spend": 6900,
+    "Unit_Rate": 2300,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -2233,7 +2338,8 @@
     "Display_Fee": 5000,
     "Planned_Quantity": 2,
     "Planned_Spend": 10000,
-    "Line_Reason": "Back-to-school leaflet"
+    "Line_Reason": "Back-to-school leaflet",
+    "Unit_Rate": 5000
    }
   },
   {
@@ -2269,7 +2375,8 @@
     "Line_Status": "Active",
     "Discount_Per_Unit": 4,
     "Planned_Quantity": 7500,
-    "Planned_Spend": 30000
+    "Planned_Spend": 30000,
+    "Unit_Rate": 4
    }
   },
   {
@@ -2305,7 +2412,8 @@
     "Line_Status": "Active",
     "Discount_Per_Unit": 4,
     "Planned_Quantity": 7500,
-    "Planned_Spend": 30000
+    "Planned_Spend": 30000,
+    "Unit_Rate": 4
    }
   },
   {
@@ -2342,7 +2450,8 @@
     "Unit_Cost": 40,
     "Free_Units": 2250,
     "Planned_Quantity": 2250,
-    "Planned_Spend": 90000
+    "Planned_Spend": 90000,
+    "Unit_Rate": 40
    }
   },
   {
@@ -2378,7 +2487,8 @@
     "Line_Status": "Active",
     "Discount_Per_Unit": 12,
     "Planned_Quantity": 4200,
-    "Planned_Spend": 50400
+    "Planned_Spend": 50400,
+    "Unit_Rate": 12
    }
   },
   {
@@ -2414,7 +2524,8 @@
     "Line_Status": "Active",
     "Discount_Per_Unit": 12,
     "Planned_Quantity": 3600,
-    "Planned_Spend": 43200
+    "Planned_Spend": 43200,
+    "Unit_Rate": 12
    }
   },
   {
@@ -2450,7 +2561,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2200,
     "Planned_Quantity": 4,
-    "Planned_Spend": 8800
+    "Planned_Spend": 8800,
+    "Unit_Rate": 2200,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -2486,7 +2599,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2200,
     "Planned_Quantity": 4,
-    "Planned_Spend": 8800
+    "Planned_Spend": 8800,
+    "Unit_Rate": 2200,
+    "Target_Quantity": 900
    }
   },
   {
@@ -2522,7 +2637,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2200,
     "Planned_Quantity": 4,
-    "Planned_Spend": 8800
+    "Planned_Spend": 8800,
+    "Unit_Rate": 2200,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -2558,7 +2675,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2200,
     "Planned_Quantity": 4,
-    "Planned_Spend": 8800
+    "Planned_Spend": 8800,
+    "Unit_Rate": 2200,
+    "Target_Quantity": 900
    }
   },
   {
@@ -2594,7 +2713,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2200,
     "Planned_Quantity": 4,
-    "Planned_Spend": 8800
+    "Planned_Spend": 8800,
+    "Unit_Rate": 2200,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -2630,7 +2751,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2200,
     "Planned_Quantity": 4,
-    "Planned_Spend": 8800
+    "Planned_Spend": 8800,
+    "Unit_Rate": 2200,
+    "Target_Quantity": 900
    }
   },
   {
@@ -2666,7 +2789,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2200,
     "Planned_Quantity": 4,
-    "Planned_Spend": 8800
+    "Planned_Spend": 8800,
+    "Unit_Rate": 2200,
+    "Target_Quantity": 600
    }
   },
   {
@@ -2702,7 +2827,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2200,
     "Planned_Quantity": 4,
-    "Planned_Spend": 8800
+    "Planned_Spend": 8800,
+    "Unit_Rate": 2200,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -2738,7 +2865,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2200,
     "Planned_Quantity": 4,
-    "Planned_Spend": 8800
+    "Planned_Spend": 8800,
+    "Unit_Rate": 2200,
+    "Target_Quantity": 600
    }
   },
   {
@@ -2769,7 +2898,8 @@
     "Display_Fee": 1200,
     "Planned_Quantity": 31,
     "Planned_Spend": 37200,
-    "Line_Reason": "Lunchbox sampling sessions"
+    "Line_Reason": "Lunchbox sampling sessions",
+    "Unit_Rate": 1200
    }
   },
   {
@@ -2805,7 +2935,8 @@
     "Line_Status": "Active",
     "Discount_Per_Unit": 28,
     "Planned_Quantity": 2500,
-    "Planned_Spend": 70000
+    "Planned_Spend": 70000,
+    "Unit_Rate": 28
    }
   },
   {
@@ -2841,7 +2972,8 @@
     "Line_Status": "Active",
     "Discount_Per_Unit": 28,
     "Planned_Quantity": 2500,
-    "Planned_Spend": 70000
+    "Planned_Spend": 70000,
+    "Unit_Rate": 28
    }
   },
   {
@@ -2877,7 +3009,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2000,
     "Planned_Quantity": 5,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 2000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -2913,7 +3047,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2000,
     "Planned_Quantity": 5,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 2000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -2949,7 +3085,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2000,
     "Planned_Quantity": 5,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 2000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -2985,7 +3123,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2000,
     "Planned_Quantity": 5,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 2000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -3021,7 +3161,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2000,
     "Planned_Quantity": 5,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 2000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -3057,7 +3199,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2000,
     "Planned_Quantity": 5,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 2000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -3093,7 +3237,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2000,
     "Planned_Quantity": 5,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 2000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -3129,7 +3275,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2000,
     "Planned_Quantity": 5,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 2000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -3165,7 +3313,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2000,
     "Planned_Quantity": 5,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 2000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -3201,7 +3351,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2000,
     "Planned_Quantity": 5,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 2000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -3237,7 +3389,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2000,
     "Planned_Quantity": 5,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 2000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -3273,7 +3427,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2000,
     "Planned_Quantity": 5,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 2000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -3309,7 +3465,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2000,
     "Planned_Quantity": 5,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 2000,
+    "Target_Quantity": 600
    }
   },
   {
@@ -3345,7 +3503,9 @@
     "Line_Status": "Active",
     "Display_Fee": 2000,
     "Planned_Quantity": 5,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 2000,
+    "Target_Quantity": 600
    }
   },
   {
@@ -3381,7 +3541,8 @@
     "Line_Status": "Active",
     "Discount_Per_Unit": 2,
     "Planned_Quantity": 25000,
-    "Planned_Spend": 50000
+    "Planned_Spend": 50000,
+    "Unit_Rate": 2
    }
   },
   {
@@ -3417,7 +3578,8 @@
     "Line_Status": "Active",
     "Discount_Per_Unit": 2,
     "Planned_Quantity": 25000,
-    "Planned_Spend": 50000
+    "Planned_Spend": 50000,
+    "Unit_Rate": 2
    }
   },
   {
@@ -3453,7 +3615,8 @@
     "Line_Status": "Active",
     "Discount_Per_Unit": 4,
     "Planned_Quantity": 10000,
-    "Planned_Spend": 40000
+    "Planned_Spend": 40000,
+    "Unit_Rate": 4
    }
   },
   {
@@ -3490,7 +3653,8 @@
     "Unit_Cost": 104,
     "Free_Units": 500,
     "Planned_Quantity": 500,
-    "Planned_Spend": 52000
+    "Planned_Spend": 52000,
+    "Unit_Rate": 104
    }
   },
   {
@@ -3527,7 +3691,8 @@
     "Unit_Cost": 70,
     "Free_Units": 400,
     "Planned_Quantity": 400,
-    "Planned_Spend": 28000
+    "Planned_Spend": 28000,
+    "Unit_Rate": 70
    }
   },
   {
@@ -3563,7 +3728,9 @@
     "Line_Status": "Active",
     "Display_Fee": 1000,
     "Planned_Quantity": 2,
-    "Planned_Spend": 2000
+    "Planned_Spend": 2000,
+    "Unit_Rate": 1000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -3599,7 +3766,9 @@
     "Line_Status": "Active",
     "Display_Fee": 1000,
     "Planned_Quantity": 2,
-    "Planned_Spend": 2000
+    "Planned_Spend": 2000,
+    "Unit_Rate": 1000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -3635,7 +3804,9 @@
     "Line_Status": "Active",
     "Display_Fee": 1000,
     "Planned_Quantity": 2,
-    "Planned_Spend": 2000
+    "Planned_Spend": 2000,
+    "Unit_Rate": 1000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -3671,7 +3842,9 @@
     "Line_Status": "Active",
     "Display_Fee": 1000,
     "Planned_Quantity": 2,
-    "Planned_Spend": 2000
+    "Planned_Spend": 2000,
+    "Unit_Rate": 1000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -3707,7 +3880,9 @@
     "Line_Status": "Active",
     "Display_Fee": 1000,
     "Planned_Quantity": 2,
-    "Planned_Spend": 2000
+    "Planned_Spend": 2000,
+    "Unit_Rate": 1000,
+    "Target_Quantity": 600
    }
   },
   {
@@ -3743,7 +3918,8 @@
     "Line_Status": "Active",
     "Discount_Per_Unit": 4,
     "Planned_Quantity": 20000,
-    "Planned_Spend": 80000
+    "Planned_Spend": 80000,
+    "Unit_Rate": 4
    }
   },
   {
@@ -3779,7 +3955,8 @@
     "Line_Status": "Active",
     "Discount_Per_Unit": 5,
     "Planned_Quantity": 8000,
-    "Planned_Spend": 40000
+    "Planned_Spend": 40000,
+    "Unit_Rate": 5
    }
   },
   {
@@ -3815,7 +3992,9 @@
     "Line_Status": "Active",
     "Display_Fee": 5000,
     "Planned_Quantity": 2,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 5000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -3851,7 +4030,9 @@
     "Line_Status": "Active",
     "Display_Fee": 5000,
     "Planned_Quantity": 2,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 5000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -3887,7 +4068,9 @@
     "Line_Status": "Active",
     "Display_Fee": 5000,
     "Planned_Quantity": 2,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 5000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -3923,7 +4106,9 @@
     "Line_Status": "Active",
     "Display_Fee": 5000,
     "Planned_Quantity": 2,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 5000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -3959,7 +4144,9 @@
     "Line_Status": "Active",
     "Display_Fee": 5000,
     "Planned_Quantity": 2,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 5000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -3995,7 +4182,9 @@
     "Line_Status": "Active",
     "Display_Fee": 5000,
     "Planned_Quantity": 2,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 5000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -4031,7 +4220,9 @@
     "Line_Status": "Active",
     "Display_Fee": 5000,
     "Planned_Quantity": 2,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 5000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -4067,7 +4258,9 @@
     "Line_Status": "Active",
     "Display_Fee": 5000,
     "Planned_Quantity": 2,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 5000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -4103,7 +4296,9 @@
     "Line_Status": "Active",
     "Display_Fee": 5000,
     "Planned_Quantity": 2,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 5000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -4139,7 +4334,9 @@
     "Line_Status": "Active",
     "Display_Fee": 5000,
     "Planned_Quantity": 2,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 5000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -4175,7 +4372,9 @@
     "Line_Status": "Active",
     "Display_Fee": 5000,
     "Planned_Quantity": 2,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 5000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -4211,7 +4410,9 @@
     "Line_Status": "Active",
     "Display_Fee": 5000,
     "Planned_Quantity": 2,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 5000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -4247,7 +4448,9 @@
     "Line_Status": "Active",
     "Display_Fee": 5000,
     "Planned_Quantity": 2,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 5000,
+    "Target_Quantity": 600
    }
   },
   {
@@ -4283,7 +4486,9 @@
     "Line_Status": "Active",
     "Display_Fee": 5000,
     "Planned_Quantity": 2,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 5000,
+    "Target_Quantity": 600
    }
   },
   {
@@ -4319,7 +4524,9 @@
     "Line_Status": "Active",
     "Display_Fee": 3000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 3000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -4355,7 +4562,9 @@
     "Line_Status": "Active",
     "Display_Fee": 3000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 3000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -4391,7 +4600,9 @@
     "Line_Status": "Active",
     "Display_Fee": 3000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 3000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -4427,7 +4638,9 @@
     "Line_Status": "Active",
     "Display_Fee": 3000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 3000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -4463,7 +4676,9 @@
     "Line_Status": "Active",
     "Display_Fee": 3000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 3000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -4499,7 +4714,9 @@
     "Line_Status": "Active",
     "Display_Fee": 3000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 3000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -4535,7 +4752,9 @@
     "Line_Status": "Active",
     "Display_Fee": 3000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 3000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -4571,7 +4790,9 @@
     "Line_Status": "Active",
     "Display_Fee": 3000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 3000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -4607,7 +4828,9 @@
     "Line_Status": "Active",
     "Display_Fee": 3000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 3000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -4643,7 +4866,9 @@
     "Line_Status": "Active",
     "Display_Fee": 3000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 3000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -4679,7 +4904,9 @@
     "Line_Status": "Active",
     "Display_Fee": 3000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 3000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -4715,7 +4942,9 @@
     "Line_Status": "Active",
     "Display_Fee": 3000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 3000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -4751,7 +4980,9 @@
     "Line_Status": "Active",
     "Display_Fee": 3000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 3000,
+    "Target_Quantity": 600
    }
   },
   {
@@ -4787,7 +5018,9 @@
     "Line_Status": "Active",
     "Display_Fee": 3000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 3000,
+    "Target_Quantity": 600
    }
   },
   {
@@ -4823,7 +5056,8 @@
     "Line_Status": "Active",
     "Discount_Per_Unit": 3,
     "Planned_Quantity": 22000,
-    "Planned_Spend": 66000
+    "Planned_Spend": 66000,
+    "Unit_Rate": 3
    }
   },
   {
@@ -4859,7 +5093,8 @@
     "Line_Status": "Active",
     "Discount_Per_Unit": 3,
     "Planned_Quantity": 22000,
-    "Planned_Spend": 66000
+    "Planned_Spend": 66000,
+    "Unit_Rate": 3
    }
   },
   {
@@ -4895,7 +5130,8 @@
     "Line_Status": "Draft",
     "Discount_Per_Unit": 3,
     "Planned_Quantity": 20000,
-    "Planned_Spend": 60000
+    "Planned_Spend": 60000,
+    "Unit_Rate": 3
    }
   },
   {
@@ -4931,7 +5167,8 @@
     "Line_Status": "Draft",
     "Discount_Per_Unit": 3,
     "Planned_Quantity": 20000,
-    "Planned_Spend": 60000
+    "Planned_Spend": 60000,
+    "Unit_Rate": 3
    }
   },
   {
@@ -4967,7 +5204,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 5000,
     "Planned_Quantity": 2,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 5000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -5003,7 +5242,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 5000,
     "Planned_Quantity": 2,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 5000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -5039,7 +5280,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 5000,
     "Planned_Quantity": 2,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 5000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -5075,7 +5318,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 5000,
     "Planned_Quantity": 2,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 5000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -5111,7 +5356,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 5000,
     "Planned_Quantity": 2,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 5000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -5147,7 +5394,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 5000,
     "Planned_Quantity": 2,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 5000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -5183,7 +5432,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 5000,
     "Planned_Quantity": 2,
-    "Planned_Spend": 10000
+    "Planned_Spend": 10000,
+    "Unit_Rate": 5000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -5219,7 +5470,8 @@
     "Line_Status": "Draft",
     "Discount_Per_Unit": 28,
     "Planned_Quantity": 3000,
-    "Planned_Spend": 84000
+    "Planned_Spend": 84000,
+    "Unit_Rate": 28
    }
   },
   {
@@ -5255,7 +5507,8 @@
     "Line_Status": "Draft",
     "Discount_Per_Unit": 26,
     "Planned_Quantity": 3000,
-    "Planned_Spend": 78000
+    "Planned_Spend": 78000,
+    "Unit_Rate": 26
    }
   },
   {
@@ -5291,7 +5544,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 2600,
     "Planned_Quantity": 5,
-    "Planned_Spend": 13000
+    "Planned_Spend": 13000,
+    "Unit_Rate": 2600,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -5327,7 +5582,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 2600,
     "Planned_Quantity": 5,
-    "Planned_Spend": 13000
+    "Planned_Spend": 13000,
+    "Unit_Rate": 2600,
+    "Target_Quantity": 900
    }
   },
   {
@@ -5363,7 +5620,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 2600,
     "Planned_Quantity": 5,
-    "Planned_Spend": 13000
+    "Planned_Spend": 13000,
+    "Unit_Rate": 2600,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -5399,7 +5658,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 2600,
     "Planned_Quantity": 5,
-    "Planned_Spend": 13000
+    "Planned_Spend": 13000,
+    "Unit_Rate": 2600,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -5435,7 +5696,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 2600,
     "Planned_Quantity": 5,
-    "Planned_Spend": 13000
+    "Planned_Spend": 13000,
+    "Unit_Rate": 2600,
+    "Target_Quantity": 900
    }
   },
   {
@@ -5471,7 +5734,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 2600,
     "Planned_Quantity": 5,
-    "Planned_Spend": 13000
+    "Planned_Spend": 13000,
+    "Unit_Rate": 2600,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -5507,7 +5772,8 @@
     "Line_Status": "Active",
     "Discount_Per_Unit": 7,
     "Planned_Quantity": 16000,
-    "Planned_Spend": 112000
+    "Planned_Spend": 112000,
+    "Unit_Rate": 7
    }
   },
   {
@@ -5543,7 +5809,8 @@
     "Line_Status": "Active",
     "Discount_Per_Unit": 6,
     "Planned_Quantity": 16000,
-    "Planned_Spend": 96000
+    "Planned_Spend": 96000,
+    "Unit_Rate": 6
    }
   },
   {
@@ -5579,7 +5846,9 @@
     "Line_Status": "Active",
     "Display_Fee": 3000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 3000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -5615,7 +5884,9 @@
     "Line_Status": "Active",
     "Display_Fee": 3000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 3000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -5651,7 +5922,9 @@
     "Line_Status": "Active",
     "Display_Fee": 3000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 3000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -5687,7 +5960,9 @@
     "Line_Status": "Active",
     "Display_Fee": 3000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 3000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -5723,7 +5998,9 @@
     "Line_Status": "Active",
     "Display_Fee": 3000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 3000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -5759,7 +6036,9 @@
     "Line_Status": "Active",
     "Display_Fee": 3000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 3000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -5795,7 +6074,9 @@
     "Line_Status": "Active",
     "Display_Fee": 3000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 3000,
+    "Target_Quantity": 600
    }
   },
   {
@@ -5831,7 +6112,9 @@
     "Line_Status": "Active",
     "Display_Fee": 3000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 3000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -5867,7 +6150,9 @@
     "Line_Status": "Active",
     "Display_Fee": 3000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 3000,
+    "Target_Quantity": 600
    }
   },
   {
@@ -5898,7 +6183,8 @@
     "Display_Fee": 64000,
     "Planned_Quantity": 1,
     "Planned_Spend": 64000,
-    "Line_Reason": "New Year flyer, front page"
+    "Line_Reason": "New Year flyer, front page",
+    "Unit_Rate": 64000
    }
   },
   {
@@ -5934,7 +6220,8 @@
     "Line_Status": "Active",
     "Discount_Per_Unit": 4,
     "Planned_Quantity": 40000,
-    "Planned_Spend": 160000
+    "Planned_Spend": 160000,
+    "Unit_Rate": 4
    }
   },
   {
@@ -5970,7 +6257,8 @@
     "Line_Status": "Active",
     "Discount_Per_Unit": 3,
     "Planned_Quantity": 40000,
-    "Planned_Spend": 120000
+    "Planned_Spend": 120000,
+    "Unit_Rate": 3
    }
   },
   {
@@ -6006,7 +6294,9 @@
     "Line_Status": "Active",
     "Display_Fee": 3000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 3000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -6042,7 +6332,9 @@
     "Line_Status": "Active",
     "Display_Fee": 3000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 3000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -6078,7 +6370,9 @@
     "Line_Status": "Active",
     "Display_Fee": 3000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 3000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -6114,7 +6408,9 @@
     "Line_Status": "Active",
     "Display_Fee": 3000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 3000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -6150,7 +6446,9 @@
     "Line_Status": "Active",
     "Display_Fee": 3000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 3000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -6186,7 +6484,9 @@
     "Line_Status": "Active",
     "Display_Fee": 3000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 3000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -6222,7 +6522,9 @@
     "Line_Status": "Active",
     "Display_Fee": 3000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 3000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -6258,7 +6560,9 @@
     "Line_Status": "Active",
     "Display_Fee": 3000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 3000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -6294,7 +6598,9 @@
     "Line_Status": "Active",
     "Display_Fee": 3000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 3000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -6330,7 +6636,9 @@
     "Line_Status": "Active",
     "Display_Fee": 3000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 3000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -6366,7 +6674,9 @@
     "Line_Status": "Active",
     "Display_Fee": 3000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 3000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -6402,7 +6712,9 @@
     "Line_Status": "Active",
     "Display_Fee": 3000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 3000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -6438,7 +6750,9 @@
     "Line_Status": "Active",
     "Display_Fee": 3000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 3000,
+    "Target_Quantity": 600
    }
   },
   {
@@ -6474,7 +6788,9 @@
     "Line_Status": "Active",
     "Display_Fee": 3000,
     "Planned_Quantity": 4,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 3000,
+    "Target_Quantity": 600
    }
   },
   {
@@ -6505,7 +6821,8 @@
     "Display_Fee": 36000,
     "Planned_Quantity": 2,
     "Planned_Spend": 72000,
-    "Line_Reason": "Multipack flyer, two insertions"
+    "Line_Reason": "Multipack flyer, two insertions",
+    "Unit_Rate": 36000
    }
   },
   {
@@ -6541,7 +6858,8 @@
     "Line_Status": "Draft",
     "Listing_Fee": 6000,
     "Planned_Quantity": 5,
-    "Planned_Spend": 30000
+    "Planned_Spend": 30000,
+    "Unit_Rate": 6000
    }
   },
   {
@@ -6577,7 +6895,8 @@
     "Line_Status": "Draft",
     "Listing_Fee": 6000,
     "Planned_Quantity": 5,
-    "Planned_Spend": 30000
+    "Planned_Spend": 30000,
+    "Unit_Rate": 6000
    }
   },
   {
@@ -6613,7 +6932,8 @@
     "Line_Status": "Draft",
     "Discount_Per_Unit": 2,
     "Planned_Quantity": 30000,
-    "Planned_Spend": 60000
+    "Planned_Spend": 60000,
+    "Unit_Rate": 2
    }
   },
   {
@@ -6649,7 +6969,8 @@
     "Line_Status": "Draft",
     "Discount_Per_Unit": 4,
     "Planned_Quantity": 25000,
-    "Planned_Spend": 100000
+    "Planned_Spend": 100000,
+    "Unit_Rate": 4
    }
   },
   {
@@ -6685,7 +7006,8 @@
     "Line_Status": "Draft",
     "Discount_Per_Unit": 4,
     "Planned_Quantity": 25000,
-    "Planned_Spend": 100000
+    "Planned_Spend": 100000,
+    "Unit_Rate": 4
    }
   },
   {
@@ -6721,7 +7043,8 @@
     "Line_Status": "Draft",
     "Discount_Per_Unit": 4,
     "Planned_Quantity": 25000,
-    "Planned_Spend": 100000
+    "Planned_Spend": 100000,
+    "Unit_Rate": 4
    }
   },
   {
@@ -6758,7 +7081,8 @@
     "Unit_Cost": 40,
     "Free_Units": 2600,
     "Planned_Quantity": 2600,
-    "Planned_Spend": 104000
+    "Planned_Spend": 104000,
+    "Unit_Rate": 40
    }
   },
   {
@@ -6794,7 +7118,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 1400,
     "Planned_Quantity": 8,
-    "Planned_Spend": 11200
+    "Planned_Spend": 11200,
+    "Unit_Rate": 1400,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -6830,7 +7156,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 1400,
     "Planned_Quantity": 8,
-    "Planned_Spend": 11200
+    "Planned_Spend": 11200,
+    "Unit_Rate": 1400,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -6866,7 +7194,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 1400,
     "Planned_Quantity": 8,
-    "Planned_Spend": 11200
+    "Planned_Spend": 11200,
+    "Unit_Rate": 1400,
+    "Target_Quantity": 900
    }
   },
   {
@@ -6902,7 +7232,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 1400,
     "Planned_Quantity": 8,
-    "Planned_Spend": 11200
+    "Planned_Spend": 11200,
+    "Unit_Rate": 1400,
+    "Target_Quantity": 900
    }
   },
   {
@@ -6938,7 +7270,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 1400,
     "Planned_Quantity": 8,
-    "Planned_Spend": 11200
+    "Planned_Spend": 11200,
+    "Unit_Rate": 1400,
+    "Target_Quantity": 600
    }
   },
   {
@@ -6974,7 +7308,8 @@
     "Line_Status": "Cancelled",
     "Discount_Per_Unit": 10,
     "Planned_Quantity": 5000,
-    "Planned_Spend": 50000
+    "Planned_Spend": 50000,
+    "Unit_Rate": 10
    }
   },
   {
@@ -7010,7 +7345,8 @@
     "Line_Status": "Cancelled",
     "Discount_Per_Unit": 16,
     "Planned_Quantity": 5000,
-    "Planned_Spend": 80000
+    "Planned_Spend": 80000,
+    "Unit_Rate": 16
    }
   },
   {
@@ -7046,7 +7382,8 @@
     "Line_Status": "Draft",
     "Discount_Per_Unit": 4,
     "Planned_Quantity": 30000,
-    "Planned_Spend": 120000
+    "Planned_Spend": 120000,
+    "Unit_Rate": 4
    }
   },
   {
@@ -7082,7 +7419,8 @@
     "Line_Status": "Draft",
     "Discount_Per_Unit": 3,
     "Planned_Quantity": 40000,
-    "Planned_Spend": 120000
+    "Planned_Spend": 120000,
+    "Unit_Rate": 3
    }
   },
   {
@@ -7118,7 +7456,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 2000,
     "Planned_Quantity": 6,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 2000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -7154,7 +7494,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 2000,
     "Planned_Quantity": 6,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 2000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -7190,7 +7532,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 2000,
     "Planned_Quantity": 6,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 2000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -7226,7 +7570,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 2000,
     "Planned_Quantity": 6,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 2000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -7262,7 +7608,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 2000,
     "Planned_Quantity": 6,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 2000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -7298,7 +7646,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 2000,
     "Planned_Quantity": 6,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 2000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -7334,7 +7684,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 2000,
     "Planned_Quantity": 6,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 2000,
+    "Target_Quantity": 600
    }
   },
   {
@@ -7370,7 +7722,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 2000,
     "Planned_Quantity": 6,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 2000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -7406,7 +7760,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 2000,
     "Planned_Quantity": 6,
-    "Planned_Spend": 12000
+    "Planned_Spend": 12000,
+    "Unit_Rate": 2000,
+    "Target_Quantity": 600
    }
   },
   {
@@ -7437,7 +7793,8 @@
     "Display_Fee": 12000,
     "Planned_Quantity": 1,
     "Planned_Spend": 12000,
-    "Line_Reason": "Summer water flyer"
+    "Line_Reason": "Summer water flyer",
+    "Unit_Rate": 12000
    }
   },
   {
@@ -7473,7 +7830,8 @@
     "Line_Status": "Draft",
     "Discount_Per_Unit": 9,
     "Planned_Quantity": 10000,
-    "Planned_Spend": 90000
+    "Planned_Spend": 90000,
+    "Unit_Rate": 9
    }
   },
   {
@@ -7509,7 +7867,8 @@
     "Line_Status": "Draft",
     "Discount_Per_Unit": 10,
     "Planned_Quantity": 7000,
-    "Planned_Spend": 70000
+    "Planned_Spend": 70000,
+    "Unit_Rate": 10
    }
   },
   {
@@ -7545,7 +7904,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 5000,
     "Planned_Quantity": 1,
-    "Planned_Spend": 5000
+    "Planned_Spend": 5000,
+    "Unit_Rate": 5000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -7581,7 +7942,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 5000,
     "Planned_Quantity": 1,
-    "Planned_Spend": 5000
+    "Planned_Spend": 5000,
+    "Unit_Rate": 5000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -7617,7 +7980,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 5000,
     "Planned_Quantity": 1,
-    "Planned_Spend": 5000
+    "Planned_Spend": 5000,
+    "Unit_Rate": 5000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -7653,7 +8018,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 5000,
     "Planned_Quantity": 1,
-    "Planned_Spend": 5000
+    "Planned_Spend": 5000,
+    "Unit_Rate": 5000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -7689,7 +8056,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 5000,
     "Planned_Quantity": 1,
-    "Planned_Spend": 5000
+    "Planned_Spend": 5000,
+    "Unit_Rate": 5000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -7725,7 +8094,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 5000,
     "Planned_Quantity": 1,
-    "Planned_Spend": 5000
+    "Planned_Spend": 5000,
+    "Unit_Rate": 5000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -7761,7 +8132,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 5000,
     "Planned_Quantity": 1,
-    "Planned_Spend": 5000
+    "Planned_Spend": 5000,
+    "Unit_Rate": 5000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -7797,7 +8170,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 5000,
     "Planned_Quantity": 1,
-    "Planned_Spend": 5000
+    "Planned_Spend": 5000,
+    "Unit_Rate": 5000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -7833,7 +8208,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 5000,
     "Planned_Quantity": 1,
-    "Planned_Spend": 5000
+    "Planned_Spend": 5000,
+    "Unit_Rate": 5000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -7869,7 +8246,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 5000,
     "Planned_Quantity": 1,
-    "Planned_Spend": 5000
+    "Planned_Spend": 5000,
+    "Unit_Rate": 5000,
+    "Target_Quantity": 900
    }
   },
   {
@@ -7905,7 +8284,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 5000,
     "Planned_Quantity": 1,
-    "Planned_Spend": 5000
+    "Planned_Spend": 5000,
+    "Unit_Rate": 5000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -7941,7 +8322,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 5000,
     "Planned_Quantity": 1,
-    "Planned_Spend": 5000
+    "Planned_Spend": 5000,
+    "Unit_Rate": 5000,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -7977,7 +8360,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 5000,
     "Planned_Quantity": 1,
-    "Planned_Spend": 5000
+    "Planned_Spend": 5000,
+    "Unit_Rate": 5000,
+    "Target_Quantity": 600
    }
   },
   {
@@ -8013,7 +8398,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 5000,
     "Planned_Quantity": 1,
-    "Planned_Spend": 5000
+    "Planned_Spend": 5000,
+    "Unit_Rate": 5000,
+    "Target_Quantity": 600
    }
   },
   {
@@ -8049,7 +8436,8 @@
     "Line_Status": "Draft",
     "Discount_Per_Unit": 20,
     "Planned_Quantity": 4000,
-    "Planned_Spend": 80000
+    "Planned_Spend": 80000,
+    "Unit_Rate": 20
    }
   },
   {
@@ -8080,7 +8468,8 @@
     "Display_Fee": 1500,
     "Planned_Quantity": 40,
     "Planned_Spend": 60000,
-    "Line_Reason": "Iftar tent sampling"
+    "Line_Reason": "Iftar tent sampling",
+    "Unit_Rate": 1500
    }
   },
   {
@@ -8110,7 +8499,8 @@
     "Line_Status": "Draft",
     "Planned_Quantity": 480000,
     "Planned_Spend": 60000,
-    "Line_Reason": "Double points on member spend"
+    "Line_Reason": "Double points on member spend",
+    "Unit_Rate": 0.13
    }
   },
   {
@@ -8146,7 +8536,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 4500,
     "Planned_Quantity": 4,
-    "Planned_Spend": 18000
+    "Planned_Spend": 18000,
+    "Unit_Rate": 4500,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -8182,7 +8574,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 4500,
     "Planned_Quantity": 4,
-    "Planned_Spend": 18000
+    "Planned_Spend": 18000,
+    "Unit_Rate": 4500,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -8218,7 +8612,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 4500,
     "Planned_Quantity": 4,
-    "Planned_Spend": 18000
+    "Planned_Spend": 18000,
+    "Unit_Rate": 4500,
+    "Target_Quantity": 900
    }
   },
   {
@@ -8254,7 +8650,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 4500,
     "Planned_Quantity": 4,
-    "Planned_Spend": 18000
+    "Planned_Spend": 18000,
+    "Unit_Rate": 4500,
+    "Target_Quantity": 900
    }
   },
   {
@@ -8290,7 +8688,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 4500,
     "Planned_Quantity": 4,
-    "Planned_Spend": 18000
+    "Planned_Spend": 18000,
+    "Unit_Rate": 4500,
+    "Target_Quantity": 900
    }
   },
   {
@@ -8326,7 +8726,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 4500,
     "Planned_Quantity": 4,
-    "Planned_Spend": 18000
+    "Planned_Spend": 18000,
+    "Unit_Rate": 4500,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -8362,7 +8764,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 4500,
     "Planned_Quantity": 4,
-    "Planned_Spend": 18000
+    "Planned_Spend": 18000,
+    "Unit_Rate": 4500,
+    "Target_Quantity": 900
    }
   },
   {
@@ -8398,7 +8802,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 4500,
     "Planned_Quantity": 4,
-    "Planned_Spend": 18000
+    "Planned_Spend": 18000,
+    "Unit_Rate": 4500,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -8434,7 +8840,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 4500,
     "Planned_Quantity": 4,
-    "Planned_Spend": 18000
+    "Planned_Spend": 18000,
+    "Unit_Rate": 4500,
+    "Target_Quantity": 900
    }
   },
   {
@@ -8470,7 +8878,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 4500,
     "Planned_Quantity": 4,
-    "Planned_Spend": 18000
+    "Planned_Spend": 18000,
+    "Unit_Rate": 4500,
+    "Target_Quantity": 900
    }
   },
   {
@@ -8506,7 +8916,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 4500,
     "Planned_Quantity": 4,
-    "Planned_Spend": 18000
+    "Planned_Spend": 18000,
+    "Unit_Rate": 4500,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -8542,7 +8954,9 @@
     "Line_Status": "Draft",
     "Display_Fee": 4500,
     "Planned_Quantity": 4,
-    "Planned_Spend": 18000
+    "Planned_Spend": 18000,
+    "Unit_Rate": 4500,
+    "Target_Quantity": 1200
    }
   },
   {
@@ -8578,7 +8992,8 @@
     "Line_Status": "Draft",
     "Display_Fee": 4500,
     "Planned_Quantity": 4,
-    "Planned_Spend": 18000
+    "Planned_Spend": 18000,
+    "Unit_Rate": 4500
    }
   },
   {
@@ -8614,7 +9029,8 @@
     "Line_Status": "Draft",
     "Display_Fee": 4500,
     "Planned_Quantity": 4,
-    "Planned_Spend": 18000
+    "Planned_Spend": 18000,
+    "Unit_Rate": 4500
    }
   },
   {
@@ -8650,7 +9066,8 @@
     "Line_Status": "Draft",
     "Discount_Per_Unit": 5,
     "Planned_Quantity": 13200,
-    "Planned_Spend": 66000
+    "Planned_Spend": 66000,
+    "Unit_Rate": 5
    }
   },
   {
@@ -8686,7 +9103,8 @@
     "Line_Status": "Draft",
     "Discount_Per_Unit": 4,
     "Planned_Quantity": 16500,
-    "Planned_Spend": 66000
+    "Planned_Spend": 66000,
+    "Unit_Rate": 4
    }
   },
   {
@@ -8722,7 +9140,8 @@
     "Line_Status": "Draft",
     "Discount_Per_Unit": 5,
     "Planned_Quantity": 13200,
-    "Planned_Spend": 66000
+    "Planned_Spend": 66000,
+    "Unit_Rate": 5
    }
   },
   {
@@ -8759,7 +9178,8 @@
     "Unit_Cost": 40,
     "Free_Units": 4000,
     "Planned_Quantity": 4000,
-    "Planned_Spend": 160000
+    "Planned_Spend": 160000,
+    "Unit_Rate": 40
    }
   }
  ]

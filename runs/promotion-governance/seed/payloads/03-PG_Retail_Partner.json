@@ -40,7 +40,8 @@
     "Claim_Format": "PDF Deduction Note",
     "Claims_Contact_Name": "Faisal Qureshi",
     "Store_Count": 14,
-    "Is_Active": true
+    "Is_Active": true,
+    "Retail_Group": "Palmgate Retail Group"
    }
   },
   {
@@ -63,7 +64,8 @@
     "Claim_Format": "Excel Claim",
     "Claims_Contact_Name": "Ahmed Rahimi",
     "Store_Count": 9,
-    "Is_Active": true
+    "Is_Active": true,
+    "Retail_Group": "Dunefresh Holdings"
    }
   },
   {
@@ -86,7 +88,8 @@
     "Claim_Format": "Image",
     "Claims_Contact_Name": "Vikram Das",
     "Store_Count": 5,
-    "Is_Active": true
+    "Is_Active": true,
+    "Retail_Group": "Souqline Trading"
    }
   }
  ]

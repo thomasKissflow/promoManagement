@@ -63,7 +63,9 @@
     "Received_Quantity": 1200,
     "Variance_Resolution": "None",
     "Confirmation_Deadline": "2026-06-24T14:00:00Z",
-    "Confirmed_At": "2026-06-17T11:00:00Z"
+    "Confirmed_At": "2026-06-17T11:00:00Z",
+    "Stock_Checked_At": "2026-06-17T04:00:00Z",
+    "Received_At": "2026-06-27T06:00:00Z"
    }
   },
   {
@@ -105,7 +107,9 @@
     "Received_Quantity": 1200,
     "Variance_Resolution": "None",
     "Confirmation_Deadline": "2026-06-24T14:00:00Z",
-    "Confirmed_At": "2026-06-17T11:00:00Z"
+    "Confirmed_At": "2026-06-17T11:00:00Z",
+    "Stock_Checked_At": "2026-06-17T04:00:00Z",
+    "Received_At": "2026-06-27T06:00:00Z"
    }
   },
   {
@@ -147,7 +151,9 @@
     "Received_Quantity": 900,
     "Variance_Resolution": "None",
     "Confirmation_Deadline": "2026-06-24T14:00:00Z",
-    "Confirmed_At": "2026-06-17T11:00:00Z"
+    "Confirmed_At": "2026-06-17T11:00:00Z",
+    "Stock_Checked_At": "2026-06-17T04:00:00Z",
+    "Received_At": "2026-06-27T06:00:00Z"
    }
   },
   {
@@ -189,7 +195,9 @@
     "Received_Quantity": 900,
     "Variance_Resolution": "None",
     "Confirmation_Deadline": "2026-06-24T14:00:00Z",
-    "Confirmed_At": "2026-06-17T11:00:00Z"
+    "Confirmed_At": "2026-06-17T11:00:00Z",
+    "Stock_Checked_At": "2026-06-17T04:00:00Z",
+    "Received_At": "2026-06-27T06:00:00Z"
    }
   },
   {
@@ -231,7 +239,9 @@
     "Received_Quantity": 900,
     "Variance_Resolution": "None",
     "Confirmation_Deadline": "2026-06-24T14:00:00Z",
-    "Confirmed_At": "2026-06-17T11:00:00Z"
+    "Confirmed_At": "2026-06-17T11:00:00Z",
+    "Stock_Checked_At": "2026-06-17T04:00:00Z",
+    "Received_At": "2026-06-27T06:00:00Z"
    }
   },
   {
@@ -273,7 +283,9 @@
     "Received_Quantity": 1160,
     "Variance_Resolution": "Re-dispatch",
     "Confirmation_Deadline": "2026-06-24T14:00:00Z",
-    "Confirmed_At": "2026-06-17T11:00:00Z"
+    "Confirmed_At": "2026-06-17T11:00:00Z",
+    "Stock_Checked_At": "2026-06-17T04:00:00Z",
+    "Received_At": "2026-06-27T06:00:00Z"
    }
   },
   {
@@ -315,7 +327,9 @@
     "Received_Quantity": 900,
     "Variance_Resolution": "None",
     "Confirmation_Deadline": "2026-06-24T14:00:00Z",
-    "Confirmed_At": "2026-06-17T11:00:00Z"
+    "Confirmed_At": "2026-06-17T11:00:00Z",
+    "Stock_Checked_At": "2026-06-17T04:00:00Z",
+    "Received_At": "2026-06-27T06:00:00Z"
    }
   },
   {
@@ -357,7 +371,9 @@
     "Received_Quantity": 1200,
     "Variance_Resolution": "None",
     "Confirmation_Deadline": "2026-06-24T14:00:00Z",
-    "Confirmed_At": "2026-06-17T11:00:00Z"
+    "Confirmed_At": "2026-06-17T11:00:00Z",
+    "Stock_Checked_At": "2026-06-17T04:00:00Z",
+    "Received_At": "2026-06-27T06:00:00Z"
    }
   },
   {
@@ -399,7 +415,9 @@
     "Received_Quantity": 900,
     "Variance_Resolution": "None",
     "Confirmation_Deadline": "2026-06-24T14:00:00Z",
-    "Confirmed_At": "2026-06-17T11:00:00Z"
+    "Confirmed_At": "2026-06-17T11:00:00Z",
+    "Stock_Checked_At": "2026-06-17T04:00:00Z",
+    "Received_At": "2026-06-27T06:00:00Z"
    }
   },
   {
@@ -441,7 +459,9 @@
     "Received_Quantity": 900,
     "Variance_Resolution": "None",
     "Confirmation_Deadline": "2026-06-24T14:00:00Z",
-    "Confirmed_At": "2026-06-17T11:00:00Z"
+    "Confirmed_At": "2026-06-17T11:00:00Z",
+    "Stock_Checked_At": "2026-06-17T04:00:00Z",
+    "Received_At": "2026-06-27T06:00:00Z"
    }
   },
   {
@@ -483,7 +503,9 @@
     "Received_Quantity": 1200,
     "Variance_Resolution": "None",
     "Confirmation_Deadline": "2026-06-24T14:00:00Z",
-    "Confirmed_At": "2026-06-17T11:00:00Z"
+    "Confirmed_At": "2026-06-17T11:00:00Z",
+    "Stock_Checked_At": "2026-06-17T04:00:00Z",
+    "Received_At": "2026-06-27T06:00:00Z"
    }
   },
   {
@@ -525,7 +547,9 @@
     "Received_Quantity": 1200,
     "Variance_Resolution": "None",
     "Confirmation_Deadline": "2026-06-24T14:00:00Z",
-    "Confirmed_At": "2026-06-17T11:00:00Z"
+    "Confirmed_At": "2026-06-17T11:00:00Z",
+    "Stock_Checked_At": "2026-06-17T04:00:00Z",
+    "Received_At": "2026-06-27T06:00:00Z"
    }
   },
   {
@@ -567,7 +591,9 @@
     "Received_Quantity": 600,
     "Variance_Resolution": "None",
     "Confirmation_Deadline": "2026-06-24T14:00:00Z",
-    "Confirmed_At": "2026-06-17T11:00:00Z"
+    "Confirmed_At": "2026-06-17T11:00:00Z",
+    "Stock_Checked_At": "2026-06-17T04:00:00Z",
+    "Received_At": "2026-06-27T06:00:00Z"
    }
   },
   {
@@ -609,7 +635,9 @@
     "Received_Quantity": 600,
     "Variance_Resolution": "None",
     "Confirmation_Deadline": "2026-06-24T14:00:00Z",
-    "Confirmed_At": "2026-06-17T11:00:00Z"
+    "Confirmed_At": "2026-06-17T11:00:00Z",
+    "Stock_Checked_At": "2026-06-17T04:00:00Z",
+    "Received_At": "2026-06-27T06:00:00Z"
    }
   },
   {
@@ -651,7 +679,9 @@
     "Received_Quantity": 1200,
     "Variance_Resolution": "None",
     "Confirmation_Deadline": "2026-08-17T14:00:00Z",
-    "Confirmed_At": "2026-08-10T11:00:00Z"
+    "Confirmed_At": "2026-08-10T11:00:00Z",
+    "Stock_Checked_At": "2026-08-10T04:00:00Z",
+    "Received_At": "2026-08-20T06:00:00Z"
    }
   },
   {
@@ -693,7 +723,9 @@
     "Received_Quantity": 1200,
     "Variance_Resolution": "None",
     "Confirmation_Deadline": "2026-08-17T14:00:00Z",
-    "Confirmed_At": "2026-08-10T11:00:00Z"
+    "Confirmed_At": "2026-08-10T11:00:00Z",
+    "Stock_Checked_At": "2026-08-10T04:00:00Z",
+    "Received_At": "2026-08-20T06:00:00Z"
    }
   },
   {
@@ -735,7 +767,9 @@
     "Received_Quantity": 900,
     "Variance_Resolution": "None",
     "Confirmation_Deadline": "2026-08-17T14:00:00Z",
-    "Confirmed_At": "2026-08-10T11:00:00Z"
+    "Confirmed_At": "2026-08-10T11:00:00Z",
+    "Stock_Checked_At": "2026-08-10T04:00:00Z",
+    "Received_At": "2026-08-20T06:00:00Z"
    }
   },
   {
@@ -777,7 +811,9 @@
     "Received_Quantity": 900,
     "Variance_Resolution": "None",
     "Confirmation_Deadline": "2026-08-17T14:00:00Z",
-    "Confirmed_At": "2026-08-10T11:00:00Z"
+    "Confirmed_At": "2026-08-10T11:00:00Z",
+    "Stock_Checked_At": "2026-08-10T04:00:00Z",
+    "Received_At": "2026-08-20T06:00:00Z"
    }
   },
   {
@@ -819,7 +855,9 @@
     "Received_Quantity": 900,
     "Variance_Resolution": "None",
     "Confirmation_Deadline": "2026-08-17T14:00:00Z",
-    "Confirmed_At": "2026-08-10T11:00:00Z"
+    "Confirmed_At": "2026-08-10T11:00:00Z",
+    "Stock_Checked_At": "2026-08-10T04:00:00Z",
+    "Received_At": "2026-08-20T06:00:00Z"
    }
   },
   {
@@ -861,7 +899,9 @@
     "Received_Quantity": 1200,
     "Variance_Resolution": "None",
     "Confirmation_Deadline": "2026-08-17T14:00:00Z",
-    "Confirmed_At": "2026-08-10T11:00:00Z"
+    "Confirmed_At": "2026-08-10T11:00:00Z",
+    "Stock_Checked_At": "2026-08-10T04:00:00Z",
+    "Received_At": "2026-08-20T06:00:00Z"
    }
   },
   {
@@ -903,7 +943,9 @@
     "Received_Quantity": 900,
     "Variance_Resolution": "None",
     "Confirmation_Deadline": "2026-08-17T14:00:00Z",
-    "Confirmed_At": "2026-08-10T11:00:00Z"
+    "Confirmed_At": "2026-08-10T11:00:00Z",
+    "Stock_Checked_At": "2026-08-10T04:00:00Z",
+    "Received_At": "2026-08-20T06:00:00Z"
    }
   },
   {
@@ -945,7 +987,9 @@
     "Received_Quantity": 1200,
     "Variance_Resolution": "None",
     "Confirmation_Deadline": "2026-08-17T14:00:00Z",
-    "Confirmed_At": "2026-08-10T11:00:00Z"
+    "Confirmed_At": "2026-08-10T11:00:00Z",
+    "Stock_Checked_At": "2026-08-10T04:00:00Z",
+    "Received_At": "2026-08-20T06:00:00Z"
    }
   },
   {
@@ -987,7 +1031,9 @@
     "Received_Quantity": 900,
     "Variance_Resolution": "None",
     "Confirmation_Deadline": "2026-08-17T14:00:00Z",
-    "Confirmed_At": "2026-08-10T11:00:00Z"
+    "Confirmed_At": "2026-08-10T11:00:00Z",
+    "Stock_Checked_At": "2026-08-10T04:00:00Z",
+    "Received_At": "2026-08-20T06:00:00Z"
    }
   },
   {
@@ -1029,7 +1075,9 @@
     "Received_Quantity": 900,
     "Variance_Resolution": "None",
     "Confirmation_Deadline": "2026-08-17T14:00:00Z",
-    "Confirmed_At": "2026-08-10T11:00:00Z"
+    "Confirmed_At": "2026-08-10T11:00:00Z",
+    "Stock_Checked_At": "2026-08-10T04:00:00Z",
+    "Received_At": "2026-08-20T06:00:00Z"
    }
   },
   {
@@ -1071,7 +1119,9 @@
     "Received_Quantity": 1200,
     "Variance_Resolution": "None",
     "Confirmation_Deadline": "2026-08-17T14:00:00Z",
-    "Confirmed_At": "2026-08-10T11:00:00Z"
+    "Confirmed_At": "2026-08-10T11:00:00Z",
+    "Stock_Checked_At": "2026-08-10T04:00:00Z",
+    "Received_At": "2026-08-20T06:00:00Z"
    }
   },
   {
@@ -1113,7 +1163,9 @@
     "Received_Quantity": 1200,
     "Variance_Resolution": "None",
     "Confirmation_Deadline": "2026-08-17T14:00:00Z",
-    "Confirmed_At": "2026-08-10T11:00:00Z"
+    "Confirmed_At": "2026-08-10T11:00:00Z",
+    "Stock_Checked_At": "2026-08-10T04:00:00Z",
+    "Received_At": "2026-08-20T06:00:00Z"
    }
   },
   {
@@ -1155,7 +1207,9 @@
     "Received_Quantity": 600,
     "Variance_Resolution": "None",
     "Confirmation_Deadline": "2026-08-17T14:00:00Z",
-    "Confirmed_At": "2026-08-10T11:00:00Z"
+    "Confirmed_At": "2026-08-10T11:00:00Z",
+    "Stock_Checked_At": "2026-08-10T04:00:00Z",
+    "Received_At": "2026-08-20T06:00:00Z"
    }
   },
   {
@@ -1197,7 +1251,9 @@
     "Received_Quantity": 600,
     "Variance_Resolution": "None",
     "Confirmation_Deadline": "2026-08-17T14:00:00Z",
-    "Confirmed_At": "2026-08-10T11:00:00Z"
+    "Confirmed_At": "2026-08-10T11:00:00Z",
+    "Stock_Checked_At": "2026-08-10T04:00:00Z",
+    "Received_At": "2026-08-20T06:00:00Z"
    }
   },
   {
@@ -1237,7 +1293,8 @@
     "Shortfall_Quantity": 0,
     "Confirmed_Quantity": 1200,
     "Confirmation_Deadline": "2026-09-27T14:00:00Z",
-    "Confirmed_At": "2026-09-20T11:00:00Z"
+    "Confirmed_At": "2026-09-20T11:00:00Z",
+    "Stock_Checked_At": "2026-09-20T04:00:00Z"
    }
   },
   {
@@ -1277,7 +1334,8 @@
     "Shortfall_Quantity": 0,
     "Confirmed_Quantity": 1200,
     "Confirmation_Deadline": "2026-09-27T14:00:00Z",
-    "Confirmed_At": "2026-09-20T11:00:00Z"
+    "Confirmed_At": "2026-09-20T11:00:00Z",
+    "Stock_Checked_At": "2026-09-20T04:00:00Z"
    }
   },
   {
@@ -1317,7 +1375,8 @@
     "Shortfall_Quantity": 0,
     "Confirmed_Quantity": 900,
     "Confirmation_Deadline": "2026-09-27T14:00:00Z",
-    "Confirmed_At": "2026-09-20T11:00:00Z"
+    "Confirmed_At": "2026-09-20T11:00:00Z",
+    "Stock_Checked_At": "2026-09-20T04:00:00Z"
    }
   },
   {
@@ -1357,7 +1416,8 @@
     "Shortfall_Quantity": 0,
     "Confirmed_Quantity": 900,
     "Confirmation_Deadline": "2026-09-27T14:00:00Z",
-    "Confirmed_At": "2026-09-20T11:00:00Z"
+    "Confirmed_At": "2026-09-20T11:00:00Z",
+    "Stock_Checked_At": "2026-09-20T04:00:00Z"
    }
   },
   {
@@ -1397,7 +1457,8 @@
     "Shortfall_Quantity": 0,
     "Confirmed_Quantity": 900,
     "Confirmation_Deadline": "2026-09-27T14:00:00Z",
-    "Confirmed_At": "2026-09-20T11:00:00Z"
+    "Confirmed_At": "2026-09-20T11:00:00Z",
+    "Stock_Checked_At": "2026-09-20T04:00:00Z"
    }
   },
   {
@@ -1437,7 +1498,8 @@
     "Shortfall_Quantity": 0,
     "Confirmed_Quantity": 1200,
     "Confirmation_Deadline": "2026-09-27T14:00:00Z",
-    "Confirmed_At": "2026-09-20T11:00:00Z"
+    "Confirmed_At": "2026-09-20T11:00:00Z",
+    "Stock_Checked_At": "2026-09-20T04:00:00Z"
    }
   },
   {
@@ -1475,7 +1537,8 @@
     "Planned_Quantity": 900,
     "ERP_Stock_Quantity": 1300,
     "Shortfall_Quantity": 0,
-    "Confirmation_Deadline": "2026-09-27T14:00:00Z"
+    "Confirmation_Deadline": "2026-09-27T14:00:00Z",
+    "Stock_Checked_At": "2026-09-20T04:00:00Z"
    }
   },
   {
@@ -1513,7 +1576,8 @@
     "Planned_Quantity": 1200,
     "ERP_Stock_Quantity": 1600,
     "Shortfall_Quantity": 0,
-    "Confirmation_Deadline": "2026-09-27T14:00:00Z"
+    "Confirmation_Deadline": "2026-09-27T14:00:00Z",
+    "Stock_Checked_At": "2026-09-20T04:00:00Z"
    }
   },
   {
@@ -1551,7 +1615,8 @@
     "Planned_Quantity": 900,
     "ERP_Stock_Quantity": 720,
     "Shortfall_Quantity": 180,
-    "Confirmation_Deadline": "2026-09-27T14:00:00Z"
+    "Confirmation_Deadline": "2026-09-27T14:00:00Z",
+    "Stock_Checked_At": "2026-09-20T04:00:00Z"
    }
   },
   {
@@ -1591,7 +1656,8 @@
     "Shortfall_Quantity": 0,
     "Confirmed_Quantity": 900,
     "Confirmation_Deadline": "2026-09-27T14:00:00Z",
-    "Confirmed_At": "2026-09-20T11:00:00Z"
+    "Confirmed_At": "2026-09-20T11:00:00Z",
+    "Stock_Checked_At": "2026-09-20T04:00:00Z"
    }
   },
   {
@@ -1631,7 +1697,8 @@
     "Shortfall_Quantity": 0,
     "Confirmed_Quantity": 1200,
     "Confirmation_Deadline": "2026-09-27T14:00:00Z",
-    "Confirmed_At": "2026-09-20T11:00:00Z"
+    "Confirmed_At": "2026-09-20T11:00:00Z",
+    "Stock_Checked_At": "2026-09-20T04:00:00Z"
    }
   },
   {
@@ -1671,7 +1738,8 @@
     "Shortfall_Quantity": 0,
     "Confirmed_Quantity": 1200,
     "Confirmation_Deadline": "2026-09-27T14:00:00Z",
-    "Confirmed_At": "2026-09-20T11:00:00Z"
+    "Confirmed_At": "2026-09-20T11:00:00Z",
+    "Stock_Checked_At": "2026-09-20T04:00:00Z"
    }
   },
   {
@@ -1709,7 +1777,8 @@
     "Planned_Quantity": 600,
     "ERP_Stock_Quantity": 420,
     "Shortfall_Quantity": 180,
-    "Confirmation_Deadline": "2026-09-27T14:00:00Z"
+    "Confirmation_Deadline": "2026-09-27T14:00:00Z",
+    "Stock_Checked_At": "2026-09-20T04:00:00Z"
    }
   },
   {
@@ -1747,7 +1816,8 @@
     "Planned_Quantity": 600,
     "ERP_Stock_Quantity": 1000,
     "Shortfall_Quantity": 0,
-    "Confirmation_Deadline": "2026-09-27T14:00:00Z"
+    "Confirmation_Deadline": "2026-09-27T14:00:00Z",
+    "Stock_Checked_At": "2026-09-20T04:00:00Z"
    }
   }
  ]

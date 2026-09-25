@@ -36,7 +36,8 @@
     "Claim_Calc_Description": "Cases sold in the claim period × agreed discount per case (qty unit: cases; proof: sell_out)",
     "Tolerance_Pct": 2,
     "Requires_Photo_Evidence": false,
-    "Is_Active": true
+    "Is_Active": true,
+    "Short_Name": "Price-off"
    }
   },
   {
@@ -55,7 +56,8 @@
     "Claim_Calc_Description": "Free cases given × unit cost per case (qty unit: free cases; proof: erp_invoice)",
     "Tolerance_Pct": 2,
     "Requires_Photo_Evidence": false,
-    "Is_Active": true
+    "Is_Active": true,
+    "Short_Name": "Free goods"
    }
   },
   {
@@ -74,7 +76,8 @@
     "Claim_Calc_Description": "Cases bought above the agreed threshold × rebate per case (qty unit: cases; proof: erp_invoice)",
     "Tolerance_Pct": 2,
     "Requires_Photo_Evidence": false,
-    "Is_Active": true
+    "Is_Active": true,
+    "Short_Name": "Volume rebate"
    }
   },
   {
@@ -93,7 +96,8 @@
     "Claim_Calc_Description": "Display fee per store-week × verified stores × weeks (qty unit: store-weeks; proof: photo)",
     "Tolerance_Pct": 0,
     "Requires_Photo_Evidence": true,
-    "Is_Active": true
+    "Is_Active": true,
+    "Short_Name": "Display"
    }
   },
   {
@@ -112,7 +116,8 @@
     "Claim_Calc_Description": "Fixed fee per SKU per store listed (qty unit: SKU-stores; proof: photo)",
     "Tolerance_Pct": 0,
     "Requires_Photo_Evidence": true,
-    "Is_Active": true
+    "Is_Active": true,
+    "Short_Name": "Listing"
    }
   },
   {
@@ -131,7 +136,8 @@
     "Claim_Calc_Description": "Fixed fee per flyer insertion (qty unit: insertions; proof: document)",
     "Tolerance_Pct": 0,
     "Requires_Photo_Evidence": false,
-    "Is_Active": true
+    "Is_Active": true,
+    "Short_Name": "Flyer"
    }
   },
   {
@@ -150,7 +156,8 @@
     "Claim_Calc_Description": "Sampling sessions held × cost per session (qty unit: sessions; proof: photo)",
     "Tolerance_Pct": 5,
     "Requires_Photo_Evidence": true,
-    "Is_Active": true
+    "Is_Active": true,
+    "Short_Name": "Sampling"
    }
   },
   {
@@ -169,7 +176,8 @@
     "Claim_Calc_Description": "Loyalty member spend on promoted SKUs × co-op rate (qty unit: AED of member spend; proof: document)",
     "Tolerance_Pct": 3,
     "Requires_Photo_Evidence": false,
-    "Is_Active": true
+    "Is_Active": true,
+    "Short_Name": "Loyalty"
    }
   }
  ]

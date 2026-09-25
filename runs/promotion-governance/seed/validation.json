@@ -309,22 +309,10 @@
    "note": "business key is SKU_Code (the seed code); the seed id is internal only"
   },
   {
-   "collection": "retailPartners",
-   "field": "group",
-   "read": false,
-   "note": "no IR field for the parent retail group (e.g. 'Palmgate Retail Group'); propose Text 'Retail Group' on PG Retail Partner"
-  },
-  {
-   "collection": "mechanics",
-   "field": "shortName",
-   "read": true,
-   "note": "no IR field (UI label only); propose Text 'Short Name' or derive in the UI"
-  },
-  {
    "collection": "seasonalWindows",
    "field": "kind",
    "read": false,
-   "note": "no IR field for the window kind (religious/national/retail/school/season); propose Select 'Window Kind' + list PG Window Kind"
+   "note": "UI-only (GATE-24): no screen reads the window kind; the name carries it"
   },
   {
    "collection": "policies",
@@ -346,27 +334,9 @@
   },
   {
    "collection": "supportEnvelopes",
-   "field": "brandIds",
-   "read": false,
-   "note": "no IR field for covered brands (categories are carried in Categories_Covered); propose Text 'Brands Covered'"
-  },
-  {
-   "collection": "supportEnvelopes",
    "field": "approvedById",
    "read": false,
-   "note": "no IR field; Principal_Approved_On carries the date (the approver is the principal contact)"
-  },
-  {
-   "collection": "envelopeRequests",
-   "field": "id",
-   "read": true,
-   "note": "PG Envelope Request has no Text reference field (Request_Number is a server SequenceNumber); the ER id survives on PG Support Envelope.Approval_Request_Number. Propose Text 'Request Reference'"
-  },
-  {
-   "collection": "envelopeRequests",
-   "field": "brandIds",
-   "read": true,
-   "note": "no IR field; propose Text 'Brands Covered'"
+   "note": "UI-only (GATE-24): Principal_Approved_On carries the date; the approver is the principal's contact (PG Principal.Trade_Contact_Name)"
   },
   {
    "collection": "envelopeRequests",
@@ -378,19 +348,19 @@
    "collection": "envelopeRequests",
    "field": "requestedById",
    "read": false,
-   "note": "the creator is the API user; no IR field"
+   "note": "UI-only (GATE-24): the PG Activity Log row (envelope.requested) names the actor; the creator on Kissflow is the API user"
   },
   {
    "collection": "envelopeRequests",
    "field": "submittedAt",
    "read": false,
-   "note": "system submit time"
+   "note": "UI-only (GATE-24): the activity row's Occurred_At"
   },
   {
    "collection": "envelopeRequests",
    "field": "decidedById",
    "read": false,
-   "note": "no IR field (the principal contact decides)"
+   "note": "UI-only (GATE-24): the principal's contact decides; the activity row names them"
   },
   {
    "collection": "promotions",
@@ -412,81 +382,57 @@
   },
   {
    "collection": "promotions",
-   "field": "storeIds",
-   "read": true,
-   "note": "scope lives on PG Promotion Line / Store Readiness rows; Store_Count carries the size. Propose Textarea 'Store Scope' if the builder must round-trip it"
-  },
-  {
-   "collection": "promotions",
    "field": "mechanicIds",
    "read": false,
-   "note": "derivable from PG Promotion Line.Mechanic (kept equal by the seed)"
-  },
-  {
-   "collection": "promotions",
-   "field": "requestedSpend",
-   "read": false,
-   "note": "no IR field for the amount first submitted to funds; propose Number 'Requested Spend' (Routing)"
+   "note": "UI-only (GATE-24): derived from PG Promotion Line.Mechanic (kept equal by the seed and services)"
   },
   {
    "collection": "promotions",
    "field": "submittedAt",
    "read": false,
-   "note": "system submit time"
+   "note": "UI-only (GATE-24): the promotion.submitted PG Activity Log row"
   },
   {
    "collection": "promotions",
    "field": "approvals",
    "read": true,
-   "note": "partially: notes + dates of approved decisions; decision codes (approved_with_note / sent_back) and approver ids have no IR field"
+   "note": "partially: notes + dates of approved decisions on the item; the approver and decision code of every step are the promotion.funds_* / promotion.authority_* PG Activity Log rows (UI-only, GATE-24)"
   },
   {
    "collection": "promotions",
    "field": "revision",
    "read": false,
-   "note": "no IR field (revisions go through PG Plan Change)"
+   "note": "UI-only (GATE-24): not shown by any screen; the count of promotion.funds_sent_back activity rows"
   },
   {
    "collection": "promotions",
    "field": "createdAt",
    "read": false,
-   "note": "system create time"
-  },
-  {
-   "collection": "promotionLines",
-   "field": "unitRate",
-   "read": true,
-   "note": "lands on the mechanic's rate field (Discount_Per_Unit / Unit_Cost / Display_Fee / Listing_Fee); loyalty co-op (spend × rate) has no rate field — propose Number 'Unit Rate' on PG Promotion Line"
-  },
-  {
-   "collection": "promotionLines",
-   "field": "targetQty",
-   "read": false,
-   "note": "no IR field for the sell-out target (the bounce predictor reads it); propose Number 'Target Quantity' (Forecast_Quantity is a forecast, not a target)"
+   "note": "UI-only (GATE-24): the promotion.created activity row, else the earliest activity row"
   },
   {
    "collection": "tradeTerms",
    "field": "id",
    "read": false,
-   "note": "the TT id has no IR field (one terms set per promotion)"
+   "note": "UI-only (GATE-24): TT-<promotion number>, one terms set per promotion"
   },
   {
    "collection": "tradeTerms",
    "field": "partnerId",
    "read": false,
-   "note": "same as the promotion's partner"
+   "note": "the promotion's partner"
   },
   {
    "collection": "tradeTerms",
    "field": "status",
    "read": true,
-   "note": "drives the promotion's publish-stage step"
+   "note": "UI-only (GATE-24): the step + dates (Publish Terms with Terms_Generated_At = draft; Terms_Published_On = sent; Terms_Accepted_On = accepted)"
   },
   {
    "collection": "tradeTerms",
    "field": "generatedAt",
-   "read": false,
-   "note": "no IR field"
+   "read": true,
+   "note": "PG Promotion.Terms_Generated_At (GATE-20)"
   },
   {
    "collection": "tradeTerms",
@@ -508,18 +454,6 @@
   },
   {
    "collection": "storeReadiness",
-   "field": "checkedAt",
-   "read": false,
-   "note": "no IR field for the ERP stock check time; propose DateTime 'Checked At'"
-  },
-  {
-   "collection": "storeReadiness",
-   "field": "receivedAt",
-   "read": false,
-   "note": "no IR field; propose DateTime 'Received At'"
-  },
-  {
-   "collection": "storeReadiness",
    "field": "redispatchRequested",
    "read": true,
    "note": "Readiness_Status / Variance_Resolution"
@@ -531,34 +465,10 @@
    "note": "kept in Visit_Title"
   },
   {
-   "collection": "storeVisits",
-   "field": "scheduledFor",
-   "read": true,
-   "note": "Planned_Date keeps the day; the scheduled time of day is lost (IR Planned Date is a Date)"
-  },
-  {
-   "collection": "storeVisits",
-   "field": "checklist",
-   "read": true,
-   "note": "counts only (Checklist_Total/Done); item labels have no IR field — propose Textarea 'Checklist JSON'"
-  },
-  {
    "collection": "evidence",
    "field": "id",
    "read": true,
    "note": "kept in Evidence_Title"
-  },
-  {
-   "collection": "evidence",
-   "field": "photo",
-   "read": false,
-   "note": "seeded evidence is an illustrative ShelfIllustration spec {seed, display, priceTag, brandHue}, never a real photo: no IR field holds it (Photo is an Image, Photo_Url a Text). Propose Textarea 'Illustration JSON' or a documented Photo_Url 'illustration:' URI"
-  },
-  {
-   "collection": "evidence",
-   "field": "source",
-   "read": true,
-   "note": "ai/rules/pending: Evidence_Verdict carries pending; the AI-vs-rules origin has no IR field"
   },
   {
    "collection": "erpInvoices",
@@ -610,57 +520,27 @@
   },
   {
    "collection": "claimLines",
-   "field": "promotionLineIds",
-   "read": true,
-   "note": "single Reference only: filled when the line claims exactly one plan line (21 of 26); display lines claim 5–14 plan lines. Propose Textarea 'Promotion Line Refs' (soft keys)"
-  },
-  {
-   "collection": "claimLines",
    "field": "mechanicId",
    "read": true,
-   "note": "Claimed_Mechanic (name); no Mechanic reference on PG Claim Line"
-  },
-  {
-   "collection": "claimLines",
-   "field": "storeIds",
-   "read": true,
-   "note": "single Reference only: filled for one store; multi-store lines carry the count in Evidence_Stores_Required. Propose Textarea 'Store Codes'"
-  },
-  {
-   "collection": "claimLines",
-   "field": "retailerRef",
-   "read": false,
-   "note": "no IR field for the retailer's own line reference, which the duplicate rule uses; propose Text 'Retailer Line Reference'"
-  },
-  {
-   "collection": "claimLines",
-   "field": "periodStart",
-   "read": true,
-   "note": "rolled up to PG Claim.Claim_Period_From; propose Date 'Period From' on the line"
-  },
-  {
-   "collection": "claimLines",
-   "field": "periodEnd",
-   "read": true,
-   "note": "rolled up to PG Claim.Claim_Period_To; propose Date 'Period To'"
+   "note": "UI-only (GATE-24): Claimed_Mechanic holds the mechanic's unique name"
   },
   {
    "collection": "matchResults",
    "field": "promotionLineIds",
    "read": false,
-   "note": "the line's plan lines (see PG Claim Line)"
+   "note": "PG Claim Line.Promotion_Line_Refs (GATE-21)"
   },
   {
    "collection": "matchResults",
    "field": "erpInvoiceIds",
    "read": false,
-   "note": "no IR field; propose Textarea 'ERP Invoice Refs'"
+   "note": "UI-only (GATE-24): match inputs the runtime records; matchClaimLine() recomputes from the world"
   },
   {
    "collection": "matchResults",
    "field": "evidenceIds",
    "read": false,
-   "note": "no IR field; propose Textarea 'Evidence Refs'"
+   "note": "UI-only (GATE-24): as erpInvoiceIds"
   },
   {
    "collection": "matchResults",
@@ -672,7 +552,7 @@
    "collection": "matchResults",
    "field": "agentDecision",
    "read": true,
-   "note": "Match_Outcome + PG Claim Line.Decided_By"
+   "note": "UI-only (GATE-24): straight_through = PG Claim Line.Decided_By Agent; escalated = the Exception Queue Worker's escalated run"
   },
   {
    "collection": "matchResults",
@@ -700,12 +580,6 @@
   },
   {
    "collection": "disputes",
-   "field": "storeIds",
-   "read": false,
-   "note": "no IR field; propose Textarea 'Store Codes'"
-  },
-  {
-   "collection": "disputes",
    "field": "status",
    "read": true,
    "note": "drives the board moves (plan.json)"
@@ -714,25 +588,13 @@
    "collection": "disputes",
    "field": "letterId",
    "read": false,
-   "note": "PG AI Output row (none seeded)"
-  },
-  {
-   "collection": "disputes",
-   "field": "thread",
-   "read": true,
-   "note": "partially (Counterparty_Response / Resolution_Note / Dispute_Owner_Name); the full thread could go to board card notes (POST …/{item}/note, shape unverified)"
+   "note": "UI-only (GATE-24): the dispute_letter PG AI Output row (Record_Id = the card); none seeded"
   },
   {
    "collection": "settlements",
    "field": "id",
    "read": true,
    "note": "kept in Settlement_Title (Settlement_Number is the server CN- SequenceNumber)"
-  },
-  {
-   "collection": "settlements",
-   "field": "allocations",
-   "read": true,
-   "note": "the reverse link PG Claim Line.Settlement; per-line allocated amounts have no IR field"
   },
   {
    "collection": "settlements",
@@ -768,7 +630,7 @@
    "collection": "creditNotes",
    "field": "issuedAt",
    "read": false,
-   "note": "no IR field; propose DateTime 'Issued At' (Posted_At is the ERP posting time)"
+   "note": "UI-only (GATE-24): no screen reads it; Approved_At is the settlement instant"
   },
   {
    "collection": "creditNotes",
@@ -786,7 +648,7 @@
    "collection": "creditNotes",
    "field": "status",
    "read": false,
-   "note": "no IR field for void credit notes (none in the seed)"
+   "note": "UI-only (GATE-24): no void credit notes; a reversal is PG Settlement.Reversed"
   },
   {
    "collection": "claimPacks",
@@ -804,25 +666,25 @@
    "collection": "claimPacks",
    "field": "draftedBy",
    "read": false,
-   "note": "the Principal Reporter run is a PG Agent Run row"
+   "note": "UI-only (GATE-24): the Principal Reporter's PG Agent Run row (Record_Id = the pack)"
   },
   {
    "collection": "claimPacks",
    "field": "draftedAt",
    "read": false,
-   "note": "no IR field"
+   "note": "UI-only (GATE-24): that run's Started_At"
   },
   {
    "collection": "claimPacks",
    "field": "submittedAt",
    "read": false,
-   "note": "system submit time"
+   "note": "UI-only (GATE-24): the claimPack.submitted activity row"
   },
   {
    "collection": "claimPacks",
    "field": "confirmedById",
    "read": false,
-   "note": "no IR field (the principal contact)"
+   "note": "UI-only (GATE-24): the principal's contact"
   },
   {
    "collection": "claimPacks",
@@ -834,79 +696,43 @@
    "collection": "paymentConfirmations",
    "field": "id",
    "read": false,
-   "note": "no IR field (one payment per pack)"
+   "note": "UI-only (GATE-24): one payment per pack"
   },
   {
    "collection": "paymentConfirmations",
    "field": "proofDocumentName",
    "read": false,
-   "note": "Payment_Proof is an Attachment; files are not seeded (a document name is not a file)"
+   "note": "UI-only (GATE-24): Payment_Proof is an Attachment; files are not seeded (a document name is not a file)"
   },
   {
    "collection": "paymentConfirmations",
    "field": "recordedById",
    "read": false,
-   "note": "no IR field"
+   "note": "UI-only (GATE-24): the activity row names the actor"
   },
   {
    "collection": "scorecards",
    "field": "status",
    "read": true,
-   "note": "draft/final: Reviewed_On is blank for drafts; no IR status field (propose Select 'Scorecard Status')"
+   "note": "UI-only (GATE-24): final ⇔ Reviewed_On is set"
   },
   {
    "collection": "scorecards",
    "field": "createdAt",
    "read": false,
-   "note": "no IR field"
+   "note": "UI-only (GATE-24): no screen reads it"
   },
   {
    "collection": "scorecards",
    "field": "finalisedById",
    "read": false,
-   "note": "no IR field"
-  },
-  {
-   "collection": "nextCycleRecommendations",
-   "field": "id",
-   "read": true,
-   "note": "no IR field; kept as Record_Number on the rationale's AI Output"
-  },
-  {
-   "collection": "nextCycleRecommendations",
-   "field": "scorecardId",
-   "read": false,
-   "note": "no IR field"
-  },
-  {
-   "collection": "nextCycleRecommendations",
-   "field": "createdAt",
-   "read": false,
-   "note": "no IR field"
-  },
-  {
-   "collection": "nextCycleRecommendations",
-   "field": "agentRunId",
-   "read": false,
-   "note": "the run is a PG Agent Run row"
-  },
-  {
-   "collection": "nextCycleRecommendations",
-   "field": "proposedMix",
-   "read": false,
-   "note": "no IR field; the created draft's PG Promotion Line rows carry the mix"
+   "note": "UI-only (GATE-24): the scorecard.finalised activity row names the reviewer"
   },
   {
    "collection": "nextCycleRecommendations",
    "field": "rationaleId",
    "read": false,
-   "note": "PG AI Output row"
-  },
-  {
-   "collection": "agentRuns",
-   "field": "tokens",
-   "read": false,
-   "note": "a single total; the IR splits Tokens_In / Tokens_Out. Propose Number 'Tokens Total' or accept an unsplit Tokens_In"
+   "note": "the PG AI Output row that carries it"
   },
   {
    "collection": "agentRuns",
@@ -915,22 +741,10 @@
    "note": "kept in Run_Title"
   },
   {
-   "collection": "agentRuns",
-   "field": "recordsTouched",
-   "read": true,
-   "note": "the first record is the soft key; all of them are counted in Records_Touched (the full list stays in the UI's Agent Run log)"
-  },
-  {
    "collection": "aiOutputs",
    "field": "id",
    "read": true,
    "note": "kept in Output_Title"
-  },
-  {
-   "collection": "aiOutputs",
-   "field": "state",
-   "read": true,
-   "note": "ready/preview/stale/unavailable: only 'stale' is carried (Is_Current); propose Select 'AI State'"
   },
   {
    "collection": "activity",
@@ -1209,12 +1023,7 @@
    "unmappedRequired": [],
    "unmapped": [
     "Route_Order:Number",
-    "Issue_Type:Select",
-    "Issue_Status:Select",
-    "Fix_By:DateTime",
-    "Voice_Transcript:Textarea",
-    "Nudge_Count:Number",
-    "Last_Nudged_At:DateTime"
+    "Voice_Transcript:Textarea"
    ]
   },
   {
@@ -1394,7 +1203,6 @@
    "rows": 7,
    "unmappedRequired": [],
    "unmapped": [
-    "Output_JSON:Textarea",
     "Rules_Verdict:Select",
     "AI_Recommendation:Select",
     "Confidence:Number",

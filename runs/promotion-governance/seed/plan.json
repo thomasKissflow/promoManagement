@@ -206,7 +206,7 @@
   "nextCycleRecommendations": {
    "seeded": "merged",
    "into": "PG Promotion",
-   "reason": "ent-next-cycle-recommendation lives on PG Promotion (Origin / Source Promotion / Next-Cycle Draft Id); the rationale is a PG AI Output row",
+   "reason": "ent-next-cycle-recommendation lives on PG Promotion (Origin / Source Promotion / Next-Cycle Draft Id); the whole record (scorecard, time, run, proposed mix) is the rationale PG AI Output row's Output_JSON (GATE-21)",
    "records": 1
   },
   "promotionLines": {
@@ -1027,7 +1027,7 @@
     "flow": "PG Envelope Request",
     "seedId": "ER-2026-004",
     "key": {
-     "Request_Title": "Halden FY26 H2 Support"
+     "Request_Reference": "ER-2026-004"
     },
     "target": {
      "step": "Closed",
@@ -1045,7 +1045,7 @@
     "flow": "PG Envelope Request",
     "seedId": "ER-2026-005",
     "key": {
-     "Request_Title": "Orchardline FY26 H2 Support"
+     "Request_Reference": "ER-2026-005"
     },
     "target": {
      "step": "Closed",
@@ -1063,7 +1063,7 @@
     "flow": "PG Envelope Request",
     "seedId": "ER-2026-006",
     "key": {
-     "Request_Title": "Verdalia FY26 H2 Support"
+     "Request_Reference": "ER-2026-006"
     },
     "target": {
      "step": "Closed",
@@ -1081,7 +1081,7 @@
     "flow": "PG Envelope Request",
     "seedId": "ER-2026-011",
     "key": {
-     "Request_Title": "Halden FY27 H1 Support"
+     "Request_Reference": "ER-2026-011"
     },
     "target": {
      "step": "Closed",
@@ -1099,7 +1099,7 @@
     "flow": "PG Envelope Request",
     "seedId": "ER-2026-013",
     "key": {
-     "Request_Title": "Orchardline FY27 H1 Support"
+     "Request_Reference": "ER-2026-013"
     },
     "target": {
      "step": "Closed",
@@ -1117,7 +1117,7 @@
     "flow": "PG Envelope Request",
     "seedId": "ER-2026-014",
     "key": {
-     "Request_Title": "Verdalia FY27 H1 Support"
+     "Request_Reference": "ER-2026-014"
     },
     "target": {
      "step": "Closed",
@@ -1135,7 +1135,7 @@
     "flow": "PG Envelope Request",
     "seedId": "ER-2026-017",
     "key": {
-     "Request_Title": "Halden FY27 H2 Support"
+     "Request_Reference": "ER-2026-017"
     },
     "target": {
      "step": "Principal Approval",
@@ -1151,7 +1151,7 @@
     "flow": "PG Envelope Request",
     "seedId": "ER-2026-018",
     "key": {
-     "Request_Title": "Orchardline FY26 H2 top-up"
+     "Request_Reference": "ER-2026-018"
     },
     "target": {
      "step": "Request",
@@ -1177,10 +1177,10 @@
      "Proposal [Trade Marketing] submit",
      "Principal Agreement [Principal] submit +1 fields",
      "Retail Partner Agreement [Retail Partner] submit +2 fields",
-     "Build [Trade Marketing] submit +3 fields",
+     "Build [Trade Marketing] submit +4 fields",
      "Funds Approval [Commercial Finance] submit +2 fields",
      "Authority Approval [Approver] submit +1 fields",
-     "Publish Terms [Trade Marketing] submit +2 fields",
+     "Publish Terms [Trade Marketing] submit +3 fields",
      "Terms Acceptance [Retail Partner] submit +4 fields",
      "Stock Readiness [Trade Marketing] submit +3 fields",
      "Execution [Trade Marketing] submit",
@@ -1204,10 +1204,10 @@
      "Proposal [Trade Marketing] submit",
      "Principal Agreement [Principal] submit +1 fields",
      "Retail Partner Agreement [Retail Partner] submit +2 fields",
-     "Build [Trade Marketing] submit +3 fields",
+     "Build [Trade Marketing] submit +4 fields",
      "Funds Approval [Commercial Finance] submit +2 fields",
      "Authority Approval [Approver] submit +1 fields",
-     "Publish Terms [Trade Marketing] submit +2 fields",
+     "Publish Terms [Trade Marketing] submit +3 fields",
      "Terms Acceptance [Retail Partner] submit +4 fields",
      "Stock Readiness [Trade Marketing] submit +3 fields",
      "Execution [Trade Marketing] submit",
@@ -1231,10 +1231,10 @@
      "Proposal [Trade Marketing] submit",
      "Principal Agreement [Principal] submit +1 fields",
      "Retail Partner Agreement [Retail Partner] submit +2 fields",
-     "Build [Trade Marketing] submit +3 fields",
+     "Build [Trade Marketing] submit +4 fields",
      "Funds Approval [Commercial Finance] submit +2 fields",
      "Authority Approval [Approver] submit +1 fields",
-     "Publish Terms [Trade Marketing] submit +2 fields",
+     "Publish Terms [Trade Marketing] submit +3 fields",
      "Terms Acceptance [Retail Partner] submit +4 fields",
      "Stock Readiness [Trade Marketing] submit +3 fields",
      "Execution [Trade Marketing] submit",
@@ -1258,10 +1258,10 @@
      "Proposal [Trade Marketing] submit",
      "Principal Agreement [Principal] submit +1 fields",
      "Retail Partner Agreement [Retail Partner] submit +2 fields",
-     "Build [Trade Marketing] submit +3 fields",
+     "Build [Trade Marketing] submit +4 fields",
      "Funds Approval [Commercial Finance] submit +2 fields",
      "Authority Approval (skipped: condition Authority_Required = 1 is false)",
-     "Publish Terms [Trade Marketing] submit +2 fields",
+     "Publish Terms [Trade Marketing] submit +3 fields",
      "Terms Acceptance [Retail Partner] submit +4 fields",
      "Stock Readiness [Trade Marketing] submit +3 fields",
      "Execution [Trade Marketing] submit",
@@ -1284,10 +1284,10 @@
      "Proposal [Trade Marketing] submit",
      "Principal Agreement [Principal] submit +1 fields",
      "Retail Partner Agreement [Retail Partner] submit +2 fields",
-     "Build [Trade Marketing] submit +3 fields",
+     "Build [Trade Marketing] submit +4 fields",
      "Funds Approval [Commercial Finance] submit +2 fields",
      "Authority Approval [Approver] submit +1 fields",
-     "Publish Terms [Trade Marketing] submit +2 fields",
+     "Publish Terms [Trade Marketing] submit +3 fields",
      "Terms Acceptance [Retail Partner] submit +4 fields",
      "Stock Readiness [Trade Marketing] submit +6 fields",
      "Execution [Trade Marketing] submit",
@@ -1309,10 +1309,10 @@
      "Proposal [Trade Marketing] submit",
      "Principal Agreement [Principal] submit +1 fields",
      "Retail Partner Agreement [Retail Partner] submit +2 fields",
-     "Build [Trade Marketing] submit +3 fields",
+     "Build [Trade Marketing] submit +4 fields",
      "Funds Approval [Commercial Finance] submit +2 fields",
      "Authority Approval [Approver] submit +1 fields",
-     "Publish Terms [Trade Marketing] submit +2 fields",
+     "Publish Terms [Trade Marketing] submit +3 fields",
      "Terms Acceptance [Retail Partner] submit +4 fields",
      "Stock Readiness [Trade Marketing] submit +3 fields",
      "Execution [Trade Marketing] submit",
@@ -1334,10 +1334,10 @@
      "Proposal [Trade Marketing] submit",
      "Principal Agreement [Principal] submit +1 fields",
      "Retail Partner Agreement [Retail Partner] submit +2 fields",
-     "Build [Trade Marketing] submit +3 fields",
+     "Build [Trade Marketing] submit +4 fields",
      "Funds Approval [Commercial Finance] submit +1 fields",
      "Authority Approval [Approver] submit +1 fields",
-     "Publish Terms [Trade Marketing] submit +2 fields",
+     "Publish Terms [Trade Marketing] submit +3 fields",
      "Terms Acceptance [Retail Partner] submit +4 fields",
      "Stock Readiness [Trade Marketing] submit +3 fields",
      "Execution [Trade Marketing] submit",
@@ -1359,10 +1359,10 @@
      "Proposal [Trade Marketing] submit",
      "Principal Agreement [Principal] submit +1 fields",
      "Retail Partner Agreement [Retail Partner] submit +2 fields",
-     "Build [Trade Marketing] submit +3 fields",
+     "Build [Trade Marketing] submit +4 fields",
      "Funds Approval [Commercial Finance] submit +2 fields",
      "Authority Approval [Approver] submit +1 fields",
-     "Publish Terms [Trade Marketing] submit +2 fields",
+     "Publish Terms [Trade Marketing] submit +3 fields",
      "Terms Acceptance [Retail Partner] submit +4 fields",
      "Stock Readiness [Trade Marketing] submit +3 fields",
      "Execution [Trade Marketing] submit",
@@ -1384,10 +1384,10 @@
      "Proposal [Trade Marketing] submit",
      "Principal Agreement [Principal] submit +1 fields",
      "Retail Partner Agreement [Retail Partner] submit +2 fields",
-     "Build [Trade Marketing] submit +3 fields",
+     "Build [Trade Marketing] submit +4 fields",
      "Funds Approval [Commercial Finance] submit +2 fields",
      "Authority Approval [Approver] submit +1 fields",
-     "Publish Terms [Trade Marketing] submit +2 fields",
+     "Publish Terms [Trade Marketing] submit +3 fields",
      "Terms Acceptance [Retail Partner] submit +4 fields",
      "Stock Readiness [Trade Marketing] submit +6 fields",
      "Execution [Trade Marketing] stop"
@@ -1408,10 +1408,10 @@
      "Proposal [Trade Marketing] submit",
      "Principal Agreement [Principal] submit +1 fields",
      "Retail Partner Agreement [Retail Partner] submit +2 fields",
-     "Build [Trade Marketing] submit +3 fields",
+     "Build [Trade Marketing] submit +4 fields",
      "Funds Approval [Commercial Finance] submit +1 fields",
      "Authority Approval (skipped: condition Authority_Required = 1 is false)",
-     "Publish Terms [Trade Marketing] submit +2 fields",
+     "Publish Terms [Trade Marketing] submit +3 fields",
      "Terms Acceptance [Retail Partner] submit +4 fields",
      "Stock Readiness [Trade Marketing] submit +3 fields",
      "Execution [Trade Marketing] stop"
@@ -1432,10 +1432,10 @@
      "Proposal [Trade Marketing] submit",
      "Principal Agreement [Principal] submit +1 fields",
      "Retail Partner Agreement [Retail Partner] submit +2 fields",
-     "Build [Trade Marketing] submit +3 fields",
+     "Build [Trade Marketing] submit +4 fields",
      "Funds Approval [Commercial Finance] submit +2 fields",
      "Authority Approval (skipped: condition Authority_Required = 1 is false)",
-     "Publish Terms [Trade Marketing] submit +2 fields",
+     "Publish Terms [Trade Marketing] submit +3 fields",
      "Terms Acceptance [Retail Partner] submit +4 fields",
      "Stock Readiness [Trade Marketing] submit +3 fields",
      "Execution [Trade Marketing] stop"
@@ -1456,10 +1456,10 @@
      "Proposal [Trade Marketing] submit",
      "Principal Agreement [Principal] submit +1 fields",
      "Retail Partner Agreement [Retail Partner] submit +1 fields",
-     "Build [Trade Marketing] submit +3 fields",
+     "Build [Trade Marketing] submit +4 fields",
      "Funds Approval [Commercial Finance] submit +2 fields",
      "Authority Approval [Approver] submit +1 fields",
-     "Publish Terms [Trade Marketing] submit +2 fields",
+     "Publish Terms [Trade Marketing] submit +3 fields",
      "Terms Acceptance [Retail Partner] stop"
     ]
    },
@@ -1478,10 +1478,10 @@
      "Proposal [Trade Marketing] submit",
      "Principal Agreement [Principal] submit +1 fields",
      "Retail Partner Agreement [Retail Partner] submit +2 fields",
-     "Build [Trade Marketing] submit +3 fields",
+     "Build [Trade Marketing] submit +4 fields",
      "Funds Approval [Commercial Finance] submit +2 fields",
      "Authority Approval [Approver] submit +1 fields",
-     "Publish Terms [Trade Marketing] submit +2 fields",
+     "Publish Terms [Trade Marketing] submit +3 fields",
      "Terms Acceptance [Retail Partner] submit +4 fields",
      "Stock Readiness [Trade Marketing] stop +6 fields"
     ]
@@ -1501,7 +1501,7 @@
      "Proposal [Trade Marketing] submit",
      "Principal Agreement [Principal] submit +1 fields",
      "Retail Partner Agreement [Retail Partner] submit +1 fields",
-     "Build [Trade Marketing] stop +3 fields"
+     "Build [Trade Marketing] stop +4 fields"
     ]
    },
    {
@@ -1519,7 +1519,7 @@
      "Proposal [Trade Marketing] submit",
      "Principal Agreement [Principal] submit +1 fields",
      "Retail Partner Agreement [Retail Partner] submit +1 fields",
-     "Build [Trade Marketing] submit +3 fields",
+     "Build [Trade Marketing] submit +4 fields",
      "Funds Approval [Commercial Finance] submit +1 fields",
      "Authority Approval [Approver] stop"
     ]
@@ -1539,10 +1539,10 @@
      "Proposal [Trade Marketing] submit",
      "Principal Agreement [Principal] submit +1 fields",
      "Retail Partner Agreement [Retail Partner] submit +1 fields",
-     "Build [Trade Marketing] submit +3 fields",
+     "Build [Trade Marketing] submit +4 fields",
      "Funds Approval [Commercial Finance] submit +2 fields",
      "Authority Approval [Approver] submit +1 fields",
-     "Publish Terms [Trade Marketing] submit +2 fields",
+     "Publish Terms [Trade Marketing] submit +3 fields",
      "Terms Acceptance [Retail Partner] stop"
     ]
    },
@@ -1561,10 +1561,10 @@
      "Proposal [Trade Marketing] submit",
      "Principal Agreement [Principal] submit +1 fields",
      "Retail Partner Agreement [Retail Partner] submit +1 fields",
-     "Build [Trade Marketing] submit +3 fields",
+     "Build [Trade Marketing] submit +4 fields",
      "Funds Approval [Commercial Finance] submit +2 fields",
      "Authority Approval [Approver] submit +1 fields",
-     "Publish Terms [Trade Marketing] stop +1 fields"
+     "Publish Terms [Trade Marketing] stop +2 fields"
     ]
    },
    {
@@ -1582,7 +1582,7 @@
      "Proposal [Trade Marketing] submit",
      "Principal Agreement [Principal] submit +1 fields",
      "Retail Partner Agreement [Retail Partner] submit +1 fields",
-     "Build [Trade Marketing] submit +3 fields",
+     "Build [Trade Marketing] submit +4 fields",
      "Funds Approval [Commercial Finance] stop"
     ]
    },
@@ -1601,7 +1601,7 @@
      "Proposal [Trade Marketing] submit",
      "Principal Agreement [Principal] submit +1 fields",
      "Retail Partner Agreement [Retail Partner] submit +1 fields",
-     "Build [Trade Marketing] submit +3 fields",
+     "Build [Trade Marketing] submit +4 fields",
      "Funds Approval [Commercial Finance] submit +1 fields",
      "Authority Approval [Approver] stop"
     ]
@@ -1621,7 +1621,7 @@
      "Proposal [Trade Marketing] submit",
      "Principal Agreement [Principal] submit +1 fields",
      "Retail Partner Agreement [Retail Partner] submit +1 fields",
-     "Build [Trade Marketing] submit +3 fields",
+     "Build [Trade Marketing] submit +4 fields",
      "Funds Approval [Commercial Finance] reject +1 fields"
     ]
    },
@@ -1640,7 +1640,7 @@
      "Proposal [Trade Marketing] submit",
      "Principal Agreement [Principal] submit +1 fields",
      "Retail Partner Agreement [Retail Partner] submit +1 fields",
-     "Build [Trade Marketing] submit +3 fields",
+     "Build [Trade Marketing] submit +4 fields",
      "Funds Approval [Commercial Finance] stop"
     ]
    },

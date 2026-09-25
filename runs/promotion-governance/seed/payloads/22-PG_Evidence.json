@@ -65,7 +65,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.94,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0131-jumeirah\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":230}"
    }
   },
   {
@@ -109,7 +111,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.92,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0131-karama\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":230}"
    }
   },
   {
@@ -153,7 +157,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.92,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0131-arabian-ranches\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":230}"
    }
   },
   {
@@ -197,7 +203,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.91,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0131-al-warqa\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":230}"
    }
   },
   {
@@ -241,7 +249,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.93,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0131-business-bay\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":230}"
    }
   },
   {
@@ -285,7 +295,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.98,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0131-khalidiyah\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":230}"
    }
   },
   {
@@ -329,7 +341,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.92,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0133-al-barsha\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":75}"
    }
   },
   {
@@ -373,7 +387,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.92,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0133-mirdif\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":75}"
    }
   },
   {
@@ -417,7 +433,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.96,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0133-silicon-oasis\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":75}"
    }
   },
   {
@@ -461,7 +479,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.91,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0133-motor-city\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":75}"
    }
   },
   {
@@ -505,7 +525,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.92,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0133-al-qusais\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":75}"
    }
   },
   {
@@ -549,7 +571,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.96,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0133-deira\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":75}"
    }
   },
   {
@@ -593,7 +617,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.92,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0133-jvc\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":75}"
    }
   },
   {
@@ -637,7 +663,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.95,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0133-marina\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":75}"
    }
   },
   {
@@ -681,7 +709,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.92,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0133-al-nahda\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":75}"
    }
   },
   {
@@ -725,7 +755,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.97,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0133-khalifa-city\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":75}"
    }
   },
   {
@@ -769,7 +801,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.91,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0133-al-reem\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":75}"
    }
   },
   {
@@ -813,7 +847,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.93,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0133-al-ain\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":75}"
    }
   },
   {
@@ -857,7 +893,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.94,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0133-rak\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":75}"
    }
   },
   {
@@ -901,7 +939,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.93,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0135-jumeirah\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":300}"
    }
   },
   {
@@ -945,7 +985,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.94,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0135-arabian-ranches\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":300}"
    }
   },
   {
@@ -989,7 +1031,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.98,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0135-business-bay\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":300}"
    }
   },
   {
@@ -1033,7 +1077,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.91,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0135-khalidiyah\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":300}"
    }
   },
   {
@@ -1077,7 +1123,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.93,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0135-al-khan\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":300}"
    }
   },
   {
@@ -1121,7 +1169,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.92,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0137-al-barsha\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":55}"
    }
   },
   {
@@ -1165,7 +1215,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.94,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0137-mirdif\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":55}"
    }
   },
   {
@@ -1209,7 +1261,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.97,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0137-silicon-oasis\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":55}"
    }
   },
   {
@@ -1253,7 +1307,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.94,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0137-motor-city\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":55}"
    }
   },
   {
@@ -1297,7 +1353,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.94,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0137-al-qusais\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":55}"
    }
   },
   {
@@ -1341,7 +1399,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.96,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0137-deira\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":55}"
    }
   },
   {
@@ -1385,7 +1445,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.91,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0137-jvc\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":55}"
    }
   },
   {
@@ -1429,7 +1491,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.96,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0137-marina\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":55}"
    }
   },
   {
@@ -1473,7 +1537,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.9,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0137-al-nahda\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":55}"
    }
   },
   {
@@ -1517,7 +1583,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.96,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0137-al-majaz\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":55}"
    }
   },
   {
@@ -1561,7 +1629,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.97,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0137-khalifa-city\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":55}"
    }
   },
   {
@@ -1605,7 +1675,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.9,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0137-al-reem\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":55}"
    }
   },
   {
@@ -1649,7 +1721,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.93,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0137-al-ain\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":55}"
    }
   },
   {
@@ -1693,7 +1767,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.9,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0137-rak\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":55}"
    }
   },
   {
@@ -1737,7 +1813,9 @@
     "SKUs_Expected": 3,
     "AI_Confidence": 0.94,
     "AI_Note": "display: Display present; skus: SKUs 3/3; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0142-al-barsha\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":40}"
    }
   },
   {
@@ -1781,7 +1859,9 @@
     "SKUs_Expected": 3,
     "AI_Confidence": 0.97,
     "AI_Note": "display: Display present; skus: SKUs 3/3; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0142-mirdif\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":40}"
    }
   },
   {
@@ -1825,7 +1905,9 @@
     "SKUs_Expected": 3,
     "AI_Confidence": 0.96,
     "AI_Note": "display: Display present; skus: SKUs 3/3; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0142-deira\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":40}"
    }
   },
   {
@@ -1869,7 +1951,9 @@
     "SKUs_Expected": 3,
     "AI_Confidence": 0.94,
     "AI_Note": "display: Display present; skus: SKUs 3/3; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0142-jvc\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":40}"
    }
   },
   {
@@ -1913,7 +1997,9 @@
     "SKUs_Expected": 3,
     "AI_Confidence": 0.9,
     "AI_Note": "display: Display present; skus: SKUs 3/3; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0142-marina\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":40}"
    }
   },
   {
@@ -1957,7 +2043,9 @@
     "SKUs_Expected": 3,
     "AI_Confidence": 0.92,
     "AI_Note": "display: Display present; skus: SKUs 3/3; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0142-al-nahda\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":40}"
    }
   },
   {
@@ -2001,7 +2089,9 @@
     "SKUs_Expected": 3,
     "AI_Confidence": 0.97,
     "AI_Note": "display: Display present; skus: SKUs 3/3; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0142-al-majaz\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":40}"
    }
   },
   {
@@ -2045,7 +2135,9 @@
     "SKUs_Expected": 3,
     "AI_Confidence": 0.95,
     "AI_Note": "display: Display present; skus: SKUs 3/3; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0142-khalifa-city\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":40}"
    }
   },
   {
@@ -2089,7 +2181,9 @@
     "SKUs_Expected": 3,
     "AI_Confidence": 0.96,
     "AI_Note": "display: Display present; skus: SKUs 3/3; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0142-al-reem\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":40}"
    }
   },
   {
@@ -2133,7 +2227,9 @@
     "SKUs_Expected": 3,
     "AI_Confidence": 0.98,
     "AI_Note": "display: Display present; skus: SKUs 3/3; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0142-al-ain\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":40}"
    }
   },
   {
@@ -2177,7 +2273,9 @@
     "SKUs_Expected": 3,
     "AI_Confidence": 0.95,
     "AI_Note": "display: Display present; skus: SKUs 3/3; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0142-rak\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":40}"
    }
   },
   {
@@ -2221,7 +2319,9 @@
     "SKUs_Expected": 3,
     "AI_Confidence": 0.9,
     "AI_Note": "display: Display present; skus: SKUs 3/3; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0144-jumeirah\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":55}"
    }
   },
   {
@@ -2265,7 +2365,9 @@
     "SKUs_Expected": 3,
     "AI_Confidence": 0.94,
     "AI_Note": "display: Display present; skus: SKUs 3/3; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0144-karama\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":55}"
    }
   },
   {
@@ -2309,7 +2411,9 @@
     "SKUs_Expected": 3,
     "AI_Confidence": 0.96,
     "AI_Note": "display: Display present; skus: SKUs 3/3; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0144-business-bay\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":55}"
    }
   },
   {
@@ -2353,7 +2457,9 @@
     "SKUs_Expected": 3,
     "AI_Confidence": 0.94,
     "AI_Note": "display: Display present; skus: SKUs 3/3; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0144-al-khan\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":55}"
    }
   },
   {
@@ -2397,7 +2503,9 @@
     "SKUs_Expected": 3,
     "AI_Confidence": 0.93,
     "AI_Note": "display: Display present; skus: SKUs 3/3; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0144-khalidiyah\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":55}"
    }
   },
   {
@@ -2441,7 +2549,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.95,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0147-jumeirah\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":40}"
    }
   },
   {
@@ -2485,7 +2595,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.93,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0147-karama\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":40}"
    }
   },
   {
@@ -2529,7 +2641,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.96,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0147-arabian-ranches\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":40}"
    }
   },
   {
@@ -2573,7 +2687,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.98,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0147-al-warqa\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":40}"
    }
   },
   {
@@ -2617,7 +2733,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.95,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0147-business-bay\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":40}"
    }
   },
   {
@@ -2661,7 +2779,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.92,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0147-al-khan\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":40}"
    }
   },
   {
@@ -2705,7 +2825,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.95,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0147-ajman\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":40}"
    }
   },
   {
@@ -2749,7 +2871,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.94,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0147-khalidiyah\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":40}"
    }
   },
   {
@@ -2793,7 +2917,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.93,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0147-mussafah\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":40}"
    }
   },
   {
@@ -2837,7 +2963,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.97,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0149-al-barsha\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":150}"
    }
   },
   {
@@ -2881,7 +3009,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.91,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0149-silicon-oasis\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":150}"
    }
   },
   {
@@ -2925,7 +3055,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.9,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0149-motor-city\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":150}"
    }
   },
   {
@@ -2969,7 +3101,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.94,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0149-al-qusais\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":150}"
    }
   },
   {
@@ -3013,7 +3147,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.91,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Old price tag",
-    "Evidence_Verdict": "Needs Review"
+    "Evidence_Verdict": "Needs Review",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0149-deira\",\"display\":true,\"priceTag\":\"old\",\"brandHue\":150}"
    }
   },
   {
@@ -3057,7 +3193,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.93,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0149-jvc\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":150}"
    }
   },
   {
@@ -3101,7 +3239,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.91,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0149-marina\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":150}"
    }
   },
   {
@@ -3145,7 +3285,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.92,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0149-al-nahda\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":150}"
    }
   },
   {
@@ -3189,7 +3331,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.93,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0149-al-majaz\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":150}"
    }
   },
   {
@@ -3233,7 +3377,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.97,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0149-khalifa-city\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":150}"
    }
   },
   {
@@ -3277,7 +3423,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.98,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0149-al-reem\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":150}"
    }
   },
   {
@@ -3321,7 +3469,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.91,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0149-al-ain\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":150}"
    }
   },
   {
@@ -3365,7 +3515,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.97,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0149-rak\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":150}"
    }
   },
   {
@@ -3409,7 +3561,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.95,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0151-sharjah-industrial\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":300}"
    }
   },
   {
@@ -3453,7 +3607,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.96,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0151-mina\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":300}"
    }
   },
   {
@@ -3497,7 +3653,9 @@
     "SKUs_Expected": 2,
     "AI_Confidence": 0.93,
     "AI_Note": "display: Display present; skus: SKUs 2/2; price: Promo price",
-    "Evidence_Verdict": "Verified"
+    "Evidence_Verdict": "Verified",
+    "Check_Source": "AI",
+    "Illustration_JSON": "{\"kind\":\"illustration\",\"seed\":\"VS-2026-0151-ajman-industrial\",\"display\":true,\"priceTag\":\"promo\",\"brandHue\":300}"
    }
   }
  ]
