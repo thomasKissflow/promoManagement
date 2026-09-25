@@ -5,6 +5,7 @@ import { useSession } from "@/app/session";
 import { cn } from "@/lib/cn";
 import { ThemeToggle } from "@/ui/ThemeToggle";
 import { CommandPalette } from "./CommandPalette";
+import { RehearsalStrip } from "./DataSourceSwitch";
 import { DemoClockBar } from "./DemoClockBar";
 import { GuideButton } from "./GuideButton";
 import { PresenterMenu } from "./PresenterMenu";
@@ -44,6 +45,7 @@ export function PhoneShell({ role, page, children }: { role: RoleKey; page: NavP
           <span className="ms-auto text-xs text-muted">{ROLES[role].person}</span>
           {presenter && <GuideButton className="sm:hidden" />}
         </header>
+        <RehearsalStrip />
         <DemoClockBar />
         <main id="main" tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto focus:outline-none">
           {children}

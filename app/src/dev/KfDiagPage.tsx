@@ -11,6 +11,7 @@ import { RECONSTRUCTED } from "@/services/kissflow/inverse";
 import planCounts from "@/services/kissflow/plan-counts.json";
 import { probeBodyEncoding, type SdkTransport } from "@/services/kissflow/transport-sdk";
 import { useServices } from "@/services/provider";
+import { DataSourceSwitch } from "@/shell/DataSourceSwitch";
 import { Button } from "@/ui/Button";
 import { DataTable } from "@/ui/DataTable";
 import { StatusChip } from "@/ui/StatusChip";
@@ -72,6 +73,11 @@ export default function KfDiagPage() {
           Back to the app
         </Link>
       </header>
+
+      <Section title="Data source">
+        <p className="text-muted">Live Kissflow data is single-use: nothing there is ever deleted, so a demo walked on it cannot be walked again the same way. Rehearsal runs the same app on the local demo seed, which Reset restores.</p>
+        <DataSourceSwitch className="max-w-sm" />
+      </Section>
 
       {kf === null && (
         <Section title="Not connected">

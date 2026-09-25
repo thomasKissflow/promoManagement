@@ -1,6 +1,7 @@
 // Composition root for data: the demo clock, the services and TanStack Query. The services are the demo ones, or the
-// Kissflow ones when the page runs inside Kissflow (or ?data=kf in dev, through the dev proxy); see source.ts. Tests
-// and the standalone demo keep the demo services. Screens never know which: they read through the contract.
+// Kissflow ones when the page runs inside Kissflow (or ?data=kf in dev, through the dev proxy); see source.ts. Tests,
+// the standalone demo and the presenter's Rehearsal choice inside Kissflow keep the demo services. Screens never know
+// which: they read through the contract.
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { createDemoClock, type DemoClock } from "@/demo/clock";
@@ -15,6 +16,7 @@ import { currentDataSource, type DataSource } from "./source";
 
 const ServicesContext = createContext<Services | null>(null);
 const DemoClockContext = createContext<DemoClock | null>(null);
+const DataSourceContext = createContext<DataSource>({ kind: "demo", why: "services given" });
 
 function makeQueryClient(): QueryClient {
   // Data only changes through services writes, which invalidate precisely; never refetch on a timer or focus.
@@ -100,17 +102,24 @@ function KissflowProvider({ children, source, clock: given }: { children: ReactN
 
 export function ServicesProvider({ children, services, clock }: { children: ReactNode; services?: Services; clock?: DemoClock }) {
   const [source] = useState<DataSource>(() => (services !== undefined ? { kind: "demo", why: "services given" } : currentDataSource()));
-  if (source.kind === "demo")
-    return (
-      <DemoProvider services={services} clock={clock}>
-        {children}
-      </DemoProvider>
-    );
   return (
-    <KissflowProvider source={source.kind} clock={clock}>
-      {children}
-    </KissflowProvider>
+    <DataSourceContext.Provider value={source}>
+      {source.kind === "demo" ? (
+        <DemoProvider services={services} clock={clock}>
+          {children}
+        </DemoProvider>
+      ) : (
+        <KissflowProvider source={source.kind} clock={clock}>
+          {children}
+        </KissflowProvider>
+      )}
+    </DataSourceContext.Provider>
   );
+}
+
+/** Where the data came from and why (the presenter's data switch and the Rehearsal chip read it). */
+export function useDataSource(): DataSource {
+  return useContext(DataSourceContext);
 }
 
 export function useServices(): Services {

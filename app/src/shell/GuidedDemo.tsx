@@ -1,5 +1,5 @@
 import * as Dialog from "@radix-ui/react-dialog";
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, FastForward, Info, PanelBottom, Presentation, RotateCcw, X } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, FastForward, FlaskConical, Info, PanelBottom, Presentation, RotateCcw, Undo2, X } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useSession } from "@/app/session";
@@ -10,8 +10,10 @@ import { readStored, writeStored } from "@/lib/storage";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { fastForwardIntoAct9 } from "@/screens/shared/fieldActivity.logic";
 import { useDemoClock, useServices } from "@/services/provider";
+import { applyPreference } from "@/services/source";
 import { Button } from "@/ui/Button";
 import { StatusChip } from "@/ui/StatusChip";
+import { DataSourceSwitch } from "./DataSourceSwitch";
 import { act9Message, GUIDED_STEPS, guidedKey, isAt, landsOn, neighbour, progressOf, SIDE_STEPS, STORY_STEPS, stepIndex, targetPath, type GuidedStep } from "./guided.logic";
 import { GUIDED_SCENES, type GuidedScene } from "./guidedSteps";
 
@@ -127,6 +129,15 @@ function GuidedHost({ children }: { children: ReactNode }) {
     }
   }, [clock, navigate, services, setIndex]);
 
+  // On live Kissflow data nothing is reset (nothing there is ever deleted): the guide and the clock start over only.
+  const restartGuide = useCallback(() => {
+    setNote(null);
+    clock.reset();
+    setIndex(0);
+    navigate(targetPath(GUIDED_STEPS[0].target));
+    setNote({ tone: "attention", text: "The guide is back at Act 1 and the clock is on real time. The live Kissflow data is unchanged: what was done during the demo stays.", stepId: null });
+  }, [clock, navigate, setIndex]);
+
   const toggle = useCallback(() => setOpen(!open), [open, setOpen]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -144,7 +155,7 @@ function GuidedHost({ children }: { children: ReactNode }) {
   const docked = open && wide && expanded;
   const barred = open && !docked;
   const ctx = useMemo<GuidedContextValue>(() => ({ open, toggle, foldRail: docked && !roomy }), [docked, open, roomy, toggle]);
-  const panel: PanelProps = { index, busy, running, note, resetting, onGo: (i) => void go(i), onMove: move, onReset: () => void reset(), worldOffsetMs: clock.worldOffsetMs };
+  const panel: PanelProps = { index, busy, running, note, resetting, live: services.kind === "kissflow", onGo: (i) => void go(i), onMove: move, onReset: () => void reset(), onRestartGuide: restartGuide, worldOffsetMs: clock.worldOffsetMs };
   const close = <IconButton label="Close the guided demo" onClick={() => setOpen(false)} icon={<X />} />;
   return (
     <GuidedContext.Provider value={ctx}>
@@ -189,9 +200,12 @@ interface PanelProps {
   running: { done: number; total: number } | null;
   note: RunNote | null;
   resetting: boolean;
+  /** The Kissflow services are live: Reset cannot restore anything, so it says so and offers Rehearsal. */
+  live: boolean;
   onGo: (i: number) => void;
   onMove: (dir: 1 | -1) => void;
   onReset: () => void;
+  onRestartGuide: () => void;
   worldOffsetMs: number;
 }
 
@@ -225,7 +239,7 @@ function RunStatus({ running, note }: { running: PanelProps["running"]; note: Ru
 }
 
 /** The guide itself, docked on a wide screen and in the bottom sheet on a narrow one. */
-function GuidedPanel({ index, busy, running, note, resetting, onGo, onMove, onReset, worldOffsetMs, headerAction }: PanelProps & { headerAction: ReactNode }) {
+function GuidedPanel({ index, busy, running, note, resetting, live, onGo, onMove, onReset, onRestartGuide, worldOffsetMs, headerAction }: PanelProps & { headerAction: ReactNode }) {
   const current = GUIDED_STEPS[index];
   const progress = progressOf(current);
   const warning = reanchorWarning(worldOffsetMs);
@@ -268,6 +282,7 @@ function GuidedPanel({ index, busy, running, note, resetting, onGo, onMove, onRe
           </p>
         )}
         {note !== null && note.stepId === null && <RunStatus running={null} note={note} />}
+        <DataSourceSwitch className="pt-1" />
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto pb-3">
         <section aria-label="Storyline">
@@ -280,7 +295,31 @@ function GuidedPanel({ index, busy, running, note, resetting, onGo, onMove, onRe
         </section>
       </div>
       <footer className="shrink-0 space-y-2 border-t border-border p-3">
-        {confirming ? (
+        {confirming && live ? (
+          <section aria-label="Live Kissflow data can't be reset" className="space-y-2">
+            <p className="text-sm">
+              <span className="font-medium">Live Kissflow data can't be reset.</span> Nothing in Kissflow is ever deleted, so what was done during the demo stays there. To rehearse with data you can reset, switch to Rehearsal (local demo data).
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" variant="primary" icon={<FlaskConical />} onClick={() => applyPreference("rehearsal")}>
+                Switch to rehearsal
+              </Button>
+              <Button
+                size="sm"
+                icon={<Undo2 />}
+                onClick={() => {
+                  onRestartGuide();
+                  setConfirming(false);
+                }}
+              >
+                Restart the guide only
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => setConfirming(false)}>
+                Cancel
+              </Button>
+            </div>
+          </section>
+        ) : confirming ? (
           <section aria-label="Reset the demo?" className="space-y-2">
             <p className="text-sm">
               <span className="font-medium">Reset the demo?</span> Every change made during the demo is cleared, the clock goes back to real time and the guide returns to Act 1.

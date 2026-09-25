@@ -9,6 +9,7 @@
 // with a read-only probe inside Kissflow, then uses the one the host honours.
 import { dependencies } from "../../../package.json";
 import type { FlowDef } from "./flows";
+import { initKf } from "./sdkInit";
 import { describeError, kfError, pageAll, rowsOf, totalOf, traced, type CallTrace, type KfRow, type KfTransport, type TransportStatus } from "./transport";
 
 interface Query {
@@ -49,20 +50,8 @@ export function inFrame(): boolean {
 }
 
 export async function connectSdk(timeoutMs = 8000): Promise<SdkTransport> {
-  // Loaded only here: the SDK registers a host message listener on import, which the demo does not need.
-  const sdk = (await import("@kissflow/lowcode-client-sdk")).default as unknown as { initialize(): Promise<KfSdk> };
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Error(`The Kissflow SDK did not answer within ${timeoutMs / 1000} s (is this page inside Kissflow?)`)), timeoutMs);
-  });
-  let kf: KfSdk;
-  try {
-    kf = await Promise.race([sdk.initialize(), timeout]);
-  } catch (e) {
-    throw new Error(typeof e === "string" ? e : describeError(e));
-  } finally {
-    clearTimeout(timer);
-  }
+  // The same handshake the presenter probe may already have started (sdkInit.ts): the host is asked once.
+  const kf = await initKf(timeoutMs);
   if (kf === undefined || kf === null || kf.app === undefined || kf.app === null) throw new Error("The Kissflow SDK returned no app context");
   const acc = kf.account._id;
   const trace: CallTrace[] = [];
