@@ -1,13 +1,12 @@
 import { expect, test } from "@playwright/test";
 import { trackErrors } from "./helpers";
 
-test("a placeholder landing shows live counts from the services seam", async ({ page }) => {
+test("the envelopes page lists every support envelope from the services seam", async ({ page }) => {
   const errors = trackErrors(page);
   await page.goto("/?as=finance#/finance/envelopes");
-  const live = page.getByRole("region", { name: "Live counts" });
-  await expect(live).toBeVisible();
-  await expect(live.getByText("Demo data")).toBeVisible();
-  await expect(live.locator("div").filter({ hasText: "Awaiting the funds step" }).getByRole("definition")).toHaveText("2");
+  await expect(page.getByRole("heading", { level: 1, name: "Envelopes" })).toBeVisible();
+  await expect(page.locator("main").getByText("Halden FY27 H1").first()).toBeVisible();
+  await expect(page.locator("main").getByText("Demo data").first()).toBeVisible();
   expect(errors).toEqual([]);
 });
 

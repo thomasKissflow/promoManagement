@@ -1,0 +1,91 @@
+// Executive's Money trail (analytics, EXPERIENCE §4.1 depth): where the trade money went, from what brand owners
+// committed to what was claimed, validated, disputed or caught, and settled. Every figure is computed now from the
+// records by the 2C envelope engine and the claim lines' own decided amounts (BR8); nothing here is stored.
+import { envelopePosition } from "@/domain/engines";
+import type { Id, World } from "@/domain/types";
+import { formatAed } from "@/lib/format";
+
+export const MONEY_TRAIL_KEYS = ["promotions", "claims", "claimLines", "settlements", "supportEnvelopes", "retailPartners", "principals"] as const;
+export type MoneyTrailSlice = Pick<World, (typeof MONEY_TRAIL_KEYS)[number]>;
+
+export type MoneyStageKey = "committed" | "claimed" | "validated" | "caught" | "settled";
+
+export interface MoneyStage {
+  key: MoneyStageKey;
+  label: string;
+  amount: number;
+  note: string;
+}
+
+export interface MoneyTrailClaimRow {
+  id: Id;
+  partnerName: string;
+  promotionName: string | null;
+  claimed: number;
+  validated: number;
+  disputed: number;
+  status: "open" | "closed" | "void";
+  statusLabel: string;
+}
+
+export interface MoneyTrailView {
+  stages: MoneyStage[];
+  claims: MoneyTrailClaimRow[];
+  totals: { committed: number; claimed: number; validated: number; caught: number; settled: number };
+}
+
+const sum = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);
+const STATUS_LABEL = { open: "Open", closed: "Closed", void: "Void" } as const;
+
+/** Approved envelopes' committed budgets: the same figure FundsControl totals (BR2, committed = approved + pending). */
+function committedTotal(w: MoneyTrailSlice): number {
+  return sum(
+    w.supportEnvelopes
+      .filter((e) => e.status === "approved")
+      .map((e) => envelopePosition(e, w).committed)
+  );
+}
+
+export function moneyTrailView(w: MoneyTrailSlice): MoneyTrailView {
+  const live = w.claims.filter((c) => c.status !== "void");
+  const liveIds = new Set(live.map((c) => c.id));
+  const liveLines = w.claimLines.filter((l) => liveIds.has(l.claimId));
+  const committed = committedTotal(w);
+  const claimed = sum(liveLines.map((l) => l.claimedAmount));
+  const validated = sum(liveLines.map((l) => l.acceptedAmount));
+  const caught = sum(liveLines.map((l) => l.disputedAmount + l.recoveredAmount + l.writtenOffAmount));
+  const settled = sum(w.settlements.filter((s) => s.status !== "reversed").map((s) => s.amount));
+
+  const partnerName = (id: Id) => w.retailPartners.find((r) => r.id === id)?.name ?? id;
+  const claims: MoneyTrailClaimRow[] = w.claims
+    .map((c) => {
+      const lines = w.claimLines.filter((l) => l.claimId === c.id);
+      return {
+        id: c.id,
+        partnerName: partnerName(c.partnerId),
+        promotionName: c.promotionId === null ? null : (w.promotions.find((p) => p.id === c.promotionId)?.name ?? c.promotionId),
+        claimed: sum(lines.map((l) => l.claimedAmount)),
+        validated: sum(lines.map((l) => l.acceptedAmount)),
+        disputed: sum(lines.map((l) => l.disputedAmount)),
+        status: c.status,
+        statusLabel: STATUS_LABEL[c.status]
+      };
+    })
+    .sort((a, b) => b.claimed - a.claimed || a.id.localeCompare(b.id));
+
+  const stages: MoneyStage[] = [
+    { key: "committed", label: "Committed", amount: committed, note: "Approved and pending promotion budgets" },
+    { key: "claimed", label: "Claimed", amount: claimed, note: "Retailer debit notes and claims received" },
+    { key: "validated", label: "Validated", amount: validated, note: "Accepted as legitimate, by rules or a person" },
+    { key: "caught", label: "Disputed or caught", amount: caught, note: "Currently disputed, recovered or written off" },
+    { key: "settled", label: "Settled", amount: settled, note: "Paid to the retailer, credit note issued" }
+  ];
+
+  return { stages, claims, totals: { committed, claimed, validated, caught, settled } };
+}
+
+/** e.g. "AED 4.8M committed, AED 1.9M claimed back, AED 210K caught before payment." */
+export function moneyTrailHeadline(v: MoneyTrailView): string {
+  const t = v.totals;
+  return `${formatAed(t.committed, { compact: true })} committed, ${formatAed(t.claimed, { compact: true })} claimed back, ${formatAed(t.caught, { compact: true })} disputed or caught before payment.`;
+}

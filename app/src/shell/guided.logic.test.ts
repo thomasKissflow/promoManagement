@@ -25,7 +25,6 @@ describe("guided demo steps", () => {
   });
   it("tell a stray target from a registered one", () => {
     expect(registered({ kind: "page", role: "claims", page: "inbox", record: "DN-PG-2291" })).toBe(true);
-    expect(registered({ kind: "page", role: "finance", page: "envelopes" })).toBe(false); // a placeholder page
     expect(registered({ kind: "page", role: "trade", page: "workspace", record: "X" })).toBe(false); // no record screen
     expect(registered({ kind: "page", role: "retail", page: "nowhere" })).toBe(false);
   });

@@ -4,7 +4,6 @@ import { HashRouter, Navigate, Route, Routes, useLocation, useParams } from "rea
 import { GuidedFrame } from "@/shell/GuidedDemo";
 import { PhoneShell } from "@/shell/PhoneShell";
 import { NotFound } from "@/shell/NotFound";
-import { PagePlaceholder } from "@/shell/PagePlaceholder";
 import { RecordPlaceholder } from "@/shell/RecordPlaceholder";
 import { Shell } from "@/shell/Shell";
 import { ServicesProvider } from "@/services/provider";
@@ -60,7 +59,7 @@ function RoleRoute() {
     content = RecordScreen !== undefined ? <RecordScreen id={recordId} /> : <RecordPlaceholder role={roleParam} page={page} id={recordId} />;
   } else {
     const Screen = PAGES[key];
-    content = Screen !== undefined ? <Screen /> : <PagePlaceholder role={roleParam} page={page} />;
+    content = Screen !== undefined ? <Screen /> : <NotFound />;
   }
   const body = (
     <ErrorBoundary resetKey={location.pathname}>
