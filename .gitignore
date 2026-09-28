@@ -19,3 +19,6 @@ MEMORY.md
 MEMORY-REMOTE.md
 # Kissflow plugin telemetry (rewritten by hooks)
 runs/*/timeline.jsonl
+# demo video frames and renders
+app/demo-video/out/
+*.mp4
