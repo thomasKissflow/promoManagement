@@ -22,3 +22,4 @@ runs/*/timeline.jsonl
 # demo video frames and renders
 app/demo-video/out/
 *.mp4
+app/demo-video/voice/

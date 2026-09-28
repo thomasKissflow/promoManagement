@@ -95,7 +95,7 @@ export function useVoiceClip(onClip: (clip: Clip) => void) {
     const chunks: Blob[] = [];
     recorder.ondataavailable = (e) => void (e.data.size > 0 && chunks.push(e.data));
     recorder.onstop = () => {
-      const ms = Date.now() - (rec.current?.started ?? Date.now());
+      const ms = performance.now() - (rec.current?.started ?? performance.now());
       release();
       setState("encoding");
       void toWav(new Blob(chunks, { type: recorder.mimeType || mime || "audio/webm" }))
@@ -103,8 +103,8 @@ export function useVoiceClip(onClip: (clip: Clip) => void) {
         .catch(() => setError("The clip could not be read. Type the update instead."))
         .finally(() => setState("idle"));
     };
-    const started = Date.now();
-    rec.current = { recorder, stream, started, timer: window.setTimeout(stop, MAX_CLIP_MS), tick: window.setInterval(() => setElapsed(Date.now() - started), 250) };
+    const started = performance.now(); // monotonic: a clip's length never follows a wall-clock jump
+    rec.current = { recorder, stream, started, timer: window.setTimeout(stop, MAX_CLIP_MS), tick: window.setInterval(() => setElapsed(performance.now() - started), 250) };
     setElapsed(0);
     recorder.start();
     setState("recording");

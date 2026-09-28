@@ -1,0 +1,140 @@
+{
+  "model": "gemini-3.8-flash-tts",
+  "narrator": {
+    "voice": "Kore"
+  },
+  "joel": {
+    "voice": "Puck",
+    "text": "Price tag is wrong, store manager will fix it by 4 pm."
+  },
+  "beats": [
+    {
+      "id": "intro",
+      "text": "This is Promotion Governance, built on Kissflow. It follows every dirham of trade spend, from the plan, to the proof on the shelf, to the money recovered."
+    },
+    {
+      "id": "a1-metrics",
+      "text": "Meet Hessa, CFO at a distributor. Her cockpit answers one question: is trade spend under control, and proven? These four metrics are computed live from the records."
+    },
+    {
+      "id": "a1-overnight",
+      "text": "Overnight, the agents already did the routine work: six retailer deductions read, nine clean lines paid, and two exceptions handed to a person."
+    },
+    {
+      "id": "ask-q",
+      "text": "Anyone can ask the data a question in plain English."
+    },
+    {
+      "id": "ask-a",
+      "text": "Gemini answers through the app's own tools, so every figure is computed by code, never invented, and every answer shows its sources."
+    },
+    {
+      "id": "a2-reader",
+      "text": "Mariam, the claims analyst, opens a deduction from Palmgate for just over four hundred and sixty-eight thousand dirhams. AI has already read the retailer's document, line by line."
+    },
+    {
+      "id": "a2-gate",
+      "text": "Rules match every line against the plan. The evidence gate holds back thirty-six thousand dirhams, because only eleven of fourteen stores have photo proof of the display."
+    },
+    {
+      "id": "a2-dup",
+      "text": "And twenty-two thousand eight hundred is caught as a duplicate of a claim that was already paid."
+    },
+    {
+      "id": "a2-send",
+      "text": "Mariam disputes both in one letter, in English and Arabic."
+    },
+    {
+      "id": "a3-reply",
+      "text": "Faisal, at the retailer, answers in his own portal. He accepts two stores, and sends a photo for the third, which AI checks the moment it arrives."
+    },
+    {
+      "id": "a3-settled",
+      "text": "Mariam confirms the photo and settles. Forty-six thousand eight hundred dirhams recovered, and twelve thousand accepted on new proof."
+    },
+    {
+      "id": "a4-pack",
+      "text": "Now the distributor recovers its money from the brand owner. The Principal Reporter agent has drafted the claim pack, with every dirham backed by evidence."
+    },
+    {
+      "id": "a4-paid",
+      "text": "Halden Beverages confirms it in their own portal, and records the payment."
+    },
+    {
+      "id": "a5-uplift",
+      "text": "Rania, in trade marketing, asks the question that matters: was the lift real? The uplift engine shows almost thirty-four percent gross uplift, then takes out cannibalised sales and the post-promotion dip."
+    },
+    {
+      "id": "a5-returns",
+      "text": "Displays returned more cases per dirham than price cuts, so the next plan leans on displays."
+    },
+    {
+      "id": "a6-forecast",
+      "text": "The Next-Cycle Planner agent has already drafted Ramadan 2027 from that review. The forecast gives an honest range, not a single number."
+    },
+    {
+      "id": "a6-budget",
+      "text": "The Budget Guardian sees this plan takes the brand owner's budget to ninety-seven percent, and proposes moving forty thousand dirhams from a line that is still unspent."
+    },
+    {
+      "id": "a6-bounce",
+      "text": "Before anything is sent, the bounce check blocks the gaps that would get the plan rejected. Rania fixes them in place, and submits."
+    },
+    {
+      "id": "a7-risk",
+      "text": "Arjun, in finance, sees a funds risk score computed by rules, including the fact that this retailer's requests usually run eighteen percent above what was approved."
+    },
+    {
+      "id": "a7-route",
+      "text": "He approves with a note. Because the plan is above five hundred thousand dirhams, it goes to the General Manager automatically."
+    },
+    {
+      "id": "a7-gm",
+      "text": "The GM gets a one-screen brief. AI writes it, but it must open with the rules verdict. One click, and the plan is approved."
+    },
+    {
+      "id": "a8-terms",
+      "text": "Trade terms are generated in English and Arabic, ready to send."
+    },
+    {
+      "id": "a8-accept",
+      "text": "Faisal commits the gondola-end displays, and the promotion is scheduled."
+    },
+    {
+      "id": "a8-stock",
+      "text": "Before launch, the readiness check compares the plan with stock, and flags two stores that are short."
+    },
+    {
+      "id": "a9-chaser",
+      "text": "Let's jump ahead to Ramadan. On Joel's phone, the Evidence Chaser agent has pinned the stores that still need proof."
+    },
+    {
+      "id": "a9-photo",
+      "text": "Joel takes a shelf photo. It's checked against the store's location, and AI reads it: the display is up, four of five products are there, and the price tag still shows the old price."
+    },
+    {
+      "id": "a9-voice",
+      "text": "Instead of typing, Joel just says what he found."
+    },
+    {
+      "id": "a9-heard",
+      "text": "Gemini turns his voice note into a structured update. Joel confirms, and code raises the price issue with a fix-by time."
+    },
+    {
+      "id": "a9-done",
+      "text": "When he completes the visit, the whole promotion's status rolls up by rule: twelve of fourteen stores verified, one price issue, and one store still to visit."
+    },
+    {
+      "id": "agents",
+      "text": "Behind all of this are eight agents. Each has a kill switch, value limits, a receipt for every action, and an undo where it applies. No agent uses AI to decide anything that moves money."
+    },
+    {
+      "id": "close",
+      "text": "Back in the cockpit, the numbers have moved: more money caught before payment, and Ramadan committed inside its budget, ready for its own review next year."
+    },
+    {
+      "id": "outro",
+      "text": "Promotion Governance, built on Kissflow."
+    }
+  ]
+}
