@@ -162,16 +162,12 @@ always rules.
 |---|---|---|
 | **AI** | the model produces the output | the dispute letter (Act 2), trade terms text (Act 8), the copilot's answers |
 | **AI + rules** | code computes/decides, the model explains or writes | the claim reader and match explanations (Act 2), the approval brief (Act 7 — must start with the rules verdict), the review verdict (Act 5), the claim pack narrative (Act 4), the next-cycle rationale (Act 5/6), the shelf photo check (Act 9 — vision reports what it sees, rules decide the verdict) |
-| **Rules** | no model involved | the live-status sentence on Execution, duplicate/anomaly detection, overlap and cannibalisation warnings, the geofence check, the bounce predictor, the funds risk *score* (only its one-line "why" is AI, and that explanation is still a preview — see below), the Straight-Through Settler, the Evidence Chaser, the Deadline Shepherd |
+| **Rules** | no model involved | the live-status sentence on Execution, duplicate/anomaly detection, overlap and cannibalisation warnings, the geofence check, the bounce predictor, the funds risk *score* (only its one-line "why" is AI), the Straight-Through Settler, the Evidence Chaser, the Deadline Shepherd |
 
-**Still previews, not live, in this build** (the underlying rules-computed numbers you see in the demo are
-real either way — only the AI explanation on top is a preview in these four spots):
-- the pre-event forecast's AI narrative (the range itself is rules)
-- the funds risk score's one-line AI "why" (the score and the 18% figure are rules)
-- the Budget Guardian's AI explanation of its reallocation proposal
-- Field Capture's voice update ("coming in the final pass")
-- the retail partner's counter-photo in Act 3 is checked by a person, not AI, on purpose (it's stored without
-  a location — "geofence unknown, source Rules")
+**No previews left (final pass, 2026-09-28):** the forecast narrative (F1), the Budget Guardian's explanation (G6),
+the funds risk "why" (F2), the partner photo check and Field Capture's voice update are all live now. With AI
+switched off, each card shows its stored or illustrative text with the reason, and the rules-computed numbers stay
+the same. Every nav page of all 9 roles is a real screen; none shows a placeholder.
 
 **Live in this build:** the claim reader, match explainer, dispute drafter, claim pack narrative, review
 verdict, next-cycle rationale, approval brief, trade terms generator and shelf photo check (nine features,
