@@ -161,7 +161,7 @@ function GuidedHost({ children }: { children: ReactNode }) {
     <GuidedContext.Provider value={ctx}>
       {/* The wrappers are display: contents while the guide is closed, so the app lays out exactly as it does for a real user. */}
       <div className={docked ? "flex h-dvh" : open ? "flex h-dvh flex-col" : "contents"}>
-        <div data-guided-pane className={open ? "min-h-0 min-w-0 flex-1 overflow-y-auto" : "contents"} style={barred ? barVars(wide ? 4.5 : 3.5) : undefined}>
+        <div data-guided-pane className={open ? "relative min-h-0 min-w-0 flex-1 overflow-y-auto" : "contents"} style={barred ? barVars(wide ? 4.5 : 3.5) : undefined}>
           {children}
         </div>
         {docked && (
@@ -284,7 +284,7 @@ function GuidedPanel({ index, busy, running, note, resetting, live, onGo, onMove
         {note !== null && note.stepId === null && <RunStatus running={null} note={note} />}
         <DataSourceSwitch className="pt-1" />
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto pb-3">
+      <div className="relative min-h-0 flex-1 overflow-y-auto pb-3">
         <section aria-label="Storyline">
           <h3 className="px-4 pb-1 pt-3 text-xs font-medium text-muted">Storyline · {STORY_STEPS.length} steps</h3>
           <ol>{story.map(renderScene)}</ol>

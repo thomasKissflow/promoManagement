@@ -46,6 +46,11 @@ export interface KissflowServices extends Services {
   connection(): KissflowConnection;
   /** Re-reads every flow (the session cache still serves sell-out and ERP invoices) and notifies every collection. */
   reload(onProgress?: (p: HydrateProgress) => void): Promise<Hydrated>;
+  /**
+   * The background read after opening from this browser's copy: swaps in the fresh load only when every flow read and
+   * no write ran meanwhile (a write already holds the newer state). Resolves whether it swapped.
+   */
+  refresh(): Promise<boolean>;
   /** /dev/kf: the last writes (what each sent to Kissflow, what waits for a later step, or why it was refused). */
   writeLog(): WriteLog[];
   /** /dev/kf only: a deep copy of the hydrated world. */
@@ -61,8 +66,15 @@ export interface WriteLog {
   error?: string;
 }
 
-export function createKissflowServices(opts: { transport: KfTransport; hydrated: Hydrated; clock: { now(): number; readonly worldOffsetMs: number } }): KissflowServices {
+export function createKissflowServices(opts: {
+  transport: KfTransport;
+  hydrated: Hydrated;
+  clock: { now(): number; readonly worldOffsetMs: number };
+  /** Each new state (a saved write, a reload, a refresh): the boot keeps it as this browser's copy. */
+  onHydrated?: (h: Hydrated) => void;
+}): KissflowServices {
   let hydrated = opts.hydrated;
+  let writeSeq = 0;
   const listeners = new Set<ServicesListener>();
   const nowIso = () => toDubaiIso(opts.clock.now());
   const writes: WriteLog[] = [];
@@ -97,6 +109,8 @@ export function createKissflowServices(opts: { transport: KfTransport; hydrated:
           throw e;
         }
         hydrated = { ...hydrated, world: draft, integrity: draftErrors };
+        writeSeq += 1;
+        opts.onHydrated?.(hydrated);
         emit(touched);
         return result;
       };
@@ -108,8 +122,19 @@ export function createKissflowServices(opts: { transport: KfTransport; hydrated:
 
   async function reload(onProgress?: (p: HydrateProgress) => void): Promise<Hydrated> {
     hydrated = await hydrate(opts.transport, { offsetMs: opts.clock.worldOffsetMs, onProgress });
+    opts.onHydrated?.(hydrated);
     emit(Object.keys(hydrated.world) as CollectionKey[]);
     return hydrated;
+  }
+
+  async function refresh(): Promise<boolean> {
+    const seq = writeSeq;
+    const next = await hydrate(opts.transport, { offsetMs: opts.clock.worldOffsetMs });
+    if (seq !== writeSeq || next.flows.some((f) => f.state === "failed")) return false;
+    hydrated = next;
+    opts.onHydrated?.(hydrated);
+    emit(Object.keys(hydrated.world) as CollectionKey[]);
+    return true;
   }
 
   return {
@@ -138,6 +163,7 @@ export function createKissflowServices(opts: { transport: KfTransport; hydrated:
     connection: () => ({ transport: opts.transport, hydrated }),
     writeLog: () => [...writes],
     reload,
+    refresh,
     debugWorld: () => structuredClone(hydrated.world)
   };
 }

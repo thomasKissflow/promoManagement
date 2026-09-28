@@ -13,6 +13,7 @@
 
 @theme inline {
   --color-bg: var(--bg);
+  --color-canvas: var(--canvas);
   --color-surface: var(--surface);
   --color-rail-light: var(--rail-light);
   --color-border: var(--border);
@@ -68,7 +69,7 @@
     -webkit-text-size-adjust: 100%;
   }
   body {
-    background: var(--bg);
+    background: var(--canvas);
     color: var(--ink);
     font-family: var(--font-sans);
     font-size: 14px;

@@ -21,7 +21,7 @@ export function Rail({ role, collapsed, canToggle, onToggle }: { role: RoleKey; 
           </div>
         )}
       </div>
-      <ul className="flex-1 space-y-0.5 overflow-y-auto p-2">
+      <ul className="relative flex-1 space-y-0.5 overflow-y-auto p-2">
         {meta.nav.map((pg) => (
           <li key={pg.slug}>
             <NavLink

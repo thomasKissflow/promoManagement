@@ -119,9 +119,9 @@ export async function hydrate(
     emit();
   }
 
-  // A few lanes: fast enough, and gentle with a tenant that may be seeding at the same time.
+  // A few lanes: fast, and still gentle with the tenant's rate limit.
   let next = 0;
-  const lanes = Math.max(1, opts.lanes ?? 3);
+  const lanes = Math.max(1, opts.lanes ?? 5);
   await Promise.all(Array.from({ length: Math.min(lanes, flows.length) }, async () => {
     while (next < flows.length) await load(next++);
   }));

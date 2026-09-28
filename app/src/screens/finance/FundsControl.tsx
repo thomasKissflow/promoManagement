@@ -243,7 +243,7 @@ function Alert({ a }: { a: GuardianAlert }) {
         {a.guardian?.proposal?.sourceLocked === true && (
           <p className="flex gap-2 text-xs text-muted">
             <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-            {a.guardian.proposal.promotionName} is approved, so its plan is locked: moving the {formatAed(a.guardian.proposal.amount)} is an authorised revision, which arrives in a later phase.
+            {a.guardian.proposal.promotionName} is approved, so its plan is locked: moving the {formatAed(a.guardian.proposal.amount)} needs an authorised revision of that plan, which this POC leaves out. The draft can still be trimmed in the builder to fit.
           </p>
         )}
       </div>

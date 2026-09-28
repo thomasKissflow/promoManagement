@@ -1,15 +1,15 @@
 import { Link } from "react-router-dom";
-import { pagePath, TIER_LABEL, type NavPage, type RoleKey } from "@/app/roles";
+import { pagePath, type NavPage, type RoleKey } from "@/app/roles";
 import { EmptyState } from "@/ui/EmptyState";
 
-/** Honest scaffold for a record screen (Promotion 360, claim record, envelope record) that a later plan builds. */
+/** A record URL under a page that has no record screen (typed or stale links): says so and leads back to the page. */
 export function RecordPlaceholder({ role, page, id }: { role: RoleKey; page: NavPage; id: string }) {
   return (
     <div className="p-6">
       <EmptyState
         icon={<page.icon />}
-        title={`Record ${id} opens here in the final pass`}
-        body={`The record page for ${page.label} is a ${TIER_LABEL[page.tier]}. The route, shell and data behind it are live.`}
+        title={`${page.label} has no record page for ${id}`}
+        body="Records open from the page that lists them. Go back and pick it there."
         action={
           <Link to={pagePath(role, page.slug)} className="text-primary underline">
             Back to {page.label}

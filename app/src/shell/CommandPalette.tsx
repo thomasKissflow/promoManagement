@@ -53,7 +53,7 @@ export function CommandPalette({ open, onOpenChange, items }: { open: boolean; o
               className="h-11 flex-1 bg-transparent text-md outline-none placeholder:text-muted"
             />
           </div>
-          <ul id="palette-results" role="listbox" className="max-h-[50vh] overflow-y-auto p-1.5">
+          <ul id="palette-results" role="listbox" className="relative max-h-[50vh] overflow-y-auto p-1.5">
             {results.length === 0 && <li className="px-3 py-6 text-center text-sm text-muted">No page or role matches that search.</li>}
             {results.map((item, i) => (
               <li
