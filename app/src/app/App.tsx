@@ -1,6 +1,7 @@
 import * as Tooltip from "@radix-ui/react-tooltip";
 import { lazy, Suspense, useEffect, type ComponentType, type LazyExoticComponent, type ReactNode } from "react";
 import { HashRouter, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
+import { CatchUpRunner } from "@/agents/CatchUpRunner";
 import { GuidedFrame } from "@/shell/GuidedDemo";
 import { PhoneShell } from "@/shell/PhoneShell";
 import { NotFound } from "@/shell/NotFound";
@@ -82,6 +83,7 @@ export function App() {
     <SessionProvider>
       <ServicesProvider>
         <Tooltip.Provider delayDuration={300}>
+          <CatchUpRunner />
           <HashRouter>
             <GuidedFrame>
               <Routes>

@@ -47,11 +47,17 @@ export function agentWrites(s: WriteStore): Pick<AgentsApi, "updatePolicy" | "lo
         const merged = { ...p.values, ...values };
         if (p.agent === "budget_guardian" && merged.warnPct > merged.holdPct) invalid("The warning share must not be above the hold share.");
         if (input.enabled !== undefined) p.enabled = input.enabled;
+        if (input.catchUp !== undefined) merged.catchUp = input.catchUp ? 1 : 0;
         p.values = merged;
         // M3: the Guardian's warn and hold shares ARE the envelope thresholds; keep the one Policy record in step.
         if (p.agent === "budget_guardian" && ("warnPct" in values || "holdPct" in values)) for (const pol of w.policies) Object.assign(pol, { envelopeWarnPct: merged.warnPct, envelopeHoldPct: merged.holdPct });
         const name = AGENTS[p.agent].name;
-        const summary = input.values === undefined && input.enabled !== undefined ? `Switched the ${name} ${input.enabled ? "on" : "off"}` : `Updated the ${name} policy`;
+        const summary =
+          input.catchUp !== undefined && input.values === undefined && input.enabled === undefined
+            ? `${input.catchUp ? "Put" : "Took"} the ${name} ${input.catchUp ? "in" : "out of"} the morning catch-up`
+            : input.values === undefined && input.enabled !== undefined
+              ? `Switched the ${name} ${input.enabled ? "on" : "off"}`
+              : `Updated the ${name} policy`;
         log(w, s.nowIso(), human(input.byPersonId), "agent.policy_updated", { kind: "agentPolicy", id }, summary);
         return copyOf(p);
       }),

@@ -301,7 +301,8 @@ export interface AgentsApi {
    * Guardian's warnPct and holdPct are the envelope thresholds, so they are written to Policy.envelopeWarnPct and
    * envelopeHoldPct in the same write (one source, M3: screens read them through thresholdsFromPolicy).
    */
-  updatePolicy(id: string, input: { byPersonId: string; enabled?: boolean; values?: Record<string, number> }): Promise<AgentPolicy>;
+  /** catchUp puts the agent in (or takes it out of) the morning catch-up run, stored as the policy value catchUp (1 or 0). */
+  updatePolicy(id: string, input: { byPersonId: string; enabled?: boolean; values?: Record<string, number>; catchUp?: boolean }): Promise<AgentPolicy>;
   /** Idempotent: a second run with the same idempotencyKey returns the first. */
   logRun(input: Omit<AgentRun, "id" | "undoneAt">): Promise<AgentRun>;
   /** Applies the run's compensating action and marks it undone (SUPPORTED_UNDO_KINDS); any other kind is refused. Nothing is deleted. */

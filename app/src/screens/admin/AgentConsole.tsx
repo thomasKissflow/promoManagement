@@ -1,10 +1,10 @@
 import { useId, useMemo, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { Bot, CircleDot, Play, PlayCircle, Power, RotateCcw, Save, Sigma, TriangleAlert } from "lucide-react";
+import { Bot, CircleDot, Play, PlayCircle, Power, RotateCcw, Save, Sigma, Sunrise, TriangleAlert } from "lucide-react";
 import { ROLE_PERSON } from "@/app/identity";
 import { useAgentRuntime } from "@/agents/useAgentRuntime";
-import type { AgentRunReport } from "@/agents/runtime";
-import type { AgentRun } from "@/domain/types";
+import { catchUpAgents, catchUpRanToday, type AgentRunReport } from "@/agents/runtime";
+import { AGENTS, type AgentRun } from "@/domain/types";
 import { cn } from "@/lib/cn";
 import { errorMessage } from "@/lib/errors";
 import { formatDateTime, formatPct, relativeTime } from "@/lib/format";
@@ -21,7 +21,7 @@ import { ScreenHeader } from "../shared/ScreenHeader";
 import { StatStrip } from "../shared/StatStrip";
 import { useWrite } from "../shared/useWrite";
 import {
-  CONSOLE_KEYS, consoleView, MONEY_TEXT, OUTCOME_LABEL, parsePolicy, policyText, ROLE_TO, toInput, triggerText, UNDO_LABEL, UNIT_SUFFIX, type AgentCard, type ConsoleView, type UndoState
+  CONSOLE_KEYS, consoleView, MONEY_TEXT, OUTCOME_LABEL, parsePolicy, policyText, ROLE_TO, toInput, triggerText, UNDO_LABEL, UNIT_SUFFIX, type AgentCard, type ConsoleSlice, type ConsoleView, type UndoState
 } from "./agents.logic";
 
 const ADMIN = ROLE_PERSON.admin;
@@ -225,6 +225,66 @@ function Rates({ c }: { c: AgentCard }) {
   );
 }
 
+/** Puts the agent in or out of the morning catch-up (the first internal open of each day runs it). */
+function CatchUpSwitch({ c }: { c: AgentCard }) {
+  const write = useWrite((s, catchUp: boolean) => s.agents.updatePolicy(c.policy?.id ?? "", { byPersonId: ADMIN, catchUp }));
+  const on = c.policy?.values.catchUp === 1;
+  return (
+    <span className="inline-flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        aria-label={`${c.meta.name} in the morning catch-up`}
+        disabled={c.policy === null || write.pending}
+        onClick={() => void write.run(!on).catch(() => undefined)}
+        className={cn("inline-flex h-6 items-center gap-1.5 rounded-full border px-2 text-xs font-medium disabled:opacity-50", on ? "border-primary/40 bg-primary-soft text-primary" : "border-border bg-surface text-muted")}
+      >
+        <Sunrise className="size-3" aria-hidden />
+        {on ? "In the catch-up" : "Not in the catch-up"}
+      </button>
+      <SavedNote saved={write.saved} error={write.error} />
+    </span>
+  );
+}
+
+/** Today's morning catch-up: which agents are in it, whether today's ran (and when), and a way to run it now. */
+function CatchUpPanel({ w, asOf }: { w: Pick<ConsoleSlice, "agentPolicies" | "agentRuns">; asOf: string }) {
+  const runtime = useAgentRuntime();
+  const m = useMutation({ mutationFn: () => runtime.catchUp({ force: true }) });
+  const marked = catchUpAgents(w);
+  const last = catchUpRanToday(w, asOf);
+  const todays = last === null ? 0 : w.agentRuns.filter((r) => r.trigger.event === last.trigger.event && r.at.slice(0, 10) === asOf.slice(0, 10)).length;
+  return (
+    <Panel title="Morning catch-up" actions={<RulesChip label="No server: runs on the first open" />}>
+      <div className="space-y-3 text-sm">
+        <p className="text-muted">Nothing runs while nobody has the app open. The agents marked below run when the first internal user opens the app each day; later opens that day find the runs on record and do nothing. External users never trigger it.</p>
+        <p>
+          <span className="font-medium">In the catch-up:</span> {marked.length === 0 ? "none yet. Mark an agent on its card below." : marked.map((a) => AGENTS[a].name).join(", ")}
+        </p>
+        <p className="tabular-nums">
+          <span className="font-medium">Today:</span> {last === null ? "no catch-up run on record yet." : `ran at ${formatDateTime(last.at)}, ${todays} ${todays === 1 ? "run" : "runs"} logged.`}
+        </p>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <Button icon={<Sunrise />} disabled={marked.length === 0} loading={m.isPending} onClick={() => m.mutate()}>
+            Run today&apos;s catch-up now
+          </Button>
+          {m.data !== undefined && (
+            <p role="status" className="min-w-0 flex-1 tabular-nums">
+              {m.data.length === 0 ? "No agent is in the catch-up." : `${m.data.reduce((a, r) => a + r.logged.length, 0)} new runs from ${m.data.filter((r) => r.status === "ran").length} agents.`}
+            </p>
+          )}
+          {m.error !== null && (
+            <p role="alert" className="text-critical-ink">
+              Not run: {errorMessage(m.error)}
+            </p>
+          )}
+        </div>
+      </div>
+    </Panel>
+  );
+}
+
 function RunNow({ c }: { c: AgentCard }) {
   const runtime = useAgentRuntime();
   const m = useMutation({ mutationFn: () => runtime.run(c.key) });
@@ -285,6 +345,10 @@ function AgentCardView({ c }: { c: AgentCard }) {
           <dd className="min-w-0">{c.about.ai === null ? "None: no model is involved" : `${c.about.ai}. Code decides; the model writes its text live when the record is opened.`}</dd>
           <dt className="text-muted">Undo</dt>
           <dd className="min-w-0">{c.about.undo}</dd>
+          <dt className="text-muted">Morning catch-up</dt>
+          <dd className="min-w-0">
+            <CatchUpSwitch c={c} />
+          </dd>
         </dl>
         <PolicyForm c={c} />
         <Rates c={c} />
@@ -340,10 +404,11 @@ function Legend() {
   );
 }
 
-function Body({ v }: { v: ConsoleView }) {
+function Body({ v, w, asOf }: { v: ConsoleView; w: ConsoleSlice; asOf: string }) {
   const t = v.totals;
   return (
     <>
+      <CatchUpPanel w={w} asOf={asOf} />
       <StatStrip
         label="Agent figures"
         stats={[
@@ -379,7 +444,7 @@ export default function AgentConsole() {
       />
       <RunAll />
       <Loaded slice={{ ...slice, data: view }} label="The agents" skeleton={<PageSkeleton />}>
-        {(v) => <Body v={v} />}
+        {(v) => (slice.data === undefined ? null : <Body v={v} w={slice.data} asOf={asOf} />)}
       </Loaded>
     </div>
   );

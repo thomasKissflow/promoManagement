@@ -4,13 +4,15 @@ import { useMemo } from "react";
 import type { AgentKey } from "@/domain/types";
 import { useClock } from "@/services/clock-context";
 import { useServices } from "@/services/provider";
-import { runAgent, runDueAgents, type AgentRunReport } from "./runtime";
+import { runAgent, runCatchUp, runDueAgents, type AgentRunReport } from "./runtime";
 
 export interface AgentRuntime {
   /** "Run now" for one agent. */
   run(agent: AgentKey): Promise<AgentRunReport>;
   /** The presenter's "run all due agents". */
   runAll(): Promise<AgentRunReport[]>;
+  /** Today's morning catch-up (the agents marked for it); force runs it again even if today's is on record. */
+  catchUp(opts?: { force?: boolean }): Promise<AgentRunReport[]>;
 }
 
 export function useAgentRuntime(): AgentRuntime {
@@ -18,6 +20,6 @@ export function useAgentRuntime(): AgentRuntime {
   const clock = useClock();
   return useMemo(() => {
     const c = clock ?? { now: () => Date.now() };
-    return { run: (agent) => runAgent(agent, services, c), runAll: () => runDueAgents(services, c) };
+    return { run: (agent) => runAgent(agent, services, c), runAll: () => runDueAgents(services, c), catchUp: (opts) => runCatchUp(services, c, opts) };
   }, [services, clock]);
 }

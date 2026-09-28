@@ -514,3 +514,35 @@ export async function intakeDocument(input: IngestInput, services: Services, clo
     return [report(r, "failed", e instanceof Error ? e.message : String(e))];
   }
 }
+
+// ── The morning catch-up: agents run when the first person opens the app each day ──────────────────────────────
+// There is no server: nothing runs while nobody has the app open. An agent the admin puts in the catch-up (its policy
+// value catchUp = 1, off by default) runs when the first internal user opens the app on a new Dubai day, with the
+// trigger below. Its runs are logged like any other, and a second person opening the app finds today's runs on
+// record and runs nothing (the runs are idempotent anyway, so nothing is ever done twice).
+
+export const CATCH_UP_EVENT = "catch_up.first_open";
+
+/** The agents in the catch-up, in the day's order: switched on and marked for it. */
+export function catchUpAgents(w: Pick<World, "agentPolicies">): AgentKey[] {
+  return RUN_ORDER.filter((a) => {
+    const p = policyFor(w, a);
+    return p.enabled && p.values.catchUp === 1;
+  });
+}
+
+/** The latest catch-up run on this Dubai day, if any agent logged one (the day is asOf's calendar date). */
+export function catchUpRanToday(w: Pick<World, "agentRuns">, asOf: string): AgentRun | null {
+  const day = asOf.slice(0, 10);
+  const today = w.agentRuns.filter((r) => r.trigger.event === CATCH_UP_EVENT && r.at.slice(0, 10) === day);
+  return today.sort((a, b) => b.at.localeCompare(a.at))[0] ?? null;
+}
+
+/** Runs today's catch-up once: the marked agents in order. Returns [] when none is marked or today's already ran. */
+export async function runCatchUp(services: Services, clock: AgentClock, opts: { force?: boolean } = {}): Promise<AgentRunReport[]> {
+  const w = await readKeys(services, ["agentPolicies", "agentRuns"] as const);
+  if (opts.force !== true && catchUpRanToday(w, toDubaiIso(clock.now())) !== null) return [];
+  const out: AgentRunReport[] = [];
+  for (const agent of catchUpAgents(w)) out.push(await runAgent(agent, services, clock, { kind: "clock", event: CATCH_UP_EVENT }));
+  return out;
+}

@@ -1,8 +1,9 @@
 import * as Dialog from "@radix-ui/react-dialog";
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FocusEvent, type MouseEvent, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { pagePath, ROLE_ORDER, ROLES, type NavPage, type RoleKey } from "@/app/roles";
 import { useSession } from "@/app/session";
+import { cn } from "@/lib/cn";
 import { usePersistentFlag } from "@/lib/storage";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { AskPanel } from "./AskPanel";
@@ -39,7 +40,7 @@ export function useCommandK(open: () => void): void {
 
 export function Shell({ role, page, children }: { role: RoleKey; page: NavPage; children: ReactNode }) {
   const narrow = useMediaQuery("(max-width: 767px)");
-  const [collapsedPref, setCollapsedPref] = usePersistentFlag("pg.rail.collapsed", false);
+  const [pinned, setPinned] = usePersistentFlag("pg.rail.pinned", false);
   const [askOpen, setAskOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const items = usePaletteItems(role);
@@ -47,7 +48,11 @@ export function Shell({ role, page, children }: { role: RoleKey; page: NavPage; 
   useCommandK(openSearch);
   // While the presenter's full guide is docked beside a screen narrower than 1600px, the rail folds so the page keeps its width.
   const foldRail = useGuided()?.foldRail === true;
-  const collapsed = narrow || collapsedPref || foldRail;
+  // Unpinned (the default), the rail rests as icons and opens over the page while the pointer is on it or a key moves
+  // focus into it; pinned, it stays open beside the page. Narrow screens keep the icons (no hover on touch).
+  const overlay = !narrow && (!pinned || foldRail);
+  const peek = useRailPeek(overlay);
+  const collapsed = narrow || (overlay && !peek.open);
   return (
     <div className="flex h-[var(--app-vh,100dvh)] overflow-hidden bg-canvas">
       <a
@@ -60,7 +65,11 @@ export function Shell({ role, page, children }: { role: RoleKey; page: NavPage; 
       >
         Skip to content
       </a>
-      <Rail role={role} collapsed={collapsed} canToggle={!narrow && !foldRail} onToggle={() => { if (!narrow && !foldRail) setCollapsedPref(!collapsedPref); }} />
+      <div ref={peek.ref} className={cn("relative z-30 shrink-0", overlay && "w-16")} {...peek.handlers}>
+        <div className={cn("h-full", overlay && "absolute inset-y-0 start-0", overlay && peek.open && "shadow-popover")}>
+          <Rail role={role} collapsed={collapsed} pinned={pinned && !foldRail} canPin={!narrow && !foldRail} onPin={() => setPinned(!pinned)} />
+        </div>
+      </div>
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar meta={ROLES[role]} page={page} askOpen={askOpen} onToggleAsk={() => setAskOpen(!askOpen)} onOpenSearch={openSearch} />
         <DemoClockBar />
@@ -88,4 +97,70 @@ export function Shell({ role, page, children }: { role: RoleKey; page: NavPage; 
       <CommandPalette open={searchOpen} onOpenChange={setSearchOpen} items={items} />
     </div>
   );
+}
+
+const OPEN_DELAY_MS = 120;
+const CLOSE_DELAY_MS = 220;
+
+/**
+ * The rail's hover-to-open: a short delay each way so passing the pointer over it does not flicker it open, keyboard
+ * focus (focus-visible only, so a mouse click does not hold it open) opens it, and it stays open while one of its own
+ * menus (the presenter menu) is open.
+ */
+function useRailPeek(enabled: boolean) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  const hovered = useRef(false);
+  // After a page is picked the rail closes and stays closed until the pointer leaves and comes back.
+  const picked = useRef(false);
+  const later = (fn: () => void, ms: number) => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(fn, ms);
+  };
+  const menuOpen = () => (ref.current?.querySelector('[aria-expanded="true"]') ?? null) !== null;
+  useEffect(() => {
+    if (!enabled) setOpen(false);
+  }, [enabled]);
+  // A menu closing while the pointer is elsewhere closes the rail too.
+  useEffect(() => {
+    const el = ref.current;
+    if (!enabled || !open || el === null) return;
+    const obs = new MutationObserver(() => {
+      if (!hovered.current && !menuOpen() && !el.contains(document.activeElement)) later(() => setOpen(false), CLOSE_DELAY_MS);
+    });
+    obs.observe(el, { attributes: true, subtree: true, attributeFilter: ["aria-expanded"] });
+    return () => obs.disconnect();
+  }, [enabled, open]);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const handlers = enabled
+    ? {
+        onMouseEnter: () => {
+          hovered.current = true;
+          if (!picked.current) later(() => setOpen(true), OPEN_DELAY_MS);
+        },
+        onClick: (e: MouseEvent) => {
+          if ((e.target as HTMLElement).closest("a") === null) return;
+          picked.current = true;
+          window.clearTimeout(timer.current);
+          setOpen(false);
+        },
+        onMouseLeave: () => {
+          hovered.current = false;
+          picked.current = false;
+          if (menuOpen()) return;
+          later(() => setOpen(false), CLOSE_DELAY_MS);
+        },
+        onFocus: (e: FocusEvent) => {
+          if ((e.target as HTMLElement).matches(":focus-visible")) {
+            window.clearTimeout(timer.current);
+            setOpen(true);
+          }
+        },
+        onBlur: (e: FocusEvent) => {
+          if (!hovered.current && !ref.current?.contains(e.relatedTarget as Node | null)) later(() => setOpen(false), CLOSE_DELAY_MS);
+        }
+      }
+    : {};
+  return { ref, open: enabled && open, handlers };
 }

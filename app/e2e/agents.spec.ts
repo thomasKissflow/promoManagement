@@ -28,7 +28,7 @@ test("Agent console · eight agents, the kill switch, Run now on the Evidence Ch
 
   // The kill switch: off, Run now disabled, then back on.
   const settler = card(page, "Straight-Through Settler");
-  const power = settler.getByRole("switch", { name: "Straight-Through Settler" });
+  const power = settler.getByRole("switch", { name: "Straight-Through Settler", exact: true });
   await expect(power).toHaveAttribute("aria-checked", "true");
   await power.click();
   await expect(power).toHaveAttribute("aria-checked", "false");

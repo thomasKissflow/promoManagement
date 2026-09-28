@@ -274,6 +274,6 @@ export const OUTCOME_LABEL: Record<AgentRun["outcome"], string> = { done: "Done"
 
 export function triggerText(t: AgentRun["trigger"]): string {
   if (t.kind === "manual") return t.event === "presenter.run_all" ? "Run all" : "Run now";
-  if (t.kind === "clock") return "Clock";
+  if (t.kind === "clock") return t.event === "catch_up.first_open" ? "Morning catch-up" : "Clock";
   return "Event";
 }

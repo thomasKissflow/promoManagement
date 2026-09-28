@@ -50,3 +50,22 @@ test("the skip link moves focus to the content without changing the route", asyn
   await expect(page).toHaveURL(/#\/claims\/desk$/);
   expect(await page.evaluate(() => document.activeElement?.id)).toBe("main");
 });
+
+test("the rail rests as icons, opens over the page on hover, and stays open when pinned", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/?as=executive#/executive/cockpit");
+  const rail = page.getByRole("navigation", { name: "Main" });
+  const width = async () => Math.round((await rail.boundingBox())?.width ?? 0);
+  const mainX = async () => Math.round((await page.locator("main").boundingBox())?.x ?? 0);
+  await expect.poll(width).toBe(64);
+  await page.mouse.move(30, 300);
+  await expect.poll(width).toBe(232);
+  expect(await mainX()).toBe(64); // over the page, not pushing it
+  await page.mouse.move(700, 300);
+  await expect.poll(width).toBe(64);
+  await page.mouse.move(30, 300);
+  await page.getByRole("button", { name: "Pin navigation open" }).click();
+  await page.mouse.move(700, 300);
+  await expect.poll(mainX).toBe(232);
+  await page.getByRole("button", { name: /Unpin navigation/ }).click();
+});

@@ -190,6 +190,12 @@ real Gemini calls), plus the Ask panel copilot.
 - **Agent console** (Admin → Agent console, the Admin's landing page): every agent's policy, its runs with
   the confidence at the time of the run, Run now, and Undo where one exists. Only the Straight-Through
   Settler moves money, and only by rules.
+  **Morning catch-up** (top of the console): there is no server, so agents marked "In the catch-up" run when the
+  first internal user opens the app each day (a fast-forward counts as a new morning). No agent is marked in the
+  seed, so the rehearsed story never changes on its own; to show it, mark one agent and press "Run today's
+  catch-up now". Its runs are labelled "Morning catch-up".
+- **Navigation rail:** rests as icons and opens over the page on hover (or keyboard focus); the pin at its foot
+  keeps it open beside the page.
 - **`/dev/data`** (guided panel → "Demo data"): record counts per entity, how far the world is date-shifted,
   the demo clock, and its own Reset (data + clock only — see Setup).
 - **`/dev/kf`** (presenter menu → "Kissflow connection"): transport and SDK status, the signed-in user and

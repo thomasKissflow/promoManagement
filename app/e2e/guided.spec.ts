@@ -47,7 +47,8 @@ test("at 1280 the full guide docks beside the page without covering it, folds in
   const page1 = await page.locator("main").boundingBox();
   const barBox = await bar.boundingBox();
   expect(page1 !== null && barBox !== null && page1.y + page1.height <= barBox.y + 1 && Math.round(barBox.y + barBox.height) === 800).toBe(true);
-  await expect.poll(railWidth).toBe(232);
+  // Unpinned (the default), the rail rests as icons and opens over the page only on hover.
+  await expect.poll(railWidth).toBe(64);
   expect(await expectFits(page)).toEqual(FITS);
 
   // Next and Previous switch role and page; so do ] and [.
