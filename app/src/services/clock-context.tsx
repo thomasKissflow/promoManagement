@@ -5,7 +5,7 @@ import { toDubaiIso } from "@/lib/time";
 
 export interface NowSource {
   now(): number;
-  /** The un-forwarded "now": real time plus the world offset, with no presenter fast-forward. */
+  /** The un-forwarded "now": real time, with no presenter fast-forward. */
   realNow(): number;
   fastForwardMs(): number;
   subscribe(listener: () => void): () => void;
@@ -27,7 +27,7 @@ export function useClock(): NowSource | null {
 }
 
 /**
- * The un-forwarded "now": real time plus the world offset, never the presenter fast-forward. Re-renders on the same
+ * The un-forwarded "now": real time, never the presenter fast-forward. Re-renders on the same
  * events as `useNow` (its value only moves with real time, but a subscriber needs a render to read the fresh value).
  */
 export function useRealNow(): number {

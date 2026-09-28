@@ -19,7 +19,7 @@ export interface DemoClock {
   now(): number;
   nowIso(): string;
   /**
-   * The un-forwarded "now": real time plus the whole-day world offset, with no presenter fast-forward. Panels that
+   * The un-forwarded "now": real time, with no presenter fast-forward (the world is already shifted onto today). Panels that
    * summarise activity from before the demo (overnight agent work, trailing-window totals) read this, never `now`,
    * so a presenter fast-forward does not empty or misdate them.
    */
@@ -46,8 +46,9 @@ export function createDemoClock(opts: { designNowIso?: string; realNow?: () => n
   return {
     now: () => realNow() + ff,
     nowIso: () => toDubaiIso(realNow() + ff),
-    realNow: () => realNow() + offset,
-    realNowIso: () => toDubaiIso(realNow() + offset),
+    // The seed world is already shifted onto today (worldOffsetMs), so real time needs no offset of its own.
+    realNow: () => realNow(),
+    realNowIso: () => toDubaiIso(realNow()),
     worldOffsetMs: offset,
     fastForwardMs: () => ff,
     fastForward(ms: number) {

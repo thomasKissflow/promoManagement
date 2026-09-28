@@ -28,6 +28,15 @@ describe("createDemoClock", () => {
     expect(clock.now()).toBe(ms("2026-10-01T10:01:00+04:00"));
     expect(clock.worldOffsetMs).toBe(7 * DAY_MS);
   });
+  it("keeps real time on real time: the world offset is never added again (the overnight strip read 4 days ahead)", () => {
+    const real = ms("2026-10-01T10:00:00+04:00");
+    const clock = createDemoClock({ designNowIso: DESIGN, realNow: () => real, storage: memoryStore() });
+    expect(clock.worldOffsetMs).toBe(7 * DAY_MS);
+    expect(clock.realNowIso()).toBe("2026-10-01T10:00:00+04:00");
+    clock.fastForward(130 * DAY_MS);
+    expect(clock.realNow()).toBe(real);
+    expect(clock.nowIso()).toBe("2027-02-08T10:00:00+04:00");
+  });
   it("fast-forwards, persists the jump and resets to real time", () => {
     const storage = memoryStore();
     const real = ms("2026-10-01T10:00:00+04:00");
