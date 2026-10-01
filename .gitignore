@@ -23,3 +23,4 @@ runs/*/timeline.jsonl
 app/demo-video/out/
 *.mp4
 app/demo-video/voice/
+/reference-app/
