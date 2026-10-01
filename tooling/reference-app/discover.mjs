@@ -7,9 +7,12 @@ import path from "node:path";
 import { RAW, readonlyClient } from "./kf-readonly.mjs";
 
 const kf = readonlyClient();
-const { acc, app } = kf;
+// REF_APP=<app id> reads another app on the same account (e.g. the principal portal), into files prefixed P-.
+const { acc } = kf;
+const app = process.env.REF_APP ?? kf.app;
+const PREFIX = process.env.REF_APP ? "P-" : "";
 const noRecords = process.argv.includes("--no-records");
-const save = (name, data) => writeFileSync(path.join(RAW, name), JSON.stringify(data, null, 2));
+const save = (name, data) => writeFileSync(path.join(RAW, PREFIX + name), JSON.stringify(data, null, 2));
 const rowsOf = (b) => (Array.isArray(b) ? b : b?.Data ?? b?.data ?? b?.Items ?? b?.items ?? []);
 const safe = (s) => String(s).replace(/[^A-Za-z0-9_-]/g, "_");
 const issues = [];
@@ -33,7 +36,7 @@ async function pageAll(fetchPage, size = 200) {
   return out;
 }
 
-console.log(`Reading the reference app (read-only) on ${kf.domain}`);
+console.log(`Reading ${app} (read-only) on ${kf.domain}`);
 await get("00-app.json", `/flow/2/${acc}/application/${app}`);
 const families = ["process", "form", "case", "list", "dataset"];
 const flows = [];
