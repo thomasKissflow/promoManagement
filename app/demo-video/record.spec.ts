@@ -10,6 +10,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { goTo } from "../e2e/guided";
 import { atDesignInstant } from "../e2e/helpers";
+import { acceptProofAsPrincipal, approvePostingAsFinance, closeProofRework, completeErpOnCatchUp, linkCloseAndDecideAct2, recordAct2Match } from "../e2e/story";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.resolve(HERE, "out");
@@ -346,12 +347,20 @@ test("record the narrated happy-flow demo video", async ({ page }) => {
     await spot(page.getByRole("button", { name: /DN-PG-2291-L5 .*AED 22,800/ }), 2600);
   });
   await unspot();
+  // Rebase T3.5 gate (new spine): the rules' match is recorded first (Matched, D58), as story-act2 does.
+  await fast(async () => {
+    await recordAct2Match(page);
+  });
   await beat("a2-send", async () => {
     await click(page.getByRole("button", { name: "Draft dispute · AED 58,800" }));
     await wait(500);
     await click(page.getByRole("button", { name: "Send to Palmgate Hypermarkets · AED 58,800" }));
     await expect(region("Dispute sent")).toBeVisible();
     await spot(region("Dispute sent"), 800);
+  });
+  // Link to Summer Chill (M1, D30), close the remainder, and finance review: Insufficient proof + Send to posting (D97).
+  await fast(async () => {
+    await linkCloseAndDecideAct2(page);
   });
 
   // ── Act 3 · The retailer replies ──
@@ -385,18 +394,24 @@ test("record the narrated happy-flow demo video", async ({ page }) => {
     await hash("#/claims/disputes/DSP-2026-032");
     await page.getByRole("button", { name: "Resolve: AED 22,800 recovered, AED 0 accepted" }).click();
     await expect(region("Outcome")).toBeVisible();
+    // The new spine (D97): the proof rework closes, Arjun approves Round 2's posting (four documents, a person, D29) and
+    // the Settler's watch completes ERP posting on the next catch-up (Simulated ERP).
+    await closeProofRework(page);
+    await approvePostingAsFinance(page);
+    await completeErpOnCatchUp(page);
     await hash("#/claims/inbox/DN-PG-2291");
-    await page.getByRole("button", { name: "Approve settlement of AED 144,000" }).click();
-    await expect(page.getByText(/Saved to the demo data/).first()).toBeVisible();
+    await expect(region("Posting rounds and credit notes")).toContainText("AED 421,400");
   }, 6);
   await beat("a3-settled", async () => {
     await spot(region("Claim position"), 3600);
-    await spot(region("Settlements and credit notes"), 2600);
+    await spot(region("Posting rounds and credit notes"), 2600);
   });
   await unspot();
 
   // ── Act 4 · The claim pack ──
   await fast(async () => {
+    // Halden accepts the proof at principal acceptance first (ACT.P_ACCEPT, D97); the pack is the posted rounds (444,200, D54).
+    await acceptProofAsPrincipal(page);
     await hash("#/claims/claim-packs/CP-2026-014");
     await expect(region("Pack figures")).toContainText("AED 444,200");
   });
