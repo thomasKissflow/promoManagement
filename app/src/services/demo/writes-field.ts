@@ -5,7 +5,7 @@ import { addDays, dubaiDayStart, shiftIso } from "@/lib/time";
 import { READINESS_TIER_QTY, simulatedErpStock } from "@/seed/execution";
 import { READINESS_WINDOW_DAYS, type ExecutionApi } from "../contracts";
 import { copyOf, human, invalid, log, must, mustIso, nextNumber, refuse } from "./support";
-import { planStanding, stageAfter, stageAssignees } from "@/domain/engines";
+import { capturedInWindow, isVerified, planStanding, stageAfter, stageAssignees } from "@/domain/engines";
 import { settingValue } from "@/domain/engines/settings";
 import type { ActivityStageCode, TradeActivity } from "@/domain/types";
 import { enterStage } from "../legacyStage";
@@ -13,6 +13,29 @@ import { enterStage } from "../legacyStage";
 /** Where trade terms are generated (stage codes, D62/D95): approved, the agreement or the acceptance to come, or on hold. */
 const TERMS_STAGES: readonly ActivityStageCode[] = ["ACT.APPROVED", "ACT.ACCEPT", "ACT.HOLD"];
 import type { WriteStore } from "./store";
+
+/**
+ * Act 9 (checklist T3.4-01): a shelf photo captured while the activity is in market lands on the store's activity line as
+ * its proof (Proof_Ref = the evidence id, Proof_Status Attached, Verified once every check passes), through the line's
+ * claim fields. A verified proof already on the line is not replaced by an unverified one. Mutates; returns the lines written.
+ */
+function proofToLines(w: World, e: Evidence): number {
+  const p = w.promotions.find((x) => x.id === e.promotionId);
+  const code = p?.tradeActivity?.stageCode;
+  if (p === undefined || (code !== "ACT.EXEC" && code !== "ACT.EXEC_LATE") || !capturedInWindow(e.capturedAt, p)) return 0;
+  const verified = isVerified(e);
+  let n = 0;
+  for (const l of w.promotionLines.filter((x) => x.promotionId === p.id && x.storeId === e.storeId && x.tradeLine !== undefined)) {
+    const tl = l.tradeLine as NonNullable<typeof l.tradeLine>;
+    const c = tl.claim;
+    if (c.proofStatus === "verified" && c.proofRef !== e.id && !verified) continue;
+    const next = { ...c, proofRef: e.id, proofStatus: verified ? ("verified" as const) : ("submitted" as const), proofAt: e.capturedAt };
+    if (next.proofRef === c.proofRef && next.proofStatus === c.proofStatus && next.proofAt === c.proofAt) continue;
+    l.tradeLine = { ...tl, claim: next };
+    n += 1;
+  }
+  return n;
+}
 
 const wholeQty = (q: number) => {
   if (!Number.isInteger(q) || q < 0) invalid("Quantity must be a whole number of zero or more.");
@@ -182,7 +205,7 @@ export function executionWrites(s: WriteStore): Omit<ExecutionApi, "terms" | "re
         return copyOf(v);
       }),
     addEvidence: async (input, by) =>
-      s.write(["evidence"], (w) => {
+      s.write(["evidence", "promotionLines"], (w) => {
         must(w.promotions.find((p) => p.id === input.promotionId), `Promotion ${input.promotionId}`);
         must(w.stores.find((st) => st.id === input.storeId), `Store ${input.storeId}`);
         if (input.visitId !== null) must(w.storeVisits.find((v) => v.id === input.visitId), `Visit ${input.visitId}`);
@@ -190,17 +213,20 @@ export function executionWrites(s: WriteStore): Omit<ExecutionApi, "terms" | "re
         if (capturedAt !== undefined) mustIso(capturedAt, "capture time");
         const e: Evidence = { ...rest, id: nextNumber(w.evidence.map((x) => x.id), "EV-N-"), capturedAt: capturedAt ?? s.nowIso(), override: null };
         w.evidence.push(e);
-        log(w, s.nowIso(), by, "evidence.captured", { kind: "evidence", id: e.id }, "Shelf photo captured");
+        const onLine = proofToLines(w, e);
+        log(w, s.nowIso(), by, "evidence.captured", { kind: "evidence", id: e.id }, `Shelf photo captured${onLine > 0 ? `; on ${onLine === 1 ? "its line" : `${onLine} lines`} as proof (${isVerified(e) ? "verified" : "attached"})` : ""}`);
         return copyOf(e);
       }),
     overrideVerdict: async (evidenceId, input) =>
-      s.write(["evidence"], (w) => {
+      s.write(["evidence", "promotionLines"], (w) => {
         if (input.note.trim() === "") invalid("Say why the verdict is overridden.");
         const e = must(w.evidence.find((x) => x.id === evidenceId), `Evidence ${evidenceId}`);
         // One override per photo: the evidence gate (2C) reads this single slot, so a second one would silently erase the first.
         if (e.override !== null) refuse("This photo already has an override.");
         e.override = { byId: input.byPersonId, check: input.check, state: input.state, note: input.note, at: s.nowIso() };
-        log(w, s.nowIso(), human(input.byPersonId), "evidence.overridden", { kind: "evidence", id: evidenceId }, `Overrode the ${input.check} check: ${input.state}`, input.note);
+        // The line's proof follows the check: Verified once every check passes (T3.4-01).
+        const onLine = proofToLines(w, e);
+        log(w, s.nowIso(), human(input.byPersonId), "evidence.overridden", { kind: "evidence", id: evidenceId }, `Overrode the ${input.check} check: ${input.state}${onLine > 0 ? `; the line's proof is now ${isVerified(e) ? "verified" : "attached"}` : ""}`, input.note);
         return copyOf(e);
       })
   };

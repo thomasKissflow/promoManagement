@@ -211,6 +211,23 @@ export function phase3Contract(f: ServicesFactory): void {
       expect(set).toMatchObject({ claimId: null, amount: 10_500, allocations: [{ lineId: line?.id, amount: 10_500 }], postingSet: { activityId: id, round: 1, attempt: 1, parkStatus: "parked", totalGross: 10_500 } });
     });
 
+    it("Act 9: a shelf photo captured in market lands on the store's activity line as its proof, Attached then Verified once the check passes (spec-05)", async () => {
+      const svc = f.make();
+      const id = "PRM-2026-0149";
+      const lineOf = async () => (await svc.promotions.lines(id)).find((l) => l.storeId === "st-pg-mirdif");
+      const before = (await lineOf())?.tradeLine?.claim;
+      expect(before?.proofStatus === "verified").toBe(false);
+      const ev = await svc.execution.addEvidence({
+        visitId: null, promotionId: id, storeId: "st-pg-mirdif", capturedBy: { kind: "field", personId: "ps-joel" }, capturedAt: "2026-09-10T10:00:00+04:00", lat: 25.2167, lng: 55.4167, geofence: "inside",
+        photo: { kind: "illustration", seed: "mirdif", display: true, priceTag: "promo", brandHue: 150 }, verdicts: [{ check: "display", state: "warn", label: "Display not yet checked" }], source: "rules", aiConfidence: null
+      }, human("ps-joel"));
+      expect((await lineOf())?.tradeLine?.claim).toMatchObject({ proofRef: ev.id, proofStatus: "submitted" });
+      await svc.execution.overrideVerdict(ev.id, { byPersonId: "ps-rania", check: "display", state: "pass", note: "Gondola end built, banner visible" });
+      expect((await lineOf())?.tradeLine?.claim).toMatchObject({ proofRef: ev.id, proofStatus: "verified" });
+      const again = await f.reopen(svc, DEMO_DESIGN_NOW);
+      expect((await again.promotions.lines(id)).find((l) => l.storeId === "st-pg-mirdif")?.tradeLine?.claim).toMatchObject({ proofRef: ev.id, proofStatus: "verified" });
+    });
+
     it("a pack over a round claimed through execution counts it: the mechanic from the activity line, proven by its attached proof (logic-07)", async () => {
       const svc = f.make();
       const id = "PRM-2026-0149";
