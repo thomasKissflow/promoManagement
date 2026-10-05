@@ -17,8 +17,8 @@ export const SNAPSHOT_KEY = "pg.demo.snapshot";
 
 /**
  * After every write that touched promotions, on both stores: the legacy stage and status follow the stage code (the one
- * projection, services/legacyStage.ts, D95). The legacy write paths have already moved the code themselves
- * (followLegacyWrite), so here the code is the truth. `nowIso` is kept for the callers' signature.
+ * projection, services/legacyStage.ts, D95). Only the stage code moves (no legacy write is left, fix-1), so here the
+ * code is the truth. `nowIso` is kept for the callers' signature.
  */
 export function keepStagesInStep(w: World, _nowIso: string): void {
   for (const p of w.promotions) projectLegacy(p);

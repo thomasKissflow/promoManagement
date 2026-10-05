@@ -17,6 +17,7 @@ import { deductionWrites } from "./demo/writes-deduction";
 import { tradeActivityWrites } from "./demo/writes-activity";
 import { envelopeWrites, promotionWrites } from "./demo/writes-plan";
 import type { ServicesFactory, TestServices } from "./factories";
+import { approveThrough } from "./approvals.testkit";
 
 const rania: Actor = { kind: "human", personId: "ps-rania" };
 const mariam: Actor = { kind: "human", personId: "ps-mariam" };
@@ -80,30 +81,8 @@ const CASES: Record<string, Case> = {
     await once(() => svc.promotions.updateDraft("PRM-2026-0172", { name: "Ramadan Suhoor Bars (v2)" }, rania));
     await never(() => svc.promotions.updateDraft("PRM-2026-0142", { name: "late change" }, rania));
   },
-  "promotions.submit": async (svc, once, never) => {
-    await once(() => svc.promotions.submit("PRM-2026-0174", rania));
-    await never(() => svc.promotions.submit("PRM-2026-0142", rania));
-  },
-  "promotions.approveFunds": async (svc, once, never) => {
-    await once(() => svc.promotions.approveFunds("PRM-2026-0163", { byPersonId: "ps-arjun", next: "none" }));
-    await never(() => svc.promotions.approveFunds("PRM-2026-0142", { byPersonId: "ps-arjun", next: "none" }));
-  },
-  "promotions.approveAuthority": async (svc, once, never) => {
-    await once(() => svc.promotions.approveAuthority("PRM-2026-0157", { byPersonId: "ps-nadia" }));
-    await never(() => svc.promotions.approveAuthority("PRM-2026-0170", { byPersonId: "ps-nadia" }));
-  },
-  "promotions.sendBack": async (svc, once, never) => {
-    await once(() => svc.promotions.sendBack("PRM-2026-0170", { byPersonId: "ps-arjun", note: "Trim the flyer" }));
-    await never(() => svc.promotions.sendBack("PRM-2026-0163", { byPersonId: "ps-arjun", note: " " }));
-  },
-  "promotions.reject": async (svc, once, never) => {
-    await once(() => svc.promotions.reject("PRM-2026-0166", { byPersonId: "ps-tariq", note: "Overlaps the Ramadan plan" }));
-    await never(() => svc.promotions.reject("PRM-2026-0142", { byPersonId: "ps-tariq", note: "Too late" }));
-  },
-  "promotions.advance": async (svc, once, never) => {
-    await once(() => svc.promotions.advance("PRM-2026-0137", "closed", rania));
-    await never(() => svc.promotions.advance("PRM-2026-0149", "publish", rania));
-  },
+  // The legacy submit / funds / authority / send-back / reject / advance writes are gone (D62, fix-1): the trade
+  // activity's own steps below cover them.
   // ── the trade activity on the Phase 2 graph (rebase T2.3)
   "tradeActivities.create": async (svc, once, never) => {
     await once(() => svc.tradeActivities.create({ ...draftInput, activity: { activityTypeId: "at-in-store", cofundingPct: 60, principalReference: "HAL-2027-0099", supportingDocumentRef: "plan.pdf" } }, rania));
@@ -165,7 +144,7 @@ const CASES: Record<string, Case> = {
     await never(() => svc.tradeActivities.retire("PRM-2026-0142", { byPersonId: "ps-leena" }));
   },
   "execution.generateTerms": async (svc, once, never) => {
-    await svc.promotions.approveFunds("PRM-2026-0163", { byPersonId: "ps-arjun", next: "none" });
+    await approveThrough(svc, "PRM-2026-0163", { funds: "Within the envelope" });
     await once(() => svc.execution.generateTerms("PRM-2026-0163", rania));
     await never(() => svc.execution.generateTerms("PRM-2026-0163", rania));
   },
@@ -442,7 +421,7 @@ export function activityContract(f: ServicesFactory): void {
   describe(`activity log, write by write (BR14), ${f.name} services`, () => {
     it("covers every write", () => {
       expect(Object.keys(CASES).sort()).toEqual(writeNames());
-      expect(writeNames()).toHaveLength(83);
+      expect(writeNames()).toHaveLength(77);
     });
     for (const [name, run] of Object.entries(CASES)) {
       it(`${name}: one entry on success, none on refusal`, async () => {

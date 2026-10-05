@@ -17,8 +17,9 @@ describe("readCollection", () => {
     for (const key of keys) expect(byId(await readCollection(svc, key)), key).toEqual(byId(world[key]));
   });
   it("sees a write on the next read, and keeps every slice under a root that every write invalidates", async () => {
-    await svc.promotions.submit("PRM-2026-0174", { kind: "human", personId: "ps-rania" });
-    expect((await readCollection(svc, "promotions")).find((p) => p.id === "PRM-2026-0174")?.status).toBe("pending_funds");
+    const sent = await svc.tradeActivities.submit("PRM-2026-0174", { byPersonId: "ps-rania" });
+    expect((await readCollection(svc, "promotions")).find((p) => p.id === "PRM-2026-0174")?.tradeActivity?.stageCode).toBe(sent.tradeActivity.stageCode);
+    expect(sent.tradeActivity.stageCode).not.toBe("ACT.REQ");
     expect(sliceQueryKey("claimLines")).toEqual(["summary", "world", "claimLines"]);
     // Engine views read several collections, so a write to any one of them must refetch the whole slice.
     for (const k of COLLECTION_KEYS) expect(rootsFor([k]), k).toContain(SLICE_ROOT);

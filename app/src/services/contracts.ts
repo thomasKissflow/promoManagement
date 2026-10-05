@@ -288,22 +288,14 @@ export interface PromotionsApi {
   get(id: string): Promise<Promotion | null>;
   lines(promotionId: string): Promise<PromotionLine[]>;
   createDraft(input: DraftInput, by: Actor): Promise<Promotion>;
-  /** Drafts and sent-back promotions only: an approved plan is locked (BR4). */
+  /** In planning only (draft, sent back or returned by the principal): an approved plan is locked (BR4). */
   updateDraft(id: string, patch: DraftPatch, by: Actor): Promise<Promotion>;
-  /** Refused while the Budget Guardian holds the plan (Promotion.hold). */
-  submit(id: string, by: Actor): Promise<Promotion>;
   /**
    * The Budget Guardian holds a plan in progress (draft or sent back) above the envelope's hold share, or a hold is
-   * released (by the Guardian when the plan is back under, or by a person). One write, one activity entry.
+   * released (by the Guardian when the plan is back under, or by a person). One write, one activity entry. Submit,
+   * approval, send-back, rejection and every later move are the trade activity's own steps (tradeActivities.*, D62).
    */
   setHold(id: string, input: { hold: boolean; reason: string; by: Actor }): Promise<Promotion>;
-  /** `next` comes from the 2C authority engine: whether the matrix needs an authority step. */
-  approveFunds(id: string, input: { byPersonId: string; note?: string | null; next: "authority" | "none" }): Promise<Promotion>;
-  approveAuthority(id: string, input: { byPersonId: string; note?: string | null }): Promise<Promotion>;
-  sendBack(id: string, input: { byPersonId: string; note: string }): Promise<Promotion>;
-  reject(id: string, input: { byPersonId: string; note: string }): Promise<Promotion>;
-  /** Approved promotions move forward through publish → … → review → closed. */
-  advance(id: string, to: PromotionStage, by: Actor): Promise<Promotion>;
 }
 
 /** Filters for trade activities (every field optional; all given must hold). */

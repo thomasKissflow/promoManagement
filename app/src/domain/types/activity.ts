@@ -2,7 +2,7 @@
 // kept), PG Promotion Line becomes PG Activity Line. The new fields hang off the legacy records as `tradeActivity` and
 // `tradeLine`. Screens, engines and agents read where an activity stands from its stage code (engines/stagePredicates.ts,
 // D62 as amended by D95); the legacy `stage` / `status` survive only as a projection kept by services/legacyStage.ts for
-// the legacy write paths and the Kissflow legacy-row reader. Plain data only.
+// the store projection and the Kissflow legacy-row reader (no legacy write path is left, fix-1). Plain data only.
 // Phase 3 (finance, deduction link, line claims, principal acceptance) fields are filled from seed slice S3 on; Phase 4
 // (cancellation) fields stay empty until then.
 import type { Aed, Id, IsoDateTime } from "./common";

@@ -1,14 +1,11 @@
 // Demo writes for envelopes and promotions. Rules that need maths (authority routing, envelope headroom) are
 // decided by the 2C engines and passed in; these writes only enforce state transitions and plain data rules.
-import { buildTradeActivity, buildTradeLine, envelopeWithPlan, routeActivity, stageAfter, taxRateFor, withLineTotals, withRouting, type TradeLineHint } from "@/domain/engines";
-import type { Actor, ApprovalEntry, Promotion, PromotionLine, PromotionStage, TradeActivity, World } from "@/domain/types";
+import { buildTradeActivity, buildTradeLine, envelopeWithPlan, isInPlanning, taxRateFor, withLineTotals, type TradeLineHint } from "@/domain/engines";
+import type { Actor, Promotion, PromotionLine, TradeActivity, World } from "@/domain/types";
 import { formatAed } from "@/lib/format";
 import type { DraftInput, EnvelopesApi, LineInput, PromotionsApi } from "../contracts";
 import { copyOf, human, invalid, log, must, mustIso, nextNumber, refuse } from "./support";
-import { enterStage, followLegacyWrite } from "../legacyStage";
 import type { WriteStore } from "./store";
-
-const AFTER_APPROVAL: PromotionStage[] = ["publish", "readiness", "execute", "claim", "settle", "review", "closed"];
 
 /**
  * Lines are replaced wholesale. Each is built from the LineInput fields only, so an id, promotionId or stale
@@ -145,22 +142,13 @@ export function envelopeWrites(s: WriteStore): Pick<EnvelopesApi, "createRequest
   };
 }
 
+/**
+ * The plan writes left on the promotions API: create, edit while in planning, and the Budget Guardian's hold. The legacy
+ * submit / funds / authority / send-back / reject / advance writes are gone (D62, fix-1): every trade activity moves on
+ * its own steps through tradeActivities.*, and the gates here read the stage code (isInPlanning), never the legacy pair.
+ */
 export function promotionWrites(s: WriteStore): Omit<PromotionsApi, "list" | "get" | "lines"> {
   const find = (w: World, id: string) => must(w.promotions.find((p) => p.id === id), `Promotion ${id}`);
-  const approval = (w: World, id: string, entry: Omit<ApprovalEntry, "at">, next: Partial<Promotion>, action: string, summary: string) => {
-    const p = find(w, id);
-    p.approvals.push({ ...entry, at: s.nowIso() });
-    Object.assign(p, next);
-    // A legacy write on a trade activity: the stage code follows (services/legacyStage.ts, D95).
-    followLegacyWrite(p, s.nowIso());
-    log(w, s.nowIso(), human(entry.byId), action, { kind: "promotion", id }, summary, entry.note);
-    return copyOf(p);
-  };
-  const pendingStep = (p: Promotion): "funds" | "authority" => {
-    if (p.status === "pending_funds") return "funds";
-    if (p.status === "pending_authority") return "authority";
-    return refuse(`${p.name} is not awaiting approval.`);
-  };
   return {
     createDraft: async (input: DraftInput, by: Actor) =>
       s.write(["promotions", "promotionLines"], (w) => {
@@ -172,7 +160,7 @@ export function promotionWrites(s: WriteStore): Omit<PromotionsApi, "list" | "ge
     updateDraft: async (id, patch, by) =>
       s.write(["promotions", "promotionLines"], (w) => {
         const p = find(w, id);
-        if (p.status !== "draft" && p.status !== "sent_back") refuse(`${p.name} is locked. A change needs an authorised revision.`);
+        if (!isInPlanning(p)) refuse(`${p.name} is locked. A change needs an authorised revision.`);
         const { lines, agreeProposal, agreedAt, ...fields } = patch;
         if (fields.start !== undefined) mustIso(fields.start, "start date");
         if (fields.end !== undefined) mustIso(fields.end, "end date");
@@ -184,48 +172,8 @@ export function promotionWrites(s: WriteStore): Omit<PromotionsApi, "list" | "ge
           const when = agreedAt === undefined ? s.nowIso() : mustIso(agreedAt, "agreement date");
           if (when > s.nowIso()) invalid("The agreement date cannot be in the future.");
           p.proposalAgreedAt = when;
-          if (p.stage === "proposal") p.stage = "budget";
         }
         log(w, s.nowIso(), by, "promotion.updated", { kind: "promotion", id }, `Updated ${p.name}: ${formatAed(p.plannedSpend)}`);
-        return copyOf(p);
-      }),
-    submit: async (id, by) =>
-      s.write(["promotions"], (w) => {
-        const p = find(w, id);
-        if (p.status !== "draft" && p.status !== "sent_back") refuse(`${p.name} has already been submitted.`);
-        if (p.hold) refuse(`${p.name} is held by the Budget Guardian: ${p.hold.reason} Release the hold before submitting.`);
-        if (!(p.plannedSpend > 0)) invalid("Add at least one line with spend before submitting.");
-        const now = s.nowIso();
-        if (p.tradeActivity !== undefined) {
-          // A trade activity routes at submit (the approver fields and Routing_JSON). This legacy path routes it under
-          // the Lean preset, which is the legacy process (funds review always, then the amount tier), so the legacy
-          // funds and authority steps keep their meaning; the rebuilt screens submit through tradeActivities.submit
-          // under the active preset. After a principal return the graph runs the full chain again from level 1.
-          const ta = p as TradeActivity;
-          const code = ta.tradeActivity.stageCode;
-          if (code !== "ACT.REQ" && code !== "ACT.UPLOAD" && code !== "ACT.PRINCIPAL_RET") refuse(`${p.name} has already been submitted.`);
-          const trigger = code === "ACT.PRINCIPAL_RET" ? "principal_return" : p.status === "sent_back" ? "resubmit" : "submit";
-          // The legacy process always has the funds step (forced inside the routing record, so the hash covers it).
-          const outcome = routeActivity(ta, w, now, { trigger, utilisationPct: utilisationPct(w, p), preset: "lean", forceFundsReview: trigger !== "principal_return" });
-          if (outcome.blocked) refuse(`${p.name} cannot be routed: ${outcome.blockReasons.join(" ")}`);
-          ta.tradeActivity = withRouting(ta.tradeActivity, outcome);
-          if (trigger === "principal_return") {
-            if (p.status === "sent_back") p.revision += 1;
-            p.requestedSpend = p.requestedSpend ?? p.plannedSpend;
-            p.submittedAt = now;
-            enterStage(ta, stageAfter(ta, "ACT.PRINCIPAL_RET") ?? "ACT.L1", now);
-            log(w, now, by, "promotion.submitted", { kind: "promotion", id }, `Resubmitted ${p.name} after the principal's return at ${formatAed(p.plannedSpend)}`);
-            return copyOf(p);
-          }
-          ta.tradeActivity.stageCode = "ACT.FUNDS";
-          ta.tradeActivity.stageEnteredAt = now;
-        }
-        if (p.status === "sent_back") p.revision += 1;
-        p.status = "pending_funds";
-        p.stage = "approve";
-        p.requestedSpend = p.requestedSpend ?? p.plannedSpend;
-        p.submittedAt = now;
-        log(w, now, by, "promotion.submitted", { kind: "promotion", id }, `Submitted ${p.name} for funds approval at ${formatAed(p.plannedSpend)}`);
         return copyOf(p);
       }),
     setHold: async (id, input) =>
@@ -234,7 +182,7 @@ export function promotionWrites(s: WriteStore): Omit<PromotionsApi, "list" | "ge
         const reason = input.reason.trim();
         if (reason === "") invalid("Say why the plan is held or released.");
         if (input.hold) {
-          if (p.status !== "draft" && p.status !== "sent_back") refuse(`Only a plan in progress can be held; ${p.name} is not.`);
+          if (!isInPlanning(p)) refuse(`Only a plan in progress can be held; ${p.name} is not.`);
           if (p.hold) refuse(`${p.name} is already held.`);
           p.hold = { at: s.nowIso(), by: input.by, reason };
         } else {
@@ -242,45 +190,6 @@ export function promotionWrites(s: WriteStore): Omit<PromotionsApi, "list" | "ge
           p.hold = null;
         }
         log(w, s.nowIso(), input.by, input.hold ? "promotion.held" : "promotion.hold_released", { kind: "promotion", id }, input.hold ? `Held ${p.name}` : `Released the hold on ${p.name}`, reason);
-        return copyOf(p);
-      }),
-    approveFunds: async (id, input) =>
-      s.write(["promotions"], (w) => {
-        const p = find(w, id);
-        if (p.status !== "pending_funds") refuse(`${p.name} is not awaiting the funds step.`);
-        const next: Partial<Promotion> = input.next === "authority" ? { status: "pending_authority" } : { status: "approved", stage: "publish" };
-        return approval(w, id, { step: "funds", decision: input.note ? "approved_with_note" : "approved", byId: input.byPersonId, note: input.note ?? null }, next, "promotion.funds_approved", input.next === "authority" ? "Funds approved; routed to the authority step" : "Funds approved; promotion approved");
-      }),
-    approveAuthority: async (id, input) =>
-      s.write(["promotions"], (w) => {
-        const p = find(w, id);
-        if (p.status !== "pending_authority") refuse(`${p.name} is not awaiting the authority step.`);
-        return approval(w, id, { step: "authority", decision: input.note ? "approved_with_note" : "approved", byId: input.byPersonId, note: input.note ?? null }, { status: "approved", stage: "publish" }, "promotion.authority_approved", "Authority approved; plan locked");
-      }),
-    sendBack: async (id, input) =>
-      s.write(["promotions"], (w) => {
-        if (input.note.trim() === "") invalid("Say what needs to change.");
-        const p = find(w, id);
-        const step = pendingStep(p);
-        // A trade activity counts its send-backs (Send_Back_Count): a resubmit then reads as a revision.
-        if (p.tradeActivity !== undefined) p.tradeActivity.sendBackCount += 1;
-        return approval(w, id, { step, decision: "sent_back", byId: input.byPersonId, note: input.note }, { status: "sent_back", stage: "build" }, "promotion.sent_back", `Sent back at the ${step} step`);
-      }),
-    reject: async (id, input) =>
-      s.write(["promotions"], (w) => {
-        if (input.note.trim() === "") invalid("Give the reason for rejecting.");
-        const step = pendingStep(find(w, id));
-        return approval(w, id, { step, decision: "rejected", byId: input.byPersonId, note: input.note }, { status: "rejected" }, "promotion.rejected", `Rejected at the ${step} step`);
-      }),
-    advance: async (id, to, by) =>
-      s.write(["promotions"], (w) => {
-        const p = find(w, id);
-        if (p.status !== "approved") refuse(`${p.name} must be approved before it moves on.`);
-        if (AFTER_APPROVAL.indexOf(to) <= AFTER_APPROVAL.indexOf(p.stage)) refuse(`${p.name} is already past ${to}.`);
-        p.stage = to;
-        if (to === "closed") p.status = "closed";
-        followLegacyWrite(p, s.nowIso());
-        log(w, s.nowIso(), by, "promotion.advanced", { kind: "promotion", id }, `Moved ${p.name} to ${to}`);
         return copyOf(p);
       })
   };

@@ -89,7 +89,7 @@ describe("the Kissflow services", () => {
     const transport = createFixtureTransport(rows);
     const hydrated = await hydrate(transport, { offsetMs: clock.worldOffsetMs, cache: memoryCache() });
     const s = createKissflowServices({ transport, hydrated, clock });
-    await expect(s.promotions.approveFunds("PRM-2026-0131", { byPersonId: "ps-arjun", next: "none" })).rejects.toMatchObject({ code: "invalid_state", message: "Summer is not awaiting the funds step." });
+    await expect(s.tradeActivities.approve("PRM-2026-0131", { byPersonId: "ps-arjun" })).rejects.toMatchObject({ code: "invalid_state" });
     expect(transport.trace).toHaveLength(FLOW_LIST.length);
     // The fixture has no REST: a write the rules allow is refused with what the transport said, and nothing is kept.
     const before = s.debugWorld().activity.length;

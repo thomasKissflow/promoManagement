@@ -6,6 +6,7 @@ import { DEMO_DESIGN_NOW } from "@/seed/constants";
 import { buildSeedWorld } from "@/seed/world";
 import { createDemoServices } from "@/services/demo";
 import { inMarketNow, workspaceView } from "./workspace.logic";
+import { approveThrough } from "@/services/approvals.testkit";
 
 const NOW = DEMO_DESIGN_NOW;
 
@@ -108,9 +109,8 @@ describe("workspaceView · pipeline, in market and windows", () => {
     const RH = "PRM-2027-0007";
     const lines = await svc.promotions.lines(RH);
     await svc.promotions.updateDraft(RH, { lines: lines.map(({ mechanicId, skuId, storeId, plannedQty, unitRate, targetQty, note }) => ({ mechanicId, skuId, storeId, plannedQty, unitRate, note, targetQty: mechanicId === "mech-display" && targetQty === null ? 600 : targetQty })), agreeProposal: true }, rania);
-    await svc.promotions.submit(RH, rania);
-    await svc.promotions.approveFunds(RH, { byPersonId: "ps-arjun", note: "With the reallocation", next: "authority" });
-    await svc.promotions.approveAuthority(RH, { byPersonId: "ps-tariq" });
+    await svc.tradeActivities.submit(RH, { byPersonId: "ps-rania" });
+    await approveThrough(svc, RH, { funds: "With the reallocation" });
     expect(workspaceView(svc.debugWorld(), NOW).termsToSend.map((t) => [t.promotion.id, t.next])).toEqual([[RH, "generate"], ["PRM-2026-0161", "send"]]);
     await svc.execution.generateTerms(RH, rania);
     expect(workspaceView(svc.debugWorld(), NOW).termsToSend[0]).toMatchObject({ promotion: { id: RH }, next: "send" });
@@ -121,7 +121,7 @@ describe("workspaceView · pipeline, in market and windows", () => {
     const svc = createDemoServices({ clock: { now: () => Date.parse(NOW), worldOffsetMs: 0 }, storage: memoryStore() });
     const before = workspaceView(svc.debugWorld(), NOW);
     expect(before.sentBack).toHaveLength(1);
-    await svc.promotions.submit("PRM-2026-0156", { kind: "human", personId: "ps-omar" });
+    await svc.tradeActivities.submit("PRM-2026-0156", { byPersonId: "ps-omar" });
     expect(workspaceView(svc.debugWorld(), NOW).sentBack).toHaveLength(0);
   });
 });

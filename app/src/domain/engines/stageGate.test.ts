@@ -55,7 +55,15 @@ describe("the D62 gate: stage codes everywhere, the legacy pair in one place (D9
     const importers = all.filter((f) => /from\s+["'](?:\.\.?\/)+(?:src\/services\/)?legacyStage["']/.test(readFileSync(f, "utf8"))).map(rel).sort();
     expect(importers).toEqual([
       "scripts/kf-rebase.ts", "src/services/demo/store.ts", "src/services/demo/writes-activity.ts", "src/services/demo/writes-agents.ts", "src/services/demo/writes-deduction.ts",
-      "src/services/demo/writes-field.ts", "src/services/demo/writes-finance.ts", "src/services/demo/writes-plan.ts", "src/services/kissflow/inverse.ts"
+      "src/services/demo/writes-field.ts", "src/services/demo/writes-finance.ts", "src/services/kissflow/inverse.ts"
     ]);
+  });
+  it("no legacy write moves a trade activity (fix-1): followLegacyWrite and the legacy promotion writes are gone, and the services gate on stage codes", () => {
+    const all = [...sources(SRC), ...sources(path.join(APP, "scripts"))].filter((f) => !f.endsWith("stageGate.test.ts"));
+    expect(all.filter((f) => /\bfollowLegacyWrite\b/.test(readFileSync(f, "utf8"))).map(rel)).toEqual([]);
+    expect(all.filter((f) => /\.promotions\.(submit|approveFunds|approveAuthority|sendBack|reject|advance)\(/.test(readFileSync(f, "utf8"))).map(rel)).toEqual([]);
+    const services = sources(path.join(SRC, "services")).filter((f) => !/testkit|contract\.ts$/.test(f));
+    const gate = /\b(?:p|promo|promotion)\.(?:status\s*[!=]==\s*"(?:pending_funds|pending_authority|sent_back)"|stage\s*[!=]==\s*"(?:proposal|budget|build|approve|publish|readiness|execute|claim|settle|closed)")/;
+    expect(services.filter((f) => gate.test(readFileSync(f, "utf8"))).map(rel)).toEqual([]);
   });
 });

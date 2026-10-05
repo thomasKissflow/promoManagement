@@ -6,6 +6,7 @@ import { DEMO_DESIGN_NOW } from "@/seed/constants";
 import { buildSeedWorld } from "@/seed/world";
 import { createDemoServices, type DemoServices } from "@/services/demo";
 import { confirmQuantities, entryPlan, initialEntries, parseQty, partnerWindows, readinessWindow, recordReceipts, redispatchText, shepherdView, timeLeft, withStoreNames } from "./readiness.logic";
+import { approveThrough } from "@/services/approvals.testkit";
 
 const RH = "PRM-2027-0007";
 const rania: Actor = { kind: "human", personId: "ps-rania" };
@@ -16,11 +17,12 @@ async function ramadanAccepted(svc: DemoServices): Promise<void> {
   const lines = await svc.promotions.lines(RH);
   const fixed = lines.map(({ mechanicId, skuId, storeId, plannedQty, unitRate, targetQty, note }) => ({ mechanicId, skuId, storeId, plannedQty, unitRate, note, targetQty: mechanicId === "mech-display" && targetQty === null ? 600 : targetQty }));
   await svc.promotions.updateDraft(RH, { lines: fixed, agreeProposal: true }, rania);
-  await svc.promotions.submit(RH, rania);
-  await svc.promotions.approveFunds(RH, { byPersonId: "ps-arjun", note: "With the reallocation", next: "authority" });
-  await svc.promotions.approveAuthority(RH, { byPersonId: "ps-tariq" });
+  await svc.tradeActivities.submit(RH, { byPersonId: "ps-rania" });
+  await approveThrough(svc, RH, { funds: "With the reallocation" });
   await svc.execution.generateTerms(RH, rania);
   await svc.execution.sendTerms("TT-2027-0007", rania);
+  // Sending to a portal customer issues the agreement (TermsPanel): the activity moves on to the customer's acceptance.
+  await svc.tradeActivities.confirm(RH, { byPersonId: "ps-rania" });
   await svc.execution.acceptTerms("TT-2027-0007", { byPersonId: "ps-faisal", slotsCommitted: "Gondola end in all 14 stores from 8 Feb 2027" });
 }
 

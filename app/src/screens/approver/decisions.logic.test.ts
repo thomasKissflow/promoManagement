@@ -5,6 +5,7 @@ import { DEMO_DESIGN_NOW } from "@/seed/constants";
 import { buildSeedWorld } from "@/seed/world";
 import { createDemoServices, type DemoServices } from "@/services/demo";
 import { averageAuthorityDecisionDays, decisionQueue, decisionsView, illustrativeBrief } from "./decisions.logic";
+import { approveThrough } from "@/services/approvals.testkit";
 
 const NOW = DEMO_DESIGN_NOW;
 const RH = "PRM-2027-0007";
@@ -14,8 +15,8 @@ async function submitAndFund(svc: DemoServices): Promise<void> {
   const lines = await svc.promotions.lines(RH);
   const fixed = lines.map(({ mechanicId, skuId, storeId, plannedQty, unitRate, targetQty, note }) => ({ mechanicId, skuId, storeId, plannedQty, unitRate, note, targetQty: mechanicId === "mech-display" && targetQty === null ? 600 : targetQty }));
   await svc.promotions.updateDraft(RH, { lines: fixed, agreeProposal: true, agreedAt: "2026-09-24T00:00:00+04:00" }, rania);
-  await svc.promotions.submit(RH, rania);
-  await svc.promotions.approveFunds(RH, { byPersonId: "ps-arjun", note: "Approved with the AED 40,000 reallocation from PRM-2026-0158-L12.", next: "authority" });
+  await svc.tradeActivities.submit(RH, { byPersonId: "ps-rania" });
+  await svc.tradeActivities.approve(RH, { byPersonId: "ps-arjun", note: "Approved with the AED 40,000 reallocation from PRM-2026-0158-L12." });
 }
 
 describe("decisionQueue on the seed (the presenter jumps straight to Act 7)", () => {
@@ -74,8 +75,8 @@ describe("Act 7 at Decisions: Ramadan after the funds step", () => {
     if (d === null) throw new Error("selected");
     expect(illustrativeBrief(d.facts, d.forecast).at(-1)?.text).toBe("Hold: 3 issues would get it sent back.");
   });
-  it("approving at the authority step locks the plan and moves it to publish; the queue empties", async () => {
-    await svc.promotions.approveAuthority(RH, { byPersonId: "ps-tariq", note: null });
+  it("approving through the levels and the principal (the activity's own steps, D62) locks the plan at Approved; the queue empties", async () => {
+    await approveThrough(svc, RH);
     const after = svc.debugWorld();
     const p = after.promotions.find((x) => x.id === RH);
     expect([p?.status, p?.stage]).toEqual(["approved", "publish"]);
@@ -84,8 +85,11 @@ describe("Act 7 at Decisions: Ramadan after the funds step", () => {
     expect([v.selected?.group, v.selected?.notYours, v.selected?.facts.trail.map((t) => [t.step, t.decision, t.byName])]).toEqual([
       null,
       "Approved: there is no decision to make here.",
-      [["Funds", "Approved with note", "Arjun Menon"], ["Authority", "Approved", "Tariq Al Mansoori"]]
+      // The levels' decisions are their stamps on the activity (the spine panel); the legacy trail keeps the funds decision of record.
+      [["Funds", "Approved with note", "Arjun Menon"]]
     ]);
-    expect(averageAuthorityDecisionDays(after, "ps-tariq").count).toBe(7);
+    expect(p?.tradeActivity?.stageCode).toBe("ACT.APPROVED");
+    // The average reads the authority decisions of record in the trail; the levels' stamps on the spine do not add to it.
+    expect(averageAuthorityDecisionDays(after, "ps-tariq").count).toBe(6);
   });
 });

@@ -77,7 +77,8 @@ export function TermsPanel({ doc, step }: { doc: Doc; step: TermsStep }) {
   const generate = useWrite((s, id: string) => s.execution.generateTerms(id, actorFor(role)));
   // On the new spine, sending the terms to a portal customer is the agreement being issued (design §2.4 ACT.APPROVED):
   // the activity moves on to the customer's acceptance, as the initiator or level 1 of record (D30 in the one-account
-  // demo). A notify-only customer keeps the legacy terms acceptance until Phase 3; the stage code follows it.
+  // demo). The customer's acceptance of the terms on the portal is then that step (execution.acceptTerms moves it, D62).
+  // A notify-only customer has no acceptance step: the terms are recorded and the initiator confirms on the activity.
   const p = doc.promotion;
   const issues = p.tradeActivity?.stageCode === "ACT.APPROVED" && p.tradeActivity.customerEngagement === "portal";
   const issuer = p.tradeActivity === undefined ? p.ownerId : [p.ownerId, ...(p.tradeActivity.levels[0]?.approverIds ?? [])].includes(ROLE_PERSON[role]) ? ROLE_PERSON[role] : p.ownerId;

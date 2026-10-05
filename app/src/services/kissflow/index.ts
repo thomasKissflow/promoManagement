@@ -24,11 +24,11 @@ import { persistChange, type PersistReport } from "./writer";
 export type { Hydrated, HydrateProgress } from "./hydrate";
 export type { KfTransport, TransportStatus } from "./transport";
 
-/** Every write in the contract, by API (83): each is saved to Kissflow by writer.ts. */
+/** Every write in the contract, by API (77): each is saved to Kissflow by writer.ts. */
 export const WRITE_METHODS = {
   masters: ["update"],
   envelopes: ["createRequest", "submitRequest", "decideRequest"],
-  promotions: ["createDraft", "updateDraft", "submit", "setHold", "approveFunds", "approveAuthority", "sendBack", "reject", "advance"],
+  promotions: ["createDraft", "updateDraft", "setHold"],
   tradeActivities: [
     "create", "update", "submit", "approve", "sendBack", "escalate", "principalDecide", "confirm", "hold", "resume", "accept", "confirmReady", "withdraw", "retire",
     "submitProof", "markProofOverdue", "financeDecide", "reworkProof", "reworkMasterData", "financeReturn", "reapprove", "parkPosting", "approvePosting", "completeErp", "principalAccept",

@@ -7,6 +7,7 @@ import { buildSeedWorld } from "@/seed/world";
 import { createDemoServices, type DemoServices } from "@/services/demo";
 import { approvalsView, averageFundsDecisionDays, fundsQueue, recentFundsDecisions, suggestedFundsNote } from "./approvals.logic";
 import { fundsView, periodText, triggerPlan } from "./funds.logic";
+import { approveThrough } from "@/services/approvals.testkit";
 
 const NOW = DEMO_DESIGN_NOW;
 const RH = "PRM-2027-0007";
@@ -16,7 +17,7 @@ async function submitRamadan(svc: DemoServices): Promise<void> {
   const lines = await svc.promotions.lines(RH);
   const fixed = lines.map(({ mechanicId, skuId, storeId, plannedQty, unitRate, targetQty, note }) => ({ mechanicId, skuId, storeId, plannedQty, unitRate, note, targetQty: mechanicId === "mech-display" && targetQty === null ? 600 : targetQty }));
   await svc.promotions.updateDraft(RH, { lines: fixed, agreeProposal: true, agreedAt: "2026-09-24T00:00:00+04:00" }, rania);
-  await svc.promotions.submit(RH, rania);
+  await svc.tradeActivities.submit(RH, { byPersonId: "ps-rania" });
 }
 
 describe("fundsView · Funds control on the seed", () => {
@@ -85,7 +86,7 @@ describe("Act 7 at Funds control and Approvals, after Act 6 submits Ramadan", ()
     expect(v.alerts[1].trigger?.step).toBe("Reaches your funds step when Omar Haddad resubmits it.");
   });
   it("records the funds decision with a note and routes it to the authority step; the queue and history follow", async () => {
-    await svc.promotions.approveFunds(RH, { byPersonId: "ps-arjun", note: "Approved with the reallocation", next: "authority" });
+    await svc.tradeActivities.approve(RH, { byPersonId: "ps-arjun", note: "Approved with the reallocation" });
     const after = svc.debugWorld();
     expect(after.promotions.find((p) => p.id === RH)?.status).toBe("pending_authority");
     expect(fundsQueue(after).map((i) => i.id)).toEqual(["PRM-2026-0170", "PRM-2026-0163"]);
@@ -96,7 +97,7 @@ describe("Act 7 at Funds control and Approvals, after Act 6 submits Ramadan", ()
     expect([v.selectedId, v.facts?.promotion.status, v.facts?.trail[0].decision]).toEqual([RH, "pending_authority", "Approved with note"]);
     // The Guardian's alert stays on Ramadan while it waits on the General Manager; once approved, no plan is left to check.
     expect([fundsView(after, NOW).alerts[0].trigger?.promotion.id, fundsView(after, NOW).alerts[0].trigger?.step]).toEqual([RH, "Funds approved; with Tariq Al Mansoori at the authority step."]);
-    await svc.promotions.approveAuthority(RH, { byPersonId: "ps-tariq", note: null });
+    await approveThrough(svc, RH);
     const approved = fundsView(svc.debugWorld(), NOW).alerts[0];
     expect([approved.envelope.shortName, approved.trigger, approved.guardian]).toEqual(["Halden FY27 H1", null, null]);
   });

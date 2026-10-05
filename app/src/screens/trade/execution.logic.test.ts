@@ -11,6 +11,7 @@ import { captureInput, captureView, demoLocation, fixAtCapture, illustrativeChec
 import { ACT9_PROMOTION_ID, act9Target, runSimulation, simulationPlan } from "../shared/fieldActivity.logic";
 import { legendSentence } from "@/ui/map/storeMap.logic";
 import { executionView, storeMapPoints, storesByCity } from "./execution.logic";
+import { approveThrough } from "@/services/approvals.testkit";
 
 const RH = ACT9_PROMOTION_ID;
 const rania: Actor = { kind: "human", personId: "ps-rania" };
@@ -27,11 +28,12 @@ async function throughAct9(d: ReturnType<typeof demo>): Promise<void> {
   const lines = await d.svc.promotions.lines(RH);
   const fixed = lines.map(({ mechanicId, skuId, storeId, plannedQty, unitRate, targetQty, note }) => ({ mechanicId, skuId, storeId, plannedQty, unitRate, note, targetQty: mechanicId === "mech-display" && targetQty === null ? 600 : targetQty }));
   await d.svc.promotions.updateDraft(RH, { lines: fixed, agreeProposal: true }, rania);
-  await d.svc.promotions.submit(RH, rania);
-  await d.svc.promotions.approveFunds(RH, { byPersonId: "ps-arjun", note: "With the reallocation", next: "authority" });
-  await d.svc.promotions.approveAuthority(RH, { byPersonId: "ps-tariq" });
+  await d.svc.tradeActivities.submit(RH, { byPersonId: "ps-rania" });
+  await approveThrough(d.svc, RH, { funds: "With the reallocation" });
   await d.svc.execution.generateTerms(RH, rania);
   await d.svc.execution.sendTerms("TT-2027-0007", rania);
+  // Sending to a portal customer issues the agreement (TermsPanel): the activity moves on to the customer's acceptance.
+  await d.svc.tradeActivities.confirm(RH, { byPersonId: "ps-rania" });
   await d.svc.execution.acceptTerms("TT-2027-0007", { byPersonId: "ps-faisal", slotsCommitted: "Gondola end in all 14 stores from 8 Feb 2027" });
   const w = d.svc.debugWorld();
   const p = w.promotions.find((x) => x.id === RH);

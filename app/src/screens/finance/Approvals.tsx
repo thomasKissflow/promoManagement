@@ -236,13 +236,13 @@ function Detail({ f, a, decidedHere, write, onDecide }: { f: ApprovalFacts; a: F
 }
 
 function useFundsWrite() {
-  return useWrite(async (s, i: { id: string; kind: DecisionKind; note: string; next: "authority" | "none"; activityBy: string | null }) => {
-    // A trade activity moves on the new spine: funds review approves or sends back to the request (rebase T2.4).
-    if (i.activityBy !== null)
-      return i.kind === "send_back"
-        ? s.tradeActivities.sendBack(i.id, { byPersonId: i.activityBy, note: i.note, to: "ACT.REQ" })
-        : s.tradeActivities.approve(i.id, { byPersonId: i.activityBy, note: i.kind === "approve_with_note" ? i.note : null });
-    return i.kind === "send_back" ? s.promotions.sendBack(i.id, { byPersonId: ME, note: i.note }) : s.promotions.approveFunds(i.id, { byPersonId: ME, note: i.kind === "approve_with_note" ? i.note : null, next: i.next });
+  return useWrite(async (s, i: { id: string; kind: DecisionKind; note: string; activityBy: string | null }) => {
+    // The activity moves on its own steps: funds review approves or sends back to the request (rebase T2.4, D62). The
+    // services refuse a person who does not hold the step, with the reason.
+    const by = i.activityBy ?? ME;
+    return i.kind === "send_back"
+      ? s.tradeActivities.sendBack(i.id, { byPersonId: by, note: i.note, to: "ACT.REQ" })
+      : s.tradeActivities.approve(i.id, { byPersonId: by, note: i.kind === "approve_with_note" ? i.note : null });
   });
 }
 
@@ -313,7 +313,7 @@ export default function Approvals({ id }: { id?: string }) {
                     if (f === null) return;
                     setPinned(f.promotion.id);
                     setDecided(f.promotion.id);
-                    void write.run({ id: f.promotion.id, kind, note, next: f.authority.next, activityBy: v.activity?.acting?.personId ?? null }).catch(() => undefined);
+                    void write.run({ id: f.promotion.id, kind, note, activityBy: v.activity?.acting?.personId ?? null }).catch(() => undefined);
                   }}
                 />
               )}

@@ -322,7 +322,7 @@ describe("Budget Guardian (Rules + AI explanation): warns, holds, proposes", () 
     const hold = r.logged.find((x) => x.inputs.draft === "PRM-2026-0172");
     expect(hold).toMatchObject({ outcome: "escalated", escalatedTo: "finance", undo: { kind: "release_hold", target: { kind: "promotion", id: "PRM-2026-0172" } } });
     expect(hold?.actions[0]).toMatch(/^Held the draft: envelope at \d+% with it$/);
-    await expect(svc.promotions.submit("PRM-2026-0172", rania)).rejects.toMatchObject({ code: "invalid_state" });
+    await expect(svc.tradeActivities.submit("PRM-2026-0172", { byPersonId: "ps-rania" })).rejects.toMatchObject({ code: "invalid_state" });
     await svc.promotions.updateDraft("PRM-2026-0172", { lines: [{ mechanicId: "mech-price-off", skuId: "sku-ob-oh", storeId: null, plannedQty: 10_000, unitRate: 12, targetQty: null, note: null }] }, rania);
     const again = await runAgent("budget_guardian", svc, clock);
     expect(again.logged.find((x) => x.inputs.draft === "PRM-2026-0172")?.actions.at(-1)).toBe("Released the hold: the plan is back under the hold share");

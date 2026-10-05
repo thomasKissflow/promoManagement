@@ -6,6 +6,7 @@ import { buildSeedWorld } from "@/seed/world";
 import { createDemoServices, type DemoServices } from "@/services/demo";
 import { promotionStatusLabel } from "./labels";
 import { ltr, partnerTermsView, proposedSlots, termsDocument, termsStep } from "./terms.logic";
+import { approveThrough } from "@/services/approvals.testkit";
 
 const RH = "PRM-2027-0007";
 const rania: Actor = { kind: "human", personId: "ps-rania" };
@@ -15,9 +16,8 @@ async function ramadanAtPublish(svc: DemoServices): Promise<void> {
   const lines = await svc.promotions.lines(RH);
   const fixed = lines.map(({ mechanicId, skuId, storeId, plannedQty, unitRate, targetQty, note }) => ({ mechanicId, skuId, storeId, plannedQty, unitRate, note, targetQty: mechanicId === "mech-display" && targetQty === null ? 600 : targetQty }));
   await svc.promotions.updateDraft(RH, { lines: fixed, agreeProposal: true }, rania);
-  await svc.promotions.submit(RH, rania);
-  await svc.promotions.approveFunds(RH, { byPersonId: "ps-arjun", note: "Approved with the AED 40,000 reallocation from PRM-2026-0158-L12.", next: "authority" });
-  await svc.promotions.approveAuthority(RH, { byPersonId: "ps-tariq" });
+  await svc.tradeActivities.submit(RH, { byPersonId: "ps-rania" });
+  await approveThrough(svc, RH, { funds: "Approved with the AED 40,000 reallocation from PRM-2026-0158-L12." });
 }
 
 describe("trade terms on the seed", () => {
@@ -81,6 +81,8 @@ describe("Act 8 · trade terms for Ramadan Hydration 2027 (carry R-3)", () => {
     expect(termsStep(svc.debugWorld(), RH)).toMatchObject({ kind: "send", note: "Generated 24 Sep 2026, 09:00. Check the document, then send it to Faisal Qureshi at Palmgate Hypermarkets." });
     expect(partnerTermsView(svc.debugWorld(), "rp-palmgate").items.some((i) => i.terms.id === "TT-2027-0007")).toBe(false);
     await svc.execution.sendTerms("TT-2027-0007", rania);
+    // Sending to a portal customer issues the agreement (TermsPanel): the activity moves on to the customer's acceptance.
+    await svc.tradeActivities.confirm(RH, { byPersonId: "ps-rania" });
     const sent = partnerTermsView(svc.debugWorld(), "rp-palmgate");
     expect([sent.selectedId, sent.toAccept, sent.selected?.status]).toEqual(["TT-2027-0007", 2, "sent"]);
     expect(sent.selected?.clauses.find((c) => c.key === "acceptance")?.en.text).toBe("Sent on 24 Sep 2026; awaiting acceptance by Palmgate Hypermarkets.");

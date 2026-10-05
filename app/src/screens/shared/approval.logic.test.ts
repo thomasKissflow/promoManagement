@@ -17,7 +17,7 @@ async function submitRamadan(svc: DemoServices): Promise<void> {
   const lines = await svc.promotions.lines(RH);
   const fixed = lines.map(({ mechanicId, skuId, storeId, plannedQty, unitRate, targetQty, note }) => ({ mechanicId, skuId, storeId, plannedQty, unitRate, note, targetQty: mechanicId === "mech-display" && targetQty === null ? 600 : targetQty }));
   await svc.promotions.updateDraft(RH, { lines: fixed, agreeProposal: true, agreedAt: "2026-09-24T00:00:00+04:00" }, rania);
-  await svc.promotions.submit(RH, rania);
+  await svc.tradeActivities.submit(RH, { byPersonId: "ps-rania" });
 }
 
 function facts(w: Parameters<typeof approvalFacts>[0], id = RH): ApprovalFacts {

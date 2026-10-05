@@ -1,17 +1,16 @@
-// The legacy stage and status, kept as a projection of the stage code in ONE place (rebase D62, amended by D95,
-// Proposed). No screen, engine or agent reads Promotion.stage / Promotion.status any more: they read the stage code
-// through engines/stagePredicates.ts. What still needs the legacy pair, and why:
+// The legacy stage and status, kept as a read-only projection of the stage code in ONE place (rebase D62, amended by
+// D95 and fix-1, Proposed). No screen, engine, agent, service gate or writer reads Promotion.stage / Promotion.status:
+// they read the stage code through engines/stagePredicates.ts. The pair is only computed here and stored beside the code:
 //   1. services/demo/store.ts keepStagesInStep: after every write that touched promotions (both stores), the pair is
-//      projected from the code, so the legacy write paths below and the Kissflow writer see a consistent record.
-//   2. The legacy write paths (writes-plan submit/approveFunds/approveAuthority/sendBack/reject/advance, writes-field
-//      acceptTerms, writes-agents undo of a draft) still run on trade activities in the contract suites and in the live
-//      Kissflow contract (kissflow/contract.ts, applied by the controller): followLegacyWrite moves the stage code with them.
-//   3. The Kissflow legacy-row reader (kissflow/inverse.ts) fills the pair for a live row from its stage code.
-//   4. kissflow/forward.ts derives a few legacy-era fields from the pair (reached "build" / "readiness"), and
-//      scripts/kf-rebase.ts writes the pair Kissflow's legacy fields still hold at a hop.
-// Nothing here gates a new-spine write. Pure.
+//      projected from the code (projectLegacy).
+//   2. enterStage below: a services move sets the code, and the pair follows at once.
+//   3. The Kissflow legacy-row reader (kissflow/inverse.ts) fills the pair for a live row from its stage code, and
+//      scripts/kf-rebase.ts writes the pair Kissflow's legacy fields still hold at a hop (legacyPairFor).
+// No legacy write moves a trade activity any more: the legacy submit / funds / authority / send-back / reject / advance
+// writes are gone from the services (fix-1), the terms acceptance records the terms without moving the activity, and an
+// agent's undo of a draft cancels it by its stage code. Pure.
 import { enterStage as enterStageCode } from "@/domain/engines";
-import { APPROVAL_LEVELS, LEVEL_STAGE_CODES, type ActivityStageCode, type IsoDateTime, type Promotion, type PromotionStage, type PromotionStatus, type TradeActivity, type TradeActivityFields } from "@/domain/types";
+import type { ActivityStageCode, IsoDateTime, Promotion, PromotionStage, PromotionStatus, TradeActivity } from "@/domain/types";
 
 export interface LegacyPair {
   stage: PromotionStage;
@@ -54,8 +53,9 @@ const LEGACY_ALLOWED: Record<ActivityStageCode, LegacyAllowed> = {
   // A cancellation in approval: the activity is still live for the legacy screens.
   "ACT.CXL_FIN": { statuses: ["approved"], stages: ["execute", "publish", "readiness", "claim", "settle", "review"] },
   "ACT.CXL_L3": { statuses: ["approved"], stages: ["execute", "publish", "readiness", "claim", "settle", "review"] },
-  // Ends natively Rejected (P7): the legacy screens read it as off, at whatever stage it stopped.
-  "ACT.CANCELLED": { statuses: ["rejected", "withdrawn"], stages: ALL_STAGES }
+  // Off, at whatever stage it stopped. Before approval a cancellation is a withdraw (D51; Reject is hidden on business
+  // steps, P7), so the projection reads Withdrawn unless the record already says Rejected (a seed row from before).
+  "ACT.CANCELLED": { statuses: ["withdrawn", "rejected"], stages: ALL_STAGES }
 };
 
 /**
@@ -87,49 +87,6 @@ export function projectLegacy(p: Promotion): void {
   const next = legacyPairFor(p.tradeActivity.stageCode, { stage: p.stage, status: p.status }, { sendBackCount: p.tradeActivity.sendBackCount });
   p.stage = next.stage;
   p.status = next.status;
-}
-
-const firstLevelThatRuns = (ta: TradeActivityFields): ActivityStageCode | null => {
-  const l = APPROVAL_LEVELS.find((n) => (ta.levels[n - 1]?.approverIds.length ?? 0) > 0);
-  return l === undefined ? null : LEVEL_STAGE_CODES[l].primary;
-};
-
-/**
- * A legacy write moved the legacy pair of a trade activity: the stage code follows (mutates), so the Kissflow writer walks
- * the native graph to the matching step. Pending authority is the first level that runs; a legacy readiness or review
- * turns the matching checkpoint on. Returns the new code, or null when the record already agrees with its code.
- */
-export function followLegacyWrite(p: Promotion, at: IsoDateTime): ActivityStageCode | null {
-  if (p.tradeActivity === undefined || pairAgrees(p)) return null;
-  const ta = p.tradeActivity;
-  let code: ActivityStageCode;
-  switch (p.status) {
-    case "draft":
-    case "sent_back":
-      code = "ACT.REQ";
-      break;
-    case "pending_funds":
-      code = "ACT.FUNDS";
-      break;
-    case "pending_authority":
-      code = firstLevelThatRuns(ta) ?? "ACT.L1";
-      break;
-    case "rejected":
-    case "withdrawn":
-      code = "ACT.CANCELLED";
-      break;
-    case "closed":
-      code = "ACT.DONE";
-      break;
-    case "approved":
-      code = p.stage === "readiness" ? "ACT.READY" : p.stage === "review" ? "ACT.REVIEW" : p.stage === "execute" || p.stage === "claim" || p.stage === "settle" ? "ACT.EXEC" : "ACT.APPROVED";
-      break;
-  }
-  if (code === "ACT.READY") ta.readinessRequired = true;
-  if (code === "ACT.REVIEW") ta.reviewRequired = true;
-  ta.stageCode = code;
-  ta.stageEnteredAt = at;
-  return code;
 }
 
 /**

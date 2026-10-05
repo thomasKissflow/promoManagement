@@ -10,7 +10,7 @@
 // export-seed.mjs computed them for the seed. They are marked `derived`: when a process step does not let one be
 // written, it is left for the step that does (seeding's accepted step-scope drops), never refused.
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { authorityForPromotion, claimPackFigures, envelopePosition, executionStatus, matchClaimLine, thresholdsFromPolicy, upliftReview } from "@/domain/engines";
+import { activityGroup, authorityForPromotion, claimPackFigures, envelopePosition, executionStatus, hasApproval, matchClaimLine, pendingStep, planStanding, thresholdsFromPolicy, upliftReview } from "@/domain/engines";
 import type { CollectionKey, World } from "@/domain/types";
 import { shiftWorld } from "@/seed/shift";
 import { stepByCode } from "./blueprint";
@@ -207,7 +207,17 @@ function recipientLabel(x: Rec): string {
 const sum = (xs: unknown[]): number => xs.reduce<number>((a, b) => a + (Number(b) || 0), 0);
 const actorName = (a: Rec, c: View): string | undefined => (a?.kind === "human" ? c.get("people", a.personId)?.name : a?.kind === "agent" ? (V.agent as Rec)[a.agent] : undefined);
 const STAGE_ORDER = ["proposal", "budget", "build", "approve", "publish", "readiness", "execute", "claim", "settle", "review", "closed"];
-const reached = (p: Rec, stage: string) => STAGE_ORDER.indexOf(p.stage) >= STAGE_ORDER.indexOf(stage);
+/**
+ * How far a plan has come, for the legacy-era derived fields (authority from "build", execution figures from
+ * "readiness"). A trade activity reads its stage code (D62, fix-1): build once submitted (anything but a draft never
+ * sent), readiness from Store readiness on (in market and after). Only a record with no trade-activity fields reads its stored stage.
+ */
+const reached = (p: Rec, stage: "build" | "readiness"): boolean => {
+  if (p.tradeActivity === undefined) return STAGE_ORDER.indexOf(p.stage) >= STAGE_ORDER.indexOf(stage);
+  if (stage === "build") return planStanding(p) !== "draft";
+  const g = activityGroup(p);
+  return p.tradeActivity.stageCode === "ACT.READY" || g === "in_market" || g === "finance" || g === "posting" || g === "principal_acceptance" || g === "review" || g === "closed";
+};
 const lastIssue = (v: Rec) => [...(v.updates ?? [])].reverse().find((u: Rec) => u.issue)?.issue;
 const termsOf = (pid: string, c: View) => c.all("tradeTerms").find((t: Rec) => t.promotionId === pid);
 const paymentOf = (packId: string, c: View) => c.all("paymentConfirmations").find((p: Rec) => p.claimPackId === packId);
@@ -570,8 +580,9 @@ const MAP: Partial<Record<CollectionKey | "requestedEnvelopes" | "claimDocuments
     fields: {
       Envelope_Title: text("name"), Envelope_Reference: text("id"), Principal: ref("principal", "principalId"), Trade_Budget: ref("tradeBudget", "tradeBudgetId"), Period_Start: date("periodStart"), Period_End: date("periodEnd"),
       Envelope_Status: list("status", V.envelopeStatus), Support_Rate_Pct: pct("supportRatePct"), Envelope_Cap: aed("cap"),
-      Approved_Commitments: derived(aed((r, c) => sum(c.all("promotions").filter((p: Rec) => p.envelopeId === r.id && (p.status === "approved" || p.status === "closed")).map((p: Rec) => p.plannedSpend)))),
-      Pending_Commitments: derived(aed((r, c) => sum(c.all("promotions").filter((p: Rec) => p.envelopeId === r.id && (p.status === "pending_funds" || p.status === "pending_authority")).map((p: Rec) => p.plannedSpend)))),
+      // From the stage code (stagePredicates, D62): approved or completed; and waiting on funds review or a level.
+      Approved_Commitments: derived(aed((r, c) => sum(c.all("promotions").filter((p: Rec) => p.envelopeId === r.id && hasApproval(p)).map((p: Rec) => p.plannedSpend)))),
+      Pending_Commitments: derived(aed((r, c) => sum(c.all("promotions").filter((p: Rec) => p.envelopeId === r.id && pendingStep(p) !== null).map((p: Rec) => p.plannedSpend)))),
       Claimed_Amount: derived(aed((r, c) => c.d.envelope(r.id)?.claimed)), Settled_Amount: derived(aed((r, c) => c.d.envelope(r.id)?.settled)),
       Budget_Guard_State: derived(list((r, c) => c.d.envelope(r.id)?.tone, { normal: "OK", attention: "Warning", critical: "Hold" })),
       Categories_Covered: text((r, c) => r.categoryIds.map((id: string) => c.get("categories", id)?.name).join(", ")), Expected_Reporting: text((r) => (V.cadence as Rec)[r.reportingCadence]),

@@ -7,6 +7,7 @@ import { resolveProposal } from "../claims/disputeRecord.logic";
 import { disputeView } from "../shared/disputeView.logic";
 import { middayOn, replyReady, replySummary, sendReply, type Reply } from "./response.logic";
 import { partnerDisputes, retailDeskView } from "./retail.logic";
+import { approveThrough } from "@/services/approvals.testkit";
 
 const mariam = { kind: "human" as const, personId: "ps-mariam" };
 const faisal = { kind: "human" as const, personId: "ps-faisal" };
@@ -83,9 +84,8 @@ describe("Act 8 on Faisal's desk: the Deadline Shepherd's countdown and reminder
     const RH = "PRM-2027-0007";
     const lines = await svc.promotions.lines(RH);
     await svc.promotions.updateDraft(RH, { lines: lines.map(({ mechanicId, skuId, storeId, plannedQty, unitRate, targetQty, note }) => ({ mechanicId, skuId, storeId, plannedQty, unitRate, note, targetQty: mechanicId === "mech-display" && targetQty === null ? 600 : targetQty })), agreeProposal: true }, rania);
-    await svc.promotions.submit(RH, rania);
-    await svc.promotions.approveFunds(RH, { byPersonId: "ps-arjun", note: "With the reallocation", next: "authority" });
-    await svc.promotions.approveAuthority(RH, { byPersonId: "ps-tariq" });
+    await svc.tradeActivities.submit(RH, { byPersonId: "ps-rania" });
+    await approveThrough(svc, RH, { funds: "With the reallocation" });
     await svc.execution.generateTerms(RH, rania);
     await svc.execution.sendTerms("TT-2027-0007", rania);
     expect(retailDeskView(svc.debugWorld(), DEMO_DESIGN_NOW, "rp-palmgate").termsToAccept.map((t) => t.id)).toEqual(["TT-2027-0007", "TT-2026-0152"]);

@@ -16,21 +16,24 @@ describe("the kf:contract run, on the simulated Kissflow", () => {
     expect(run.results.filter((r) => r.outcome !== "ok").map((r) => `${r.write}: ${r.detail}`)).toEqual([]);
     expect(run.leakedIntoWorld).toEqual([]);
     // Rebase T2.3: on the trade-activity graph a never-submitted draft stays a draft, re-titled [RETIRED] (Kissflow ends a
-    // draft only by deleting it); the [TEST] activity left in execution is cancelled through the cancellation branch and
-    // rejected at Cancelled, the one step where Reject is shown (P7).
+    // draft only by deleting it); the [TEST] activities left in execution (P1 since fix-1, and A1) are cancelled through
+    // the cancellation branch and rejected at Cancelled, the one step where Reject is shown (P7).
     expect(run.rejected.map((r) => r.replace(/PRM-\d{4}-\d{4}/, "PRM"))).toEqual([
+      "PG Promotion PRM (cancelled from Execution and rejected at Cancelled)",
       "PG Promotion PRM: left as a [TEST] draft (Kissflow ends a draft only by deleting it)",
       "PG Promotion PRM (cancelled from Execution and rejected at Cancelled)",
       "PG Promotion PRM: left as a [TEST] draft (Kissflow ends a draft only by deleting it)"
     ]);
     expect(run.results.find((r) => r.write === "tradeActivities.approve (P10 step permissions)")?.detail).toMatch(/^refused at ACT\.L2: 400 KISSFLOW_ERROR_050313 .*Objective/);
     expect(fake.calls.every((c) => c.method !== ("DELETE" as never))).toBe(true);
+    // P1 walked approval, the terms (accepted at the customer's acceptance step), readiness and execution on its own steps
+    // (fix-1: no legacy advance), so the run ends it like A1: cancelled from Execution.
     const p1 = fake.rows("promotion").find((r) => String(r.Promotion_Title).startsWith("[TEST] Contract promotion "));
-    expect(p1).toMatchObject({ _status: "Completed" });
+    expect(p1).toMatchObject({ _status: "Rejected", Activity_Cancelled: "Yes", Terms_Accepted_On: expect.any(String) });
     // The agent's discarded draft stays a draft in Kissflow, re-titled [RETIRED], never deleted.
     expect(fake.rows("promotion").find((r) => String(r.Promotion_Title).startsWith("[RETIRED] [TEST] Contract draft to discard"))).toMatchObject({ _status: "Draft" });
-    // A legacy reject at funds review is the initiator's withdraw on the trade-activity graph, with the note as { Note }.
-    expect(fake.rows("promotion").find((r) => String(r.Promotion_Title).startsWith("[TEST] Contract promotion to reject"))).toMatchObject({ _status: "Withdrawn", _note: [{ Note: "[TEST] rejected by the contract run", Type: "withdraw" }] });
+    // P3 is withdrawn by its initiator at its first approval step, with the note as { Note } (Reject is hidden there, P7).
+    expect(fake.rows("promotion").find((r) => String(r.Promotion_Title).startsWith("[TEST] Contract promotion to reject"))).toMatchObject({ _status: "Withdrawn", _note: [{ Note: "[TEST] withdrawn by the contract run", Type: "withdraw" }] });
     expect(fake.rows("promotion").find((r) => String(r.Promotion_Title).startsWith("[TEST] Contract activity to withdraw"))).toMatchObject({ _status: "Withdrawn", _note: [{ Note: "[TEST] withdrawn by the contract run", Type: "withdraw" }] });
     expect(fake.rows("promotion").find((r) => String(r.Promotion_Title).startsWith("[TEST] Contract activity "))).toMatchObject({ _status: "Rejected", Activity_Cancelled: "Yes" });
     // Phase 3 (T3.3): A4 walks proof, the deduction link, finance review with parallel arms and re-approval, posting

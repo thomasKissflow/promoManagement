@@ -557,39 +557,9 @@ function ActivitySubmit({ v }: { v: BuilderView }) {
 }
 
 function Submit({ v }: { v: BuilderView }) {
-  const r = v.review;
-  const write = useWrite((s, _: void) => s.promotions.submit(v.promotion.id, actorFor("trade")));
-  if (r.activity !== null) return <ActivitySubmit v={v} />;
-  if (r.submitted) {
-    const funds = r.route.find((s) => s.key === "funds");
-    const authority = r.route.find((s) => s.key === "authority");
-    return (
-      <section aria-label="Submitted" className="space-y-2 rounded-panel border border-proof/30 bg-proof-soft p-4 text-sm">
-        <p className="flex items-center gap-2 text-md font-semibold text-proof">
-          <CircleCheck className="size-5" aria-hidden /> Sent to funds approval
-        </p>
-        <p>
-          {v.promotion.name} is {v.statusLabel.toLowerCase()} at {formatAed(v.promotion.plannedSpend)}, committed to {v.envelopeName}. {funds?.person ?? "Commercial Finance"} decides the funds step
-          {authority !== undefined ? `, then ${authority.person} at authority level ${r.authority.requiredLevel}, ${r.authority.approverTitle ?? "General Manager"}: ${authority.why.replace(/, so .*$/, "")}` : ""}.
-        </p>
-        <div className="flex flex-wrap items-center gap-2">
-          <ButtonLink to={promotionLink(v.promotion.id)}>Open in Promotion 360</ButtonLink>
-          <SavedNote saved={write.saved} error={null} />
-        </div>
-      </section>
-    );
-  }
-  return (
-    <section aria-label="Submit" className="space-y-2 rounded-panel border border-border p-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <Button variant="primary" icon={<Send aria-hidden />} disabled={!r.canSubmit || !v.editable} loading={write.pending} onClick={() => void write.run(undefined).catch(() => undefined)}>
-          Submit for funds approval · {formatAed(v.promotion.plannedSpend)}
-        </Button>
-        <SavedNote saved={write.saved} error={write.error} />
-      </div>
-      <p className="text-sm text-muted">{r.canSubmit ? `Submitting commits ${formatAed(v.promotion.plannedSpend)} to ${v.envelopeName} and sends the plan to Commercial Finance.` : `Fix the ${r.blocking} blocking ${r.blocking === 1 ? "issue" : "issues"} first: the bounce check says it would be sent back.`}</p>
-    </section>
-  );
+  if (v.review.activity !== null) return <ActivitySubmit v={v} />;
+  // A record with no trade-activity fields is from before the rebase: it is read-only on the new graph (D62).
+  return <p className="rounded-panel border border-border p-4 text-sm text-muted">{v.promotion.name} is a record from before the rebase: it is read-only, so there is nothing to submit.</p>;
 }
 
 export function ReviewStep({ v, asOf }: { v: BuilderView; asOf: string }) {

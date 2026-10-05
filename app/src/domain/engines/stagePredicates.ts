@@ -1,6 +1,6 @@
 // Stage-code predicates (rebase D62, checklist §5): every screen the Phase 3 claims area rebuilds reads where a trade
 // activity stands from its stage code and PG Stage Map, never from the legacy stage and status (services/legacyStage.ts
-// keeps that pair as a projection for the legacy write paths and Kissflow only, D95). The spine itself (request → completed) comes from the stage map rows' `spineStage` (screens/shared spineOf);
+// keeps that pair as a read-only projection for Kissflow only, D95 and fix-1). The spine itself (request → completed) comes from the stage map rows' `spineStage` (screens/shared spineOf);
 // the predicates below are the few groupings the money screens ask for. Pure.
 import type { ActivityStageCode, Promotion, TradeActivity } from "@/domain/types";
 import { isRetiredActivity, isTradeActivity } from "./activity";

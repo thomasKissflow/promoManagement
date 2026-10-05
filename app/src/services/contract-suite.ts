@@ -9,6 +9,7 @@ import { DEMO_DESIGN_NOW } from "@/seed/constants";
 import { integrityErrors } from "@/seed/integrity";
 import { ServiceError, SUPPORTED_UNDO_KINDS } from "./contracts";
 import type { ServicesFactory, TestServices } from "./factories";
+import { approveThrough } from "./approvals.testkit";
 
 const rania: Actor = { kind: "human", personId: "ps-rania" };
 const mariam: Actor = { kind: "human", personId: "ps-mariam" };
@@ -50,16 +51,15 @@ describe(`${f.name} services: promotions`, () => {
     await refusedWith(svc.promotions.createDraft({ ...input, brandId: "br-orchard-bars" }, rania), "invalid_input");
     intact(svc);
   });
-  it("runs Act 7 on Ramadan Hydration: edit, submit, funds step, authority step, then the plan is locked (BR4)", async () => {
+  it("runs Act 7 on Ramadan Hydration on its own steps: edit, submit, funds review with a note, the levels and the principal, then the plan is locked (BR4, D62)", async () => {
     const svc = make();
     const rh = await svc.promotions.updateDraft("PRM-2027-0007", { partnerCommitment: "14 gondola ends", agreeProposal: true }, rania);
-    expect(rh.stage).toBe("budget");
-    const submitted = await svc.promotions.submit("PRM-2027-0007", rania);
-    expect(submitted).toMatchObject({ status: "pending_funds", stage: "approve", requestedSpend: 610_000 });
-    await svc.promotions.approveFunds("PRM-2027-0007", { byPersonId: "ps-arjun", note: "Within envelope after reallocation", next: "authority" });
-    const approved = await svc.promotions.approveAuthority("PRM-2027-0007", { byPersonId: "ps-tariq", note: "Approve with note" });
-    expect(approved).toMatchObject({ status: "approved", stage: "publish" });
-    expect(approved.approvals.map((a) => [a.step, a.decision, a.byId])).toEqual([["funds", "approved_with_note", "ps-arjun"], ["authority", "approved_with_note", "ps-tariq"]]);
+    expect(rh.proposalAgreedAt).toBe(DEMO_DESIGN_NOW);
+    const submitted = await svc.tradeActivities.submit("PRM-2027-0007", { byPersonId: "ps-rania" });
+    expect(submitted).toMatchObject({ requestedSpend: 610_000, tradeActivity: { stageCode: "ACT.FUNDS" } });
+    const approved = await approveThrough(svc, "PRM-2027-0007", { funds: "Within envelope after reallocation" });
+    expect(approved.tradeActivity.stageCode).toBe("ACT.APPROVED");
+    expect(approved.approvals[0]).toMatchObject({ step: "funds", decision: "approved_with_note", byId: "ps-arjun", note: "Within envelope after reallocation" });
     await refusedWith(svc.promotions.updateDraft("PRM-2027-0007", { name: "late change" }, rania), "invalid_state");
     intact(svc);
   });
@@ -69,7 +69,7 @@ describe(`${f.name} services: promotions`, () => {
     await expect(svc.promotions.updateDraft("PRM-2027-0007", { agreeProposal: true, agreedAt: "2026-09-25T00:00:00+04:00" }, rania)).rejects.toMatchObject({ code: "invalid_input", message: "The agreement date cannot be in the future." });
     expect((await svc.promotions.get("PRM-2027-0007"))?.proposalAgreedAt).toBeNull();
     const p = await svc.promotions.updateDraft("PRM-2027-0007", { agreeProposal: true, agreedAt: "2026-09-22T00:00:00+04:00" }, rania);
-    expect([p.proposalAgreedAt, p.stage]).toEqual(["2026-09-22T00:00:00+04:00", "budget"]);
+    expect([p.proposalAgreedAt, p.tradeActivity?.stageCode]).toEqual(["2026-09-22T00:00:00+04:00", "ACT.REQ"]);
     intact(svc);
   });
   it("rebuilds replaced lines: doubling quantities doubles line and promotion spend, ids restart at L1", async () => {
@@ -89,17 +89,17 @@ describe(`${f.name} services: promotions`, () => {
     await expect(svc.promotions.updateDraft("PRM-2026-0172", { start: "2027-02-10" }, rania)).rejects.toMatchObject({ code: "invalid_input", message: "The start date must be a Dubai date and time such as 2026-07-01T00:00:00+04:00." });
     intact(svc);
   });
-  it("replaces draft lines, sends back, rejects and advances only forward", async () => {
+  it("replaces draft lines; a send-back and a resubmit count a revision; review closes only at review (on the activity's own steps, D62)", async () => {
     const svc = make();
     const p = await svc.promotions.updateDraft("PRM-2026-0172", { lines: [{ mechanicId: "mech-display", skuId: null, storeId: "st-pg-al-barsha", plannedQty: 4, unitRate: 5_000, targetQty: 1_200, note: null }] }, rania);
     expect([p.plannedSpend, (await svc.promotions.lines("PRM-2026-0172")).length]).toEqual([20_000, 1]);
-    expect((await svc.promotions.sendBack("PRM-2026-0170", { byPersonId: "ps-arjun", note: "Trim the flyer" })).status).toBe("sent_back");
-    expect((await svc.promotions.submit("PRM-2026-0170", rania)).revision).toBe(1);
-    expect((await svc.promotions.submit("PRM-2026-0174", rania)).revision).toBe(0);
-    expect((await svc.promotions.reject("PRM-2026-0166", { byPersonId: "ps-tariq", note: "Overlaps the Ramadan plan" })).status).toBe("rejected");
-    await refusedWith(svc.promotions.sendBack("PRM-2026-0163", { byPersonId: "ps-arjun", note: " " }), "invalid_input");
-    expect((await svc.promotions.advance("PRM-2026-0137", "closed", rania)).status).toBe("closed");
-    await refusedWith(svc.promotions.advance("PRM-2026-0149", "publish", rania), "invalid_state");
+    const back = await svc.tradeActivities.sendBack("PRM-2026-0170", { byPersonId: "ps-arjun", note: "Trim the flyer", to: "ACT.REQ" });
+    expect([back.tradeActivity.stageCode, back.tradeActivity.sendBackCount, back.status]).toEqual(["ACT.REQ", 1, "sent_back"]);
+    expect((await svc.tradeActivities.submit("PRM-2026-0170", { byPersonId: "ps-omar" })).revision).toBe(1);
+    expect((await svc.tradeActivities.submit("PRM-2026-0174", { byPersonId: "ps-rania" })).revision).toBe(0);
+    await refusedWith(svc.tradeActivities.sendBack("PRM-2026-0163", { byPersonId: "ps-arjun", note: " ", to: "ACT.REQ" }), "invalid_input");
+    expect((await svc.tradeActivities.closeReview("PRM-2026-0137", { byPersonId: "ps-rania" })).status).toBe("closed");
+    await refusedWith(svc.tradeActivities.closeReview("PRM-2026-0149", { byPersonId: "ps-rania" }), "invalid_state");
     intact(svc);
   });
 });
@@ -207,9 +207,8 @@ describe(`${f.name} services: Act 8 terms and readiness on Ramadan Hydration 202
     const lines = await svc.promotions.lines(RH);
     const fixed = lines.map(({ mechanicId, skuId, storeId, plannedQty, unitRate, targetQty, note }) => ({ mechanicId, skuId, storeId, plannedQty, unitRate, note, targetQty: mechanicId === "mech-display" && targetQty === null ? 600 : targetQty }));
     await svc.promotions.updateDraft(RH, { lines: fixed, agreeProposal: true }, rania);
-    await svc.promotions.submit(RH, rania);
-    await svc.promotions.approveFunds(RH, { byPersonId: "ps-arjun", note: "With the reallocation", next: "authority" });
-    await svc.promotions.approveAuthority(RH, { byPersonId: "ps-tariq" });
+    await svc.tradeActivities.submit(RH, { byPersonId: "ps-rania" });
+    await approveThrough(svc, RH, { funds: "With the reallocation" });
   }
   it("generates the bilingual terms, sends them, and acceptance schedules the plan and opens readiness for 14 stores, 2 short of ERP stock", async () => {
     const svc = make();
@@ -220,19 +219,22 @@ describe(`${f.name} services: Act 8 terms and readiness on Ramadan Hydration 202
     await refusedWith(svc.execution.generateTerms(RH, rania), "invalid_state");
     await refusedWith(svc.execution.acceptTerms(draft.id, { byPersonId: "ps-faisal", slotsCommitted: "Gondola ends" }), "invalid_state");
     expect(await svc.execution.sendTerms(draft.id, rania)).toMatchObject({ status: "sent", sentAt: DEMO_DESIGN_NOW });
-    expect((await svc.promotions.get(RH))?.stage).toBe("publish");
+    expect((await svc.promotions.get(RH))?.tradeActivity?.stageCode).toBe("ACT.APPROVED");
+    // Sending to a portal customer issues the agreement (TermsPanel): the activity moves on to the customer's acceptance.
+    expect((await svc.tradeActivities.confirm(RH, { byPersonId: "ps-rania" })).tradeActivity.stageCode).toBe("ACT.ACCEPT");
     await refusedWith(svc.execution.sendTerms(draft.id, rania), "invalid_state");
     await refusedWith(svc.execution.acceptTerms(draft.id, { byPersonId: "ps-faisal", slotsCommitted: "  " }), "invalid_input");
     const accepted = await svc.execution.acceptTerms(draft.id, { byPersonId: "ps-faisal", slotsCommitted: " Gondola end in all 14 stores from 8 Feb 2027 " });
     expect(accepted).toMatchObject({ status: "accepted", acceptedById: "ps-faisal", slotsCommitted: "Gondola end in all 14 stores from 8 Feb 2027", erpOrderRef: "SO-2027-0007" });
-    expect(await svc.promotions.get(RH)).toMatchObject({ stage: "readiness", status: "approved", partnerCommitment: "Gondola end in all 14 stores from 8 Feb 2027" });
+    // Faisal holds the customer's acceptance, so accepting the terms is that step (no legacy move, D62/fix-1): on to readiness.
+    expect(await svc.promotions.get(RH)).toMatchObject({ tradeActivity: { stageCode: "ACT.READY" }, partnerCommitment: "Gondola end in all 14 stores from 8 Feb 2027" });
     const rows = await svc.execution.readiness({ promotionId: RH });
     expect(rows).toHaveLength(14);
     expect(new Set(rows.map((r) => r.confirmBy))).toEqual(new Set(["2026-09-27T18:00:00+04:00"]));
     expect(rows.every((r) => r.checkedAt === DEMO_DESIGN_NOW && r.confirmedQty === null && r.receivedQty === null)).toBe(true);
     expect(rows.find((r) => r.id === "RD-2027-0007-marina")).toMatchObject({ plannedQty: 1_200, erpStockQty: 1_610 });
     expect(rows.filter((r) => r.erpStockQty < r.plannedQty).map((r) => [r.storeId, r.plannedQty, r.erpStockQty])).toEqual([["st-pg-al-ain", 600, 444], ["st-pg-rak", 600, 468]]);
-    expect((await svc.activity.list({ limit: 1 }))[0].summary).toBe("Accepted terms for Ramadan Hydration 2027; order SO-2027-0007 recorded to the simulated ERP; store quantities for 14 stores open for confirmation");
+    expect((await svc.activity.list({ limit: 1 }))[0].summary).toBe("Accepted terms for Ramadan Hydration 2027; order SO-2027-0007 recorded to the simulated ERP; store quantities for 14 stores open for confirmation; the customer's acceptance: now at Readiness");
     intact(svc);
   });
   it("confirms quantities until the deadline, records a receipt 24 cases short with a re-dispatch, and refuses at 18:00 on 27 Sep", async () => {
@@ -240,6 +242,7 @@ describe(`${f.name} services: Act 8 terms and readiness on Ramadan Hydration 202
     await atPublish(svc);
     await svc.execution.generateTerms(RH, rania);
     await svc.execution.sendTerms("TT-2027-0007", rania);
+    await svc.tradeActivities.confirm(RH, { byPersonId: "ps-rania" });
     await svc.execution.acceptTerms("TT-2027-0007", { byPersonId: "ps-faisal", slotsCommitted: "Gondola ends" });
     await svc.execution.confirmReadiness("RD-2027-0007-deira", { byPersonId: "ps-faisal", confirmedQty: 1_200 });
     const short = await svc.execution.recordReceipt("RD-2027-0007-deira", { byPersonId: "ps-faisal", receivedQty: 1_176 });
@@ -660,13 +663,13 @@ describe(`${f.name} services: claim packs, learning, agents, activity`, () => {
     const guardian: Actor = { kind: "agent", agent: "budget_guardian" };
     const held = await svc.promotions.setHold("PRM-2026-0172", { hold: true, reason: "This plan takes the envelope to 104% of its cap.", by: guardian });
     expect(held.hold).toEqual({ at: DEMO_DESIGN_NOW, by: guardian, reason: "This plan takes the envelope to 104% of its cap." });
-    await expect(svc.promotions.submit("PRM-2026-0172", rania)).rejects.toMatchObject({ code: "invalid_state", message: "Ramadan Suhoor Bars is held by the Budget Guardian: This plan takes the envelope to 104% of its cap. Release the hold before submitting." });
+    await expect(svc.tradeActivities.submit("PRM-2026-0172", { byPersonId: "ps-rania" })).rejects.toMatchObject({ code: "invalid_state", message: "Ramadan Suhoor Bars is held by the Budget Guardian: This plan takes the envelope to 104% of its cap. Release the hold before submitting." });
     await refusedWith(svc.promotions.setHold("PRM-2026-0172", { hold: true, reason: "Again.", by: guardian }), "invalid_state");
     await refusedWith(svc.promotions.setHold("PRM-2026-0142", { hold: true, reason: "Approved plans are locked.", by: guardian }), "invalid_state");
     await svc.promotions.setHold("PRM-2026-0172", { hold: false, reason: "Back under the hold share.", by: guardian });
     // Rebase Phase 2: Ramadan Suhoor Bars is the principal's return (seed S2), so its resubmit runs the levels again from level 1.
-    expect((await svc.promotions.submit("PRM-2026-0172", rania)).status).toBe("pending_authority");
-    expect((await svc.activity.list({ recordRef: { kind: "promotion", id: "PRM-2026-0172" }, limit: 3 })).map((a) => a.action)).toEqual(["promotion.submitted", "promotion.hold_released", "promotion.held"]);
+    expect((await svc.tradeActivities.submit("PRM-2026-0172", { byPersonId: "ps-rania" })).status).toBe("pending_authority");
+    expect((await svc.activity.list({ recordRef: { kind: "promotion", id: "PRM-2026-0172" }, limit: 3 })).map((a) => a.action)).toEqual(["activity.submitted", "promotion.hold_released", "promotion.held"]);
     intact(svc);
   });
   it("pins a nudge on a planned visit only, as the agent (2F)", async () => {
@@ -700,16 +703,17 @@ describe(`${f.name} services: claim packs, learning, agents, activity`, () => {
     svc.subscribe((c) => heard.push(c.collections));
     const before = (await svc.activity.list()).length;
     await svc.activity.append({ actor: rania, action: "note.added", recordRef: { kind: "promotion", id: "PRM-2026-0142" }, summary: "Called Faisal", note: null });
-    await svc.promotions.submit("PRM-2026-0174", rania);
+    const sent = (await svc.tradeActivities.submit("PRM-2026-0174", { byPersonId: "ps-rania" })).tradeActivity.stageCode;
     const log = await svc.activity.list({ limit: 2 });
-    expect([(await svc.activity.list()).length - before, log[0].action]).toEqual([2, "promotion.submitted"]);
-    expect(heard).toEqual([["activity"], ["promotions", "activity"]]);
-    expect((await (await f.reopen(svc, DEMO_DESIGN_NOW)).promotions.get("PRM-2026-0174"))?.status).toBe("pending_funds");
+    expect([(await svc.activity.list()).length - before, log[0].action]).toEqual([2, "activity.submitted"]);
+    expect(heard[0]).toEqual(["activity"]);
+    expect(heard[1]).toContain("promotions");
+    expect((await (await f.reopen(svc, DEMO_DESIGN_NOW)).promotions.get("PRM-2026-0174"))?.tradeActivity?.stageCode).toBe(sent);
     await svc.reset();
     // The demo restores its seed; the Kissflow services re-read Kissflow, where nothing is ever deleted.
-    const expected = f.resetRestoresSeed ? "draft" : "pending_funds";
-    expect((await svc.promotions.get("PRM-2026-0174"))?.status).toBe(expected);
-    expect((await (await f.reopen(svc, DEMO_DESIGN_NOW)).promotions.get("PRM-2026-0174"))?.status).toBe(expected);
+    const expected = f.resetRestoresSeed ? "ACT.REQ" : sent;
+    expect((await svc.promotions.get("PRM-2026-0174"))?.tradeActivity?.stageCode).toBe(expected);
+    expect((await (await f.reopen(svc, DEMO_DESIGN_NOW)).promotions.get("PRM-2026-0174"))?.tradeActivity?.stageCode).toBe(expected);
     expect((await svc.summary()).openClaims).toBe(3);
     intact(svc);
   });

@@ -113,9 +113,10 @@ export const CONTRACT_STEPS: Step[] = [
   } },
   { write: "envelopes.submitRequest", needs: ["er"], async run(c) { await c.svc.envelopes.submitRequest(c.v.er as string, human(person(c.w, "finance"))); } },
   { write: "envelopes.decideRequest", needs: ["er"], async run(c) { await c.svc.envelopes.decideRequest(c.v.er as string, { decision: "rejected", byPersonId: person(c.w, "principal"), note: "[TEST] rejected by the contract run" }); } },
-  // ── promotions: P1 walks the whole storyline; P2 is discarded by an agent undo; P3 is rejected at the funds step
+  // ── promotions: P1 walks into execution on its own steps; P2 is discarded by an agent undo; P3 is withdrawn at funds review
   { write: "promotions.createDraft", needs: [], async run(c) {
-    const p1 = await c.svc.promotions.createDraft(planFor(c, "Contract promotion", true), human(person(c.w, "trade")));
+    // P1 engages its customer through the portal and runs readiness: the terms are accepted at the customer's acceptance step.
+    const p1 = await c.svc.promotions.createDraft(activityPlanFor(c, "Contract promotion"), human(person(c.w, "trade")));
     const p2 = await c.svc.promotions.createDraft(planFor(c, "Contract draft to discard", false), human(person(c.w, "trade")));
     const p3 = await c.svc.promotions.createDraft(planFor(c, "Contract promotion to reject", false), human(person(c.w, "trade")));
     Object.assign(c.v, { p1: p1.id, p2: p2.id, p3: p3.id });
@@ -130,28 +131,24 @@ export const CONTRACT_STEPS: Step[] = [
     await c.svc.promotions.setHold(c.v.p1 as string, { hold: true, reason: "[TEST] hold", by: { kind: "agent", agent: "budget_guardian" } });
     await c.svc.promotions.setHold(c.v.p1 as string, { hold: false, reason: "[TEST] release", by: human(person(c.w, "finance")) });
   } },
-  { write: "promotions.submit", needs: ["p1"], async run(c) {
-    await c.svc.promotions.submit(c.v.p1 as string, human(person(c.w, "trade")));
+  // P1 and P3 move on their own steps (D62, fix-1): the legacy submit / funds / authority / reject writes are gone.
+  { write: "tradeActivities.submit (P1 through approval)", needs: ["p1"], async run(c) {
+    const id = c.v.p1 as string;
+    await c.svc.tradeActivities.submit(id, { byPersonId: person(c.w, "trade") });
     c.v.submitted = "1";
+    const passed = await approveThrough(c, id);
+    if ((await codeOf(c, id)) === "ACT.PRINCIPAL") {
+      const p = (await c.svc.tradeActivities.get(id)) as TradeActivity;
+      await c.svc.tradeActivities.principalDecide(id, { byPersonId: stageAssignees(p, c.svc.debugWorld()).personIds[0] ?? "", decision: "approve" });
+      passed.push("ACT.PRINCIPAL", ...(await approveThrough(c, id)));
+    }
+    const code = await codeOf(c, id);
+    if (code === "ACT.APPROVED") c.v.approved = "1";
+    return `approved ${passed.join(", ") || "nothing"}; now at ${code ?? "?"}`;
   } },
-  { write: "promotions.sendBack", needs: ["submitted"], async run(c) {
-    await c.svc.promotions.sendBack(c.v.p1 as string, { byPersonId: person(c.w, "finance"), note: "[TEST] sent back" });
-    await c.svc.promotions.submit(c.v.p1 as string, human(person(c.w, "trade")));
-  } },
-  { write: "promotions.approveFunds", needs: ["submitted"], async run(c) {
-    const p = await c.svc.promotions.get(c.v.p1 as string);
-    const next = authorityForPromotion(p as Promotion, c.svc.debugWorld()).next === "authority" ? "authority" : "none";
-    await c.svc.promotions.approveFunds(c.v.p1 as string, { byPersonId: person(c.w, "finance"), note: "[TEST] funds", next });
-    c.v.funded = next;
-  } },
-  { write: "promotions.approveAuthority", needs: ["funded"], async run(c) {
-    if (c.v.funded !== "authority") return "the matrix needed no authority step for the plan";
-    await c.svc.promotions.approveAuthority(c.v.p1 as string, { byPersonId: person(c.w, "approver"), note: "[TEST] authority" });
-    c.v.approved = "1";
-  } },
-  { write: "promotions.reject", needs: ["p3"], async run(c) {
-    await c.svc.promotions.submit(c.v.p3 as string, human(person(c.w, "trade")));
-    await c.svc.promotions.reject(c.v.p3 as string, { byPersonId: person(c.w, "finance"), note: "[TEST] rejected by the contract run" });
+  { write: "tradeActivities.withdraw (P3 at funds review)", needs: ["p3"], async run(c) {
+    await c.svc.tradeActivities.submit(c.v.p3 as string, { byPersonId: person(c.w, "trade") });
+    await c.svc.tradeActivities.withdraw(c.v.p3 as string, { byPersonId: person(c.w, "trade"), note: "[TEST] withdrawn by the contract run" });
   } },
   // ── trade activities (rebase T2.3): A1 walks the Phase 2 graph; A2 is submitted and withdrawn; A3 stays a draft and is retired
   { write: "tradeActivities.create", needs: [], async run(c) {
@@ -262,17 +259,37 @@ export const CONTRACT_STEPS: Step[] = [
   { write: "tradeActivities.retire", needs: ["a3"], async run(c) { await c.svc.tradeActivities.retire(c.v.a3 as string, { byPersonId: person(c.w, "trade"), note: "[TEST] retired by the contract run" }); } },
   // ── execution on P1
   { write: "execution.generateTerms", needs: ["approved"], async run(c) { c.v.tt = (await c.svc.execution.generateTerms(c.v.p1 as string, human(person(c.w, "trade")))).id; } },
-  { write: "execution.sendTerms", needs: ["tt"], async run(c) { await c.svc.execution.sendTerms(c.v.tt as string, human(person(c.w, "trade"))); } },
+  { write: "execution.sendTerms", needs: ["tt"], async run(c) {
+    await c.svc.execution.sendTerms(c.v.tt as string, human(person(c.w, "trade")));
+    // As the Terms panel does for a portal customer: sending issues the agreement, on to the customer's acceptance.
+    const p = (await c.svc.tradeActivities.get(c.v.p1 as string)) as TradeActivity;
+    if (p.tradeActivity.stageCode === "ACT.APPROVED" && p.tradeActivity.customerEngagement === "portal") await c.svc.tradeActivities.confirm(p.id, { byPersonId: person(c.w, "trade") });
+    return `P1 at ${(await codeOf(c, p.id)) ?? "?"}`;
+  } },
   { write: "execution.acceptTerms", needs: ["tt"], async run(c) {
-    await c.svc.execution.acceptTerms(c.v.tt as string, { byPersonId: person(c.w, "retail"), slotsCommitted: "[TEST] gondola ends" });
+    const p = (await c.svc.tradeActivities.get(c.v.p1 as string)) as TradeActivity;
+    const contact = p.tradeActivity.stageCode === "ACT.ACCEPT" ? (stageAssignees(p, c.svc.debugWorld()).personIds[0] ?? person(c.w, "retail")) : person(c.w, "retail");
+    await c.svc.execution.acceptTerms(c.v.tt as string, { byPersonId: contact, slotsCommitted: "[TEST] gondola ends" });
     const rows = await c.svc.execution.readiness({ promotionId: c.v.p1 as string });
     c.v.rd = rows[0]?.id ?? "";
   } },
   { write: "execution.confirmReadiness", needs: ["rd"], async run(c) { await c.svc.execution.confirmReadiness(c.v.rd as string, { byPersonId: person(c.w, "retail"), confirmedQty: 10 }); } },
   { write: "execution.recordReceipt", needs: ["rd"], async run(c) { await c.svc.execution.recordReceipt(c.v.rd as string, { byPersonId: person(c.w, "retail"), receivedQty: 10 }); } },
-  { write: "promotions.advance", needs: ["rd"], async run(c) {
-    await c.svc.promotions.advance(c.v.p1 as string, "execute", human(person(c.w, "trade")));
+  { write: "tradeActivities.confirm (P1 into execution)", needs: ["rd"], async run(c) {
+    const id = c.v.p1 as string;
+    const owner = person(c.w, "trade");
+    for (let guard = 0; guard < 6; guard++) {
+      const p = (await c.svc.tradeActivities.get(id)) as TradeActivity;
+      const code = p.tradeActivity.stageCode;
+      const holder = stageAssignees(p, c.svc.debugWorld()).personIds[0] ?? owner;
+      if (code === "ACT.EXEC") break;
+      if (code === "ACT.APPROVED") await c.svc.tradeActivities.confirm(id, { byPersonId: owner });
+      else if (code === "ACT.ACCEPT") await c.svc.tradeActivities.accept(id, { byPersonId: holder });
+      else if (code === "ACT.READY") await c.svc.tradeActivities.confirmReady(id, { byPersonId: owner });
+      else throw new Error(`${id} stopped at ${code} on its way to execution`);
+    }
     c.v.executing = "1";
+    return `now at ${(await codeOf(c, id)) ?? "?"}`;
   } },
   { write: "execution.scheduleVisit", needs: ["executing"], async run(c) {
     const p = await c.svc.promotions.get(c.v.p1 as string);
@@ -291,7 +308,6 @@ export const CONTRACT_STEPS: Step[] = [
   { write: "execution.overrideVerdict", needs: ["ev"], async run(c) { await c.svc.execution.overrideVerdict(c.v.ev as string, { byPersonId: person(c.w, "trade"), check: "display", state: "pass", note: "[TEST] override" }); } },
   // ── claims, disputes, settlements on a [TEST] claim against P1
   { write: "claims.ingestDocument", needs: ["executing"], async run(c) {
-    await c.svc.promotions.advance(c.v.p1 as string, "claim", human(person(c.w, "trade")));
     const p = await c.svc.promotions.get(c.v.p1 as string);
     const line = (await c.svc.promotions.lines(c.v.p1 as string))[0];
     const cl = await c.svc.claims.ingestDocument({ documentNumber: `[TEST]-CLM-${c.stamp}`, partnerId: p?.partnerId ?? "", principalId: p?.principalId ?? "", promotionId: c.v.p1 as string, format: "excel_claim", language: "en", channel: "partner_upload", sourceDocumentName: "[TEST] claim.xlsx", documentTotal: 2_000, intakeConfidence: 0.99, intakeSource: "manual", lines: [{ promotionLineIds: line ? [line.id] : [], mechanicId: line?.mechanicId ?? "mech-price-off", skuId: line?.skuId ?? null, storeIds: [], description: "[TEST] line", retailerRef: `[TEST]-${c.stamp}-1`, periodStart: p?.start ?? c.nowIso, periodEnd: p?.end ?? c.nowIso, claimedQty: 200, claimedAmount: 2_000 }] }, human(person(c.w, "claims")));
@@ -388,10 +404,6 @@ export const CONTRACT_STEPS: Step[] = [
     const [n] = await c.svc.config.logNotifications([{ ruleId: null, event: "submitted", recipientPersonId: person(c.w, "trade") || null, recipientLabel: "[TEST]", channel: "in_app", subject: `[TEST] Contract notice ${c.stamp}`, body: "[TEST] kf:contract run", record: { flow: "test", id: `[TEST]-${c.stamp}` }, at: c.nowIso, status: "sent" }], { kind: "agent", agent: "deadline_shepherd" });
     c.v.notice = n?.id ?? "";
     return n?.id;
-  } },
-  { write: "promotions.advance (to closed)", needs: ["executing"], async run(c) {
-    await c.svc.promotions.advance(c.v.p1 as string, "review", human(person(c.w, "trade")));
-    await c.svc.promotions.advance(c.v.p1 as string, "closed", human(person(c.w, "trade")));
   } },
   // ── Phase 3 (rebase T3.3): A4 walks Phase 2 into execution, then proof, a [TEST] deduction (intake → match → link →
   // close), finance review with parallel arms and re-approval, posting approval (park / post on the dataforms, a write
@@ -703,6 +715,6 @@ export async function endActivity(transport: KfTransport, itemId: string, aiid: 
   throw new Error(`the cancellation branch did not reach Cancelled from ${step}`);
 }
 
-/** Every services write the run covers (the promotions.advance step appears twice: into execution, and to closed). */
+/** Every services write the run covers (a write may appear in several steps, e.g. tradeActivities.submit for P1 and A1). */
 export const contractWrites = (): string[] => [...new Set(CONTRACT_STEPS.map((s) => s.write.split(" ")[0] as string))].sort();
 

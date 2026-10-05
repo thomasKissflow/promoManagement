@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ACTIVITY_STAGE_CODES, type Promotion } from "@/domain/types";
-import { DEMO_DESIGN_NOW } from "@/seed/constants";
 import { buildSeedWorld } from "@/seed/world";
-import { followLegacyWrite, legacyPairFor, pairAgrees, projectLegacy } from "./legacyStage";
+import { legacyPairFor, pairAgrees, projectLegacy } from "./legacyStage";
 
 const w = buildSeedWorld();
 const get = (id: string): Promotion => {
@@ -28,13 +27,16 @@ describe("the legacy pair, a projection of the stage code in one place (D62 as a
     projectLegacy(p);
     expect([p.stage, p.status]).toEqual(["approve", "pending_authority"]);
   });
-  it("after a legacy write the code follows the pair: pending authority is the first level that runs; a legacy review turns review on", () => {
+  it("the pair never moves the code (fix-1): a legacy value written beside the code is projected back from it", () => {
     const p = get("PRM-2026-0163");
+    const code = p.tradeActivity?.stageCode;
     p.status = "pending_authority";
-    expect(followLegacyWrite(p, DEMO_DESIGN_NOW)).toBe("ACT.L2");
+    projectLegacy(p);
+    expect([p.tradeActivity?.stageCode, p.status]).toEqual([code, legacyPairFor(code ?? "ACT.FUNDS").status]);
     const q = get("PRM-2026-0161");
+    const was = q.tradeActivity?.stageCode;
     q.stage = "review";
-    expect([followLegacyWrite(q, DEMO_DESIGN_NOW), q.tradeActivity?.reviewRequired]).toEqual(["ACT.REVIEW", true]);
-    expect(followLegacyWrite(get("PRM-2026-0142"), DEMO_DESIGN_NOW)).toBeNull();
+    projectLegacy(q);
+    expect([q.tradeActivity?.stageCode, q.tradeActivity?.reviewRequired, pairAgrees(q)]).toEqual([was, get("PRM-2026-0161").tradeActivity?.reviewRequired, true]);
   });
 });

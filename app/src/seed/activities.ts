@@ -4,7 +4,7 @@
 // acceptance, readiness, a customer hold, execution, review, completed and cancelled.
 //
 // Every legacy stage and status stays as it was and agrees with its stage code (services/legacyStage.ts pairAgrees,
-// tested): screens read the stage code (D62/D95); the pair is kept only for the legacy write paths and Kissflow.
+// tested): screens read the stage code (D62/D95); the pair is kept only as a read projection for Kissflow (fix-1: no legacy write path is left).
 //
 // Routing is code-true: the routing engine resolves every submitted activity from the directory at its submit time.
 // Activities submitted before the rebase were routed under the Lean preset (today's amount tiers, which is how the

@@ -5,9 +5,10 @@ import { addDays, dubaiDayStart, shiftIso } from "@/lib/time";
 import { READINESS_TIER_QTY, simulatedErpStock } from "@/seed/execution";
 import { READINESS_WINDOW_DAYS, type ExecutionApi } from "../contracts";
 import { copyOf, human, invalid, log, must, mustIso, nextNumber, refuse } from "./support";
-import { planStanding } from "@/domain/engines";
-import type { ActivityStageCode } from "@/domain/types";
-import { followLegacyWrite } from "../legacyStage";
+import { planStanding, stageAfter, stageAssignees } from "@/domain/engines";
+import { settingValue } from "@/domain/engines/settings";
+import type { ActivityStageCode, TradeActivity } from "@/domain/types";
+import { enterStage } from "../legacyStage";
 
 /** Where trade terms are generated (stage codes, D62/D95): approved, the agreement or the acceptance to come, or on hold. */
 const TERMS_STAGES: readonly ActivityStageCode[] = ["ACT.APPROVED", "ACT.ACCEPT", "ACT.HOLD"];
@@ -87,12 +88,20 @@ export function executionWrites(s: WriteStore): Omit<ExecutionApi, "terms" | "re
         const slots = input.slotsCommitted.trim();
         Object.assign(t, { status: "accepted", acceptedAt: s.nowIso(), acceptedById: input.byPersonId, slotsCommitted: slots, erpOrderRef: simulatedOrderRef(p.id) });
         p.partnerCommitment = slots;
-        if (p.stage === "publish") p.stage = "readiness";
-        // The legacy terms path (D46, notify-only customers): the stage code follows (services/legacyStage.ts, D95).
-        followLegacyWrite(p, s.nowIso());
+        // No legacy move (D62, fix-1): when the activity waits at the customer's acceptance and the person accepting
+        // holds that step (a portal customer), accepting the terms IS that step: the activity moves as
+        // tradeActivities.accept moves it (stageAfter). Otherwise (a notify-only customer) the terms are recorded and
+        // the activity stays where its own steps put it.
+        let moved = "";
+        const ta = p.tradeActivity;
+        if (ta !== undefined && ta.stageCode === "ACT.ACCEPT" && stageAssignees(p as TradeActivity, w).personIds.includes(input.byPersonId)) {
+          const next = stageAfter(p as TradeActivity, "ACT.ACCEPT") ?? "ACT.EXEC";
+          enterStage(p as TradeActivity, next, s.nowIso(), settingValue(w.policySettings, "proof.graceDays"));
+          moved = `; the customer's acceptance: now at ${w.stageMap.find((r) => r.stageCode === next)?.label ?? next}`;
+        }
         const opened = openReadiness(w, p, s.nowIso());
         const readiness = opened > 0 ? `; store quantities for ${opened} stores open for confirmation` : "";
-        log(w, s.nowIso(), human(input.byPersonId), "terms.accepted", { kind: "tradeTerms", id }, `Accepted terms for ${p.name}; order ${t.erpOrderRef} recorded to the simulated ERP${readiness}`);
+        log(w, s.nowIso(), human(input.byPersonId), "terms.accepted", { kind: "tradeTerms", id }, `Accepted terms for ${p.name}; order ${t.erpOrderRef} recorded to the simulated ERP${readiness}${moved}`);
         return copyOf(t);
       }),
     confirmReadiness: async (id, input) =>
