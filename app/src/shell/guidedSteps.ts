@@ -10,7 +10,7 @@ export type GuidedTarget =
   | { kind: "dev"; path: "/dev/data"; label: string };
 
 /** What Go does before it lands. Act 9's fast-forward reuses E5's presenter mechanism (fieldActivity.logic). */
-export type GuidedAction = "act9-fast-forward";
+export type GuidedAction = "act9-fast-forward" | "side-kam-fast-forward";
 
 export interface GuidedBeat {
   id: string;
@@ -247,8 +247,8 @@ export const GUIDED_SCENES: GuidedScene[] = [
     shows: "A dispute reaches its owner by the dispute route, on an SLA clock.",
     beats: [
       {
-        id: "side-kam", name: "Routed to the KAM", target: { kind: "page", role: "trade", page: "workspace" },
-        talkingPoint: "Halden disputed a claim pack before the rebase, and it is routed to Omar Haddad, the key account manager, with its SLA clock on Rania's workspace. On the activity spine a principal dispute at proof acceptance follows its dispute route: a pricing dispute comes back to the initiator and is answered on Execution & proof."
+        id: "side-kam", name: "Routed to the initiator", target: { kind: "page", role: "trade", page: "execution", record: "PRM-2026-0147" }, action: "side-kam-fast-forward",
+        talkingPoint: "After posting, Halden disputes Chill Back to School's proof on pricing at proof acceptance. The dispute route sends a Pricing Issue back to the initiator, Omar Haddad, the key account manager: he answers it here on Execution & proof, and it goes back to Halden to accept or dispute again."
       }
     ]
   },

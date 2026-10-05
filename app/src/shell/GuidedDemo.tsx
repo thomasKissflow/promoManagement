@@ -9,6 +9,7 @@ import { errorMessage } from "@/lib/errors";
 import { readStored, writeStored } from "@/lib/storage";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { fastForwardIntoAct9 } from "@/screens/shared/fieldActivity.logic";
+import { fastForwardToPrincipalDispute, sideKamMessage } from "@/screens/shared/sideTrip.logic";
 import { useDemoClock, useServices } from "@/services/provider";
 import { applyPreference } from "@/services/source";
 import { Button } from "@/ui/Button";
@@ -90,6 +91,17 @@ function GuidedHost({ children }: { children: ReactNode }) {
       const step = GUIDED_STEPS[i];
       setIndex(i);
       setNote(null);
+      if (step.action === "side-kam-fast-forward") {
+        setRunning({ done: 0, total: 0 });
+        try {
+          const outcome = await fastForwardToPrincipalDispute(services);
+          setNote({ ...sideKamMessage(outcome), stepId: step.id });
+        } catch (e) {
+          setNote({ tone: "critical", text: `Not saved: ${errorMessage(e)}`, stepId: step.id });
+        } finally {
+          setRunning(null);
+        }
+      }
       if (step.action === "act9-fast-forward") {
         setRunning({ done: 0, total: 0 });
         try {
@@ -446,6 +458,12 @@ function BeatItem({
           {step.scene.shows !== null && (
             <p className="text-xs text-muted">
               <span className="font-medium text-ink">Shows:</span> {step.scene.shows}
+            </p>
+          )}
+          {step.action === "side-kam-fast-forward" && (
+            <p className="flex gap-1.5 text-xs text-muted">
+              <FastForward className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden />
+              Go walks Chill Back to School on its own steps to Halden&apos;s pricing dispute (links, finance review, posting approval, the Simulated ERP), each step decided by its holder.
             </p>
           )}
           {step.action === "act9-fast-forward" && (

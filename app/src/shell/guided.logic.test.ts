@@ -77,7 +77,7 @@ describe("guided demo steps", () => {
     expect(step("act-3-rework").note).toContain("recorded for Rania Aziz");
   });
   it("only fast-forward on Act 9, and never run all agents", () => {
-    expect(GUIDED_STEPS.filter((s) => s.action !== undefined).map((s) => [s.id, s.action])).toEqual([["act-9-joel", "act9-fast-forward"]]);
+    expect(GUIDED_STEPS.filter((s) => s.action !== undefined).map((s) => [s.id, s.action])).toEqual([["act-9-joel", "act9-fast-forward"], ["side-kam", "side-kam-fast-forward"]]);
   });
   it("use plain, sentence-case copy", () => {
     const copy = GUIDED_SCENES.flatMap((s) => [s.title, s.shows ?? "", ...s.beats.flatMap((b) => [b.name, b.talkingPoint, b.note ?? ""])]);
