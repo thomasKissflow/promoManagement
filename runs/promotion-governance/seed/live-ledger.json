@@ -9,17 +9,20 @@
     "pr-halden": {
      "id": "PkEFtjlTbnvA",
      "via": "batch",
-     "at": "2026-09-25T10:56:28.298Z"
+     "at": "2026-09-25T10:56:28.298Z",
+     "updatedAt": "2026-10-05T10:50:39.611Z"
     },
     "pr-orchardline": {
      "id": "PkEFtjlU5AGb",
      "via": "batch",
-     "at": "2026-09-25T10:56:28.298Z"
+     "at": "2026-09-25T10:56:28.298Z",
+     "updatedAt": "2026-10-05T10:50:39.611Z"
     },
     "pr-verdalia": {
      "id": "PkEFtjlUHjpn",
      "via": "batch",
-     "at": "2026-09-25T10:56:28.298Z"
+     "at": "2026-09-25T10:56:28.298Z",
+     "updatedAt": "2026-10-05T10:50:39.611Z"
     }
    }
   },
@@ -79,17 +82,20 @@
     "rp-palmgate": {
      "id": "PkEFtjy8zvnp",
      "via": "batch",
-     "at": "2026-09-25T10:56:40.290Z"
+     "at": "2026-09-25T10:56:40.290Z",
+     "updatedAt": "2026-10-05T10:51:21.784Z"
     },
     "rp-dunefresh": {
      "id": "PkEFtjy9TI9H",
      "via": "batch",
-     "at": "2026-09-25T10:56:40.290Z"
+     "at": "2026-09-25T10:56:40.290Z",
+     "updatedAt": "2026-10-05T10:51:21.784Z"
     },
     "rp-souqline": {
      "id": "PkEFtjy9afXP",
      "via": "batch",
-     "at": "2026-09-25T10:56:40.290Z"
+     "at": "2026-09-25T10:56:40.290Z",
+     "updatedAt": "2026-10-05T10:51:21.784Z"
     }
    }
   },
@@ -219,32 +225,38 @@
     "br-halden-chill": {
      "id": "PkEFtkHBOCLF",
      "via": "batch",
-     "at": "2026-09-25T10:56:58.330Z"
+     "at": "2026-09-25T10:56:58.330Z",
+     "updatedAt": "2026-10-05T10:50:54.620Z"
     },
     "br-halden-spring": {
      "id": "PkEFtkHC38Fs",
      "via": "batch",
-     "at": "2026-09-25T10:56:58.330Z"
+     "at": "2026-09-25T10:56:58.330Z",
+     "updatedAt": "2026-10-05T10:50:54.620Z"
     },
     "br-orchard-crisps": {
      "id": "PkEFtkHCFhp4",
      "via": "batch",
-     "at": "2026-09-25T10:56:58.330Z"
+     "at": "2026-09-25T10:56:58.330Z",
+     "updatedAt": "2026-10-05T10:50:54.620Z"
     },
     "br-orchard-bars": {
      "id": "PkEFtkHCWUaK",
      "via": "batch",
-     "at": "2026-09-25T10:56:58.330Z"
+     "at": "2026-09-25T10:56:58.330Z",
+     "updatedAt": "2026-10-05T10:50:54.620Z"
     },
     "br-verdalia-botanics": {
      "id": "PkEFtkHCi4AW",
      "via": "batch",
-     "at": "2026-09-25T10:56:58.330Z"
+     "at": "2026-09-25T10:56:58.330Z",
+     "updatedAt": "2026-10-05T10:50:54.620Z"
     },
     "br-verdalia-pure": {
      "id": "PkEFtkHCudjh",
      "via": "batch",
-     "at": "2026-09-25T10:56:58.330Z"
+     "at": "2026-09-25T10:56:58.330Z",
+     "updatedAt": "2026-10-05T10:50:54.620Z"
     }
    }
   },
@@ -379,92 +391,145 @@
     "ps-hessa": {
      "id": "PkEFtkTr6sjh",
      "via": "batch",
-     "at": "2026-09-25T10:57:10.367Z"
+     "at": "2026-09-25T10:57:10.367Z",
+     "updatedAt": "2026-10-05T10:51:33.698Z"
     },
     "ps-mariam": {
      "id": "PkEFtkTrW2t5",
      "via": "batch",
-     "at": "2026-09-25T10:57:10.367Z"
+     "at": "2026-09-25T10:57:10.367Z",
+     "updatedAt": "2026-10-05T10:51:33.698Z"
     },
     "ps-sara": {
      "id": "PkEFtkTr_F59",
      "via": "batch",
-     "at": "2026-09-25T10:57:10.367Z"
+     "at": "2026-09-25T10:57:10.367Z",
+     "updatedAt": "2026-10-05T10:51:33.698Z"
     },
     "ps-rania": {
      "id": "PkEFtkTrhcTH",
      "via": "batch",
-     "at": "2026-09-25T10:57:10.367Z"
+     "at": "2026-09-25T10:57:10.367Z",
+     "updatedAt": "2026-10-05T10:51:33.698Z"
     },
     "ps-omar": {
      "id": "PkEFtkTrloeL",
      "via": "batch",
-     "at": "2026-09-25T10:57:10.367Z"
+     "at": "2026-09-25T10:57:10.367Z",
+     "updatedAt": "2026-10-05T10:51:33.698Z"
     },
     "ps-arjun": {
      "id": "PkEFtkTruD2T",
      "via": "batch",
-     "at": "2026-09-25T10:57:10.367Z"
+     "at": "2026-09-25T10:57:10.367Z",
+     "updatedAt": "2026-10-05T10:51:33.698Z"
     },
     "ps-tariq": {
      "id": "PkEFtkTryPEX",
      "via": "batch",
-     "at": "2026-09-25T10:57:10.367Z"
+     "at": "2026-09-25T10:57:10.367Z",
+     "updatedAt": "2026-10-05T10:51:33.698Z"
     },
     "ps-nadia": {
      "id": "PkEFtkTsAyni",
      "via": "batch",
-     "at": "2026-09-25T10:57:10.367Z"
+     "at": "2026-09-25T10:57:10.367Z",
+     "updatedAt": "2026-10-05T10:51:33.698Z"
     },
     "ps-joel": {
      "id": "PkEFtkTsJNBq",
      "via": "batch",
-     "at": "2026-09-25T10:57:10.367Z"
+     "at": "2026-09-25T10:57:10.367Z",
+     "updatedAt": "2026-10-05T10:51:33.698Z"
     },
     "ps-priya": {
      "id": "PkEFtkTsNZNu",
      "via": "batch",
-     "at": "2026-09-25T10:57:10.367Z"
+     "at": "2026-09-25T10:57:10.367Z",
+     "updatedAt": "2026-10-05T10:51:33.698Z"
     },
     "ps-imran": {
      "id": "PkEFtkTsVwl2",
      "via": "batch",
-     "at": "2026-09-25T10:57:10.367Z"
+     "at": "2026-09-25T10:57:10.367Z",
+     "updatedAt": "2026-10-05T10:51:33.698Z"
     },
     "ps-daniel": {
      "id": "PkEFtkTsdL9A",
      "via": "batch",
-     "at": "2026-09-25T10:57:10.367Z"
+     "at": "2026-09-25T10:57:10.367Z",
+     "updatedAt": "2026-10-05T10:51:33.698Z"
     },
     "ps-claire": {
      "id": "PkEFtkTsyJ6U",
      "via": "batch",
-     "at": "2026-09-25T10:57:10.367Z"
+     "at": "2026-09-25T10:57:10.367Z",
+     "updatedAt": "2026-10-05T10:51:33.698Z"
     },
     "ps-lina": {
      "id": "PkEFtkTt6gUb",
      "via": "batch",
-     "at": "2026-09-25T10:57:10.367Z"
+     "at": "2026-09-25T10:57:10.367Z",
+     "updatedAt": "2026-10-05T10:51:33.698Z"
     },
     "ps-faisal": {
      "id": "PkEFtkTtJH3n",
      "via": "batch",
-     "at": "2026-09-25T10:57:10.367Z"
+     "at": "2026-09-25T10:57:10.367Z",
+     "updatedAt": "2026-10-05T10:51:33.698Z"
     },
     "ps-ahmed": {
      "id": "PkEFtkTt_2p3",
      "via": "batch",
-     "at": "2026-09-25T10:57:10.367Z"
+     "at": "2026-09-25T10:57:10.367Z",
+     "updatedAt": "2026-10-05T10:51:33.698Z"
     },
     "ps-vikram": {
      "id": "PkEFtkTtpoaJ",
      "via": "batch",
-     "at": "2026-09-25T10:57:10.367Z"
+     "at": "2026-09-25T10:57:10.367Z",
+     "updatedAt": "2026-10-05T10:51:33.698Z"
     },
     "ps-leena": {
      "id": "PkEFtkTu2PAV",
      "via": "batch",
-     "at": "2026-09-25T10:57:10.367Z"
+     "at": "2026-09-25T10:57:10.367Z",
+     "updatedAt": "2026-10-05T10:51:33.698Z"
+    },
+    "ps-farah": {
+     "id": "PkEJYemy5u8x",
+     "via": "batch",
+     "at": "2026-10-05T10:51:28.176Z"
+    },
+    "ps-yousef": {
+     "id": "PkEJYemyxQcm",
+     "via": "batch",
+     "at": "2026-10-05T10:51:28.176Z"
+    },
+    "ps-meera": {
+     "id": "PkEJYemzA0Cy",
+     "via": "batch",
+     "at": "2026-10-05T10:51:28.176Z"
+    },
+    "ps-khalid": {
+     "id": "PkEJYemzM_mA",
+     "via": "batch",
+     "at": "2026-10-05T10:51:28.176Z"
+    },
+    "ps-grace": {
+     "id": "PkEJYemzZAMM",
+     "via": "batch",
+     "at": "2026-10-05T10:51:28.176Z"
+    },
+    "ps-salma": {
+     "id": "PkEJYemzow7b",
+     "via": "batch",
+     "at": "2026-10-05T10:51:28.176Z"
+    },
+    "ps-hamad": {
+     "id": "PkEJYemzxKVj",
+     "via": "batch",
+     "at": "2026-10-05T10:51:28.176Z"
     }
    }
   },
@@ -2539,6 +2604,161 @@
      "id": "PkEFx6t8f_Iy",
      "via": "batch",
      "at": "2026-09-25T14:27:16.676Z"
+    },
+    "pol-routing-preset": {
+     "id": "PkEJYe5ZCR3A",
+     "via": "batch",
+     "at": "2026-10-05T10:50:45.690Z"
+    },
+    "pol-sla-approvalDays": {
+     "id": "PkEJYe5ZaaCY",
+     "via": "batch",
+     "at": "2026-10-05T10:50:45.690Z"
+    },
+    "pol-sla-escalateToSecondary": {
+     "id": "PkEJYe5Ziy_f",
+     "via": "batch",
+     "at": "2026-10-05T10:50:45.690Z"
+    },
+    "pol-proof-graceDays": {
+     "id": "PkEJYe5ZnAlj",
+     "via": "batch",
+     "at": "2026-10-05T10:50:45.690Z"
+    },
+    "pol-exec-autoConfirmAtStart": {
+     "id": "PkEJYe5ZrMxn",
+     "via": "batch",
+     "at": "2026-10-05T10:50:45.690Z"
+    },
+    "pol-deduction-claimWindowDays": {
+     "id": "PkEJYe5ZzkLv",
+     "via": "batch",
+     "at": "2026-10-05T10:50:45.690Z"
+    },
+    "pol-deduction-claimerPositions": {
+     "id": "PkEJYe5_3wXz",
+     "via": "batch",
+     "at": "2026-10-05T10:50:45.690Z"
+    },
+    "pol-draft-retireAfterDays": {
+     "id": "PkEJYe5_88j3",
+     "via": "batch",
+     "at": "2026-10-05T10:50:45.690Z"
+    },
+    "pol-change-windowDays": {
+     "id": "PkEJYe5_GX7B",
+     "via": "batch",
+     "at": "2026-10-05T10:50:45.690Z"
+    },
+    "pol-cancel-duringCampaignLevel": {
+     "id": "PkEJYe5_KiJF",
+     "via": "batch",
+     "at": "2026-10-05T10:50:45.690Z"
+    },
+    "pol-cancel-approverLevel": {
+     "id": "PkEJYe5_XIsR",
+     "via": "batch",
+     "at": "2026-10-05T10:50:45.690Z"
+    },
+    "pol-cancel-allowAfterProof": {
+     "id": "PkEJYe5_egGZ",
+     "via": "batch",
+     "at": "2026-10-05T10:50:45.690Z"
+    },
+    "pol-retro-approvalLevels": {
+     "id": "PkEJYe5_isSc",
+     "via": "batch",
+     "at": "2026-10-05T10:50:45.690Z"
+    },
+    "pol-retro-capPct": {
+     "id": "PkEJYe5_rGpk",
+     "via": "batch",
+     "at": "2026-10-05T10:50:45.690Z"
+    },
+    "pol-envelope-gate": {
+     "id": "PkEJYe5_vT1o",
+     "via": "batch",
+     "at": "2026-10-05T10:50:45.690Z"
+    },
+    "pol-fund-moduleEnabled": {
+     "id": "PkEJYe5a3qPw",
+     "via": "batch",
+     "at": "2026-10-05T10:50:45.690Z"
+    },
+    "pol-routing-noMatch": {
+     "id": "PkEJYe5aCEn4",
+     "via": "batch",
+     "at": "2026-10-05T10:50:45.690Z"
+    },
+    "pol-routing-fallbackPosition": {
+     "id": "PkEJYe5aGQz8",
+     "via": "batch",
+     "at": "2026-10-05T10:50:45.690Z"
+    },
+    "pol-routing-sod": {
+     "id": "PkEJYe5aOoNG",
+     "via": "batch",
+     "at": "2026-10-05T10:50:45.690Z"
+    },
+    "pol-routing-escalationFallback": {
+     "id": "PkEJYe5aXCkO",
+     "via": "batch",
+     "at": "2026-10-05T10:50:45.690Z"
+    },
+    "pol-finance-assignment": {
+     "id": "PkEJYe5aaOwS",
+     "via": "batch",
+     "at": "2026-10-05T10:50:45.690Z"
+    },
+    "pol-settler-mayCompleteFinanceReview": {
+     "id": "PkEJYe5aimK_",
+     "via": "batch",
+     "at": "2026-10-05T10:50:45.690Z"
+    },
+    "pol-settler-mayApprovePosting": {
+     "id": "PkEJYe5arAhh",
+     "via": "batch",
+     "at": "2026-10-05T10:50:45.690Z"
+    },
+    "pol-agreement-endAtFiscalYearEnd": {
+     "id": "PkEJYe5avMtl",
+     "via": "batch",
+     "at": "2026-10-05T10:50:45.690Z"
+    },
+    "pol-agreement-principalApproval": {
+     "id": "PkEJYe5b3kHt",
+     "via": "batch",
+     "at": "2026-10-05T10:50:45.690Z"
+    },
+    "pol-rebate-autoCreateLimit": {
+     "id": "PkEJYe5b7wTx",
+     "via": "batch",
+     "at": "2026-10-05T10:50:45.690Z"
+    },
+    "pol-erp-postingDelay": {
+     "id": "PkEJYe5bGKr5",
+     "via": "batch",
+     "at": "2026-10-05T10:50:45.690Z"
+    },
+    "pol-erp-statusConvention-activity": {
+     "id": "PkEJYe5bOiFD",
+     "via": "batch",
+     "at": "2026-10-05T10:50:45.690Z"
+    },
+    "pol-erp-statusConvention-agreement": {
+     "id": "PkEJYe5bSuRH",
+     "via": "batch",
+     "at": "2026-10-05T10:50:45.690Z"
+    },
+    "pol-notify-customerOnCancelDuringCampaign": {
+     "id": "PkEJYe5baIoP",
+     "via": "batch",
+     "at": "2026-10-05T10:50:45.690Z"
+    },
+    "pol-bulk-allowStepJump": {
+     "id": "PkEJYe5bigCX",
+     "via": "batch",
+     "at": "2026-10-05T10:50:45.690Z"
     }
    }
   },
@@ -2634,6 +2854,141 @@
      "id": "PkEFx75mA3eO",
      "via": "batch",
      "at": "2026-09-25T14:27:28.511Z"
+    },
+    "rule-ref-act-base": {
+     "id": "PkEJYf9AXU8y",
+     "via": "batch",
+     "at": "2026-10-05T10:51:48.750Z"
+    },
+    "rule-ref-act-l4": {
+     "id": "PkEJYf9BXO0v",
+     "via": "batch",
+     "at": "2026-10-05T10:51:48.750Z"
+    },
+    "rule-ref-agr": {
+     "id": "PkEJYf9Bixa7",
+     "via": "batch",
+     "at": "2026-10-05T10:51:48.750Z"
+    },
+    "rule-ref-reap-r12": {
+     "id": "PkEJYf9BrLyF",
+     "via": "batch",
+     "at": "2026-10-05T10:51:48.750Z"
+    },
+    "rule-ref-reap-r3a": {
+     "id": "PkEJYf9BzjMN",
+     "via": "batch",
+     "at": "2026-10-05T10:51:48.750Z"
+    },
+    "rule-ref-reap-r3b": {
+     "id": "PkEJYf9CCJvZ",
+     "via": "batch",
+     "at": "2026-10-05T10:51:48.750Z"
+    },
+    "rule-ref-reap-r4": {
+     "id": "PkEJYf9CKhJg",
+     "via": "batch",
+     "at": "2026-10-05T10:51:48.750Z"
+    },
+    "rule-ref-retro": {
+     "id": "PkEJYf9CT5go",
+     "via": "batch",
+     "at": "2026-10-05T10:51:48.750Z"
+    },
+    "rule-gov-act-base": {
+     "id": "PkEJYf9CefH0",
+     "via": "batch",
+     "at": "2026-10-05T10:51:48.750Z"
+    },
+    "rule-gov-act-l4-cofund": {
+     "id": "PkEJYf9CvS2G",
+     "via": "batch",
+     "at": "2026-10-05T10:51:48.750Z"
+    },
+    "rule-gov-act-l4-amount": {
+     "id": "PkEJYf9DCDnW",
+     "via": "batch",
+     "at": "2026-10-05T10:51:48.750Z"
+    },
+    "rule-gov-act-funds": {
+     "id": "PkEJYf9DOnNh",
+     "via": "batch",
+     "at": "2026-10-05T10:51:48.750Z"
+    },
+    "rule-gov-agr": {
+     "id": "PkEJYf9DilL1",
+     "via": "batch",
+     "at": "2026-10-05T10:51:48.750Z"
+    },
+    "rule-gov-reap-r12": {
+     "id": "PkEJYf9DzY6H",
+     "via": "batch",
+     "at": "2026-10-05T10:51:48.750Z"
+    },
+    "rule-gov-reap-r3a": {
+     "id": "PkEJYf9EC7fT",
+     "via": "batch",
+     "at": "2026-10-05T10:51:48.750Z"
+    },
+    "rule-gov-reap-r3b": {
+     "id": "PkEJYf9EStRi",
+     "via": "batch",
+     "at": "2026-10-05T10:51:48.750Z"
+    },
+    "rule-gov-reap-r4": {
+     "id": "PkEJYf9EeU0u",
+     "via": "batch",
+     "at": "2026-10-05T10:51:48.750Z"
+    },
+    "rule-gov-retro": {
+     "id": "PkEJYf9Er3a6",
+     "via": "batch",
+     "at": "2026-10-05T10:51:48.750Z"
+    },
+    "rule-lean-act-funds": {
+     "id": "PkEJYf9F3dAI",
+     "via": "batch",
+     "at": "2026-10-05T10:51:48.750Z"
+    },
+    "rule-lean-act-l2": {
+     "id": "PkEJYf9FGDjU",
+     "via": "batch",
+     "at": "2026-10-05T10:51:48.750Z"
+    },
+    "rule-lean-act-l4-amount": {
+     "id": "PkEJYf9FOb7b",
+     "via": "batch",
+     "at": "2026-10-05T10:51:48.750Z"
+    },
+    "rule-lean-act-l4-strategic": {
+     "id": "PkEJYf9FaBgn",
+     "via": "batch",
+     "at": "2026-10-05T10:51:48.750Z"
+    },
+    "rule-lean-act-shelf": {
+     "id": "PkEJYf9G3Y2F",
+     "via": "batch",
+     "at": "2026-10-05T10:51:48.750Z"
+    },
+    "rule-lean-act-loyalty": {
+     "id": "PkEJYf9GWtNg",
+     "via": "batch",
+     "at": "2026-10-05T10:51:48.750Z"
+    },
+    "rule-lean-agr": {
+     "id": "PkEJYf9Gmf8w",
+     "via": "batch",
+     "at": "2026-10-05T10:51:48.750Z"
+    },
+    "rule-lean-reap": {
+     "id": "PkEJYf9Gv3X4",
+     "via": "batch",
+     "at": "2026-10-05T10:51:48.750Z"
+    },
+    "rule-lean-retro": {
+     "id": "PkEJYf9H3RuC",
+     "via": "batch",
+     "at": "2026-10-05T10:51:48.750Z"
     }
    }
   },
@@ -28644,7 +28999,916 @@
      "at": "2026-09-25T15:13:24.674Z"
     }
    }
+  },
+  "PG Legal Entity": {
+   "flowId": "PG_Legal_Entity_A00",
+   "rows": {
+    "le-main": {
+     "id": "PkEJYeOawMMY",
+     "via": "batch",
+     "at": "2026-10-05T10:51:03.696Z"
+    }
+   }
+  },
+  "PG Sales Unit": {
+   "flowId": "PG_Sales_Unit_A00",
+   "rows": {
+    "su-north": {
+     "id": "PkEJYeY69UE9",
+     "via": "batch",
+     "at": "2026-10-05T10:51:12.613Z"
+    },
+    "su-central": {
+     "id": "PkEJYeY6g1ke",
+     "via": "batch",
+     "at": "2026-10-05T10:51:12.613Z"
+    },
+    "su-south": {
+     "id": "PkEJYeY6oQ8m",
+     "via": "batch",
+     "at": "2026-10-05T10:51:12.613Z"
+    }
+   }
+  },
+  "PG Activity Type": {
+   "flowId": "PG_Activity_Type_A00",
+   "rows": {
+    "at-sell-in": {
+     "id": "PkEJYezdGJW7",
+     "via": "batch",
+     "at": "2026-10-05T10:51:39.677Z"
+    },
+    "at-sell-out": {
+     "id": "PkEJYezdr3Eg",
+     "via": "batch",
+     "at": "2026-10-05T10:51:39.677Z"
+    },
+    "at-liquidation": {
+     "id": "PkEJYezdzRbo",
+     "via": "batch",
+     "at": "2026-10-05T10:51:39.677Z"
+    },
+    "at-off-shelf": {
+     "id": "PkEJYeze7ozw",
+     "via": "batch",
+     "at": "2026-10-05T10:51:39.677Z"
+    },
+    "at-shelf-branding": {
+     "id": "PkEJYezeKP_8",
+     "via": "batch",
+     "at": "2026-10-05T10:51:39.677Z"
+    },
+    "at-flyer": {
+     "id": "PkEJYezeOalC",
+     "via": "batch",
+     "at": "2026-10-05T10:51:39.677Z"
+    },
+    "at-in-store": {
+     "id": "PkEJYezeWz9K",
+     "via": "batch",
+     "at": "2026-10-05T10:51:39.677Z"
+    },
+    "at-seasonal": {
+     "id": "PkEJYezeeNXS",
+     "via": "batch",
+     "at": "2026-10-05T10:51:39.677Z"
+    },
+    "at-theme-event": {
+     "id": "PkEJYezemku_",
+     "via": "batch",
+     "at": "2026-10-05T10:51:39.677Z"
+    },
+    "at-cross": {
+     "id": "PkEJYezev9Ih",
+     "via": "batch",
+     "at": "2026-10-05T10:51:39.677Z"
+    },
+    "at-loyalty": {
+     "id": "PkEJYezezLUl",
+     "via": "batch",
+     "at": "2026-10-05T10:51:39.677Z"
+    },
+    "at-agreement": {
+     "id": "PkEJYezf7irt",
+     "via": "batch",
+     "at": "2026-10-05T10:51:39.677Z"
+    },
+    "at-ret-damage": {
+     "id": "PkEJYezfG7G1",
+     "via": "batch",
+     "at": "2026-10-05T10:51:39.677Z"
+    },
+    "at-ret-expiry": {
+     "id": "PkEJYezfSgpD",
+     "via": "batch",
+     "at": "2026-10-05T10:51:39.677Z"
+    },
+    "at-ret-liquidation": {
+     "id": "PkEJYezfWt1H",
+     "via": "batch",
+     "at": "2026-10-05T10:51:39.677Z"
+    }
+   }
+  },
+  "PG Approver Directory": {
+   "flowId": "PG_Approver_Directory_A00",
+   "rows": {
+    "dir-01": {
+     "id": "PkEJYfIf3nYj",
+     "via": "batch",
+     "at": "2026-10-05T10:51:57.741Z"
+    },
+    "dir-02": {
+     "id": "PkEJYfIgmpXO",
+     "via": "batch",
+     "at": "2026-10-05T10:51:57.741Z"
+    },
+    "dir-03": {
+     "id": "PkEJYfIh3bId",
+     "via": "batch",
+     "at": "2026-10-05T10:51:57.741Z"
+    },
+    "dir-04": {
+     "id": "PkEJYfIhO_Fx",
+     "via": "batch",
+     "at": "2026-10-05T10:51:57.741Z"
+    },
+    "dir-05": {
+     "id": "PkEJYfIhqvaP",
+     "via": "batch",
+     "at": "2026-10-05T10:51:57.741Z"
+    },
+    "dir-06": {
+     "id": "PkEJYfIi3WAa",
+     "via": "batch",
+     "at": "2026-10-05T10:51:57.741Z"
+    },
+    "dir-07": {
+     "id": "PkEJYfIiKHvq",
+     "via": "batch",
+     "at": "2026-10-05T10:51:57.741Z"
+    },
+    "dir-08": {
+     "id": "PkEJYfIia3h6",
+     "via": "batch",
+     "at": "2026-10-05T10:51:57.741Z"
+    },
+    "dir-09": {
+     "id": "PkEJYfIiqpTM",
+     "via": "batch",
+     "at": "2026-10-05T10:51:57.741Z"
+    },
+    "dir-10": {
+     "id": "PkEJYfIj3Q2Y",
+     "via": "batch",
+     "at": "2026-10-05T10:51:57.741Z"
+    },
+    "dir-11": {
+     "id": "PkEJYfIjFzbj",
+     "via": "batch",
+     "at": "2026-10-05T10:51:57.741Z"
+    },
+    "dir-12": {
+     "id": "PkEJYfIjWlNz",
+     "via": "batch",
+     "at": "2026-10-05T10:51:57.741Z"
+    },
+    "dir-13": {
+     "id": "PkEJYfIjmY9F",
+     "via": "batch",
+     "at": "2026-10-05T10:51:57.741Z"
+    },
+    "dir-14": {
+     "id": "PkEJYfIk3JuV",
+     "via": "batch",
+     "at": "2026-10-05T10:51:57.741Z"
+    },
+    "dir-15": {
+     "id": "PkEJYfIkK5fk",
+     "via": "batch",
+     "at": "2026-10-05T10:51:57.741Z"
+    },
+    "dir-16": {
+     "id": "PkEJYfIkSU3s",
+     "via": "batch",
+     "at": "2026-10-05T10:51:57.741Z"
+    },
+    "dir-17": {
+     "id": "PkEJYfIke3d4",
+     "via": "batch",
+     "at": "2026-10-05T10:51:57.741Z"
+    },
+    "dir-18": {
+     "id": "PkEJYfIkmS1C",
+     "via": "batch",
+     "at": "2026-10-05T10:51:57.741Z"
+    },
+    "dir-19": {
+     "id": "PkEJYfIkz1aO",
+     "via": "batch",
+     "at": "2026-10-05T10:51:57.741Z"
+    },
+    "dir-20": {
+     "id": "PkEJYfIlFnMd",
+     "via": "batch",
+     "at": "2026-10-05T10:51:57.741Z"
+    },
+    "dir-21": {
+     "id": "PkEJYfIlSNvp",
+     "via": "batch",
+     "at": "2026-10-05T10:51:57.741Z"
+    }
+   }
+  },
+  "PG Delegation": {
+   "flowId": "PG_Delegation_A00",
+   "rows": {
+    "dlg-01": {
+     "id": "PkEJYfSCJ2zI",
+     "via": "batch",
+     "at": "2026-10-05T10:52:06.660Z"
+    }
+   }
+  },
+  "PG Notification Rule": {
+   "flowId": "PG_Notification_Rule_A00",
+   "rows": {
+    "ntf-01": {
+     "id": "PkEJYfan4dtQ",
+     "via": "batch",
+     "at": "2026-10-05T10:52:16.105Z"
+    },
+    "ntf-02": {
+     "id": "PkEJYfanY0Er",
+     "via": "batch",
+     "at": "2026-10-05T10:52:16.105Z"
+    },
+    "ntf-03": {
+     "id": "PkEJYfanfObz",
+     "via": "batch",
+     "at": "2026-10-05T10:52:16.105Z"
+    },
+    "ntf-04": {
+     "id": "PkEJYfanj_o3",
+     "via": "batch",
+     "at": "2026-10-05T10:52:16.105Z"
+    },
+    "ntf-05": {
+     "id": "PkEJYfanryCB",
+     "via": "batch",
+     "at": "2026-10-05T10:52:16.105Z"
+    },
+    "ntf-06": {
+     "id": "PkEJYfao0M_J",
+     "via": "batch",
+     "at": "2026-10-05T10:52:16.105Z"
+    },
+    "ntf-07": {
+     "id": "PkEJYfao8jxR",
+     "via": "batch",
+     "at": "2026-10-05T10:52:16.105Z"
+    },
+    "ntf-08": {
+     "id": "PkEJYfaoH8LZ",
+     "via": "batch",
+     "at": "2026-10-05T10:52:16.105Z"
+    },
+    "ntf-09": {
+     "id": "PkEJYfaoLKXc",
+     "via": "batch",
+     "at": "2026-10-05T10:52:16.105Z"
+    },
+    "ntf-10": {
+     "id": "PkEJYfaoThuk",
+     "via": "batch",
+     "at": "2026-10-05T10:52:16.105Z"
+    },
+    "ntf-11": {
+     "id": "PkEJYfaoXu6o",
+     "via": "batch",
+     "at": "2026-10-05T10:52:16.105Z"
+    },
+    "ntf-12": {
+     "id": "PkEJYfaojUg0",
+     "via": "batch",
+     "at": "2026-10-05T10:52:16.105Z"
+    },
+    "ntf-13": {
+     "id": "PkEJYfaors48",
+     "via": "batch",
+     "at": "2026-10-05T10:52:16.105Z"
+    },
+    "ntf-14": {
+     "id": "PkEJYfap8dpO",
+     "via": "batch",
+     "at": "2026-10-05T10:52:16.105Z"
+    },
+    "ntf-15": {
+     "id": "PkEJYfapLEP_",
+     "via": "batch",
+     "at": "2026-10-05T10:52:16.105Z"
+    },
+    "ntf-16": {
+     "id": "PkEJYfapTbmh",
+     "via": "batch",
+     "at": "2026-10-05T10:52:16.105Z"
+    },
+    "ntf-17": {
+     "id": "PkEJYfapb0Ap",
+     "via": "batch",
+     "at": "2026-10-05T10:52:16.105Z"
+    },
+    "ntf-18": {
+     "id": "PkEJYfapjOYx",
+     "via": "batch",
+     "at": "2026-10-05T10:52:16.105Z"
+    },
+    "ntf-19": {
+     "id": "PkEJYfaprlw5",
+     "via": "batch",
+     "at": "2026-10-05T10:52:16.105Z"
+    },
+    "ntf-20": {
+     "id": "PkEJYfaq0AKD",
+     "via": "batch",
+     "at": "2026-10-05T10:52:16.105Z"
+    },
+    "ntf-21": {
+     "id": "PkEJYfaq8YhL",
+     "via": "batch",
+     "at": "2026-10-05T10:52:16.105Z"
+    },
+    "ntf-22": {
+     "id": "PkEJYfaqGw5T",
+     "via": "batch",
+     "at": "2026-10-05T10:52:16.105Z"
+    }
+   }
+  },
+  "PG Notification Log": {
+   "flowId": "PG_Notification_Log_A00",
+   "rows": {}
+  },
+  "PG Stage Map": {
+   "flowId": "PG_Stage_Map_A00",
+   "rows": {
+    "stg-act-req": {
+     "id": "PkEJYfkK58Rb",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-act-route": {
+     "id": "PkEJYfkKsSjN",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-act-upload": {
+     "id": "PkEJYfkL0q7V",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-act-pre": {
+     "id": "PkEJYfkL52JZ",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-act-funds": {
+     "id": "PkEJYfkL9EVc",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-act-l1": {
+     "id": "PkEJYfkLHbsk",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-act-l1-od": {
+     "id": "PkEJYfkLYOe0",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-act-l2": {
+     "id": "PkEJYfkLfm28",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-act-l2-od": {
+     "id": "PkEJYfkLoAQG",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-act-l3": {
+     "id": "PkEJYfkM0jzS",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-act-l3-od": {
+     "id": "PkEJYfkM98N_",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-act-l4": {
+     "id": "PkEJYfkMHWkh",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-act-l4-od": {
+     "id": "PkEJYfkMU6Kt",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-act-principal": {
+     "id": "PkEJYfkMbUi1",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-act-principal-ret": {
+     "id": "PkEJYfkMjs69",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-act-approved": {
+     "id": "PkEJYfkMsGUH",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-act-accept": {
+     "id": "PkEJYfkN0drP",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-act-ready": {
+     "id": "PkEJYfkNDERa",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-act-hold": {
+     "id": "PkEJYfkNLboi",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-act-exec": {
+     "id": "PkEJYfkNU0Cq",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-act-exec-late": {
+     "id": "PkEJYfkNf_m2",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-act-fin": {
+     "id": "PkEJYfkNnyAA",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-act-fin-proof": {
+     "id": "PkEJYfkNwMYI",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-act-fin-md": {
+     "id": "PkEJYfkO4jvQ",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-act-fin-ret": {
+     "id": "PkEJYfkOD8JY",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-act-r1": {
+     "id": "PkEJYfkOPhsj",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-act-r2": {
+     "id": "PkEJYfkOY6Gr",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-act-r3": {
+     "id": "PkEJYfkOfUdz",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-act-r4": {
+     "id": "PkEJYfkOns27",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-act-post-appr": {
+     "id": "PkEJYfkOwGQF",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-act-erp": {
+     "id": "PkEJYfkP0SbJ",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-act-p-accept": {
+     "id": "PkEJYfkP8pzR",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-act-p-dispute": {
+     "id": "PkEJYfkPD2BV",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-act-p-dispute-init": {
+     "id": "PkEJYfkPLQZc",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-act-p-dispute-l3": {
+     "id": "PkEJYfkPPbkg",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-act-p-dispute-extra": {
+     "id": "PkEJYfkPY08o",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-act-review": {
+     "id": "PkEJYfkPbCKs",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-act-done": {
+     "id": "PkEJYfkPj_i0",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-act-cxl-fin": {
+     "id": "PkEJYfkPnlu4",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-act-cxl-l3": {
+     "id": "PkEJYfkQ0MUG",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-act-cancelled": {
+     "id": "PkEJYfkQCw3S",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-agr-draft": {
+     "id": "PkEJYfkQPWcd",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-agr-l1": {
+     "id": "PkEJYfkQXu0l",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-agr-l2": {
+     "id": "PkEJYfkQjU_x",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-agr-principal": {
+     "id": "PkEJYfkQrry5",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-agr-principal-ret": {
+     "id": "PkEJYfkR0GMD",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-agr-active": {
+     "id": "PkEJYfkRCpvP",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-agr-amend": {
+     "id": "PkEJYfkRPQVa",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-agr-expired": {
+     "id": "PkEJYfkRXnsi",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-agr-closed": {
+     "id": "PkEJYfkRjOSu",
+     "via": "batch",
+     "at": "2026-10-05T10:52:24.980Z"
+    },
+    "stg-reb-fin": {
+     "id": "PkEJYfnT_3mQ",
+     "via": "batch",
+     "at": "2026-10-05T10:52:27.891Z"
+    },
+    "stg-reb-post-appr": {
+     "id": "PkEJYfnU6bJv",
+     "via": "batch",
+     "at": "2026-10-05T10:52:27.891Z"
+    },
+    "stg-reb-erp": {
+     "id": "PkEJYfnUEzh3",
+     "via": "batch",
+     "at": "2026-10-05T10:52:27.891Z"
+    },
+    "stg-reb-done": {
+     "id": "PkEJYfnUNO5B",
+     "via": "batch",
+     "at": "2026-10-05T10:52:27.891Z"
+    },
+    "stg-chg-req": {
+     "id": "PkEJYfnUVlTJ",
+     "via": "batch",
+     "at": "2026-10-05T10:52:27.891Z"
+    },
+    "stg-chg-done": {
+     "id": "PkEJYfnUd9qR",
+     "via": "batch",
+     "at": "2026-10-05T10:52:27.891Z"
+    },
+    "stg-ded-intake": {
+     "id": "PkEJYfnUlYEZ",
+     "via": "batch",
+     "at": "2026-10-05T10:52:27.891Z"
+    },
+    "stg-ded-match": {
+     "id": "PkEJYfnUtvbg",
+     "via": "batch",
+     "at": "2026-10-05T10:52:27.891Z"
+    },
+    "stg-ded-unit-claim": {
+     "id": "PkEJYfnV2Jzo",
+     "via": "batch",
+     "at": "2026-10-05T10:52:27.891Z"
+    },
+    "stg-ded-classify": {
+     "id": "PkEJYfnV6WBs",
+     "via": "batch",
+     "at": "2026-10-05T10:52:27.891Z"
+    },
+    "stg-ded-close": {
+     "id": "PkEJYfnVEt_0",
+     "via": "batch",
+     "at": "2026-10-05T10:52:27.891Z"
+    },
+    "stg-ded-writeoff": {
+     "id": "PkEJYfnVNHx8",
+     "via": "batch",
+     "at": "2026-10-05T10:52:27.891Z"
+    },
+    "stg-ded-done": {
+     "id": "PkEJYfnVVfLG",
+     "via": "batch",
+     "at": "2026-10-05T10:52:27.891Z"
+    }
+   }
+  },
+  "PG Tax Class": {
+   "flowId": "PG_Tax_Class_A00",
+   "rows": {
+    "tx-ae-standard": {
+     "id": "PkEJYfx26qvO",
+     "via": "batch",
+     "at": "2026-10-05T10:52:36.813Z"
+    },
+    "tx-ae-zero": {
+     "id": "PkEJYfx32ZbH",
+     "via": "batch",
+     "at": "2026-10-05T10:52:36.813Z"
+    },
+    "tx-ae-exempt": {
+     "id": "PkEJYfx3F9BT",
+     "via": "batch",
+     "at": "2026-10-05T10:52:36.813Z"
+    },
+    "tx-ae-out-of-scope": {
+     "id": "PkEJYfx3Rike",
+     "via": "batch",
+     "at": "2026-10-05T10:52:36.813Z"
+    }
+   }
+  },
+  "PG GL Account": {
+   "flowId": "PG_GL_Account_A00",
+   "rows": {
+    "gl-distributor-share": {
+     "id": "PkEJYg6Z5o8F",
+     "via": "batch",
+     "at": "2026-10-05T10:52:45.791Z"
+    },
+    "gl-margin-adjustment": {
+     "id": "PkEJYg6ZUyHc",
+     "via": "batch",
+     "at": "2026-10-05T10:52:45.791Z"
+    },
+    "gl-fund-draw": {
+     "id": "PkEJYg6ZcMek",
+     "via": "batch",
+     "at": "2026-10-05T10:52:45.791Z"
+    }
+   }
+  },
+  "PG Posting Rule": {
+   "flowId": "PG_Posting_Rule_A00",
+   "rows": {
+    "prl-rec-local-discount-na": {
+     "id": "PkEJYgG7O2pa",
+     "via": "batch",
+     "at": "2026-10-05T10:52:55.024Z"
+    },
+    "prl-rec-local-discount-yes": {
+     "id": "PkEJYgG8BN8M",
+     "via": "batch",
+     "at": "2026-10-05T10:52:55.024Z"
+    },
+    "prl-rec-local-discount-no": {
+     "id": "PkEJYgG8WL5f",
+     "via": "batch",
+     "at": "2026-10-05T10:52:55.024Z"
+    },
+    "prl-rec-local-service-na": {
+     "id": "PkEJYgG8uVF3",
+     "via": "batch",
+     "at": "2026-10-05T10:52:55.024Z"
+    },
+    "prl-rec-local-service-yes": {
+     "id": "PkEJYgG9FTCN",
+     "via": "batch",
+     "at": "2026-10-05T10:52:55.024Z"
+    },
+    "prl-rec-local-service-no": {
+     "id": "PkEJYgG9WExc",
+     "via": "batch",
+     "at": "2026-10-05T10:52:55.024Z"
+    },
+    "prl-rec-foreign-discount-na": {
+     "id": "PkEJYgG9qCuw",
+     "via": "batch",
+     "at": "2026-10-05T10:52:55.024Z"
+    },
+    "prl-rec-foreign-discount-yes": {
+     "id": "PkEJYgGA2mV8",
+     "via": "batch",
+     "at": "2026-10-05T10:52:55.024Z"
+    },
+    "prl-rec-foreign-discount-no": {
+     "id": "PkEJYgGABAsG",
+     "via": "batch",
+     "at": "2026-10-05T10:52:55.024Z"
+    },
+    "prl-rec-foreign-service-na": {
+     "id": "PkEJYgGAJZGO",
+     "via": "batch",
+     "at": "2026-10-05T10:52:55.024Z"
+    },
+    "prl-rec-foreign-service-yes": {
+     "id": "PkEJYgGAdXDh",
+     "via": "batch",
+     "at": "2026-10-05T10:52:55.024Z"
+    },
+    "prl-rec-foreign-service-no": {
+     "id": "PkEJYgGAluap",
+     "via": "batch",
+     "at": "2026-10-05T10:52:55.024Z"
+    },
+    "prl-tax-ae-local-discount-na": {
+     "id": "PkEJYgGAyVB1",
+     "via": "batch",
+     "at": "2026-10-05T10:52:55.024Z"
+    },
+    "prl-tax-ae-local-discount-yes": {
+     "id": "PkEJYgGB6sZ9",
+     "via": "batch",
+     "at": "2026-10-05T10:52:55.024Z"
+    },
+    "prl-tax-ae-local-discount-no": {
+     "id": "PkEJYgGBJT8L",
+     "via": "batch",
+     "at": "2026-10-05T10:52:55.024Z"
+    },
+    "prl-tax-ae-local-service-na": {
+     "id": "PkEJYgGBW2hX",
+     "via": "batch",
+     "at": "2026-10-05T10:52:55.024Z"
+    },
+    "prl-tax-ae-local-service-yes": {
+     "id": "PkEJYgGBhcHi",
+     "via": "batch",
+     "at": "2026-10-05T10:52:55.024Z"
+    },
+    "prl-tax-ae-local-service-no": {
+     "id": "PkEJYgGByP2y",
+     "via": "batch",
+     "at": "2026-10-05T10:52:55.024Z"
+    },
+    "prl-tax-ae-foreign-discount-na": {
+     "id": "PkEJYgGC6mR6",
+     "via": "batch",
+     "at": "2026-10-05T10:52:55.024Z"
+    },
+    "prl-tax-ae-foreign-discount-yes": {
+     "id": "PkEJYgGCFAoE",
+     "via": "batch",
+     "at": "2026-10-05T10:52:55.024Z"
+    },
+    "prl-tax-ae-foreign-discount-no": {
+     "id": "PkEJYgGCNZCM",
+     "via": "batch",
+     "at": "2026-10-05T10:52:55.024Z"
+    },
+    "prl-tax-ae-foreign-service-na": {
+     "id": "PkEJYgGCVw_U",
+     "via": "batch",
+     "at": "2026-10-05T10:52:55.024Z"
+    },
+    "prl-tax-ae-foreign-service-yes": {
+     "id": "PkEJYgGCliLj",
+     "via": "batch",
+     "at": "2026-10-05T10:52:55.024Z"
+    },
+    "prl-tax-ae-foreign-service-no": {
+     "id": "PkEJYgGDAsV7",
+     "via": "batch",
+     "at": "2026-10-05T10:52:55.024Z"
+    },
+    "prl-cust-ae-discount": {
+     "id": "PkEJYgGDReGN",
+     "via": "batch",
+     "at": "2026-10-05T10:52:55.024Z"
+    },
+    "prl-cust-ae-service": {
+     "id": "PkEJYgGDdEpZ",
+     "via": "batch",
+     "at": "2026-10-05T10:52:55.024Z"
+    }
+   }
+  },
+  "PG Principal Margin": {
+   "flowId": "PG_Principal_Margin_A00",
+   "rows": {
+    "pm-halden-promotion": {
+     "id": "PkEJYgPoplUQ",
+     "via": "batch",
+     "at": "2026-10-05T10:53:04.039Z"
+    },
+    "pm-halden-off-shelf": {
+     "id": "PkEJYgPpZta7",
+     "via": "batch",
+     "at": "2026-10-05T10:53:04.039Z"
+    }
+   }
+  },
+  "PG Dispute Route": {
+   "flowId": "PG_Dispute_Route_A00",
+   "rows": {
+    "drt-missing-evidence": {
+     "id": "PkEJYgZANRkM",
+     "via": "batch",
+     "at": "2026-10-05T10:53:12.898Z"
+    },
+    "drt-duplicate": {
+     "id": "PkEJYgZAtzHr",
+     "via": "batch",
+     "at": "2026-10-05T10:53:12.898Z"
+    },
+    "drt-over-claim": {
+     "id": "PkEJYgZB2Nez",
+     "via": "batch",
+     "at": "2026-10-05T10:53:12.898Z"
+    },
+    "drt-rate-mismatch": {
+     "id": "PkEJYgZBAl37",
+     "via": "batch",
+     "at": "2026-10-05T10:53:12.898Z"
+    },
+    "drt-quantity-mismatch": {
+     "id": "PkEJYgZBJ9RF",
+     "via": "batch",
+     "at": "2026-10-05T10:53:12.898Z"
+    },
+    "drt-pricing": {
+     "id": "PkEJYgZBNLcJ",
+     "via": "batch",
+     "at": "2026-10-05T10:53:12.898Z"
+    },
+    "drt-outside-window": {
+     "id": "PkEJYgZBVj0R",
+     "via": "batch",
+     "at": "2026-10-05T10:53:12.898Z"
+    },
+    "drt-other": {
+     "id": "PkEJYgZBd7OZ",
+     "via": "batch",
+     "at": "2026-10-05T10:53:12.898Z"
+    }
+   }
   }
  },
- "updatedAt": "2026-09-25T17:41:11.165Z"
+ "updatedAt": "2026-10-05T10:54:15.997Z"
 }

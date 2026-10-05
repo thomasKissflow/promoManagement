@@ -288,6 +288,11 @@ node tooling/kf/seed/seed-live.mjs --apply --gap 3000 > runs/promotion-governanc
   - `--phase walk` or `--phase verify` runs one phase alone.
 - **Never delete** `seed/live-ledger.json`. A bad seeded record is corrected in place or rejected through its workflow, never deleted.
 
+### Rebase T1.5: configuration rows (2026-10-05)
+- **Map:** `mapping.mjs` carries the 15 configuration collections onto the 13 T1.1 flows plus PG Authority Matrix (approval rules, rows with a Preset) and PG Policy (policy keys), and the T1.1 fields on PG Principal, PG Brand, PG SKU, PG Retail Partner (Customer Account fields) and PG Person. It is the app writer's map (`app/src/services/kissflow/forward.ts`) field for field; `V.config` is the app's `CONFIG_LABELS` (checked by `tooling/kf/seed/seed-config.test.mjs`). `npm run kf:check -- --replay` reads the payloads back through the app's inverse map: every configuration collection and the four rebased masters come back identical.
+- **Run:** `seed-live.mjs --apply --only <the 13 new flows + PG Principal, PG Brand, PG SKU, PG Retail Partner, PG Person, PG Authority Matrix, PG Policy> --update --overwrite "PG Principal.Claim_Pack_Cadence" --sample 100`. `--update` fills the payload fields that are blank on rows that already exist; a differing live value is left and reported unless `--overwrite` names it. Log: `runs/promotion-governance/logs/rebase-t15-seed-run1.log`; report: `seed/live-report-rebase-t15.json`.
+- **Result:** 234 rows created (31 policy keys, 27 approval rules, 7 people, 1 legal entity, 3 sales units, 15 activity types, 21 directory rows, 1 delegation, 22 notification rules, 63 stage codes, 4 tax classes, 3 GL accounts, 26 posting rules, 2 margins, 8 dispute routes), 30 existing rows filled (3 principals, 6 brands, 3 customer accounts, 18 people), every row read back (76 requests at 3 s, no 429). One value left on purpose: the Claim Intake agent's `agent.claim_intake.minExtractionConfidence` row reads 0.9 live (changed in the app) against 0.85 in the seed.
+
 ## Open questions
 
 - **Percent convention.** `_Pct` fields hold percentage points (6, not 0.06) and confidences stay on 0..1. Does the Custom UI's Kissflow service expect the same?

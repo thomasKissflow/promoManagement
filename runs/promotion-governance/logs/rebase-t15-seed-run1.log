@@ -1,0 +1,47 @@
+10:50:33 apply: 20 flow(s), 318 row(s) selected; phase all; gap 3000 ms
+10:50:33 PG Principal: 3 row(s) already in the ledger
+10:50:39 PG Principal: update batch 1/1 → 3 row(s)
+10:50:45 PG Policy: batch 1/1 → 31 created
+10:50:48 PG Brand: 6 row(s) already in the ledger
+10:50:54 PG Brand: update batch 1/1 → 6 row(s)
+10:50:54 PG SKU: 24 row(s) already in the ledger
+10:51:03 PG Legal Entity: batch 1/1 → 1 created
+10:51:12 PG Sales Unit: batch 1/1 → 3 created
+10:51:15 PG Retail Partner: 3 row(s) already in the ledger
+10:51:21 PG Retail Partner: update batch 1/1 → 3 row(s)
+10:51:28 PG Person: batch 1/1 → 7 created
+10:51:33 PG Person: update batch 1/1 → 18 row(s)
+10:51:39 PG Activity Type: batch 1/1 → 15 created
+10:51:48 PG Authority Matrix: batch 1/1 → 27 created
+10:51:57 PG Approver Directory: batch 1/1 → 21 created
+10:52:06 PG Delegation: batch 1/1 → 1 created
+10:52:16 PG Notification Rule: batch 1/1 → 22 created
+10:52:18 PG Notification Log: 0 row(s) already in the ledger
+10:52:24 PG Stage Map: batch 1/2 → 50 created
+10:52:27 PG Stage Map: batch 2/2 → 13 created
+10:52:36 PG Tax Class: batch 1/1 → 4 created
+10:52:45 PG GL Account: batch 1/1 → 3 created
+10:52:55 PG Posting Rule: batch 1/1 → 26 created
+10:53:04 PG Principal Margin: batch 1/1 → 2 created
+10:53:12 PG Dispute Route: batch 1/1 → 8 created
+10:53:18 verify PG Principal: 3/3 in ledger, live 3, ledger ids live 3, 0 field mismatch(es) → OK
+10:53:21 verify PG Policy: 54/54 in ledger, live 54, ledger ids live 54, 1 field mismatch(es) → CHECK
+10:53:24 verify PG Brand: 6/6 in ledger, live 6, ledger ids live 6, 0 field mismatch(es) → OK
+10:53:28 verify PG SKU: 24/24 in ledger, live 24, ledger ids live 24, 0 field mismatch(es) → OK
+10:53:30 verify PG Legal Entity: 1/1 in ledger, live 1, ledger ids live 1, 0 field mismatch(es) → OK
+10:53:33 verify PG Sales Unit: 3/3 in ledger, live 3, ledger ids live 3, 0 field mismatch(es) → OK
+10:53:36 verify PG Retail Partner: 3/3 in ledger, live 3, ledger ids live 3, 0 field mismatch(es) → OK
+10:53:40 verify PG Person: 25/25 in ledger, live 25, ledger ids live 25, 0 field mismatch(es) → OK
+10:53:43 verify PG Activity Type: 15/15 in ledger, live 15, ledger ids live 15, 0 field mismatch(es) → OK
+10:53:46 verify PG Authority Matrix: 34/34 in ledger, live 34, ledger ids live 34, 0 field mismatch(es) → OK
+10:53:49 verify PG Approver Directory: 21/21 in ledger, live 21, ledger ids live 21, 0 field mismatch(es) → OK
+10:53:52 verify PG Delegation: 1/1 in ledger, live 1, ledger ids live 1, 0 field mismatch(es) → OK
+10:53:55 verify PG Notification Rule: 22/22 in ledger, live 22, ledger ids live 22, 0 field mismatch(es) → OK
+10:53:57 verify PG Notification Log: 0/0 in ledger, live 0, ledger ids live 0, 0 field mismatch(es) → OK
+10:54:01 verify PG Stage Map: 63/63 in ledger, live 63, ledger ids live 63, 0 field mismatch(es) → OK
+10:54:04 verify PG Tax Class: 4/4 in ledger, live 4, ledger ids live 4, 0 field mismatch(es) → OK
+10:54:07 verify PG GL Account: 3/3 in ledger, live 3, ledger ids live 3, 0 field mismatch(es) → OK
+10:54:10 verify PG Posting Rule: 26/26 in ledger, live 26, ledger ids live 26, 0 field mismatch(es) → OK
+10:54:13 verify PG Principal Margin: 2/2 in ledger, live 2, ledger ids live 2, 0 field mismatch(es) → OK
+10:54:15 verify PG Dispute Route: 8/8 in ledger, live 8, ledger ids live 8, 0 field mismatch(es) → OK
+10:54:15 summary {"flows":20,"created":234,"adopted":0,"waitingOnDependencies":0,"updated":30,"updateLeft":1,"failed":0,"processesAtTarget":0,"processesBlocked":0,"verifyNotOk":["PG_Policy_A00"]}
