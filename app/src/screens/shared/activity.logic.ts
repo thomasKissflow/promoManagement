@@ -128,9 +128,8 @@ export function activityRoute(p: TradeActivity, w: ActivityViewSlice, asOf: stri
   const ended = ta.stageCode === "ACT.CANCELLED";
   let outcome: ActivityRoutingOutcome | null = null;
   if (atStart && !ended) {
+    // A principal return keeps the principal step: routeActivity forces it, as the writer does at resubmit.
     outcome = routeActivity(p, w, asOf, { trigger: triggerOf(p), utilisationPct: utilisationWithPlan(p, w) });
-    // A principal return keeps the principal step (the writer does the same at resubmit).
-    if (triggerOf(p) === "principal_return") outcome = { ...outcome, routing: { ...outcome.routing, principalStep: true } };
   }
   const routing = outcome?.routing ?? ta.routing;
   const levels = outcome?.levels ?? ta.levels;

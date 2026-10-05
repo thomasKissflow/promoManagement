@@ -15,6 +15,7 @@ import {
   type ActivityLevelSlot, type ActivityRouting, type ActivityStageCode, type FinanceDecision, type RoutingSnapshot, type RoutingTrigger, type TradeActivityFields
 } from "@/domain/types";
 import { legacyStageStatus } from "@/domain/engines/stageCompat";
+import { levelOfStage } from "@/domain/engines/activity";
 import { addDays } from "@/lib/time";
 import { stepDef } from "./blueprint";
 import { FLOWS, type FlowKey } from "./flows";
@@ -196,13 +197,68 @@ const isTestRow = (flow: FlowKey, row: KfRow): boolean => {
   return key.includes("[TEST") || title.replace(/^\[RETIRED\] /, "").startsWith("[TEST");
 };
 const isRetired = (flow: FlowKey, row: KfRow): boolean => (text(row[FLOWS[flow].businessKey]) ?? "").startsWith("[RETIRED");
+
+/** The note the retire procedure rejects with (design v2 §10.3, P7); the services' own retire carries it too. */
+export const RETIRED_MARK = "[RETIRED]";
+/**
+ * A legacy PG Promotion row the rebase retired (design v2 §10.3, check-v2 #29–#30): it has no trade-activity fields
+ * (no Stage_Code, activity type or legal entity), and it is Rejected with a "[RETIRED]" reject note (`_note`, P7), or titled
+ * "[RETIRED] …" (a legacy draft cannot be rejected). A trade activity ended on the new graph keeps its Stage_Code and
+ * reads as ACT.CANCELLED instead.
+ */
+/** A PG Promotion row that carries trade-activity fields (T2.1); without them it is a legacy promotion. */
+const isActivityRow = (row: KfRow): boolean => text(row.Stage_Code) !== null || refId(row.Activity_Type) !== null || refId(row.Legal_Entity) !== null;
+export function isRetiredLegacy(row: KfRow): boolean {
+  if (isActivityRow(row)) return false;
+  if ((text(row.Promotion_Title) ?? "").startsWith(RETIRED_MARK)) return true;
+  const notes: unknown[] = Array.isArray(row._note) ? row._note : [];
+  return (
+    processState(row).state === "rejected" &&
+    notes.some((n) => typeof n === "object" && n !== null && String((n as { Type?: unknown }).Type ?? "").toLowerCase() === "reject" && String((n as { Note?: unknown }).Note ?? "").includes(RETIRED_MARK))
+  );
+}
+
+interface LeftOut {
+  out: Set<string>;
+  /** Legacy promotion rows replaced by a trade activity with the same business id: old item id → the activity's item id. */
+  aliases: Map<string, string>;
+  /** One line per open child item of a retired legacy row (check-v2 #31). */
+  notes: string[];
+}
+
 /**
  * Item ids of the left-out rows, parents first (the flows are read in FLOW_KEYS order: masters, then records).
  * `includeTest` keeps the [TEST] rows (the kf:contract run reads its own records back); retired rows always go.
+ *
+ * Legacy promotions (no trade-activity fields) are left out when retired, or when a trade activity with the same business id
+ * exists (the phase reseed creates a new item: a rejected or completed legacy item cannot be moved onto the new graph).
+ * Such a row is aliased to the activity, so its children (lines, readiness, visits, evidence, claims) resolve to the
+ * activity instead of being lost; a retired row with no replacement takes its children with it.
  */
-function leftOut(raw: RawFlows, includeTest: boolean): Set<string> {
+function leftOut(raw: RawFlows, includeTest: boolean): LeftOut {
   const out = new Set<string>();
-  const pointsAtOut = (row: KfRow) => Object.entries(row).some(([k, v]) => !k.startsWith("_") && ((refId(v) !== null && out.has(refId(v) as string)) || (k === "Record_Id" && typeof v === "string" && out.has(v))));
+  const aliases = new Map<string, string>();
+  const notes: string[] = [];
+  const promotions = raw.promotion ?? [];
+  const keyOf = (row: KfRow) => text(row[FLOWS.promotion.businessKey]);
+  const activityByKey = new Map<string, string>();
+  for (const row of promotions) {
+    const key = keyOf(row);
+    if (key !== null && isActivityRow(row) && !isRetired("promotion", row) && (includeTest || !isTestRow("promotion", row)) && !activityByKey.has(key)) activityByKey.set(key, row._id);
+  }
+  const retiredLegacy = new Set<string>();
+  for (const row of promotions) {
+    if (isActivityRow(row)) continue;
+    const key = keyOf(row);
+    const replacement = key === null ? undefined : activityByKey.get(key);
+    if (isRetiredLegacy(row) || replacement !== undefined) {
+      out.add(row._id);
+      retiredLegacy.add(row._id);
+      if (replacement !== undefined) aliases.set(row._id, replacement);
+    }
+  }
+  const dead = (id: string) => out.has(id) && !aliases.has(id);
+  const pointsAtOut = (row: KfRow) => Object.entries(row).some(([k, v]) => !k.startsWith("_") && ((refId(v) !== null && dead(refId(v) as string)) || (k === "Record_Id" && typeof v === "string" && dead(v))));
   // Until nothing more is left out: a row may point at one read later (an AI output's Record_Id names a dispute card
   // on a [TEST] claim, and AI outputs are read before disputes). Live, 26 Sep: the kf:contract letters AI-N-0001/0002.
   for (let grew = true; grew; ) {
@@ -214,7 +270,23 @@ function leftOut(raw: RawFlows, includeTest: boolean): Set<string> {
           grew = true;
         }
   }
-  return out;
+  // check-v2 #31: open child process items of a retired legacy row are named, whether they follow the activity or go.
+  for (const flow of Object.keys(FLOWS) as FlowKey[]) {
+    if (flow === "promotion" || FLOWS[flow].family !== "process") continue;
+    for (const row of raw[flow] ?? []) {
+      const parent = Object.entries(row).map(([k, v]) => (k.startsWith("_") ? null : refId(v))).find((id): id is string => id !== null && retiredLegacy.has(id));
+      const state = processState(row).state;
+      if (parent === undefined || (state !== "inprogress" && state !== "draft")) continue;
+      const who = text(row[FLOWS[flow].businessKey]) ?? row._id;
+      const legacy = promotions.find((x) => x._id === parent);
+      notes.push(
+        aliases.has(parent)
+          ? `${FLOWS[flow].name} ${who} is open on the retired legacy promotion ${legacy === undefined ? parent : (keyOf(legacy) ?? parent)}; it now reads under the trade activity with the same id`
+          : `${FLOWS[flow].name} ${who} is open on the retired legacy promotion ${legacy === undefined ? parent : (keyOf(legacy) ?? parent)}, which has no trade activity; it is left out of the world (close it in Kissflow)`
+      );
+    }
+  }
+  return { out, aliases, notes };
 }
 
 export function inverse(raw: RawFlows, opts: { includeTest?: boolean } = {}): InverseResult {
@@ -227,7 +299,8 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean } = {}): In
     if (warnings.length < 200) warnings.push(s);
     else if (warnings.length === 200) warnings.push("… more warnings not shown");
   };
-  const excluded = leftOut(raw, opts.includeTest === true);
+  const { out: excluded, aliases, notes: retiredNotes } = leftOut(raw, opts.includeTest === true);
+  for (const n of retiredNotes) warn(n);
   const rows = (flow: FlowKey): KfRow[] => (raw[flow] ?? []).filter((r) => !excluded.has(r._id));
   const w = EMPTY_WORLD();
 
@@ -259,6 +332,11 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean } = {}): In
       list.push({ id, row });
     }
     bizRows.set(flow, list);
+  }
+  // A legacy promotion replaced by a trade activity reads as that activity wherever a child still points at it.
+  for (const [legacy, activity] of aliases) {
+    const hit = ids.byItemId.get(activity);
+    if (hit !== undefined) ids.byItemId.set(legacy, hit);
   }
   const all = (flow: FlowKey) => bizRows.get(flow) ?? [];
   /** A Reference field → the target's business id (null when blank or not loaded). */
@@ -702,7 +780,7 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean } = {}): In
     warn(`PG Promotion ${text(row.Promotion_Reference) ?? row._id}: step "${step ?? "(none)"}" is not in the stage map; read as a request`);
     return "ACT.REQ";
   };
-  const hasActivityFields = (row: KfRow) => text(row.Stage_Code) !== null || refId(row.Activity_Type) !== null || refId(row.Legal_Entity) !== null;
+  const hasActivityFields = isActivityRow;
   const activityFields = (id: string, row: KfRow, code: ActivityStageCode, ownerId: string, principalId: string): TradeActivityFields => {
     const what = `PG Promotion ${id}`;
     const rj = json<{ snapshot?: RoutingSnapshot; inputs?: ActivityRouting["inputs"]; routedAt?: string; trigger?: RoutingTrigger; levelNotes?: string[] }>(row.Routing_JSON);
@@ -715,15 +793,24 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean } = {}): In
             principalStep: yes(row.Principal_Approval_Required), inputs: rj.inputs ?? { utilisationPct: null, accountTier: null, principalWorkspace: true }, routedAt: rj.routedAt ?? "", trigger: rj.trigger ?? "submit"
           };
     const routedDay = routing?.routedAt.slice(0, 10) ?? "";
+    const history = activityFor(id, () => true);
+    const routedAt = history.findLastIndex((e) => e.action === "activity.submitted" || e.action === "promotion.submitted");
+    /** The level a send-back returned to (0 = Request or not readable: every level runs again), from "Sent … back from A to B". */
+    const sentBackTo = (summary: string): number => {
+      const label = / back from .+ to (.+)$/.exec(summary)?.[1]?.trim();
+      const code = label === undefined ? undefined : (w.stageMap.find((r) => r.process === "activity" && r.label === label)?.stageCode ?? (ACTIVITY_STAGE_CODES as readonly string[]).find((c) => c === label));
+      return code === undefined ? 0 : (levelOfStage(code as ActivityStageCode)?.level ?? 0);
+    };
+    /** Decisions of record for level n start after the latest routing and after the latest send-back to level n or before (the steps from the target run again). */
+    const cutFor = (n: number): number => history.reduce((cut, e, i) => (i > cut && e.action === "activity.sent_back" && sentBackTo(e.summary) <= n ? i : cut), routedAt);
     const levels = ([1, 2, 3, 4] as const).map((n): ActivityLevelSlot => {
       const snap = routing?.snapshot.levels.find((l) => l.level === n);
       const approverIds = personsFor(usersOf(row[`Level_${n}_Approver`]), snap?.personIds ?? []);
       const escalationIds = personsFor(usersOf(row[`Level_${n}_Escalation`]), snap?.escalationPersonIds ?? []);
       // The decision of record: the level's own activity row since the routing; else the stamp fields (a stamp from before
       // the latest routing is a pass a principal return or send-back superseded, and is not read).
-      const history = activityFor(id, () => true);
-      const routedAt = history.findLastIndex((e) => e.action === "activity.submitted" || e.action === "promotion.submitted");
-      const row1 = history.filter((e, i) => e.action === `activity.l${n}_approved` && i > routedAt).at(-1) ?? null;
+      const cut = cutFor(n);
+      const row1 = history.filter((e, i) => e.action === `activity.l${n}_approved` && i > cut).at(-1) ?? null;
       const day = date(row[`Level_${n}_Approved_On`]);
       // Without any activity row for the item (a decision taken in the native form, or a seeded item), the stamps are read.
       const fresh = day !== null && day.slice(0, 10) >= routedDay && !history.some((e) => e.action.startsWith("activity."));

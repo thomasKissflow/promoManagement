@@ -109,26 +109,35 @@ for a longer or more claims/ops-heavy session. Record ids below are the real see
 
 ### Act 6 — "Build it right the first time" · Trade Marketing (Rania) · 3 min
 - **Click:** Trade Marketing → **New promotion** → `PRM-2027-0007` (Ramadan Hydration 2027).
-- **Say:** the planner's draft, with a forecast range and its drivers (season, weather, last cycle). The
-  budget bar takes Halden FY27 H1 to 97%; the Budget Guardian proposes moving AED 40,000. The bounce
-  predictor flags Al Ain and Ras Al Khaimah with no targets — fix them, then submit.
-- **Shows:** nothing drafts outside an envelope; the budget is checked before approval.
+- **Say:** the planner's draft as a trade activity: seasonal festival, Palmgate at chain level, Halden co-funding
+  60%, quantity lines and a lump-sum line, each with its tax. The forecast range and its drivers (season,
+  weather, last cycle). The budget bar takes Halden FY27 H1 to 97%; the Budget Guardian proposes moving
+  AED 40,000. The bounce predictor flags Al Ain and Ras Al Khaimah with no targets and a crisps line that is
+  not Halden's brand; the live route names every approver and why. Fix them, then submit.
+- **Shows:** nothing drafts outside an envelope; the budget and the route are checked before approval.
 
-### Act 7 — "Two keys, the right authority" · Commercial Finance (Arjun Menon) → Approver (Tariq Al Mansoori) · 3 min
+### Act 7 — "The right keys, the right people" · Commercial Finance (Arjun Menon) → Approvers → Principal (Daniel Brooks) · 3 min
 - **Click:** Commercial Finance → **Approvals** → `PRM-2027-0007`.
-- **Say:** funds risk is medium — Palmgate requests have historically run 18% above what's finally approved.
-  Arjun approves with a note. 610,000 is above the authority threshold, so it routes to the General Manager.
-- **Click:** Approver → **Decisions** → `PRM-2027-0007`. Tariq reads the one-screen AI approval brief and the
-  rules verdict, "Approve with note," and approves. The plan is now locked — a later change needs an
-  authorised revision.
-- **Shows:** a two-step approval by authority, context at the point of decision, governance you can see.
+- **Say:** funds review runs because the envelope is at 97% under the Governed preset; funds risk is medium —
+  Palmgate requests have historically run 18% above what's finally approved. Arjun approves with a note, and
+  610,000 goes on to Farah Mansour, the Key Account Lead.
+- **Click:** Approver → **Decisions** → `PRM-2027-0007`. The queue is by level, with SLA ageing. Farah edits a
+  line as co-author and approves level 1. Levels 2 and 3 (Khalid Nasser, Nadia Khoury) play as the labelled
+  presenter fast-forward, which records each approval for its approver of record. Level 4 runs because
+  co-funding is 60% and 610K is above 500K: Tariq Al Mansoori reads the AI approval brief and the rules
+  verdict, "Approve with note," and approves. Each approval re-verifies the routing record.
+- **Click:** Principal → **Approvals** → `PRM-2027-0007`. Daniel approves for Halden (co-funding AED 366,000);
+  it moves to Approved. A dispute would return it to Rania and back through level 1.
+- **Shows:** levels with names and reasons, the principal after the internal chain, governance you can see.
 - **Gotcha:** see below — don't quote a funds-risk number here.
 
-### ★ Act 8 — "Terms and readiness" · Trade Marketing → Retail Partner · 2 min
+### ★ Act 8 — "Agreement and readiness" · Trade Marketing → Retail Partner · 2 min
 - **Click:** Trade Marketing → **Promotions** → `PRM-2027-0007` → Terms tab. Generate the trade terms in
-  Palmgate's format, English and Arabic, and send them to Faisal.
+  Palmgate's format, English and Arabic, and send them: that issues the agreement (Palmgate is a portal
+  customer) and the activity waits on Palmgate's acceptance.
 - **Click:** Retail Partner → **Terms** → `TT-2027-0007`. Faisal accepts and commits the gondola-end slots —
-  Ramadan Hydration 2027 becomes Scheduled, and the order is recorded to the simulated ERP.
+  Ramadan Hydration 2027 becomes Scheduled, the order is recorded to the simulated ERP, and readiness runs
+  because the seasonal type requires it.
 - **Click:** Retail Partner → **Readiness** → `PRM-2027-0007`. The ERP stock check flags 2 stores short.
   Confirm quantities, then receipt — Palmgate Deira is 24 cases short, which requests a re-dispatch, and the
   Deadline Shepherd reminds and then locks the window.
@@ -194,6 +203,13 @@ real Gemini calls), plus the Ask panel copilot.
   first internal user opens the app each day (a fast-forward counts as a new morning). No agent is marked in the
   seed, so the rehearsed story never changes on its own; to show it, mark one agent and press "Run today's
   catch-up now". Its runs are labelled "Morning catch-up".
+- **An approval past its deadline** (Admin → Agent console → Deadline Shepherd → Run now): Winter Hair
+  Rituals has waited at level 2 past its 3-day deadline; the Shepherd sets the breach flag, submits it into the
+  overdue step and notifies Nadia; Decisions shows it escalated. Use Run now on the Shepherd only (Run all also
+  drafts four claim packs).
+- **No approver found, and segregation of duties** (Admin → Configuration → Approver directory): retire DIR-01
+  and open Ramadan's builder — level 1 finds nobody, the submit is blocked and Admin is alerted. Make Rania the
+  key account lead instead, and segregation of duties removes her: blocked again.
 - **Navigation rail:** rests as icons and opens over the page on hover (or keyboard focus); the pin at its foot
   keeps it open beside the page.
 - **`/dev/data`** (guided panel → "Demo data"): record counts per entity, how far the world is date-shifted,

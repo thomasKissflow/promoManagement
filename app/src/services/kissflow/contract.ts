@@ -499,7 +499,7 @@ export async function runContract(transport: KfTransport, opts: { offsetMs: numb
  * through the cancellation approval to Cancelled and rejected there with the note. Returns how it ended, or null when the
  * item is not on the trade-activity graph (a plain reject then).
  */
-async function endActivity(transport: KfTransport, itemId: string, aiid: string): Promise<string | null> {
+export async function endActivity(transport: KfTransport, itemId: string, aiid: string): Promise<string | null> {
   const P = FLOWS.promotion.id;
   const read = async (via: string) => (await transport.api("GET", `/process/2/{acc}/${P}/${itemId}/${via}?_response_type=full`)) as Record<string, unknown> & { _current_step?: string; _current_context?: Array<{ _context_activity_instance_id?: string; _context_current_step?: string }> };
   const item = await read(aiid);
@@ -513,6 +513,19 @@ async function endActivity(transport: KfTransport, itemId: string, aiid: string)
   }
   const creator = (item._created_by as { _id?: string } | undefined)?._id;
   if (creator === undefined) throw new Error("the item names no creator to stand in for the cancellation approver");
+  // The Cancellation section is Hidden at Customer acceptance and Readiness (TRADE-ACTIVITY.md), so the write would be
+  // refused there (P10): walk the item on (accept, confirm ready) to a step where it is editable first.
+  let at = aiid;
+  let where = step;
+  for (let guard = 0; guard < 3 && (where === "Customer acceptance" || where === "Readiness"); guard++) {
+    await transport.api("POST", `/process/2/{acc}/${P}/${itemId}/${at}/submit`, {});
+    const now = await read(at);
+    const ctx = now._current_context?.[0];
+    if (ctx?._context_activity_instance_id === undefined) throw new Error(`the item did not move on from ${where}`);
+    at = ctx._context_activity_instance_id;
+    where = ctx._context_current_step ?? "";
+  }
+  if (where !== step) aiid = at;
   await transport.api("POST", `/process/2/{acc}/${P}/${itemId}/${aiid}`, { Activity_Cancelled: "Yes", Cancellation_Reason: "[TEST] kf:contract clean-up", Agreement_Issued: "Yes", Cancel_Approver: [{ _id: creator }], Cancel_Final_Actor: { _id: creator } });
   let via = aiid;
   for (let guard = 0; guard < 4; guard++) {
@@ -522,7 +535,7 @@ async function endActivity(transport: KfTransport, itemId: string, aiid: string)
     via = ctx._context_activity_instance_id;
     if (ctx._context_current_step === "Cancelled") {
       await transport.api("POST", `/process/2/{acc}/${P}/${itemId}/${via}/reject`, { Note: "[TEST] kf:contract clean-up" });
-      return `cancelled from ${step} and rejected at Cancelled`;
+      return `cancelled from ${where === step ? step : `${where} (walked on from ${step})`} and rejected at Cancelled`;
     }
     await transport.api("POST", `/process/2/{acc}/${P}/${itemId}/${via}/submit`, {});
   }

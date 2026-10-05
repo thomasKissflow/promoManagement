@@ -83,8 +83,13 @@ export function shepherdApprovalSla(p: TradeActivity, settings: readonly PolicyS
 
 export interface StartConfirmDecision extends DecisionBase {
   promotionId: Id;
-  /** "confirm": the start date is reached at Approved, so the Shepherd sets Activity_Status Confirmed In Progress and submits. */
+  /**
+   * "confirm": the start date is reached at Approved, so the Shepherd submits: Activity_Status Confirmed In Progress, or,
+   * when the customer holds the activity, the hold stays and the graph takes it to On hold.
+   */
   action: "confirm" | "none";
+  /** The customer holds the activity (Activity_Status On Hold By Customer): the confirm keeps the hold. */
+  held?: boolean;
 }
 
 /** At ACT.APPROVED on or after the start date (design §2.4, the A11 transition the reference built and never fired). */
@@ -93,5 +98,7 @@ export function shepherdStartConfirm(p: TradeActivity, asOf: string, policy: Age
   if (!policy.enabled) return { ...base, outcome: "skipped", action: "none", reasons: [SWITCHED_OFF], escalatedTo: null };
   if (p.tradeActivity.stageCode !== "ACT.APPROVED") return { ...base, outcome: "skipped", action: "none", reasons: ["Not at Approved."], escalatedTo: null };
   if (Date.parse(asOf) < Date.parse(p.start)) return { ...base, outcome: "skipped", action: "none", reasons: [`Starts ${p.start.slice(0, 10)}.`], escalatedTo: null };
-  return { ...base, outcome: "done", action: "confirm", reasons: [`The start date ${p.start.slice(0, 10)} is reached: confirmed in progress.`], escalatedTo: null };
+  const held = p.tradeActivity.activityStatus === "on_hold_by_customer";
+  const why = held ? `The start date ${p.start.slice(0, 10)} is reached; the customer holds the activity, so it moves on with the hold kept.` : `The start date ${p.start.slice(0, 10)} is reached: confirmed in progress.`;
+  return { ...base, outcome: "done", action: "confirm", held, reasons: [why], escalatedTo: null };
 }

@@ -109,7 +109,18 @@ export type ProofStatus = "none" | "submitted" | "verified" | "rejected";
 
 export type LevelStatus = "assigned" | "skipped" | "blocked" | "off";
 
-/** What Routing_JSON stores and the hash covers: item scope, rule ids, row ids and persons (engines/routing.ts). */
+/** The routing facts that cannot be recomputed later (re-verification replays them). */
+export interface RoutingInputs {
+  utilisationPct: number | null;
+  accountTier: PartnerTier | null;
+  principalWorkspace: boolean;
+}
+
+/**
+ * What Routing_JSON stores and the hash covers: item scope, rule ids, row ids and persons, the routing inputs, and
+ * whether funds review and the principal step run (engines/routing.ts). Funds_Review_Required and
+ * Principal_Approval_Required must match the last two (review check-v2 #39: outside the hash they could be switched off).
+ */
 export interface RoutingSnapshot {
   itemId: Id;
   process: RuleProcess;
@@ -118,8 +129,11 @@ export interface RoutingSnapshot {
   activityTypeId: Id | null;
   cofundingPct: number;
   amount: Aed;
+  inputs: RoutingInputs;
   ruleIds: Id[];
   levels: Array<{ level: ApprovalLevel; status: LevelStatus; personIds: Id[]; rowIds: Id[]; escalationPersonIds: Id[] }>;
+  fundsReview: boolean;
+  principalStep: boolean;
 }
 
 /** The routing of record, frozen at submit and re-verified at every approval (P2: F1 + re-resolution + hash). */
@@ -137,7 +151,7 @@ export interface ActivityRouting {
   fundsReview: boolean;
   principalStep: boolean;
   /** Inputs that are facts at routing time and cannot be recomputed later (re-verification replays them). */
-  inputs: { utilisationPct: number | null; accountTier: PartnerTier | null; principalWorkspace: boolean };
+  inputs: RoutingInputs;
   routedAt: IsoDateTime;
   trigger: RoutingTrigger;
 }

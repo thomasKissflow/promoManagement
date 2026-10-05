@@ -12,7 +12,7 @@ import { personName } from "../shared/people";
 export const PROMOTION_KEYS = [
   "promotions", "promotionLines", "mechanics", "skus", "categories", "stores", "supportEnvelopes", "claims", "claimLines", "settlements", "evidence", "storeVisits",
   "storeReadiness", "tradeTerms", "people", "retailPartners", "principals", "brands", "claimPacks", "paymentConfirmations", "disputes", "activity", "aiOutputs",
-  "scorecards", "sellOut", "agentPolicies"
+  "scorecards", "sellOut", "agentPolicies", "stageMap"
 ] as const;
 export type PromotionSlice = Pick<World, (typeof PROMOTION_KEYS)[number]>;
 
@@ -21,6 +21,24 @@ export type TabKey = "plan" | "budget" | "approvals" | "terms" | "readiness" | "
 export interface Ledger {
   retailer: { deducted: number; disputed: number; recovered: number; writtenOff: number; settled: number };
   principal: { claimed: number; confirmed: number; paid: number };
+}
+
+/**
+ * The decision notes of a promotion. A trade activity's level decisions come from its approvers of record; the legacy
+ * authority entries (written by the pre-rebase process, with the legacy approver) are left out so the names agree with
+ * the route on the spine (review finding 12).
+ */
+function decisionsOfRecord(w: Pick<World, "people" | "stageMap">, p: Promotion): Promotion360View["approvals"] {
+  const funds = p.approvals.filter((a) => p.tradeActivity === undefined || a.step === "funds");
+  const legacy = funds.map((a) => ({ label: a.step === "funds" ? "Funds step" : "Authority step", decision: a.decision, byName: personName(w.people, a.byId), at: a.at, note: a.note }));
+  if (p.tradeActivity === undefined) return legacy;
+  const levels = p.tradeActivity.levels
+    .filter((l) => l.approvedById !== null && l.approvedAt !== null)
+    .map((l) => ({
+      label: `Level ${l.level} · ${w.stageMap.find((r) => r.process === "activity" && r.approvalLevel === l.level && r.overdueTwinOf === null)?.label ?? "approval"}`,
+      decision: "approved" as const, byName: personName(w.people, l.approvedById as string), at: l.approvedAt as string, note: null
+    }));
+  return [...legacy, ...levels].sort((a, b) => a.at.localeCompare(b.at));
 }
 
 export interface Promotion360View {
@@ -34,7 +52,8 @@ export interface Promotion360View {
   lines: Array<{ line: PromotionLine; mechanicName: string; item: string }>;
   mix: Array<{ mechanicId: string; name: string; spend: number }>;
   budget: EnvelopePosition;
-  approvals: Array<ApprovalEntry & { byName: string }>;
+  /** Decisions of record. A trade activity shows funds review and its level decisions (the routing of record), not the legacy authority trail. */
+  approvals: Array<Pick<ApprovalEntry, "decision" | "at" | "note"> & { label: string; byName: string }>;
   terms: TradeTerms | null;
   readiness: Array<{ record: StoreReadiness; storeName: string; position: ReadinessPosition }>;
   execution: ExecutionStatus;
@@ -106,7 +125,7 @@ export function promotion360View(w: PromotionSlice, id: string, asOf: string): P
     lines: lines.map((l) => ({ line: l, mechanicName: mechanicName(l.mechanicId), item: l.skuId !== null ? (w.skus.find((s) => s.id === l.skuId)?.name ?? l.skuId) : l.storeId !== null ? storeName(l.storeId) : (l.note ?? "Partner-wide") })),
     mix,
     budget,
-    approvals: p.approvals.map((a) => ({ ...a, byName: personName(w.people, a.byId) })),
+    approvals: decisionsOfRecord(w, p),
     terms,
     readiness,
     execution,

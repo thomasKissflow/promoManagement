@@ -1,6 +1,6 @@
 // Demo writes for envelopes and promotions. Rules that need maths (authority routing, envelope headroom) are
 // decided by the 2C engines and passed in; these writes only enforce state transitions and plain data rules.
-import { buildTradeActivity, buildTradeLine, envelopeWithPlan, routeActivity, stageAfter, withLineTotals, withRouting, enterStage } from "@/domain/engines";
+import { buildTradeActivity, buildTradeLine, envelopeWithPlan, routeActivity, stageAfter, taxRateFor, withLineTotals, withRouting, enterStage, type TradeLineHint } from "@/domain/engines";
 import type { Actor, ApprovalEntry, Promotion, PromotionLine, PromotionStage, TradeActivity, World } from "@/domain/types";
 import { formatAed } from "@/lib/format";
 import type { DraftInput, EnvelopesApi, LineInput, PromotionsApi } from "../contracts";
@@ -22,10 +22,22 @@ export function buildLines(promotionId: string, lines: LineInput[]): PromotionLi
   });
 }
 
-export function applyLines(w: World, p: Promotion, lines: PromotionLine[]): void {
+/** The stated line type and tax class of each input line, checked: a class must be an active class of the entity's country. */
+export function lineHints(w: World, entityId: string, inputs: readonly LineInput[]): TradeLineHint[] {
+  const country = w.legalEntities.find((e) => e.id === entityId)?.country ?? "";
+  return inputs.map((l, i) => {
+    if (l.lineType !== undefined && l.lineType !== "lump_sum" && l.lineType !== "quantity") invalid(`Line ${i + 1}: the line type is lump-sum or quantity.`);
+    const taxClass = l.taxClass === undefined || l.taxClass === null || l.taxClass.trim() === "" ? null : l.taxClass.trim();
+    if (taxClass !== null && taxRateFor(w.taxClasses, taxClass, country) === null) invalid(`Line ${i + 1}: ${taxClass} is not an active tax class for ${country || "the legal entity's country"}.`);
+    return { ...(l.lineType === undefined ? {} : { lineType: l.lineType }), ...(taxClass === null ? {} : { taxClass }) };
+  });
+}
+
+export function applyLines(w: World, p: Promotion, lines: PromotionLine[], inputs?: readonly LineInput[]): void {
   // A trade activity's lines carry the PG Activity Line fields (brand, lump-sum or quantity, tax), and its header the tax totals.
   const entityId = p.tradeActivity?.legalEntityId ?? w.retailPartners.find((r) => r.id === p.partnerId)?.legalEntityId ?? w.legalEntities[0]?.id ?? "";
-  const built = p.tradeActivity === undefined ? lines : lines.map((l) => ({ ...l, tradeLine: buildTradeLine(l, p, w, entityId) }));
+  const hints = inputs === undefined ? [] : lineHints(w, entityId, inputs);
+  const built = p.tradeActivity === undefined ? lines : lines.map((l, i) => ({ ...l, tradeLine: buildTradeLine(l, p, w, entityId, hints[i]) }));
   w.promotionLines = [...w.promotionLines.filter((l) => l.promotionId !== p.id), ...built];
   p.plannedSpend = built.reduce((a, l) => a + l.plannedSpend, 0);
   p.mechanicIds = [...new Set(built.map((l) => l.mechanicId))];
@@ -66,13 +78,14 @@ export function createDraftIn(w: World, input: DraftInput, now: string): TradeAc
   w.promotions.push(p);
   const lines = buildLines(id, input.lines);
   const entityId = o.legalEntityId ?? w.retailPartners.find((r) => r.id === p.partnerId)?.legalEntityId ?? w.legalEntities[0]?.id ?? "";
-  const withLines = lines.map((l) => ({ ...l, tradeLine: buildTradeLine(l, p, w, entityId) }));
+  const hints = lineHints(w, entityId, input.lines);
+  const withLines = lines.map((l, i) => ({ ...l, tradeLine: buildTradeLine(l, p, w, entityId, hints[i]) }));
   try {
     p.tradeActivity = buildTradeActivity(p, withLines, w, o, now);
   } catch (e) {
     invalid(e instanceof Error ? e.message : String(e));
   }
-  applyLines(w, p, lines);
+  applyLines(w, p, lines, input.lines);
   return p as TradeActivity;
 }
 
@@ -163,7 +176,7 @@ export function promotionWrites(s: WriteStore): Omit<PromotionsApi, "list" | "ge
         Object.assign(p, fields);
         if (p.end < p.start) invalid("The window ends before it starts.");
         if (fields.envelopeId !== undefined || fields.start !== undefined || fields.end !== undefined) checkEnvelope(w, p.envelopeId, p.brandId, p.start, p.end);
-        if (lines !== undefined) applyLines(w, p, buildLines(id, lines));
+        if (lines !== undefined) applyLines(w, p, buildLines(id, lines), lines);
         if (agreeProposal === true) {
           const when = agreedAt === undefined ? s.nowIso() : mustIso(agreedAt, "agreement date");
           if (when > s.nowIso()) invalid("The agreement date cannot be in the future.");
@@ -189,12 +202,11 @@ export function promotionWrites(s: WriteStore): Omit<PromotionsApi, "list" | "ge
           const code = ta.tradeActivity.stageCode;
           if (code !== "ACT.REQ" && code !== "ACT.UPLOAD" && code !== "ACT.PRINCIPAL_RET") refuse(`${p.name} has already been submitted.`);
           const trigger = code === "ACT.PRINCIPAL_RET" ? "principal_return" : p.status === "sent_back" ? "resubmit" : "submit";
-          const outcome = routeActivity(ta, w, now, { trigger, utilisationPct: utilisationPct(w, p), preset: "lean" });
+          // The legacy process always has the funds step (forced inside the routing record, so the hash covers it).
+          const outcome = routeActivity(ta, w, now, { trigger, utilisationPct: utilisationPct(w, p), preset: "lean", forceFundsReview: trigger !== "principal_return" });
           if (outcome.blocked) refuse(`${p.name} cannot be routed: ${outcome.blockReasons.join(" ")}`);
           ta.tradeActivity = withRouting(ta.tradeActivity, outcome);
           if (trigger === "principal_return") {
-            const routing = ta.tradeActivity.routing;
-            if (routing !== null) routing.principalStep = true;
             if (p.status === "sent_back") p.revision += 1;
             p.requestedSpend = p.requestedSpend ?? p.plannedSpend;
             p.submittedAt = now;
@@ -202,9 +214,6 @@ export function promotionWrites(s: WriteStore): Omit<PromotionsApi, "list" | "ge
             log(w, now, by, "promotion.submitted", { kind: "promotion", id }, `Resubmitted ${p.name} after the principal's return at ${formatAed(p.plannedSpend)}`);
             return copyOf(p);
           }
-          // The legacy process always has the funds step.
-          const routing = ta.tradeActivity.routing;
-          if (routing !== null) routing.fundsReview = true;
           ta.tradeActivity.stageCode = "ACT.FUNDS";
           ta.tradeActivity.stageEnteredAt = now;
         }

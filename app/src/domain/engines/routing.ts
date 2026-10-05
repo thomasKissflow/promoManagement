@@ -412,13 +412,21 @@ function fnv1a(s: string): number {
   return h >>> 0;
 }
 
-/** A stable hash of the snapshot: the same scope, rules, rows and persons give the same hash in any input order. */
+/**
+ * A stable hash of the snapshot: the same scope, inputs, rules, rows, persons and step flags give the same hash in any
+ * input order. A snapshot missing the inputs or the flags (written before they were hashed) hashes them as null, so it
+ * never verifies against a hash that covered them.
+ */
 export function routingHash(s: RoutingSnapshot): string {
-  const canonical: RoutingSnapshot = {
+  const inputs = s.inputs as RoutingSnapshot["inputs"] | undefined;
+  const canonical = {
     itemId: s.itemId, process: s.process, preset: s.preset,
     scope: Object.fromEntries(DIRECTORY_SCOPE_KEYS.map((k) => [k, s.scope[k]])) as unknown as DirectoryScope,
-    activityTypeId: s.activityTypeId, cofundingPct: s.cofundingPct, amount: s.amount, ruleIds: sorted(s.ruleIds),
-    levels: [...s.levels].sort((a, b) => a.level - b.level).map((l) => ({ level: l.level, status: l.status, personIds: sorted(l.personIds), rowIds: sorted(l.rowIds), escalationPersonIds: sorted(l.escalationPersonIds) }))
+    activityTypeId: s.activityTypeId, cofundingPct: s.cofundingPct, amount: s.amount,
+    inputs: inputs === undefined ? null : { utilisationPct: inputs.utilisationPct ?? null, accountTier: inputs.accountTier ?? null, principalWorkspace: inputs.principalWorkspace },
+    ruleIds: sorted(s.ruleIds),
+    levels: [...s.levels].sort((a, b) => a.level - b.level).map((l) => ({ level: l.level, status: l.status, personIds: sorted(l.personIds), rowIds: sorted(l.rowIds), escalationPersonIds: sorted(l.escalationPersonIds) })),
+    fundsReview: s.fundsReview ?? null, principalStep: s.principalStep ?? null
   };
   return fnv1a(JSON.stringify(canonical)).toString(16).padStart(8, "0");
 }
@@ -441,8 +449,10 @@ export function routeItem(item: RoutingItem, data: RoutingData, asOf: IsoDateTim
   const warnings = withEscalation.filter((l) => l.status === "skipped" && l.mode === "required").map((l) => l.explanation[l.explanation.length - 1]);
   const snapshot: RoutingSnapshot = {
     itemId: item.id, process: item.process, preset, scope: item.scope, activityTypeId: item.activityTypeId, cofundingPct: item.cofundingPct, amount: item.amount,
+    inputs: { utilisationPct: item.utilisationPct, accountTier: item.accountTier, principalWorkspace: item.principalWorkspace },
     ruleIds: plan.matchedRuleIds,
-    levels: withEscalation.map((l) => ({ level: l.level, status: l.status, personIds: l.approvers.map((a) => a.personId), rowIds: l.rowIds, escalationPersonIds: l.escalation?.approvers.map((a) => a.personId) ?? [] }))
+    levels: withEscalation.map((l) => ({ level: l.level, status: l.status, personIds: l.approvers.map((a) => a.personId), rowIds: l.rowIds, escalationPersonIds: l.escalation?.approvers.map((a) => a.personId) ?? [] })),
+    fundsReview: plan.funds.mode === "required", principalStep: plan.principal.runs
   };
   const explanation = [
     ...plan.explanation,

@@ -5,16 +5,26 @@
 // leads to, send-back targets) and the approval SLA the Deadline Shepherd reads. Pure: asOf is passed in, no I/O.
 import {
   APPROVAL_LEVELS, DIRECTORY_SCOPE_KEYS, LEVEL_STAGE_CODES, type ActivityLevelSlot, type ActivityRouting, type ActivityStageCode, type ApprovalLevel, type ApprovalPresetKey,
-  type Id, type IsoDateTime, type PolicySetting, type Promotion, type RoutingTrigger, type TradeActivity, type TradeActivityFields, type World
+  type Delegation, type DirectoryRow, type Id, type IsoDateTime, type PolicySetting, type PositionKey, type Promotion, type RoutingInputs, type RoutingSnapshot, type RoutingTrigger,
+  type TradeActivity, type TradeActivityFields, type World
 } from "@/domain/types";
 import { addDays } from "@/lib/time";
-import { levelStage, positionLabel, routeItem, routingDrift, verifyRouting, type RoutingData, type RoutingItem, type RoutingResult } from "./routing";
+import { inWindow } from "./common";
+import { approvalRuleMatches, levelStage, positionLabel, routeItem, routingDrift, routingHash, verifyRouting, type RoutingData, type RoutingItem, type RoutingResult } from "./routing";
 import { settingValue } from "./settings";
 
 /** What routing a trade activity reads: the configuration slices, the people, and the account and principal masters. */
 export type ActivityRoutingData = RoutingData & Pick<World, "retailPartners" | "principals">;
 
 export const isTradeActivity = (p: Promotion): p is TradeActivity => p.tradeActivity !== undefined;
+
+/**
+ * Retired, not withdrawn (D41): the services end a pre-approval activity through Withdraw (Reject is visible only at
+ * ACT.CANCELLED until Phase 4), so a retired activity is Withdrawn in Kissflow like a real withdraw; the "[RETIRED]"
+ * cancellation reason tells it apart. Metrics already leave withdrawn items out; lists label and filter retired ones.
+ */
+export const isRetiredActivity = (p: Promotion): boolean =>
+  p.tradeActivity !== undefined && p.tradeActivity.stageCode === "ACT.CANCELLED" && (p.tradeActivity.cancellation.cancellationReason ?? "").startsWith("[RETIRED]");
 
 /** The level an approval stage belongs to, and whether it is the overdue twin; null outside L1–L4. */
 export function levelOfStage(code: ActivityStageCode): { level: ApprovalLevel; overdue: boolean } | null {
@@ -85,7 +95,7 @@ export function routeActivity(
   p: TradeActivity,
   data: ActivityRoutingData,
   asOf: IsoDateTime,
-  opts: { trigger: RoutingTrigger; utilisationPct: number | null; preset?: ApprovalPresetKey }
+  opts: { trigger: RoutingTrigger; utilisationPct: number | null; preset?: ApprovalPresetKey; forceFundsReview?: boolean }
 ): ActivityRoutingOutcome {
   const inputs = routingInputsFor(p, data, opts.utilisationPct);
   const result = routeItem(activityRoutingItem(p, inputs), withPreset(data, opts.preset), asOf);
@@ -100,17 +110,22 @@ export function routeActivity(
       approvedAt: null
     };
   });
+  // Stricter than the rules, never looser, and inside the hash: a principal return keeps the principal step (the
+  // principal who disputed closes the loop, TRADE-ACTIVITY.md goto), and the legacy submit always has funds review (D40).
+  const fundsReview = result.funds.runs || opts.forceFundsReview === true;
+  const principalStep = result.principal.runs || opts.trigger === "principal_return";
+  const snapshot: RoutingSnapshot = { ...result.snapshot, fundsReview, principalStep };
   const clauses = result.levels
     .filter((l) => l.status === "assigned")
     .map((l) => `L${l.level} ${l.position === null ? l.label : positionLabel(l.position)}: ${l.approvers.map((a) => (a.coveringForName === null ? a.name : `${a.name} covering for ${a.coveringForName}`)).join(" or ")}`);
   const routing: ActivityRouting = {
-    snapshot: result.snapshot,
-    hash: result.hash,
-    explanation: [...(result.funds.runs ? ["Funds review"] : []), ...clauses, ...(result.principal.runs ? ["Principal approval"] : [])].join("; "),
+    snapshot,
+    hash: routingHash(snapshot),
+    explanation: [...(fundsReview ? ["Funds review"] : []), ...clauses, ...(principalStep ? ["Principal approval"] : [])].join("; "),
     levelNotes: APPROVAL_LEVELS.map((level) => last(result.levels.find((l) => l.level === level)?.explanation ?? [])),
     noMatchLevels: result.levels.filter((l) => l.status === "blocked" || (l.status === "skipped" && l.mode === "required")).map((l) => l.level),
-    fundsReview: result.funds.runs,
-    principalStep: result.principal.runs,
+    fundsReview,
+    principalStep,
     inputs,
     routedAt: asOf,
     trigger: opts.trigger
@@ -132,9 +147,12 @@ export function withRouting(ta: TradeActivityFields, outcome: ActivityRoutingOut
 // ── Re-verification at approval ────────────────────────────────────────────────────────────────────────────────
 
 /**
- * ok: everything matches. drift: the directory now resolves differently, but the routing of record is intact and
- * stands (routing is frozen at submit). stale: the activity changed since it was routed (an L1 scope edit), so routing
- * must re-run. tampered: the hash, the approver fields or the directory behind a person do not hold. unrouted: no routing.
+ * ok: everything matches. drift: a recorded directory row, delegation or rule changed since routing (or a routing
+ * configuration change is on the activity log since then), so a fresh resolution differs; the routing of record is
+ * intact and stands (routing is frozen at submit). stale: the activity changed since it was routed (an L1 scope edit),
+ * so routing must re-run. tampered: the record does not hold (hash, approver fields, step flags, the directory rows and
+ * delegations behind every person, the rules recorded), or it differs from what the rules and directory in force on
+ * the routing day give while nothing recorded has changed. unrouted: no routing.
  */
 export type RoutingVerdict = "ok" | "drift" | "stale" | "tampered" | "unrouted";
 
@@ -144,25 +162,114 @@ export interface RoutingVerification {
   driftLevels: ApprovalLevel[];
 }
 
+/** What re-verification reads: the routing data, and the activity log when there is one (configuration changes are logged there). */
+export type ActivityVerifyData = ActivityRoutingData & Partial<Pick<World, "activity">>;
+
 const sameSet = (a: readonly string[], b: readonly string[]): boolean => [...a].sort().join() === [...b].sort().join();
 const nameOf = (data: Pick<World, "people">, id: Id): string => data.people.find((x) => x.id === id)?.name ?? id;
+const namesOf = (data: Pick<World, "people">, ids: readonly Id[]): string => (ids.length === 0 ? "nobody" : ids.map((x) => nameOf(data, x)).join(" and "));
+const FAR_FUTURE = "9999-12-31T00:00:00+04:00";
+const inForce = (asOf: IsoDateTime, from: IsoDateTime, to: IsoDateTime | null): boolean => inWindow(asOf, from, to ?? FAR_FUTURE);
+const dayOf = (iso: string): string => iso.slice(0, 10);
+/** The configuration record kinds routing reads; a logged change to any of them since routing explains a fresh resolution that differs. */
+const ROUTING_CONFIG_KINDS = new Set<string>(["approvalRule", "directoryRow", "delegation", "stageMapRow", "policySetting", "salesUnit"]);
 
-/** Persons in Routing_JSON who no directory row (or delegation from a row's person) of the level's position backs. */
-function unbackedPersons(ta: TradeActivityFields, data: ActivityRoutingData): string[] {
-  const snapshot = ta.routing?.snapshot;
-  if (snapshot === undefined) return [];
+/** A delegation that stood in on asOf for this position and unit (its filters, its dates, not cancelled before then). */
+function delegationOn(d: Delegation, asOf: IsoDateTime, position: PositionKey | null, salesUnitId: Id | null): boolean {
+  if (d.position !== null && position !== null && d.position !== position) return false;
+  if (d.salesUnitId !== null && d.salesUnitId !== salesUnitId) return false;
+  if (!inForce(asOf, d.startDate, d.endDate)) return false;
+  return d.status !== "cancelled" || (d.revertedOn !== null && Date.parse(d.revertedOn) > Date.parse(asOf));
+}
+
+interface RecordCheck {
+  /** The record does not hold. */
+  tampered: string[];
+  /** Recorded rows or delegations that changed since routing (evidence that a fresh resolution may differ). */
+  changed: string[];
+}
+
+/**
+ * The directory behind every person in Routing_JSON: each recorded row must exist, be of the level's position (or the
+ * fallback position), primary, for this process, cover the routed scope on every non-blank column, and have been in
+ * force on the routing day; each person must be a row's person, or reached from one through delegations that stood in
+ * on that day. Rows are never deleted (retired), so a missing row is tampering.
+ */
+function checkRecordedRows(ta: TradeActivityFields, data: ActivityVerifyData): RecordCheck {
+  const routing = ta.routing;
+  const out: RecordCheck = { tampered: [], changed: [] };
+  if (routing === null) return out;
+  const { snapshot, routedAt } = routing;
   const fallback = settingValue(data.policySettings, "routing.fallbackPosition");
-  const issues: string[] = [];
+  const scopeKind = snapshot.process === "agreement" ? "agreement" : "activity";
   for (const l of snapshot.levels) {
     if (l.personIds.length === 0) continue;
     const position = levelStage(data.stageMap, snapshot.process, l.level)?.position ?? null;
-    const rows = l.rowIds.map((id) => data.approverDirectory.find((r) => r.id === id)).filter((r) => r !== undefined && (r.position === position || r.position === fallback));
-    for (const person of l.personIds) {
-      const backed = rows.some((r) => r?.personId === person || data.delegations.some((d) => d.fromPersonId === r?.personId && d.toPersonId === person));
-      if (!backed) issues.push(`Level ${l.level}: ${nameOf(data, person)} is not backed by the directory rows recorded for ${position === null ? "this level" : positionLabel(position)}.`);
+    const label = position === null ? "this level" : positionLabel(position);
+    const rows: DirectoryRow[] = [];
+    /** Persons whose own recorded row failed a check above (one issue each is enough). */
+    const flagged = new Set<Id>();
+    for (const rowId of l.rowIds) {
+      const r = data.approverDirectory.find((x) => x.id === rowId);
+      if (r === undefined) {
+        out.tampered.push(`Level ${l.level}: the directory row ${rowId} in the routing record does not exist.`);
+        continue;
+      }
+      if (r.position !== position && r.position !== fallback) continue;
+      const otherScope = DIRECTORY_SCOPE_KEYS.filter((k) => r[k] !== null && r[k] !== snapshot.scope[k]);
+      if (otherScope.length > 0) {
+        out.tampered.push(`Level ${l.level}: ${r.key} covers another scope than the activity (${otherScope.join(", ")}).`);
+        flagged.add(r.personId);
+        continue;
+      }
+      if (r.roleType !== "primary" || (r.processScope !== "all" && r.processScope !== scopeKind)) {
+        out.tampered.push(`Level ${l.level}: ${r.key} is not a primary ${scopeKind} row.`);
+        flagged.add(r.personId);
+        continue;
+      }
+      const person = data.people.find((x) => x.id === r.personId);
+      const ended = r.effectiveTo !== null && Date.parse(r.effectiveTo) + 86_400_000 <= Date.parse(routedAt);
+      if (Date.parse(r.effectiveFrom) > Date.parse(routedAt) || ended) {
+        out.tampered.push(`Level ${l.level}: ${r.key} was not in force on ${dayOf(routedAt)}.`);
+        flagged.add(r.personId);
+        continue;
+      }
+      if (r.status !== "active") out.changed.push(`${r.key} is retired`);
+      else if ((person?.status ?? "active") !== "active") out.changed.push(`${person?.name ?? r.personId} is no longer active`);
+      rows.push(r);
+    }
+    for (const personId of l.personIds) {
+      if (rows.some((r) => r.personId === personId) || flagged.has(personId)) continue;
+      // Reach the person from a row's person through delegations (up to 5 hops, as routing follows them).
+      let frontier = rows.map((r) => r.personId);
+      const seen = new Set(frontier);
+      let via: Delegation | null = null;
+      let standing = false;
+      for (let hop = 0; hop < 5 && frontier.length > 0 && via === null; hop++) {
+        const next: Id[] = [];
+        for (const from of frontier)
+          for (const d of data.delegations.filter((x) => x.fromPersonId === from && delegationOn(x, routedAt, position, snapshot.scope.salesUnitId))) {
+            if (d.toPersonId === personId) {
+              via = d;
+              standing = d.status === "planned" || d.status === "active";
+            } else if (!seen.has(d.toPersonId)) {
+              seen.add(d.toPersonId);
+              next.push(d.toPersonId);
+            }
+          }
+        frontier = next;
+      }
+      if (via === null) {
+        const anyCover = rows.some((r) => data.delegations.some((d) => d.fromPersonId === r.personId && d.toPersonId === personId));
+        out.tampered.push(
+          anyCover
+            ? `Level ${l.level}: the cover that would put ${nameOf(data, personId)} in for ${label} did not stand on ${dayOf(routedAt)}.`
+            : `Level ${l.level}: ${nameOf(data, personId)} is not backed by the directory rows recorded for ${label}.`
+        );
+      } else if (!standing) out.changed.push(`the cover for ${nameOf(data, personId)} has ended`);
     }
   }
-  return issues;
+  return out;
 }
 
 /** What changed on the activity since it was routed (scope, type, co-funding, amount). */
@@ -180,31 +287,83 @@ export function changedSinceRouting(p: TradeActivity): string[] {
   return changed;
 }
 
+const sameInputs = (a: RoutingInputs | undefined, b: RoutingInputs): boolean =>
+  a !== undefined && (a.utilisationPct ?? null) === (b.utilisationPct ?? null) && (a.accountTier ?? null) === (b.accountTier ?? null) && a.principalWorkspace === b.principalWorkspace;
+
 /** The integrity check each approval runs before it may proceed (check-v2 #39: the hash alone proves nothing). */
-export function verifyActivityRouting(p: TradeActivity, data: ActivityRoutingData): RoutingVerification {
+export function verifyActivityRouting(p: TradeActivity, data: ActivityVerifyData): RoutingVerification {
   const ta = p.tradeActivity;
   const routing = ta.routing;
   if (routing === null) return { verdict: "unrouted", issues: ["The activity has not been routed."], driftLevels: [] };
+  const s = routing.snapshot;
   const fields = Object.fromEntries(ta.levels.map((l) => [l.level, l.approverIds])) as Partial<Record<ApprovalLevel, Id[]>>;
+  const rows = checkRecordedRows(ta, data);
   const tampered = [
-    ...verifyRouting(routing.snapshot, routing.hash, fields),
-    ...ta.levels.filter((slot) => !sameSet(slot.escalationIds, routing.snapshot.levels.find((l) => l.level === slot.level)?.escalationPersonIds ?? [])).map((slot) => `Level ${slot.level} escalation differs from the routing record.`),
-    ...unbackedPersons(ta, data)
+    ...verifyRouting(s, routing.hash, fields),
+    ...ta.levels.filter((slot) => !sameSet(slot.escalationIds, s.levels.find((l) => l.level === slot.level)?.escalationPersonIds ?? [])).map((slot) => `Level ${slot.level} escalation differs from the routing record.`),
+    ...(s.fundsReview === routing.fundsReview ? [] : ["Funds_Review_Required differs from the routing record."]),
+    ...(s.principalStep === routing.principalStep ? [] : ["Principal_Approval_Required differs from the routing record."]),
+    ...(sameInputs(s.inputs, routing.inputs) ? [] : ["The routing inputs differ from the routing record."]),
+    ...rows.tampered
   ];
   if (tampered.length > 0) return { verdict: "tampered", issues: tampered, driftLevels: [] };
 
   const changed = changedSinceRouting(p);
   if (changed.length > 0) return { verdict: "stale", issues: [`Changed since routing: ${changed.join(", ")}. Routing must run again.`], driftLevels: [] };
 
-  const fresh = routeItem(activityRoutingItem(p, routing.inputs), withPreset(data, routing.snapshot.preset), routing.routedAt);
-  const driftLevels = routingDrift(routing.snapshot, fresh);
-  const issues = driftLevels.map((level) => {
-    const now = fresh.levels.find((l) => l.level === level)?.approvers.map((a) => a.name) ?? [];
-    return `Level ${level} would now resolve to ${now.length === 0 ? "nobody" : now.join(" and ")}: the directory changed since routing; the routing of record stands.`;
-  });
-  if (fresh.funds.runs !== routing.fundsReview) issues.push(`Funds review would now ${fresh.funds.runs ? "run" : "not run"}; the routing of record stands.`);
-  if (fresh.principal.runs !== routing.principalStep) issues.push(`The principal step would now ${fresh.principal.runs ? "run" : "not run"}; the routing of record stands.`);
+  // Replay the routing day: the same item, inputs and preset, the configuration as it stands now.
+  const item = activityRoutingItem(p, s.inputs);
+  const preset = withPreset(data, s.preset);
+  const logged = (data.activity ?? []).some((a) => ROUTING_CONFIG_KINDS.has(a.recordRef.kind) && Date.parse(a.at) >= Date.parse(routing.routedAt));
+  const changedRules: string[] = [];
+  for (const id of s.ruleIds) {
+    const r = data.approvalRules.find((x) => x.id === id);
+    if (r === undefined) tampered.push(`The rule ${id} in the routing record does not exist.`);
+    else if (r.preset !== s.preset || r.process !== s.process) tampered.push(`The rule ${r.name} in the routing record belongs to another preset or process.`);
+    else if (!approvalRuleMatches(r, item, s.preset, routing.routedAt)) {
+      // A rule retired or edited since routing explains the difference; one that never applied to this activity does not.
+      if (logged || (r.status !== "active" && (r.effectiveTo === null || Date.parse(r.effectiveTo) + 86_400_000 > Date.parse(routing.routedAt)))) changedRules.push(`${r.name} changed`);
+      else tampered.push(`The rule ${r.name} in the routing record did not apply to this activity on ${dayOf(routing.routedAt)}.`);
+    }
+  }
+  if (tampered.length > 0) return { verdict: "tampered", issues: tampered, driftLevels: [] };
+
+  const evidence = logged || rows.changed.length > 0 || changedRules.length > 0;
+  const fresh = routeItem(item, preset, routing.routedAt);
+  const driftLevels = routingDrift(s, fresh);
+  const issues: string[] = [];
+  const unexplained: string[] = [];
+  const day = dayOf(routing.routedAt);
+  for (const level of driftLevels) {
+    const now = fresh.levels.find((l) => l.level === level)?.approvers.map((a) => a.personId) ?? [];
+    const recorded = s.levels.find((l) => l.level === level)?.personIds ?? [];
+    if (evidence) issues.push(`Level ${level} would now resolve to ${namesOf(data, now)}: the directory changed since routing; the routing of record stands.`);
+    else unexplained.push(`Level ${level}: the routing record names ${namesOf(data, recorded)}, but the rules and directory in force on ${day} give ${namesOf(data, now)}, and nothing recorded has changed since.`);
+  }
+  for (const l of fresh.levels) {
+    const recorded = s.levels.find((x) => x.level === l.level);
+    const now = l.escalation?.approvers.map((a) => a.personId) ?? [];
+    if (recorded !== undefined && !driftLevels.includes(l.level) && !sameSet(recorded.escalationPersonIds, now) && !evidence)
+      unexplained.push(`Level ${l.level}: the escalation in the routing record (${namesOf(data, recorded.escalationPersonIds)}) is not what the directory in force on ${day} gives (${namesOf(data, now)}).`);
+  }
+  const missingRules = fresh.plan.matchedRuleIds.filter((id) => !s.ruleIds.includes(id));
+  if (missingRules.length > 0 && !evidence) unexplained.push(`The routing record leaves out ${missingRules.map((id) => data.approvalRules.find((r) => r.id === id)?.name ?? id).join(", ")}, which applied on ${day}.`);
+  // The record may be stricter than the rules (a principal return, the legacy funds step), never looser.
+  if (fresh.funds.runs && !s.fundsReview) (evidence ? issues : unexplained).push(evidence ? "Funds review would now run; the routing of record stands." : `Funds review is off in the routing record, but the rules in force on ${day} require it.`);
+  if (fresh.principal.runs && !s.principalStep) (evidence ? issues : unexplained).push(evidence ? "The principal step would now run; the routing of record stands." : `The principal step is off in the routing record, but the rules in force on ${day} require it.`);
+  if (unexplained.length > 0) return { verdict: "tampered", issues: unexplained, driftLevels: [] };
   return { verdict: issues.length > 0 ? "drift" : "ok", issues, driftLevels };
+}
+
+/**
+ * The check on leaving a step the levels do not cover (funds review, the principal, Approved): the routing of record
+ * must hold, so Funds_Review_Required or Principal_Approval_Required switched off in the native form, or a level
+ * dropped, is caught before the activity moves on. Null when it holds (drift and stale are the levels' concern).
+ */
+export function routingRefusal(p: TradeActivity, data: ActivityVerifyData): RoutingVerification | null {
+  if (p.tradeActivity.routing === null) return null;
+  const v = verifyActivityRouting(p, data);
+  return v.verdict === "tampered" ? v : null;
 }
 
 export interface ApprovalCheck {
@@ -225,7 +384,7 @@ export interface ApprovalCheck {
  * (not tampered, not stale), the person must be a level approver (or its escalation on the overdue twin), and
  * segregation of duties holds on PG Person identity: not the initiator, not someone who approved another level.
  */
-export function verifyApproval(p: TradeActivity, data: ActivityRoutingData, actorPersonId: Id): ApprovalCheck {
+export function verifyApproval(p: TradeActivity, data: ActivityVerifyData, actorPersonId: Id): ApprovalCheck {
   const ta = p.tradeActivity;
   const at = levelOfStage(ta.stageCode);
   const verification = verifyActivityRouting(p, data);

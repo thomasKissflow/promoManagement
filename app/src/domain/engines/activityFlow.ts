@@ -4,7 +4,7 @@
 // probe P7: the services filter by the assignee fields themselves), and the notices the notification rules send on each
 // move. Pure: the time is passed in, nothing is read from a clock or written anywhere.
 import {
-  APPROVAL_LEVELS, EMPTY_ACTIVITY_FINANCE, EMPTY_CANCELLATION, EMPTY_DEDUCTION_LINK, EMPTY_LINE_CLAIM, LEVEL_STAGE_CODES, type AccountLevel, type ActivityLevelSlot, type ActivityLineFields,
+  APPROVAL_LEVELS, EMPTY_ACTIVITY_FINANCE, EMPTY_CANCELLATION, EMPTY_DEDUCTION_LINK, EMPTY_LINE_CLAIM, LEVEL_STAGE_CODES, type AccountLevel, type ActivityLevelSlot, type ActivityLineFields, type ActivityLineType,
   type ActivityOrigin, type ActivityStageCode, type Aed, type Id, type IsoDateTime, type NotificationEvent, type NotificationLogEntry, type NotificationRecipient, type Promotion,
   type PromotionLine, type RoleKey, type TradeActivity, type TradeActivityFields, type World
 } from "@/domain/types";
@@ -45,19 +45,31 @@ export const MECHANIC_ACTIVITY_TYPE: Readonly<Record<string, Id>> = {
   "mech-flyer": "at-flyer", "mech-sampling": "at-in-store", "mech-loyalty": "at-cross"
 };
 
-/** The PG Activity Line fields of a line: its brand (the SKU's, else the header's), lump-sum or quantity, tax from the brand's class for the entity's country. */
-export function buildTradeLine(l: PromotionLine, header: Pick<Promotion, "brandId">, data: Pick<ActivityBuildData, "brands" | "skus" | "taxClasses" | "legalEntities">, legalEntityId: Id): ActivityLineFields {
+/** What a line input may state for its PG Activity Line fields; anything left out is derived. */
+export interface TradeLineHint {
+  lineType?: ActivityLineType;
+  taxClass?: string | null;
+}
+
+/**
+ * The PG Activity Line fields of a line: its brand (the SKU's, else the header's), lump-sum or quantity (stated, else no
+ * SKU, no store and quantity 1 reads as lump-sum), tax from the line's class override, else the SKU's, brand's or
+ * entity's class for the entity's country (design §2.3).
+ */
+export function buildTradeLine(
+  l: PromotionLine, header: Pick<Promotion, "brandId">, data: Pick<ActivityBuildData, "brands" | "skus" | "taxClasses" | "legalEntities">, legalEntityId: Id, hint: TradeLineHint = {}
+): ActivityLineFields {
   const sku = l.skuId === null ? null : (data.skus.find((s) => s.id === l.skuId) ?? null);
   const brand = data.brands.find((b) => b.id === (sku?.brandId ?? header.brandId)) ?? null;
   const entity = data.legalEntities.find((e) => e.id === legalEntityId) ?? data.legalEntities[0];
   if (entity === undefined) throw new Error("No legal entity is configured.");
-  const { classCode } = lineTaxClass({ sku, brand, entity });
+  const { classCode } = lineTaxClass({ lineClass: hint.taxClass ?? null, sku, brand, entity });
   const ratePct = taxRateFor(data.taxClasses, classCode, entity.country)?.ratePct ?? 0;
   const taxAmount = round2((l.plannedSpend * ratePct) / 100);
   return {
     brandId: brand?.id ?? header.brandId,
     subCategoryId: brand?.categoryId ?? null,
-    lineType: l.skuId === null && l.storeId === null && l.plannedQty === 1 ? "lump_sum" : "quantity",
+    lineType: hint.lineType ?? (l.skuId === null && l.storeId === null && l.plannedQty === 1 ? "lump_sum" : "quantity"),
     contributionAmount: l.plannedSpend,
     taxClass: classCode,
     taxRatePct: ratePct,

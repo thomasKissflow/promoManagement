@@ -46,11 +46,11 @@ export function activityOptionsFrom(a: ActivityPanelView, f: ActivityForm): { op
   return { options: Object.keys(o).length === 0 ? null : o, error: null };
 }
 
-/** A lump-sum line: one unit at the amount, no SKU, no store (the line type reads it as lump-sum). */
+/** A lump-sum line: one unit at the amount, no SKU, no store, and the line type stated (design §2.3, D32). */
 export function lumpSumInput(mechanicId: Id, description: string, amount: string): { input: LineInput | null; error: string | null } {
   const value = parseAmount(amount);
   if (mechanicId === "") return { input: null, error: "Choose the mechanic." };
   if (description.trim() === "") return { input: null, error: "Describe what the amount pays for." };
   if (value === null || value <= 0) return { input: null, error: "The amount is in AED and above zero." };
-  return { input: { mechanicId, skuId: null, storeId: null, plannedQty: 1, unitRate: Math.round(value * 100) / 100, targetQty: null, note: description.trim() }, error: null };
+  return { input: { mechanicId, skuId: null, storeId: null, plannedQty: 1, unitRate: Math.round(value * 100) / 100, targetQty: null, note: description.trim(), lineType: "lump_sum" }, error: null };
 }

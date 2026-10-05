@@ -407,6 +407,35 @@ describe("Deadline Shepherd on the new spine (rebase T2.4): the approval SLA and
     intact(svc);
   });
 
+  it("keeps a customer hold placed at Approved when it confirms on the start date (review finding 4)", async () => {
+    const { svc, clock } = make({ at: "2027-04-01T09:00:00+04:00" });
+    await svc.tradeActivities.hold("PRM-2026-0161", { byPersonId: "ps-rania", reason: "Palmgate is refitting the aisle" });
+    const report = await runAgent("deadline_shepherd", svc, clock);
+    const p = svc.debugWorld().promotions.find((x) => x.id === "PRM-2026-0161");
+    // Palmgate is a portal customer, so acceptance comes first; the hold rides along and Execution waits behind On hold.
+    expect([p?.tradeActivity?.stageCode, p?.tradeActivity?.activityStatus, p?.tradeActivity?.holdReason]).toEqual(["ACT.ACCEPT", "on_hold_by_customer", "Palmgate is refitting the aisle"]);
+    const run = report.logged.find((x) => x.idempotencyKey === "deadline_shepherd:PRM-2026-0161:start_confirm");
+    expect(run?.actions).toEqual(["Kept the customer's hold and submitted Spring Water Multipack for Rania Aziz: now at Customer acceptance"]);
+    intact(svc);
+  });
+
+  it("logs a refused start-date confirm and carries on with the rest of the run (review finding 16)", async () => {
+    const { svc, clock } = make({
+      at: "2027-04-01T09:00:00+04:00",
+      world: (w) => {
+        const p = w.promotions.find((x) => x.id === "PRM-2026-0161");
+        // Principal_Approval_Required switched off in the native form: the routing record no longer holds.
+        if (p?.tradeActivity?.routing) p.tradeActivity.routing.principalStep = !p.tradeActivity.routing.principalStep;
+      }
+    });
+    const report = await runAgent("deadline_shepherd", svc, clock);
+    expect(svc.debugWorld().promotions.find((x) => x.id === "PRM-2026-0161")?.tradeActivity?.stageCode).toBe("ACT.APPROVED");
+    const run = report.logged.find((x) => x.idempotencyKey === "deadline_shepherd:PRM-2026-0161:start_confirm:refused");
+    expect(run?.actions[0]).toMatch(/^Could not confirm Spring Water Multipack in this session for Rania Aziz: Spring Water Multipack cannot be confirmed: the routing record does not hold/);
+    expect(report.status).not.toBe("failed");
+    intact(svc);
+  });
+
   it("does nothing while switched off", async () => {
     const { svc, clock } = make();
     const policy = (await svc.agents.policies()).find((x) => x.agent === "deadline_shepherd");

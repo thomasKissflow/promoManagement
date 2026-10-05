@@ -311,7 +311,7 @@ function choicesFor(s: LevelSelection, target: ActivityStageCode | null): Decisi
   const amount = formatAed(s.activity.plannedSpend);
   const i = s.route.steps.findIndex((x) => x.state === "current");
   const next = s.route.steps[i + 1];
-  const onward = next === undefined || next.key === "approved" ? "The activity is approved and the agreement issued" : next.key === "principal" ? `It goes to ${next.who} for principal approval` : `It goes to ${next.who}, ${next.role} (${next.label.toLowerCase()})`;
+  const onward = next === undefined || next.key === "approved" ? "The activity moves to Approved; the agreement is issued when the distributor confirms" : next.key === "principal" ? `It goes to ${next.who} for principal approval` : `It goes to ${next.who}, ${next.role} (${next.label.toLowerCase()})`;
   const back = s.sendBack.find((x) => x.code === target) ?? s.sendBack[0];
   const level = s.level?.level ?? 0;
   const out: DecisionChoice[] = [

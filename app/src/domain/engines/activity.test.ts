@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ActivityStageCode, PolicyKey, PolicyValues, TradeActivity, World } from "@/domain/types";
+import type { ActivityRouting, ActivityStageCode, PolicyKey, PolicyValues, RoutingSnapshot, TradeActivity, World } from "@/domain/types";
 import { buildSeedWorld } from "@/seed/world";
 import {
   approvalSla, envelopeWithPlan, isTradeActivity, routeActivity, routingHash, sendBackTargets, stageAfter, verifyActivityRouting, verifyApproval, withRouting
@@ -93,6 +93,86 @@ describe("re-verification at approval (P2: editable at Start, so every approval 
     l1.tradeActivity.routing = { ...routing, snapshot, hash: routingHash(snapshot) };
     l1.tradeActivity.levels[0] = { ...l1.tradeActivity.levels[0], approverIds: ["ps-omar"] };
     expect(verifyActivityRouting(l1, w)).toMatchObject({ verdict: "tampered", issues: ["Level 1: Omar Haddad is not backed by the directory rows recorded for Key Account Lead."] });
+  });
+
+  /** Rewrites the fields, Routing_JSON and its hash together, as someone with the native form open at Start or L1 could (P2 F1). */
+  function rewrite(l: TradeActivity, edit: (s: RoutingSnapshot) => RoutingSnapshot, flags?: Partial<Pick<ActivityRouting, "fundsReview" | "principalStep">>): void {
+    const routing = l.tradeActivity.routing;
+    if (routing === null) throw new Error("routed");
+    const snapshot = edit(routing.snapshot);
+    l.tradeActivity.routing = { ...routing, ...flags, snapshot, hash: routingHash(snapshot) };
+    l.tradeActivity.levels = l.tradeActivity.levels.map((slot) => {
+      const rec = snapshot.levels.find((x) => x.level === slot.level);
+      return { ...slot, approverIds: rec?.personIds ?? [], escalationIds: rec?.escalationPersonIds ?? [] };
+    });
+  }
+  const level = (n: number, change: Partial<RoutingSnapshot["levels"][number]>) => (s: RoutingSnapshot): RoutingSnapshot => ({ ...s, levels: s.levels.map((l) => (l.level === n ? { ...l, ...change } : l)) });
+
+  describe("a consistent rewrite of the fields, Routing_JSON and its hash is tampering, not drift (review: check-v2 #39)", () => {
+    it("level 3 emptied at L2: the rules and directory of the routing day still give Nadia, and nothing recorded changed", () => {
+      const { w, rh } = submitted();
+      const l2 = at(rh, "ACT.L2");
+      rewrite(l2, level(3, { status: "off", personIds: [], rowIds: [], escalationPersonIds: [] }));
+      const check = verifyApproval(l2, w, "ps-khalid");
+      expect([check.allowed, check.verification.verdict, check.anomaly]).toEqual([false, "tampered", "routing_tampered"]);
+      expect(check.verification.issues).toEqual([
+        "Level 3: the routing record names nobody, but the rules and directory in force on 2026-09-24 give Nadia Khoury, and nothing recorded has changed since."
+      ]);
+    });
+
+    it("level 2 swapped to Grace on DIR-08: that row is the South's Sales Manager, not Central's", () => {
+      const { w, rh } = submitted();
+      const l2 = at(rh, "ACT.L2");
+      rewrite(l2, level(2, { personIds: ["ps-grace"], rowIds: ["dir-08"] }));
+      expect(verifyActivityRouting(l2, w)).toMatchObject({ verdict: "tampered", issues: ["Level 2: DIR-08 covers another scope than the activity (salesUnitId)."] });
+      expect(verifyApproval(l2, w, "ps-grace").allowed).toBe(false);
+    });
+
+    it("level 2 swapped to Salma on her catch-all backup row: backed and in scope, but not who the routing day resolves", () => {
+      const { w, rh } = submitted();
+      const l2 = at(rh, "ACT.L2");
+      rewrite(l2, level(2, { personIds: ["ps-salma"], rowIds: ["dir-09"] }));
+      expect(verifyActivityRouting(l2, w).issues).toEqual([
+        "Level 2: the routing record names Salma Rashed, but the rules and directory in force on 2026-09-24 give Khalid Nasser, and nothing recorded has changed since."
+      ]);
+    });
+
+    it("level 3 handed to Salma through Nadia's cover, which only starts on 12 October", () => {
+      const { w, rh } = submitted();
+      const l2 = at(rh, "ACT.L2");
+      rewrite(l2, level(3, { personIds: ["ps-salma"] }));
+      expect(verifyActivityRouting(l2, w)).toMatchObject({ verdict: "tampered", issues: ["Level 3: the cover that would put Salma Rashed in for Sales Unit Head did not stand on 2026-09-24."] });
+    });
+
+    it("Funds_Review_Required or Principal_Approval_Required switched off in the form, alone or with the record and its hash", () => {
+      const { w, rh } = submitted();
+      const l1 = at(rh, "ACT.L1");
+      const routing = l1.tradeActivity.routing;
+      if (routing === null) throw new Error("routed");
+      l1.tradeActivity.routing = { ...routing, principalStep: false };
+      expect(verifyActivityRouting(l1, w).issues).toEqual(["Principal_Approval_Required differs from the routing record."]);
+      l1.tradeActivity.routing = routing;
+      rewrite(l1, (s) => ({ ...s, fundsReview: false, principalStep: false }), { fundsReview: false, principalStep: false });
+      expect(verifyActivityRouting(l1, w)).toMatchObject({
+        verdict: "tampered",
+        issues: ["Funds review is off in the routing record, but the rules in force on 2026-09-24 require it.", "The principal step is off in the routing record, but the rules in force on 2026-09-24 require it."]
+      });
+    });
+
+    it("a level-4 rule dropped from the record together with level 4", () => {
+      const { w, rh } = submitted();
+      const l1 = at(rh, "ACT.L1");
+      rewrite(l1, (s) => level(4, { status: "off", personIds: [], rowIds: [], escalationPersonIds: [] })({ ...s, ruleIds: s.ruleIds.filter((id) => !id.startsWith("rule-gov-act-l4")) }));
+      expect(verifyActivityRouting(l1, w).verdict).toBe("tampered");
+    });
+
+    it("is drift, not tampering, once a recorded row really changed, or a routing configuration change is on the activity log since routing", () => {
+      const { w, rh } = submitted();
+      const l2 = at(rh, "ACT.L2");
+      rewrite(l2, level(2, { personIds: ["ps-salma"], rowIds: ["dir-09"] }));
+      w.activity.push({ id: "act-x", at: "2026-09-25T10:00:00+04:00", actor: { kind: "human", personId: "ps-leena" }, action: "directoryRow.updated", recordRef: { kind: "directoryRow", id: "dir-06" }, summary: "Updated DIR-06", note: null });
+      expect(verifyActivityRouting(l2, w)).toMatchObject({ verdict: "drift", driftLevels: [2] });
+    });
   });
 
   it("asks for routing to run again after an L1 scope edit, then verifies the new routing", () => {

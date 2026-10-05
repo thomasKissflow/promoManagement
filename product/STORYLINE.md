@@ -79,21 +79,23 @@ The audience sees **both halves of the lifecycle on real records**. The review o
 - **Shows:** learning feeds the next decision automatically, but a human decides.
 
 ### Act 6 — "Build it right the first time" · Trade Marketing · 3 min
-- Rania completes the **three-party proposal** (objective, success metric, Palmgate's slots) and the **build**: SKUs, 14 stores, a target per store, and a spend plan.
-- The **pre-event forecast** shows a volume and uplift range with its drivers (season, weather, last cycle) and a pre-event P&L.
+*(Rebased in Phase 2 on the trade-activity backbone, design v2 §8.2 / §9.6.)*
+- Rania completes the planner's draft as a **trade activity**: activity type (seasonal festival), sales unit, Palmgate at **chain** level, Halden **co-funding 60%**, the principal and document references, and lines that are **quantity-based** (SKUs, 14 stores, a target per store) or **lump-sum** (one amount, a document as proof), each with its tax.
+- The **pre-event forecast** shows a volume and uplift range with its drivers (season, weather, last cycle) and a pre-event P&L; it reads "not applicable" on lump-sum lines.
 - A **live budget bar** shows the Halden FY27 H1 envelope: this plan takes it to **97%**. **Budget Guardian** raises a warning and proposes moving 40K from a low-performing Dunefresh line.
-- The **bounce predictor** flags 2 stores without targets. She fixes them and submits.
-- **Shows:** nothing drafts outside an envelope; the budget is checked *before* approval; it's as capable as enterprise TPM at the builder.
+- The **bounce predictor** flags 2 stores without targets and a crisps line whose brand is not Halden's. A live **"who will approve"** panel names every level's approver and the rule behind it. She fixes the flags and submits.
+- **Shows:** nothing drafts outside an envelope; the budget and the route are checked *before* approval; it's as capable as enterprise TPM at the builder.
 
-### Act 7 — "Two keys, the right authority" · Commercial Finance → Approver · 3 min
-- **Role switch:** the item is visibly in Arjun's queue (the Kissflow task, assigned by the workflow).
-- Arjun sees committed vs available and a **funds risk score**: "Palmgate requests have historically run 18% above what's finally approved." He approves the funds step with a note.
-- Because 610K is above the authority threshold, the matrix routes the promotion to **Tariq (GM)**. He reads a one-screen **AI approval brief**: what, why, cost, forecast, risks, recommendation "Approve with note". He approves.
-- The plan is now **locked**; only actuals can be edited. A later change needs an authorised revision.
-- **Shows:** a real Kissflow workflow with two-step approval by authority, context at the point of decision, and governance you can see.
+### Act 7 — "The right keys, the right people" · Commercial Finance → Approvers → Principal · 3 min
+- **Role switch:** the item is visibly in Arjun's queue. Routing ran at submit: **funds review** runs because the envelope is at 97% under the Governed preset.
+- Arjun sees committed vs available and a **funds risk score**: "Palmgate requests have historically run 18% above what's finally approved." He approves with a note.
+- The **levels** decide, by name, from the approver directory: **Farah Mansour** (Key Account Lead) edits a line as co-author and approves level 1; levels 2 and 3 (**Khalid Nasser**, **Nadia Khoury**) play as a labelled presenter fast-forward that records each decision for its approver of record; level 4 runs because co-funding is below 100% and 610K is above 500K, and **Tariq Al Mansoori** reads the one-screen **AI approval brief** (rules verdict first, "Approve with note") and approves. Every approval re-verifies the routing record.
+- **Halden approves** after the internal chain: Daniel Brooks sees what Halden co-funds (AED 366,000). A dispute would return it to Rania and bring it back through level 1.
+- The plan is now **locked**; a later change needs an authorised revision.
+- **Shows:** approval levels with names and reasons, segregation of duties, the principal's sign-off after the internal chain, and governance you can see.
 
-### ★ Act 8 — "Terms and readiness" · Trade Marketing → Retail Partner · 2 min
-- **Trade terms** are generated in Palmgate's format, in English and Arabic. Faisal accepts and commits the gondola-end slots. The promotion becomes **Scheduled**, and the order is recorded to the simulated ERP.
+### ★ Act 8 — "Agreement and readiness" · Trade Marketing → Retail Partner · 2 min
+- **Trade terms** are generated in Palmgate's format, in English and Arabic. Sending them **issues the agreement** (Palmgate is a portal customer), and the activity waits on Palmgate's acceptance. Faisal accepts and commits the gondola-end slots. The activity becomes **Scheduled**, the order is recorded to the simulated ERP, and **readiness** runs because the seasonal activity type requires it.
 - **Stock readiness:** the planned store quantities are checked against ERP stock, and 2 stores are short (flagged). Faisal later confirms receipt; one store is short by 24 cases, which triggers a re-dispatch. The **Deadline Shepherd** reminds and then locks the confirmation window.
 
 ### Act 9 — "Proof at the shelf" · Field Merchandiser (phone) · 2 min
@@ -115,6 +117,8 @@ The audience sees **both halves of the lifecycle on real records**. The review o
 - **Arabic** trade terms and an RTL view.
 - A **second retailer claim format** (an Excel claim from Dunefresh) read by the same intake.
 - The **agent console**: every agent's policy, recent runs and confidence thresholds (Admin).
+- An **approval past its deadline**: the Deadline Shepherd moves Winter Hair Rituals into level 2's overdue step and the escalation (Nadia) can decide.
+- **No approver found, and segregation of duties**: retire the key-account-lead row and the submit is blocked with Admin alerted; make the initiator the approver and segregation of duties removes her.
 - The "**Kissflow under the hood**" moment: the same Summer Chill record in native Kissflow (process step, assignee, field locks).
 
 ## Time model

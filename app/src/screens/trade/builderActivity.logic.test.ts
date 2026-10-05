@@ -30,7 +30,7 @@ describe("the activity form", () => {
 
 describe("a lump-sum line", () => {
   it("is one unit at the amount with no SKU or store, and says what is missing", () => {
-    expect(lumpSumInput("mech-sampling", " Iftar tent ", "20,000")).toEqual({ input: { mechanicId: "mech-sampling", skuId: null, storeId: null, plannedQty: 1, unitRate: 20_000, targetQty: null, note: "Iftar tent" }, error: null });
+    expect(lumpSumInput("mech-sampling", " Iftar tent ", "20,000")).toEqual({ input: { mechanicId: "mech-sampling", skuId: null, storeId: null, plannedQty: 1, unitRate: 20_000, targetQty: null, note: "Iftar tent", lineType: "lump_sum" }, error: null });
     expect(lumpSumInput("mech-sampling", "", "20000").error).toBe("Describe what the amount pays for.");
     expect(lumpSumInput("mech-sampling", "Tent", "0").error).toBe("The amount is in AED and above zero.");
     expect(lumpSumInput("", "Tent", "10").error).toBe("Choose the mechanic.");

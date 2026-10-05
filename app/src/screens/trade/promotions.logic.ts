@@ -1,6 +1,7 @@
 // Trade Marketing's promotions board (EXPERIENCE §4.3 extra): every promotion grouped by where it sits in the
 // pipeline. The column is derived from the promotion's status and, for an approved plan, its stage (domain/types
 // promotion.ts) — nothing is stored, so a card moves the moment a write changes the underlying record.
+import { isRetiredActivity } from "@/domain/engines/activity";
 import type { Promotion, World } from "@/domain/types";
 
 export const PROMOTIONS_BOARD_KEYS = ["promotions", "retailPartners"] as const;
@@ -59,7 +60,7 @@ function flagOf(p: Promotion): BoardFlag | null {
   if (p.hold) return { label: "Held", tone: "critical" };
   if (p.status === "sent_back") return { label: "Sent back", tone: "attention" };
   if (p.status === "rejected") return { label: "Rejected", tone: "critical" };
-  if (p.status === "withdrawn") return { label: "Withdrawn", tone: "neutral" };
+  if (p.status === "withdrawn") return { label: isRetiredActivity(p) ? "Retired" : "Withdrawn", tone: "neutral" };
   return null;
 }
 

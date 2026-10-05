@@ -4,7 +4,7 @@
 // targets the graph offers, the level-1 co-author editor and the brief. Every figure is the engines'; the brief's text
 // is the illustrative one written by code from those facts (F4), the same as before the rebase.
 import { activityNotices, isTradeActivity, levelOfStage, sendBackTargets, verifyApproval, type ApprovalCheck } from "@/domain/engines";
-import { APPROVAL_LEVELS, type ActivityStageCode, type ApprovalLevel, type Id, type NotificationLogEntry, type PromotionLine, type TradeActivity } from "@/domain/types";
+import { AGENTS, APPROVAL_LEVELS, type ActivityStageCode, type ApprovalLevel, type Id, type NotificationLogEntry, type PromotionLine, type TradeActivity } from "@/domain/types";
 import { formatAed, formatDateTime } from "@/lib/format";
 import type { ActivityPatch, LineInput } from "@/services/contracts";
 import { actingAs, activityRoute, levelQueue, levelTitle, reapprovalOf, slaView, spineOf, stageLabel, type ActingAs, type ActivityRouteView, type LevelGroup, type SlaView, type SpineStep } from "../shared/activity.logic";
@@ -133,7 +133,7 @@ export function levelDecisionsView(w: ApprovalSlice, id: Id | undefined, session
       changes: w.activity
         .filter((a) => a.recordRef.kind === "promotion" && a.recordRef.id === p.id && a.action === "activity.updated" && a.at >= submitted)
         .sort((a, b) => a.at.localeCompare(b.at))
-        .map((a) => ({ at: a.at, by: a.actor.kind === "human" ? nameOf(w, a.actor.personId) : a.actor.agent, summary: a.summary, note: a.note })),
+        .map((a) => ({ at: a.at, by: a.actor.kind === "human" ? nameOf(w, a.actor.personId) : AGENTS[a.actor.agent].name, summary: a.summary, note: a.note })),
       notAtLevel: lv !== null ? null : `${p.name} is at ${stageLabel(w, ta.stageCode)}: there is no level decision to make here.`,
       fastForward,
       tamperNotices: check?.anomaly === "routing_tampered" ? activityNotices(w, "routing_tampered", p, { at: asOf, level: lv?.level ?? null, reason: check.verification.issues.join(" "), amountText: formatAed(p.plannedSpend) }) : []

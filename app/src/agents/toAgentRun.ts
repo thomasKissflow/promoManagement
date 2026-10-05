@@ -49,7 +49,7 @@ export type AgentDecisionInput =
    */
   | { agent: "deadline_shepherd"; move: "approval_sla"; decision: ApprovalSlaDecision; mode: "moved" | "soft"; notified: number; stage: string }
   /** The start-date confirmation (rebase T2.4): Approved → on, with Activity_Status Confirmed In Progress. */
-  | { agent: "deadline_shepherd"; move: "start_confirm"; decision: StartConfirmDecision; stage: string; asPerson: string };
+  | { agent: "deadline_shepherd"; move: "start_confirm"; decision: StartConfirmDecision; stage: string; asPerson: string; refused?: string };
 
 const ref = (kind: RecordRef["kind"], id: Id): RecordRef => ({ kind, id });
 const plural = (k: number, one: string, many: string) => `${k} ${k === 1 ? one : many}`;
@@ -247,11 +247,16 @@ export function toAgentRun(input: AgentDecisionInput, ctx: RunContext): NewAgent
           ...base,
           agent: "deadline_shepherd",
           inputs: { promotionId: sc.promotionId },
-          actions: [`Set Activity_Status to Confirmed In Progress and submitted ${name(sc.promotionId)} for ${input.asPerson}: now at ${input.stage}`],
+          actions:
+            input.refused !== undefined
+              ? [`Could not confirm ${name(sc.promotionId)} in this session for ${input.asPerson}: ${input.refused}`, `Left it at ${input.stage} for the step's holder`]
+              : sc.held === true
+                ? [`Kept the customer's hold and submitted ${name(sc.promotionId)} for ${input.asPerson}: now at ${input.stage}`]
+                : [`Set Activity_Status to Confirmed In Progress and submitted ${name(sc.promotionId)} for ${input.asPerson}: now at ${input.stage}`],
           recordsTouched: [ref("promotion", sc.promotionId)],
           confidence: null,
           undo: null,
-          idempotencyKey: `deadline_shepherd:${sc.promotionId}:start_confirm`
+          idempotencyKey: `deadline_shepherd:${sc.promotionId}:start_confirm${input.refused !== undefined ? ":refused" : ""}`
         };
       }
       const sh = input.decision;

@@ -129,6 +129,36 @@ the way Mandatory did.
   UI's writes — the REST refusal was proven only against the one write route the app's writer uses, not
   exhaustively re-tested against every route Kissflow offers.
 
+## 6b. Rebase Phase 2: approver and routing fields editable at Start, and the control fields (open risk)
+
+**Approver and routing fields are Editable where routing runs (probe P2, fallback F1, D37).** The Kissflow update
+route at Start refuses ReadOnly and Hidden fields, so `Level_n_Approver`, `Level_n_Escalation`, `Routing_JSON`,
+`Routing_Hash`, `Funds_Review_Required`, `Principal_Approval_Required` and `Principal_Workspace` are Editable at
+Request, Bulk upload, Returned by principal and approval level 1 (the co-author re-routes there). Anyone with the
+native form open at those steps can rewrite them.
+
+**What the app does about it is tamper evidence, not prevention (check-v2 #39, D49).** Every approval, and leaving
+funds review, the principal step and Approved, re-verifies the routing record: the hash; the fields against
+Routing_JSON (including the funds and principal flags, which the hash covers); the directory row behind every person
+(scope, position, process, role, in force on the routing day) and any cover that put a delegate in; the recorded
+rules; and a fresh resolution of the routing day, where any difference counts as tampering unless a recorded row,
+cover or rule changed, or a routing configuration change is on the activity log since. A refused approval raises the
+`routing_tampered` notice to Admin. The limits:
+- the hash is computed in the browser with no secret, so it proves consistency, not authorship;
+- a step skipped in the native form (for example level 3 emptied and its step skipped by Kissflow's condition) is
+  caught at the **next** move the app makes, not when Kissflow skips it;
+- a tamperer who also edits the routing configuration (logged) can make a difference read as drift.
+
+**In production:** resolve routing server-side (a Kissflow integration or the API proxy) and write the approver
+fields with a service account; make them ReadOnly for people; sign the routing record with a server secret; and run
+the verification as a server check before each step can be submitted.
+
+**The control-field risk (design §2.5).** Fields applied by a hand-off move (M2) — `Activity_Cancelled` and the
+deduction fields — must be editable by the assignee of the steps where those moves happen. The UI writes them only
+with a valid, linked request, but someone could set them in the native form (for example `Activity_Cancelled = Yes`
+skips every business step). T2.1 keeps them locked at approval steps (design §2.4 rule 5, D51). In production the same
+server-side check should refuse a cancel flag without a linked, approved Change Request.
+
 ## 7. Scaling and memoisation
 
 Today, every Kissflow write triggers a full refetch of every mounted World slice in the UI. Structural sharing

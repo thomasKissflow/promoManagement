@@ -55,5 +55,8 @@ describe("the approval SLA and the start-date confirmation (rebase T2.4)", () =>
     expect(shepherdStartConfirm(act("PRM-2026-0161"), DEMO_DESIGN_NOW, policy(w)).action).toBe("none");
     expect(shepherdStartConfirm(act("PRM-2026-0161"), "2027-04-01T00:00:00+04:00", policy(w))).toMatchObject({ action: "confirm", reasons: ["The start date 2027-04-01 is reached: confirmed in progress."] });
     expect(shepherdStartConfirm(act("PRM-2026-0142"), "2027-04-01T00:00:00+04:00", policy(w)).action).toBe("none");
+    const held = structuredClone(act("PRM-2026-0161"));
+    held.tradeActivity = { ...held.tradeActivity, activityStatus: "on_hold_by_customer", holdReason: "Refit" };
+    expect(shepherdStartConfirm(held, "2027-04-01T00:00:00+04:00", policy(w))).toMatchObject({ action: "confirm", held: true, reasons: ["The start date 2027-04-01 is reached; the customer holds the activity, so it moves on with the hold kept."] });
   });
 });

@@ -74,7 +74,7 @@ const choices = (s: PrincipalSelection): DecisionChoice[] => {
       { kind: "send_back", label: "Send back", effect: "It returns to the initiator; your note says what to change.", button: "Send back to the initiator", noteRequired: true, tone: "secondary" }
     ];
   return [
-    { kind: "approve", label: "Approve", effect: `The activity is approved and the agreement issued; you co-fund ${formatAed(s.share)}.`, button: `Approve · ${amount}`, noteRequired: false, tone: "primary" },
+    { kind: "approve", label: "Approve", effect: `The activity moves to Approved; the agreement is issued when the distributor confirms. You co-fund ${formatAed(s.share)}.`, button: `Approve · ${amount}`, noteRequired: false, tone: "primary" },
     { kind: "send_back", label: "Dispute", effect: "It returns to the initiator with your reason, then comes back through the internal levels to you.", button: "Dispute and return", noteRequired: true, tone: "secondary" }
   ];
 };

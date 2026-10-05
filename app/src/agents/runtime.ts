@@ -14,7 +14,7 @@ import { AGENTS, type Actor, type AgentKey, type AgentPolicy, type AgentRun, typ
 import { formatAed } from "@/lib/format";
 import { addDays, shiftIso, toDubaiIso } from "@/lib/time";
 import { readCollection } from "@/services/collections";
-import type { IngestInput, Services } from "@/services/contracts";
+import { ServiceError, type IngestInput, type Services } from "@/services/contracts";
 import { nextCyclePlannerDecision, plannerCandidates, principalReporterDecision, reporterCandidates } from "./decisions";
 import { guardianFingerprint, toAgentRun, type AgentDecisionInput, type ChaserStoreResult } from "./toAgentRun";
 
@@ -434,11 +434,15 @@ async function approvalSlaSweep(r: Run, policy: AgentPolicy): Promise<void> {
       const moved = await r.s.tradeActivities.escalate(p.id, { by: agentActor("deadline_shepherd") });
       stage = stageName(r, moved.tradeActivity.stageCode);
       notified = activityNotices(r.w, "escalated", moved, { at: r.asOf, level: d.level }).length;
-    } catch {
+    } catch (e) {
+      // Only the session's refusal to move the item (not the step holder, or a Kissflow refusal) turns soft; anything else is a fault.
+      if (!(e instanceof ServiceError) || e.code !== "invalid_state") throw e;
       mode = "soft";
+      stage = stageName(r, p.tradeActivity.stageCode);
+      // Once per item and level: a later sweep finds the soft run on record and sends nothing again.
+      if (r.known.has(`deadline_shepherd:${p.id}:sla:L${d.level ?? 0}:soft`)) continue;
       const entries = activityNotices(r.w, "escalated", p, { at: r.asOf, actorName: AGENTS.deadline_shepherd.name, level: d.level, amountText: formatAed(p.plannedSpend) });
       if (entries.length > 0) await r.s.config.logNotifications(entries, agentActor("deadline_shepherd"));
-      stage = stageName(r, p.tradeActivity.stageCode);
       notified = entries.length;
     }
     await refresh(r);
@@ -454,10 +458,18 @@ async function startConfirmSweep(r: Run, policy: AgentPolicy): Promise<void> {
     if (d.action !== "confirm") continue;
     r.checked += 1;
     const holder = stageAssignees(p, r.w).personIds[0] ?? p.ownerId;
-    const moved = await r.s.tradeActivities.confirm(p.id, { byPersonId: holder, activityStatus: "confirmed_in_progress", agent: "deadline_shepherd" });
-    await refresh(r);
-    const { isNew } = await log(r, { agent: "deadline_shepherd", move: "start_confirm", decision: d, stage: stageName(r, moved.tradeActivity.stageCode), asPerson: r.w.people.find((x) => x.id === holder)?.name ?? holder });
-    if (isNew) bump(r, "confirmed");
+    const asPerson = r.w.people.find((x) => x.id === holder)?.name ?? holder;
+    try {
+      // Activity_Status is left to the confirm: a customer hold placed at Approved is kept, and the graph goes to On hold.
+      const moved = await r.s.tradeActivities.confirm(p.id, { byPersonId: holder, agent: "deadline_shepherd" });
+      await refresh(r);
+      const { isNew } = await log(r, { agent: "deadline_shepherd", move: "start_confirm", decision: d, stage: stageName(r, moved.tradeActivity.stageCode), asPerson });
+      if (isNew) bump(r, "confirmed");
+    } catch (e) {
+      // One refused confirm (a live session that does not hold the step, a routing record that does not hold) must not stop the run.
+      if (!(e instanceof ServiceError)) throw e;
+      await log(r, { agent: "deadline_shepherd", move: "start_confirm", decision: d, stage: stageName(r, p.tradeActivity.stageCode), asPerson, refused: e.message });
+    }
   }
 }
 

@@ -7,7 +7,7 @@
 // the legacy stage and status follow the compatibility map (enterStage), the notification rules' notices go to the
 // outbox in the same write, and one activity entry is appended (BR14). A refusal changes nothing.
 import {
-  activityNotices, approvalSla, changedSinceRouting, enterStage, levelOfStage, routeActivity, sendBackTargets, stageAfter, stageAssignees, verifyApproval, withRouting, type NoticeContext
+  activityNotices, approvalSla, changedSinceRouting, enterStage, levelOfStage, routeActivity, routingRefusal, sendBackTargets, stageAfter, stageAssignees, verifyApproval, withRouting, type NoticeContext
 } from "@/domain/engines";
 import { settingValue } from "@/domain/engines/settings";
 import {
@@ -45,6 +45,11 @@ export function tradeActivityWrites(s: WriteStore): Omit<TradeActivitiesApi, "li
     const a = stageAssignees(p, w);
     if (!a.personIds.includes(personId))
       refuse(`${nameOf(w, personId)} does not hold the ${stageLabel(w, p.tradeActivity.stageCode)} step of ${p.name}; it is with ${a.personIds.length === 0 ? "nobody yet" : a.personIds.map((x) => nameOf(w, x)).join(", ")} (${a.label}).`);
+  };
+  /** Leaving funds review, the principal step or Approved: the routing of record must hold (check-v2 #39; the levels run verifyApproval). */
+  const mustHoldRouting = (w: World, p: TradeActivity, what: string): void => {
+    const v = routingRefusal(p, w);
+    if (v !== null) refuse(`${p.name} cannot ${what}: the routing record does not hold, so Admin must look at it first. ${v.issues.join(" ")}`);
   };
   const graceDays = (w: World) => settingValue(w.policySettings, "proof.graceDays");
   const amountText = (p: Promotion) => formatAed(p.plannedSpend);
@@ -129,7 +134,7 @@ export function tradeActivityWrites(s: WriteStore): Omit<TradeActivitiesApi, "li
         if (p.end < p.start) invalid("The window ends before it starts.");
         if (fields.envelopeId !== undefined || fields.start !== undefined || fields.end !== undefined) checkEnvelope(w, p.envelopeId, p.brandId, p.start, p.end);
         applyOptions(w, p, activity);
-        if (lines !== undefined) applyLines(w, p, buildLines(id, lines));
+        if (lines !== undefined) applyLines(w, p, buildLines(id, lines), lines);
         let summary = `Updated ${p.name}: ${formatAed(p.plannedSpend)}`;
         let note: string | null = null;
         // The level-1 co-author: a change to what routing reads re-runs routing in this session (ACT.ROUTE); the item stays at L1.
@@ -157,8 +162,7 @@ export function tradeActivityWrites(s: WriteStore): Omit<TradeActivitiesApi, "li
         const trigger: RoutingTrigger = code === "ACT.PRINCIPAL_RET" ? "principal_return" : ta.sendBackCount > 0 ? "resubmit" : "submit";
         const outcome = route(w, p, trigger);
         p.tradeActivity = withRouting(ta, outcome);
-        // A principal return keeps the principal step, so the principal who disputed closes the loop (TRADE-ACTIVITY.md goto).
-        if (trigger === "principal_return" && p.tradeActivity.routing !== null) p.tradeActivity.routing.principalStep = true;
+        // A principal return keeps the principal step (routeActivity forces it inside the hash), so the principal who disputed closes the loop.
         const next = stageAfter(p, code) ?? "ACT.APPROVED";
         const now = s.nowIso();
         const firstSubmit = p.submittedAt === null;
@@ -184,6 +188,7 @@ export function tradeActivityWrites(s: WriteStore): Omit<TradeActivitiesApi, "li
         let logNote = note;
         if (code === "ACT.FUNDS") {
           mustHold(w, p, input.byPersonId);
+          mustHoldRouting(w, p, "leave funds review");
           // The funds decision of record is the legacy one (Funds_Decision_Note / Funds_Approved_On), so legacy screens read it.
           p.approvals.push({ step: "funds", decision: note === null ? "approved" : "approved_with_note", byId: input.byPersonId, at: now, note });
           action = "promotion.funds_approved";
@@ -243,6 +248,8 @@ export function tradeActivityWrites(s: WriteStore): Omit<TradeActivitiesApi, "li
         const admin = by.kind === "human" && must(w.people.find((x) => x.id === by.personId), `Person ${by.personId}`).role === "admin";
         if (input.early === true && !admin) refuse("Only an administrator can escalate a level before its deadline.");
         if (input.early !== true && (sla === null || !sla.overdue)) refuse(`Level ${lv.level} of ${p.name} is not past its deadline${sla === null ? "" : ` (due ${sla.dueAt.slice(0, 16).replace("T", " ")})`}.`);
+        // Kissflow takes the twin submit only from the step's holder: a person needs the step (or Admin); an agent acts in the presenter's session (P4 F2).
+        if (by.kind === "human" && !admin) mustHold(w, p, by.personId);
         const slot = ta.levels[lv.level - 1];
         if (slot !== undefined) slot.slaBreached = true;
         enterStage(p, LEVEL_STAGE_CODES[lv.level].overdue, s.nowIso(), graceDays(w));
@@ -261,6 +268,7 @@ export function tradeActivityWrites(s: WriteStore): Omit<TradeActivitiesApi, "li
         const reason = typeof input.reason === "string" && input.reason.trim() !== "" ? input.reason.trim() : null;
         if (input.decision === "dispute" && reason === null) invalid("Give the reason for the dispute: it goes back to the initiator.");
         mustHold(w, p, input.byPersonId);
+        if (input.decision === "approve") mustHoldRouting(w, p, "be approved by the principal");
         const now = s.nowIso();
         ta.principalDecision = { outcome: input.decision === "approve" ? "approved" : "disputed", reason, byId: input.byPersonId, at: now };
         const next = input.decision === "approve" ? (stageAfter(p, "ACT.PRINCIPAL") ?? "ACT.APPROVED") : "ACT.PRINCIPAL_RET";
@@ -277,6 +285,7 @@ export function tradeActivityWrites(s: WriteStore): Omit<TradeActivitiesApi, "li
         const ta = p.tradeActivity;
         if (ta.stageCode !== "ACT.APPROVED") refuse(`${p.name} is not at Approved.`);
         mustHold(w, p, input.byPersonId);
+        mustHoldRouting(w, p, "be confirmed");
         const status = input.activityStatus ?? (ta.activityStatus === "on_hold_by_customer" ? "on_hold_by_customer" : "confirmed_in_progress");
         if (status !== "confirmed_in_progress" && status !== "on_hold_by_customer") invalid("The activity is confirmed in progress or on hold by the customer.");
         const reason = typeof input.holdReason === "string" && input.holdReason.trim() !== "" ? input.holdReason.trim() : status === "on_hold_by_customer" ? ta.holdReason : null;

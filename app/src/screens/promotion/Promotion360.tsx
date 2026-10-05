@@ -217,7 +217,7 @@ function Body({ v, people, x }: { v: Promotion360View; people: Parameters<typeof
               <ol className="space-y-2 text-sm">
                 {v.approvals.map((a, i) => (
                   <li key={i} className="rounded-panel border border-border p-3">
-                    <span className="font-medium">{a.step === "funds" ? "Funds step" : "Authority step"}</span> · {DECISION[a.decision]} by {a.byName} · <span className="tabular-nums">{formatDateTime(a.at)}</span>
+                    <span className="font-medium">{a.label}</span> · {DECISION[a.decision]} by {a.byName} · <span className="tabular-nums">{formatDateTime(a.at)}</span>
                     {a.note !== null && <p className="mt-1 text-muted">{a.note}</p>}
                   </li>
                 ))}

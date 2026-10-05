@@ -6,7 +6,7 @@ import type {
   EvidenceCheck, Mechanic, MatchResult, NextCycleRecommendation, PaymentConfirmation, Person, Policy, Principal, Promotion, PromotionLine,
   PromotionStage, PromotionStatus, RecordRef, RetailPartner, RoleKey, Scorecard, SeasonalWindow, SellOutWeek, Settlement, Sku, Store,
   StoreReadiness, StoreVisit, SupportEnvelope, TradeBudget, TradeTerms, UndoKind, VisitUpdate, ConfigCollectionKey, ConfigRow, ConfigWorld,
-  NotificationLogEntry, PolicyKey, PolicySetting, PolicyValues, ActivityStageCode, ActivityStatusFlag, TradeActivity, AccountLevel, ActivityOrigin
+  NotificationLogEntry, PolicyKey, PolicySetting, PolicyValues, ActivityStageCode, ActivityStatusFlag, TradeActivity, AccountLevel, ActivityOrigin, ActivityLineType
 } from "@/domain/types";
 
 export type ServiceErrorCode = "not_found" | "invalid_state" | "invalid_input";
@@ -66,7 +66,12 @@ export interface WorldSummary {
 }
 
 // ── Inputs ─────────────────────────────────────────────────────────────────────
-export type LineInput = Pick<PromotionLine, "mechanicId" | "skuId" | "storeId" | "plannedQty" | "unitRate" | "targetQty" | "note">;
+export type LineInput = Pick<PromotionLine, "mechanicId" | "skuId" | "storeId" | "plannedQty" | "unitRate" | "targetQty" | "note"> & {
+  /** A trade activity's line type, stated (design §2.3, D32). Left out: derived (no SKU, no store and quantity 1 is lump-sum). */
+  lineType?: ActivityLineType;
+  /** A tax class code of the legal entity's country overriding the SKU, brand and entity default (design §2.3). Left out or null: derived. */
+  taxClass?: string | null;
+};
 
 export interface DraftInput {
   name: string;

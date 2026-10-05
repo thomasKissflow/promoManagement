@@ -142,6 +142,40 @@ describe("rows left out of the world", () => {
     expect(world.activity.map((a) => a.id)).not.toContain("ACT-9999");
     expect(ids.statusIds.get("Raised")).toBe("Status_x1");
   });
+  it("leaves out legacy promotions the retire procedure ended (reject note or title, no trade-activity fields), and names their open child items (check-v2 #29–#31)", () => {
+    const raw = sample();
+    const promo = (raw.promotion ?? [])[0] as KfRow;
+    raw.promotion = [
+      { ...promo, _status: "Rejected", _current_step: null, _note: [{ Type: "reject", Note: "[RETIRED] rebase phase 2", NotifiedBy: "x" }] },
+      { ...promo, _id: "kDraft", Promotion_Title: "[RETIRED] Old draft", Promotion_Reference: "PRM-2026-0177", _status: "Draft", _current_step: "Promotion Build" },
+      // A legacy reject for any other reason is still a legacy promotion.
+      { ...promo, _id: "kRej", Promotion_Reference: "PRM-2026-0178", _status: "Rejected", _current_step: null, _note: [{ Type: "reject", Note: "Over budget" }] }
+    ];
+    raw.claim = [{ _id: "kClm", Claim_Title: "Dunefresh July", Claim_Reference: "DF-CLM-0901", Promotion: r("kPrm"), Retail_Partner: r("kRp"), _status: "InProgress", _current_step: "Validation" }];
+    const { world, warnings } = inverse(raw);
+    expect(world.promotions.map((p) => p.id)).toEqual(["PRM-2026-0178"]);
+    expect(world.promotionLines.map((l) => l.id)).toEqual([]);
+    expect(world.storeVisits).toEqual([]);
+    expect(world.claims.map((c) => c.id)).toEqual([]);
+    expect(warnings).toContain("PG Claim DF-CLM-0901 is open on the retired legacy promotion PRM-2026-0131, which has no trade activity; it is left out of the world (close it in Kissflow)");
+  });
+  it("reads a legacy promotion that the phase reseed replaced as the trade activity with the same id: one promotion, and its children follow it", () => {
+    const raw = sample();
+    const promo = (raw.promotion ?? [])[0] as KfRow;
+    raw.promotion = [
+      { ...promo, _status: "Rejected", _current_step: null, _note: [{ Type: "reject", Note: "[RETIRED] rebase phase 2" }] },
+      { ...promo, _id: "kNew", Stage_Code: "ACT.FUNDS", _status: "InProgress", _current_step: "Funds review", _activity_instance_id: "kNew-a" }
+    ];
+    raw.claim = [{ _id: "kClm", Claim_Title: "Dunefresh July", Claim_Reference: "DF-CLM-0901", Promotion: r("kPrm"), Retail_Partner: r("kRp"), _status: "InProgress", _current_step: "Validation" }];
+    const { world, ids, warnings } = inverse(raw);
+    expect(world.promotions.map((p) => [p.id, p.tradeActivity?.stageCode])).toEqual([["PRM-2026-0131", "ACT.FUNDS"]]);
+    expect(ids.byBusinessId.promotion.get("PRM-2026-0131")).toBe("kNew");
+    expect(world.promotionLines.map((l) => [l.id, l.promotionId])).toEqual([["PRM-2026-0131-L1", "PRM-2026-0131"]]);
+    expect(world.storeVisits.map((v) => v.promotionId)).toEqual(["PRM-2026-0131"]);
+    expect(world.claims.map((c) => [c.id, c.promotionId])).toEqual([["DF-CLM-0901", "PRM-2026-0131"]]);
+    expect(warnings).toContain("PG Claim DF-CLM-0901 is open on the retired legacy promotion PRM-2026-0131; it now reads under the trade activity with the same id");
+    expect(warnings.some((x) => x.includes("appears more than once"))).toBe(false);
+  });
   it("dates a scorecard with no activity row from its first AI output (the verdict written when the review opens), else the promotion's end", () => {
     const raw = sample();
     raw.scorecard = [

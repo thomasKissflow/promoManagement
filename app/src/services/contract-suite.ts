@@ -737,6 +737,17 @@ describe(`${f.name} services: the trade activity on the Phase 2 graph (rebase T2
     intact(svc);
   });
 
+  it("takes a stated line type and a line tax class override, and refuses a class the entity's country does not have (design §2.3)", async () => {
+    const svc = make();
+    const lines = await svc.promotions.lines(RH);
+    const inputs = lines.map((l) => ({ mechanicId: l.mechanicId, skuId: l.skuId, storeId: l.storeId, plannedQty: l.plannedQty, unitRate: l.unitRate, targetQty: l.targetQty, note: l.note }));
+    await expect(svc.tradeActivities.update(RH, { lines: [...inputs, { mechanicId: "mech-sampling", skuId: null, storeId: null, plannedQty: 1, unitRate: 20_000, targetQty: null, note: "Iftar tent", taxClass: "luxury" }] }, by("ps-rania"))).rejects.toMatchObject({ code: "invalid_input", message: `Line ${inputs.length + 1}: luxury is not an active tax class for AE.` });
+    await svc.tradeActivities.update(RH, { lines: [...inputs, { mechanicId: "mech-sampling", skuId: null, storeId: null, plannedQty: 1, unitRate: 20_000, targetQty: null, note: "Iftar tent", lineType: "lump_sum", taxClass: "zero" }] }, by("ps-rania"));
+    const tent = (await svc.promotions.lines(RH)).at(-1);
+    expect([tent?.tradeLine?.lineType, tent?.tradeLine?.taxClass, tent?.tradeLine?.taxRatePct, tent?.tradeLine?.taxAmount, tent?.tradeLine?.amountInclTax]).toEqual(["lump_sum", "zero", 0, 0, 20_000]);
+    intact(svc);
+  });
+
   it("lets the level-1 approver co-author the plan (routing runs again on a scope edit) and locks it for everyone else", async () => {
     const svc = make();
     await svc.tradeActivities.submit(RH, by("ps-rania"));
@@ -752,6 +763,8 @@ describe(`${f.name} services: the trade activity on the Phase 2 graph (rebase T2
 
   it("moves a level past its deadline into the overdue twin, where the escalation may approve (P4)", async () => {
     const svc = make();
+    // A person needs the step to submit it into the twin (Kissflow takes the submit only from the holder); Omar is the initiator.
+    await expect(svc.tradeActivities.escalate("PRM-2026-0157", { by: { kind: "human", personId: "ps-omar" } })).rejects.toMatchObject({ code: "invalid_state", message: expect.stringContaining("Omar Haddad does not hold") });
     const twin = await svc.tradeActivities.escalate("PRM-2026-0157", { by: { kind: "agent", agent: "deadline_shepherd" } });
     expect([twin.tradeActivity.stageCode, twin.tradeActivity.levels[1]?.slaBreached]).toEqual(["ACT.L2_OD", true]);
     expect(svc.debugWorld().notificationLog.filter((n) => n.record.id === "PRM-2026-0157").map((n) => [n.event, n.recipientPersonId])).toEqual([["escalated", "ps-nadia"], ["escalated", "ps-grace"]]);

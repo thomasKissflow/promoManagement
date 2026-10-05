@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { DEMO_DESIGN_NOW } from "@/seed/constants";
 import { buildSeedWorld } from "@/seed/world";
 import { writeNames } from "../activity-suite";
-import { contractWrites, runContract } from "./contract";
+import { contractWrites, endActivity, runContract } from "./contract";
 import { createFakeKissflow } from "./fakeTransport";
 
 describe("the kf:contract run, on the simulated Kissflow", () => {
@@ -33,5 +33,16 @@ describe("the kf:contract run, on the simulated Kissflow", () => {
     expect(fake.rows("promotion").find((r) => String(r.Promotion_Title).startsWith("[TEST] Contract promotion to reject"))).toMatchObject({ _status: "Withdrawn", _note: [{ Note: "[TEST] rejected by the contract run", Type: "withdraw" }] });
     expect(fake.rows("promotion").find((r) => String(r.Promotion_Title).startsWith("[TEST] Contract activity to withdraw"))).toMatchObject({ _status: "Withdrawn", _note: [{ Note: "[TEST] withdrawn by the contract run", Type: "withdraw" }] });
     expect(fake.rows("promotion").find((r) => String(r.Promotion_Title).startsWith("[TEST] Contract activity "))).toMatchObject({ _status: "Rejected", Activity_Cancelled: "Yes" });
+  });
+
+  it("ends a [TEST] activity left at Customer acceptance: walks it on to a step where the Cancellation section is editable first (review finding 7)", async () => {
+    const fake = createFakeKissflow({ d22Applied: true });
+    fake.seedWorld(buildSeedWorld());
+    const itemId = fake.idMap().byBusinessId.promotion.get("PRM-2026-0152") as string;
+    const aiid = fake.idMap().activityInstance.get(itemId) as string;
+    expect(fake.item("promotion", "PRM-2026-0152")?._current_step).toBe("Customer acceptance");
+    expect(await endActivity(fake, itemId, aiid)).toBe("cancelled from Execution (walked on from Customer acceptance) and rejected at Cancelled");
+    expect(fake.item("promotion", "PRM-2026-0152")).toMatchObject({ _status: "Rejected", Activity_Cancelled: "Yes" });
+    expect(fake.calls.every((c) => c.method !== ("DELETE" as never))).toBe(true);
   });
 });

@@ -145,6 +145,25 @@ describe("Kissflow writes: the trade activity on the T2.1 graph", () => {
     expect(fake.item("promotion", RH)).toMatchObject({ _current_step: "Approval level 1", Send_Back_Count: 1, _note: [{ Note: "Re-check the store list", Type: "sendback" }] });
   });
 
+  it("reads a send-back as the end of the decisions of record from its target on, as the demo store does (review finding 5)", async () => {
+    const { svc, fake } = setup();
+    await svc.tradeActivities.submit(RH, by("ps-rania"));
+    await svc.tradeActivities.approve(RH, by("ps-arjun"));
+    await svc.tradeActivities.approve(RH, by("ps-farah"));
+    await svc.tradeActivities.approve(RH, by("ps-khalid"));
+    await svc.tradeActivities.sendBack(RH, { byPersonId: "ps-nadia", note: "Level 2 should see the new store list", to: "ACT.L2" });
+    const stamps = async () => {
+      const reread = await hydrate(fake, { offsetMs: 0, cache: noSeriesCache });
+      const p = reread.world.promotions.find((x) => x.id === RH) as TradeActivity;
+      return [p.tradeActivity.stageCode, ...p.tradeActivity.levels.map((l) => l.approvedById)];
+    };
+    expect(await stamps()).toEqual(["ACT.L2", "ps-farah", null, null, null]);
+    expect(svc.debugWorld().promotions.find((x) => x.id === RH)?.tradeActivity?.levels.map((l) => l.approvedById)).toEqual(["ps-farah", null, null, null]);
+    await svc.tradeActivities.approve(RH, by("ps-khalid"));
+    await svc.tradeActivities.sendBack(RH, { byPersonId: "ps-nadia", note: "Back to the key account lead", to: "ACT.L1" });
+    expect(await stamps()).toEqual(["ACT.L1", null, null, null, null]);
+  });
+
   it("withdraws before approval and re-titles a never-submitted draft; a fresh read keeps both as ended, never deleted", async () => {
     const { svc, fake } = setup();
     await svc.tradeActivities.withdraw("PRM-2026-0170", { byPersonId: "ps-omar", note: "Replaced by the Eid plan" });
