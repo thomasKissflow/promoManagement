@@ -1,0 +1,378 @@
+{
+ "mode": "dry-run (read-only GETs)",
+ "startedAt": "2026-10-05T12:15:51.641Z",
+ "app": "Promotion_Management_POC_A00",
+ "baseRef": "1da05b4",
+ "gap": 2000,
+ "ok": true,
+ "problems": [],
+ "irGates": [],
+ "validate": {
+  "errors": [],
+  "warnings": 25,
+  "knownFalsePositives": 25,
+  "otherWarnings": []
+ },
+ "otherFlowsUnchanged": true,
+ "baseProof": {
+  "PG_Promotion_A00": {
+   "manifest": "06efdc0a395188d5",
+   "baseRebuild": "1ce25457f3986013",
+   "manifestRef": "8ded71d^",
+   "manifestRefRebuild": "06efdc0a395188d5",
+   "equal": true,
+   "delta": [
+    "Permission_ggdknc.Permission: \"Mandatory\" → \"Editable\"",
+    "Permission_1x57tv0.Permission: \"Mandatory\" → \"Editable\""
+   ]
+  },
+  "PG_Promotion_Line_A00": {
+   "manifest": "014c054ae7a27803",
+   "baseRebuild": "014c054ae7a27803",
+   "equal": true
+  }
+ },
+ "graph": [],
+ "graphSummary": {
+  "steps": 40,
+  "userTasks": 38,
+  "gotos": 4,
+  "parallel": 1,
+  "fields": 190,
+  "entities": {
+   "Model": 1,
+   "Row": 139,
+   "Column": 218,
+   "Field": 190,
+   "Property": 3,
+   "Expression": 51,
+   "Node": 493,
+   "QueryDefinition": 33,
+   "ProcessDef": 4,
+   "Permission": 8673,
+   "Activity": 45,
+   "Resource": 60,
+   "Appearance": 1,
+   "Style": 1,
+   "SLA": 8,
+   "SendBackActivity": 42
+  },
+  "bytes": 1863038,
+  "ext": {
+   "functionsRehomed": 161,
+   "comparisonsRehomed": 0,
+   "permissionBackrefs": 8575
+  }
+ },
+ "line": {
+  "added": 51,
+  "addedFields": [
+   "Brand",
+   "Sub_Category",
+   "Line_Type",
+   "Contribution_Amount",
+   "Line_KPI",
+   "Line_Description",
+   "Tax_Class",
+   "Tax_Rate_Pct",
+   "Tax_Amount",
+   "Amount_Incl_Tax",
+   "Customer_Invoice_No",
+   "Contract_No",
+   "Claim_Amount_Gross",
+   "Claim_Base",
+   "Claim_Tax",
+   "Proof_Ref",
+   "Proof_Status"
+  ],
+  "changed": [
+   "Model PG_Promotion_Line_A00: Name=\"PG Activity Line\", Model::Row, Model::Field",
+   "Field Plan_Change: Name=\"Change Request\""
+  ],
+  "refused": []
+ },
+ "processPlan": {
+  "removed": {
+   "Permission": 1000,
+   "Activity": 12,
+   "ProcessDef": 2,
+   "Resource": 11,
+   "Expression": 1,
+   "Node": 3
+  },
+  "added": {
+   "Row": 76,
+   "Column": 126,
+   "QueryDefinition": 26,
+   "Field": 110,
+   "Permission": 8489,
+   "Activity": 43,
+   "Expression": 50,
+   "Node": 492,
+   "Resource": 60,
+   "ProcessDef": 3,
+   "SLA": 8,
+   "SendBackActivity": 42
+  },
+  "changedFields": [
+   "Support_Envelope: Required true → undefined"
+  ],
+  "foreign": 0,
+  "bytes": 1863035,
+  "baseBytes": 244019,
+  "problems": []
+ },
+ "pacing": {
+  "requests": 37,
+  "held429": 0
+ },
+ "live": {
+  "PG_Promotion_A00": {
+   "name": "PG Promotion",
+   "status": "Live",
+   "draftEntities": 1471
+  },
+  "PG_Promotion_Line_A00": {
+   "name": "PG Promotion Line",
+   "status": "Live",
+   "draftEntities": 91
+  }
+ },
+ "drift": {
+  "PG_Promotion_A00": {
+   "liveFields": 80,
+   "baseFields": 80,
+   "missingLive": [],
+   "extraLive": []
+  },
+  "PG_Promotion_Line_A00": {
+   "liveFields": 28,
+   "baseFields": 28,
+   "missingLive": [],
+   "extraLive": []
+  }
+ },
+ "liveProcessPlan": {
+  "removed": {
+   "Permission": 1000,
+   "Activity": 13,
+   "ProcessDef": 2,
+   "Resource": 11,
+   "Expression": 1,
+   "Node": 3
+  },
+  "removedActivities": [
+   "Proposal",
+   "Principal Agreement",
+   "Retail Partner Agreement",
+   "Three-Party Agreement",
+   "Build",
+   "Funds Approval",
+   "Authority Approval",
+   "Publish Terms",
+   "Terms Acceptance",
+   "Stock Readiness",
+   "Claim and Settlement",
+   "Closed",
+   null
+  ],
+  "replacedActivities": [
+   "Execution → Execution",
+   "Review → Review"
+  ],
+  "added": {
+   "Row": 76,
+   "Column": 126,
+   "QueryDefinition": 26,
+   "Field": 110,
+   "Permission": 8489,
+   "Activity": 43,
+   "Expression": 50,
+   "Node": 492,
+   "Resource": 60,
+   "ProcessDef": 3,
+   "SLA": 8,
+   "SendBackActivity": 42
+  },
+  "changedFields": [
+   "Support_Envelope: Required true → undefined"
+  ],
+  "foreign": [
+   "(meta) PublishedAt",
+   "User PublishedBy",
+   "(meta) _meta_version"
+  ],
+  "bytes": 1863223,
+  "liveBytes": 270706,
+  "problems": []
+ },
+ "liveLinePlan": {
+  "added": 51,
+  "changed": [
+   "Model PG_Promotion_Line_A00: Name=\"PG Activity Line\", Model::Row, Model::Field",
+   "Field Plan_Change: Name=\"Change Request\""
+  ],
+  "refused": []
+ },
+ "roles": {
+  "used": [
+   "Principal=RoEFoTjfgW04",
+   "Commercial Finance=RoEFoTEybYAK",
+   "Retail Partner=RoEFoTq0puOy",
+   "Claims Analyst=RoEFoTXzE8vO",
+   "Executive=RoEFoTdKsr6G"
+  ],
+  "missing": []
+ },
+ "lists": [
+  {
+   "list": "PG Yes No",
+   "id": "PG_Yes_No_A00",
+   "state": "absent (GET 404): would create with 2 items"
+  },
+  {
+   "list": "PG Activity Status",
+   "id": "PG_Activity_Status_A00",
+   "state": "absent (GET 404): would create with 2 items"
+  },
+  {
+   "list": "PG Revision Scope",
+   "id": "PG_Revision_Scope_A00",
+   "state": "absent (GET 404): would create with 3 items"
+  },
+  {
+   "list": "PG Principal Decision",
+   "id": "PG_Principal_Decision_A00",
+   "state": "absent (GET 404): would create with 2 items"
+  },
+  {
+   "list": "PG Principal Acceptance",
+   "id": "PG_Principal_Acceptance_A00",
+   "state": "absent (GET 404): would create with 2 items"
+  },
+  {
+   "list": "PG Cancel Timing",
+   "id": "PG_Cancel_Timing_A00",
+   "state": "absent (GET 404): would create with 3 items"
+  },
+  {
+   "list": "PG Claim Source",
+   "id": "PG_Claim_Source_A00",
+   "state": "absent (GET 404): would create with 2 items"
+  },
+  {
+   "list": "PG Finance Decision",
+   "id": "PG_Finance_Decision_A00",
+   "state": "absent (GET 404): would create with 5 items"
+  },
+  {
+   "list": "PG Line Type",
+   "id": "PG_Line_Type_A00",
+   "state": "absent (GET 404): would create with 2 items"
+  },
+  {
+   "list": "PG Proof Status",
+   "id": "PG_Proof_Status_A00",
+   "state": "absent (GET 404): would create with 4 items"
+  },
+  {
+   "list": "PG Promotion Origin",
+   "id": "PG_Promotion_Origin_A00",
+   "live": [
+    "Manual",
+    "Next-Cycle Planner",
+    "Copy of Previous"
+   ],
+   "append": [
+    "Bulk Import",
+    "Retroactive"
+   ],
+   "state": "live is a prefix: would write 5 items"
+  }
+ ],
+ "names": [
+  {
+   "name": "PG Trade Activity",
+   "state": "free"
+  },
+  {
+   "name": "PG Activity Line",
+   "state": "free"
+  },
+  {
+   "name": "PG Yes No",
+   "state": "free"
+  },
+  {
+   "name": "PG Activity Status",
+   "state": "free"
+  },
+  {
+   "name": "PG Revision Scope",
+   "state": "free"
+  },
+  {
+   "name": "PG Principal Decision",
+   "state": "free"
+  },
+  {
+   "name": "PG Principal Acceptance",
+   "state": "free"
+  },
+  {
+   "name": "PG Cancel Timing",
+   "state": "free"
+  },
+  {
+   "name": "PG Claim Source",
+   "state": "free"
+  },
+  {
+   "name": "PG Finance Decision",
+   "state": "free"
+  },
+  {
+   "name": "PG Line Type",
+   "state": "free"
+  },
+  {
+   "name": "PG Proof Status",
+   "state": "free"
+  }
+ ],
+ "openItems": {
+  "inProgress": 17,
+  "byStep": {
+   "Funds Approval": 2,
+   "Authority Approval": 2,
+   "Publish Terms": 1,
+   "Terms Acceptance": 2,
+   "Build": 1,
+   "Execution": 3,
+   "Claim and Settlement": 4,
+   "Review": 1,
+   "Stock Readiness": 1
+  },
+  "test": 0,
+  "ids": [
+   "PkEFxmY30mrj",
+   "PkEFxmLMJmjP",
+   "PkEFxmF0MvHb",
+   "PkEFxm8fSBi6",
+   "PkEFxm2Kh9g6",
+   "PkEFxlvz3I4x",
+   "PkEFxlpe8e5v",
+   "PkEFxljJiEMw",
+   "PkEFxlcxpuuA",
+   "PkEFxlXcDubV",
+   "PkEFxlRHwEuw",
+   "PkEFxlKwV3c7",
+   "PkEFxlEaPgz0",
+   "PkEFxl8Ffydu",
+   "PkEFxl1ujEbu",
+   "PkEFxkvZwyZ_",
+   "PkEFtkpOmFbC"
+  ]
+ },
+ "finishedAt": "2026-10-05T12:17:04.983Z"
+}

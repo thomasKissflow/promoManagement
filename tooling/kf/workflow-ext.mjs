@@ -13,6 +13,9 @@
 //   · buttons    a Button column (Reject, Send back, Reassign, Withdraw…) in the model's Button::Row and a
 //                per-step Permission{Permission:"Hidden"}; a step with no Permission on the column shows it.
 //   · conditions replace a step's skip-unless condition (compiled by the engine's compileFormula).
+//   · sendBack   per-step send-back targets: the step's "Send back" Permission with IsSendbackEnabled and
+//                SendBackActivity entries naming the targets (stored shape from exported reference metadata;
+//                not yet probed live — rebase T2.1), or "Hidden".
 //   · always     NOT / AND / OR / ISBLANK / HAS nodes get the Category Kissflow stores (fixFunctionCategories),
 //                and > < >= <= != the operand Category (patch-comparisons.mjs); "=" works as emitted.
 // Nothing here deletes a flow or an item. usage (library):
@@ -159,6 +162,52 @@ export function setButton(blob, button, levels) {
   return out;
 }
 
+/** Per-step send-back targets (rebase T2.1). levels: { "<step>": ["<target step>", …] | "Hidden" | null }.
+ *  The stored shape, read from the reference app's exported process metadata (59 SendBackActivity entities):
+ *  the sending step's Permission on the "Send back" button column carries IsSendbackEnabled + Label and
+ *  Permission::SendBackActivity → SendBackActivity{Permission, Activity:<target id>, Name:<target name>}; the
+ *  target keeps an Activity::SendBackActivity back-ref. "Hidden" hides the button at that step; null removes the
+ *  step's entry (the platform default: shown, every step the item has passed — probe P6). Idempotent. */
+export function setSendBack(blob, levels) {
+  setButton(blob, "Send back", {}); // ensure the column exists
+  const row = blob[blob[blob.Root]["Button::Row"][0]];
+  const col = (row["Row::Column"] || []).map((id) => blob[id]).find((c) => c?.Type === "Button" && c.Name === "Send back");
+  const out = {};
+  for (const [step, level] of Object.entries(levels)) {
+    const act = activityByName(blob, step);
+    const pid = eid("Permission", `${act.Id}:button:${col.Id}`);
+    // drop what this step had (permission, its SendBackActivity entries and their target back-refs)
+    for (const s of blob[pid]?.["Permission::SendBackActivity"] || []) {
+      const t = blob[blob[s]?.Activity];
+      if (t?.["Activity::SendBackActivity"]) t["Activity::SendBackActivity"] = t["Activity::SendBackActivity"].filter((x) => x !== s);
+      delete blob[s];
+    }
+    delete blob[pid];
+    col["Column::Permission"] = (col["Column::Permission"] || []).filter((p) => p !== pid);
+    act["Activity::Permission"] = (act["Activity::Permission"] || []).filter((p) => p !== pid);
+    if (level === null || level === undefined) { out[step] = "default"; continue; }
+    if (level === "Hidden") blob[pid] = { Id: pid, Kind: "Permission", Column: col.Id, Activity: act.Id, Permission: "Hidden" };
+    else {
+      if (!Array.isArray(level) || !level.length) throw new Error(`send back at "${step}": targets must be a non-empty array or "Hidden"`);
+      const sbas = [];
+      for (const target of level) {
+        const t = activityByName(blob, target);
+        if (t.Id === act.Id) throw new Error(`send back at "${step}" targets itself`);
+        if (t.NodeType === "EndEvent" || t.NodeType === "GotoTask" || t.NodeType === "Parallel") throw new Error(`send back at "${step}" targets ${t.NodeType} "${target}"`);
+        const sid = eid("SendBackActivity", `${act.Id}:sendback:${t.Id}`);
+        blob[sid] = { Id: sid, Kind: "SendBackActivity", Permission: pid, Activity: t.Id, Name: t.Name };
+        t["Activity::SendBackActivity"] = [...new Set([...(t["Activity::SendBackActivity"] || []), sid])];
+        sbas.push(sid);
+      }
+      blob[pid] = { Id: pid, Kind: "Permission", Column: col.Id, Activity: act.Id, IsSendbackEnabled: true, Label: "Send back", "Permission::SendBackActivity": sbas };
+    }
+    col["Column::Permission"] = [...col["Column::Permission"], pid];
+    act["Activity::Permission"] = [...(act["Activity::Permission"] || []), pid];
+    out[step] = level;
+  }
+  return out;
+}
+
 // Operand category by field type, as Kissflow stores function nodes (reference process metadata, 40+ samples):
 // isBlank(User) → "User", isBlank(MultiUser) → "UserList", has(Multiselect) → "StringList", not → "Boolean".
 const OPERAND = { Text: "String", Textarea: "String", Select: "String", Email: "String", Number: "Number", Currency: "Currency", Date: "Date", DateTime: "DateTime", User: "User", MultiUser: "UserList", Multiselect: "StringList", Reference: "Reference", Attachment: "JSONList", Boolean: "Boolean" };
@@ -209,6 +258,7 @@ export function applyExt(blob, ext = {}) {
   for (const g of ext.gotos || []) log[`goto ${g.name}`] = `${g.after} → ${g.target}${g.condition ? ` when ${g.condition}` : ""} (${addGoto(blob, g)})`;
   for (const [step, f] of Object.entries(ext.sla || {})) log[`sla ${step}`] = `${f} (${setSla(blob, step, f)})`;
   for (const [btn, levels] of Object.entries(ext.buttons || {})) log[`button ${btn}`] = setButton(blob, btn, levels);
+  if (ext.sendBack) log["send back"] = setSendBack(blob, ext.sendBack);
   log.functionsRehomed = fixFunctionCategories(blob);
   log.comparisonsRehomed = fixComparisonCategory(blob);
   log.permissionBackrefs = linkPermissions(blob);

@@ -1553,7 +1553,9 @@
       "items": [
         "Manual",
         "Next-Cycle Planner",
-        "Copy of Previous"
+        "Copy of Previous",
+        "Bulk Import",
+        "Retroactive"
       ]
     },
     {
@@ -2299,6 +2301,83 @@
         "Agreements",
         "Notifications",
         "Imports"
+      ]
+    },
+    {
+      "name": "PG Yes No",
+      "items": [
+        "Yes",
+        "No"
+      ]
+    },
+    {
+      "name": "PG Activity Status",
+      "items": [
+        "Confirmed In Progress",
+        "On Hold By Customer"
+      ]
+    },
+    {
+      "name": "PG Revision Scope",
+      "items": [
+        "Dates only",
+        "Amount",
+        "Co-funding"
+      ]
+    },
+    {
+      "name": "PG Principal Decision",
+      "items": [
+        "Approve",
+        "Dispute"
+      ]
+    },
+    {
+      "name": "PG Principal Acceptance",
+      "items": [
+        "Accept",
+        "Dispute"
+      ]
+    },
+    {
+      "name": "PG Cancel Timing",
+      "items": [
+        "Before start",
+        "During",
+        "After end"
+      ]
+    },
+    {
+      "name": "PG Claim Source",
+      "items": [
+        "Execution",
+        "Deduction"
+      ]
+    },
+    {
+      "name": "PG Finance Decision",
+      "items": [
+        "Send to posting",
+        "Insufficient proof",
+        "Master data correction",
+        "Claim change",
+        "Co-funding change"
+      ]
+    },
+    {
+      "name": "PG Line Type",
+      "items": [
+        "Lump-sum",
+        "Quantity"
+      ]
+    },
+    {
+      "name": "PG Proof Status",
+      "items": [
+        "Pending",
+        "Attached",
+        "Accepted",
+        "Insufficient"
       ]
     }
   ],
@@ -3989,7 +4068,7 @@
     {
       "name": "PG Promotion",
       "flowType": "Process",
-      "description": "The promotion from three-party proposal to review. One principal, one retail partner, one envelope. Steps are the lifecycle; plan fields lock after approval.",
+      "description": "The trade activity (display name PG Trade Activity; id kept): request, role assignment, approvals L1\u2013L4 with overdue twins, principal approval, agreement, execution and proof, finance review with rework and re-approval, posting, principal acceptance with routed disputes, review, cancellation. Stage codes \u2194 steps: runs/promotion-governance/TRADE-ACTIVITY.md.",
       "from_entity": [
         "ent-promotion",
         "ent-trade-terms",
@@ -4052,7 +4131,6 @@
           "id": "Support_Envelope",
           "name": "Support Envelope",
           "type": "Reference",
-          "required": true,
           "section": "Proposal",
           "ref": "PG Support Envelope",
           "lookup": [
@@ -4550,100 +4628,769 @@
           "name": "Terms Generated At",
           "type": "DateTime",
           "section": "Terms"
+        },
+        {
+          "id": "Legal_Entity",
+          "name": "Legal Entity",
+          "type": "Reference",
+          "section": "Scope",
+          "ref": "PG Legal Entity",
+          "lookup": [
+            {
+              "name": "Entity Name",
+              "id": "Entity_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Sales_Unit",
+          "name": "Sales Unit",
+          "type": "Reference",
+          "section": "Scope",
+          "ref": "PG Sales Unit",
+          "lookup": [
+            {
+              "name": "Unit Name",
+              "id": "Unit_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Account_Level",
+          "name": "Account Level",
+          "type": "Select",
+          "section": "Scope",
+          "referredList": "PG Account Level"
+        },
+        {
+          "id": "Customer_Group",
+          "name": "Customer Group",
+          "type": "Select",
+          "section": "Scope",
+          "referredList": "PG Customer Group"
+        },
+        {
+          "id": "Outlet_Class",
+          "name": "Outlet Class",
+          "type": "Select",
+          "section": "Scope",
+          "referredList": "PG Outlet Class"
+        },
+        {
+          "id": "Settlement_Account",
+          "name": "Settlement Account",
+          "type": "Text",
+          "section": "Scope"
+        },
+        {
+          "id": "Currency_Code",
+          "name": "Currency Code",
+          "type": "Text",
+          "section": "Scope"
+        },
+        {
+          "id": "Activity_Type",
+          "name": "Activity Type",
+          "type": "Reference",
+          "section": "Classification",
+          "ref": "PG Activity Type",
+          "lookup": [
+            {
+              "name": "Type Name",
+              "id": "Type_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Activity_Class",
+          "name": "Activity Class",
+          "type": "Text",
+          "section": "Classification"
+        },
+        {
+          "id": "Activity_Type_Name",
+          "name": "Activity Type Name",
+          "type": "Text",
+          "section": "Classification"
+        },
+        {
+          "id": "Posting_Class",
+          "name": "Posting Class",
+          "type": "Select",
+          "section": "Classification",
+          "referredList": "PG Posting Class"
+        },
+        {
+          "id": "Planned_Tax",
+          "name": "Planned Tax",
+          "type": "Number",
+          "section": "Commercial Terms"
+        },
+        {
+          "id": "Planned_Spend_Incl_Tax",
+          "name": "Planned Spend Incl Tax",
+          "type": "Number",
+          "section": "Commercial Terms"
+        },
+        {
+          "id": "Principal_Cofunding_Pct",
+          "name": "Principal Cofunding Pct",
+          "type": "Number",
+          "section": "Commercial Terms"
+        },
+        {
+          "id": "Principal_Reference",
+          "name": "Principal Reference",
+          "type": "Text",
+          "section": "Commercial Terms"
+        },
+        {
+          "id": "Is_Sell_Out",
+          "name": "Is Sell Out",
+          "type": "Boolean",
+          "section": "Commercial Terms"
+        },
+        {
+          "id": "Supporting_Document_Ref",
+          "name": "Supporting Document Ref",
+          "type": "Text",
+          "section": "Commercial Terms"
+        },
+        {
+          "id": "Bulk_Batch",
+          "name": "Bulk Batch",
+          "type": "Text",
+          "section": "Commercial Terms"
+        },
+        {
+          "id": "Bulk_Sequence",
+          "name": "Bulk Sequence",
+          "type": "Number",
+          "section": "Commercial Terms"
+        },
+        {
+          "id": "Principal_Checkpoint",
+          "name": "Principal Checkpoint",
+          "type": "Select",
+          "section": "Checkpoints",
+          "referredList": "PG Principal Checkpoint"
+        },
+        {
+          "id": "Principal_Workspace",
+          "name": "Principal Workspace",
+          "type": "Select",
+          "section": "Checkpoints",
+          "referredList": "PG Yes No"
+        },
+        {
+          "id": "Customer_Engagement",
+          "name": "Customer Engagement",
+          "type": "Select",
+          "section": "Checkpoints",
+          "referredList": "PG Engagement Mode"
+        },
+        {
+          "id": "Readiness_Required",
+          "name": "Readiness Required",
+          "type": "Select",
+          "section": "Checkpoints",
+          "referredList": "PG Yes No"
+        },
+        {
+          "id": "Review_Required",
+          "name": "Review Required",
+          "type": "Select",
+          "section": "Checkpoints",
+          "referredList": "PG Yes No"
+        },
+        {
+          "id": "Funds_Review_Required",
+          "name": "Funds Review Required",
+          "type": "Select",
+          "section": "Checkpoints",
+          "referredList": "PG Yes No"
+        },
+        {
+          "id": "Principal_Approval_Required",
+          "name": "Principal Approval Required",
+          "type": "Select",
+          "section": "Checkpoints",
+          "referredList": "PG Yes No"
+        },
+        {
+          "id": "Principal_Acceptance_Required",
+          "name": "Principal Acceptance Required",
+          "type": "Select",
+          "section": "Checkpoints",
+          "referredList": "PG Yes No"
+        },
+        {
+          "id": "Initiator",
+          "name": "Initiator",
+          "type": "User",
+          "section": "Approvers"
+        },
+        {
+          "id": "Level_1_Approver",
+          "name": "Level 1 Approver",
+          "type": "MultiUser",
+          "section": "Approvers"
+        },
+        {
+          "id": "Level_2_Approver",
+          "name": "Level 2 Approver",
+          "type": "MultiUser",
+          "section": "Approvers"
+        },
+        {
+          "id": "Level_3_Approver",
+          "name": "Level 3 Approver",
+          "type": "MultiUser",
+          "section": "Approvers"
+        },
+        {
+          "id": "Level_4_Approver",
+          "name": "Level 4 Approver",
+          "type": "MultiUser",
+          "section": "Approvers"
+        },
+        {
+          "id": "Level_1_Escalation",
+          "name": "Level 1 Escalation",
+          "type": "MultiUser",
+          "section": "Approvers"
+        },
+        {
+          "id": "Level_2_Escalation",
+          "name": "Level 2 Escalation",
+          "type": "MultiUser",
+          "section": "Approvers"
+        },
+        {
+          "id": "Level_3_Escalation",
+          "name": "Level 3 Escalation",
+          "type": "MultiUser",
+          "section": "Approvers"
+        },
+        {
+          "id": "Level_4_Escalation",
+          "name": "Level 4 Escalation",
+          "type": "MultiUser",
+          "section": "Approvers"
+        },
+        {
+          "id": "Approval_SLA_Days",
+          "name": "Approval SLA Days",
+          "type": "Number",
+          "section": "Approvers"
+        },
+        {
+          "id": "Routing_JSON",
+          "name": "Routing JSON",
+          "type": "Textarea",
+          "section": "Approvers"
+        },
+        {
+          "id": "Routing_Hash",
+          "name": "Routing Hash",
+          "type": "Text",
+          "section": "Approvers"
+        },
+        {
+          "id": "Routing_Explanation",
+          "name": "Routing Explanation",
+          "type": "Textarea",
+          "section": "Approvers"
+        },
+        {
+          "id": "No_Match_Levels",
+          "name": "No Match Levels",
+          "type": "Text",
+          "section": "Approvers"
+        },
+        {
+          "id": "Finance_Reviewer",
+          "name": "Finance Reviewer",
+          "type": "MultiUser",
+          "section": "Approvers"
+        },
+        {
+          "id": "Posting_Approver",
+          "name": "Posting Approver",
+          "type": "MultiUser",
+          "section": "Approvers"
+        },
+        {
+          "id": "Level_1_Approved_By",
+          "name": "Level 1 Approved By",
+          "type": "User",
+          "section": "Approval Record"
+        },
+        {
+          "id": "Level_1_Approved_On",
+          "name": "Level 1 Approved On",
+          "type": "Date",
+          "section": "Approval Record"
+        },
+        {
+          "id": "Level_2_Approved_By",
+          "name": "Level 2 Approved By",
+          "type": "User",
+          "section": "Approval Record"
+        },
+        {
+          "id": "Level_2_Approved_On",
+          "name": "Level 2 Approved On",
+          "type": "Date",
+          "section": "Approval Record"
+        },
+        {
+          "id": "Level_3_Approved_By",
+          "name": "Level 3 Approved By",
+          "type": "User",
+          "section": "Approval Record"
+        },
+        {
+          "id": "Level_3_Approved_On",
+          "name": "Level 3 Approved On",
+          "type": "Date",
+          "section": "Approval Record"
+        },
+        {
+          "id": "Level_4_Approved_By",
+          "name": "Level 4 Approved By",
+          "type": "User",
+          "section": "Approval Record"
+        },
+        {
+          "id": "Level_4_Approved_On",
+          "name": "Level 4 Approved On",
+          "type": "Date",
+          "section": "Approval Record"
+        },
+        {
+          "id": "SLA_Breached_L1",
+          "name": "SLA Breached L1",
+          "type": "Select",
+          "section": "Approval Record",
+          "referredList": "PG Yes No"
+        },
+        {
+          "id": "SLA_Breached_L2",
+          "name": "SLA Breached L2",
+          "type": "Select",
+          "section": "Approval Record",
+          "referredList": "PG Yes No"
+        },
+        {
+          "id": "SLA_Breached_L3",
+          "name": "SLA Breached L3",
+          "type": "Select",
+          "section": "Approval Record",
+          "referredList": "PG Yes No"
+        },
+        {
+          "id": "SLA_Breached_L4",
+          "name": "SLA Breached L4",
+          "type": "Select",
+          "section": "Approval Record",
+          "referredList": "PG Yes No"
+        },
+        {
+          "id": "Remarks",
+          "name": "Remarks",
+          "type": "Textarea",
+          "section": "Comments"
+        },
+        {
+          "id": "Stage_Code",
+          "name": "Stage Code",
+          "type": "Text",
+          "section": "Stage Control"
+        },
+        {
+          "id": "Activity_Status",
+          "name": "Activity Status",
+          "type": "Select",
+          "section": "Stage Control",
+          "referredList": "PG Activity Status"
+        },
+        {
+          "id": "Send_Back_Count",
+          "name": "Send Back Count",
+          "type": "Number",
+          "section": "Stage Control"
+        },
+        {
+          "id": "Revision_Round",
+          "name": "Revision Round",
+          "type": "Number",
+          "section": "Stage Control"
+        },
+        {
+          "id": "Revision_Scope",
+          "name": "Revision Scope",
+          "type": "Select",
+          "section": "Stage Control",
+          "referredList": "PG Revision Scope"
+        },
+        {
+          "id": "Revise_Requested",
+          "name": "Revise Requested",
+          "type": "Select",
+          "section": "Stage Control",
+          "referredList": "PG Yes No"
+        },
+        {
+          "id": "Proof_Due_Date",
+          "name": "Proof Due Date",
+          "type": "Date",
+          "section": "Stage Control"
+        },
+        {
+          "id": "Proof_Overdue",
+          "name": "Proof Overdue",
+          "type": "Select",
+          "section": "Stage Control",
+          "referredList": "PG Yes No"
+        },
+        {
+          "id": "Principal_Decision",
+          "name": "Principal Decision",
+          "type": "Select",
+          "section": "Principal Approval",
+          "referredList": "PG Principal Decision"
+        },
+        {
+          "id": "Principal_Decision_Reason",
+          "name": "Principal Decision Reason",
+          "type": "Textarea",
+          "section": "Principal Approval"
+        },
+        {
+          "id": "Activity_Cancelled",
+          "name": "Activity Cancelled",
+          "type": "Select",
+          "section": "Cancellation",
+          "referredList": "PG Yes No"
+        },
+        {
+          "id": "Cancellation_Reason",
+          "name": "Cancellation Reason",
+          "type": "Textarea",
+          "section": "Cancellation"
+        },
+        {
+          "id": "Cancel_Request",
+          "name": "Cancel Request",
+          "type": "Reference",
+          "section": "Cancellation",
+          "ref": "PG Plan Change",
+          "lookup": [
+            {
+              "name": "Change Title",
+              "id": "Change_Title",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Cancel_Raised_By",
+          "name": "Cancel Raised By",
+          "type": "User",
+          "section": "Cancellation"
+        },
+        {
+          "id": "Cancel_Raised_On",
+          "name": "Cancel Raised On",
+          "type": "Date",
+          "section": "Cancellation"
+        },
+        {
+          "id": "Cancel_Raised_Stage",
+          "name": "Cancel Raised Stage",
+          "type": "Text",
+          "section": "Cancellation"
+        },
+        {
+          "id": "Cancel_Phase",
+          "name": "Cancel Phase",
+          "type": "Select",
+          "section": "Cancellation",
+          "referredList": "PG Cancel Timing"
+        },
+        {
+          "id": "Agreement_Issued",
+          "name": "Agreement Issued",
+          "type": "Select",
+          "section": "Cancellation",
+          "referredList": "PG Yes No"
+        },
+        {
+          "id": "Cancel_Approver",
+          "name": "Cancel Approver",
+          "type": "MultiUser",
+          "section": "Cancellation"
+        },
+        {
+          "id": "Cancel_Final_Actor",
+          "name": "Cancel Final Actor",
+          "type": "User",
+          "section": "Cancellation"
+        },
+        {
+          "id": "Claim_Source",
+          "name": "Claim Source",
+          "type": "Select",
+          "section": "Deduction Link",
+          "referredList": "PG Claim Source"
+        },
+        {
+          "id": "Deduction",
+          "name": "Deduction",
+          "type": "Reference",
+          "section": "Deduction Link",
+          "ref": "PG Claim",
+          "lookup": [
+            {
+              "name": "Claim Title",
+              "id": "Claim_Title",
+              "type": "Text"
+            },
+            {
+              "name": "Claim Reference",
+              "id": "Claim_Reference",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Statement_Reference",
+          "name": "Statement Reference",
+          "type": "Text",
+          "section": "Deduction Link"
+        },
+        {
+          "id": "Statement_Amount",
+          "name": "Statement Amount",
+          "type": "Number",
+          "section": "Deduction Link"
+        },
+        {
+          "id": "Deduction_Claim_Amount",
+          "name": "Deduction Claim Amount",
+          "type": "Number",
+          "section": "Deduction Link"
+        },
+        {
+          "id": "Deduction_Proof_Ref",
+          "name": "Deduction Proof Ref",
+          "type": "Text",
+          "section": "Deduction Link"
+        },
+        {
+          "id": "Deduction_Invoice_No",
+          "name": "Deduction Invoice No",
+          "type": "Text",
+          "section": "Deduction Link"
+        },
+        {
+          "id": "Deduction_Contract_No",
+          "name": "Deduction Contract No",
+          "type": "Text",
+          "section": "Deduction Link"
+        },
+        {
+          "id": "Unrecognised_Description",
+          "name": "Unrecognised Description",
+          "type": "Textarea",
+          "section": "Deduction Link"
+        },
+        {
+          "id": "Cofunding_Initial",
+          "name": "Cofunding Initial",
+          "type": "Number",
+          "section": "Finance"
+        },
+        {
+          "id": "Finance_Decision",
+          "name": "Finance Decision",
+          "type": "Multiselect",
+          "section": "Finance",
+          "referredList": "PG Finance Decision"
+        },
+        {
+          "id": "Finance_Comments",
+          "name": "Finance Comments",
+          "type": "Textarea",
+          "section": "Finance"
+        },
+        {
+          "id": "Comments_For_Principal",
+          "name": "Comments For Principal",
+          "type": "Textarea",
+          "section": "Finance"
+        },
+        {
+          "id": "Claim_Total_Gross",
+          "name": "Claim Total Gross",
+          "type": "Number",
+          "section": "Finance"
+        },
+        {
+          "id": "Claim_Base",
+          "name": "Claim Base",
+          "type": "Number",
+          "section": "Finance"
+        },
+        {
+          "id": "Claim_Tax",
+          "name": "Claim Tax",
+          "type": "Number",
+          "section": "Finance"
+        },
+        {
+          "id": "Principal_Origin",
+          "name": "Principal Origin",
+          "type": "Select",
+          "section": "Finance",
+          "referredList": "PG Principal Origin"
+        },
+        {
+          "id": "Fund_Check",
+          "name": "Fund Check",
+          "type": "Select",
+          "section": "Finance",
+          "referredList": "PG Fund Check"
+        },
+        {
+          "id": "Fund_Available_At_Check",
+          "name": "Fund Available At Check",
+          "type": "Number",
+          "section": "Finance"
+        },
+        {
+          "id": "Recovery_Method",
+          "name": "Recovery Method",
+          "type": "Select",
+          "section": "Finance",
+          "referredList": "PG Recovery Method"
+        },
+        {
+          "id": "Principal_Tax_Calculated",
+          "name": "Principal Tax Calculated",
+          "type": "Select",
+          "section": "Finance",
+          "referredList": "PG Yes No"
+        },
+        {
+          "id": "Margin_Pct",
+          "name": "Margin Pct",
+          "type": "Number",
+          "section": "Finance"
+        },
+        {
+          "id": "Posting_Set",
+          "name": "Posting Set",
+          "type": "Reference",
+          "section": "Finance",
+          "ref": "PG Settlement",
+          "lookup": [
+            {
+              "name": "Settlement Title",
+              "id": "Settlement_Title",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "ERP_Status",
+          "name": "ERP Status",
+          "type": "Text",
+          "section": "Finance"
+        },
+        {
+          "id": "Reapproval_R3_Required",
+          "name": "Reapproval R3 Required",
+          "type": "Select",
+          "section": "Finance",
+          "referredList": "PG Yes No"
+        },
+        {
+          "id": "Reapproval_R4_Required",
+          "name": "Reapproval R4 Required",
+          "type": "Select",
+          "section": "Finance",
+          "referredList": "PG Yes No"
+        },
+        {
+          "id": "Principal_Acceptance",
+          "name": "Principal Acceptance",
+          "type": "Select",
+          "section": "Proof Acceptance",
+          "referredList": "PG Principal Acceptance"
+        },
+        {
+          "id": "Dispute_Reason",
+          "name": "Dispute Reason",
+          "type": "Select",
+          "section": "Proof Acceptance",
+          "referredList": "PG Dispute Reason"
+        },
+        {
+          "id": "Dispute_Route_To",
+          "name": "Dispute Route To",
+          "type": "Select",
+          "section": "Proof Acceptance",
+          "referredList": "PG Dispute Route Target"
+        },
+        {
+          "id": "Requires_Extra_Approval",
+          "name": "Requires Extra Approval",
+          "type": "Select",
+          "section": "Proof Acceptance",
+          "referredList": "PG Yes No"
+        },
+        {
+          "id": "Dispute_SLA_Days",
+          "name": "Dispute SLA Days",
+          "type": "Number",
+          "section": "Proof Acceptance"
+        },
+        {
+          "id": "Dispute_Approver",
+          "name": "Dispute Approver",
+          "type": "MultiUser",
+          "section": "Proof Acceptance"
+        },
+        {
+          "id": "Dispute_Extra_Approver",
+          "name": "Dispute Extra Approver",
+          "type": "MultiUser",
+          "section": "Proof Acceptance"
+        },
+        {
+          "id": "Dispute_Response",
+          "name": "Dispute Response",
+          "type": "Textarea",
+          "section": "Proof Acceptance"
         }
       ],
       "workflow": {
         "steps": [
           {
-            "name": "Proposal",
+            "stage_code": "ACT.REQ",
+            "name": "Request",
             "actor": "Trade Marketing",
             "decision": [
               "Submit"
             ],
+            "note": "StartEvent. The UI gate checks the submit rules (\u00a72.4) and runs routing (ACT.ROUTE) in the initiator's session: approver fields, flags, Routing_JSON/hash (P2 F1). The writer sets Activity_Cancelled = No, Claim_Source = Execution (or Deduction for a retroactive item) and Stage_Code = ACT.REQ at create.",
             "field_permissions": {
               "Proposal": "Editable",
-              "Principal Agreement": "ReadOnly",
-              "Retail Partner Agreement": "ReadOnly",
-              "Plan": "Editable",
-              "Routing": "ReadOnly",
-              "Funds Decision": "ReadOnly",
-              "Authority Decision": "ReadOnly",
-              "Terms": "ReadOnly",
-              "Acceptance": "ReadOnly",
-              "Execution": "ReadOnly",
-              "Settlement": "ReadOnly",
-              "Review": "ReadOnly"
-            },
-            "note": "StartEvent (Draft; Next-Cycle Planner may pre-create). BR1 envelope gate enforced in the UI before submit."
-          },
-          {
-            "name": "Three-Party Agreement",
-            "branches": [
-              {
-                "name": "Principal Arm",
-                "steps": [
-                  {
-                    "name": "Principal Agreement",
-                    "actor": "Principal",
-                    "decision": [
-                      "Agree",
-                      "Send back"
-                    ],
-                    "field_permissions": {
-                      "Proposal": "ReadOnly",
-                      "Principal Agreement": "Editable",
-                      "Retail Partner Agreement": "ReadOnly",
-                      "Plan": "ReadOnly",
-                      "Routing": "Hidden",
-                      "Funds Decision": "Hidden",
-                      "Authority Decision": "Hidden",
-                      "Terms": "ReadOnly",
-                      "Acceptance": "ReadOnly",
-                      "Execution": "ReadOnly",
-                      "Settlement": "ReadOnly",
-                      "Review": "ReadOnly"
-                    }
-                  }
-                ]
-              },
-              {
-                "name": "Retail Partner Arm",
-                "steps": [
-                  {
-                    "name": "Retail Partner Agreement",
-                    "actor": "Retail Partner",
-                    "decision": [
-                      "Agree",
-                      "Send back"
-                    ],
-                    "field_permissions": {
-                      "Proposal": "ReadOnly",
-                      "Principal Agreement": "ReadOnly",
-                      "Retail Partner Agreement": "Editable",
-                      "Plan": "ReadOnly",
-                      "Routing": "Hidden",
-                      "Funds Decision": "Hidden",
-                      "Authority Decision": "Hidden",
-                      "Terms": "ReadOnly",
-                      "Acceptance": "ReadOnly",
-                      "Execution": "ReadOnly",
-                      "Settlement": "ReadOnly",
-                      "Review": "Hidden"
-                    }
-                  }
-                ]
-              }
-            ],
-            "note": "Native Parallel; auto-joins into Build when both arms complete."
-          },
-          {
-            "name": "Build",
-            "actor": "Trade Marketing",
-            "decision": [
-              "Submit for approval"
-            ],
-            "field_permissions": {
-              "Proposal": "ReadOnly",
               "Principal Agreement": "ReadOnly",
               "Retail Partner Agreement": "ReadOnly",
               "Plan": "Editable",
@@ -4655,18 +5402,122 @@
               "Execution": "ReadOnly",
               "Settlement": "ReadOnly",
               "Review": "ReadOnly",
-              "Authority Required": "Editable",
-              "Required Authority Level": "Editable"
-            },
-            "note": "Lines live on PG Promotion Line. Before submit the UI writes Planned Spend, Authority Required (0/1) and Required Authority Level from PG Authority Matrix (BR2/BR3); Budget Guardian hold blocks submit in the UI."
+              "Scope": "Editable",
+              "Classification": "Editable",
+              "Commercial Terms": "Editable",
+              "Checkpoints": "Editable",
+              "Approvers": "Editable",
+              "Approval Record": "ReadOnly",
+              "Comments": "Editable",
+              "Stage Control": "ReadOnly",
+              "Principal Approval": "ReadOnly",
+              "Cancellation": "ReadOnly",
+              "Deduction Link": "Editable",
+              "Finance": "ReadOnly",
+              "Proof Acceptance": "ReadOnly",
+              "Stage Code": "Editable",
+              "Funds Risk Score": "Editable"
+            }
           },
           {
-            "name": "Funds Approval",
+            "stage_code": "ACT.UPLOAD",
+            "name": "Bulk upload",
+            "assignee_fields": [
+              "_created_by",
+              "Initiator"
+            ],
+            "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), Origin = \"Bulk Import\")",
+            "send_back_to": "Hidden",
+            "decision": [
+              "Submit"
+            ],
+            "note": "Bulk-imported items land here (created and submitted at Start by the importer, M1). Attach the document reference, edit the full header; routing re-runs on submit.",
+            "field_permissions": {
+              "Proposal": "Editable",
+              "Principal Agreement": "ReadOnly",
+              "Retail Partner Agreement": "ReadOnly",
+              "Plan": "Editable",
+              "Routing": "Editable",
+              "Funds Decision": "ReadOnly",
+              "Authority Decision": "ReadOnly",
+              "Terms": "ReadOnly",
+              "Acceptance": "ReadOnly",
+              "Execution": "ReadOnly",
+              "Settlement": "ReadOnly",
+              "Review": "ReadOnly",
+              "Scope": "Editable",
+              "Classification": "Editable",
+              "Commercial Terms": "Editable",
+              "Checkpoints": "Editable",
+              "Approvers": "Editable",
+              "Approval Record": "ReadOnly",
+              "Comments": "Editable",
+              "Stage Control": "ReadOnly",
+              "Principal Approval": "ReadOnly",
+              "Cancellation": "ReadOnly",
+              "Deduction Link": "Editable",
+              "Finance": "ReadOnly",
+              "Proof Acceptance": "ReadOnly",
+              "Funds Risk Score": "Editable"
+            }
+          },
+          {
+            "stage_code": "ACT.PRE",
+            "name": "Principal pre-agreement",
+            "actor": "Principal",
+            "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), OR(Principal_Checkpoint = \"Pre-plan\", Principal_Checkpoint = \"Both\"))",
+            "send_back_to": [
+              "Request",
+              "Bulk upload"
+            ],
+            "decision": [
+              "Agree",
+              "Send back"
+            ],
+            "note": "Optional three-party arm. The UI filters the Principal queue to the user's own principal.",
+            "field_permissions": {
+              "Proposal": "ReadOnly",
+              "Principal Agreement": "Editable",
+              "Retail Partner Agreement": "ReadOnly",
+              "Plan": "ReadOnly",
+              "Routing": "Hidden",
+              "Funds Decision": "Hidden",
+              "Authority Decision": "Hidden",
+              "Terms": "ReadOnly",
+              "Acceptance": "ReadOnly",
+              "Execution": "ReadOnly",
+              "Settlement": "ReadOnly",
+              "Review": "ReadOnly",
+              "Scope": "ReadOnly",
+              "Classification": "ReadOnly",
+              "Commercial Terms": "ReadOnly",
+              "Checkpoints": "ReadOnly",
+              "Approvers": "Hidden",
+              "Approval Record": "Hidden",
+              "Comments": "Editable",
+              "Stage Control": "ReadOnly",
+              "Principal Approval": "ReadOnly",
+              "Cancellation": "Hidden",
+              "Deduction Link": "Hidden",
+              "Finance": "Hidden",
+              "Proof Acceptance": "ReadOnly",
+              "Send Back Count": "Editable"
+            }
+          },
+          {
+            "stage_code": "ACT.FUNDS",
+            "name": "Funds review",
             "actor": "Commercial Finance",
+            "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), Funds_Review_Required = \"Yes\")",
+            "send_back_to": [
+              "Request",
+              "Bulk upload"
+            ],
             "decision": [
               "Approve",
               "Send back"
             ],
+            "note": "Runs when a matching approval rule has Funds_Mode = Required (routing writes Funds_Review_Required).",
             "field_permissions": {
               "Proposal": "ReadOnly",
               "Principal Agreement": "ReadOnly",
@@ -4679,18 +5530,138 @@
               "Acceptance": "ReadOnly",
               "Execution": "ReadOnly",
               "Settlement": "ReadOnly",
-              "Review": "ReadOnly"
-            },
-            "note": "Always runs (BR3 funds key)."
+              "Review": "ReadOnly",
+              "Scope": "ReadOnly",
+              "Classification": "ReadOnly",
+              "Commercial Terms": "ReadOnly",
+              "Checkpoints": "ReadOnly",
+              "Approvers": "ReadOnly",
+              "Approval Record": "ReadOnly",
+              "Comments": "Editable",
+              "Stage Control": "ReadOnly",
+              "Principal Approval": "ReadOnly",
+              "Cancellation": "ReadOnly",
+              "Deduction Link": "ReadOnly",
+              "Finance": "ReadOnly",
+              "Proof Acceptance": "ReadOnly",
+              "Send Back Count": "Editable"
+            }
           },
           {
-            "name": "Authority Approval",
-            "actor": "Approver",
-            "condition": "Authority_Required = 1",
+            "stage_code": "ACT.L1",
+            "name": "Approval level 1",
+            "assignee_fields": [
+              "Level_1_Approver"
+            ],
+            "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), NOT(ISBLANK(Level_1_Approver)))",
+            "sla_minutes": "Approval_SLA_Days * 60 * 24",
+            "send_back_to": [
+              "Request",
+              "Bulk upload"
+            ],
             "decision": [
               "Approve",
               "Send back"
             ],
+            "note": "Co-author: header, lines (PG Activity Line) and routing are editable; a scope edit re-runs routing in this session (ACT.ROUTE). Stamps Level_1_Approved_By/On on approve.",
+            "field_permissions": {
+              "Proposal": "Editable",
+              "Principal Agreement": "ReadOnly",
+              "Retail Partner Agreement": "ReadOnly",
+              "Plan": "Editable",
+              "Routing": "Editable",
+              "Funds Decision": "ReadOnly",
+              "Authority Decision": "ReadOnly",
+              "Terms": "ReadOnly",
+              "Acceptance": "ReadOnly",
+              "Execution": "ReadOnly",
+              "Settlement": "ReadOnly",
+              "Review": "ReadOnly",
+              "Scope": "Editable",
+              "Classification": "Editable",
+              "Commercial Terms": "Editable",
+              "Checkpoints": "Editable",
+              "Approvers": "Editable",
+              "Approval Record": "ReadOnly",
+              "Comments": "Editable",
+              "Stage Control": "ReadOnly",
+              "Principal Approval": "ReadOnly",
+              "Cancellation": "ReadOnly",
+              "Deduction Link": "ReadOnly",
+              "Finance": "ReadOnly",
+              "Proof Acceptance": "ReadOnly",
+              "Level 1 Approved By": "Editable",
+              "Level 1 Approved On": "Editable",
+              "SLA Breached L1": "Editable",
+              "Send Back Count": "Editable"
+            }
+          },
+          {
+            "stage_code": "ACT.L1_OD",
+            "name": "Approval level 1 \u2013 overdue",
+            "assignee_fields": [
+              "Level_1_Approver",
+              "Level_1_Escalation"
+            ],
+            "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), AND(SLA_Breached_L1 = \"Yes\", NOT(ISBLANK(Level_1_Approver))))",
+            "send_back_to": [
+              "Request",
+              "Bulk upload"
+            ],
+            "decision": [
+              "Approve",
+              "Send back"
+            ],
+            "note": "Overdue twin of ACT.L1: entered when the Deadline Shepherd sets SLA_Breached_L1 = Yes and submits ACT.L1 in the presenter's session (P4 F2). Primary plus escalation approvers.",
+            "field_permissions": {
+              "Proposal": "Editable",
+              "Principal Agreement": "ReadOnly",
+              "Retail Partner Agreement": "ReadOnly",
+              "Plan": "Editable",
+              "Routing": "Editable",
+              "Funds Decision": "ReadOnly",
+              "Authority Decision": "ReadOnly",
+              "Terms": "ReadOnly",
+              "Acceptance": "ReadOnly",
+              "Execution": "ReadOnly",
+              "Settlement": "ReadOnly",
+              "Review": "ReadOnly",
+              "Scope": "Editable",
+              "Classification": "Editable",
+              "Commercial Terms": "Editable",
+              "Checkpoints": "Editable",
+              "Approvers": "Editable",
+              "Approval Record": "ReadOnly",
+              "Comments": "Editable",
+              "Stage Control": "ReadOnly",
+              "Principal Approval": "ReadOnly",
+              "Cancellation": "ReadOnly",
+              "Deduction Link": "ReadOnly",
+              "Finance": "ReadOnly",
+              "Proof Acceptance": "ReadOnly",
+              "Level 1 Approved By": "Editable",
+              "Level 1 Approved On": "Editable",
+              "Send Back Count": "Editable"
+            }
+          },
+          {
+            "stage_code": "ACT.L2",
+            "name": "Approval level 2",
+            "assignee_fields": [
+              "Level_2_Approver"
+            ],
+            "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), NOT(ISBLANK(Level_2_Approver)))",
+            "sla_minutes": "Approval_SLA_Days * 60 * 24",
+            "send_back_to": [
+              "Approval level 1",
+              "Request",
+              "Bulk upload"
+            ],
+            "decision": [
+              "Approve",
+              "Send back"
+            ],
+            "note": "Remarks only (plus this level's stamp, SLA flag and send-back counter). The approval re-verifies Routing_JSON against the stored fields and the hash.",
             "field_permissions": {
               "Proposal": "ReadOnly",
               "Principal Agreement": "ReadOnly",
@@ -4698,21 +5669,377 @@
               "Plan": "ReadOnly",
               "Routing": "ReadOnly",
               "Funds Decision": "ReadOnly",
-              "Authority Decision": "Editable",
+              "Authority Decision": "ReadOnly",
               "Terms": "ReadOnly",
               "Acceptance": "ReadOnly",
               "Execution": "ReadOnly",
               "Settlement": "ReadOnly",
-              "Review": "ReadOnly"
-            },
-            "note": "BR3 authority key; skipped when the matrix does not require it. Level enforced by services (ARCH-09)."
+              "Review": "ReadOnly",
+              "Scope": "ReadOnly",
+              "Classification": "ReadOnly",
+              "Commercial Terms": "ReadOnly",
+              "Checkpoints": "ReadOnly",
+              "Approvers": "ReadOnly",
+              "Approval Record": "ReadOnly",
+              "Comments": "Editable",
+              "Stage Control": "ReadOnly",
+              "Principal Approval": "ReadOnly",
+              "Cancellation": "ReadOnly",
+              "Deduction Link": "ReadOnly",
+              "Finance": "ReadOnly",
+              "Proof Acceptance": "ReadOnly",
+              "Level 2 Approved By": "Editable",
+              "Level 2 Approved On": "Editable",
+              "SLA Breached L2": "Editable",
+              "Send Back Count": "Editable"
+            }
           },
           {
-            "name": "Publish Terms",
-            "actor": "Trade Marketing",
-            "decision": [
-              "Publish"
+            "stage_code": "ACT.L2_OD",
+            "name": "Approval level 2 \u2013 overdue",
+            "assignee_fields": [
+              "Level_2_Approver",
+              "Level_2_Escalation"
             ],
+            "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), AND(SLA_Breached_L2 = \"Yes\", NOT(ISBLANK(Level_2_Approver))))",
+            "send_back_to": [
+              "Approval level 1",
+              "Request",
+              "Bulk upload"
+            ],
+            "decision": [
+              "Approve",
+              "Send back"
+            ],
+            "note": "Overdue twin of ACT.L2: entered when the Deadline Shepherd sets SLA_Breached_L2 = Yes and submits ACT.L2 in the presenter's session (P4 F2). Primary plus escalation approvers.",
+            "field_permissions": {
+              "Proposal": "ReadOnly",
+              "Principal Agreement": "ReadOnly",
+              "Retail Partner Agreement": "ReadOnly",
+              "Plan": "ReadOnly",
+              "Routing": "ReadOnly",
+              "Funds Decision": "ReadOnly",
+              "Authority Decision": "ReadOnly",
+              "Terms": "ReadOnly",
+              "Acceptance": "ReadOnly",
+              "Execution": "ReadOnly",
+              "Settlement": "ReadOnly",
+              "Review": "ReadOnly",
+              "Scope": "ReadOnly",
+              "Classification": "ReadOnly",
+              "Commercial Terms": "ReadOnly",
+              "Checkpoints": "ReadOnly",
+              "Approvers": "ReadOnly",
+              "Approval Record": "ReadOnly",
+              "Comments": "Editable",
+              "Stage Control": "ReadOnly",
+              "Principal Approval": "ReadOnly",
+              "Cancellation": "ReadOnly",
+              "Deduction Link": "ReadOnly",
+              "Finance": "ReadOnly",
+              "Proof Acceptance": "ReadOnly",
+              "Level 2 Approved By": "Editable",
+              "Level 2 Approved On": "Editable",
+              "Send Back Count": "Editable"
+            }
+          },
+          {
+            "stage_code": "ACT.L3",
+            "name": "Approval level 3",
+            "assignee_fields": [
+              "Level_3_Approver"
+            ],
+            "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), NOT(ISBLANK(Level_3_Approver)))",
+            "sla_minutes": "Approval_SLA_Days * 60 * 24",
+            "send_back_to": [
+              "Approval level 1",
+              "Approval level 2",
+              "Request",
+              "Bulk upload"
+            ],
+            "decision": [
+              "Approve",
+              "Send back"
+            ],
+            "note": "Remarks only (plus this level's stamp, SLA flag and send-back counter). The approval re-verifies Routing_JSON against the stored fields and the hash.",
+            "field_permissions": {
+              "Proposal": "ReadOnly",
+              "Principal Agreement": "ReadOnly",
+              "Retail Partner Agreement": "ReadOnly",
+              "Plan": "ReadOnly",
+              "Routing": "ReadOnly",
+              "Funds Decision": "ReadOnly",
+              "Authority Decision": "ReadOnly",
+              "Terms": "ReadOnly",
+              "Acceptance": "ReadOnly",
+              "Execution": "ReadOnly",
+              "Settlement": "ReadOnly",
+              "Review": "ReadOnly",
+              "Scope": "ReadOnly",
+              "Classification": "ReadOnly",
+              "Commercial Terms": "ReadOnly",
+              "Checkpoints": "ReadOnly",
+              "Approvers": "ReadOnly",
+              "Approval Record": "ReadOnly",
+              "Comments": "Editable",
+              "Stage Control": "ReadOnly",
+              "Principal Approval": "ReadOnly",
+              "Cancellation": "ReadOnly",
+              "Deduction Link": "ReadOnly",
+              "Finance": "ReadOnly",
+              "Proof Acceptance": "ReadOnly",
+              "Level 3 Approved By": "Editable",
+              "Level 3 Approved On": "Editable",
+              "SLA Breached L3": "Editable",
+              "Send Back Count": "Editable"
+            }
+          },
+          {
+            "stage_code": "ACT.L3_OD",
+            "name": "Approval level 3 \u2013 overdue",
+            "assignee_fields": [
+              "Level_3_Approver",
+              "Level_3_Escalation"
+            ],
+            "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), AND(SLA_Breached_L3 = \"Yes\", NOT(ISBLANK(Level_3_Approver))))",
+            "send_back_to": [
+              "Approval level 1",
+              "Approval level 2",
+              "Request",
+              "Bulk upload"
+            ],
+            "decision": [
+              "Approve",
+              "Send back"
+            ],
+            "note": "Overdue twin of ACT.L3: entered when the Deadline Shepherd sets SLA_Breached_L3 = Yes and submits ACT.L3 in the presenter's session (P4 F2). Primary plus escalation approvers.",
+            "field_permissions": {
+              "Proposal": "ReadOnly",
+              "Principal Agreement": "ReadOnly",
+              "Retail Partner Agreement": "ReadOnly",
+              "Plan": "ReadOnly",
+              "Routing": "ReadOnly",
+              "Funds Decision": "ReadOnly",
+              "Authority Decision": "ReadOnly",
+              "Terms": "ReadOnly",
+              "Acceptance": "ReadOnly",
+              "Execution": "ReadOnly",
+              "Settlement": "ReadOnly",
+              "Review": "ReadOnly",
+              "Scope": "ReadOnly",
+              "Classification": "ReadOnly",
+              "Commercial Terms": "ReadOnly",
+              "Checkpoints": "ReadOnly",
+              "Approvers": "ReadOnly",
+              "Approval Record": "ReadOnly",
+              "Comments": "Editable",
+              "Stage Control": "ReadOnly",
+              "Principal Approval": "ReadOnly",
+              "Cancellation": "ReadOnly",
+              "Deduction Link": "ReadOnly",
+              "Finance": "ReadOnly",
+              "Proof Acceptance": "ReadOnly",
+              "Level 3 Approved By": "Editable",
+              "Level 3 Approved On": "Editable",
+              "Send Back Count": "Editable"
+            }
+          },
+          {
+            "stage_code": "ACT.L4",
+            "name": "Approval level 4",
+            "assignee_fields": [
+              "Level_4_Approver"
+            ],
+            "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), NOT(ISBLANK(Level_4_Approver)))",
+            "sla_minutes": "Approval_SLA_Days * 60 * 24",
+            "send_back_to": [
+              "Approval level 1",
+              "Approval level 2",
+              "Approval level 3",
+              "Request"
+            ],
+            "decision": [
+              "Approve",
+              "Send back"
+            ],
+            "note": "Remarks only (plus this level's stamp, SLA flag and send-back counter). The approval re-verifies Routing_JSON against the stored fields and the hash.",
+            "field_permissions": {
+              "Proposal": "ReadOnly",
+              "Principal Agreement": "ReadOnly",
+              "Retail Partner Agreement": "ReadOnly",
+              "Plan": "ReadOnly",
+              "Routing": "ReadOnly",
+              "Funds Decision": "ReadOnly",
+              "Authority Decision": "ReadOnly",
+              "Terms": "ReadOnly",
+              "Acceptance": "ReadOnly",
+              "Execution": "ReadOnly",
+              "Settlement": "ReadOnly",
+              "Review": "ReadOnly",
+              "Scope": "ReadOnly",
+              "Classification": "ReadOnly",
+              "Commercial Terms": "ReadOnly",
+              "Checkpoints": "ReadOnly",
+              "Approvers": "ReadOnly",
+              "Approval Record": "ReadOnly",
+              "Comments": "Editable",
+              "Stage Control": "ReadOnly",
+              "Principal Approval": "ReadOnly",
+              "Cancellation": "ReadOnly",
+              "Deduction Link": "ReadOnly",
+              "Finance": "ReadOnly",
+              "Proof Acceptance": "ReadOnly",
+              "Level 4 Approved By": "Editable",
+              "Level 4 Approved On": "Editable",
+              "SLA Breached L4": "Editable",
+              "Send Back Count": "Editable"
+            }
+          },
+          {
+            "stage_code": "ACT.L4_OD",
+            "name": "Approval level 4 \u2013 overdue",
+            "assignee_fields": [
+              "Level_4_Approver",
+              "Level_4_Escalation"
+            ],
+            "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), AND(SLA_Breached_L4 = \"Yes\", NOT(ISBLANK(Level_4_Approver))))",
+            "send_back_to": [
+              "Approval level 1",
+              "Approval level 2",
+              "Approval level 3",
+              "Request"
+            ],
+            "decision": [
+              "Approve",
+              "Send back"
+            ],
+            "note": "Overdue twin of ACT.L4: entered when the Deadline Shepherd sets SLA_Breached_L4 = Yes and submits ACT.L4 in the presenter's session (P4 F2). Primary plus escalation approvers.",
+            "field_permissions": {
+              "Proposal": "ReadOnly",
+              "Principal Agreement": "ReadOnly",
+              "Retail Partner Agreement": "ReadOnly",
+              "Plan": "ReadOnly",
+              "Routing": "ReadOnly",
+              "Funds Decision": "ReadOnly",
+              "Authority Decision": "ReadOnly",
+              "Terms": "ReadOnly",
+              "Acceptance": "ReadOnly",
+              "Execution": "ReadOnly",
+              "Settlement": "ReadOnly",
+              "Review": "ReadOnly",
+              "Scope": "ReadOnly",
+              "Classification": "ReadOnly",
+              "Commercial Terms": "ReadOnly",
+              "Checkpoints": "ReadOnly",
+              "Approvers": "ReadOnly",
+              "Approval Record": "ReadOnly",
+              "Comments": "Editable",
+              "Stage Control": "ReadOnly",
+              "Principal Approval": "ReadOnly",
+              "Cancellation": "ReadOnly",
+              "Deduction Link": "ReadOnly",
+              "Finance": "ReadOnly",
+              "Proof Acceptance": "ReadOnly",
+              "Level 4 Approved By": "Editable",
+              "Level 4 Approved On": "Editable",
+              "Send Back Count": "Editable"
+            }
+          },
+          {
+            "stage_code": "ACT.PRINCIPAL",
+            "name": "Principal approval",
+            "actor": "Principal",
+            "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), Principal_Approval_Required = \"Yes\")",
+            "send_back_to": "Hidden",
+            "decision": [
+              "Approve",
+              "Dispute"
+            ],
+            "note": "Principal_Mode decides (routing writes Principal_Approval_Required). Dispute = Principal_Decision Dispute with a reason \u2192 ACT.PRINCIPAL_RET.",
+            "field_permissions": {
+              "Proposal": "ReadOnly",
+              "Principal Agreement": "ReadOnly",
+              "Retail Partner Agreement": "ReadOnly",
+              "Plan": "ReadOnly",
+              "Routing": "Hidden",
+              "Funds Decision": "Hidden",
+              "Authority Decision": "Hidden",
+              "Terms": "ReadOnly",
+              "Acceptance": "ReadOnly",
+              "Execution": "ReadOnly",
+              "Settlement": "ReadOnly",
+              "Review": "ReadOnly",
+              "Scope": "ReadOnly",
+              "Classification": "ReadOnly",
+              "Commercial Terms": "ReadOnly",
+              "Checkpoints": "ReadOnly",
+              "Approvers": "Hidden",
+              "Approval Record": "Hidden",
+              "Comments": "Editable",
+              "Stage Control": "ReadOnly",
+              "Principal Approval": "Editable",
+              "Cancellation": "Hidden",
+              "Deduction Link": "Hidden",
+              "Finance": "Hidden",
+              "Proof Acceptance": "ReadOnly"
+            }
+          },
+          {
+            "stage_code": "ACT.PRINCIPAL_RET",
+            "name": "Returned by principal",
+            "assignee_fields": [
+              "_created_by",
+              "Initiator"
+            ],
+            "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), AND(Principal_Approval_Required = \"Yes\", Principal_Decision = \"Dispute\"))",
+            "send_back_to": "Hidden",
+            "decision": [
+              "Resubmit"
+            ],
+            "note": "Edit and resubmit; routing re-runs, then the goto runs the full chain from ACT.L1. A principal return keeps Principal_Approval_Required = Yes, so the principal who disputed closes the loop (and the goto cannot spin).",
+            "field_permissions": {
+              "Proposal": "Editable",
+              "Principal Agreement": "ReadOnly",
+              "Retail Partner Agreement": "ReadOnly",
+              "Plan": "Editable",
+              "Routing": "Editable",
+              "Funds Decision": "ReadOnly",
+              "Authority Decision": "ReadOnly",
+              "Terms": "ReadOnly",
+              "Acceptance": "ReadOnly",
+              "Execution": "ReadOnly",
+              "Settlement": "ReadOnly",
+              "Review": "ReadOnly",
+              "Scope": "Editable",
+              "Classification": "Editable",
+              "Commercial Terms": "Editable",
+              "Checkpoints": "Editable",
+              "Approvers": "Editable",
+              "Approval Record": "ReadOnly",
+              "Comments": "Editable",
+              "Stage Control": "ReadOnly",
+              "Principal Approval": "ReadOnly",
+              "Cancellation": "Editable",
+              "Deduction Link": "ReadOnly",
+              "Finance": "ReadOnly",
+              "Proof Acceptance": "ReadOnly"
+            }
+          },
+          {
+            "stage_code": "ACT.APPROVED",
+            "name": "Approved",
+            "assignee_fields": [
+              "_created_by",
+              "Initiator",
+              "Level_1_Approver"
+            ],
+            "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), NOT(Origin = \"Retroactive\"))",
+            "send_back_to": "Hidden",
+            "withdraw_hidden": true,
+            "decision": [
+              "Confirm"
+            ],
+            "note": "Agreement issued (F5 terms; Agreement_Issued = Yes), notifications, Activity_Status Confirmed In Progress or On Hold By Customer. The Deadline Shepherd confirms at the start date. Revise (Change Request, requester = initiator or L1 of record, M1): Revise_Requested = Yes \u2192 goto ACT.L1; the next arrival here sets it back to No.",
             "field_permissions": {
               "Proposal": "ReadOnly",
               "Principal Agreement": "ReadOnly",
@@ -4725,17 +6052,46 @@
               "Acceptance": "ReadOnly",
               "Execution": "ReadOnly",
               "Settlement": "ReadOnly",
-              "Review": "ReadOnly"
-            },
-            "note": "Plan and Routing ReadOnly from here on (BR4 lock); changes go through PG Plan Change."
+              "Review": "ReadOnly",
+              "Scope": "ReadOnly",
+              "Classification": "ReadOnly",
+              "Commercial Terms": "ReadOnly",
+              "Checkpoints": "ReadOnly",
+              "Approvers": "ReadOnly",
+              "Approval Record": "ReadOnly",
+              "Comments": "Editable",
+              "Stage Control": "ReadOnly",
+              "Principal Approval": "ReadOnly",
+              "Cancellation": "Editable",
+              "Deduction Link": "Editable",
+              "Finance": "ReadOnly",
+              "Proof Acceptance": "ReadOnly",
+              "Activity Status": "Editable",
+              "Revision Round": "Editable",
+              "Revision Scope": "Editable",
+              "Revise Requested": "Editable",
+              "Proof Due Date": "Editable",
+              "Readiness Required": "Editable",
+              "On Hold": "Editable",
+              "Held By": "Editable",
+              "Held At": "Editable",
+              "Hold Reason": "Editable"
+            }
           },
           {
-            "name": "Terms Acceptance",
+            "stage_code": "ACT.ACCEPT",
+            "name": "Customer acceptance",
             "actor": "Retail Partner",
+            "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), AND(NOT(Claim_Source = \"Deduction\"), Customer_Engagement = \"Portal\"))",
+            "send_back_to": [
+              "Approved"
+            ],
+            "withdraw_hidden": true,
             "decision": [
               "Accept",
               "Send back"
             ],
+            "note": "Optional (Customer_Engagement = Portal). The UI filters the Retail Partner queue to the user's own account.",
             "field_permissions": {
               "Proposal": "ReadOnly",
               "Principal Agreement": "ReadOnly",
@@ -4748,82 +6104,85 @@
               "Acceptance": "Editable",
               "Execution": "ReadOnly",
               "Settlement": "ReadOnly",
-              "Review": "Hidden"
-            },
-            "note": "BR18: accept terms + commit slots; completion = Scheduled."
+              "Review": "ReadOnly",
+              "Scope": "ReadOnly",
+              "Classification": "ReadOnly",
+              "Commercial Terms": "ReadOnly",
+              "Checkpoints": "ReadOnly",
+              "Approvers": "Hidden",
+              "Approval Record": "Hidden",
+              "Comments": "Editable",
+              "Stage Control": "ReadOnly",
+              "Principal Approval": "ReadOnly",
+              "Cancellation": "Hidden",
+              "Deduction Link": "Hidden",
+              "Finance": "Hidden",
+              "Proof Acceptance": "ReadOnly",
+              "Activity Status": "Editable",
+              "Hold Reason": "Editable",
+              "Send Back Count": "Editable"
+            }
           },
           {
-            "name": "Stock Readiness",
-            "actor": "Trade Marketing",
+            "stage_code": "ACT.READY",
+            "name": "Readiness",
+            "actor": "Retail Partner",
+            "assignee_fields": [
+              "_created_by",
+              "Initiator"
+            ],
+            "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), AND(NOT(Claim_Source = \"Deduction\"), Readiness_Required = \"Yes\"))",
+            "send_back_to": "Hidden",
+            "withdraw_hidden": true,
             "decision": [
               "Confirm ready"
             ],
+            "note": "Optional (Readiness_Required, set at ACT.APPROVED from the readiness window). Field + AppRole assignees (P3).",
             "field_permissions": {
               "Proposal": "ReadOnly",
               "Principal Agreement": "ReadOnly",
               "Retail Partner Agreement": "ReadOnly",
               "Plan": "ReadOnly",
-              "Routing": "ReadOnly",
-              "Funds Decision": "ReadOnly",
-              "Authority Decision": "ReadOnly",
+              "Routing": "Hidden",
+              "Funds Decision": "Hidden",
+              "Authority Decision": "Hidden",
               "Terms": "ReadOnly",
               "Acceptance": "ReadOnly",
               "Execution": "Editable",
               "Settlement": "ReadOnly",
-              "Review": "ReadOnly"
-            },
-            "note": "Completes when PG Store Readiness rows are confirmed and variances reconciled (BR12/BR16)."
+              "Review": "ReadOnly",
+              "Scope": "ReadOnly",
+              "Classification": "ReadOnly",
+              "Commercial Terms": "ReadOnly",
+              "Checkpoints": "ReadOnly",
+              "Approvers": "Hidden",
+              "Approval Record": "Hidden",
+              "Comments": "Editable",
+              "Stage Control": "ReadOnly",
+              "Principal Approval": "ReadOnly",
+              "Cancellation": "Hidden",
+              "Deduction Link": "Hidden",
+              "Finance": "Hidden",
+              "Proof Acceptance": "ReadOnly",
+              "Activity Status": "Editable",
+              "Hold Reason": "Editable"
+            }
           },
           {
-            "name": "Execution",
-            "actor": "Trade Marketing",
-            "decision": [
-              "Close execution"
+            "stage_code": "ACT.HOLD",
+            "name": "On hold",
+            "assignee_fields": [
+              "_created_by",
+              "Initiator",
+              "Level_1_Approver"
             ],
-            "field_permissions": {
-              "Proposal": "ReadOnly",
-              "Principal Agreement": "ReadOnly",
-              "Retail Partner Agreement": "ReadOnly",
-              "Plan": "ReadOnly",
-              "Routing": "ReadOnly",
-              "Funds Decision": "ReadOnly",
-              "Authority Decision": "ReadOnly",
-              "Terms": "ReadOnly",
-              "Acceptance": "ReadOnly",
-              "Execution": "Editable",
-              "Settlement": "ReadOnly",
-              "Review": "ReadOnly"
-            },
-            "note": "Visits/evidence on dataforms; completes when the execution window closes."
-          },
-          {
-            "name": "Claim and Settlement",
-            "actor": "Claims Analyst",
+            "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), AND(NOT(Claim_Source = \"Deduction\"), Activity_Status = \"On Hold By Customer\"))",
+            "send_back_to": "Hidden",
+            "withdraw_hidden": true,
             "decision": [
-              "Settled"
+              "Resume"
             ],
-            "field_permissions": {
-              "Proposal": "ReadOnly",
-              "Principal Agreement": "ReadOnly",
-              "Retail Partner Agreement": "ReadOnly",
-              "Plan": "ReadOnly",
-              "Routing": "ReadOnly",
-              "Funds Decision": "ReadOnly",
-              "Authority Decision": "ReadOnly",
-              "Terms": "ReadOnly",
-              "Acceptance": "ReadOnly",
-              "Execution": "Editable",
-              "Settlement": "Editable",
-              "Review": "ReadOnly"
-            },
-            "note": "Waits on PG Claim items and the PG Claim Pack; BR6 per claim line. Summer Chill sits here in the seed."
-          },
-          {
-            "name": "Review",
-            "actor": "Trade Marketing",
-            "decision": [
-              "Close review"
-            ],
+            "note": "Resume = Activity_Status Confirmed In Progress, then submit.",
             "field_permissions": {
               "Proposal": "ReadOnly",
               "Principal Agreement": "ReadOnly",
@@ -4836,16 +6195,1018 @@
               "Acceptance": "ReadOnly",
               "Execution": "ReadOnly",
               "Settlement": "ReadOnly",
-              "Review": "Editable"
-            },
-            "note": "Scorecard to PG Scorecard; completion triggers Next-Cycle Planner (BR11)."
+              "Review": "ReadOnly",
+              "Scope": "ReadOnly",
+              "Classification": "ReadOnly",
+              "Commercial Terms": "ReadOnly",
+              "Checkpoints": "ReadOnly",
+              "Approvers": "ReadOnly",
+              "Approval Record": "ReadOnly",
+              "Comments": "Editable",
+              "Stage Control": "ReadOnly",
+              "Principal Approval": "ReadOnly",
+              "Cancellation": "Editable",
+              "Deduction Link": "Editable",
+              "Finance": "ReadOnly",
+              "Proof Acceptance": "ReadOnly",
+              "Activity Status": "Editable",
+              "Proof Due Date": "Editable",
+              "On Hold": "Editable",
+              "Held By": "Editable",
+              "Held At": "Editable",
+              "Hold Reason": "Editable"
+            }
           },
           {
-            "name": "Closed",
-            "note": "Explicit terminal (compiles as EndEvent, no assignee)."
+            "stage_code": "ACT.EXEC",
+            "name": "Execution",
+            "assignee_fields": [
+              "_created_by",
+              "Initiator",
+              "Level_1_Approver"
+            ],
+            "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), NOT(Claim_Source = \"Deduction\"))",
+            "send_back_to": "Hidden",
+            "withdraw_hidden": true,
+            "decision": [
+              "Submit proof"
+            ],
+            "note": "Line claims on PG Activity Line; the header claim totals are their sums. Proof_Due_Date = end date + proof.graceDays. The Deadline Shepherd sets Proof_Overdue = Yes and submits when the date passes (\u2192 ACT.EXEC_LATE).",
+            "field_permissions": {
+              "Proposal": "ReadOnly",
+              "Principal Agreement": "ReadOnly",
+              "Retail Partner Agreement": "ReadOnly",
+              "Plan": "ReadOnly",
+              "Routing": "ReadOnly",
+              "Funds Decision": "ReadOnly",
+              "Authority Decision": "ReadOnly",
+              "Terms": "ReadOnly",
+              "Acceptance": "ReadOnly",
+              "Execution": "Editable",
+              "Settlement": "ReadOnly",
+              "Review": "ReadOnly",
+              "Scope": "ReadOnly",
+              "Classification": "ReadOnly",
+              "Commercial Terms": "ReadOnly",
+              "Checkpoints": "ReadOnly",
+              "Approvers": "ReadOnly",
+              "Approval Record": "ReadOnly",
+              "Comments": "Editable",
+              "Stage Control": "ReadOnly",
+              "Principal Approval": "ReadOnly",
+              "Cancellation": "Editable",
+              "Deduction Link": "Editable",
+              "Finance": "ReadOnly",
+              "Proof Acceptance": "ReadOnly",
+              "Proof Due Date": "Editable",
+              "Proof Overdue": "Editable",
+              "Claim Total Gross": "Editable",
+              "Claim Base": "Editable",
+              "Claim Tax": "Editable"
+            }
+          },
+          {
+            "stage_code": "ACT.EXEC_LATE",
+            "name": "Execution \u2013 proof overdue",
+            "assignee_fields": [
+              "_created_by",
+              "Initiator",
+              "Level_1_Approver"
+            ],
+            "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), AND(NOT(Claim_Source = \"Deduction\"), Proof_Overdue = \"Yes\"))",
+            "send_back_to": "Hidden",
+            "withdraw_hidden": true,
+            "decision": [
+              "Submit proof"
+            ],
+            "note": "Same as Execution; the claim cap applies.",
+            "field_permissions": {
+              "Proposal": "ReadOnly",
+              "Principal Agreement": "ReadOnly",
+              "Retail Partner Agreement": "ReadOnly",
+              "Plan": "ReadOnly",
+              "Routing": "ReadOnly",
+              "Funds Decision": "ReadOnly",
+              "Authority Decision": "ReadOnly",
+              "Terms": "ReadOnly",
+              "Acceptance": "ReadOnly",
+              "Execution": "Editable",
+              "Settlement": "ReadOnly",
+              "Review": "ReadOnly",
+              "Scope": "ReadOnly",
+              "Classification": "ReadOnly",
+              "Commercial Terms": "ReadOnly",
+              "Checkpoints": "ReadOnly",
+              "Approvers": "ReadOnly",
+              "Approval Record": "ReadOnly",
+              "Comments": "Editable",
+              "Stage Control": "ReadOnly",
+              "Principal Approval": "ReadOnly",
+              "Cancellation": "Editable",
+              "Deduction Link": "Editable",
+              "Finance": "ReadOnly",
+              "Proof Acceptance": "ReadOnly",
+              "Claim Total Gross": "Editable",
+              "Claim Base": "Editable",
+              "Claim Tax": "Editable"
+            }
+          },
+          {
+            "stage_code": "ACT.FIN",
+            "name": "Finance review",
+            "actor": "Claims Analyst",
+            "condition": "NOT(Activity_Cancelled = \"Yes\")",
+            "send_back_to": "Hidden",
+            "withdraw_hidden": true,
+            "decision": [
+              "Submit decision"
+            ],
+            "note": "Finance_Decision (multi-select) drives the rework branches; Send to posting goes on to posting approval. Cofunding_Initial is snapshotted on first entry. The directory-preferred reviewer is Finance_Reviewer (queue ordering only).",
+            "field_permissions": {
+              "Proposal": "ReadOnly",
+              "Principal Agreement": "ReadOnly",
+              "Retail Partner Agreement": "ReadOnly",
+              "Plan": "ReadOnly",
+              "Routing": "ReadOnly",
+              "Funds Decision": "ReadOnly",
+              "Authority Decision": "ReadOnly",
+              "Terms": "ReadOnly",
+              "Acceptance": "ReadOnly",
+              "Execution": "ReadOnly",
+              "Settlement": "Editable",
+              "Review": "ReadOnly",
+              "Scope": "ReadOnly",
+              "Classification": "ReadOnly",
+              "Commercial Terms": "ReadOnly",
+              "Checkpoints": "ReadOnly",
+              "Approvers": "ReadOnly",
+              "Approval Record": "ReadOnly",
+              "Comments": "Editable",
+              "Stage Control": "ReadOnly",
+              "Principal Approval": "ReadOnly",
+              "Cancellation": "ReadOnly",
+              "Deduction Link": "Editable",
+              "Finance": "Editable",
+              "Proof Acceptance": "ReadOnly"
+            }
+          },
+          {
+            "name": "Finance rework",
+            "stage_code": null,
+            "note": "Parallel: one arm per rework decision; arms whose condition is false are skipped (P6). Then the goto returns to finance review unless the decision is Send to posting.",
+            "branches": [
+              {
+                "name": "Proof arm",
+                "steps": [
+                  {
+                    "stage_code": "ACT.FIN_PROOF",
+                    "name": "Proof rework",
+                    "assignee_fields": [
+                      "_created_by",
+                      "Initiator"
+                    ],
+                    "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), HAS(Finance_Decision, \"Insufficient proof\"))",
+                    "send_back_to": "Hidden",
+                    "withdraw_hidden": true,
+                    "decision": [
+                      "Submit"
+                    ],
+                    "note": "Re-attach proof per line.",
+                    "field_permissions": {
+                      "Proposal": "ReadOnly",
+                      "Principal Agreement": "ReadOnly",
+                      "Retail Partner Agreement": "ReadOnly",
+                      "Plan": "ReadOnly",
+                      "Routing": "ReadOnly",
+                      "Funds Decision": "ReadOnly",
+                      "Authority Decision": "ReadOnly",
+                      "Terms": "ReadOnly",
+                      "Acceptance": "ReadOnly",
+                      "Execution": "Editable",
+                      "Settlement": "ReadOnly",
+                      "Review": "ReadOnly",
+                      "Scope": "ReadOnly",
+                      "Classification": "ReadOnly",
+                      "Commercial Terms": "ReadOnly",
+                      "Checkpoints": "ReadOnly",
+                      "Approvers": "ReadOnly",
+                      "Approval Record": "ReadOnly",
+                      "Comments": "Editable",
+                      "Stage Control": "ReadOnly",
+                      "Principal Approval": "ReadOnly",
+                      "Cancellation": "ReadOnly",
+                      "Deduction Link": "ReadOnly",
+                      "Finance": "ReadOnly",
+                      "Proof Acceptance": "ReadOnly",
+                      "Claim Total Gross": "Editable",
+                      "Claim Base": "Editable",
+                      "Claim Tax": "Editable"
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "Master data arm",
+                "steps": [
+                  {
+                    "stage_code": "ACT.FIN_MD",
+                    "name": "Master data rework",
+                    "assignee_fields": [
+                      "_created_by",
+                      "Initiator",
+                      "Level_1_Approver"
+                    ],
+                    "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), HAS(Finance_Decision, \"Master data correction\"))",
+                    "send_back_to": "Hidden",
+                    "withdraw_hidden": true,
+                    "decision": [
+                      "Submit"
+                    ],
+                    "note": "Fix the master-data fields; bounce checks re-run.",
+                    "field_permissions": {
+                      "Proposal": "Editable",
+                      "Principal Agreement": "ReadOnly",
+                      "Retail Partner Agreement": "ReadOnly",
+                      "Plan": "Editable",
+                      "Routing": "Editable",
+                      "Funds Decision": "ReadOnly",
+                      "Authority Decision": "ReadOnly",
+                      "Terms": "ReadOnly",
+                      "Acceptance": "ReadOnly",
+                      "Execution": "ReadOnly",
+                      "Settlement": "ReadOnly",
+                      "Review": "ReadOnly",
+                      "Scope": "Editable",
+                      "Classification": "Editable",
+                      "Commercial Terms": "Editable",
+                      "Checkpoints": "ReadOnly",
+                      "Approvers": "ReadOnly",
+                      "Approval Record": "ReadOnly",
+                      "Comments": "Editable",
+                      "Stage Control": "ReadOnly",
+                      "Principal Approval": "ReadOnly",
+                      "Cancellation": "ReadOnly",
+                      "Deduction Link": "ReadOnly",
+                      "Finance": "ReadOnly",
+                      "Proof Acceptance": "ReadOnly"
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "Re-approval arm",
+                "steps": [
+                  {
+                    "stage_code": "ACT.FIN_RET",
+                    "name": "Finance return",
+                    "assignee_fields": [
+                      "_created_by",
+                      "Initiator"
+                    ],
+                    "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), OR(HAS(Finance_Decision, \"Claim change\"), HAS(Finance_Decision, \"Co-funding change\")))",
+                    "send_back_to": "Hidden",
+                    "withdraw_hidden": true,
+                    "decision": [
+                      "Submit"
+                    ],
+                    "note": "Edit co-funding and line claims; services set Reapproval_R3_Required (co-funding \u2260 100, or 100 with no principal workspace) and Reapproval_R4_Required (co-funding \u2260 100).",
+                    "field_permissions": {
+                      "Proposal": "ReadOnly",
+                      "Principal Agreement": "ReadOnly",
+                      "Retail Partner Agreement": "ReadOnly",
+                      "Plan": "ReadOnly",
+                      "Routing": "ReadOnly",
+                      "Funds Decision": "ReadOnly",
+                      "Authority Decision": "ReadOnly",
+                      "Terms": "ReadOnly",
+                      "Acceptance": "ReadOnly",
+                      "Execution": "ReadOnly",
+                      "Settlement": "ReadOnly",
+                      "Review": "ReadOnly",
+                      "Scope": "ReadOnly",
+                      "Classification": "ReadOnly",
+                      "Commercial Terms": "ReadOnly",
+                      "Checkpoints": "ReadOnly",
+                      "Approvers": "ReadOnly",
+                      "Approval Record": "ReadOnly",
+                      "Comments": "Editable",
+                      "Stage Control": "ReadOnly",
+                      "Principal Approval": "ReadOnly",
+                      "Cancellation": "ReadOnly",
+                      "Deduction Link": "ReadOnly",
+                      "Finance": "ReadOnly",
+                      "Proof Acceptance": "ReadOnly",
+                      "Principal Cofunding Pct": "Editable",
+                      "Claim Total Gross": "Editable",
+                      "Claim Base": "Editable",
+                      "Claim Tax": "Editable",
+                      "Reapproval R3 Required": "Editable",
+                      "Reapproval R4 Required": "Editable",
+                      "Principal Acceptance Required": "Editable"
+                    }
+                  },
+                  {
+                    "stage_code": "ACT.R1",
+                    "name": "Re-approval 1",
+                    "assignee_fields": [
+                      "Level_1_Approver"
+                    ],
+                    "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), AND(OR(HAS(Finance_Decision, \"Claim change\"), HAS(Finance_Decision, \"Co-funding change\")), NOT(ISBLANK(Level_1_Approver))))",
+                    "send_back_to": [
+                      "Finance return"
+                    ],
+                    "withdraw_hidden": true,
+                    "decision": [
+                      "Approve",
+                      "Send back"
+                    ],
+                    "note": "Level 1 of record, if one exists. Remarks only.",
+                    "field_permissions": {
+                      "Proposal": "ReadOnly",
+                      "Principal Agreement": "ReadOnly",
+                      "Retail Partner Agreement": "ReadOnly",
+                      "Plan": "ReadOnly",
+                      "Routing": "ReadOnly",
+                      "Funds Decision": "ReadOnly",
+                      "Authority Decision": "ReadOnly",
+                      "Terms": "ReadOnly",
+                      "Acceptance": "ReadOnly",
+                      "Execution": "ReadOnly",
+                      "Settlement": "ReadOnly",
+                      "Review": "ReadOnly",
+                      "Scope": "ReadOnly",
+                      "Classification": "ReadOnly",
+                      "Commercial Terms": "ReadOnly",
+                      "Checkpoints": "ReadOnly",
+                      "Approvers": "ReadOnly",
+                      "Approval Record": "ReadOnly",
+                      "Comments": "Editable",
+                      "Stage Control": "ReadOnly",
+                      "Principal Approval": "ReadOnly",
+                      "Cancellation": "ReadOnly",
+                      "Deduction Link": "ReadOnly",
+                      "Finance": "ReadOnly",
+                      "Proof Acceptance": "ReadOnly",
+                      "Send Back Count": "Editable"
+                    }
+                  },
+                  {
+                    "stage_code": "ACT.R2",
+                    "name": "Re-approval 2",
+                    "assignee_fields": [
+                      "Level_2_Approver"
+                    ],
+                    "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), AND(OR(HAS(Finance_Decision, \"Claim change\"), HAS(Finance_Decision, \"Co-funding change\")), NOT(ISBLANK(Level_2_Approver))))",
+                    "send_back_to": [
+                      "Re-approval 1",
+                      "Finance return"
+                    ],
+                    "withdraw_hidden": true,
+                    "decision": [
+                      "Approve",
+                      "Send back"
+                    ],
+                    "note": "Level 2 of record, if one exists. Remarks only.",
+                    "field_permissions": {
+                      "Proposal": "ReadOnly",
+                      "Principal Agreement": "ReadOnly",
+                      "Retail Partner Agreement": "ReadOnly",
+                      "Plan": "ReadOnly",
+                      "Routing": "ReadOnly",
+                      "Funds Decision": "ReadOnly",
+                      "Authority Decision": "ReadOnly",
+                      "Terms": "ReadOnly",
+                      "Acceptance": "ReadOnly",
+                      "Execution": "ReadOnly",
+                      "Settlement": "ReadOnly",
+                      "Review": "ReadOnly",
+                      "Scope": "ReadOnly",
+                      "Classification": "ReadOnly",
+                      "Commercial Terms": "ReadOnly",
+                      "Checkpoints": "ReadOnly",
+                      "Approvers": "ReadOnly",
+                      "Approval Record": "ReadOnly",
+                      "Comments": "Editable",
+                      "Stage Control": "ReadOnly",
+                      "Principal Approval": "ReadOnly",
+                      "Cancellation": "ReadOnly",
+                      "Deduction Link": "ReadOnly",
+                      "Finance": "ReadOnly",
+                      "Proof Acceptance": "ReadOnly",
+                      "Send Back Count": "Editable"
+                    }
+                  },
+                  {
+                    "stage_code": "ACT.R3",
+                    "name": "Re-approval 3",
+                    "assignee_fields": [
+                      "Level_3_Approver"
+                    ],
+                    "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), AND(OR(HAS(Finance_Decision, \"Claim change\"), HAS(Finance_Decision, \"Co-funding change\")), AND(Reapproval_R3_Required = \"Yes\", NOT(ISBLANK(Level_3_Approver)))))",
+                    "send_back_to": [
+                      "Re-approval 1",
+                      "Re-approval 2",
+                      "Finance return"
+                    ],
+                    "withdraw_hidden": true,
+                    "decision": [
+                      "Approve",
+                      "Send back"
+                    ],
+                    "note": "Level 3 of record when Reapproval_R3_Required = Yes. Remarks only. No overdue twin (D24).",
+                    "field_permissions": {
+                      "Proposal": "ReadOnly",
+                      "Principal Agreement": "ReadOnly",
+                      "Retail Partner Agreement": "ReadOnly",
+                      "Plan": "ReadOnly",
+                      "Routing": "ReadOnly",
+                      "Funds Decision": "ReadOnly",
+                      "Authority Decision": "ReadOnly",
+                      "Terms": "ReadOnly",
+                      "Acceptance": "ReadOnly",
+                      "Execution": "ReadOnly",
+                      "Settlement": "ReadOnly",
+                      "Review": "ReadOnly",
+                      "Scope": "ReadOnly",
+                      "Classification": "ReadOnly",
+                      "Commercial Terms": "ReadOnly",
+                      "Checkpoints": "ReadOnly",
+                      "Approvers": "ReadOnly",
+                      "Approval Record": "ReadOnly",
+                      "Comments": "Editable",
+                      "Stage Control": "ReadOnly",
+                      "Principal Approval": "ReadOnly",
+                      "Cancellation": "ReadOnly",
+                      "Deduction Link": "ReadOnly",
+                      "Finance": "ReadOnly",
+                      "Proof Acceptance": "ReadOnly",
+                      "Send Back Count": "Editable"
+                    }
+                  },
+                  {
+                    "stage_code": "ACT.R4",
+                    "name": "Re-approval 4",
+                    "assignee_fields": [
+                      "Level_4_Approver"
+                    ],
+                    "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), AND(OR(HAS(Finance_Decision, \"Claim change\"), HAS(Finance_Decision, \"Co-funding change\")), AND(Reapproval_R4_Required = \"Yes\", NOT(ISBLANK(Level_4_Approver)))))",
+                    "send_back_to": [
+                      "Re-approval 1",
+                      "Re-approval 2",
+                      "Re-approval 3",
+                      "Finance return"
+                    ],
+                    "withdraw_hidden": true,
+                    "decision": [
+                      "Approve",
+                      "Send back"
+                    ],
+                    "note": "Level 4 of record when Reapproval_R4_Required = Yes. Remarks only. No overdue twin (D24).",
+                    "field_permissions": {
+                      "Proposal": "ReadOnly",
+                      "Principal Agreement": "ReadOnly",
+                      "Retail Partner Agreement": "ReadOnly",
+                      "Plan": "ReadOnly",
+                      "Routing": "ReadOnly",
+                      "Funds Decision": "ReadOnly",
+                      "Authority Decision": "ReadOnly",
+                      "Terms": "ReadOnly",
+                      "Acceptance": "ReadOnly",
+                      "Execution": "ReadOnly",
+                      "Settlement": "ReadOnly",
+                      "Review": "ReadOnly",
+                      "Scope": "ReadOnly",
+                      "Classification": "ReadOnly",
+                      "Commercial Terms": "ReadOnly",
+                      "Checkpoints": "ReadOnly",
+                      "Approvers": "ReadOnly",
+                      "Approval Record": "ReadOnly",
+                      "Comments": "Editable",
+                      "Stage Control": "ReadOnly",
+                      "Principal Approval": "ReadOnly",
+                      "Cancellation": "ReadOnly",
+                      "Deduction Link": "ReadOnly",
+                      "Finance": "ReadOnly",
+                      "Proof Acceptance": "ReadOnly",
+                      "Send Back Count": "Editable"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "stage_code": "ACT.POST_APPR",
+            "name": "Posting approval",
+            "actor": "Commercial Finance",
+            "condition": "NOT(Activity_Cancelled = \"Yes\")",
+            "send_back_to": [
+              "Finance review"
+            ],
+            "withdraw_hidden": true,
+            "decision": [
+              "Approve",
+              "Send back"
+            ],
+            "note": "Read-only. On entry the posting split is parked (PG Settlement / PG Posting Line dataforms); Approve posts. Send back returns to finance review. The Settler never acts here.",
+            "field_permissions": {
+              "Proposal": "ReadOnly",
+              "Principal Agreement": "ReadOnly",
+              "Retail Partner Agreement": "ReadOnly",
+              "Plan": "ReadOnly",
+              "Routing": "ReadOnly",
+              "Funds Decision": "ReadOnly",
+              "Authority Decision": "ReadOnly",
+              "Terms": "ReadOnly",
+              "Acceptance": "ReadOnly",
+              "Execution": "ReadOnly",
+              "Settlement": "ReadOnly",
+              "Review": "ReadOnly",
+              "Scope": "ReadOnly",
+              "Classification": "ReadOnly",
+              "Commercial Terms": "ReadOnly",
+              "Checkpoints": "ReadOnly",
+              "Approvers": "ReadOnly",
+              "Approval Record": "ReadOnly",
+              "Comments": "ReadOnly",
+              "Stage Control": "ReadOnly",
+              "Principal Approval": "ReadOnly",
+              "Cancellation": "ReadOnly",
+              "Deduction Link": "ReadOnly",
+              "Finance": "ReadOnly",
+              "Proof Acceptance": "ReadOnly"
+            }
+          },
+          {
+            "stage_code": "ACT.ERP",
+            "name": "ERP posting",
+            "actor": "Commercial Finance",
+            "condition": "NOT(Activity_Cancelled = \"Yes\")",
+            "send_back_to": "Hidden",
+            "withdraw_hidden": true,
+            "decision": [
+              "Complete"
+            ],
+            "note": "Completes when ERP references return (simulated). Services resolve Dispute_Approver (L3 of record, else the cancel-style fallback chain) and Dispute_Extra_Approver (L4 of record, else fallback) here, before the principal can dispute.",
+            "field_permissions": {
+              "Proposal": "ReadOnly",
+              "Principal Agreement": "ReadOnly",
+              "Retail Partner Agreement": "ReadOnly",
+              "Plan": "ReadOnly",
+              "Routing": "ReadOnly",
+              "Funds Decision": "ReadOnly",
+              "Authority Decision": "ReadOnly",
+              "Terms": "ReadOnly",
+              "Acceptance": "ReadOnly",
+              "Execution": "ReadOnly",
+              "Settlement": "Editable",
+              "Review": "ReadOnly",
+              "Scope": "ReadOnly",
+              "Classification": "ReadOnly",
+              "Commercial Terms": "ReadOnly",
+              "Checkpoints": "ReadOnly",
+              "Approvers": "ReadOnly",
+              "Approval Record": "ReadOnly",
+              "Comments": "Editable",
+              "Stage Control": "ReadOnly",
+              "Principal Approval": "ReadOnly",
+              "Cancellation": "ReadOnly",
+              "Deduction Link": "ReadOnly",
+              "Finance": "ReadOnly",
+              "Proof Acceptance": "ReadOnly",
+              "ERP Status": "Editable",
+              "Posting Set": "Editable",
+              "Principal Acceptance Required": "Editable",
+              "Dispute Approver": "Editable",
+              "Dispute Extra Approver": "Editable"
+            }
+          },
+          {
+            "stage_code": "ACT.P_ACCEPT",
+            "name": "Principal acceptance",
+            "actor": "Principal",
+            "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), Principal_Acceptance_Required = \"Yes\")",
+            "send_back_to": "Hidden",
+            "withdraw_hidden": true,
+            "decision": [
+              "Accept",
+              "Dispute"
+            ],
+            "note": "Accept, or Dispute with a reason; PG Dispute Route gives Dispute_Route_To, Requires_Extra_Approval and Dispute_SLA_Days (external roles read it).",
+            "field_permissions": {
+              "Proposal": "ReadOnly",
+              "Principal Agreement": "ReadOnly",
+              "Retail Partner Agreement": "ReadOnly",
+              "Plan": "ReadOnly",
+              "Routing": "Hidden",
+              "Funds Decision": "Hidden",
+              "Authority Decision": "Hidden",
+              "Terms": "ReadOnly",
+              "Acceptance": "ReadOnly",
+              "Execution": "ReadOnly",
+              "Settlement": "ReadOnly",
+              "Review": "ReadOnly",
+              "Scope": "ReadOnly",
+              "Classification": "ReadOnly",
+              "Commercial Terms": "ReadOnly",
+              "Checkpoints": "ReadOnly",
+              "Approvers": "Hidden",
+              "Approval Record": "Hidden",
+              "Comments": "Editable",
+              "Stage Control": "ReadOnly",
+              "Principal Approval": "ReadOnly",
+              "Cancellation": "Hidden",
+              "Deduction Link": "Hidden",
+              "Finance": "ReadOnly",
+              "Proof Acceptance": "Editable",
+              "Dispute Response": "ReadOnly",
+              "Dispute Approver": "Hidden",
+              "Dispute Extra Approver": "Hidden",
+              "Margin Pct": "Hidden",
+              "Recovery Method": "Hidden",
+              "Fund Check": "Hidden",
+              "Fund Available At Check": "Hidden",
+              "Finance Comments": "Hidden"
+            }
+          },
+          {
+            "stage_code": "ACT.P_DISPUTE",
+            "name": "Dispute review \u2013 finance",
+            "actor": "Commercial Finance",
+            "sla_minutes": "Dispute_SLA_Days * 60 * 24",
+            "send_back_to": "Hidden",
+            "withdraw_hidden": true,
+            "decision": [
+              "Dispute settled"
+            ],
+            "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), AND(Principal_Acceptance = \"Dispute\", Dispute_Route_To = \"Finance\"))",
+            "note": "Dispute_Route_To = Finance. SLA from Dispute_SLA_Days (check-v2 #42: a deadline the Deadline Shepherd reads; no overdue twin, D24).",
+            "field_permissions": {
+              "Proposal": "ReadOnly",
+              "Principal Agreement": "ReadOnly",
+              "Retail Partner Agreement": "ReadOnly",
+              "Plan": "ReadOnly",
+              "Routing": "ReadOnly",
+              "Funds Decision": "ReadOnly",
+              "Authority Decision": "ReadOnly",
+              "Terms": "ReadOnly",
+              "Acceptance": "ReadOnly",
+              "Execution": "ReadOnly",
+              "Settlement": "ReadOnly",
+              "Review": "ReadOnly",
+              "Scope": "ReadOnly",
+              "Classification": "ReadOnly",
+              "Commercial Terms": "ReadOnly",
+              "Checkpoints": "ReadOnly",
+              "Approvers": "ReadOnly",
+              "Approval Record": "ReadOnly",
+              "Comments": "Editable",
+              "Stage Control": "ReadOnly",
+              "Principal Approval": "ReadOnly",
+              "Cancellation": "ReadOnly",
+              "Deduction Link": "ReadOnly",
+              "Finance": "ReadOnly",
+              "Proof Acceptance": "ReadOnly",
+              "Dispute Response": "Editable"
+            }
+          },
+          {
+            "stage_code": "ACT.P_DISPUTE_INIT",
+            "name": "Dispute review \u2013 initiator",
+            "assignee_fields": [
+              "_created_by",
+              "Initiator"
+            ],
+            "sla_minutes": "Dispute_SLA_Days * 60 * 24",
+            "send_back_to": "Hidden",
+            "withdraw_hidden": true,
+            "decision": [
+              "Dispute settled"
+            ],
+            "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), AND(Principal_Acceptance = \"Dispute\", Dispute_Route_To = \"Initiator\"))",
+            "note": "Dispute_Route_To = Initiator. SLA from Dispute_SLA_Days (check-v2 #42: a deadline the Deadline Shepherd reads; no overdue twin, D24).",
+            "field_permissions": {
+              "Proposal": "ReadOnly",
+              "Principal Agreement": "ReadOnly",
+              "Retail Partner Agreement": "ReadOnly",
+              "Plan": "ReadOnly",
+              "Routing": "ReadOnly",
+              "Funds Decision": "ReadOnly",
+              "Authority Decision": "ReadOnly",
+              "Terms": "ReadOnly",
+              "Acceptance": "ReadOnly",
+              "Execution": "ReadOnly",
+              "Settlement": "ReadOnly",
+              "Review": "ReadOnly",
+              "Scope": "ReadOnly",
+              "Classification": "ReadOnly",
+              "Commercial Terms": "ReadOnly",
+              "Checkpoints": "ReadOnly",
+              "Approvers": "ReadOnly",
+              "Approval Record": "ReadOnly",
+              "Comments": "Editable",
+              "Stage Control": "ReadOnly",
+              "Principal Approval": "ReadOnly",
+              "Cancellation": "ReadOnly",
+              "Deduction Link": "ReadOnly",
+              "Finance": "ReadOnly",
+              "Proof Acceptance": "ReadOnly",
+              "Dispute Response": "Editable"
+            }
+          },
+          {
+            "stage_code": "ACT.P_DISPUTE_L3",
+            "name": "Dispute review \u2013 level 3",
+            "assignee_fields": [
+              "Dispute_Approver"
+            ],
+            "sla_minutes": "Dispute_SLA_Days * 60 * 24",
+            "send_back_to": "Hidden",
+            "withdraw_hidden": true,
+            "decision": [
+              "Dispute settled"
+            ],
+            "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), AND(Principal_Acceptance = \"Dispute\", AND(Dispute_Route_To = \"Level 3\", NOT(ISBLANK(Dispute_Approver)))))",
+            "note": "Dispute_Route_To = Level 3. SLA from Dispute_SLA_Days (check-v2 #42: a deadline the Deadline Shepherd reads; no overdue twin, D24). With Dispute_Approver blank the step would be skipped, so services refuse a Level 3 route with nobody resolved and route it to Finance.",
+            "field_permissions": {
+              "Proposal": "ReadOnly",
+              "Principal Agreement": "ReadOnly",
+              "Retail Partner Agreement": "ReadOnly",
+              "Plan": "ReadOnly",
+              "Routing": "ReadOnly",
+              "Funds Decision": "ReadOnly",
+              "Authority Decision": "ReadOnly",
+              "Terms": "ReadOnly",
+              "Acceptance": "ReadOnly",
+              "Execution": "ReadOnly",
+              "Settlement": "ReadOnly",
+              "Review": "ReadOnly",
+              "Scope": "ReadOnly",
+              "Classification": "ReadOnly",
+              "Commercial Terms": "ReadOnly",
+              "Checkpoints": "ReadOnly",
+              "Approvers": "ReadOnly",
+              "Approval Record": "ReadOnly",
+              "Comments": "Editable",
+              "Stage Control": "ReadOnly",
+              "Principal Approval": "ReadOnly",
+              "Cancellation": "ReadOnly",
+              "Deduction Link": "ReadOnly",
+              "Finance": "ReadOnly",
+              "Proof Acceptance": "ReadOnly",
+              "Dispute Response": "Editable"
+            }
+          },
+          {
+            "stage_code": "ACT.P_DISPUTE_EXTRA",
+            "name": "Dispute extra approval",
+            "assignee_fields": [
+              "Dispute_Extra_Approver"
+            ],
+            "sla_minutes": "Dispute_SLA_Days * 60 * 24",
+            "send_back_to": "Hidden",
+            "withdraw_hidden": true,
+            "decision": [
+              "Approve the settlement"
+            ],
+            "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), AND(Principal_Acceptance = \"Dispute\", AND(Requires_Extra_Approval = \"Yes\", NOT(ISBLANK(Dispute_Extra_Approver)))))",
+            "note": "Requires_Extra_Approval = Yes. Then the goto returns to principal acceptance.",
+            "field_permissions": {
+              "Proposal": "ReadOnly",
+              "Principal Agreement": "ReadOnly",
+              "Retail Partner Agreement": "ReadOnly",
+              "Plan": "ReadOnly",
+              "Routing": "ReadOnly",
+              "Funds Decision": "ReadOnly",
+              "Authority Decision": "ReadOnly",
+              "Terms": "ReadOnly",
+              "Acceptance": "ReadOnly",
+              "Execution": "ReadOnly",
+              "Settlement": "ReadOnly",
+              "Review": "ReadOnly",
+              "Scope": "ReadOnly",
+              "Classification": "ReadOnly",
+              "Commercial Terms": "ReadOnly",
+              "Checkpoints": "ReadOnly",
+              "Approvers": "ReadOnly",
+              "Approval Record": "ReadOnly",
+              "Comments": "Editable",
+              "Stage Control": "ReadOnly",
+              "Principal Approval": "ReadOnly",
+              "Cancellation": "ReadOnly",
+              "Deduction Link": "ReadOnly",
+              "Finance": "ReadOnly",
+              "Proof Acceptance": "ReadOnly",
+              "Dispute Response": "Editable"
+            }
+          },
+          {
+            "stage_code": "ACT.REVIEW",
+            "name": "Review",
+            "assignee_fields": [
+              "_created_by",
+              "Initiator"
+            ],
+            "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), Review_Required = \"Yes\")",
+            "send_back_to": "Hidden",
+            "withdraw_hidden": true,
+            "decision": [
+              "Close review"
+            ],
+            "note": "Optional (Review_Required). Uplift, scorecard, Next-Cycle Planner.",
+            "field_permissions": {
+              "Proposal": "ReadOnly",
+              "Principal Agreement": "ReadOnly",
+              "Retail Partner Agreement": "ReadOnly",
+              "Plan": "ReadOnly",
+              "Routing": "ReadOnly",
+              "Funds Decision": "ReadOnly",
+              "Authority Decision": "ReadOnly",
+              "Terms": "ReadOnly",
+              "Acceptance": "ReadOnly",
+              "Execution": "ReadOnly",
+              "Settlement": "ReadOnly",
+              "Review": "Editable",
+              "Scope": "ReadOnly",
+              "Classification": "ReadOnly",
+              "Commercial Terms": "ReadOnly",
+              "Checkpoints": "ReadOnly",
+              "Approvers": "ReadOnly",
+              "Approval Record": "ReadOnly",
+              "Comments": "Editable",
+              "Stage Control": "ReadOnly",
+              "Principal Approval": "ReadOnly",
+              "Cancellation": "ReadOnly",
+              "Deduction Link": "ReadOnly",
+              "Finance": "ReadOnly",
+              "Proof Acceptance": "ReadOnly"
+            }
+          },
+          {
+            "stage_code": "ACT.CXL_FIN",
+            "name": "Cancellation \u2013 finance controller",
+            "actor": "Executive",
+            "condition": "AND(Activity_Cancelled = \"Yes\", AND(Agreement_Issued = \"Yes\", Cancel_Phase = \"After end\"))",
+            "send_back_to": "default",
+            "withdraw_hidden": true,
+            "decision": [
+              "Approve",
+              "Reverse"
+            ],
+            "note": "Cancelled, agreement issued, end date passed. Reverse = Activity_Cancelled No + send back to Cancel_Raised_Stage (the target is dynamic, so send-back keeps the platform default: any passed step).",
+            "field_permissions": {
+              "Proposal": "ReadOnly",
+              "Principal Agreement": "ReadOnly",
+              "Retail Partner Agreement": "ReadOnly",
+              "Plan": "ReadOnly",
+              "Routing": "ReadOnly",
+              "Funds Decision": "ReadOnly",
+              "Authority Decision": "ReadOnly",
+              "Terms": "ReadOnly",
+              "Acceptance": "ReadOnly",
+              "Execution": "ReadOnly",
+              "Settlement": "ReadOnly",
+              "Review": "ReadOnly",
+              "Scope": "ReadOnly",
+              "Classification": "ReadOnly",
+              "Commercial Terms": "ReadOnly",
+              "Checkpoints": "ReadOnly",
+              "Approvers": "ReadOnly",
+              "Approval Record": "ReadOnly",
+              "Comments": "Editable",
+              "Stage Control": "ReadOnly",
+              "Principal Approval": "ReadOnly",
+              "Cancellation": "Editable",
+              "Deduction Link": "ReadOnly",
+              "Finance": "ReadOnly",
+              "Proof Acceptance": "ReadOnly",
+              "Send Back Count": "Editable"
+            }
+          },
+          {
+            "stage_code": "ACT.CXL_L3",
+            "name": "Cancellation \u2013 level 3",
+            "assignee_fields": [
+              "Cancel_Approver"
+            ],
+            "condition": "AND(Activity_Cancelled = \"Yes\", AND(Agreement_Issued = \"Yes\", NOT(ISBLANK(Cancel_Approver))))",
+            "send_back_to": "default",
+            "withdraw_hidden": true,
+            "decision": [
+              "Approve",
+              "Reverse"
+            ],
+            "note": "Cancel_Approver resolved when the cancel is raised (L3 of record \u2192 directory L3 \u2192 highest level above L1 \u2192 routing.fallbackPosition \u2192 Admin queue). Approve writes Cancel_Final_Actor = the approver.",
+            "field_permissions": {
+              "Proposal": "ReadOnly",
+              "Principal Agreement": "ReadOnly",
+              "Retail Partner Agreement": "ReadOnly",
+              "Plan": "ReadOnly",
+              "Routing": "ReadOnly",
+              "Funds Decision": "ReadOnly",
+              "Authority Decision": "ReadOnly",
+              "Terms": "ReadOnly",
+              "Acceptance": "ReadOnly",
+              "Execution": "ReadOnly",
+              "Settlement": "ReadOnly",
+              "Review": "ReadOnly",
+              "Scope": "ReadOnly",
+              "Classification": "ReadOnly",
+              "Commercial Terms": "ReadOnly",
+              "Checkpoints": "ReadOnly",
+              "Approvers": "ReadOnly",
+              "Approval Record": "ReadOnly",
+              "Comments": "Editable",
+              "Stage Control": "ReadOnly",
+              "Principal Approval": "ReadOnly",
+              "Cancellation": "Editable",
+              "Deduction Link": "ReadOnly",
+              "Finance": "ReadOnly",
+              "Proof Acceptance": "ReadOnly",
+              "Send Back Count": "Editable"
+            }
+          },
+          {
+            "stage_code": "ACT.CANCELLED",
+            "name": "Cancelled",
+            "assignee_fields": [
+              "Cancel_Final_Actor"
+            ],
+            "condition": "AND(Activity_Cancelled = \"Yes\", NOT(ISBLANK(Cancel_Final_Actor)))",
+            "send_back_to": "Hidden",
+            "reject_visible": true,
+            "withdraw_hidden": true,
+            "decision": [
+              "Reject (with the reason)"
+            ],
+            "note": "The UI writes Stage_Code = ACT.CANCELLED and rejects in the same session with the reason, so the native status is Rejected (P7). Fallback: submit \u2192 Completed with Stage_Code ACT.CANCELLED.",
+            "field_permissions": {
+              "Proposal": "ReadOnly",
+              "Principal Agreement": "ReadOnly",
+              "Retail Partner Agreement": "ReadOnly",
+              "Plan": "ReadOnly",
+              "Routing": "ReadOnly",
+              "Funds Decision": "ReadOnly",
+              "Authority Decision": "ReadOnly",
+              "Terms": "ReadOnly",
+              "Acceptance": "ReadOnly",
+              "Execution": "ReadOnly",
+              "Settlement": "ReadOnly",
+              "Review": "ReadOnly",
+              "Scope": "ReadOnly",
+              "Classification": "ReadOnly",
+              "Commercial Terms": "ReadOnly",
+              "Checkpoints": "ReadOnly",
+              "Approvers": "ReadOnly",
+              "Approval Record": "ReadOnly",
+              "Comments": "Editable",
+              "Stage Control": "ReadOnly",
+              "Principal Approval": "ReadOnly",
+              "Cancellation": "ReadOnly",
+              "Deduction Link": "ReadOnly",
+              "Finance": "ReadOnly",
+              "Proof Acceptance": "ReadOnly",
+              "Stage Code": "Editable"
+            }
+          },
+          {
+            "stage_code": "ACT.DONE",
+            "name": "Completed",
+            "note": "EndEvent."
+          }
+        ],
+        "gotos": [
+          {
+            "name": "Back to approval level 1 after principal return",
+            "after": "Returned by principal",
+            "target": "Approval level 1",
+            "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), AND(Principal_Approval_Required = \"Yes\", Principal_Decision = \"Dispute\"))",
+            "stage_note": "ACT.PRINCIPAL_RET \u2192 ACT.L1 (full chain); the next ACT.PRINCIPAL overwrites Principal_Decision"
+          },
+          {
+            "name": "Back to approval level 1 for revision",
+            "after": "Approved",
+            "target": "Approval level 1",
+            "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), Revise_Requested = \"Yes\")",
+            "stage_note": "ACT.APPROVED \u2192 ACT.L1 (revise); the next ACT.APPROVED writes Revise_Requested = No"
+          },
+          {
+            "name": "Back to finance review",
+            "after": "Finance rework",
+            "target": "Finance review",
+            "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), NOT(HAS(Finance_Decision, \"Send to posting\")))",
+            "stage_note": "rework arms \u2192 ACT.FIN unless Send to posting (P6)"
+          },
+          {
+            "name": "Back to principal acceptance",
+            "after": "Dispute extra approval",
+            "target": "Principal acceptance",
+            "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), AND(Principal_Acceptance_Required = \"Yes\", Principal_Acceptance = \"Dispute\"))",
+            "stage_note": "ACT.P_DISPUTE* \u2192 ACT.P_ACCEPT; the principal re-decides"
           }
         ]
-      }
+      },
+      "displayName": "PG Trade Activity"
     },
     {
       "name": "PG Promotion Line",
@@ -4938,7 +7299,7 @@
         },
         {
           "id": "Plan_Change",
-          "name": "Plan Change",
+          "name": "Change Request",
           "type": "Reference",
           "ref": "PG Plan Change",
           "lookup": [
@@ -5057,8 +7418,129 @@
           "id": "Target_Quantity",
           "name": "Target Quantity",
           "type": "Number"
+        },
+        {
+          "id": "Brand",
+          "name": "Brand",
+          "type": "Reference",
+          "section": "Line Detail",
+          "ref": "PG Brand",
+          "lookup": [
+            {
+              "name": "Brand Name",
+              "id": "Brand_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Sub_Category",
+          "name": "Sub Category",
+          "type": "Reference",
+          "section": "Line Detail",
+          "ref": "PG Category",
+          "lookup": [
+            {
+              "name": "Category Name",
+              "id": "Category_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Line_Type",
+          "name": "Line Type",
+          "type": "Select",
+          "section": "Line Detail",
+          "referredList": "PG Line Type"
+        },
+        {
+          "id": "Contribution_Amount",
+          "name": "Contribution Amount",
+          "type": "Number",
+          "section": "Line Detail"
+        },
+        {
+          "id": "Line_KPI",
+          "name": "Line KPI",
+          "type": "Text",
+          "section": "Line Detail"
+        },
+        {
+          "id": "Line_Description",
+          "name": "Line Description",
+          "type": "Text",
+          "section": "Line Detail"
+        },
+        {
+          "id": "Tax_Class",
+          "name": "Tax Class",
+          "type": "Text",
+          "section": "Line Tax"
+        },
+        {
+          "id": "Tax_Rate_Pct",
+          "name": "Tax Rate Pct",
+          "type": "Number",
+          "section": "Line Tax"
+        },
+        {
+          "id": "Tax_Amount",
+          "name": "Tax Amount",
+          "type": "Number",
+          "section": "Line Tax"
+        },
+        {
+          "id": "Amount_Incl_Tax",
+          "name": "Amount Incl Tax",
+          "type": "Number",
+          "section": "Line Tax"
+        },
+        {
+          "id": "Customer_Invoice_No",
+          "name": "Customer Invoice No",
+          "type": "Text",
+          "section": "Line Claim"
+        },
+        {
+          "id": "Contract_No",
+          "name": "Contract No",
+          "type": "Text",
+          "section": "Line Claim"
+        },
+        {
+          "id": "Claim_Amount_Gross",
+          "name": "Claim Amount Gross",
+          "type": "Number",
+          "section": "Line Claim"
+        },
+        {
+          "id": "Claim_Base",
+          "name": "Claim Base",
+          "type": "Number",
+          "section": "Line Claim"
+        },
+        {
+          "id": "Claim_Tax",
+          "name": "Claim Tax",
+          "type": "Number",
+          "section": "Line Claim"
+        },
+        {
+          "id": "Proof_Ref",
+          "name": "Proof Ref",
+          "type": "Text",
+          "section": "Line Claim"
+        },
+        {
+          "id": "Proof_Status",
+          "name": "Proof Status",
+          "type": "Select",
+          "section": "Line Claim",
+          "referredList": "PG Proof Status"
         }
-      ]
+      ],
+      "displayName": "PG Activity Line"
     },
     {
       "name": "PG Plan Change",
@@ -9959,8 +12441,9 @@
     {
       "role": "Executive",
       "model": "PG Promotion",
-      "level": "ReadOnly",
-      "scope": "all"
+      "level": "Editable",
+      "scope": "all",
+      "intent": "T2.1: the Executive role is the step actor at ACT.CXL_FIN (finance controller)"
     },
     {
       "role": "Trade Marketing",
@@ -9977,8 +12460,9 @@
     {
       "role": "Approver",
       "model": "PG Promotion Line",
-      "level": "ReadOnly",
-      "scope": "all"
+      "level": "Editable",
+      "scope": "all",
+      "intent": "T2.1: the L1 approver is a co-author and edits activity lines (design \u00a72.4 ACT.L1)"
     },
     {
       "role": "Field Merchandiser",
@@ -14318,6 +16802,13 @@
       "summary": "13 configuration dataforms, field additions on 7 dataforms, 41 new lists, 4 lists extended. P8 type changes: new field ids; the old field keeps id and type and its native column is hidden (native_hidden). No process graph changes.",
       "contract": "runs/promotion-governance/CONFIG-FLOWS.md",
       "apply": "tooling/kf/apply-rebase-t11.mjs"
+    },
+    "rebase_t21": {
+      "date": "2026-10-05",
+      "summary": "PG Promotion \u2192 PG Trade Activity (display name; id kept): \u00a72.2 fields appended (optional; UI-enforced required), the full \u00a72.4 graph (Phase 3\u20134 steps included) with field assignees, conditions, overdue twins, gotos, send-back targets, per-step permissions, Reject only at ACT.CANCELLED. PG Promotion Line \u2192 PG Activity Line fields. Not published in T2.1.",
+      "contract": "runs/promotion-governance/TRADE-ACTIVITY.md",
+      "ir": "tooling/kf/rebase-t21-ir.mjs",
+      "plan": "tooling/kf/apply-rebase-t21.mjs (offline + read-only dry run; publish is T2.5 after the retire procedure)"
     }
   },
   "workflow_meta": {
@@ -14335,7 +16826,20 @@
         "Acceptance",
         "Execution",
         "Settlement",
-        "Review"
+        "Review",
+        "Scope",
+        "Classification",
+        "Commercial Terms",
+        "Checkpoints",
+        "Approvers",
+        "Approval Record",
+        "Comments",
+        "Stage Control",
+        "Principal Approval",
+        "Cancellation",
+        "Deduction Link",
+        "Finance",
+        "Proof Acceptance"
       ],
       "PG Plan Change": [
         "Change",
@@ -14432,9 +16936,9 @@
     "conditions": [
       {
         "flow": "PG Promotion",
-        "step": "Authority Approval",
-        "condition": "Authority_Required = 1",
-        "why": "Number '=' code \u2014 the safest compiled comparison (research/13 Q6)"
+        "step": "(all PG Trade Activity steps)",
+        "condition": "see runs/promotion-governance/TRADE-ACTIVITY.md",
+        "why": "rebase T2.1: binary AND/OR, \"=\" on Selects, NOT(ISBLANK()) on every field assignee; applied with the workflow-ext function-category fix (probes P3b, P6)"
       },
       {
         "flow": "PG Plan Change",
@@ -14882,13 +17386,13 @@
         "Principal": "Editable (step actor; co-initiator by platform)",
         "Retail Partner": "Editable (step actor; co-initiator by platform)",
         "Field Merchandiser": "ReadOnly",
-        "Executive": "ReadOnly"
+        "Executive": "Editable (T2.1: the Executive role is the step actor at ACT.CXL_FIN (finance controller))"
       },
       "PG Promotion Line": {
         "flowType": "Form",
         "Trade Marketing": "Editable",
         "Commercial Finance": "ReadOnly",
-        "Approver": "ReadOnly",
+        "Approver": "Editable (T2.1: the L1 approver is a co-author and edits activity lines (design \u00a72.4 ACT.L1))",
         "Field Merchandiser": "ReadOnly",
         "Claims Analyst": "ReadOnly",
         "Executive": "ReadOnly",

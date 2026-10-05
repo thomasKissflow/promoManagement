@@ -15,6 +15,9 @@
 //                        "Function is not implemented" (Phase 3 probe Q6; see patch-comparisons.mjs); the same
 //                        PUT also re-homes NOT / ISBLANK / HAS function nodes (workflow-ext fixFunctionCategories,
 //                        rebase probes P3b/P6: as emitted they fail every submit into the step with 01088)
+//   · ext                (optional { <model id>: workflow-ext spec }) every draft PUT of that process first gets
+//                        applyExt (Field assignees, gotos, SLAs, buttons, send-back targets), so one PUT carries the
+//                        whole graph (rebase T2.1: the PG Trade Activity graph is authored engine + workflow-ext)
 //   · skipListItems      (optional Set of server list ids) PASS 1b does not re-POST items the caller already
 //                        wrote and read back (tooling/kf/apply-v1.mjs lists step); answered 208, not a write
 // Secrets: reads .env into process.env for the engine; prints nothing secret.
@@ -31,11 +34,20 @@ import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadEnv } from "./client.mjs";
 import { fixComparisonCategory } from "./patch-comparisons.mjs";
-import { fixFunctionCategories } from "./workflow-ext.mjs";
+import { fixFunctionCategories, applyExt } from "./workflow-ext.mjs";
 
 /** Both runtime fixes on a draft blob (comparison operands, function categories). Returns the nodes changed. */
 export function fixDraftNodes(blob) {
   return { comparisons: fixComparisonCategory(blob), functions: fixFunctionCategories(blob) };
+}
+/** The whole draft transform of the apply path: the workflow extensions the engine cannot author (workflow-ext
+ *  applyExt: Field assignees, gotos, step SLAs, buttons, send-back targets) for a process whose model id (the
+ *  blob's Root, generated or server id) has an entry in `ext`, then both runtime fixes. Idempotent, so the PUT of
+ *  PASS 2 and a later fixStepPerms PUT can both run it. Returns { ext: log | null, comparisons, functions }. */
+export function draftTransform(blob, ext = null) {
+  const spec = ext && blob?.Root ? ext[blob.Root] : null;
+  const log = spec ? applyExt(blob, spec) : null;
+  return { ext: log, ...fixDraftNodes(blob) };
 }
 const fixedNote = (id, n) => [n.comparisons && `${n.comparisons} comparison node(s)`, n.functions && `${n.functions} function node(s)`].filter(Boolean).map((x) => `${id}: ${x}`);
 
@@ -54,7 +66,7 @@ const { validateIR } = await import(join(ENGINE, "ir.mjs"));
 export const APP = env.KF_APP_ID;
 
 /** Engine client with the page_size fix and the app-level write guard. */
-export function guardedClient({ allowRolePut = true, blocked = [], fixComparisons = true, patched = [], skipListItems = null } = {}) {
+export function guardedClient({ allowRolePut = true, blocked = [], fixComparisons = true, patched = [], skipListItems = null, ext = null } = {}) {
   const base = clientFromEnv();
   const acc = base.acc;
   const isAppLevelWrite = (method, path) =>
@@ -68,7 +80,9 @@ export function guardedClient({ allowRolePut = true, blocked = [], fixComparison
       return Promise.resolve({ status: 599, body: { blockedBy: "apply-ir guard (app-level write)" } });
     }
     if (fixComparisons && method === "PUT" && new RegExp(`^/metadata/2/${acc}/(form|process|case)/[^/]+/draft$`).test(path) && rest[0]) {
-      patched.push(...fixedNote(path.split("/")[5], fixDraftNodes(rest[0])));
+      const t = draftTransform(rest[0], ext);
+      if (t.ext) patched.push(`${path.split("/")[5]}: workflow-ext applied`);
+      patched.push(...fixedNote(path.split("/")[5], t));
     }
     if (method === "GET" && /\/(list|explore|member|report)(\?|$|\/?\?)/.test(path) && !/page_size=/.test(path))
       path += (path.includes("?") ? "&" : "?") + "page_size=200&page_number=1";
@@ -77,7 +91,11 @@ export function guardedClient({ allowRolePut = true, blocked = [], fixComparison
   // base.putDraft/publish/createFlow close over the engine's INNER call, so the draft PUT of PASS 2 must be
   // intercepted here, not in call()
   const putDraft = (type, id, blob) => {
-    if (fixComparisons && blob) patched.push(...fixedNote(id, fixDraftNodes(blob)));
+    if (fixComparisons && blob) {
+      const t = draftTransform(blob, ext);
+      if (t.ext) patched.push(`${id}: workflow-ext applied`);
+      patched.push(...fixedNote(id, t));
+    }
     return base.putDraft(type, id, blob);
   };
   // PASS 1b calls base.putListItems (its own inner call), so a caller-written list is skipped here
@@ -89,7 +107,7 @@ export function guardedClient({ allowRolePut = true, blocked = [], fixComparison
 }
 
 /** Validate + apply `ir` into APP. Returns the engine report plus `blocked` (guarded calls). */
-export async function applyInto(ir, { stateDir, allowRolePut = true, checkOnly = false, ignore = ["NO_WORKFLOW"], skipListItems = null } = {}) {
+export async function applyInto(ir, { stateDir, allowRolePut = true, checkOnly = false, ignore = ["NO_WORKFLOW"], skipListItems = null, ext = null } = {}) {
   if (!stateDir) throw new Error("stateDir is required (holds apply-state.json + id-map.json)");
   if (ir.app?.id && ir.app.id !== APP) throw new Error(`IR app id ${ir.app.id} is not the .env app ${APP}`);
   ir = normalizeIR({ ...ir, app: { ...(ir.app || {}), id: APP } });
@@ -103,7 +121,7 @@ export async function applyInto(ir, { stateDir, allowRolePut = true, checkOnly =
   const prior = existsSync(idMapFile) ? JSON.parse(readFileSync(idMapFile, "utf8")) : { app: APP, genToServer: {} };
   if (prior.app && prior.app !== APP) throw new Error(`id-map points at ${prior.app}, expected ${APP}`);
   const blocked = [], patched = [];
-  const client = guardedClient({ allowRolePut, blocked, patched, skipListItems });
+  const client = guardedClient({ allowRolePut, blocked, patched, skipListItems, ext });
   const rep = await applyIR(ir, { client, stateFile: join(stateDir, "apply-state.json"), aiPages: false, pageMode: "none", reuse: { appId: APP, genToServer: prior.genToServer || {} }, prodFirst: false });
   rep.blocked = blocked;
   rep.comparisonsPatched = patched;

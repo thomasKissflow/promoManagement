@@ -9,6 +9,8 @@
 //   node tooling/kf/apply-rebase-t11.mjs --apply     write, then read everything back
 //   options  --base-ref <git ref> the IR that is live (default 491a9fb, the commit before T1.1)
 //            --gap <ms> request spacing, every request of the process (default 2000, never below 1500)
+//            --next-ref <git ref> read the IR to apply from git instead of the working file (T1.1 is applied: its IR is
+//                       1da05b4; since rebase T2.1 the working file also changes PG Promotion, which this runner refuses)
 //
 // Gates (offline, before any write; any failure aborts with nothing written):
 //   • roles unchanged; every live flow still in the IR with the same flow type/workflow; every live field unchanged
@@ -47,6 +49,7 @@ const MODE = args.includes("--apply") ? "apply" : "dry-run";
 const OFFLINE = args.includes("--offline");
 if (OFFLINE && MODE === "apply") { console.error("--offline is for the dry run only"); process.exit(2); }
 const BASE_REF = flag("--base-ref") || "491a9fb";
+const NEXT_REF = flag("--next-ref");
 const IR_PATH = resolve(join(ROOT, "runs/promotion-governance/app-spec.json"));
 const STATE = resolve(join(ROOT, "runs/promotion-governance/apply-state"));
 const REPORT = resolve(join(ROOT, "runs/promotion-governance/apply-rebase-t11-report.json"));
@@ -294,7 +297,7 @@ async function auditMembers(targets) {
 }
 
 async function main() {
-  const next = JSON.parse(readFileSync(IR_PATH, "utf8"));
+  const next = NEXT_REF ? JSON.parse(execFileSync("git", ["show", `${NEXT_REF}:runs/promotion-governance/app-spec.json`], { cwd: ROOT, maxBuffer: 64 << 20 }).toString()) : JSON.parse(readFileSync(IR_PATH, "utf8"));
   const base = JSON.parse(execFileSync("git", ["show", `${BASE_REF}:runs/promotion-governance/app-spec.json`], { cwd: ROOT, maxBuffer: 64 << 20 }).toString());
   const report = { mode: MODE + (OFFLINE ? " (offline)" : ""), startedAt: new Date().toISOString(), app: EXPECTED_APP, baseRef: BASE_REF, gap: GAP_MS, ok: false, steps: {} };
   const save = () => { report.finishedAt = new Date().toISOString(); report.pacing = pacing; if (MODE === "apply") writeFileSync(REPORT, JSON.stringify(report, null, 1) + "\n"); };

@@ -67,3 +67,24 @@ test("function categories: NOT/ISBLANK on a User field, HAS on a Multiselect get
   assert.equal(fixFunctionCategories(l), 2);
   assert.ok(vals(l).filter((n) => n.Value === "HAS").every((n) => n.Category === "StringList"));
 });
+
+test("send-back targets: the stored shape (Permission IsSendbackEnabled + SendBackActivity → target, target back-ref); Hidden; idempotent", async () => {
+  const { setSendBack } = await import("./workflow-ext.mjs");
+  const b = blobs()[R.perms];
+  setSendBack(b, { "Approval level 2": ["Approval level 1", "Request"], "Post approval": "Hidden" });
+  const once = structuredClone(b);
+  setSendBack(b, { "Approval level 2": ["Approval level 1", "Request"], "Post approval": "Hidden" });
+  assert.deepEqual(b, once, "a second pass changes nothing");
+  const col = vals(b).find((c) => c.Kind === "Column" && c.Type === "Button" && c.Name === "Send back");
+  const perms = col["Column::Permission"].map((p) => b[p]);
+  const l2 = perms.find((p) => b[p.Activity].Name === "Approval level 2");
+  assert.equal(l2.IsSendbackEnabled, true);
+  assert.equal(l2.Permission, undefined);
+  const targets = l2["Permission::SendBackActivity"].map((s) => b[s]);
+  assert.deepEqual(targets.map((s) => [s.Kind, s.Name, s.Permission === l2.Id]).sort(), [["SendBackActivity", "Approval level 1", true], ["SendBackActivity", "Request", true]]);
+  for (const s of targets) assert.ok(b[s.Activity]["Activity::SendBackActivity"].includes(s.Id));
+  assert.equal(perms.find((p) => b[p.Activity].Name === "Post approval").Permission, "Hidden");
+  setSendBack(b, { "Approval level 2": null });
+  assert.ok(!vals(b).some((x) => x.Kind === "SendBackActivity"), "null restores the default and drops the targets");
+  assert.ok(!act(b, "Request")["Activity::SendBackActivity"]?.length);
+});

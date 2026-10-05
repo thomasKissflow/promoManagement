@@ -65,7 +65,9 @@ test("the engine validates the IR with no errors", () => {
 });
 
 test("the T1.1 runner's offline plan passes (gates, base = live manifest, append-only diff, subset = full build)", () => {
-  const out = execFileSync("node", [join(HERE, "apply-rebase-t11.mjs"), "--offline"], { cwd: ROOT, encoding: "utf8" });
+  // pinned to the T1.1 IR (1da05b4): since rebase T2.1 the working app-spec.json also reshapes PG Promotion, which the
+  // T1.1 runner rightly refuses; T2.1 has its own runner (apply-rebase-t21.mjs, rebase-t21.test.mjs)
+  const out = execFileSync("node", [join(HERE, "apply-rebase-t11.mjs"), "--offline", "--next-ref", "1da05b4"], { cwd: ROOT, encoding: "utf8" });
   assert.match(out, /IR gates: 0 problem\(s\); 13 new flow\(s\)/);
   assert.match(out, /blobs equal to the full build: yes/);
   assert.match(out, /offline plan OK/);
