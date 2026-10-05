@@ -16,8 +16,8 @@ export const RECORD_ROUTES: Record<LinkedKind, Partial<Record<RoleKey, string>>>
   review: { trade: "reviews" },
   /** A plan in progress, keyed by the promotion's id (2E: Trade Marketing's builder under New promotion). */
   draft: { trade: "new" },
-  /** A promotion at an approval step, keyed by its id (2E, Act 7): the funds step and the authority step. */
-  decision: { finance: "approvals", approver: "decisions" },
+  /** An activity at an approval step, keyed by its id (Act 7): funds review, the levels, and the principal's approval. */
+  decision: { finance: "approvals", approver: "decisions", principal: "approvals" },
   /** The e-invoice style credit note, keyed by its id (Phase 9 lite): the analyst's Settlements, the partner's Credit notes, the ERP queue. */
   creditNote: { claims: "settlements", retail: "credit-notes", admin: "integrations" },
   /** A support envelope's record, keyed by its id: Commercial Finance's Envelopes directory (2E). */

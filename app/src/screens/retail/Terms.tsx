@@ -20,6 +20,7 @@ import { Loaded } from "../shared/Loaded";
 import { partnerWindows, type PartnerWindow } from "../shared/readiness.logic";
 import { SavedNote } from "../shared/SavedNote";
 import { ScreenHeader } from "../shared/ScreenHeader";
+import { SpineNote } from "../shared/SpineNote";
 import { TermsDocument } from "../shared/TermsDocument";
 import { partnerTermsView, TERMS_KEYS, type PartnerTermsView, type TermsDocument as Doc } from "../shared/terms.logic";
 import { useWrite } from "../shared/useWrite";
@@ -126,6 +127,7 @@ function Selected({ doc, windows }: { doc: Doc; windows: PartnerWindow[] }) {
     <div className="space-y-4">
       {doc.status === "sent" && <AcceptForm key={doc.reference} doc={doc} />}
       {doc.status === "accepted" && <Accepted doc={doc} window={windows.find((x) => x.promotionId === doc.promotion.id)} />}
+      <SpineNote promotionId={doc.promotion.id} role="retail" />
       <TermsDocument doc={doc} />
     </div>
   );

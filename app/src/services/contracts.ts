@@ -290,8 +290,12 @@ export interface TradeActivitiesApi {
   escalate(id: string, input: { by: Actor; early?: boolean }): Promise<TradeActivity>;
   /** The principal approves (on to Approved) or disputes with a reason (back to the initiator, ACT.PRINCIPAL_RET). */
   principalDecide(id: string, input: { byPersonId: string; decision: "approve" | "dispute"; reason?: string | null }): Promise<TradeActivity>;
-  /** At ACT.APPROVED: the agreement is issued and the activity goes on (acceptance, readiness, hold or execution). */
-  confirm(id: string, input: { byPersonId: string; activityStatus?: ActivityStatusFlag; holdReason?: string | null }): Promise<TradeActivity>;
+  /**
+   * At ACT.APPROVED: the agreement is issued and the activity goes on (acceptance, readiness, hold or execution).
+   * `agent` names the agent that made the move in this person's session (the Deadline Shepherd's start-date confirm):
+   * the activity entry is the agent's; the step is still held by the person.
+   */
+  confirm(id: string, input: { byPersonId: string; activityStatus?: ActivityStatusFlag; holdReason?: string | null; agent?: AgentKey }): Promise<TradeActivity>;
   /** The customer holds the activity (Activity_Status On Hold By Customer); it waits at ACT.HOLD instead of executing. */
   hold(id: string, input: { byPersonId: string; reason: string }): Promise<TradeActivity>;
   /** Lifts the customer hold; at ACT.HOLD the activity goes on to execution. */

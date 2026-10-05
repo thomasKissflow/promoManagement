@@ -100,6 +100,7 @@ export const ROLES: Record<RoleKey, RoleMeta> = {
     key: "principal", label: "Principal", person: "Daniel Brooks", title: "Regional Trade Lead", org: "Halden Beverages", side: "external", device: "desktop", landing: "overview",
     nav: [
       p("overview", "Overview", HandCoins, "command", "story"),
+      p("approvals", "Approvals", Stamp, "queue", "story"),
       p("envelope-requests", "Envelope requests", Landmark, "queue", "depth"),
       p("promotions", "Promotions", CalendarRange, "calendar", "depth"),
       p("claim-packs", "Claim packs", Package, "queue", "story"),

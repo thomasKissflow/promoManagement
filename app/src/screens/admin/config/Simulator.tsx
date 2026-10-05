@@ -60,7 +60,7 @@ function LevelCard({ l }: { l: LevelRouting }) {
   );
 }
 
-/** "Who would approve this?" (design v2 §3.3): the routing engine on a scope built from the masters, as submit will run it once Phase 2 switches promotions to these rules. */
+/** "Who would approve this?" (design v2 §3.3): the routing engine on a scope built from the masters, as submit runs it for a trade activity. */
 export function Simulator({ w, asOf }: { w: HubSlice; asOf: string }) {
   const base = useId();
   const [form, setForm] = useState<SimForm>(() => defaultSimForm(w, asOf));

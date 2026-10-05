@@ -63,6 +63,16 @@ function Stepper({ v, current }: { v: BuilderView; current: StepKey }) {
   );
 }
 
+/** The route in one row: how many levels, and who decides first (blocked when routing finds nobody). */
+function activityRouteRow(v: BuilderView): { label: string; value: string; note: string; tone?: "attention" | "critical" | "proof"; step: StepKey } {
+  const r = v.review.activity?.route;
+  if (r === undefined) return { label: "Approval route", value: "", note: "", step: "review" };
+  const levels = r.steps.filter((s) => /^l\d$/.test(s.key));
+  if (r.blocked) return { label: "Approval route", value: "Blocked", note: "No approver for a required level", tone: "critical", step: "review" };
+  const parts = [r.steps.some((s) => s.key === "funds") ? "Funds" : null, `${levels.length} ${levels.length === 1 ? "level" : "levels"}`, r.steps.some((s) => s.key === "principal") ? "principal" : null].filter((x) => x !== null);
+  return { label: "Approval route", value: parts.join(" · "), note: levels.map((s) => s.who).join(", ") || "No level runs", step: "review" };
+}
+
 /** The sticky summary rail (EXPERIENCE §4.3): spend, envelope %, the forecast and the route, all live. */
 function SummaryRail({ v }: { v: BuilderView }) {
   const rows: Array<{ label: string; value: string; note: string; tone?: "attention" | "critical" | "proof"; step: StepKey }> = [
@@ -77,7 +87,7 @@ function SummaryRail({ v }: { v: BuilderView }) {
       tone: v.review.submitted ? "proof" : v.review.blocking > 0 ? "attention" : "proof",
       step: "review"
     },
-    { label: "Approval route", value: v.review.authority.approverTitle ?? "Funds step only", note: v.review.authority.next === "authority" ? `Funds, then level ${v.review.authority.requiredLevel}` : "Funds approval only", step: "review" }
+    v.review.activity !== null ? activityRouteRow(v) : { label: "Approval route", value: v.review.authority.approverTitle ?? "Funds step only", note: v.review.authority.next === "authority" ? `Funds, then level ${v.review.authority.requiredLevel}` : "Funds approval only", step: "review" }
   ];
   const tone = { attention: "text-attention-ink", critical: "text-critical-ink", proof: "text-proof" } as const;
   return (
@@ -166,7 +176,7 @@ function Body({ v, asOf }: { v: BuilderView; asOf: string }) {
 }
 
 const BUILDER_STEP_TITLE: Record<StepKey, string> = {
-  proposal: "Step 1 of 6: Proposal",
+  proposal: "Step 1 of 6: Activity",
   scope: "Step 2 of 6: Scope",
   lines: "Step 3 of 6: Mechanics & lines",
   forecast: "Step 4 of 6: Forecast & P&L",
@@ -177,7 +187,7 @@ const BUILDER_STEP_TITLE: Record<StepKey, string> = {
 function BuilderFor({ id }: { id: string }) {
   const slice = useWorldSlice(BUILDER_KEYS);
   const asOf = useAsOf();
-  const view = useMemo(() => (slice.data === undefined ? undefined : { v: builderView(slice.data, id, asOf) }), [slice.data, id, asOf]);
+  const view = useMemo(() => (slice.data === undefined ? undefined : { v: builderView(slice.data, id, asOf, ROLE_PERSON.trade) }), [slice.data, id, asOf]);
   return (
     <Loaded slice={{ ...slice, data: view }} label="This plan" skeleton={<PageSkeleton />}>
       {({ v }) =>

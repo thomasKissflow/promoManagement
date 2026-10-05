@@ -43,9 +43,9 @@ test("the preset switcher shows what changes before switching, then switches wit
   await expect(diff.getByRole("row", { name: /Co-funded 60%, AED 250,000/ })).toContainText("L2 Required");
   await expect(diff.getByRole("row", { name: /Co-funded 60%, AED 250,000/ })).toContainText("Funds review");
   await expect(diff.getByRole("row", { name: /When no approver is found/ })).toContainText("Block submit");
-  // Phase 1 honesty: the hub says promotions still route on the Authority matrix, and the switch takes effect in Phase 2.
+  // Since Phase 2 trade activities route on these rules: the switch applies at the next submit (routing is frozen at submit).
   await expect(page.getByRole("main").getByRole("link", { name: "Authority matrix" })).toBeVisible();
-  await expect(diff.getByText("Takes effect in Phase 2")).toBeVisible();
+  await expect(diff.getByText("Applies at the next submit")).toBeVisible();
 
   // Reference changes both controls too.
   await page.getByRole("radio", { name: "Reference", exact: true }).click();

@@ -286,8 +286,9 @@ export function tradeActivityWrites(s: WriteStore): Omit<TradeActivitiesApi, "li
         ta.holdReason = status === "on_hold_by_customer" ? reason : null;
         const next = stageAfter(p, "ACT.APPROVED") ?? "ACT.EXEC";
         enterStage(p, next, s.nowIso(), graceDays(w));
-        notify(w, "activity_approved", p, { actorName: nameOf(w, input.byPersonId) });
-        log(w, s.nowIso(), human(input.byPersonId), "activity.confirmed", { kind: "promotion", id }, `Issued the agreement for ${p.name}; now at ${stageLabel(w, next)}`, ta.holdReason);
+        const by: Actor = input.agent === undefined ? human(input.byPersonId) : { kind: "agent", agent: input.agent };
+        notify(w, "activity_approved", p, { actorName: actorName(w, by) });
+        log(w, s.nowIso(), by, "activity.confirmed", { kind: "promotion", id }, `Issued the agreement for ${p.name}${input.agent === undefined ? "" : ` for ${nameOf(w, input.byPersonId)}`}; now at ${stageLabel(w, next)}`, ta.holdReason);
         return done(p);
       }),
 

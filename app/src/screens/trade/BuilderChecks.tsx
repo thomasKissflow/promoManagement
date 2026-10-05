@@ -18,6 +18,7 @@ import { Panel } from "@/ui/Panel";
 import { StatusChip } from "@/ui/StatusChip";
 import { EnvelopeBar } from "@/ui/signature/EnvelopeBar";
 import { AgentChip, RulesChip } from "@/ui/signature/Chips";
+import { ActingAsNote, RouteList } from "../shared/ActivityParts";
 import { recordHref } from "../shared/links";
 import { ForecastNote, GuardianNote } from "../shared/LiveNotes";
 import { SavedNote } from "../shared/SavedNote";
@@ -359,7 +360,8 @@ function Fixes({ v, today }: { v: BuilderView; today: string }) {
   const write = useDraftWrite(v);
   const { patch, errors } = fixPatch(v, form, today);
   if (!v.editable) return null;
-  if (r.targets.length === 0 && !r.agreementMissing && !r.commitmentMissing) return write.saved !== null ? <SavedNote saved={write.saved} error={null} /> : null;
+  const retag = r.activity?.retag ?? [];
+  if (r.targets.length === 0 && !r.agreementMissing && !r.commitmentMissing && retag.length === 0) return write.saved !== null ? <SavedNote saved={write.saved} error={null} /> : null;
   const banner = bannerOf(v.partnerName);
   return (
     <Panel title="Fix in place">
@@ -391,6 +393,18 @@ function Fixes({ v, today }: { v: BuilderView; today: string }) {
             </div>
           </fieldset>
         )}
+        {retag.length > 0 && (
+          <section aria-label="Brands on the lines" className="space-y-1">
+            <h3 className="font-medium">Brands on the lines</h3>
+            <ul className="space-y-1">
+              {retag.map((x) => (
+                <li key={x.lineId}>
+                  Line {x.lineNo} carries {x.brandName}, another principal&apos;s brand. Saving the fixes re-tags it with {x.toBrandName}.
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         {r.agreementMissing && (
           <div className="space-y-1">
             <label htmlFor={ids.agreed} className="block font-medium">
@@ -419,8 +433,37 @@ function Fixes({ v, today }: { v: BuilderView; today: string }) {
   );
 }
 
+function ActivityRoute({ v }: { v: BuilderView }) {
+  const a = v.review.activity;
+  if (a === null) return null;
+  const preview = a.route.source === "preview";
+  return (
+    <Panel title={preview ? "Who will approve" : "Where it is now"} actions={<RulesChip label={`Routing engine${a.route.preset !== "" ? ` · ${a.route.preset}` : ""}`} />}>
+      <div className="space-y-3">
+        {preview && <p className="text-sm text-muted">Routed live from the approval rules and the approver directory, as if you submitted now. Submit freezes it as the routing of record; every approval re-checks it.</p>}
+        {a.route.blocked && (
+          <div role="alert" className="rounded-panel border border-critical/40 bg-critical-soft p-3 text-sm text-critical-ink">
+            <p className="font-medium">Routing blocks the submit</p>
+            {a.route.blockReasons.map((x) => (
+              <p key={x}>{x}</p>
+            ))}
+            <p className="mt-1 text-xs">Admin is alerted at submit; a directory row or a fallback position in Configuration fixes it.</p>
+          </div>
+        )}
+        <RouteList route={a.route} />
+        {a.route.warnings.map((x) => (
+          <p key={x} className="text-xs text-attention-ink">
+            {x}
+          </p>
+        ))}
+      </div>
+    </Panel>
+  );
+}
+
 function Route({ v }: { v: BuilderView }) {
   const r = v.review;
+  if (r.activity !== null) return <ActivityRoute v={v} />;
   return (
     <Panel title={r.submitted ? "Where it is now" : "What happens when you submit"} actions={<RulesChip label="Authority matrix" />}>
       <ol aria-label="Approval route" className="space-y-0">
@@ -457,9 +500,66 @@ function Route({ v }: { v: BuilderView }) {
   );
 }
 
+/** Submit on the new spine: routing runs in this session, fills the approver fields and freezes the routing of record. */
+function ActivitySubmit({ v }: { v: BuilderView }) {
+  const r = v.review;
+  const a = r.activity;
+  const write = useWrite((s, byPersonId: string) => s.tradeActivities.submit(v.promotion.id, { byPersonId }));
+  const raise = useWrite((s, _: void) => s.config.logNotifications(v.review.activity?.blockedNotices ?? [], actorFor("trade")));
+  if (a === null) return null;
+  const route = a.route;
+  if (r.submitted) {
+    const now = route.steps.find((s) => s.state === "current");
+    const after = route.steps.filter((s) => s.state === "next" && s.key !== "approved");
+    return (
+      <section aria-label="Submitted" className="space-y-2 rounded-panel border border-proof/30 bg-proof-soft p-4 text-sm">
+        <p className="flex items-center gap-2 text-md font-semibold text-proof">
+          <CircleCheck className="size-5" aria-hidden /> Sent to {now?.label.toLowerCase() ?? "approval"}
+        </p>
+        <p>
+          {v.promotion.name} is routed at {formatAed(v.promotion.plannedSpend)}, committed to {v.envelopeName}. {now !== undefined ? `${now.who} decides ${now.label.toLowerCase()}` : ""}
+          {after.length > 0 ? `, then ${after.map((s) => `${s.who} (${s.label === "Principal approval" ? `principal approval for ${s.role}` : s.role})`).join(", ")}` : ""}.
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <ButtonLink to={promotionLink(v.promotion.id)}>Open in Promotion 360</ButtonLink>
+          <SavedNote saved={write.saved} error={null} />
+        </div>
+      </section>
+    );
+  }
+  const first = route.steps.find((s) => s.key !== "submit");
+  return (
+    <section aria-label="Submit" className="space-y-2 rounded-panel border border-border p-4">
+      <ActingAsNote acting={a.acting} />
+      <div className="flex flex-wrap items-center gap-3">
+        <Button variant="primary" icon={<Send aria-hidden />} disabled={!r.canSubmit || !v.editable || a.acting === null} loading={write.pending} onClick={() => a.acting !== null && void write.run(a.acting.personId).catch(() => undefined)}>
+          Submit · {formatAed(v.promotion.plannedSpend)}
+        </Button>
+        <SavedNote saved={write.saved} error={write.error} />
+      </div>
+      <p className="text-sm text-muted">
+        {route.blocked
+          ? "Routing blocks the submit: no approver is found for a required level."
+          : r.canSubmit
+            ? `Submitting commits ${formatAed(v.promotion.plannedSpend)} to ${v.envelopeName} and sends it to ${first?.label.toLowerCase() ?? "approval"} (${first?.who ?? ""}).`
+            : `Fix the ${r.blocking} blocking ${r.blocking === 1 ? "issue" : "issues"} first: the bounce check says it would be sent back.`}
+      </p>
+      {route.blocked && a.blockedNotices.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" disabled={raise.saved !== null} loading={raise.pending} onClick={() => void raise.run(undefined).catch(() => undefined)}>
+            Alert Admin to the routing gap
+          </Button>
+          <SavedNote saved={raise.saved} error={raise.error} />
+        </div>
+      )}
+    </section>
+  );
+}
+
 function Submit({ v }: { v: BuilderView }) {
   const r = v.review;
   const write = useWrite((s, _: void) => s.promotions.submit(v.promotion.id, actorFor("trade")));
+  if (r.activity !== null) return <ActivitySubmit v={v} />;
   if (r.submitted) {
     const funds = r.route.find((s) => s.key === "funds");
     const authority = r.route.find((s) => s.key === "authority");

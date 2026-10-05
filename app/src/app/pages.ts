@@ -9,6 +9,7 @@ const Reviews = lazy(() => import("@/screens/trade/Reviews"));
 const Builder = lazy(() => import("@/screens/trade/Builder"));
 const Approvals = lazy(() => import("@/screens/finance/Approvals"));
 const Decisions = lazy(() => import("@/screens/approver/Decisions"));
+const PrincipalApprovals = lazy(() => import("@/screens/principal/Approvals"));
 const RetailTerms = lazy(() => import("@/screens/retail/Terms"));
 const RetailReadiness = lazy(() => import("@/screens/retail/Readiness"));
 const FieldCapture = lazy(() => import("@/screens/field/Capture"));
@@ -30,6 +31,7 @@ export const PAGES: Record<string, LazyExoticComponent<ComponentType>> = {
   "retail/claims": lazy(() => import("@/screens/retail/Claims")),
   "claims/claim-packs": ClaimPacks,
   "principal/overview": lazy(() => import("@/screens/principal/Overview")),
+  "principal/approvals": PrincipalApprovals,
   "principal/envelope-requests": lazy(() => import("@/screens/principal/EnvelopeRequests")),
   "principal/promotions": lazy(() => import("@/screens/principal/Promotions")),
   "principal/statements": lazy(() => import("@/screens/principal/Statements")),
@@ -98,6 +100,7 @@ export const RECORD_PAGES: Record<string, LazyExoticComponent<ComponentType<{ id
   "approver/portfolio": Promotion360,
   "finance/approvals": Approvals,
   "approver/decisions": Decisions,
+  "principal/approvals": PrincipalApprovals,
   "field/capture": FieldCapture,
   "claims/settlements": CreditNoteRecord,
   "retail/credit-notes": CreditNoteRecord,

@@ -7,7 +7,7 @@
 // line to the Settler in the same run (I-2), so the value limit, the confidence floor and the evidence gate stay in one
 // place. The AI agents draft (a claim pack, a promotion) and never submit; their AI text is written live when the record is opened (Phase 7).
 import {
-  budgetGuardian, capturedInWindow, claimIntakeDecision, deadlineShepherd, defaultAgentPolicy, envelopeWithPlan, evidenceChaser, exceptionQueue, exceptionRecheck, isVerified,
+  activityNotices, budgetGuardian, capturedInWindow, claimIntakeDecision, deadlineShepherd, isTradeActivity, shepherdApprovalSla, shepherdStartConfirm, stageAssignees, defaultAgentPolicy, envelopeWithPlan, evidenceChaser, exceptionQueue, exceptionRecheck, isVerified,
   lineAnomalies, matchClaimLine, POLICY_DEFAULTS, reallocationCandidates, settleOrEscalate, thresholdsFromPolicy, undecidedAmount, type SettlerDecision
 } from "@/domain/engines";
 import { AGENTS, type Actor, type AgentKey, type AgentPolicy, type AgentRun, type ClaimLine, type Id, type Promotion, type World } from "@/domain/types";
@@ -37,10 +37,12 @@ export interface AgentRunReport {
 /** "Run all": the order a real event chain takes (read, settle, re-check, report, plan, guard, chase, shepherd). */
 export const RUN_ORDER: readonly AgentKey[] = ["claim_intake", "straight_through_settler", "exception_worker", "principal_reporter", "next_cycle_planner", "budget_guardian", "evidence_chaser", "deadline_shepherd"];
 
-const STATIC_KEYS = ["sellOut", "erpInvoices", "mechanics", "stores", "people", "retailPartners", "brands", "skus", "categories"] as const;
+const STATIC_KEYS = ["sellOut", "erpInvoices", "mechanics", "stores", "people", "retailPartners", "brands", "skus", "categories", "principals"] as const;
 const DYNAMIC_KEYS = [
   "promotions", "promotionLines", "evidence", "claims", "claimLines", "policies", "agentPolicies", "agentRuns", "matchResults", "settlements", "claimPacks",
-  "storeVisits", "storeReadiness", "supportEnvelopes", "scorecards", "nextCycleRecommendations", "disputes", "activity"
+  "storeVisits", "storeReadiness", "supportEnvelopes", "scorecards", "nextCycleRecommendations", "disputes", "activity",
+  // The Deadline Shepherd's approval SLA and its notices (rebase T2.4).
+  "policySettings", "notificationRules", "stageMap"
 ] as const;
 type RuntimeWorld = Pick<World, (typeof STATIC_KEYS)[number] | (typeof DYNAMIC_KEYS)[number]>;
 
@@ -409,6 +411,54 @@ async function shepherdSweep(r: Run): Promise<void> {
     const { isNew } = await log(r, { agent: "deadline_shepherd", decision: d, partnerId: p?.partnerId ?? "", readinessIds });
     if (isNew) bump(r, d.action === "lock" ? "locked" : d.action === "remind" ? "reminded" : "listed");
   }
+  await approvalSlaSweep(r, policy);
+  await startConfirmSweep(r, policy);
+}
+
+const stageName = (r: Run, code: string) => r.w.stageMap.find((x) => x.stageCode === code)?.label ?? code;
+
+/**
+ * The approval SLA (design v2 §2.4, P4): a level past its deadline is submitted into its overdue twin in this session
+ * (the presenter holds every step in the demo, F2). Where the session cannot move it, the escalation is notified
+ * instead (soft escalation) and the item stays where it is. One run per level and outcome.
+ */
+async function approvalSlaSweep(r: Run, policy: AgentPolicy): Promise<void> {
+  for (const p of r.w.promotions.filter(isTradeActivity)) {
+    const d = shepherdApprovalSla(p, r.w.policySettings, r.asOf, policy);
+    if (d.action !== "escalate") continue;
+    r.checked += 1;
+    let mode: "moved" | "soft" = "moved";
+    let stage = "";
+    let notified = 0;
+    try {
+      const moved = await r.s.tradeActivities.escalate(p.id, { by: agentActor("deadline_shepherd") });
+      stage = stageName(r, moved.tradeActivity.stageCode);
+      notified = activityNotices(r.w, "escalated", moved, { at: r.asOf, level: d.level }).length;
+    } catch {
+      mode = "soft";
+      const entries = activityNotices(r.w, "escalated", p, { at: r.asOf, actorName: AGENTS.deadline_shepherd.name, level: d.level, amountText: formatAed(p.plannedSpend) });
+      if (entries.length > 0) await r.s.config.logNotifications(entries, agentActor("deadline_shepherd"));
+      stage = stageName(r, p.tradeActivity.stageCode);
+      notified = entries.length;
+    }
+    await refresh(r);
+    const { isNew } = await log(r, { agent: "deadline_shepherd", move: "approval_sla", decision: d, mode, notified, stage });
+    if (isNew) bump(r, mode === "moved" ? "slaMoved" : "slaSoft");
+  }
+}
+
+/** The start-date confirmation (design v2 §2.4): at Approved on the start date, confirmed in progress for the step's holder. */
+async function startConfirmSweep(r: Run, policy: AgentPolicy): Promise<void> {
+  for (const p of r.w.promotions.filter(isTradeActivity)) {
+    const d = shepherdStartConfirm(p, r.asOf, policy);
+    if (d.action !== "confirm") continue;
+    r.checked += 1;
+    const holder = stageAssignees(p, r.w).personIds[0] ?? p.ownerId;
+    const moved = await r.s.tradeActivities.confirm(p.id, { byPersonId: holder, activityStatus: "confirmed_in_progress", agent: "deadline_shepherd" });
+    await refresh(r);
+    const { isNew } = await log(r, { agent: "deadline_shepherd", move: "start_confirm", decision: d, stage: stageName(r, moved.tradeActivity.stageCode), asPerson: r.w.people.find((x) => x.id === holder)?.name ?? holder });
+    if (isNew) bump(r, "confirmed");
+  }
 }
 
 // ── Entry points ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -433,7 +483,7 @@ const CHECKED_NOUN: Record<AgentKey, [string, string]> = {
   next_cycle_planner: ["closed review", "closed reviews"],
   budget_guardian: ["plan in progress", "plans in progress"],
   evidence_chaser: ["promotion in market", "promotions in market"],
-  deadline_shepherd: ["open readiness window", "open readiness windows"]
+  deadline_shepherd: ["deadline", "deadlines"]
 };
 
 function summarise(r: Run): string {
@@ -451,6 +501,9 @@ function summarise(r: Run): string {
   if (n.reminded) did.push(`sent ${plural(n.reminded, "reminder", "reminders")}`);
   if (n.listed) did.push(`listed non-responders on ${plural(n.listed, "window", "windows")}`);
   if (n.locked) did.push(`locked ${plural(n.locked, "window", "windows")}`);
+  if (n.slaMoved) did.push(`moved ${plural(n.slaMoved, "overdue approval", "overdue approvals")} into the overdue step`);
+  if (n.slaSoft) did.push(`notified the escalation on ${plural(n.slaSoft, "overdue approval", "overdue approvals")}`);
+  if (n.confirmed) did.push(`confirmed ${plural(n.confirmed, "activity", "activities")} at the start date`);
   if (n.escalated) did.push(`escalated ${n.escalated}`);
   const checked = `Checked ${plural(r.checked, one, many)}`;
   const already = n.alreadyEscalated ? `; ${plural(n.alreadyEscalated, "is", "are")} already with the Claims Analyst` : "";

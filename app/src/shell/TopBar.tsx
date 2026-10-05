@@ -5,6 +5,7 @@ import { StatusChip } from "@/ui/StatusChip";
 import { AgentsIndicator } from "./AgentsIndicator";
 import { RehearsalChip } from "./DataSourceSwitch";
 import { GuideButton } from "./GuideButton";
+import { NoticesIndicator } from "./NoticesIndicator";
 
 export function TopBar({ meta, page, askOpen, onToggleAsk, onOpenSearch }: { meta: RoleMeta; page: NavPage; askOpen: boolean; onToggleAsk: () => void; onOpenSearch: () => void }) {
   return (
@@ -20,6 +21,7 @@ export function TopBar({ meta, page, askOpen, onToggleAsk, onOpenSearch }: { met
           <span className="sr-only sm:hidden">Search</span>
           <kbd className="hidden rounded-[4px] border border-border px-1 font-mono text-[11px] sm:inline">⌘K</kbd>
         </button>
+        <NoticesIndicator />
         <AgentsIndicator />
         <button id="ask-trigger" type="button" onClick={onToggleAsk} aria-pressed={askOpen} className={cn("inline-flex h-7 items-center gap-1.5 rounded-control border border-ai-border px-2.5 text-sm font-medium text-ai hover:bg-ai-soft", askOpen && "bg-ai-soft")}>
           Ask

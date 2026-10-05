@@ -23,6 +23,7 @@ import { bannerOf, type BuilderView, type LineRow, type MechanicGroup } from "./
 import { applyLineEdits, editSummary, proposalForm, proposalPatch, type LineEdits, type ProposalForm } from "./builderForms.logic";
 import { formatCases } from "./reviews.logic";
 import { PlannerRationale } from "../shared/PlannerRationale";
+import { ActivityPanel, LumpSumLine } from "./BuilderActivity";
 
 export const field = "h-11 w-full rounded-control border border-border bg-bg px-2.5 text-sm disabled:bg-surface disabled:text-muted sm:h-9";
 const cell = "h-8 w-24 rounded-control border border-border bg-bg px-2 text-end text-sm tabular-nums disabled:bg-surface";
@@ -69,7 +70,18 @@ function Parties({ v }: { v: BuilderView }) {
   const agreed = v.proposal.agreedAt;
   const status = { distributor: "Proposes and owns the plan", principal: `Funds it from ${v.envelopeName}`, retail: v.proposal.partnerCommitment !== null ? `Committed: ${v.proposal.partnerCommitment}` : "Slots not committed yet" } as const;
   return (
-    <Panel title="Three parties" actions={agreed !== null ? <StatusChip tone="proof" icon={<Check aria-hidden />}>Agreed {formatDate(agreed)}</StatusChip> : <StatusChip tone="attention">Not agreed yet</StatusChip>}>
+    <Panel
+      title="Three parties"
+      actions={
+        agreed !== null ? (
+          <StatusChip tone="proof" icon={<Check aria-hidden />}>Agreed {formatDate(agreed)}</StatusChip>
+        ) : v.activity !== null && !v.activity.prePlan ? (
+          <StatusChip>Principal approves after the levels</StatusChip>
+        ) : (
+          <StatusChip tone="attention">Not agreed yet</StatusChip>
+        )
+      }
+    >
       <ul className="space-y-3 text-sm" aria-label="The three parties to the proposal">
         {v.proposal.parties.map((x) => (
           <li key={x.key} className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3">
@@ -109,9 +121,12 @@ export function ProposalStep({ v, asOf }: { v: BuilderView; asOf: string }) {
       .then(() => setForm((f) => ({ ...f, agree: false })))
       .catch(() => undefined);
   };
+  const prePlan = v.activity === null || v.activity.prePlan;
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
-      <Panel title="Three-party proposal">
+      <div className="min-w-0 space-y-6">
+      {v.activity !== null && <ActivityPanel v={v} a={v.activity} />}
+      <Panel title={v.activity !== null ? "Proposal" : "Three-party proposal"}>
         <div className="space-y-4 text-sm">
           <Locked v={v} />
           <div className="space-y-1.5">
@@ -154,7 +169,9 @@ export function ProposalStep({ v, asOf }: { v: BuilderView; asOf: string }) {
           </fieldset>
           <fieldset className="space-y-2 rounded-panel border border-border p-3">
             <legend className="px-1 font-medium">Three-party agreement</legend>
-            {v.proposal.agreedAt !== null ? (
+            {!prePlan && v.proposal.agreedAt === null ? (
+              <p className="text-muted">Not needed before planning: {v.principalName} approves after the internal levels (checkpoint Post-approval).</p>
+            ) : v.proposal.agreedAt !== null ? (
               <p className="flex flex-wrap items-center gap-2">
                 <StatusChip tone="proof" icon={<Check aria-hidden />}>
                   Recorded
@@ -181,6 +198,7 @@ export function ProposalStep({ v, asOf }: { v: BuilderView; asOf: string }) {
           )}
         </div>
       </Panel>
+      </div>
       <div className="min-w-0 space-y-6">
         <Parties v={v} />
         <OriginCard v={v} />
@@ -365,9 +383,29 @@ function GroupTable({ g, v, edits, setEdit, errors }: { g: MechanicGroup; v: Bui
           <span className="block text-xs text-muted">
             <span className="font-mono">{r.id.slice(r.id.lastIndexOf("-") + 1)}</span> · {r.detail}
           </span>
+          {r.foreignBrand && (
+            <span className="mt-1 block">
+              <StatusChip tone="critical">Brand: {r.brandName}, another principal&apos;s</StatusChip>
+            </span>
+          )}
         </span>
       )
     },
+    ...(g.lines.some((r) => r.lineType !== null)
+      ? [
+          {
+            key: "type",
+            header: "Type · tax",
+            hideOnMobile: true,
+            cell: (r: LineRow) => (
+              <span className="block py-1.5 text-xs">
+                <span className="block font-medium text-ink">{r.lineTypeLabel}</span>
+                <span className="block text-muted tabular-nums">{r.taxRatePct !== null ? `${r.taxRatePct}% tax` : ""}{r.amountInclTax !== null ? ` · ${formatAed(r.amountInclTax)} incl.` : ""}</span>
+              </span>
+            )
+          }
+        ]
+      : []),
     { key: "qty", header: `${g.qtyUnit.charAt(0).toUpperCase()}${g.qtyUnit.slice(1)}`, align: "end", cell: (r) => input(r, "qty", g.qtyUnit) },
     {
       key: "rate",
@@ -455,6 +493,7 @@ export function LinesStep({ v }: { v: BuilderView }) {
           )}
         </div>
       </Panel>
+      <LumpSumLine v={v} />
     </div>
   );
 }

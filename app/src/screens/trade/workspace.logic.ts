@@ -2,7 +2,7 @@
 // execution for promotions in market and the seasonal windows ahead. Envelope position, the bounce check, execution
 // status and the evidence gate are computed by the 2C engines now; the Next-Cycle Planner's draft, send-backs,
 // disputes, scorecards and agent runs are stored records, shown as records.
-import { envelopeWithPlan, evidenceGate, executionStatus, isPhotoMechanic, mechanicIdsWhere, predictBounce, verifiedStoreIds, type EnvelopePosition, type EvidenceGateResult, type ExecutionStatus } from "@/domain/engines";
+import { envelopeWithPlan, evidenceGate, executionStatus, isPhotoMechanic, mechanicIdsWhere, predictActivityBounce, predictBounce, verifiedStoreIds, type EnvelopePosition, type EvidenceGateResult, type ExecutionStatus } from "@/domain/engines";
 import { AGENTS, PROMOTION_STAGES, type AgentRun, type AiOutput, type Dispute, type Id, type NextCycleRecommendation, type Promotion, type SeasonalWindow, type StageKey, type World } from "@/domain/types";
 import { addDays } from "@/lib/time";
 import { overnightSince } from "../shared/agentActivity.logic";
@@ -13,7 +13,9 @@ import { daysBetween, onCalendar, STATUS_LABEL } from "./calendar.logic";
 
 export const WORKSPACE_KEYS = [
   "promotions", "promotionLines", "mechanics", "skus", "brands", "retailPartners", "principals", "people", "stores", "supportEnvelopes", "claims", "claimLines", "settlements",
-  "disputes", "claimPacks", "evidence", "storeVisits", "seasonalWindows", "scorecards", "nextCycleRecommendations", "agentRuns", "aiOutputs", "policies", "tradeTerms"
+  "disputes", "claimPacks", "evidence", "storeVisits", "seasonalWindows", "scorecards", "nextCycleRecommendations", "agentRuns", "aiOutputs", "policies", "tradeTerms",
+  // The trade activity's send-backs and the principal's returns are on the activity log (rebase T2.4).
+  "activity"
 ] as const;
 export type WorkspaceSlice = Pick<World, (typeof WORKSPACE_KEYS)[number]>;
 
@@ -48,6 +50,16 @@ export interface SentBack {
   byName: string;
   at: string;
   note: string | null;
+}
+
+/** A trade activity the principal disputed and returned to the initiator (ACT.PRINCIPAL_RET): edit and resubmit. */
+export interface PrincipalReturn {
+  promotion: Promotion;
+  partnerName: string;
+  principalName: string;
+  byName: string;
+  at: string;
+  reason: string;
 }
 
 export interface KamDispute {
@@ -123,6 +135,7 @@ export interface UpcomingWindow {
 export interface WorkspaceView {
   draft: AgentDraft | null;
   sentBack: SentBack[];
+  principalReturns: PrincipalReturn[];
   disputes: KamDispute[];
   termsToSend: TermsToSend[];
   reviews: ReviewDue[];
@@ -154,7 +167,9 @@ function agentDraft(w: WorkspaceSlice): AgentDraft | null {
   if (rec === undefined) return null;
   const p = w.promotions.find((x) => x.id === rec.createdPromotionId) as Promotion;
   const mechanicName = (id: Id) => w.mechanics.find((m) => m.id === id)?.shortName ?? id;
-  const bounce = predictBounce(w, p.id);
+  // A trade activity runs the activity bounce checks (brands under the principal, references, co-funding; the pre-plan
+  // agreement only where the principal's checkpoint asks for one). Routing is checked in the builder, live.
+  const bounce = p.tradeActivity !== undefined ? predictActivityBounce(w, p.id) : predictBounce(w, p.id);
   return {
     promotion: p,
     brandName: w.brands.find((b) => b.id === p.brandId)?.name ?? p.brandId,
@@ -231,10 +246,22 @@ export function workspaceView(w: WorkspaceSlice, asOf: string): WorkspaceView {
   const draft = agentDraft(w);
 
   const sentBack: SentBack[] = w.promotions
-    .filter((p) => p.status === "sent_back")
+    .filter((p) => p.status === "sent_back" && p.tradeActivity?.stageCode !== "ACT.PRINCIPAL_RET")
     .map((p) => {
       const last = [...p.approvals].filter((a) => a.decision === "sent_back").sort((a, b) => b.at.localeCompare(a.at))[0];
+      // A send-back on the new spine (tradeActivities.sendBack) is on the activity log, not in the legacy approvals.
+      const logged = w.activity.filter((a) => a.recordRef.id === p.id && a.action === "activity.sent_back" && a.actor.kind === "human").sort((a, b) => b.at.localeCompare(a.at))[0];
+      if (logged !== undefined && logged.actor.kind === "human" && (last === undefined || logged.at > last.at))
+        return { promotion: p, partnerName: partner(p.partnerId), ownerName: personName(w.people, p.ownerId), byName: personName(w.people, logged.actor.personId), at: logged.at, note: logged.note };
       return { promotion: p, partnerName: partner(p.partnerId), ownerName: personName(w.people, p.ownerId), byName: last !== undefined ? personName(w.people, last.byId) : "Commercial Finance", at: last?.at ?? p.createdAt, note: last?.note ?? null };
+    })
+    .sort((a, b) => b.at.localeCompare(a.at));
+
+  const principalReturns: PrincipalReturn[] = w.promotions
+    .filter((p) => p.tradeActivity?.stageCode === "ACT.PRINCIPAL_RET" && p.tradeActivity.principalDecision?.outcome === "disputed")
+    .map((p) => {
+      const d = p.tradeActivity?.principalDecision;
+      return { promotion: p, partnerName: partner(p.partnerId), principalName: w.principals.find((x) => x.id === p.principalId)?.name ?? p.principalId, byName: personName(w.people, d?.byId ?? null), at: d?.at ?? p.createdAt, reason: d?.reason ?? "" };
     })
     .sort((a, b) => b.at.localeCompare(a.at));
 
@@ -300,10 +327,11 @@ export function workspaceView(w: WorkspaceSlice, asOf: string): WorkspaceView {
   return {
     draft,
     sentBack,
+    principalReturns,
     disputes,
     termsToSend,
     reviews,
-    needsCount: (draft !== null ? 1 : 0) + sentBack.length + disputes.length + termsToSend.length + reviews.length,
+    needsCount: (draft !== null ? 1 : 0) + sentBack.length + principalReturns.length + disputes.length + termsToSend.length + reviews.length,
     stages,
     pipeline,
     inMarket: market,

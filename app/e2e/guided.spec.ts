@@ -18,7 +18,7 @@ test("at 1280 the full guide docks beside the page without covering it, folds in
   const dock = guideDock(page);
   await expect(dock).toBeVisible();
   await expect(button).toHaveAttribute("aria-pressed", "true");
-  await expect(dock).toContainText("Step 1 of 16");
+  await expect(dock).toContainText("Step 1 of 17");
   await expect(dock.locator("[aria-current=step]")).toContainText("Executive · Hessa Al Suwaidi");
   await expect(dock.locator("[aria-current=step]")).toContainText("You are here");
   await expect(dock).toContainText("Shows: Control over the whole trade spend in one screen; agents doing the work while people slept.");
@@ -42,7 +42,7 @@ test("at 1280 the full guide docks beside the page without covering it, folds in
   const bar = guideBar(page);
   await expect(dock).toHaveCount(0);
   await expect(bar).toContainText("Act 1 · Where's the money?");
-  await expect(bar).toContainText("Step 1 of 16 · Executive · Hessa Al Suwaidi · Cockpit");
+  await expect(bar).toContainText("Step 1 of 17 · Executive · Hessa Al Suwaidi · Cockpit");
   await expect(bar).toContainText("The four pilot metrics live from records");
   const page1 = await page.locator("main").boundingBox();
   const barBox = await bar.boundingBox();
@@ -54,11 +54,11 @@ test("at 1280 the full guide docks beside the page without covering it, folds in
   // Next and Previous switch role and page; so do ] and [.
   await bar.getByRole("button", { name: "Next: Act 2 · Prove this deduction is wrong" }).click();
   await expect(page).toHaveURL(/#\/claims\/inbox\/DN-PG-2291$/);
-  await expect(bar).toContainText("Step 2 of 16 · Claims Analyst · Mariam Saleh · Inbox · DN-PG-2291");
+  await expect(bar).toContainText("Step 2 of 17 · Claims Analyst · Mariam Saleh · Inbox · DN-PG-2291");
   await expect(page.getByRole("button", { name: /Viewing as .*Claims Analyst/ })).toBeVisible();
   await page.keyboard.press("]");
   await expect(page).toHaveURL(/#\/retail\/desk$/);
-  await expect(bar).toContainText("Step 3 of 16");
+  await expect(bar).toContainText("Step 3 of 17");
   await page.keyboard.press("[");
   await expect(page).toHaveURL(/#\/claims\/inbox\/DN-PG-2291$/);
 
@@ -77,19 +77,19 @@ test("at 1280 the full guide docks beside the page without covering it, folds in
 
   // Side trips, off the story path, including the presenter's demo data page (the guide stays with it).
   await goTo(page, "The agent console", /#\/admin\/agents$/);
-  await expect(bar).toContainText("Side trip 1 of 7");
+  await expect(bar).toContainText("Side trip 1 of 9");
   await goTo(page, "Demo data", /#\/dev\/data$/);
   await expect(page.getByRole("table", { name: "Records per entity" })).toBeVisible();
-  await expect(bar).toContainText("Side trip 7 of 7");
+  await expect(bar).toContainText("Side trip 9 of 9");
 
   // G hides and shows the guide, which remembers its place across a reload.
   await page.locator("body").click({ position: { x: 5, y: 5 } });
   await page.keyboard.press("g");
   await expect(bar).toHaveCount(0);
   await page.keyboard.press("g");
-  await expect(dock).toContainText("Side trip 7 of 7");
+  await expect(dock).toContainText("Side trip 9 of 9");
   await page.reload();
-  await expect(guideDock(page)).toContainText("Side trip 7 of 7");
+  await expect(guideDock(page)).toContainText("Side trip 9 of 9");
   expect(errors).toEqual([]);
 });
 
@@ -99,14 +99,14 @@ test("at 390 the guide is a bottom sheet over a bar under the page, and never co
   await page.goto("/?as=field#/field/today");
   await page.getByRole("button", { name: "Guided demo", exact: true }).click();
   const sheet = guideSheet(page);
-  await expect(sheet).toContainText("Storyline · 16 steps");
-  await expect(sheet).toContainText("Side trips for questions · 7");
+  await expect(sheet).toContainText("Storyline · 17 steps");
+  await expect(sheet).toContainText("Side trips for questions · 9");
   expect(await expectFits(page)).toEqual(FITS);
   await page.keyboard.press("Escape");
   await expect(sheet).toHaveCount(0);
   const bar = guideBar(page);
   await expect(bar).toContainText("Act 1 · Where's the money?");
-  await expect(bar).toContainText("Step 1 of 16 · Executive");
+  await expect(bar).toContainText("Step 1 of 17 · Executive");
   const nav = await page.getByRole("navigation", { name: "Main" }).boundingBox();
   const barBox = await bar.boundingBox();
   expect(nav !== null && barBox !== null && nav.y + nav.height <= barBox.y + 1 && Math.round(barBox.y + barBox.height) === 844).toBe(true);
@@ -133,7 +133,7 @@ test("Reset demo, from the guide: a dirtied demo (a dispute sent, the clock move
   await expect(page.getByRole("status", { name: "Demo clock" })).toBeVisible();
   await page.keyboard.press("g");
   await goTo(page, "Act 5 · Was the lift real?", /#\/trade\/reviews\/PRM-2026-0142$/);
-  await expect(guideBar(page)).toContainText("Step 7 of 16");
+  await expect(guideBar(page)).toContainText("Step 7 of 17");
   await page.goto("/?as=claims#/claims/disputes");
   await expect(page.getByRole("region", { name: "With retailer", exact: true }).getByText("DSP-2026-031")).toBeVisible();
 
@@ -149,7 +149,7 @@ test("Reset demo, from the guide: a dirtied demo (a dispute sent, the clock move
   await guide.getByRole("region", { name: "Reset the demo?" }).getByRole("button", { name: "Reset demo" }).click();
   await expect(page).toHaveURL(/#\/executive\/cockpit$/);
   await expect(guide.getByRole("status")).toHaveText("Demo reset: the starting data is back, the clock is on real time and the guide is at Act 1.");
-  await expect(guide).toContainText("Step 1 of 16");
+  await expect(guide).toContainText("Step 1 of 17");
   await expect(page.getByRole("status", { name: "Demo clock" })).toHaveCount(0);
 
   // The seed values are back, and stay back after a reload.

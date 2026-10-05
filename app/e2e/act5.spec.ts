@@ -40,7 +40,7 @@ test("Act 5 · Trade Marketing opens the workspace, reads Summer Chill's review 
   await page.getByRole("link", { name: "Open next-cycle draft" }).click();
   await expect(page).toHaveURL(/#\/trade\/new\/PRM-2027-0007$/);
   await expect(page.getByRole("heading", { level: 2, name: /Ramadan Hydration 2027 · PRM-2027-0007/ })).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Builder steps" }).getByRole("link", { name: /Proposal/ })).toHaveAttribute("aria-current", "step");
+  await expect(page.getByRole("navigation", { name: "Builder steps" }).getByRole("link", { name: /^Activity/ })).toHaveAttribute("aria-current", "step");
   expect(errors).toEqual([]);
 });
 

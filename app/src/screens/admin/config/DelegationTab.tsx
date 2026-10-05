@@ -96,7 +96,7 @@ export function DelegationTab({ w, asOf }: { w: HubSlice; asOf: string }) {
         )}
         <p className="border-t border-border px-4 py-2 text-xs text-muted">
           A cover applies from its start date to its last day, inclusive; the simulator shows it inside those dates. One cover per person and position at a time. A cancelled cover stays on record and cannot be brought back: add a new one.
-          For now a handover routes like an open-ended cover: the directory and the segregation-of-duties report keep showing the person away. Retire their rows and add the new holder's on Approver directory; Phase 2 does this automatically at the start date.
+          For now a handover routes like an open-ended cover: the directory and the segregation-of-duties report keep showing the person away. Retire their rows and add the new holder's on Approver directory; Phase 6 (delegation) does this automatically at the start date.
         </p>
       </Panel>
       <RowDialog

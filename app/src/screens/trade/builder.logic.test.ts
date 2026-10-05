@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { authorityForPromotion, envelopeWithPlan, forecastPromotion, predictBounce } from "@/domain/engines";
+import { authorityForPromotion, envelopeWithPlan, forecastPromotion, predictActivityBounce } from "@/domain/engines";
 import type { World } from "@/domain/types";
 import { DEMO_DESIGN_NOW } from "@/seed/constants";
 import { buildSeedWorld } from "@/seed/world";
+import { memoryStore } from "@/lib/storage";
+import { createDemoServices } from "@/services/demo";
 import { amountInText, authorityReason, bannerOf, belowPct, BUILDER_STEPS, builderView, draftsInProgress, latestAgentDraftId, lineNo, listText, neighbours, stepFrom, type BuilderView } from "./builder.logic";
 
 const NOW = DEMO_DESIGN_NOW;
@@ -16,7 +18,7 @@ function view(w: World = buildSeedWorld(), id = RH, asOf = NOW): BuilderView {
 
 describe("builder navigation", () => {
   it("has the six steps in order and reads the step from the URL", () => {
-    expect(BUILDER_STEPS.map((s) => s.label)).toEqual(["Proposal", "Scope", "Mechanics & lines", "Forecast & P&L", "Budget check", "Review & submit"]);
+    expect(BUILDER_STEPS.map((s) => s.label)).toEqual(["Activity", "Scope", "Mechanics & lines", "Forecast & P&L", "Budget check", "Review & submit"]);
     expect([stepFrom("budget"), stepFrom(null), stepFrom("nope")]).toEqual(["budget", "proposal", "proposal"]);
     expect([neighbours("proposal").prev, neighbours("proposal").next?.key, neighbours("review").next]).toEqual([null, "scope", null]);
   });
@@ -98,13 +100,17 @@ describe("builderView · Act 6, Ramadan Hydration 2027", () => {
     expect(v.budget.others.reduce((a, o) => a + o.spend, 0)).toBe(1_720_000);
   });
 
-  it("flags Al Ain and Ras Al Khaimah without targets and the missing agreement as blocking, Palmgate's slots as advisory", () => {
-    expect(v.review.bounce).toEqual(predictBounce(w, RH));
+  it("flags Al Ain and Ras Al Khaimah without targets and L1's crisps brand as blocking, Palmgate's slots as advisory (no pre-plan agreement for Halden)", () => {
+    expect(v.review.bounce).toEqual(predictActivityBounce(w, RH, { routing: { levels: v.review.activity?.route.levels ?? [] } }));
     expect(v.review.checks.filter((c) => c.state !== "pass").map((c) => [c.label, c.state])).toEqual([
-      ["Three-party agreement not recorded", "blocking"],
       ["Palmgate Al Ain has no sell-out target", "blocking"],
       ["Palmgate Ras Al Khaimah has no sell-out target", "blocking"],
-      ["Palmgate's slots not committed", "advisory"]
+      ["Palmgate's slots not committed", "advisory"],
+      ["Line L1: Orchardline Crisps is not a brand of this activity's principal.", "blocking"]
+    ]);
+    expect(v.review.checks.find((c) => c.key === "agreement")).toMatchObject({ label: "No pre-plan agreement needed", state: "pass" });
+    expect(v.review.checks.filter((c) => ["references", "cofunding", "routing"].includes(c.key)).map((c) => c.label)).toEqual([
+      "Principal reference and supporting document set", "Co-funding 60% by Halden Beverages", "Routing resolved: 4 levels named, segregation of duties clean"
     ]);
     expect([v.review.blocking, v.review.advisory, v.review.canSubmit, v.review.submitted]).toEqual([3, 1, false, false]);
     expect(v.review.targets.map((t) => [t.storeName, t.lineIds, t.suggestion])).toEqual([
@@ -112,35 +118,40 @@ describe("builderView · Act 6, Ramadan Hydration 2027", () => {
       ["Palmgate Ras Al Khaimah", ["PRM-2027-0007-L14"], { qty: 600, fromName: "Summer Chill" }]
     ]);
     expect(v.steps.map((s) => [s.summary, s.attention])).toEqual([
-      ["Agreement not recorded", true], ["14 stores · 4 SKUs", false], ["3 mechanics · 18 lines", false], ["Baseline 22,191 cases", false], ["Guardian warns", true], ["3 to fix", true]
+      ["Seasonal festival · co-funding 60%", false], ["14 stores · 4 SKUs", false], ["3 mechanics · 18 lines", false], ["Baseline 22,191 cases", false], ["Guardian warns", true], ["3 to fix", true]
     ]);
   });
 
-  it("routes 610K to funds approval, then authority level 2, the General Manager (above AED 500,000)", () => {
-    expect(v.review.authority).toEqual(authorityForPromotion(v.promotion, w));
-    expect(v.review.route.map((r) => [r.label, r.person, r.role, r.state])).toEqual([
-      ["Submit", "Rania Aziz", "Trade Marketing", "current"],
-      ["Funds approval", "Arjun Menon", "Commercial Finance", "next"],
-      ["Authority approval · level 2", "Tariq Al Mansoori", "General Manager", "next"],
-      ["Publish", "Trade terms to Palmgate Hypermarkets", "Retail partner", "next"]
+  it("previews who will approve, by name and why, under Governed: funds review, four levels, then Halden", () => {
+    const r = v.review.activity?.route;
+    expect(r?.source).toBe("preview");
+    expect(r?.steps.map((x) => [x.label, x.who, x.role, x.state])).toEqual([
+      ["Submit", "Rania Aziz", "Initiator", "current"],
+      ["Funds review", "Arjun Menon", "Commercial Finance", "next"],
+      ["Level 1", "Farah Mansour", "Key Account Lead", "next"],
+      ["Level 2", "Khalid Nasser", "Sales Manager", "next"],
+      ["Level 3", "Nadia Khoury", "Sales Unit Head", "next"],
+      ["Level 4", "Tariq Al Mansoori", "Commercial Director", "next"],
+      ["Principal approval", "Daniel Brooks", "Halden Beverages", "next"],
+      ["Approved", "Agreement issued", "Customer accepts on the portal", "next"]
     ]);
-    expect(v.review.route[2].why).toBe("AED 610,000 is above AED 500,000, so the General Manager decides");
+    expect(v.review.activity?.acting).toMatchObject({ personId: "ps-rania", self: true });
+    expect(v.activity?.facts.find((f) => f.label === "Planned incl. tax")).toEqual({ label: "Planned incl. tax", value: "AED 640,500", note: "AED 610,000 + AED 30,500 tax, per line" });
+    expect([v.activity?.typeId, v.activity?.cofundingPct, v.activity?.accountLevel, v.activity?.editable, v.activity?.prePlan]).toEqual(["at-seasonal", 60, "chain", true, false]);
   });
 
-  it("clears the blocking flags once the targets and the agreement are in, and after submission shows the plan committed and the funds step current", () => {
-    const fixed = buildSeedWorld();
-    const p = fixed.promotions.find((x) => x.id === RH);
-    if (p === undefined) throw new Error("seed");
-    p.proposalAgreedAt = "2026-09-24T00:00:00+04:00";
-    for (const l of fixed.promotionLines) if (l.promotionId === RH && l.targetQty === null && l.storeId !== null) l.targetQty = 600;
-    const ready = view(fixed);
+  it("clears the blocking flags once the targets are in and L1 is re-tagged, and after submission reads the routing of record with funds review current", async () => {
+    const svc = createDemoServices({ clock: { now: () => Date.parse(NOW), worldOffsetMs: 0 }, storage: memoryStore() });
+    const lines = (await svc.promotions.lines(RH)).map(({ mechanicId, skuId, storeId, plannedQty, unitRate, targetQty, note }) => ({ mechanicId, skuId, storeId, plannedQty, unitRate, note, targetQty: mechanicId === "mech-display" && targetQty === null ? 600 : targetQty }));
+    await svc.promotions.updateDraft(RH, { lines }, { kind: "human", personId: "ps-rania" });
+    const ready = view(svc.debugWorld());
     expect([ready.review.blocking, ready.review.advisory, ready.review.canSubmit]).toEqual([0, 1, true]);
-    expect([ready.steps[0].summary, ready.steps[5].summary]).toEqual(["Agreed 24 Sep 2026", "Ready to submit"]);
-    p.status = "pending_funds";
-    p.stage = "approve";
-    const sent = view(fixed);
+    expect(ready.steps[5].summary).toBe("Ready to submit");
+    await svc.tradeActivities.submit(RH, { byPersonId: "ps-rania" });
+    const sent = view(svc.debugWorld());
     expect([sent.editable, sent.review.submitted, sent.review.canSubmit, sent.statusLabel]).toEqual([false, true, false, "Awaiting funds"]);
-    expect(sent.review.route.map((r) => r.state)).toEqual(["done", "current", "next", "next"]);
+    expect(sent.review.activity?.route.source).toBe("record");
+    expect(sent.review.activity?.route.steps.map((r) => r.state)).toEqual(["done", "current", "next", "next", "next", "next", "next", "next"]);
     expect([sent.budget.committedByPlan, sent.budget.before, sent.budget.after, sent.budget.pct]).toEqual([true, 1_720_000, 2_330_000, "97%"]);
   });
 

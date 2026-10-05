@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { predictBounce } from "@/domain/engines";
+import { predictActivityBounce } from "@/domain/engines";
 import type { World } from "@/domain/types";
 import { DEMO_DESIGN_NOW } from "@/seed/constants";
 import { buildSeedWorld } from "@/seed/world";
+import { memoryStore } from "@/lib/storage";
+import { createDemoServices } from "@/services/demo";
 import { builderView, type BuilderView } from "./builder.logic";
 import { applyLineEdits, editSummary, fixForm, fixPatch, parseAmount, proposalForm, proposalPatch } from "./builderForms.logic";
 
@@ -61,31 +63,29 @@ describe("proposal form", () => {
   });
 });
 
-describe("bounce fixes", () => {
-  it("sets the two targets, records the agreement on its day and the commitment in one patch, which clears every flag", () => {
-    const w = buildSeedWorld();
-    const v = view(w);
+describe("bounce fixes (rebased: the trade activity's checks)", () => {
+  it("sets the two targets and the commitment in one patch that also re-tags L1 with the plan's brand, which clears every blocking flag", async () => {
+    const svc = createDemoServices({ clock: { now: () => Date.parse(DEMO_DESIGN_NOW), worldOffsetMs: 0 }, storage: memoryStore() });
+    const v = view(svc.debugWorld());
+    expect(v.review.agreementMissing).toBe(false);
+    expect(v.review.activity?.retag).toEqual([{ lineId: `${RH}-L1`, lineNo: "L1", brandName: "Orchardline Crisps", toBrandName: "Halden Chill" }]);
     const form = { ...fixForm(v, TODAY), targets: { "st-pg-al-ain": "600", "st-pg-rak": "650" }, commitment: "14 gondola ends" };
     const { patch, errors } = fixPatch(v, form, TODAY);
     expect(errors).toEqual([]);
-    expect(patch).toMatchObject({ agreeProposal: true, agreedAt: "2026-09-24T00:00:00+04:00", partnerCommitment: "14 gondola ends" });
+    expect(patch).toMatchObject({ partnerCommitment: "14 gondola ends" });
+    expect(patch !== null && "agreeProposal" in patch).toBe(false);
     expect(patch?.lines?.map((l) => l.targetQty).slice(12, 14)).toEqual([600, 650]);
-    // What the services would store, fed back to the rules: nothing left to flag.
-    const p = w.promotions.find((x) => x.id === RH);
-    if (p === undefined || patch?.lines === undefined) throw new Error("seed");
-    Object.assign(p, { proposalAgreedAt: patch.agreedAt, partnerCommitment: patch.partnerCommitment });
-    patch.lines.forEach((l, i) => Object.assign(w.promotionLines.find((x) => x.id === `${RH}-L${i + 1}`) ?? {}, l));
-    expect(predictBounce(w, RH).flags).toEqual([]);
+    // What the services store, fed back to the rules: the lines are rebuilt with their brands, nothing left to flag.
+    await svc.promotions.updateDraft(RH, patch ?? {}, { kind: "human", personId: "ps-rania" });
+    expect(predictActivityBounce(svc.debugWorld(), RH).flags).toEqual([]);
+    expect(svc.debugWorld().promotionLines.find((l) => l.id === `${RH}-L1`)?.tradeLine?.brandId).toBe("br-halden-chill");
   });
-  it("leaves the advisory commitment out when it is empty, and says what is wrong with a bad target or date", () => {
+  it("leaves the advisory commitment out when it is empty, says what is wrong with a bad target, and re-tags even with nothing typed", () => {
     const v = view(buildSeedWorld());
     const ok = fixPatch(v, { ...fixForm(v, TODAY), targets: { "st-pg-al-ain": "600", "st-pg-rak": "600" } }, TODAY);
     expect(ok.patch !== null && "partnerCommitment" in ok.patch).toBe(false);
     const bad = fixPatch(v, { targets: { "st-pg-al-ain": "0", "st-pg-rak": "x" }, agreedOn: "2026-09-30", commitment: "" }, TODAY);
-    expect(bad).toEqual({
-      patch: null,
-      errors: ["The target for Palmgate Al Ain is a whole number of cases above zero.", "The target for Palmgate Ras Al Khaimah is a whole number of cases above zero.", "The agreement date cannot be in the future."]
-    });
-    expect(fixPatch(v, { targets: {}, agreedOn: "", commitment: "" }, TODAY)).toEqual({ patch: null, errors: [] });
+    expect(bad).toEqual({ patch: null, errors: ["The target for Palmgate Al Ain is a whole number of cases above zero.", "The target for Palmgate Ras Al Khaimah is a whole number of cases above zero."] });
+    expect(fixPatch(v, { targets: {}, agreedOn: "", commitment: "" }, TODAY).patch?.lines).toHaveLength(18);
   });
 });

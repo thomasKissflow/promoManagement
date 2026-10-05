@@ -3,24 +3,27 @@
 // time. The Next-Cycle Planner's draft, the stored Budget Guardian run and the AI texts are records, shown as records
 // ("at the time of the run"), next to the live values that must agree with them.
 import {
-  authorityForPromotion, budgetGuardian, defaultAgentPolicy, envelopeWithPlan, forecastPromotion, FORECAST_RANGE, isFreeGoodsMechanic, isPriceOffMechanic,
-  isStoreTargetedMechanic, learnReturns, mechanicIdsWhere, predictBounce, reallocationCandidates, reallocationEffect, reviewablePromotionIds, thresholdsFromPolicy,
+  activityNotices, authorityForPromotion, budgetGuardian, defaultAgentPolicy, envelopeWithPlan, forecastPromotion, FORECAST_RANGE, isFreeGoodsMechanic, isPriceOffMechanic,
+  isSkuMechanic, isStoreTargetedMechanic, isTradeActivity, learnReturns, mechanicIdsWhere, predictActivityBounce, predictBounce, reallocationCandidates, reallocationEffect, reviewablePromotionIds, thresholdsFromPolicy,
   upliftReview, type AuthorityDecision, type BounceReport, type EnvelopePosition, type Forecast, type GuardianDecision, type ReturnSource
 } from "@/domain/engines";
-import type { AgentRun, AiOutput, EnvelopeTone, Id, Promotion, PromotionStatus, RetailPartner, World } from "@/domain/types";
+import { ACTIVITY_LABELS, CONFIG_LABELS, type AccountLevel, type ActivityLineType, type AgentRun, type AiOutput, type EnvelopeTone, type Id, type NotificationLogEntry, type Promotion, type PromotionStatus, type RetailPartner, type TradeActivity, type World } from "@/domain/types";
 import { formatAed, formatDate, formatPct } from "@/lib/format";
 import { addDays } from "@/lib/time";
+import { actingAs, activityRoute, stageLabel, type ActingAs, type ActivityRouteView } from "../shared/activity.logic";
 import { STATUS_LABEL } from "./calendar.logic";
 import { chartCeiling, formatCases, shortSkuName, signedPct, SOURCE_LABEL } from "./reviews.logic";
 
 export const BUILDER_KEYS = [
   "promotions", "promotionLines", "mechanics", "skus", "categories", "brands", "retailPartners", "principals", "stores", "people", "supportEnvelopes", "claims",
-  "claimLines", "settlements", "sellOut", "seasonalWindows", "nextCycleRecommendations", "agentRuns", "aiOutputs", "agentPolicies", "authorityRules", "policies"
+  "claimLines", "settlements", "sellOut", "seasonalWindows", "nextCycleRecommendations", "agentRuns", "aiOutputs", "agentPolicies", "authorityRules", "policies",
+  // The trade activity (rebase T2.4): routing configuration for the live "who will approve" preview, and the activity fields.
+  "approvalRules", "approverDirectory", "delegations", "stageMap", "policySettings", "salesUnits", "legalEntities", "activityTypes", "notificationLog", "notificationRules"
 ] as const;
 export type BuilderSlice = Pick<World, (typeof BUILDER_KEYS)[number]>;
 
 export const BUILDER_STEPS = [
-  { key: "proposal", label: "Proposal" },
+  { key: "proposal", label: "Activity" },
   { key: "scope", label: "Scope" },
   { key: "lines", label: "Mechanics & lines" },
   { key: "forecast", label: "Forecast & P&L" },
@@ -125,6 +128,14 @@ export interface LineRow {
   rateLocked: boolean;
   /** Price-off: the discount as a share of the SKU's list price. */
   depth: number | null;
+  /** PG Activity Line (D32): lump-sum or quantity, the line's tax and its brand; null on a record from before the rebase. */
+  lineType: ActivityLineType | null;
+  lineTypeLabel: string | null;
+  taxRatePct: number | null;
+  amountInclTax: number | null;
+  brandName: string | null;
+  /** The line's brand belongs to another principal (the bounce check blocks it). */
+  foreignBrand: boolean;
 }
 
 export interface MechanicGroup {
@@ -147,6 +158,8 @@ export interface LinesView {
   rows: LineRow[];
   total: number;
   plannerTotal: number | null;
+  /** Mechanics a lump-sum line may use (D32): no SKU and no store on the line. */
+  lumpSumMechanics: Array<{ id: Id; name: string }>;
 }
 
 export interface ForecastMechanic {
@@ -274,6 +287,48 @@ export interface ReviewStepView {
   route: RouteStep[];
   canSubmit: boolean;
   submitted: boolean;
+  /** The trade activity's review (rebase T2.4): the live route with names and why, who submits, lines to re-tag; null before the rebase. */
+  activity: ActivityReview | null;
+}
+
+export interface ActivityReview {
+  route: ActivityRouteView;
+  /** Who submits in this session (the initiator; the presenter acts for another initiator in the one-account demo). */
+  acting: ActingAs | null;
+  /** Lines whose brand belongs to another principal: saving the lines re-tags them with the SKU's brand, else the plan's. */
+  retag: Array<{ lineId: Id; lineNo: string; brandName: string; toBrandName: string }>;
+  /** When routing blocks: the notification rules' "routing blocked" notices (Admin by default, D33), for the alert button. */
+  blockedNotices: Array<Omit<NotificationLogEntry, "id">>;
+}
+
+export interface ActivityFact {
+  label: string;
+  value: string;
+  note?: string;
+}
+
+/** The PG Trade Activity fields the builder shows and edits on its first step (design §2.2). */
+export interface ActivityPanelView {
+  stageLabel: string;
+  /** The initiator's steps: the request, a bulk upload or the principal's return. */
+  editable: boolean;
+  typeId: Id;
+  types: Array<{ id: Id; name: string; note: string }>;
+  salesUnitId: Id;
+  units: Array<{ id: Id; name: string }>;
+  accountLevel: AccountLevel;
+  /** A chain-level activity needs the chain's settlement account. */
+  chainAllowed: boolean;
+  cofundingPct: number | null;
+  principalReference: string | null;
+  supportingDocumentRef: string | null;
+  isSellOut: boolean;
+  facts: ActivityFact[];
+  /** The principal disputed and returned it (ACT.PRINCIPAL_RET): edit and resubmit. */
+  principalReturn: { reason: string; byName: string; at: string } | null;
+  acting: ActingAs | null;
+  /** The principal agrees before planning (checkpoint Pre-plan or Both): the three-party agreement is needed. */
+  prePlan: boolean;
 }
 
 export interface StepState {
@@ -299,6 +354,8 @@ export interface BuilderView {
   budget: BudgetView;
   review: ReviewStepView;
   steps: StepState[];
+  /** The trade-activity fields (rebase T2.4); null on a record from before the rebase. */
+  activity: ActivityPanelView | null;
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────────
@@ -365,7 +422,13 @@ function linesOf(w: BuilderSlice, p: Promotion, origin: Origin | null): LinesVie
       return {
         id: l.id, mechanicId: l.mechanicId, item, detail, storeId: l.storeId, skuId: l.skuId, plannedQty: l.plannedQty, unitRate: l.unitRate, plannedSpend: l.plannedSpend,
         targetQty: l.targetQty, note: l.note, targeted: isTargeted, needsTarget: isTargeted && l.targetQty === null, rateLocked: freeGoods.has(l.mechanicId),
-        depth: priceOff.has(l.mechanicId) && sku !== undefined && sku.listPrice > 0 ? l.unitRate / sku.listPrice : null
+        depth: priceOff.has(l.mechanicId) && sku !== undefined && sku.listPrice > 0 ? l.unitRate / sku.listPrice : null,
+        lineType: l.tradeLine?.lineType ?? null,
+        lineTypeLabel: l.tradeLine === undefined ? null : ACTIVITY_LABELS.lineType[l.tradeLine.lineType],
+        taxRatePct: l.tradeLine?.taxRatePct ?? null,
+        amountInclTax: l.tradeLine?.amountInclTax ?? null,
+        brandName: l.tradeLine === undefined ? null : (w.brands.find((b) => b.id === l.tradeLine?.brandId)?.name ?? l.tradeLine.brandId),
+        foreignBrand: l.tradeLine !== undefined && w.brands.find((b) => b.id === l.tradeLine?.brandId)?.principalId !== p.principalId
       };
     });
   const total = sum(rows.map((r) => r.plannedSpend));
@@ -381,7 +444,8 @@ function linesOf(w: BuilderSlice, p: Promotion, origin: Origin | null): LinesVie
     const change: MechanicGroup["change"] = last === null ? null : last === 0 ? "new" : spend > last ? "more" : spend < last ? "less" : "same";
     return { mechanicId, name: m?.shortName ?? mechanicId, qtyUnit: m?.claimRule.qtyUnit ?? "units", lines, spend, share: total > 0 ? spend / total : 0, planned: mix?.plannedSpend ?? null, reason: mix?.reason ?? null, lastCycle: last, change };
   });
-  return { groups, rows, total, plannerTotal: rec === undefined ? null : sum(rec.proposedMix.map((x) => x.plannedSpend)) };
+  const lumpSumMechanics = w.mechanics.filter((m) => !isSkuMechanic(m) && !isStoreTargetedMechanic(m)).map((m) => ({ id: m.id, name: m.shortName }));
+  return { groups, rows, total, plannerTotal: rec === undefined ? null : sum(rec.proposedMix.map((x) => x.plannedSpend)), lumpSumMechanics };
 }
 
 function proposalOf(w: BuilderSlice, p: Promotion): ProposalView {
@@ -567,18 +631,23 @@ export function authorityReason(w: Pick<World, "authorityRules" | "mechanics">, 
   return `${amount} is ${band}${tier}, so ${who} decides`;
 }
 
-function reviewOf(w: BuilderSlice, p: Promotion, lines: LinesView, origin: Origin | null): ReviewStepView {
-  const bounce = predictBounce(w, p.id);
+function reviewOf(w: BuilderSlice, p: Promotion, lines: LinesView, origin: Origin | null, asOf: string, sessionPersonId: Id): ReviewStepView {
+  const ta = isTradeActivity(p) ? p : null;
+  const aRoute = ta === null ? null : activityRoute(ta, w, asOf);
+  const bounce = ta === null || aRoute === null ? predictBounce(w, p.id) : predictActivityBounce(w, p.id, { routing: aRoute.source === "preview" ? { levels: aRoute.levels } : null });
   const partnerName = w.retailPartners.find((r) => r.id === p.partnerId)?.name ?? p.partnerId;
   const principalName = w.principals.find((x) => x.id === p.principalId)?.name ?? p.principalId;
   const storeName = (id: Id) => w.stores.find((s) => s.id === id)?.name ?? id;
   const missing = (field: string) => bounce.flags.find((f) => f.code === "missing_field" && f.refs[0] === field);
   const checks: CheckRow[] = [];
   const agreement = missing("proposalAgreedAt");
+  const prePlan = ta === null || ta.tradeActivity.principalCheckpoint === "pre_plan" || ta.tradeActivity.principalCheckpoint === "both";
   checks.push(
-    agreement !== undefined
-      ? { key: "agreement", label: "Three-party agreement not recorded", state: "blocking", detail: `Record the day Crescent Bay, ${principalName} and ${partnerName} agreed the proposal.` }
-      : { key: "agreement", label: "Three-party agreement recorded", state: "pass", detail: p.proposalAgreedAt === null ? "" : `Agreed on ${formatDate(p.proposalAgreedAt)}` }
+    !prePlan
+      ? { key: "agreement", label: "No pre-plan agreement needed", state: "pass", detail: `Checkpoint ${CONFIG_LABELS.checkpoint.post_approval} for ${principalName}: the principal approves after the internal levels.` }
+      : agreement !== undefined
+        ? { key: "agreement", label: "Three-party agreement not recorded", state: "blocking", detail: `Record the day Crescent Bay, ${principalName} and ${partnerName} agreed the proposal.` }
+        : { key: "agreement", label: "Three-party agreement recorded", state: "pass", detail: p.proposalAgreedAt === null ? "" : `Agreed on ${formatDate(p.proposalAgreedAt)}` }
   );
   for (const field of ["objective", "successMetric"] as const) {
     const f = missing(field);
@@ -604,6 +673,7 @@ function reviewOf(w: BuilderSlice, p: Promotion, lines: LinesView, origin: Origi
   else for (const f of mismatches) checks.push({ key: `mismatch-${f.refs[0]}`, label: f.message, state: f.severity, detail: `Line ${f.refs[0]}` });
   const outlier = bounce.flags.find((f) => f.code === "spend_outlier");
   checks.push(outlier !== undefined ? { key: "spend", label: "Spend far from similar promotions", state: outlier.severity, detail: outlier.message } : { key: "spend", label: "No spend outlier flagged", state: "pass", detail: "Compared with decided promotions at this retailer" });
+  if (ta !== null && aRoute !== null) checks.push(...activityChecks(ta, bounce, aRoute, principalName));
 
   // A store the draft learned from may have had a target there: offer it as the suggestion, named as such.
   const sourceTargets = origin === null ? [] : w.promotionLines.filter((l) => l.promotionId === origin.sourceId && l.storeId !== null && l.targetQty !== null);
@@ -651,25 +721,104 @@ function reviewOf(w: BuilderSlice, p: Promotion, lines: LinesView, origin: Origi
     commitmentMissing: commitment !== undefined,
     authority,
     route,
-    canSubmit: !submitted && !bounce.willBounce && p.plannedSpend > 0,
-    submitted
+    canSubmit: !submitted && !bounce.willBounce && p.plannedSpend > 0 && aRoute?.blocked !== true,
+    submitted,
+    activity:
+      ta === null || aRoute === null
+        ? null
+        : {
+            route: aRoute,
+            acting: actingAs(ta, w, sessionPersonId),
+            retag: lines.rows
+              .filter((r) => r.foreignBrand)
+              .map((r) => {
+                const skuBrand = r.skuId === null ? undefined : w.skus.find((x) => x.id === r.skuId)?.brandId;
+                return { lineId: r.id, lineNo: r.id.slice(r.id.lastIndexOf("-") + 1), brandName: r.brandName ?? "", toBrandName: w.brands.find((b) => b.id === (skuBrand ?? p.brandId))?.name ?? p.brandId };
+              }),
+            blockedNotices: aRoute.blocked ? activityNotices(w, "routing_blocked", ta, { at: asOf, reason: aRoute.blockReasons.join(" "), actorName: w.people.find((x) => x.id === sessionPersonId)?.name ?? null, amountText: formatAed(p.plannedSpend) }) : []
+          }
   };
 }
 
-export function builderView(w: BuilderSlice, promotionId: Id, asOf: string): BuilderView | null {
+/** The bounce rows only a trade activity has (design §4 bounce predictor): brands, chain scope, references, co-funding, routing. */
+function activityChecks(p: TradeActivity, bounce: BounceReport, route: ActivityRouteView, principalName: string): CheckRow[] {
+  const ta = p.tradeActivity;
+  const rows: CheckRow[] = [];
+  const of = (...codes: string[]) => bounce.flags.filter((f) => codes.includes(f.code));
+  const lineNoOf = (id: string) => id.slice(id.lastIndexOf("-") + 1);
+  const brands = of("brand_not_under_principal", "brand_delisted");
+  if (brands.length === 0) rows.push({ key: "brands", label: `Every line's brand belongs to ${principalName}`, state: "pass", detail: "None delisted" });
+  else for (const f of brands) rows.push({ key: `brand-${f.refs[0]}`, label: `Line ${lineNoOf(f.refs[0] ?? "")}: ${f.message}`, state: f.severity, detail: f.code === "brand_not_under_principal" ? "Re-tag the line with the plan's brand before it is submitted." : "Remove the line or choose a listed brand." });
+  for (const f of of("chain_without_settlement_account")) rows.push({ key: "chain", label: f.message, state: f.severity, detail: "" });
+  const refs = of("missing_principal_reference", "missing_document_reference");
+  if (refs.length === 0) rows.push({ key: "references", label: "Principal reference and supporting document set", state: "pass", detail: [ta.principalReference, ta.supportingDocumentRef].filter((x) => x !== null).join(" · ") });
+  else for (const f of refs) rows.push({ key: f.code, label: f.message, state: f.severity, detail: "Set it on the Activity step." });
+  const cofund = of("cofunding_missing");
+  if (cofund.length === 0) rows.push({ key: "cofunding", label: `Co-funding ${ta.cofundingPct ?? 0}% by ${principalName}`, state: "pass", detail: "" });
+  else for (const f of cofund) rows.push({ key: "cofunding", label: f.message, state: f.severity, detail: "Set it on the Activity step." });
+  const routing = of("no_directory_match", "segregation_of_duties");
+  if (routing.length > 0) for (const f of routing) rows.push({ key: `routing-${f.refs[0]}`, label: f.message, state: f.severity, detail: f.code === "segregation_of_duties" ? "Segregation of duties" : "No approver found: Admin can add a directory row or a fallback position." });
+  else if (route.source === "preview") {
+    const named = route.steps.filter((s) => /^l\d$/.test(s.key) && s.state !== "blocked").length;
+    rows.push({ key: "routing", label: `Routing resolved: ${named} ${named === 1 ? "level" : "levels"} named, segregation of duties clean`, state: "pass", detail: route.explanation });
+  } else rows.push({ key: "routing", label: "Routed at submit", state: "pass", detail: route.explanation });
+  return rows;
+}
+
+/** The activity fields for the builder's first step (null before the rebase). */
+function activityPanelOf(w: BuilderSlice, p: Promotion, sessionPersonId: Id): ActivityPanelView | null {
+  if (!isTradeActivity(p)) return null;
+  const ta = p.tradeActivity;
+  const partner = w.retailPartners.find((r) => r.id === p.partnerId);
+  const entity = w.legalEntities.find((e) => e.id === ta.legalEntityId);
+  const principal = w.principals.find((x) => x.id === p.principalId);
+  const ret = ta.stageCode === "ACT.PRINCIPAL_RET" && ta.principalDecision !== null && ta.principalDecision.outcome === "disputed" ? ta.principalDecision : null;
+  const steps = [ta.readinessRequired ? "readiness" : null, ta.reviewRequired ? "review" : null].filter((x) => x !== null);
+  return {
+    stageLabel: stageLabel(w, ta.stageCode),
+    editable: ta.stageCode === "ACT.REQ" || ta.stageCode === "ACT.UPLOAD" || ta.stageCode === "ACT.PRINCIPAL_RET",
+    typeId: ta.activityTypeId,
+    types: w.activityTypes.filter((t) => t.status === "active" || t.id === ta.activityTypeId).map((t) => ({ id: t.id, name: t.name, note: `${CONFIG_LABELS.postingClass[t.postingClass]}${t.optionalSteps.length > 0 ? ` · ${t.optionalSteps.join(" and ")}` : ""}` })),
+    salesUnitId: ta.salesUnitId,
+    units: w.salesUnits.filter((u) => u.legalEntityId === ta.legalEntityId && (u.status === "active" || u.id === ta.salesUnitId)).map((u) => ({ id: u.id, name: u.name })),
+    accountLevel: ta.accountLevel,
+    chainAllowed: ta.customerChain !== null && ta.settlementAccount !== null,
+    cofundingPct: ta.cofundingPct,
+    principalReference: ta.principalReference,
+    supportingDocumentRef: ta.supportingDocumentRef,
+    isSellOut: ta.isSellOut,
+    facts: [
+      { label: "Legal entity", value: entity?.name ?? ta.legalEntityId, note: `Currency ${ta.currency}` },
+      { label: "Customer account", value: partner?.name ?? p.partnerId, note: [ta.customerGroup === null ? null : CONFIG_LABELS.customerGroup[ta.customerGroup], ta.outletClass === null ? null : CONFIG_LABELS.outletClass[ta.outletClass]].filter((x) => x !== null).join(" · ") },
+      { label: "Chain", value: ta.customerChain ?? "None", note: ta.settlementAccount !== null ? `Settlement account ${ta.settlementAccount}` : "No settlement account" },
+      { label: "Principal checkpoint", value: ACTIVITY_LABELS.principalCheckpoint[ta.principalCheckpoint], note: `${principal?.name ?? p.principalId}${ta.principalWorkspace ? " has workspace access" : " has no workspace access"}` },
+      { label: "Customer engagement", value: ACTIVITY_LABELS.customerEngagement[ta.customerEngagement], note: ta.customerEngagement === "portal" ? "The customer accepts on the portal" : "The customer is notified by email (simulated)" },
+      { label: "Optional steps", value: steps.length === 0 ? "None" : steps.map((x) => (x === "readiness" ? "Readiness" : "Review")).join(" and "), note: "From the activity type" },
+      { label: "Origin", value: ACTIVITY_LABELS.origin[ta.activityOrigin] },
+      { label: "Planned incl. tax", value: formatAed(ta.plannedSpendInclTax), note: `${formatAed(p.plannedSpend)} + ${formatAed(ta.plannedTax)} tax, per line` }
+    ],
+    principalReturn: ret === null ? null : { reason: ret.reason ?? "", byName: w.people.find((x) => x.id === ret.byId)?.name ?? ret.byId, at: ret.at },
+    acting: actingAs(p, w, sessionPersonId),
+    prePlan: ta.principalCheckpoint === "pre_plan" || ta.principalCheckpoint === "both"
+  };
+}
+
+export function builderView(w: BuilderSlice, promotionId: Id, asOf: string, sessionPersonId?: Id): BuilderView | null {
   const p = w.promotions.find((x) => x.id === promotionId);
   if (p === undefined) return null;
   const origin = originOf(w, p);
   const lines = linesOf(w, p, origin);
   const forecast = forecastOf(w, p, asOf, origin);
   const budget = budgetOf(w, p, asOf);
-  const review = reviewOf(w, p, lines, origin);
+  const review = reviewOf(w, p, lines, origin, asOf, sessionPersonId ?? p.ownerId);
   const proposal = proposalOf(w, p);
   const scope = scopeOf(w, p, lines);
   const steps: StepState[] = BUILDER_STEPS.map((s) => {
     switch (s.key) {
       // The summary rail carries the figures; each step says where it stands.
       case "proposal":
+        if (isTradeActivity(p))
+          return { ...s, summary: `${p.tradeActivity.activityTypeName} · co-funding ${p.tradeActivity.cofundingPct === null ? "not set" : `${p.tradeActivity.cofundingPct}%`}`, attention: review.agreementMissing || p.tradeActivity.cofundingPct === null };
         return { ...s, summary: p.proposalAgreedAt === null ? "Agreement not recorded" : `Agreed ${formatDate(p.proposalAgreedAt)}`, attention: review.agreementMissing };
       case "scope":
         return { ...s, summary: `${scope.storeCount} stores · ${scope.skus.length} SKUs`, attention: false };
@@ -698,6 +847,7 @@ export function builderView(w: BuilderSlice, promotionId: Id, asOf: string): Bui
     forecast,
     budget,
     review,
-    steps
+    steps,
+    activity: activityPanelOf(w, p, sessionPersonId ?? p.ownerId)
   };
 }

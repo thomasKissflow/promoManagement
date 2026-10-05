@@ -133,7 +133,7 @@ function PostingPreviewPanel({ w }: { w: HubSlice }) {
                 Recovery {money(preview.totals.recovery)} + distributor share {money(preview.totals.distributorShare)} + margin adjustment {money(preview.totals.marginAdjustment)} = base {money(preview.totals.base)}
                 <span className="text-muted"> (claimed {money(preview.totals.gross)} less tax {money(preview.totals.tax)}, each line at its own rate).</span>
               </p>
-              <p className="text-xs text-muted">Zero documents are left out. Rules and accounts come from the tables below; settled rounds post through this split once Phase 2 switches settlement to it.</p>
+              <p className="text-xs text-muted">Zero documents are left out. Rules and accounts come from the tables below; settled rounds post through this split once Phase 3 switches settlement to it.</p>
             </>
           )}
         </section>

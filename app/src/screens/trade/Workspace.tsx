@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, CalendarRange, CircleCheck, FileText, Undo2 } from "lucide-react";
 import { actorFor } from "@/app/identity";
-import { pagePath } from "@/app/roles";
+import { pagePath, recordPath } from "@/app/roles";
 import { AGENTS, type AgentRun } from "@/domain/types";
 import { formatAed, formatDate, formatDateTime, formatDays, formatPct, relativeTime } from "@/lib/format";
 import { useAsOf, useNow } from "@/services/clock-context";
@@ -149,6 +149,31 @@ function NeedsYou({ v }: { v: WorkspaceView }) {
                     <span className="whitespace-nowrap text-sm tabular-nums">{formatAed(s.promotion.requestedSpend ?? s.promotion.plannedSpend)} requested</span>
                   </span>
                   {s.note !== null && <span className="col-span-2 text-sm">“{s.note}”</span>}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {v.principalReturns.length > 0 && (
+        <section aria-label="Returned by the principal" className="space-y-2">
+          <SectionTitle count={v.principalReturns.length}>Returned by the principal</SectionTitle>
+          <ul className="divide-y divide-border rounded-panel border border-border">
+            {v.principalReturns.map((r) => (
+              <li key={r.promotion.id}>
+                <Link to={recordPath("trade", "new", r.promotion.id)} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 px-3 py-2.5 hover:bg-surface">
+                  <span className="min-w-0">
+                    <span className="block font-medium">
+                      {r.promotion.name} <span className="font-mono text-xs font-normal text-muted">{r.promotion.id}</span>
+                    </span>
+                    <span className="block text-xs text-muted">
+                      {r.partnerName} · disputed by {r.byName} at {r.principalName} {formatDateTime(r.at)}
+                    </span>
+                  </span>
+                  <StatusChip tone="attention" icon={<Undo2 aria-hidden />}>
+                    Edit and resubmit
+                  </StatusChip>
+                  {r.reason !== "" && <span className="col-span-2 text-sm">“{r.reason}”</span>}
                 </Link>
               </li>
             ))}

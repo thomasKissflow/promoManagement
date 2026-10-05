@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { AgentPolicy, World } from "@/domain/types";
+import type { AgentPolicy, TradeActivity, World } from "@/domain/types";
+import { DEMO_DESIGN_NOW } from "@/seed/constants";
 import { buildSeedWorld } from "@/seed/world";
-import { deadlineShepherd, readinessPosition } from "./deadlineShepherd";
+import { deadlineShepherd, readinessPosition, shepherdApprovalSla, shepherdStartConfirm } from "./deadlineShepherd";
 
 const policy = (w: World, patch: Partial<AgentPolicy> = {}): AgentPolicy => {
   const p = w.agentPolicies.find((x) => x.agent === "deadline_shepherd");
@@ -36,5 +37,23 @@ describe("readinessPosition", () => {
     const deira = w.storeReadiness.find((r) => r.id === "RD-2026-0142-deira");
     if (deira === undefined) throw new Error("seed");
     expect(readinessPosition(deira)).toMatchObject({ confirmed: true, receiptVariance: -40, stockShortfall: 0 });
+  });
+});
+
+describe("the approval SLA and the start-date confirmation (rebase T2.4)", () => {
+  const w = buildSeedWorld();
+  const act = (id: string) => w.promotions.find((p) => p.id === id) as TradeActivity;
+  it("escalates a level past sla.approvalDays, and leaves the overdue twin and items outside a level alone", () => {
+    const d = shepherdApprovalSla(act("PRM-2026-0157"), w.policySettings, DEMO_DESIGN_NOW, policy(w));
+    expect([d.action, d.level, d.outcome]).toEqual(["escalate", 2, "done"]);
+    expect(d.reasons[0]).toMatch(/^Level 2 passed its \d+-day approval deadline \(due 2026-09-\d\d\)\.$/);
+    expect(shepherdApprovalSla(act("PRM-2026-0166"), w.policySettings, DEMO_DESIGN_NOW, policy(w)).reasons).toEqual(["Already in the overdue step of level 2."]);
+    expect(shepherdApprovalSla(act("PRM-2027-0007"), w.policySettings, DEMO_DESIGN_NOW, policy(w)).action).toBe("none");
+    expect(shepherdApprovalSla(act("PRM-2026-0157"), w.policySettings, DEMO_DESIGN_NOW, policy(w, { enabled: false })).outcome).toBe("skipped");
+  });
+  it("confirms an approved activity from its start date, not before", () => {
+    expect(shepherdStartConfirm(act("PRM-2026-0161"), DEMO_DESIGN_NOW, policy(w)).action).toBe("none");
+    expect(shepherdStartConfirm(act("PRM-2026-0161"), "2027-04-01T00:00:00+04:00", policy(w))).toMatchObject({ action: "confirm", reasons: ["The start date 2027-04-01 is reached: confirmed in progress."] });
+    expect(shepherdStartConfirm(act("PRM-2026-0142"), "2027-04-01T00:00:00+04:00", policy(w)).action).toBe("none");
   });
 });

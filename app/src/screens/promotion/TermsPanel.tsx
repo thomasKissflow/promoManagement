@@ -3,7 +3,7 @@
 import { FilePlus2, Hourglass, Send, CalendarCheck, TriangleAlert } from "lucide-react";
 import type { TermsClauseText } from "@/ai/features";
 import { useLiveAi } from "@/ai/useLiveAi";
-import { actorFor } from "@/app/identity";
+import { actorFor, ROLE_PERSON } from "@/app/identity";
 import type { RoleKey } from "@/domain/types";
 import { useSession } from "@/app/session";
 import { Button } from "@/ui/Button";
@@ -75,14 +75,27 @@ export function TermsPanel({ doc, step }: { doc: Doc; step: TermsStep }) {
   const { role } = useSession();
   const canAct = role === "trade";
   const generate = useWrite((s, id: string) => s.execution.generateTerms(id, actorFor(role)));
-  const send = useWrite((s, id: string) => s.execution.sendTerms(id, actorFor(role)));
+  // On the new spine, sending the terms to a portal customer is the agreement being issued (design §2.4 ACT.APPROVED):
+  // the activity moves on to the customer's acceptance, as the initiator or level 1 of record (D30 in the one-account
+  // demo). A notify-only customer keeps the legacy terms acceptance until Phase 3; the stage code follows it.
+  const p = doc.promotion;
+  const issues = p.tradeActivity?.stageCode === "ACT.APPROVED" && p.tradeActivity.customerEngagement === "portal";
+  const issuer = p.tradeActivity === undefined ? p.ownerId : [p.ownerId, ...(p.tradeActivity.levels[0]?.approverIds ?? [])].includes(ROLE_PERSON[role]) ? ROLE_PERSON[role] : p.ownerId;
+  const send = useWrite(async (s, id: string) => {
+    const t = await s.execution.sendTerms(id, actorFor(role));
+    if (issues) await s.tradeActivities.confirm(p.id, { byPersonId: issuer });
+    return t;
+  });
   const icon = step.kind === "accepted" ? <CalendarCheck aria-hidden /> : step.kind === "awaiting" ? <Hourglass aria-hidden /> : null;
   return (
     <Panel title="Trade terms" actions={<StatusChip tone={TONE[doc.status]}>{doc.status === "accepted" && promotionStatusLabel(doc.promotion) === "Scheduled" ? "Accepted · Scheduled" : TERMS_STATUS_LABEL[doc.status]}</StatusChip>}>
       <div className="space-y-4">
         <div className="flex flex-wrap items-center gap-3 rounded-panel border border-border bg-surface p-3">
           {icon !== null && <span className="text-muted [&_svg]:size-4">{icon}</span>}
-          <p className="min-w-0 flex-1 text-sm">{step.note}</p>
+          <p className="min-w-0 flex-1 text-sm">
+            {step.note}
+            {canAct && step.kind === "send" && issues && <span className="block text-xs text-muted">Sending issues the agreement: the activity moves on to the customer&apos;s acceptance on its portal.</span>}
+          </p>
           {canAct && step.kind === "generate" && (
             <Button variant="primary" icon={<FilePlus2 aria-hidden />} loading={generate.pending} onClick={() => void generate.run(doc.promotion.id).catch(() => undefined)}>
               Generate trade terms

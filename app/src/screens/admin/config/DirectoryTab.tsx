@@ -294,7 +294,7 @@ export function DirectoryTab({ w, asOf }: { w: HubSlice; asOf: string }) {
       <Reports w={w} asOf={asOf} />
       <SodAndCatchAll w={w} />
       <p className="flex flex-wrap items-center gap-2 text-xs text-muted">
-        <RulesChip /> The simulator and the reports run the routing engine that submit will use once Phase 2 switches promotions to these rules (today's promotions route on the Authority matrix); no model is involved.
+        <RulesChip /> The simulator and the reports run the same routing engine as submit and every approval; no model is involved.
       </p>
     </div>
   );

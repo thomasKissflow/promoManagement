@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { formatAed } from "../src/lib/format";
 import { goTo, guideBar, guideDock, guidePanel, showAllSteps } from "./guided";
 import { atDesignInstant, expectFits, trackErrors } from "./helpers";
-import { acceptTermsAsRetailer, approveAuthorityStep, approveFundsStep, raiseAct2Disputes, replyAsRetailer, sendRamadanTerms, settleAsAnalyst, submitRamadan } from "./story";
+import { acceptTermsAsRetailer, approveAsPrincipal, approveFundsStep, approveLevels, raiseAct2Disputes, replyAsRetailer, sendRamadanTerms, settleAsAnalyst, submitRamadan } from "./story";
 
 test.beforeEach(async ({ page }) => atDesignInstant(page));
 
@@ -21,7 +21,7 @@ test("the storyline: Acts 1 to 9 and the Close, in order, from the guided demo",
   await expect(page).toHaveURL(/#\/executive\/cockpit$/);
   // G opens the full guide docked beside the page; below 1600px each Go folds it into the bar under the page.
   await page.keyboard.press("g");
-  await expect(guideDock(page)).toContainText("Step 1 of 16");
+  await expect(guideDock(page)).toContainText("Step 1 of 17");
   const bar = guideBar(page);
 
   // Act 1 · Where's the money? Hessa's cockpit, the overnight agents, the drill to Palmgate's deduction.
@@ -38,10 +38,10 @@ test("the storyline: Acts 1 to 9 and the Close, in order, from the guided demo",
   expect(await expectFits(page)).toEqual(FITS);
 
   // Act 2 · Prove this deduction is wrong (reached with Next): 277,400 settled, 36,000 gated, 22,800 duplicate, dispute sent.
-  await expect(bar).toContainText("Step 1 of 16 · Executive · Hessa Al Suwaidi · Cockpit");
+  await expect(bar).toContainText("Step 1 of 17 · Executive · Hessa Al Suwaidi · Cockpit");
   await bar.getByRole("button", { name: "Next: Act 2 · Prove this deduction is wrong" }).click();
   await expect(page).toHaveURL(/#\/claims\/inbox\/DN-PG-2291$/);
-  await expect(bar).toContainText("Step 2 of 16 · Claims Analyst · Mariam Saleh · Inbox · DN-PG-2291");
+  await expect(bar).toContainText("Step 2 of 17 · Claims Analyst · Mariam Saleh · Inbox · DN-PG-2291");
   await expect(page.getByRole("region", { name: "AI: What the reader found" })).toContainText("AED 468,200");
   await expect(page.getByRole("region", { name: "Settlements and credit notes" })).toContainText("AED 277,400");
   const gate = page.getByRole("region", { name: "Evidence gate · line 4" });
@@ -107,25 +107,27 @@ test("the storyline: Acts 1 to 9 and the Close, in order, from the guided demo",
   await expect(checklist.getByRole("listitem").filter({ hasText: "Palmgate Ras Al Khaimah has no sell-out target" })).toContainText("Blocking");
   await submitRamadan(page, { navigate: false });
 
-  // Act 7 · Two keys, the right authority: funds risk medium and Palmgate's 18%, approve with note, then the GM approves.
+  // Act 7 · The right keys, the right people: funds review (risk medium, Palmgate's 18%), the four levels, then Halden.
   // Jumped to on its own (act7.spec.ts) the score is 51; on the full walk Act 2's AED 58,800 dispute has raised
   // Palmgate's dispute rate to 8% of claimed value, so the same rules give 65. Still medium, still the 18%.
-  await goTo(page, "Act 7 · Arjun's funds step", /#\/finance\/approvals\/PRM-2027-0007$/);
+  await goTo(page, "Act 7 · Arjun's funds review", /#\/finance\/approvals\/PRM-2027-0007$/);
   const risk = page.getByRole("region", { name: "Funds decision: Ramadan Hydration 2027" }).getByRole("region", { name: "Funds risk" });
   await expect(risk.getByLabel("Funds risk 65 out of 100, medium")).toBeVisible();
   await expect(risk.getByRole("list", { name: "What makes up the score" })).toContainText("8% of Palmgate's claimed value disputed");
   await expect(risk).toContainText("Palmgate requests have historically run 18% above what was approved");
   expect(await expectFits(page)).toEqual(FITS);
   await approveFundsStep(page, { navigate: false });
-  await goTo(page, "Act 7 · Tariq decides", /#\/approver\/decisions\/PRM-2027-0007$/);
-  await expect(page.getByRole("region", { name: "Approval brief: Ramadan Hydration 2027" }).getByRole("region", { name: "Rules verdict" })).toContainText("Approve with note");
-  await approveAuthorityStep(page, { navigate: false });
+  await goTo(page, "Act 7 · The levels decide", /#\/approver\/decisions\/PRM-2027-0007$/);
+  await expect(page.getByRole("region", { name: "Level decision: Ramadan Hydration 2027" }).getByRole("region", { name: "Rules verdict" })).toContainText("Approve with note");
+  await approveLevels(page, { navigate: false });
+  await goTo(page, "Act 7 · Halden approves", /#\/principal\/approvals\/PRM-2027-0007$/);
+  await approveAsPrincipal(page, { navigate: false });
 
-  // Act 8 · Terms and readiness: bilingual terms, the slots committed (Scheduled), 2 stores short, Deira 24 cases short.
-  await goTo(page, "Act 8 · Rania sends the terms", /#\/trade\/promotions\/PRM-2027-0007\?tab=terms$/);
+  // Act 8 · Agreement and readiness: bilingual terms issue the agreement, Faisal accepts (Scheduled), 2 stores short, Deira 24 cases short.
+  await goTo(page, "Act 8 · Rania issues the agreement", /#\/trade\/promotions\/PRM-2027-0007\?tab=terms$/);
   await sendRamadanTerms(page, { navigate: false });
   await expect(page.getByRole("article", { name: "Trade terms TT-2027-0007" })).toContainText("شروط العرض الترويجي للمورّد");
-  await goTo(page, "Act 8 · Faisal commits the slots", /#\/retail\/terms\/TT-2027-0007$/);
+  await goTo(page, "Act 8 · Faisal accepts", /#\/retail\/terms\/TT-2027-0007$/);
   await acceptTermsAsRetailer(page, { navigate: false });
   await expect(page.getByRole("region", { name: "Terms accepted" })).toContainText("Order SO-2027-0007 recorded to the simulated ERP");
   await goTo(page, "Act 8 · Stock readiness", /#\/retail\/readiness\/PRM-2027-0007$/);
@@ -177,7 +179,7 @@ test("the storyline: Acts 1 to 9 and the Close, in order, from the guided demo",
 
   // Close · back to the cockpit: the numbers moved, and Ramadan is committed inside its envelope at 97%.
   await goTo(page, "Close · Back to the cockpit", /#\/executive\/cockpit$/);
-  await expect(bar).toContainText("Step 16 of 16");
+  await expect(bar).toContainText("Step 17 of 17");
   await showAllSteps(page);
   await expect(guidePanel(page)).toContainText("Shows: The loop closed: Summer Chill's proof and lessons became Ramadan's plan.");
   await expect(page.getByRole("region", { name: "Halden Beverages" })).toContainText("97% of AED 2.4M");

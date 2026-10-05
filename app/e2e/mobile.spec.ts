@@ -18,7 +18,8 @@ test("the field merchandiser's phone shell fits a 390px screen", async ({ page }
 test("desktop roles collapse the rail on a phone and the top bar fits", async ({ page }) => {
   await page.goto("/?as=principal#/");
   await expect(page.getByRole("button", { name: /navigation/ })).toHaveCount(0);
-  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link")).toHaveCount(5);
+  // Six principal pages since the rebase added Approvals (design v2 §5).
+  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link")).toHaveCount(6);
   // The shell clips overflow by design, so the page-level walk alone would pass vacuously (master.md §9.3):
   // assert the top bar itself doesn't overflow its own box.
   const header = page.locator("header").first();

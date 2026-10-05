@@ -17,6 +17,7 @@ import { RulesChip } from "@/ui/signature/Chips";
 import { Loaded } from "../shared/Loaded";
 import { partnerWindows, READINESS_KEYS, readinessWindow, redispatchText, type PartnerWindow, type ReadinessWindow } from "../shared/readiness.logic";
 import { ScreenHeader } from "../shared/ScreenHeader";
+import { SpineNote } from "../shared/SpineNote";
 import { ShepherdCard } from "../shared/ShepherdCard";
 import { StatStrip } from "../shared/StatStrip";
 import { QuantitiesStep, ReceiptStep } from "./ReadinessSteps";
@@ -115,6 +116,7 @@ function Body({ v, windows }: { v: ReadinessWindow; windows: PartnerWindow[] }) 
           { label: "Re-dispatch", value: String(v.redispatch.length), note: v.redispatch.length > 0 ? v.redispatch.map((r) => r.storeName).join(", ") : "None requested" }
         ]}
       />
+      <SpineNote promotionId={v.promotion.id} role="retail" />
       <div className="grid items-start gap-6 lg:grid-cols-12">
         <Panel title="Store quantities" className="lg:col-span-8">
           <Tabs defaultValue={open && !v.locked ? "quantities" : "receipt"}>

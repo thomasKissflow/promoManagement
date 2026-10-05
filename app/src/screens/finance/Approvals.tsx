@@ -26,7 +26,8 @@ import { ScreenHeader } from "../shared/ScreenHeader";
 import { StatStrip } from "../shared/StatStrip";
 import { useWrite } from "../shared/useWrite";
 import { FUNDS_KEYS } from "./funds.logic";
-import { approvalsView, suggestedFundsNote, type ApprovalsView } from "./approvals.logic";
+import { ActingAsNote, RouteList } from "../shared/ActivityParts";
+import { approvalsView, suggestedFundsNote, type ApprovalsView, type FundsActivity } from "./approvals.logic";
 
 const ME = ROLE_PERSON.finance;
 const decisionLink = (id: string) => recordHref("finance", "decision", id) ?? pagePath("finance", "approvals");
@@ -113,10 +114,10 @@ function RouteLine({ f }: { f: ApprovalFacts }) {
   );
 }
 
-function Detail({ f, decidedHere, write, onDecide }: { f: ApprovalFacts; decidedHere: boolean; write: ReturnType<typeof useFundsWrite>; onDecide: (kind: DecisionKind, note: string) => void }) {
+function Detail({ f, a, decidedHere, write, onDecide }: { f: ApprovalFacts; a: FundsActivity | null; decidedHere: boolean; write: ReturnType<typeof useFundsWrite>; onDecide: (kind: DecisionKind, note: string) => void }) {
   const p = f.promotion;
   const pending = p.status === "pending_funds";
-  const nextApprover = f.authority.next === "authority" ? `${f.route.approverName ?? f.route.approverTitle}, ${f.route.approverTitle}` : null;
+  const nextApprover = a !== null ? a.nextWho : f.authority.next === "authority" ? `${f.route.approverName ?? f.route.approverTitle}, ${f.route.approverTitle}` : null;
   return (
     <section aria-label={`Funds decision: ${p.name}`} className="space-y-6">
       <Panel>
@@ -152,8 +153,8 @@ function Detail({ f, decidedHere, write, onDecide }: { f: ApprovalFacts; decided
             </div>
             <div>
               <dt className="text-xs text-muted">After the funds step</dt>
-              <dd className="text-lg font-semibold">{f.route.approverTitle ?? "No authority step"}</dd>
-              <dd className="text-xs text-muted">{f.route.why}</dd>
+              <dd className="text-lg font-semibold">{a !== null ? a.nextShort : (f.route.approverTitle ?? "No authority step")}</dd>
+              <dd className="text-xs text-muted">{a !== null ? (a.nextWho ?? "The agreement is issued") : f.route.why}</dd>
             </div>
           </dl>
         </div>
@@ -173,10 +174,19 @@ function Detail({ f, decidedHere, write, onDecide }: { f: ApprovalFacts; decided
 
       <Panel title={pending ? "Your decision" : "Decision"}>
         <div className="space-y-4">
-          <RouteLine f={f} />
+          {a !== null ? (
+            <details className="group rounded-panel border border-border">
+              <summary className="cursor-pointer px-3 py-2 text-sm font-medium">Approval route of record · {a.route.explanation}</summary>
+              <div className="border-t border-border p-3">
+                <RouteList route={a.route} />
+              </div>
+            </details>
+          ) : (
+            <RouteLine f={f} />
+          )}
           <p className="flex gap-2 text-sm font-medium">
             <Route className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-            {f.route.next}
+            {a !== null ? a.next : f.route.next}
           </p>
           <div className="rounded-panel border border-border p-3">
             <div className="mb-2 flex justify-end">
@@ -184,6 +194,7 @@ function Detail({ f, decidedHere, write, onDecide }: { f: ApprovalFacts; decided
             </div>
             <VerdictBlock verdict={f.verdict} />
           </div>
+          {pending && a !== null && <ActingAsNote acting={a.acting} />}
           {pending ? (
             <DecisionForm
               choices={decisionChoices({ step: "funds", amount: p.plannedSpend, ownerName: f.ownerName, nextApprover })}
@@ -195,7 +206,9 @@ function Detail({ f, decidedHere, write, onDecide }: { f: ApprovalFacts; decided
           ) : (
             <section aria-label="Decision recorded" className="space-y-2 rounded-panel border border-proof/25 bg-proof-soft p-3 text-sm">
               <p className="font-medium">
-                {p.status === "pending_authority"
+                {p.status === "pending_authority" && a !== null
+                  ? `Funds approved · now with ${a.route.steps.find((x) => x.state === "current")?.who ?? ""}, ${a.route.steps.find((x) => x.state === "current")?.role ?? ""}`
+                  : p.status === "pending_authority"
                   ? `Funds approved · now with ${f.route.approverName ?? f.route.approverTitle}, ${f.route.approverTitle}`
                   : p.status === "sent_back"
                     ? `Sent back to ${f.ownerName}`
@@ -221,9 +234,14 @@ function Detail({ f, decidedHere, write, onDecide }: { f: ApprovalFacts; decided
 }
 
 function useFundsWrite() {
-  return useWrite((s, i: { id: string; kind: DecisionKind; note: string; next: "authority" | "none" }) =>
-    i.kind === "send_back" ? s.promotions.sendBack(i.id, { byPersonId: ME, note: i.note }) : s.promotions.approveFunds(i.id, { byPersonId: ME, note: i.kind === "approve_with_note" ? i.note : null, next: i.next })
-  );
+  return useWrite(async (s, i: { id: string; kind: DecisionKind; note: string; next: "authority" | "none"; activityBy: string | null }) => {
+    // A trade activity moves on the new spine: funds review approves or sends back to the request (rebase T2.4).
+    if (i.activityBy !== null)
+      return i.kind === "send_back"
+        ? s.tradeActivities.sendBack(i.id, { byPersonId: i.activityBy, note: i.note, to: "ACT.REQ" })
+        : s.tradeActivities.approve(i.id, { byPersonId: i.activityBy, note: i.kind === "approve_with_note" ? i.note : null });
+    return i.kind === "send_back" ? s.promotions.sendBack(i.id, { byPersonId: ME, note: i.note }) : s.promotions.approveFunds(i.id, { byPersonId: ME, note: i.kind === "approve_with_note" ? i.note : null, next: i.next });
+  });
 }
 
 /** Approvals, the funds step (Act 7): the queue, and beside it the promotion open at /finance/approvals/:id or the largest. */
@@ -285,6 +303,7 @@ export default function Approvals({ id }: { id?: string }) {
               ) : (
                 <Detail
                   f={v.facts}
+                  a={v.activity}
                   write={write}
                   decidedHere={decided === v.facts.promotion.id}
                   onDecide={(kind, note) => {
@@ -292,7 +311,7 @@ export default function Approvals({ id }: { id?: string }) {
                     if (f === null) return;
                     setPinned(f.promotion.id);
                     setDecided(f.promotion.id);
-                    void write.run({ id: f.promotion.id, kind, note, next: f.authority.next }).catch(() => undefined);
+                    void write.run({ id: f.promotion.id, kind, note, next: f.authority.next, activityBy: v.activity?.acting?.personId ?? null }).catch(() => undefined);
                   }}
                 />
               )}

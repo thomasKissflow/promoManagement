@@ -46,41 +46,53 @@ export async function settleAsAnalyst(page: Page, { navigate = true }: From = {}
   await expect(page.getByText(/Saved to the demo data/)).toBeVisible();
 }
 
-/** Act 6, the short way: Rania fixes the two targets and the agreement on the builder's review step, then submits Ramadan. */
+/** Act 6, the short way: Rania fixes the two targets on the builder's review step (the save re-tags L1), then submits Ramadan. */
 export async function submitRamadan(page: Page, { navigate = true }: From = {}): Promise<void> {
   if (navigate) await page.goto("/?as=trade#/trade/new/PRM-2027-0007?step=review");
   const review = page.getByRole("region", { name: "Step 6 of 6: Review & submit" });
   await review.getByLabel("Sell-out target for Palmgate Al Ain, cases").fill("600");
   await review.getByLabel("Sell-out target for Palmgate Ras Al Khaimah, cases").fill("600");
   await review.getByRole("button", { name: "Save fixes" }).click();
-  await expect(review.getByText(/Saved to the demo data/)).toBeVisible();
-  await review.getByRole("button", { name: "Submit for funds approval · AED 610,000" }).click();
-  await expect(review.getByRole("region", { name: "Submitted" })).toContainText("Sent to funds approval");
+  await expect(review.getByText(/Saved to the demo data/).first()).toBeVisible();
+  await review.getByRole("button", { name: "Submit · AED 610,000" }).click();
+  await expect(review.getByRole("region", { name: "Submitted" })).toContainText("Sent to funds review");
 }
 
-/** Act 7, Arjun: approve the funds step with a note; 610K routes to the General Manager. */
+/** Act 7, Arjun: approve funds review with a note; Ramadan goes to Farah Mansour at level 1. */
 export async function approveFundsStep(page: Page, { navigate = true }: From = {}): Promise<void> {
   if (navigate) await page.goto("/?as=finance#/finance/approvals/PRM-2027-0007");
   const decision = page.getByRole("region", { name: "Funds decision: Ramadan Hydration 2027" });
   await decision.getByRole("radio", { name: /Approve with note/ }).check();
   await decision.getByRole("button", { name: "Start from the facts" }).click();
   await decision.getByRole("button", { name: "Approve with note · AED 610,000" }).click();
-  await expect(decision.getByRole("region", { name: "Decision recorded" })).toContainText("Funds approved");
+  await expect(decision.getByRole("region", { name: "Decision recorded" })).toContainText("Funds approved · now with Farah Mansour, Key Account Lead");
 }
 
-/** Act 7, Tariq: approve at authority level 2. Ramadan is at publish. */
-export async function approveAuthorityStep(page: Page, { navigate = true }: From = {}): Promise<void> {
+/** Act 7, the levels: Farah approves level 1, the presenter fast-forwards levels 2 and 3, Tariq approves level 4. Ramadan waits on Halden. */
+export async function approveLevels(page: Page, { navigate = true }: From = {}): Promise<void> {
   if (navigate) await page.goto("/?as=approver#/approver/decisions/PRM-2027-0007");
-  const brief = page.getByRole("region", { name: "Approval brief: Ramadan Hydration 2027" });
-  await brief.getByRole("radio", { name: /^Approve The plan/ }).check();
-  await brief.getByRole("button", { name: "Approve · AED 610,000" }).click();
-  await expect(brief.getByRole("region", { name: "Decision recorded" })).toContainText("now at Publish");
+  const brief = page.getByRole("region", { name: "Level decision: Ramadan Hydration 2027" });
+  await brief.getByRole("button", { name: "Approve level 1 · AED 610,000" }).click();
+  await expect(brief.getByRole("region", { name: "Decision recorded" })).toContainText("Level 1 approved · now with Khalid Nasser, Sales Manager (level 2)");
+  await brief.getByRole("button", { name: "Fast-forward levels 2 and 3" }).click();
+  await expect(brief.getByRole("region", { name: "Level 4 · Commercial Director" })).toBeVisible();
+  await brief.getByRole("button", { name: "Approve level 4 · AED 610,000" }).click();
+  await expect(brief.getByRole("region", { name: "Decision recorded" })).toContainText("Level 4 approved · now with Daniel Brooks for principal approval");
 }
 
-/** Act 7, the short way: Arjun approves the funds step with a note (610K routes to the GM), then Tariq approves. Ramadan is at publish. */
+/** Act 7, Daniel: the principal approves after the internal chain. Ramadan is approved and its agreement can issue. */
+export async function approveAsPrincipal(page: Page, { navigate = true }: From = {}): Promise<void> {
+  if (navigate) await page.goto("/?as=principal#/principal/approvals/PRM-2027-0007");
+  const detail = page.getByRole("region", { name: "Principal approval: Ramadan Hydration 2027" });
+  await detail.getByRole("button", { name: "Approve · AED 610,000" }).click();
+  await expect(detail.getByRole("region", { name: "Decision recorded" })).toContainText("Approved · now at Approved: agreement issued");
+}
+
+/** Act 7, the short way: funds review, the four levels and the principal. Ramadan is approved (legacy stage publish). */
 export async function approveRamadan(page: Page): Promise<void> {
   await approveFundsStep(page);
-  await approveAuthorityStep(page);
+  await approveLevels(page);
+  await approveAsPrincipal(page);
 }
 
 /**

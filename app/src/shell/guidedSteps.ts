@@ -105,35 +105,40 @@ export const GUIDED_SCENES: GuidedScene[] = [
     beats: [
       {
         id: "act-6", name: "Rania builds Ramadan", target: { kind: "page", role: "trade", page: "new", record: RH },
-        talkingPoint: "The planner's draft, with a forecast range and its drivers. The budget bar takes Halden FY27 H1 to 97% and the Budget Guardian proposes moving AED 40,000; the bounce predictor flags Al Ain and Ras Al Khaimah without targets, so fix them and submit."
+        talkingPoint: "The planner's draft as a trade activity: seasonal festival, Palmgate at chain level, Halden co-funding 60%. The envelope goes to 97% and the Guardian proposes moving AED 40,000; the bounce check flags Al Ain and Ras Al Khaimah without targets and a crisps line that is not Halden's, and the live route names every approver and why: fix and submit."
       }
     ]
   },
   {
-    id: "act-7", kind: "act", label: "Act 7", title: "Two keys, the right authority", time: "3 min", optional: false,
+    id: "act-7", kind: "act", label: "Act 7", title: "The right keys, the right people", time: "3 min", optional: false,
     shows: "A two-step approval by authority, context at the point of decision, and governance you can see.",
     beats: [
       {
-        id: "act-7-arjun", name: "Arjun's funds step", target: { kind: "page", role: "finance", page: "approvals", record: RH },
-        talkingPoint: "Funds risk is medium: Palmgate requests have run 18% above what was approved, and Act 2's dispute now counts in its dispute rate. Arjun approves with a note; 610K is above the authority threshold, so it routes to the General Manager."
+        id: "act-7-arjun", name: "Arjun's funds review", target: { kind: "page", role: "finance", page: "approvals", record: RH },
+        talkingPoint: "Funds review runs because the envelope is at 97% under Governed, and funds risk is medium: Palmgate requests have run 18% above what was approved. Arjun approves with a note and 610K goes on to Farah Mansour, the Key Account Lead."
       },
       {
-        id: "act-7-tariq", name: "Tariq decides", target: { kind: "page", role: "approver", page: "decisions", record: RH },
-        talkingPoint: "Tariq reads the one-screen approval brief and the rules verdict, \"Approve with note\", and approves. The plan is locked; a later change needs an authorised revision."
+        id: "act-7-levels", name: "The levels decide", target: { kind: "page", role: "approver", page: "decisions", record: RH },
+        talkingPoint: "Farah edits a line as co-author and approves level 1; levels 2 and 3 play as a labelled fast-forward. Level 4 runs because co-funding is 60% and 610K is above 500K, and Tariq reads the brief and approves.",
+        note: "The presenter holds every approver slot: each decision is recorded for the approver of record, and the screen says so."
+      },
+      {
+        id: "act-7-principal", name: "Halden approves", target: { kind: "page", role: "principal", page: "approvals", record: RH },
+        talkingPoint: "After the internal chain, Daniel approves for Halden, which co-funds AED 366,000. A dispute would return it to Rania and bring it back through level 1."
       }
     ]
   },
   {
-    id: "act-8", kind: "act", label: "Act 8", title: "Terms and readiness", time: "2 min", optional: true,
+    id: "act-8", kind: "act", label: "Act 8", title: "Agreement and readiness", time: "2 min", optional: true,
     shows: null,
     beats: [
       {
-        id: "act-8-terms", name: "Rania sends the terms", target: { kind: "page", role: "trade", page: "promotions", record: RH, query: "tab=terms", detail: "Terms tab" },
-        talkingPoint: "Generate the trade terms in Palmgate's format, in English and Arabic, and send them to Faisal."
+        id: "act-8-terms", name: "Rania issues the agreement", target: { kind: "page", role: "trade", page: "promotions", record: RH, query: "tab=terms", detail: "Terms tab" },
+        talkingPoint: "Generate the trade terms in Palmgate's format, in English and Arabic, and send them: the agreement is issued and the activity waits on Palmgate's acceptance on its portal."
       },
       {
-        id: "act-8-accept", name: "Faisal commits the slots", target: { kind: "page", role: "retail", page: "terms", record: "TT-2027-0007" },
-        talkingPoint: "Faisal accepts and commits the gondola-end slots: Ramadan Hydration 2027 is Scheduled and the order is recorded to the simulated ERP."
+        id: "act-8-accept", name: "Faisal accepts", target: { kind: "page", role: "retail", page: "terms", record: "TT-2027-0007" },
+        talkingPoint: "Faisal accepts and commits the gondola-end slots: Ramadan Hydration 2027 is Scheduled, the order goes to the simulated ERP, and readiness runs because the seasonal type requires it."
       },
       {
         id: "act-8-readiness", name: "Stock readiness", target: { kind: "page", role: "retail", page: "readiness", record: RH },
@@ -175,6 +180,27 @@ export const GUIDED_SCENES: GuidedScene[] = [
         id: "side-agents", name: "Agent console", target: { kind: "page", role: "admin", page: "agents" },
         talkingPoint: "Each agent's policy, its runs with the confidence at the time of the run, Run now and Undo. Only the Straight-Through Settler moves money, and only by rules.",
         note: "Run all agents drafts four more claim packs on the seed: use it only off the story path."
+      }
+    ]
+  },
+  {
+    id: "side-escalation", kind: "side", label: "Side trip", title: "An approval past its deadline", time: null, optional: true,
+    shows: "Kissflow marks a deadline; the Deadline Shepherd moves the item into its overdue step and the escalation can decide.",
+    beats: [
+      {
+        id: "side-escalation", name: "Overdue twin", target: { kind: "page", role: "admin", page: "agents" },
+        talkingPoint: "Winter Hair Rituals has waited at level 2 past its 3-day deadline. Run the Deadline Shepherd: it sets the breach flag and submits it into the overdue step, notifies Nadia, and Decisions shows it escalated.",
+        note: "Run now on the Deadline Shepherd only; Run all also drafts four claim packs."
+      }
+    ]
+  },
+  {
+    id: "side-routing", kind: "side", label: "Side trip", title: "No approver found, and segregation of duties", time: null, optional: true,
+    shows: "No silent skip: a level nobody fills blocks the submit and alerts Admin; the initiator never approves.",
+    beats: [
+      {
+        id: "side-routing", name: "Routing block", target: { kind: "page", role: "admin", page: "configuration", query: "tab=directory", detail: "Approver directory" },
+        talkingPoint: "Retire DIR-01 and open Ramadan's builder: level 1 finds nobody, the submit is blocked and Admin is alerted. Make Rania the key account lead instead, and segregation of duties removes her: blocked again."
       }
     ]
   },

@@ -31,17 +31,19 @@ describe("workspaceView · needs you", () => {
     expect(Math.round((v.draft?.envelope.utilisationWithPreview ?? 0) * 100)).toBe(97);
     expect(v.draft?.storesWithoutTargets).toEqual(["Palmgate Al Ain", "Palmgate Ras Al Khaimah"]);
     expect(predictBounce(w, rh.id).storesWithoutTargets).toHaveLength(2);
-    expect(v.draft?.blocking).toEqual(["Add the three-party agreement."]);
+    // Halden approves after the internal levels (no pre-plan agreement); the activity check flags L1's crisps brand.
+    expect(v.draft?.blocking).toEqual(["Orchardline Crisps is not a brand of this activity's principal."]);
   });
   it("lists the send-back with the funds step's note, and the brand owner's claim-pack dispute routed to the account's KAM", () => {
     expect(v.sentBack.map((s) => [s.promotion.id, s.byName, s.ownerName, s.note])).toEqual([["PRM-2026-0156", "Arjun Menon", "Omar Haddad", "Display fee is above the Dunefresh rate card. Resubmit at AED 190,000 or below."]]);
     expect(v.disputes.map((d) => [d.dispute.id, d.principalName, d.packId, d.promotionName, d.kamName, d.status, d.reason, d.dispute.amount])).toEqual([["DSP-2026-029", "Verdalia Personal Care", "CP-2026-013", "Summer Body Care", "Omar Haddad", "Responded", "Missing evidence", 25_000]]);
     expect(v.disputes[0].sla.label).toBe("Due in 2 days");
   });
-  it("adds the reviews still in draft, Summer Chill first, and Spring Water Multipack's terms drafted but not sent: six items", () => {
+  it("adds the reviews still in draft, Summer Chill first, Spring Water Multipack's terms drafted but not sent, and the principal's return: seven items", () => {
     expect(v.reviews.map((r) => r.promotionId)).toEqual(["PRM-2026-0142", "PRM-2026-0137"]);
     expect(v.termsToSend.map((t) => [t.promotion.id, t.next, t.since])).toEqual([["PRM-2026-0161", "send", "2026-09-09T11:00:00+04:00"]]);
-    expect(v.needsCount).toBe(6);
+    expect(v.principalReturns.map((r) => [r.promotion.id, r.byName, r.principalName])).toEqual([["PRM-2026-0172", "Claire Whitfield", "Orchardline Snacks"]]);
+    expect(v.needsCount).toBe(7);
   });
   it("drops the draft from Needs you once it has been submitted", () => {
     const next: World = structuredClone(w);

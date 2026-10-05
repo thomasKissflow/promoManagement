@@ -145,7 +145,9 @@ export function fixPatch(v: BuilderView, f: FixForm, today: string): { patch: Dr
     }
     for (const id of t.lineIds) edits[id] = { target: String(qty) };
   }
-  if (Object.keys(edits).length > 0) patch.lines = applyLineEdits(v.lines.rows, edits).inputs;
+  // Saving the lines rebuilds each line's activity fields: its brand comes from its SKU, else the plan's brand, so a line
+  // tagged with another principal's brand is re-tagged by the same save.
+  if (Object.keys(edits).length > 0 || (v.review.activity?.retag.length ?? 0) > 0) patch.lines = applyLineEdits(v.lines.rows, edits).inputs;
   if (v.review.agreementMissing) {
     const on = dayOrNull(f.agreedOn);
     if (f.agreedOn.trim() === "") {

@@ -71,7 +71,8 @@ describe("the runtime on the seed world as it stands", () => {
       ["next_cycle_planner", "ran", 3],
       ["budget_guardian", "ran", 1],
       ["evidence_chaser", "ran", 1],
-      ["deadline_shepherd", "ran", 1]
+      // The readiness list on Autumn Crisps Display, and Winter Hair Rituals moved into level 2's overdue step (rebase T2.4).
+      ["deadline_shepherd", "ran", 2]
     ]);
     const runs = svc.debugWorld().agentRuns.length;
     const second = await runDueAgents(svc, clock);
@@ -373,5 +374,44 @@ describe("Deadline Shepherd (Rules): reminds, then locks", () => {
     expect(run.note).toMatch(/^Window locked\. 5 stores have not confirmed quantities\. Palmgate Dubai Marina is a tier A store\./);
     expect(run.note).not.toMatch(/st-[a-z]/);
     intact(svc);
+  });
+});
+
+describe("Deadline Shepherd on the new spine (rebase T2.4): the approval SLA and the start-date confirmation", () => {
+  it("moves a level past its deadline into the overdue twin in this session, notifies the escalation, and logs it once", async () => {
+    const { svc, clock } = make();
+    const before = svc.debugWorld().notificationLog.length;
+    const report = await runAgent("deadline_shepherd", svc, clock);
+    const p = svc.debugWorld().promotions.find((x) => x.id === "PRM-2026-0157");
+    expect(p?.tradeActivity?.stageCode).toBe("ACT.L2_OD");
+    expect(p?.tradeActivity?.levels[1].slaBreached).toBe(true);
+    const run = report.logged.find((x) => x.recordsTouched.some((t) => t.id === "PRM-2026-0157"));
+    expect(run).toMatchObject({ agent: "deadline_shepherd", outcome: "done", undo: null });
+    expect(run?.actions[0]).toBe("Set SLA_Breached_L2 and submitted Winter Hair Rituals into the overdue step: now at Sales Manager approval overdue");
+    expect(run?.note).toMatch(/^Level 2 passed its \d+-day approval deadline/);
+    expect(report.summary).toContain("moved 1 overdue approval into the overdue step");
+    expect(svc.debugWorld().notificationLog.length).toBeGreaterThan(before);
+    expect(svc.debugWorld().activity.find((a) => a.action === "activity.escalated" && a.recordRef.id === "PRM-2026-0157")?.actor).toEqual({ kind: "agent", agent: "deadline_shepherd" });
+    expect((await runAgent("deadline_shepherd", svc, clock)).logged.filter((x) => x.recordsTouched.some((t) => t.id === "PRM-2026-0157"))).toEqual([]);
+    intact(svc);
+  });
+
+  it("confirms an approved activity on its start date for the step's holder: Spring Water Multipack goes on to Palmgate's acceptance", async () => {
+    const { svc, clock } = make({ at: "2027-04-01T09:00:00+04:00" });
+    const report = await runAgent("deadline_shepherd", svc, clock);
+    const p = svc.debugWorld().promotions.find((x) => x.id === "PRM-2026-0161");
+    expect([p?.tradeActivity?.stageCode, p?.tradeActivity?.activityStatus, p?.tradeActivity?.agreementIssued]).toEqual(["ACT.ACCEPT", "confirmed_in_progress", true]);
+    const run = report.logged.find((x) => x.idempotencyKey === "deadline_shepherd:PRM-2026-0161:start_confirm");
+    expect(run?.actions).toEqual(["Set Activity_Status to Confirmed In Progress and submitted Spring Water Multipack for Rania Aziz: now at Customer acceptance"]);
+    expect(svc.debugWorld().activity.find((a) => a.action === "activity.confirmed" && a.recordRef.id === "PRM-2026-0161")?.actor).toEqual({ kind: "agent", agent: "deadline_shepherd" });
+    intact(svc);
+  });
+
+  it("does nothing while switched off", async () => {
+    const { svc, clock } = make();
+    const policy = (await svc.agents.policies()).find((x) => x.agent === "deadline_shepherd");
+    if (policy !== undefined) await svc.agents.updatePolicy(policy.id, { byPersonId: "ps-leena", enabled: false });
+    expect((await runAgent("deadline_shepherd", svc, clock)).status).toBe("off");
+    expect(svc.debugWorld().promotions.find((x) => x.id === "PRM-2026-0157")?.tradeActivity?.stageCode).toBe("ACT.L2");
   });
 });

@@ -20,14 +20,14 @@ import { fromDraft, toDraft, type Draft, type DraftValue, type FieldDef } from "
 export const ADMIN = ROLE_PERSON.admin;
 
 /**
- * Neutral marker on controls whose rules promotions do not use yet: Phase 1 builds the configuration layer and the
- * simulator; Phase 2 switches submit from the Authority matrix to these rules. No dead control pretends otherwise.
+ * Neutral marker on the controls that routing reads (rebase T2.4): trade activities route on these rules at submit and
+ * every approval re-verifies against them, so a change here applies to the next submit (routing is frozen at submit).
  */
-export const PHASE_2_NOTE = "Promotions submitted today still route on the Authority matrix; these rules take over when Phase 2 switches submit to them.";
-export function Phase2Chip() {
+export const ROUTING_NOTE = "Trade activities route on these rules at submit; each approval re-checks the routing of record. A change applies to the next submit.";
+export function RoutingChip() {
   return (
-    <span title={PHASE_2_NOTE}>
-      <StatusChip>Takes effect in Phase 2</StatusChip>
+    <span title={ROUTING_NOTE}>
+      <StatusChip>Applies at the next submit</StatusChip>
     </span>
   );
 }

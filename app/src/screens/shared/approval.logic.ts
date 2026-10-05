@@ -2,7 +2,7 @@
 // score and its parts, the authority route, the bounce check, the rules verdict and the Budget Guardian's proposal. All of it
 // is computed by the 2C engines at render time; approvals, the stored Guardian run and AI texts are records, shown as such.
 import {
-  authorityForPromotion, budgetGuardian, defaultAgentPolicy, disputeRate, envelopeWithPlan, forecastPromotion, FUNDS_RISK_WEIGHTS, fundsRiskForPromotion, predictBounce,
+  authorityForPromotion, budgetGuardian, defaultAgentPolicy, disputeRate, envelopeWithPlan, forecastPromotion, FUNDS_RISK_WEIGHTS, fundsRiskForPromotion, isTradeActivity, predictActivityBounce, predictBounce,
   reallocationCandidates, reallocationEffect, requestHistory, rulesVerdict, thresholdsFromPolicy, type AuthorityDecision, type EnvelopePosition, type FundsRisk, type GuardianDecision,
   type RiskBand, type RulesVerdictResult
 } from "@/domain/engines";
@@ -14,7 +14,9 @@ import { personName } from "./people";
 
 export const APPROVAL_KEYS = [
   "promotions", "promotionLines", "mechanics", "skus", "categories", "brands", "retailPartners", "principals", "people", "stores", "supportEnvelopes", "claims", "claimLines",
-  "settlements", "disputes", "sellOut", "agentRuns", "aiOutputs", "agentPolicies", "authorityRules", "policies", "nextCycleRecommendations"
+  "settlements", "disputes", "sellOut", "agentRuns", "aiOutputs", "agentPolicies", "authorityRules", "policies", "nextCycleRecommendations",
+  // The trade activity on the new spine (rebase T2.4): routing configuration, the stage map and the outbox.
+  "approvalRules", "approverDirectory", "delegations", "stageMap", "policySettings", "salesUnits", "legalEntities", "activityTypes", "notificationLog", "notificationRules", "activity"
 ] as const;
 export type ApprovalSlice = Pick<World, (typeof APPROVAL_KEYS)[number]>;
 
@@ -268,7 +270,7 @@ export function guardianView(w: ApprovalSlice, p: Promotion, env: EnvelopePositi
 }
 
 function bounceOf(w: ApprovalSlice, p: Promotion, banner: string): ApprovalFacts["bounce"] {
-  const report = predictBounce(w, p.id);
+  const report = bounceReport(w, p);
   const say = (f: (typeof report.flags)[number]) => {
     if (f.code === "missing_field" && f.refs[0] === "partnerCommitment") return `${banner}'s slots not committed`;
     if (f.code === "store_without_target") return `${w.stores.find((x) => x.id === f.refs[0])?.name ?? f.refs[0]} has no sell-out target`;
@@ -288,6 +290,11 @@ export function waitingSince(p: Promotion): string | null {
   return null;
 }
 
+/** A trade activity runs the activity bounce checks (rebase T2.4: brands, references, co-funding; the pre-plan agreement only where asked). */
+function bounceReport(w: ApprovalSlice, p: Promotion) {
+  return isTradeActivity(p) ? predictActivityBounce(w, p.id) : predictBounce(w, p.id);
+}
+
 export function approvalFacts(w: ApprovalSlice, id: Id, asOf: string): ApprovalFacts | null {
   const p = w.promotions.find((x) => x.id === id);
   if (p === undefined) return null;
@@ -297,7 +304,7 @@ export function approvalFacts(w: ApprovalSlice, id: Id, asOf: string): ApprovalF
   const risk = riskView(w, p);
   const authority = authorityForPromotion(p, w);
   const bounce = bounceOf(w, p, banner);
-  const verdict = rulesVerdict({ envelope: envelope.position, risk: fundsRiskForPromotion(w, p.id, thresholdsOf(w)), bounce: predictBounce(w, p.id), authority, partnerName: banner, thresholds: thresholdsOf(w) });
+  const verdict = rulesVerdict({ envelope: envelope.position, risk: fundsRiskForPromotion(w, p.id, thresholdsOf(w)), bounce: bounceReport(w, p), authority, partnerName: banner, thresholds: thresholdsOf(w) });
   return {
     promotion: p,
     statusLabel: STATUS_LABEL[p.status],

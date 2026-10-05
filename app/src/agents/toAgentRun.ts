@@ -1,7 +1,7 @@
 // The pure mapper from an agent decision (2C engines, or agents/decisions for the two drafting agents) to the Agent Run
 // record the services log (carry from 2C task 9). Reasons become the note, what the runtime did becomes the actions,
 // confidence is stored as the code computed it at the time of the run, and every reason names stores, never slugs.
-import type { ChaseAction, ChaserDecision, ExceptionDecision, GuardianDecision, IntakeDecision, SettlerDecision, ShepherdDecision } from "@/domain/engines";
+import type { ApprovalSlaDecision, ChaseAction, ChaserDecision, ExceptionDecision, GuardianDecision, IntakeDecision, SettlerDecision, ShepherdDecision, StartConfirmDecision } from "@/domain/engines";
 import type { AgentKey, AgentRun, Id, RecordRef } from "@/domain/types";
 import { formatAed } from "@/lib/format";
 import { hashString } from "@/lib/rng";
@@ -42,7 +42,14 @@ export type AgentDecisionInput =
   | { agent: "next_cycle_planner"; decision: PlannerDecision; draftId: Id | null }
   | { agent: "budget_guardian"; decision: GuardianDecision; promotionId: Id; hold: "held" | "released" | null }
   | { agent: "evidence_chaser"; decision: ChaserDecision; applied: ChaserStoreResult[] }
-  | { agent: "deadline_shepherd"; decision: ShepherdDecision; partnerId: Id; readinessIds: Id[] };
+  | { agent: "deadline_shepherd"; decision: ShepherdDecision; partnerId: Id; readinessIds: Id[] }
+  /**
+   * The approval SLA (rebase T2.4): "moved" when the level was submitted into its overdue twin in this session (P4, F2),
+   * "soft" when the session could not move it and the escalation was notified instead; `stage` is where it stands after.
+   */
+  | { agent: "deadline_shepherd"; move: "approval_sla"; decision: ApprovalSlaDecision; mode: "moved" | "soft"; notified: number; stage: string }
+  /** The start-date confirmation (rebase T2.4): Approved → on, with Activity_Status Confirmed In Progress. */
+  | { agent: "deadline_shepherd"; move: "start_confirm"; decision: StartConfirmDecision; stage: string; asPerson: string };
 
 const ref = (kind: RecordRef["kind"], id: Id): RecordRef => ({ kind, id });
 const plural = (k: number, one: string, many: string) => `${k} ${k === 1 ? one : many}`;
@@ -218,6 +225,35 @@ export function toAgentRun(input: AgentDecisionInput, ctx: RunContext): NewAgent
       };
     }
     case "deadline_shepherd": {
+      if ("move" in input && input.move === "approval_sla") {
+        const sla = input.decision;
+        return {
+          ...base,
+          agent: "deadline_shepherd",
+          inputs: { promotionId: sla.promotionId, level: sla.level ?? 0, dueAt: sla.dueAt ?? "" },
+          actions:
+            input.mode === "moved"
+              ? [`Set SLA_Breached_L${sla.level ?? ""} and submitted ${name(sla.promotionId)} into the overdue step: now at ${input.stage}`, `Notified ${plural(input.notified, "person", "people")} (escalation and the level's approvers)`]
+              : [`Could not move ${name(sla.promotionId)} in this session (not the current assignee)`, `Soft escalation: notified ${plural(input.notified, "person", "people")} instead`],
+          recordsTouched: [ref("promotion", sla.promotionId)],
+          confidence: null,
+          undo: null,
+          idempotencyKey: `deadline_shepherd:${sla.promotionId}:sla:L${sla.level ?? 0}:${input.mode}`
+        };
+      }
+      if ("move" in input && input.move === "start_confirm") {
+        const sc = input.decision;
+        return {
+          ...base,
+          agent: "deadline_shepherd",
+          inputs: { promotionId: sc.promotionId },
+          actions: [`Set Activity_Status to Confirmed In Progress and submitted ${name(sc.promotionId)} for ${input.asPerson}: now at ${input.stage}`],
+          recordsTouched: [ref("promotion", sc.promotionId)],
+          confidence: null,
+          undo: null,
+          idempotencyKey: `deadline_shepherd:${sc.promotionId}:start_confirm`
+        };
+      }
       const sh = input.decision;
       const stores = sh.nonResponderStoreIds.map(name);
       const actions: string[] = [];

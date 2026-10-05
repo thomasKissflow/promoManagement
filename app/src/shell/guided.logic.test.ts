@@ -38,7 +38,7 @@ describe("guided demo steps", () => {
   });
   it("switch to the role each beat of the story needs", () => {
     expect(STORY_STEPS.map((s) => (s.target.kind === "page" ? s.target.role : "dev"))).toEqual([
-      "executive", "claims", "retail", "claims", "claims", "principal", "trade", "trade", "finance", "approver", "trade", "retail", "retail", "field", "trade", "executive"
+      "executive", "claims", "retail", "claims", "claims", "principal", "trade", "trade", "finance", "approver", "principal", "trade", "retail", "retail", "field", "trade", "executive"
     ]);
   });
   it("keep each talking point to one or two sentences, with the act's shows line (Act 8 has none in the storyline)", () => {
@@ -51,7 +51,8 @@ describe("guided demo steps", () => {
     expect(step("act-3-mariam").talkingPoint).toContain("AED 58,800 disputed, 46,800 recovered, 12,000 accepted");
     expect(step("act-5").talkingPoint).toMatch(/\+33\.94%.*7,610\.96.*21\.35.*15\.97/);
     expect(step("act-6").talkingPoint).toMatch(/97%.*AED 40,000.*Al Ain and Ras Al Khaimah/);
-    expect(step("act-7-arjun").talkingPoint).toMatch(/medium.*18%.*610K/);
+    expect(step("act-7-arjun").talkingPoint).toMatch(/97%.*medium.*18%.*610K/);
+    expect(step("act-7-levels").talkingPoint).toMatch(/co-author.*fast-forward.*60%.*500K/);
     expect(step("act-9-rania").talkingPoint).toContain("12 of 14 stores verified; 1 price issue; 1 store not yet visited");
     expect(step("close").scene.shows).toBe("The loop closed: Summer Chill's proof and lessons became Ramadan's plan.");
   });
@@ -88,7 +89,7 @@ describe("guided demo navigation", () => {
     expect(step("side-agents").heading).toBe("The agent console");
   });
   it("restores a stored position, and starts at Act 1 otherwise", () => {
-    expect(stepIndex("act-7-tariq")).toBe(step("act-7-tariq").index);
+    expect(stepIndex("act-7-levels")).toBe(step("act-7-levels").index);
     expect(stepIndex(null)).toBe(0);
     expect(stepIndex("act-99")).toBe(0);
   });
@@ -99,8 +100,8 @@ describe("guided demo navigation", () => {
     expect(GUIDED_STEPS[neighbour(step("close").index, 1) ?? -1]?.scene.kind).toBe("side");
   });
   it("shows the step indicator on and off the story path", () => {
-    expect(progressOf(step("act-1"))).toEqual({ label: "Step 1 of 16", value: 1, max: 16 });
-    expect(progressOf(step("close")).label).toBe("Step 16 of 16");
+    expect(progressOf(step("act-1"))).toEqual({ label: "Step 1 of 17", value: 1, max: 17 });
+    expect(progressOf(step("close")).label).toBe("Step 17 of 17");
     expect(progressOf(SIDE_STEPS[1]).label).toBe(`Side trip 2 of ${SIDE_STEPS.length}`);
   });
   it("knows when the app is showing a step's page", () => {
