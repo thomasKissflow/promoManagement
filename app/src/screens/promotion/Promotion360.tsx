@@ -187,7 +187,12 @@ function Body({ v, people, x }: { v: Promotion360View; people: Parameters<typeof
             {p.name} · <span className="font-mono text-base">{p.id}</span>
           </>
         }
-        chips={<StatusChip tone={v.spine === null ? "neutral" : "primary"}>{v.spine === null ? "From before the rebase" : v.spine.stageLabel}</StatusChip>}
+        chips={
+          <>
+            <StatusChip tone={v.spine === null ? "neutral" : "primary"}>{v.spine === null ? "From before the rebase" : v.spine.stageLabel}</StatusChip>
+            {v.spine !== null && v.spine.groupLabel !== v.spine.stageLabel && <StatusChip>{v.spine.groupLabel}</StatusChip>}
+          </>
+        }
         meta={`${v.brandName} × ${v.partnerName} · ${formatDate(p.start)} to ${formatDate(p.end)} · owner ${v.ownerName}`}
       />
       <div className="rounded-panel border border-border p-4">

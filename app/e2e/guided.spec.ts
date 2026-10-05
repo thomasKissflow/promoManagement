@@ -54,7 +54,7 @@ test("at 1280 the full guide docks beside the page without covering it, folds in
   // Next and Previous switch role and page; so do ] and [.
   await bar.getByRole("button", { name: "Next: Act 2 · Prove this deduction is wrong" }).click();
   await expect(page).toHaveURL(/#\/claims\/inbox\/DN-PG-2291$/);
-  await expect(bar).toContainText("Step 2 of 17 · Claims Analyst · Mariam Saleh · Inbox · DN-PG-2291");
+  await expect(bar).toContainText("Step 2 of 17 · Claims Analyst · Mariam Saleh · Deductions · DN-PG-2291");
   await expect(page.getByRole("button", { name: /Viewing as .*Claims Analyst/ })).toBeVisible();
   await page.keyboard.press("]");
   await expect(page).toHaveURL(/#\/retail\/desk$/);

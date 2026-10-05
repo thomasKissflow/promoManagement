@@ -6,7 +6,7 @@ import { formatAed, formatDate } from "@/lib/format";
 import { DAY_MS, toDubaiIso } from "@/lib/time";
 import type { Services } from "@/services/contracts";
 import { personName } from "../shared/people";
-import type { ClaimSlice } from "./claimRecord.logic";
+import { roundState, type ClaimSlice } from "./claimRecord.logic";
 import { undecidedAmount } from "./desk.logic";
 
 export interface DisputeItem {
@@ -58,14 +58,15 @@ function itemFor(w: ClaimSlice, lineId: string): DisputeItem | null {
   if (m.duplicateOfLineId !== null) {
     const dup = w.claimLines.find((l) => l.id === m.duplicateOfLineId);
     const dupClaim = w.claims.find((c) => c.id === dup?.claimId);
-    const settlement = w.settlements.find((s) => s.status !== "reversed" && s.allocations.some((a) => a.lineId === dup?.id));
+    // The posted round that carried the earlier line (a set reversed before posting credited nothing, D54).
+    const settlement = w.settlements.find((s) => roundState(s) === "posted" && s.allocations.some((a) => a.lineId === dup?.id));
     return {
       ...base,
       amount: open,
       accept: 0,
       reason: "duplicate",
       storeIds: [],
-      facts: [`Repeats ${line.retailerRef}: the same ${line.claimedQty.toLocaleString("en-US")} cases and ${aed(line.claimedAmount)} were deducted on ${dupClaim?.id ?? m.duplicateOfLineId}${dupClaim !== undefined ? `, received ${formatDate(dupClaim.receivedAt)}` : ""}${settlement !== undefined ? `, and settled on ${settlement.id}` : ""}.`],
+      facts: [`Repeats ${line.retailerRef}: the same ${line.claimedQty.toLocaleString("en-US")} cases and ${aed(line.claimedAmount)} were deducted on ${dupClaim?.id ?? m.duplicateOfLineId}${dupClaim !== undefined ? `, received ${formatDate(dupClaim.receivedAt)}` : ""}${settlement !== undefined ? `, and credited in posting round ${settlement.id}` : ""}.`],
       sentence: `This line repeats your reference ${line.retailerRef}, already deducted in full on ${dupClaim?.id ?? m.duplicateOfLineId}.`
     };
   }

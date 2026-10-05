@@ -12,7 +12,7 @@ const FLAG_WORD: Record<StageFlag, string> = { ok: "passed", warn: "needs attent
 
 export function SpineStrip({ steps }: { steps: SpineStageView[] }) {
   return (
-    <ol className="flex w-full gap-1" aria-label="Activity spine">
+    <ol className="flex w-full gap-1" aria-label="Activity spine and flags">
       {steps.map((s) => {
         const Icon = s.flag !== undefined ? FLAG_ICON[s.flag] : null;
         const sr = `${s.label}: ${s.state === "current" ? "current stage" : s.state === "future" ? "to come" : s.state}${s.flag !== undefined ? `, ${FLAG_WORD[s.flag]}` : ""}${s.note !== undefined ? ` (${s.note})` : ""}`;

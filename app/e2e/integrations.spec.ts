@@ -43,12 +43,15 @@ test("Admin · Integrations: honest tiles, the simulated ERP's queue, and a pres
   expect(errors).toEqual([]);
 });
 
-test("the credit note opens from the claim's settlement row as an e-invoice style document, posts, and prints alone", async ({ page }) => {
+// Rebase T3.4b: the deduction record no longer carries legacy settlement rows (its posting rounds show STL-2026-0318 reversed
+// before posting, its credit note void and not linked). The credit note document itself is the Settlements area's, which
+// still lists the legacy row (not rebuilt in T3.4b); the test opens it from there.
+test("the credit note opens from the Settlements list as an e-invoice style document, posts, and prints alone", async ({ page }) => {
   const errors = trackErrors(page);
   await page.goto("/?as=claims#/claims/inbox/DN-PG-2291");
-  const settlements = page.getByRole("region", { name: "Settlements and credit notes" });
-  await expect(settlements).toContainText("ERP posting queued (simulated)");
-  await settlements.getByRole("link", { name: "CN-2026-0418" }).click();
+  await expect(page.getByRole("region", { name: "Posting rounds and credit notes" })).toContainText("CN-2026-0418, void");
+  await page.goto("/?as=claims#/claims/settlements");
+  await page.getByRole("table", { name: "Settlements with their credit notes and ERP posting" }).getByRole("link", { name: "CN-2026-0418" }).click();
 
   const doc = page.getByRole("article", { name: "Credit note CN-2026-0418" });
   await expect(doc).toContainText("Credit note");

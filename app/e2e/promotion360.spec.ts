@@ -3,12 +3,21 @@ import { atDesignInstant, expectFits, trackErrors } from "./helpers";
 
 test.beforeEach(async ({ page }) => atDesignInstant(page));
 
-test("Promotion 360 shows the lifecycle, the two-sided ledger and every section from records", async ({ page }) => {
+// Activity 360 on the new spine (rebase T3.4b, D62): the spine from PG Stage Map (not the legacy lifecycle), the deductions
+// that feed the activity, its posting rounds and the two-sided ledger, which credits posted rounds only (D54).
+test("Activity 360 shows the spine, the two-sided ledger, the deductions and posting rounds, and every section from records", async ({ page }) => {
   const errors = trackErrors(page);
   await page.goto("/?as=claims#/claims/desk/PRM-2026-0142");
   await expect(page.getByRole("heading", { level: 2, name: /Summer Chill · PRM-2026-0142/ })).toBeVisible();
-  await expect(page.getByRole("list", { name: "Promotion lifecycle" })).toContainText("Claim: current stage");
-  await expect(page.getByRole("region", { name: "Retailer side: Palmgate Hypermarkets" })).toContainText("AED 491,000");
+  await expect(page.getByRole("list", { name: "Activity spine and flags" })).toContainText("Execution: current stage");
+  await expect(page.getByRole("list", { name: "Activity spine and flags" })).toContainText("Evidence 11/14");
+  const retailer = page.getByRole("region", { name: "Retailer side: Palmgate Hypermarkets" });
+  await expect(retailer).toContainText("AED 491,000");
+  await expect(retailer).toContainText("AED 22,800");
+  await expect(page.getByRole("region", { name: "Deductions on this activity" })).toContainText("Matched, not linked yet");
+  const rounds = page.getByRole("region", { name: "Posting rounds" });
+  await expect(rounds.getByRole("listitem").filter({ hasText: "STL-2026-0306" })).toContainText("Posted (Simulated ERP)");
+  await expect(rounds.getByRole("listitem").filter({ hasText: "STL-2026-0318" })).toContainText("Reversed before posting");
   await expect(page.getByRole("region", { name: "Brand owner side: Halden Beverages" })).toBeVisible();
   await page.getByRole("tab", { name: "Plan" }).click();
   await expect(page.getByRole("table", { name: "Plan lines" }).getByRole("row")).toHaveCount(18);

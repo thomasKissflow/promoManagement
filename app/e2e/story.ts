@@ -31,8 +31,43 @@ export async function replyAsRetailer(page: Page, { navigate = true }: From = {}
   await expect(page.getByText("Your reply is with Crescent Bay. You will see their decision here.")).toBeVisible();
 }
 
-/** Act 3, Mariam's side: confirm the display on Faisal's photo, resolve both disputes, approve the settlement. Starts on DSP-2026-031. */
-export async function settleAsAnalyst(page: Page, { navigate = true }: From = {}): Promise<void> {
+/**
+ * Act 2 on the new spine (rebase T3.4b; checklist T3.4-09): on DN-PG-2291 Mariam records the match the rules found
+ * (Matched, D58), sends the dispute (36,000 for three stores + the 22,800 duplicate), links the deduction to Summer Chill
+ * (M1 in the one-account demo, D30) and closes the remainder (already disputed). At finance review she records
+ * Insufficient proof + Send to posting: the proof arm opens, and the round parks when it closes. Starts on the record.
+ */
+export async function act2OnTheSpine(page: Page, { navigate = true }: From = {}): Promise<void> {
+  if (navigate) await page.goto("/?as=claims#/claims/inbox/DN-PG-2291");
+  await recordAct2Match(page);
+  await raiseAct2Disputes(page, { navigate: false });
+  await linkCloseAndDecideAct2(page);
+}
+
+/** Act 2: record the match the rules found on DN-PG-2291 (Matched). On the record. */
+export async function recordAct2Match(page: Page): Promise<void> {
+  const deduction = page.getByRole("region", { name: "Deduction", exact: true });
+  await deduction.getByRole("button", { name: "Record the match: Matched" }).click();
+  await expect(deduction.getByRole("button", { name: /^Record the match/ })).toHaveCount(0);
+}
+
+/** Act 2, after the dispute: link DN-PG-2291 to Summer Chill (M1), close the remainder, Insufficient proof + Send to posting. On the record. */
+export async function linkCloseAndDecideAct2(page: Page): Promise<void> {
+  const deduction = page.getByRole("region", { name: "Deduction", exact: true });
+  await deduction.getByRole("button", { name: "Link DN-PG-2291 to Summer Chill" }).click();
+  await expect(deduction.getByRole("region", { name: "Link recorded" })).toContainText("DN-PG-2291 → PRM-2026-0142: M1 · Link applied now because you are also the current assignee (one-account demo, D30).");
+  await deduction.getByRole("button", { name: "Close with a dispute · AED 22,800" }).click();
+  await expect(deduction).toContainText("Closed DN-PG-2291: the remainder was already disputed.");
+  await deduction.getByRole("link", { name: "Open Summer Chill at finance review" }).click();
+  const fr = page.getByRole("region", { name: "Finance review: Summer Chill" });
+  await fr.getByRole("checkbox", { name: "Insufficient proof" }).check();
+  await fr.getByLabel(/Finance comments/).fill("Motor City has no photo yet; the rest is cleared.");
+  await fr.getByRole("button", { name: "Record the finance decision" }).click();
+  await expect(fr.getByRole("region", { name: "Decision recorded" })).toContainText("now at Proof rework");
+}
+
+/** Act 3, Mariam's side: confirm the display on Faisal's photo and resolve both disputes. Starts on DSP-2026-031. */
+export async function resolveAsAnalyst(page: Page, { navigate = true }: From = {}): Promise<void> {
   if (navigate) await page.goto("/?as=claims#/claims/disputes/DSP-2026-031");
   await page.getByLabel("What you checked").fill("Gondola end with the promotion banner and the 1.5L range visible");
   await page.getByRole("button", { name: "Display is present" }).click();
@@ -41,9 +76,39 @@ export async function settleAsAnalyst(page: Page, { navigate = true }: From = {}
   await page.goto("/?as=claims#/claims/disputes/DSP-2026-032");
   await page.getByRole("button", { name: "Resolve: AED 22,800 recovered, AED 0 accepted" }).click();
   await expect(page.getByRole("region", { name: "Outcome" })).toBeVisible();
+}
+
+/**
+ * Act 3 to posting on the new spine (rebase T3.4b): Mariam resolves both disputes; the proof rework closes once the
+ * Exception Queue Worker's re-check passes (decided in the initiator's session, labelled); Round 2 parks at 421,400 and
+ * Arjun approves the posting with its four documents (a person, D29); the Settler's watch completes ERP posting on the
+ * next catch-up (Simulated ERP). Ends on the deduction record. Starts on DSP-2026-031.
+ */
+export async function settleAsAnalyst(page: Page, { navigate = true }: From = {}): Promise<void> {
+  await resolveAsAnalyst(page, { navigate });
+  await page.goto("/?as=trade#/trade/execution/PRM-2026-0142");
+  const arm = page.getByRole("region", { name: "Proof rework", exact: true });
+  await expect(arm.getByRole("region", { name: "Exception Queue Worker re-check: Proof rework" })).toContainText("Re-check passes");
+  await arm.getByRole("button", { name: "Return to finance review" }).click();
+  await expect(page.getByRole("region", { name: "Saved" })).toContainText("Proof rework closed · now at Posting approval");
+  await page.goto("/?as=finance#/finance/posting/PRM-2026-0142");
+  const post = page.getByRole("region", { name: "Posting approval: Summer Chill" });
+  await expect(post.getByRole("list", { name: "Documents to post" }).getByRole("listitem")).toHaveCount(4);
+  await post.getByRole("button", { name: "Approve posting · AED 421,400" }).click();
+  await expect(post.getByRole("region", { name: "Decision recorded" })).toContainText("Posted to the Simulated ERP · now at ERP posting");
+  await page.goto("/?as=finance#/finance/erp");
+  await page.getByRole("listitem", { name: "Awaiting ERP references: Summer Chill" }).getByRole("button", { name: "Run the Settler's watch now" }).click();
+  await expect(page.getByRole("region", { name: "ERP update" })).toContainText("completed ERP posting on 1 activity (Simulated ERP)");
   await page.goto("/?as=claims#/claims/inbox/DN-PG-2291");
-  await page.getByRole("button", { name: "Approve settlement of AED 144,000" }).click();
-  await expect(page.getByText(/Saved to the demo data/)).toBeVisible();
+}
+
+/** Act 4, Daniel: Halden accepts Summer Chill's proof at principal acceptance (the pack follows). */
+export async function acceptProofAsPrincipal(page: Page): Promise<void> {
+  await page.goto("/?as=principal#/principal/proof");
+  const proof = page.getByRole("region", { name: "Proof acceptance: Summer Chill" });
+  await expect(proof.getByText("posted AED 444,200", { exact: false })).toBeVisible();
+  await proof.getByRole("button", { name: "Accept the proof" }).click();
+  await expect(proof.getByRole("region", { name: "Decision recorded" })).toContainText("Accepted · now at Review");
 }
 
 /** Act 6, the short way: Rania fixes the two targets on the builder's review step (the save re-tags L1), then submits Ramadan. */

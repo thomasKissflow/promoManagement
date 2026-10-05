@@ -39,7 +39,9 @@ test("Act 8 · the agreement issues with the terms, Faisal accepts on the portal
   await expect(panel).toContainText("Sending issues the agreement: the activity moves on to the customer's acceptance on its portal.");
   await panel.getByRole("button", { name: "Send to Palmgate Hypermarkets" }).click();
   await expect(panel).toContainText("waiting on Faisal Qureshi at Palmgate Hypermarkets");
-  await expect(page.getByRole("list", { name: "Promotion lifecycle" })).toContainText("Publish: current stage");
+  // Rebase T3.4b: Activity 360 draws the spine from PG Stage Map (D62); the current spine stage names its step.
+  await expect(page.getByRole("list", { name: "Activity spine and flags" })).toContainText("Approved: current stage");
+  await expect(page.getByRole("list", { name: "Activity spine and flags" })).toContainText("Customer acceptance");
   await page.getByRole("tab", { name: "Approvals" }).click();
   await expect(page.getByRole("region", { name: "On the activity spine" })).toContainText("Customer acceptance");
   await expect(page.getByRole("region", { name: "On the activity spine" })).toContainText("With Faisal Qureshi · customer account");
@@ -99,7 +101,8 @@ test("Act 8 · the agreement issues with the terms, Faisal accepts on the portal
   await page.goto("/?as=trade#/trade/promotions/PRM-2027-0007?tab=readiness");
   await expect(page.getByRole("heading", { level: 2, name: /Ramadan Hydration 2027/ })).toBeVisible();
   await expect(page.getByText("Scheduled", { exact: true }).first()).toBeVisible();
-  await expect(page.getByRole("list", { name: "Promotion lifecycle" })).toContainText("Readiness: current stage");
+  await expect(page.getByRole("list", { name: "Activity spine and flags" })).toContainText("Approved: current stage");
+  await expect(page.getByRole("list", { name: "Activity spine and flags" })).toContainText("(Readiness");
 
   // The demo clock fast-forwards to T−1h: the Shepherd reminds, on the desk and on Readiness.
   await fastForwardDemoClock(page, TO_REMINDER);

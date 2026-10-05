@@ -2,13 +2,15 @@ import { expect, test } from "@playwright/test";
 import { formatAed } from "../src/lib/format";
 import { goTo, guideBar, guideDock, guidePanel, showAllSteps } from "./guided";
 import { atDesignInstant, expectFits, trackErrors } from "./helpers";
-import { acceptTermsAsRetailer, approveAsPrincipal, approveFundsStep, approveLevels, raiseAct2Disputes, replyAsRetailer, sendRamadanTerms, settleAsAnalyst, submitRamadan } from "./story";
+import {
+  acceptProofAsPrincipal, acceptTermsAsRetailer, approveAsPrincipal, approveFundsStep, approveLevels, linkCloseAndDecideAct2, raiseAct2Disputes, recordAct2Match, replyAsRetailer, sendRamadanTerms, settleAsAnalyst, submitRamadan
+} from "./story";
 
 test.beforeEach(async ({ page }) => atDesignInstant(page));
 
 const SENTENCE = "12 of 14 stores verified; 1 price issue; 1 store not yet visited";
-/** Summer Chill's claim pack: 277,400 price-off + the August 22,800 + display 132,000 proven + 12,000 accepted in Act 3. */
-const PACK = formatAed(277_400 + 22_800 + 132_000 + 12_000);
+/** Summer Chill's claim pack from its posted rounds (D54, N8): Round 1 22,800 (pre-rebase) + Round 2 421,400 posted in Act 3. */
+const PACK = formatAed(22_800 + 421_400);
 const FITS = { overflowing: [], mainOverflows: false };
 
 // Gate (a): the whole storyline in one browser session, as the presenter runs it. Every act is reached from the
@@ -37,22 +39,26 @@ test("the storyline: Acts 1 to 9 and the Close, in order, from the guided demo",
   await expect(page.getByRole("region", { name: "Claim position" })).toContainText("AED 468,200");
   expect(await expectFits(page)).toEqual(FITS);
 
-  // Act 2 · Prove this deduction is wrong (reached with Next): 277,400 settled, 36,000 gated, 22,800 duplicate, dispute sent.
+  // Act 2 · Prove this deduction is wrong (reached with Next): 277,400 cleared for posting, 36,000 gated, 22,800 duplicate,
+  // the match recorded, the dispute sent, the link (M1) to finance review: Insufficient proof + Send to posting (rebase T3.4b).
   await expect(bar).toContainText("Step 1 of 17 · Executive · Hessa Al Suwaidi · Cockpit");
   await bar.getByRole("button", { name: "Next: Act 2 · Prove this deduction is wrong" }).click();
   await expect(page).toHaveURL(/#\/claims\/inbox\/DN-PG-2291$/);
-  await expect(bar).toContainText("Step 2 of 17 · Claims Analyst · Mariam Saleh · Inbox · DN-PG-2291");
+  await expect(bar).toContainText("Step 2 of 17 · Claims Analyst · Mariam Saleh · Deductions · DN-PG-2291");
   await expect(page.getByRole("region", { name: "AI: What the reader found" })).toContainText("AED 468,200");
-  await expect(page.getByRole("region", { name: "Settlements and credit notes" })).toContainText("AED 277,400");
+  await expect(page.getByRole("region", { name: "Posting rounds and credit notes" })).toContainText("Cleared 3 lines for posting · AED 277,400");
   const gate = page.getByRole("region", { name: "Evidence gate · line 4" });
   await expect(gate.getByText("11 of 14")).toBeVisible();
   await expect(gate.getByText("AED 36,000 held for 3 stores")).toBeVisible();
   await expect(page.getByRole("button", { name: /DN-PG-2291-L5 .*AED 22,800/ })).toBeVisible();
   expect(await expectFits(page)).toEqual(FITS);
+  await recordAct2Match(page);
   await raiseAct2Disputes(page, { navigate: false });
   await expect(page.getByRole("region", { name: "Claim position" }).getByText("AED 58,800", { exact: true })).toBeVisible();
+  await linkCloseAndDecideAct2(page);
 
-  // Act 3 · Settle it without a fight: Faisal replies with the evidence attached, Mariam settles; 46,800 recovered, 12,000 accepted.
+  // Act 3 · Settle it without a fight: Faisal replies with the evidence attached, Mariam resolves; 46,800 recovered, 12,000
+  // accepted; the proof rework closes and Arjun posts Round 2 at 421,400 (Simulated ERP).
   await goTo(page, "Act 3 · Faisal replies", /#\/retail\/desk$/);
   const awaiting = page.getByRole("region", { name: "Disputes awaiting your reply" });
   await expect(awaiting.getByText("DSP-2026-032")).toBeVisible();
@@ -63,9 +69,9 @@ test("the storyline: Acts 1 to 9 and the Close, in order, from the guided demo",
   await expect(page.getByRole("region", { name: "Check the partner's photo" })).toContainText("AI not used: no AI reading was stored with this photo");
   await settleAsAnalyst(page, { navigate: false });
   await expect(page.getByRole("region", { name: "Claim position" })).toContainText("AED 46,800");
-  const settlements = page.getByRole("region", { name: "Settlements and credit notes" });
-  await expect(settlements).toContainText("AED 144,000");
-  await expect(settlements).toContainText("ERP posting queued (simulated)");
+  const round2 = page.getByRole("region", { name: "Posting rounds and credit notes" }).getByRole("listitem").filter({ hasText: "Round 2 · attempt 2" });
+  await expect(round2).toContainText("AED 421,400");
+  await expect(round2).toContainText("Posted (Simulated ERP)");
 
   // Act 4 · Show me what my support bought: the Principal Reporter's pack, submitted; Daniel confirms and pays.
   await goTo(page, "Act 4 · The claim pack", /#\/claims\/claim-packs\/CP-2026-014$/);
@@ -74,6 +80,8 @@ test("the storyline: Acts 1 to 9 and the Close, in order, from the guided demo",
   await page.getByRole("button", { name: `Submit to Halden Beverages · ${PACK}` }).click();
   await expect(page.getByText("Amount fixed at submission")).toBeVisible();
   await goTo(page, "Act 4 · Daniel confirms", /#\/principal\/overview$/);
+  await acceptProofAsPrincipal(page);
+  await page.goto("/?as=principal#/principal/overview");
   await page.getByRole("region", { name: "Claim packs awaiting your confirmation" }).getByRole("link", { name: /Summer Chill/ }).click();
   await page.getByRole("button", { name: `Confirm ${PACK}` }).click();
   await expect(page.getByRole("region", { name: "Statement of account" })).toContainText("SOA-2026-014");

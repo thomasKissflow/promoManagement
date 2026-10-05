@@ -59,7 +59,8 @@ export function PostingRoundsPanel({ v, role }: { v: ClaimRecordView; role: Role
                   {r.preRebase && r.state !== "legacy" && <StatusChip>Pre-rebase</StatusChip>}
                 </div>
                 <p className="text-muted">
-                  {r.documents} {r.documents === 1 ? "document" : "documents"} · round total {formatAed(r.gross)} · credit note <CreditNoteLink role={role} id={r.creditNoteId} />
+                  {r.documents} {r.documents === 1 ? "document" : "documents"} · round total {formatAed(r.gross)} · credit note{" "}
+                  {r.creditNoteVoid ? <span className="font-mono text-xs">{r.creditNoteId}</span> : <CreditNoteLink role={role} id={r.creditNoteId} />}
                   {r.creditNoteVoid ? ", void" : ", e-invoice style"} · <span className="tabular-nums">{formatDateTime(r.at)}</span>
                 </p>
                 {r.erpNumbers !== null && <p className="font-mono text-xs text-muted">Simulated ERP: {r.erpNumbers}</p>}

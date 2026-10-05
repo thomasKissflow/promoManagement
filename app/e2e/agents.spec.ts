@@ -44,7 +44,7 @@ test("Agent console · eight agents, the kill switch, Run now on the Evidence Ch
   const chaser = card(page, "Evidence Chaser");
   await expect(runs(page, "Evidence Chaser")).toHaveCount(2);
   await chaser.getByRole("button", { name: "Run now" }).click();
-  await expect(chaser.getByRole("status")).toHaveText("Checked 2 promotions in market: planned 1 visit. 1 run logged.");
+  await expect(chaser.getByRole("status")).toHaveText("Checked 2 activities in market: planned 1 visit. 1 run logged.");
   await expect(runs(page, "Evidence Chaser")).toHaveCount(3);
   const newest = runs(page, "Evidence Chaser").first();
   await expect(newest).toContainText("Run now");
@@ -52,16 +52,17 @@ test("Agent console · eight agents, the kill switch, Run now on the Evidence Ch
   await expect(newest).not.toContainText("st-pg-");
   await expect(newest.getByRole("button", { name: /^Undo/ })).toHaveCount(0);
 
-  // Undo on a supported run: the Principal Reporter drafts packs; discarding one marks the run undone.
+  // Undo on a supported run: the Principal Reporter drafts packs from posted rounds (rebase T3.4b, D54: 0137 and 0145 have
+  // pre-rebase rounds posted and no pack; 0144 and 0147's overnight sets were reversed before posting); discarding one marks the run undone.
   const reporter = card(page, "Principal Reporter");
   await reporter.getByRole("button", { name: "Run now" }).click();
-  await expect(reporter.getByRole("status")).toHaveText("Checked 4 ended promotions: drafted 4 claim packs. 4 runs logged.");
+  await expect(reporter.getByRole("status")).toHaveText("Checked 2 ended activities with a posted round: drafted 2 claim packs. 2 runs logged.");
   const drafted = runs(page, "Principal Reporter").first();
-  await expect(drafted).toContainText("Chill Back to School has ended with AED 89,100 settled.");
+  await expect(drafted).toContainText("Souqline Summer Bulk has ended with AED 90,000 posted in 1 round.");
   await drafted.getByRole("button", { name: "Undo: discard the draft" }).click();
   await expect(drafted).toContainText("Undone");
   await expect(drafted.getByRole("button", { name: /^Undo/ })).toHaveCount(0);
-  await expect(reporter.getByRole("definition").filter({ hasText: "1 of 8 actions" })).toBeVisible();
+  await expect(reporter.getByRole("definition").filter({ hasText: "1 of 6 actions" })).toBeVisible();
   // A seeded intake whose claim already has decisions offers no Undo (the services would refuse it).
   await expect(runs(page, "Claim Intake").first().getByRole("button", { name: /^Undo/ })).toHaveCount(0);
   await expect(runs(page, "Claim Intake").first()).toContainText("Its lines are settled; reverse the settlements first.");

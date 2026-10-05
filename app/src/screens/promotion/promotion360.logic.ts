@@ -3,7 +3,7 @@
 // its lines), its posting rounds (posting sets: posted, parked, reversed before posting; Simulated ERP) and principal
 // acceptance are read as records; envelope position, execution status, evidence, the two-sided ledger and the uplift
 // review are computed by the 2C engines now; approvals, terms, the review verdict and the activity log are stored.
-import { capturedInWindow, envelopeWithPlan, executionStatus, isTradeActivity, isVerified, readinessPosition, reviewablePromotionIds, upliftReview, type EnvelopePosition, type ExecutionStatus, type ReadinessPosition, type UpliftReview } from "@/domain/engines";
+import { activityGroup, capturedInWindow, envelopeWithPlan, executionStatus, isTradeActivity, STAGE_GROUP_LABEL, isVerified, readinessPosition, reviewablePromotionIds, upliftReview, type EnvelopePosition, type ExecutionStatus, type ReadinessPosition, type UpliftReview } from "@/domain/engines";
 import { CONFIG_LABELS, DEDUCTION_LABELS, POSTING_LABELS, type ActivityEntry, type AiOutput, type ApprovalEntry, type Claim, type ClaimPack, type DisputeRouteReason, type Evidence, type Promotion, type PromotionLine, type Scorecard, type SpineStage, type StoreReadiness, type TradeTerms, type World } from "@/domain/types";
 import type { StageFlag } from "@/ui/signature/geometry";
 import { formatAed } from "@/lib/format";
@@ -74,7 +74,7 @@ export interface Promotion360View {
   ownerName: string;
   envelopeName: string;
   /** The spine from PG Stage Map, null for a record from before the rebase (no stage code). */
-  spine: { steps: SpineStageView[]; stageLabel: string; stageCode: string } | null;
+  spine: { steps: SpineStageView[]; stageLabel: string; stageCode: string; groupLabel: string } | null;
   lines: Array<{ line: PromotionLine; mechanicName: string; item: string }>;
   mix: Array<{ mechanicId: string; name: string; spend: number }>;
   budget: EnvelopePosition;
@@ -177,7 +177,14 @@ export function promotion360View(w: PromotionSlice, id: string, asOf: string): P
   }
   if (acceptance !== null) flags.principal_acceptance = { flag: acc?.outcome === "disputed" ? "warn" : "ok", note: acceptance.text };
   if (scorecard !== null) flags.review = { flag: scorecard.status === "final" ? "ok" : "warn", note: scorecard.status === "final" ? "Review final" : "Review in draft" };
-  const spine = isTradeActivity(p) ? { steps: spineOf(p, w).map((st) => ({ ...st, ...(flags[st.key] ?? {}) })), stageLabel: w.stageMap.find((r) => r.stageCode === p.tradeActivity.stageCode)?.label ?? p.tradeActivity.stageCode, stageCode: p.tradeActivity.stageCode } : null;
+  const stageLabel = isTradeActivity(p) ? (w.stageMap.find((r) => r.stageCode === p.tradeActivity.stageCode)?.label ?? p.tradeActivity.stageCode) : "";
+  // The current spine stage also names the step it is at (e.g. Approved: Readiness), since one spine stage spans several codes.
+  const withFlag = (st: SpineStep): SpineStageView => {
+    const f = flags[st.key];
+    const note = st.state === "current" && stageLabel !== st.label ? [stageLabel, f?.note].filter((x) => x !== undefined).join("; ") : f?.note;
+    return { ...st, ...(f ?? {}), ...(note !== undefined ? { note } : {}) };
+  };
+  const spine = isTradeActivity(p) ? { steps: spineOf(p, w).map(withFlag), stageLabel, stageCode: p.tradeActivity.stageCode, groupLabel: STAGE_GROUP_LABEL[activityGroup(p)] } : null;
 
   const mix = [...new Set(lines.map((l) => l.mechanicId))].map((mid) => ({ mechanicId: mid, name: mechanicName(mid), spend: sum(lines.filter((l) => l.mechanicId === mid).map((l) => l.plannedSpend)) })).sort((a, b) => b.spend - a.spend);
   const relatedRefs = new Set([id, ...claims.map((c) => c.id), ...claimLines.map((l) => l.id), ...w.disputes.filter((d) => d.claimLineId !== null && lineIds.has(d.claimLineId)).map((d) => d.id), ...rounds.map((r) => r.id), ...packs.map((c) => c.id)]);

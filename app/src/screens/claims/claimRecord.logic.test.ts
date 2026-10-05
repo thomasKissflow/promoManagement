@@ -84,6 +84,18 @@ describe("claimRecordView · the deduction record on the new spine (DN-PG-2291, 
   });
 });
 
+describe("a deduction at intake (the portal claim, D36, D65)", () => {
+  it("shows the checks of the candidate the rules found (51,800 claimed against 46,928 calculated, confidence 0.80) and asks to match first", async () => {
+    const svc = demo();
+    const { INTAKE_SAMPLES, intakeInputOf } = await import("./deductionIntake.logic");
+    await svc.claims.intakeDeduction(intakeInputOf(INTAKE_SAMPLES[1], "ps-mariam"), { kind: "agent", agent: "claim_intake" });
+    const v = claimRecordView(svc.debugWorld(), "PC-PG-3001");
+    expect(v?.deduction).toMatchObject({ stageLabel: "Intake", channel: "Portal claim", uploadedBy: "Faisal Qureshi", classification: null, link: { state: "none", refusal: "Match the lines first: matching proposes the activity." }, close: { open: false } });
+    expect([v?.lines[0].live?.activityId, v?.lines[0].match.confidence, v?.lines[0].match.calc.expectedAmount, v?.lines[0].match.checks.amount]).toEqual(["PRM-2026-0149", 0.8, 46_928, "fail"]);
+    expect(matchWouldChange(v as never)).toBe(true);
+  });
+});
+
 describe("the reader and the hand-off, said honestly", () => {
   const w = buildSeedWorld();
   it("labels AI only where the model read the document (F7)", () => {

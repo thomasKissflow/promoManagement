@@ -277,7 +277,10 @@ function linkView(w: ClaimSlice, c: Claim & { deduction: NonNullable<Claim["dedu
   const state: LinkView["state"] = d.linkedActivityIds.length > 0 ? "applied" : d.pendingLink !== null && d.pendingLink !== undefined ? "requested" : a !== null ? "proposed" : "none";
   const activity = a === null ? null : { id: a.id, name: a.name, stageCode: a.tradeActivity.stageCode, stageLabel: stageLabelOf(w, a.tradeActivity.stageCode) };
   const proposedBy = state === "proposed" ? (d.linkedById !== null && d.linkedById !== undefined ? nameOf(w, d.linkedById) : AGENTS.exception_worker.name) : state === "requested" && d.pendingLink ? nameOf(w, d.pendingLink.requestedById) : null;
-  if (a === null) return { state, activity, proposedBy, mode: null, modeNote: null, holders: "", refusal: state === "none" ? "No activity is proposed: match the lines first." : null, atFinanceReview: false };
+  if (a === null) {
+    const why = d.stageCode === "DED.INTAKE" ? "Match the lines first: matching proposes the activity." : lines.some((l) => l.match?.matchStatus === "matched") ? "No single activity is proposed: the exception queue decides." : "No line matched an activity: there is nothing to link.";
+    return { state, activity, proposedBy, mode: null, modeNote: null, holders: "", refusal: state === "none" ? why : null, atFinanceReview: false };
+  }
   const mode = linkModeFor(a, w);
   const matched = lines.filter((l) => l.match?.matchStatus === "matched");
   const refusal =
@@ -317,10 +320,12 @@ export function claimRecordView(w: ClaimSlice, claimId: string): ClaimRecordView
   const d = claim.deduction;
   const matching = d !== undefined && (d.stageCode === "DED.INTAKE" || d.stageCode === "DED.MATCH") && claim.status !== "void";
   const lines: LineView[] = claimLines.map((line) => {
-    const match = matchClaimLine(w, line.id);
+    const live = matching ? matchDeductionLine(w, line.id) : null;
+    // While matching, the checks are those of the candidate the rules found (the line names no activity line yet at intake).
+    const match = live !== null && live.status === "matched" && live.match !== null ? live.match : matchClaimLine(w, line.id);
+    const activityId = live?.activityId ?? line.promotionId;
     // The most recent match result carries the stored decision (a re-match adds a newer record).
     const mr = w.matchResults.filter((m) => m.claimLineId === line.id).sort((x, y) => y.matchedAt.localeCompare(x.matchedAt))[0] ?? null;
-    const live = matching ? matchDeductionLine(w, line.id) : null;
     const by = line.match?.decidedBy ?? null;
     const lineIds = line.promotionLineIds.length > 0 ? line.promotionLineIds : (live?.activityLineIds ?? []);
     return {
@@ -330,7 +335,7 @@ export function claimRecordView(w: ClaimSlice, claimId: string): ClaimRecordView
       anomalies: deductionLineAnomalies(w, line.id),
       amounts: amountsOf(w, line),
       stored: { decision: mr?.agentDecision ?? null, run: w.agentRuns.find((r) => r.id === mr?.agentRunId) ?? null, explanation: w.aiOutputs.find((o) => o.id === mr?.explanationId) ?? null },
-      stores: gateStores(w, line.promotionId, match),
+      stores: gateStores(w, activityId, match),
       disputes: w.disputes.filter((x) => x.claimLineId === line.id),
       recorded: line.match ?? null,
       live,

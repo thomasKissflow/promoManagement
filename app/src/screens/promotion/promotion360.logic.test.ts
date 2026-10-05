@@ -21,11 +21,11 @@ describe("promotion360View", () => {
     expect(v.review?.upliftPct).toBe(upliftReview(w, "PRM-2026-0142").upliftPct);
   });
   it("draws the spine from PG Stage Map (D62): Summer Chill in execution, the evidence warning on Execution, the dispute-free deductions on Finance review", () => {
-    expect([v.spine?.stageCode, v.spine?.stageLabel]).toEqual(["ACT.EXEC", "In execution"]);
+    expect([v.spine?.stageCode, v.spine?.stageLabel, v.spine?.groupLabel]).toEqual(["ACT.EXEC", "In execution", "In market"]);
     expect(v.spine?.steps.map((s) => [s.label, s.state])).toEqual([
       ["Request", "done"], ["Approval", "done"], ["Principal", "done"], ["Approved", "done"], ["Execution", "current"], ["Finance review", "future"], ["Posting", "future"], ["Principal acceptance", "future"], ["Review", "future"], ["Completed", "future"]
     ]);
-    expect(v.spine?.steps.find((s) => s.key === "execution")).toMatchObject({ flag: "warn", note: "Evidence 11/14" });
+    expect(v.spine?.steps.find((s) => s.key === "execution")).toMatchObject({ flag: "warn", note: "In execution; Evidence 11/14" });
     expect(v.spine?.steps.find((s) => s.key === "finance")).toMatchObject({ flag: "ok", note: "No open disputes" });
     expect(v.spine?.steps.find((s) => s.key === "posting")).toMatchObject({ flag: "ok", note: "1 of 2 rounds posted" });
   });

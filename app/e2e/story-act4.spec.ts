@@ -1,19 +1,21 @@
 import { expect, test } from "@playwright/test";
 import { formatAed } from "../src/lib/format";
 import { atDesignInstant, trackErrors } from "./helpers";
-import { raiseAct2Disputes, replyAsRetailer, settleAsAnalyst } from "./story";
+import { acceptProofAsPrincipal, act2OnTheSpine, replyAsRetailer, settleAsAnalyst } from "./story";
 
 test.beforeEach(async ({ page }) => atDesignInstant(page));
 
-// The pack is what Summer Chill settled: 277,400 price-off (Act 2) + the August deduction 22,800 + display 132,000 proven + 12,000 accepted (Act 3).
-const PACK = formatAed(277_400 + 22_800 + 132_000 + 12_000);
+// The pack is Summer Chill's posted rounds (D54, N8): Round 1 22,800 (pre-rebase) + Round 2 421,400 (277,400 price-off +
+// 132,000 display proven + 12,000 accepted on Faisal's photo) = 444,200. Halden accepts the proof first (ACT.P_ACCEPT).
+const PACK = formatAed(22_800 + 421_400);
 
 test("Act 4 · Show me what my support bought: the Principal Reporter's pack, submitted, confirmed, statement issued, payment recorded", async ({ page }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(120_000);
   const errors = trackErrors(page);
-  await raiseAct2Disputes(page);
+  await act2OnTheSpine(page);
   await replyAsRetailer(page);
   await settleAsAnalyst(page);
+  await acceptProofAsPrincipal(page);
 
   // The Principal Reporter built the pack: spend by mechanic, 100% of spend with evidence, photos per store, uplift.
   await page.goto("/?as=claims#/claims/claim-packs");

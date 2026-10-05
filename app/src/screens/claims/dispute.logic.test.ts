@@ -24,7 +24,7 @@ describe("draftDispute", () => {
   it("cites the photos, the visit log and the earlier deduction", () => {
     expect(draft.items[0].facts[0]).toBe("11 of 14 stores have a verified shelf photo inside the promotion window.");
     expect(draft.items[0].facts.slice(1).every((f) => /no photo; the planned visit on .+ was missed\.$/.test(f))).toBe(true);
-    expect(draft.items[1].facts[0]).toMatch(/^Repeats PG-PO-7731: the same 3,800 cases and AED 22,800 were deducted on DN-PG-2244, received .+, and settled on STL-2026-0306\.$/);
+    expect(draft.items[1].facts[0]).toMatch(/^Repeats PG-PO-7731: the same 3,800 cases and AED 22,800 were deducted on DN-PG-2244, received .+, and credited in posting round STL-2026-0306\.$/);
   });
   it("writes a template letter with the facts inserted, addressed to the retailer's contact, with no absolute dates", () => {
     expect(draft.letter.startsWith("Dear Faisal Qureshi,")).toBe(true);
