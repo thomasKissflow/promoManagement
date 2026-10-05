@@ -234,7 +234,8 @@ function phase2Writes(s: WriteStore): Omit<TradeActivitiesApi, "list" | "get" | 
           mustHold(w, p, input.byPersonId);
           const tail = reverseParkedSet(w, p, input.note.trim(), s.nowIso());
           ta.sendBackCount += 1;
-          ta.finance.financeDecision = [];
+          // The decision of record stays until finance review decides again (Kissflow cannot clear Finance_Decision at a
+          // send-back: it is editable at Finance review only, and a send-back writes at the step it leaves).
           enterStage(p, "ACT.FIN", s.nowIso(), graceDays(w));
           notify(w, "finance_returned", p, { actorName: nameOf(w, input.byPersonId), reason: input.note.trim() });
           log(w, s.nowIso(), human(input.byPersonId), "activity.sent_back", { kind: "promotion", id }, `Sent ${p.name} back from ${stageLabel(w, code)} to ${stageLabel(w, "ACT.FIN")}${tail}`, input.note.trim());

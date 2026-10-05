@@ -22,6 +22,8 @@ export const LINKABLE_STAGES: readonly ActivityStageCode[] = ["ACT.APPROVED", "A
 const PAST_FINANCE: readonly ActivityStageCode[] = [
   "ACT.POST_APPR", "ACT.ERP", "ACT.P_ACCEPT", "ACT.P_DISPUTE", "ACT.P_DISPUTE_INIT", "ACT.P_DISPUTE_L3", "ACT.P_DISPUTE_EXTRA", "ACT.REVIEW", "ACT.DONE"
 ];
+/** The finance rework and its re-approval: approved and executed, but not linkable until it is back at finance review (D63 lists the linkable stages). */
+const IN_FINANCE_REWORK: readonly ActivityStageCode[] = ["ACT.FIN_PROOF", "ACT.FIN_MD", "ACT.FIN_RET", "ACT.R1", "ACT.R2", "ACT.R3", "ACT.R4"];
 
 export interface MatchCandidate {
   activityId: Id;
@@ -91,8 +93,18 @@ export function linkRefusal(a: TradeActivity): string | null {
   if (LINKABLE_STAGES.includes(code)) return null;
   if (PAST_FINANCE.includes(code)) return "activity past finance review";
   if (code === "ACT.CANCELLED" || code === "ACT.CXL_FIN" || code === "ACT.CXL_L3") return "activity cancelled";
+  if (IN_FINANCE_REWORK.includes(code)) return "activity in finance rework";
   // Customer acceptance and readiness come after approval but before the activity runs: not yet in market.
   return code === "ACT.ACCEPT" || code === "ACT.READY" ? "activity not in market yet" : "activity not yet approved";
+}
+
+/**
+ * Decision 28: the activity lines already claimed through execution (header Claim_Source Execution, a gross claim on
+ * the line). Any of them blocks a deduction link, whatever the invoice numbers say.
+ */
+export function executionClaimedLines(a: TradeActivity, lines: readonly PromotionLine[]): PromotionLine[] {
+  if (a.tradeActivity.deduction.claimSource !== "execution") return [];
+  return lines.filter((l) => l.promotionId === a.id && (l.tradeLine?.claim.claimAmountGross ?? 0) > 0);
 }
 
 /** The execution claim (header claim source Execution) on one of the lines that already carries this invoice no. */
@@ -164,10 +176,13 @@ export function matchDeductionLine(w: DeductionMatchWorld, claimLineId: Id): Ded
   };
 }
 
-/** D58: Matched when every non-duplicate line matched, Unmatched when none did, else Partially matched. */
+/**
+ * D58: Matched when every non-duplicate line matched (and something did), Unmatched when nothing matched (a deduction
+ * that is all duplicate included: AED 0 matched never reads Matched), else Partially matched.
+ */
 export function classifyDeduction(amounts: { matched: number; unmatched: number }): DeductionClassification {
-  if (amounts.unmatched <= 0) return "matched";
-  return amounts.matched > 0 ? "partially_matched" : "unmatched";
+  if (amounts.matched <= 0) return "unmatched";
+  return amounts.unmatched <= 0 ? "matched" : "partially_matched";
 }
 
 export function matchDeduction(w: DeductionMatchWorld, claimId: Id): DeductionMatch {
@@ -202,6 +217,8 @@ export interface DeductionLinkInput {
   matchedLines: ReadonlyArray<Pick<ClaimLine, "id" | "claimId" | "claimedAmount" | "recoveredAmount" | "writtenOffAmount" | "promotionLineIds" | "retailerRef">>;
   /** Stores conceded on store lines (they claim 0). */
   excludedStoreIds?: readonly Id[];
+  /** Stores conceded per deduction line (a resolved dispute on that line, concededStoreIds). */
+  excludedStoresByLine?: Readonly<Record<Id, readonly Id[]>>;
 }
 
 export interface DeductionLinkPatch {
@@ -214,7 +231,7 @@ export interface DeductionLinkPatch {
 
 /** Decision 28: with no execution claim, the deduction claim replaces the line claims (Claim_Source = Deduction). */
 export function deductionLinkPatch(i: DeductionLinkInput): DeductionLinkPatch {
-  const allocations = i.matchedLines.flatMap((l) => allocateClaimLine(l, i.activityLines, { excludedStoreIds: i.excludedStoreIds }));
+  const allocations = i.matchedLines.flatMap((l) => allocateClaimLine(l, i.activityLines, { excludedStoreIds: [...(i.excludedStoreIds ?? []), ...(i.excludedStoresByLine?.[l.id] ?? [])] }));
   const gross = cumulativeLineGross(allocations);
   const invoiceOf = (lineId: Id) => {
     const refs = i.matchedLines.filter((l) => l.promotionLineIds.includes(lineId)).map((l) => l.retailerRef);
@@ -238,4 +255,50 @@ export function deductionLinkPatch(i: DeductionLinkInput): DeductionLinkPatch {
     totals: claimTotals(Object.values(lineClaims)),
     allocations
   };
+}
+
+// ── Concessions: the line claims follow a resolved dispute (D88 closed, spec-03) ─────────────────────────────────────
+
+const filsOf = (x: number) => Math.round(x * 100);
+
+/**
+ * The stores a resolved dispute on this deduction line conceded (they then claim 0 on the activity's store lines). A
+ * dispute that names stores and loses its whole amount (recovered or written off) concedes them all. One that loses
+ * part concedes the stores the retailer did not answer with a photo in the thread, when they account for exactly the
+ * amount lost at the dispute's per-store share (Act 3: Silicon Oasis and Al Qusais, 2 × 12,000 = 24,000; Motor City
+ * was answered with a photo). Otherwise no store is named and the amount still claimed is spread over every store.
+ */
+export function concededStoreIds(w: Pick<World, "disputes" | "evidence">, claimLineId: Id): Id[] {
+  const out = new Set<Id>();
+  for (const d of w.disputes) {
+    if (d.claimLineId !== claimLineId || d.outcome === null || d.storeIds.length === 0) continue;
+    const lost = d.outcome.recovered + d.outcome.writtenOff;
+    if (!(lost > 0)) continue;
+    if (filsOf(lost) === filsOf(d.amount)) {
+      d.storeIds.forEach((x) => out.add(x));
+      continue;
+    }
+    const answered = new Set(d.thread.flatMap((m) => (m.evidenceId === null ? [] : [w.evidence.find((e) => e.id === m.evidenceId)?.storeId ?? ""])));
+    const conceded = d.storeIds.filter((x) => !answered.has(x));
+    if (conceded.length > 0 && filsOf((d.amount / d.storeIds.length) * conceded.length) === filsOf(lost)) conceded.forEach((x) => out.add(x));
+  }
+  return [...out].sort();
+}
+
+export type LinkedClaimWorld = Pick<World, "claims" | "claimLines" | "promotionLines" | "disputes" | "evidence">;
+
+/**
+ * The activity's line claims from every deduction linked to it (D63, cumulative), with the stores each line's resolved
+ * disputes conceded at 0. The link writes it; a dispute resolving on a linked line writes it again (the same function).
+ */
+export function linkedClaimPatch(w: LinkedClaimWorld, activity: TradeActivity, deduction: DeductionLinkInput["deduction"]): DeductionLinkPatch {
+  const activityLines = w.promotionLines.filter((l) => l.promotionId === activity.id);
+  const matchedLines = w.claimLines.filter((l) => {
+    const claim = w.claims.find((x) => x.id === l.claimId);
+    if (claim === undefined || claim.status === "void") return false;
+    const feeds = claim.deduction === undefined ? claim.promotionId === activity.id : claim.deduction.linkedActivityIds.includes(activity.id);
+    return feeds && (l.match === undefined ? l.promotionLineIds.length > 0 : l.match.matchStatus === "matched");
+  });
+  const excludedStoresByLine = Object.fromEntries(matchedLines.map((l) => [l.id, concededStoreIds(w, l.id)]));
+  return deductionLinkPatch({ activity, activityLines, deduction, matchedLines, excludedStoresByLine });
 }

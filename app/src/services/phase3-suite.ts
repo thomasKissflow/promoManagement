@@ -6,7 +6,8 @@
 // values throughout: the Act 2–4 story numbers are asserted as computed.
 import { describe, expect, it } from "vitest";
 import { postedRoundFigures } from "@/domain/engines";
-import type { Actor, TradeActivity } from "@/domain/types";
+import type { Actor, Claim, TradeActivity } from "@/domain/types";
+import { DEMO_DESIGN_NOW } from "@/seed/constants";
 import { ServiceError } from "./contracts";
 import type { ServicesFactory, TestServices } from "./factories";
 
@@ -23,6 +24,13 @@ async function refused(p: Promise<unknown>, text?: RegExp): Promise<void> {
   if (text !== undefined) expect((e as Error).message).toMatch(text);
 }
 const ta = (p: TradeActivity | null) => (p as TradeActivity).tradeActivity;
+const dedOf = (svc: TestServices, id: string): Claim["deduction"] => svc.debugWorld().claims.find((c) => c.id === id)?.deduction;
+/** A paper claim typed by hand: one price-off line on Botanics Argan Conditioner (Back to School Hair Care's L2). */
+const manualClaim = (id: string, ref: string) => ({
+  documentNumber: id, channel: "manual" as const, partnerId: "rp-palmgate", principalId: "pr-verdalia", statementAmount: 33_600, format: "pdf_deduction_note" as const, language: "en" as const,
+  documentName: `${id} (paper claim)`, uploadedBy: human("ps-mariam"), intakeConfidence: null, intakeSource: "manual" as const,
+  lines: [{ promotionLineIds: [], mechanicId: "mech-price-off", skuId: "sku-vb-aco", storeIds: [], description: "Price-off Botanics Argan Conditioner", retailerRef: ref, periodStart: "2026-08-24T00:00:00+04:00", periodEnd: "2026-09-20T00:00:00+04:00", claimedQty: 1_200, claimedAmount: 33_600 }]
+});
 
 /** Act 2: line decisions on the Palmgate statement deduction, the link (M1 in the one-account demo), close with a dispute. */
 async function act2(svc: TestServices): Promise<TradeActivity> {
@@ -222,6 +230,9 @@ export function phase3Contract(f: ServicesFactory): void {
       });
       expect(m.deduction).toMatchObject({ stageCode: "DED.MATCH", matchedAmount: 10_500, unmatchedAmount: 10_500, classification: "partially_matched", proposedActivityId: "PRM-2026-0149", linkStatus: "proposed" });
       await refused(svc.claims.closeDeduction("PC-PG-3101", { byPersonId: "ps-mariam", outcome: "write_off" }), /Phase 4/);
+      // D91: the matched line links to 0149 first; a closed deduction cannot link any more.
+      await refused(svc.claims.closeDeduction("PC-PG-3101", { byPersonId: "ps-mariam", outcome: "dispute" }), /Link the matched lines of PC-PG-3101 to .* first/);
+      await svc.claims.linkDeduction("PC-PG-3101", { by: mariam, activityId: "PRM-2026-0149" });
       await refused(svc.claims.closeDeduction("PC-PG-3101", { byPersonId: "ps-mariam" }), /dispute/);
       const closed = await svc.claims.closeDeduction("PC-PG-3101", { byPersonId: "ps-mariam", outcome: "dispute", note: "Mirdif is outside the claim" });
       expect(closed.claim.deduction).toMatchObject({ stageCode: "DED.DONE", closeOutcome: "dispute" });
@@ -272,6 +283,122 @@ export function phase3Contract(f: ServicesFactory): void {
       const applied = await svc.claims.applyLink("DF-CLM-0613", { byPersonId: "ps-omar" });
       expect(ta(applied.activity).stageCode).toBe("ACT.FIN");
       expect(applied.claim.deduction).toMatchObject({ linkStatus: "applied", linkedActivityIds: ["PRM-2026-0144"], pendingLink: null });
+    });
+
+    // ── fix-1 (review findings) ──────────────────────────────────────────────────────────────────────────────
+    it("decision 28: an activity with any execution claim takes no deduction link, whatever the invoice no.; its claims are not overwritten (spec-02, logic-04)", async () => {
+      const svc = f.make();
+      await svc.tradeActivities.submitProof("PRM-2026-0147", { byPersonId: "ps-omar", lines: [{ lineId: "PRM-2026-0147-L1", claimAmountGross: 5_000, customerInvoiceNo: "INV-OTHER-1" }, { lineId: "PRM-2026-0147-L2", claimAmountGross: 7_000, customerInvoiceNo: "INV-OTHER-2" }] });
+      await refused(svc.claims.linkDeduction("DF-CLM-0612", { by: mariam, activityId: "PRM-2026-0147" }), /Already claimed through execution: Chill Back to School carries an execution claim of AED 12,000/);
+      const a = await svc.tradeActivities.get("PRM-2026-0147");
+      expect(ta(a)).toMatchObject({ stageCode: "ACT.EXEC", deduction: { claimSource: "execution", deductionId: null }, finance: { claimTotalGross: 12_000 } });
+      const lines = (await svc.promotions.lines("PRM-2026-0147")).slice(0, 2).map((l) => l.tradeLine?.claim.claimAmountGross);
+      expect(lines).toEqual([5_000, 7_000]);
+      // D91: the close is not held for a link decision 28 refuses; the remainder is disputed as before.
+      expect((await svc.claims.closeDeduction("DF-CLM-0612", { byPersonId: "ps-mariam", outcome: "dispute" })).claim.deduction?.stageCode).toBe("DED.DONE");
+    });
+
+    it("decision 28 at finance review: 0149 claimed through execution refuses a deduction on another invoice no. (spec-02)", async () => {
+      const svc = f.make();
+      const id = "PRM-2026-0149";
+      const w = svc.debugWorld();
+      const verified = w.evidence.filter((e) => e.promotionId === id && e.verdicts.every((v) => v.state === "pass") && e.geofence === "inside").map((e) => e.storeId);
+      const line = w.promotionLines.find((l) => l.promotionId === id && l.storeId !== null && verified.includes(l.storeId));
+      await svc.tradeActivities.submitProof(id, { byPersonId: "ps-rania", submit: true, lines: [{ lineId: line?.id ?? "", claimAmountGross: 10_500, customerInvoiceNo: "PG-INV-9002", proofRef: "PG-PHOTO.jpg" }] });
+      await svc.claims.intakeDeduction(manualClaim("PG-MAN-0108", "PG-PO-7972"), mariam);
+      await svc.claims.matchDeduction("PG-MAN-0108", { by: mariam, lines: [{ lineId: "PG-MAN-0108-L1", status: "matched", reason: "Price-off line", promotionLineIds: [`${id}-L2`] }] });
+      await refused(svc.claims.linkDeduction("PG-MAN-0108", { by: mariam, activityId: id }), /Already claimed through execution: Back to School Hair Care carries an execution claim of AED 10,500/);
+      expect(ta(await svc.tradeActivities.get(id))).toMatchObject({ stageCode: "ACT.FIN", deduction: { claimSource: "execution" }, finance: { claimTotalGross: 10_500 } });
+    });
+
+    it("a proposal and an M2 request survive a fresh read (D80): a deduction read live, matched with a proposal, requested (M2), applied by the holder (logic-01)", async () => {
+      const svc = f.makeWith((w) => {
+        for (const p of w.people) if (p.id === "ps-mariam") p.kissflowUserId = "UsMariamOwn";
+      });
+      await svc.claims.intakeDeduction(manualClaim("PG-MAN-0107", "PG-PO-7971"), mariam);
+      await svc.claims.matchDeduction("PG-MAN-0107", { by: mariam, proposedActivityId: "PRM-2026-0149", lines: [{ lineId: "PG-MAN-0107-L1", status: "matched", reason: "Price-off line", promotionLineIds: ["PRM-2026-0149-L2"] }] });
+      const r1 = await f.reopen(svc, DEMO_DESIGN_NOW);
+      expect(dedOf(r1, "PG-MAN-0107")).toMatchObject({ linkStatus: "proposed", proposedActivityId: "PRM-2026-0149" });
+      expect(dedOf(r1, "PG-MAN-0107")?.pendingLink ?? null).toBeNull();
+      const r = await r1.claims.linkDeduction("PG-MAN-0107", { by: mariam, activityId: "PRM-2026-0149" });
+      expect(r.mode).toBe("M2");
+      const r2 = await f.reopen(r1, DEMO_DESIGN_NOW);
+      expect(dedOf(r2, "PG-MAN-0107")).toMatchObject({ linkStatus: "proposed", proposedActivityId: "PRM-2026-0149", pendingLink: { activityId: "PRM-2026-0149", requestedById: "ps-mariam" } });
+      const applied = await r2.claims.applyLink("PG-MAN-0107", { byPersonId: "ps-rania" });
+      expect(ta(applied.activity).stageCode).toBe("ACT.FIN");
+      expect(applied.claim.deduction).toMatchObject({ linkStatus: "applied", linkedActivityIds: ["PRM-2026-0149"], pendingLink: null });
+    });
+
+    it("D91 in the services: a deduction with matched lines that could still link is not closed before the link (logic-05)", async () => {
+      const svc = f.make();
+      await refused(svc.claims.closeDeduction("DF-CLM-0612", { byPersonId: "ps-mariam", outcome: "dispute" }), /Link the matched lines of DF-CLM-0612 to Chill Back to School first/);
+      expect(dedOf(svc, "DF-CLM-0612")?.stageCode).toBe("DED.MATCH");
+    });
+
+    it("a deduction that is all duplicate reads Unmatched with AED 0 matched (logic-06)", async () => {
+      const svc = f.make();
+      const dup = svc.debugWorld().claimLines.find((l) => l.id === "DF-CLM-0612-L1");
+      const c = await svc.claims.intakeDeduction({
+        documentNumber: "DF-CLM-0740", channel: "email", partnerId: "rp-dunefresh", principalId: "pr-halden", statementAmount: dup?.claimedAmount ?? 0, format: "pdf_deduction_note", language: "en",
+        documentName: "DF-CLM-0740.pdf", uploadedBy: { kind: "agent", agent: "claim_intake" }, intakeConfidence: 0.9, intakeSource: "manual",
+        lines: [{ promotionLineIds: [], mechanicId: dup?.mechanicId ?? "", skuId: dup?.skuId ?? null, storeIds: dup?.storeIds ?? [], description: "Repeat", retailerRef: dup?.retailerRef ?? "", periodStart: dup?.periodStart ?? "", periodEnd: dup?.periodEnd ?? "", claimedQty: dup?.claimedQty ?? 0, claimedAmount: dup?.claimedAmount ?? 0 }]
+      }, mariam);
+      const m = await svc.claims.matchDeduction(c.id, { by: mariam, lines: [{ lineId: `${c.id}-L1`, status: "duplicate", reason: "Repeats DF-CLM-0612-L1", duplicateOfLineId: "DF-CLM-0612-L1" }] });
+      expect(m.deduction).toMatchObject({ matchedAmount: 0, duplicateAmount: 48_300, unmatchedAmount: 0, classification: "unmatched" });
+    });
+
+    it("Act 3: the line claims follow the concession when DSP-2026-031 resolves: 12 stores × 12,000, the 2 conceded stores 0, lines and header 444,200 (spec-03)", async () => {
+      const svc = f.make();
+      await act2(svc);
+      await svc.tradeActivities.financeDecide(SC, { by: mariam, decision: ["insufficient_proof", "send_to_posting"], comments: "Motor City has no photo yet; the rest is cleared." });
+      const disputes = (await svc.disputes.list()).filter((d) => d.claimId === DN && d.status === "raised");
+      const missing = disputes.find((d) => d.reason === "missing_evidence");
+      const dup = disputes.find((d) => d.reason === "duplicate");
+      // Faisal answers Motor City with a photo and concedes Silicon Oasis and Al Qusais (the retail reply, Act 3).
+      const faisal = human("ps-faisal");
+      const ev = await svc.execution.addEvidence({
+        visitId: null, promotionId: SC, storeId: "st-pg-motor-city", capturedBy: { kind: "retailer", personId: "ps-faisal" }, capturedAt: "2026-08-12T12:00:00+04:00", lat: 0, lng: 0, geofence: "unknown",
+        photo: { kind: "illustration", seed: "motor-city-gondola.jpg", display: true, priceTag: "promo", brandHue: 40 }, verdicts: [{ check: "display", state: "warn", label: "Display not yet checked" }], source: "rules", aiConfidence: null
+      }, faisal);
+      await svc.disputes.respond(missing?.id ?? "", { by: faisal, body: "Photo from our staff for Palmgate Motor City.", evidenceId: ev.id });
+      await svc.disputes.resolve(missing?.id ?? "", { byPersonId: "ps-mariam", recovered: 24_000, accepted: 12_000, writtenOff: 0 });
+      await svc.disputes.resolve(dup?.id ?? "", { byPersonId: "ps-mariam", recovered: 22_800, accepted: 0, writtenOff: 0 });
+      const lines = await svc.promotions.lines(SC);
+      const display = lines.filter((l) => l.storeId !== null);
+      expect(display.filter((l) => l.tradeLine?.claim.claimAmountGross === 12_000)).toHaveLength(12);
+      expect(display.filter((l) => l.storeId === "st-pg-silicon-oasis" || l.storeId === "st-pg-al-qusais").map((l) => l.tradeLine?.claim.claimAmountGross ?? 0)).toEqual([0, 0]);
+      const sum = Math.round(lines.reduce((x, l) => x + (l.tradeLine?.claim.claimAmountGross ?? 0), 0) * 100) / 100;
+      expect(sum).toBe(444_200);
+      expect(ta(await svc.tradeActivities.get(SC)).finance.claimTotalGross).toBe(444_200);
+      const again = await f.reopen(svc, DEMO_DESIGN_NOW);
+      expect(ta(await again.tradeActivities.get(SC)).finance.claimTotalGross).toBe(444_200);
+      expect((await again.promotions.lines(SC)).filter((l) => l.storeId === "st-pg-al-qusais").map((l) => l.tradeLine?.claim.claimAmountGross ?? 0)).toEqual([0]);
+    });
+
+    it("the proof arm returns only when the Exception Queue Worker's re-check passes, in the services too (spec-08)", async () => {
+      const svc = f.make();
+      await act2(svc);
+      await svc.tradeActivities.financeDecide(SC, { by: mariam, decision: ["insufficient_proof", "send_to_posting"], comments: "Motor City has no photo yet; the rest is cleared." });
+      await refused(svc.tradeActivities.reworkProof(SC, { byPersonId: "ps-rania", note: "Returned too early" }), /re-check holds the Proof rework on Summer Chill: .*DSP-2026-\d+: the missing-evidence dispute/);
+      expect(ta(await svc.tradeActivities.get(SC)).stageCode).toBe("ACT.FIN_PROOF");
+    });
+
+    it("the Settler's finance review limit in the services reads the open dispute and the anomalies on 0145, whatever its confidence policy (logic-02)", async () => {
+      const svc = f.makeWith((w) => {
+        for (const p of w.agentPolicies) if (p.agent === "straight_through_settler") p.values = { ...p.values, minConfidence: 0.8 };
+      });
+      await refused(svc.tradeActivities.financeDecide("PRM-2026-0145", { by: settler, decision: ["send_to_posting"] }), /Settler cannot complete finance review of .*open dispute.*anomaly/);
+      expect(ta(await svc.tradeActivities.get("PRM-2026-0145")).stageCode).toBe("ACT.FIN");
+    });
+
+    it("a send-back from posting approval keeps the decision of record until finance decides again, on both stores and after a fresh read (logic-08)", async () => {
+      const svc = f.make();
+      await toPostingApproval(svc);
+      await svc.tradeActivities.sendBack(SC, { byPersonId: "ps-arjun", note: "Check the fund draw", to: "ACT.FIN" });
+      expect(ta(await svc.tradeActivities.get(SC)).finance.financeDecision).toEqual(["insufficient_proof", "send_to_posting"]);
+      const again = await f.reopen(svc, DEMO_DESIGN_NOW);
+      const a = ta(await again.tradeActivities.get(SC));
+      expect([a.stageCode, a.finance.financeDecision]).toEqual(["ACT.FIN", ["insufficient_proof", "send_to_posting"]]);
     });
 
     it("no Phase 3 service writes the Phase 4 claim-loop fields (Claim_Route, Claimers, Force_Submitted)", async () => {

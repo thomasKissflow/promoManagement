@@ -20,10 +20,9 @@ describe("proofView · the principal's proof acceptance", () => {
     const s = v.selected;
     expect(s?.atAcceptance).toBe(true);
     expect(s?.posted).toBe(444_200);
-    // The line claims are the ones the link wrote (cumulative, D63): 14 display stores at 12,000. The services do not
-    // re-spread them when the dispute concedes two stores (24,000 recovered), so the lines read 468,200 while the
-    // posted rounds read 444,200 (a T3.3 gap, listed in the T3.4a report).
-    expect(s?.claimed).toBe(468_200);
+    // The line claims follow the concession: when DSP-2026-031 resolves (24,000 recovered) the services spread the
+    // display line again, so the lines read what posted, 444,200 (D88 closed in fix-1).
+    expect(s?.claimed).toBe(444_200);
     expect(s?.lines.length).toBe(17);
     expect(s?.documents.map((d) => [d.round, d.label, d.amount, d.preRebase])).toEqual([
       ["Round 1", "Customer credit note", 22_800, true], ["Round 1", "Principal debit note", expect.any(Number), true],

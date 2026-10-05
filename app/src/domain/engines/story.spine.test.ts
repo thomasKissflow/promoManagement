@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import type { Dispute, PostingSetFields, TradeActivity, World } from "@/domain/types";
 import { buildSeedWorld } from "@/seed/world";
 import {
-  acceptanceAtErp, caughtBeforePayment, claimCycleFromDecisions, claimTotals, deductionLineAnomalies, deductionLinkPatch, exceptionQueue, financeDecisionFor, financeRouting, fundPosition, lineClaimFrom,
+  acceptanceAtErp, caughtBeforePayment, claimCycleFromDecisions, claimTotals, concededStoreIds, deductionLineAnomalies, deductionLinkPatch, linkedClaimPatch, exceptionQueue, financeDecisionFor, financeRouting, fundPosition, lineClaimFrom,
   matchClaimLine, matchDeduction, nextPostingRound, postedRoundFigures, postingSetFrom, previewRound, settleOrEscalate, settlerMayCompleteFinanceReview, undecidedAmount, type FinanceLineFacts
 } from "./index";
 
@@ -54,19 +54,24 @@ function afterAct3(): World {
   Object.assign(find(w.claimLines, "DN-PG-2291-L4"), { acceptedAmount: 144_000, recoveredAmount: 24_000 });
   Object.assign(find(w.claimLines, "DN-PG-2291-L5"), { recoveredAmount: 22_800 });
   for (const id of ["DN-PG-2291-L4", "DN-PG-2291-L5"]) Object.assign(find(w.claimLines, id).match ?? {}, { decidedBy: mariam, decidedAt: "2026-09-24T14:00:00+04:00" });
-  const dispute = (id: string, claimLineId: string, amount: number, reason: Dispute["reason"], recovered: number, accepted: number): Dispute => ({
-    id, claimId: "DN-PG-2291", claimLineId, claimPackId: null, partnerId: "rp-palmgate", principalId: null, amount, storeIds: [], reason, status: "resolved",
-    raisedBy: mariam, raisedAt: "2026-09-24T10:00:00+04:00", slaDueAt: "2026-10-04T10:00:00+04:00", letterId: null, thread: [], outcome: { recovered, accepted, writtenOff: 0 }, resolvedAt: "2026-09-24T14:00:00+04:00"
-  });
-  w.disputes.push(dispute("DSP-2026-031", "DN-PG-2291-L4", 36_000, "missing_evidence", 24_000, 12_000), dispute("DSP-2026-032", "DN-PG-2291-L5", 22_800, "duplicate", 22_800, 0));
   const motorCity = find(w.stores, "st-pg-motor-city");
   w.evidence.push({ ...structuredClone(find(w.evidence, "EV-2026-0142-al-barsha")), id: "EV-N-0001", visitId: null, storeId: motorCity.id, capturedAt: "2026-08-12T10:00:00+04:00", capturedBy: { kind: "retailer", personId: "ps-faisal" }, lat: motorCity.lat, lng: motorCity.lng, geofence: "inside" });
-  // The line claims follow the concessions: the two conceded stores claim 0.
-  const lines = w.promotionLines.filter((l) => l.promotionId === SC);
-  const matched = w.claimLines.filter((l) => ["DN-PG-2244", "DN-PG-2291"].includes(l.claimId) && l.match?.matchStatus === "matched");
+  const faisal = { kind: "human" as const, personId: "ps-faisal" };
+  const dispute = (id: string, claimLineId: string, amount: number, reason: Dispute["reason"], recovered: number, accepted: number, storeIds: string[], thread: Dispute["thread"]): Dispute => ({
+    id, claimId: "DN-PG-2291", claimLineId, claimPackId: null, partnerId: "rp-palmgate", principalId: null, amount, storeIds, reason, status: "resolved",
+    raisedBy: mariam, raisedAt: "2026-09-24T10:00:00+04:00", slaDueAt: "2026-10-04T10:00:00+04:00", letterId: null, thread, outcome: { recovered, accepted, writtenOff: 0 }, resolvedAt: "2026-09-24T14:00:00+04:00"
+  });
+  // Faisal answers Motor City with a photo and concedes the other two stores (Act 3).
+  const answer = [{ at: "2026-09-24T12:00:00+04:00", actor: faisal, body: "Photo from our staff for Palmgate Motor City.", evidenceId: "EV-N-0001" }];
+  w.disputes.push(
+    dispute("DSP-2026-031", "DN-PG-2291-L4", 36_000, "missing_evidence", 24_000, 12_000, ["st-pg-silicon-oasis", "st-pg-motor-city", "st-pg-al-qusais"], answer),
+    dispute("DSP-2026-032", "DN-PG-2291-L5", 22_800, "duplicate", 22_800, 0, [], [])
+  );
+  // The line claims follow the concessions through the function the services call when the dispute resolves (D88).
   const sc = find(w.promotions, SC) as TradeActivity;
-  const p = deductionLinkPatch({ activity: sc, activityLines: lines, deduction: { id: "DN-PG-2291", statementReference: "DN-PG-2291", statementAmount: 468_200, documentName: "DN-PG-2291.pdf" }, matchedLines: matched, excludedStoreIds: ["st-pg-silicon-oasis", "st-pg-al-qusais"] });
-  for (const l of lines) if (l.tradeLine !== undefined && p.lineClaims[l.id] !== undefined) l.tradeLine.claim = p.lineClaims[l.id];
+  expect(concededStoreIds(w, "DN-PG-2291-L4")).toEqual(["st-pg-al-qusais", "st-pg-silicon-oasis"]);
+  const p = linkedClaimPatch(w, sc, { id: "DN-PG-2291", statementReference: "DN-PG-2291", statementAmount: 468_200, documentName: "DN-PG-2291.pdf" });
+  for (const l of w.promotionLines.filter((x) => x.promotionId === SC)) if (l.tradeLine !== undefined && p.lineClaims[l.id] !== undefined) l.tradeLine.claim = p.lineClaims[l.id];
   return w;
 }
 

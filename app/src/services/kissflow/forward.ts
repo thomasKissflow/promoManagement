@@ -712,7 +712,9 @@ const MAP: Partial<Record<CollectionKey | "requestedEnvelopes" | "claimDocuments
   claims: {
     flow: "claim",
     fields: {
-      Claim_Title: text((r, c) => `${c.get("retailPartners", r.partnerId)?.name} ${r.id}`), Claim_Reference: text("id"), Promotion: ref("promotion", "promotionId"), Retail_Partner: ref("retailPartner", "partnerId"),
+      Claim_Title: text((r, c) => `${c.get("retailPartners", r.partnerId)?.name} ${r.id}`), Claim_Reference: text("id"),
+      // A deduction names the activity its link points at: the M2 request, the applied link, else the proposal (D80: a fresh read restores them).
+      Promotion: ref("promotion", (r) => (r.deduction ? (r.deduction.pendingLink?.activityId ?? r.deduction.linkedActivityIds[0] ?? r.deduction.proposedActivityId ?? r.promotionId) : r.promotionId)), Retail_Partner: ref("retailPartner", "partnerId"),
       Retailer_Document_Number: text("id"), Claim_Format: list("format", V.claimFormat), Claim_Language: list("language", V.language), Claim_Date: date("receivedAt"),
       Claim_Period_From: derived(date((r, c) => c.all("claimLines").filter((l: Rec) => l.claimId === r.id).map((l: Rec) => l.periodStart).sort()[0])),
       Claim_Period_To: derived(date((r, c) => c.all("claimLines").filter((l: Rec) => l.claimId === r.id).map((l: Rec) => l.periodEnd).sort().at(-1))),

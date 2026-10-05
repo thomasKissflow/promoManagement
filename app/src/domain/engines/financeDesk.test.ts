@@ -63,10 +63,16 @@ describe("settlerFinanceVerdict · the Settler completes finance review only wit
     expect(settlerFinanceVerdict(w, a, w.policySettings, limits, "ACT.POST_APPR").mayComplete).toBe(false);
   });
 
-  it("0145 at finance review: the 0.80 confidence keeps it with the Claims Analyst", () => {
+  it("0145 at finance review: the open over-claim dispute, the anomalies and the 0.80 confidence keep it with the Claims Analyst", () => {
     const w = demoFactory().make().debugWorld();
     const v = settlerFinanceVerdict(w, act(w, "PRM-2026-0145"), w.policySettings, limits);
     expect(v.mayComplete).toBe(false);
-    expect(v.reasons).toEqual(["Line SQ-DN-3290-L1: confidence 0.80 is below 0.90."]);
+    expect(v.reasons).toEqual(["Line SQ-DN-3290-L1 has AED 6,000 in an open dispute.", "Line SQ-DN-3290-L1 has an anomaly.", "Line SQ-DN-3290-L1: confidence 0.80 is below 0.90."]);
+  });
+  it("0145 with the confidence policy lowered to 0.80: the open dispute and the anomalies still keep it with the analyst (D55)", () => {
+    const w = demoFactory().make().debugWorld();
+    const v = settlerFinanceVerdict(w, act(w, "PRM-2026-0145"), w.policySettings, { ...limits, minConfidence: 0.8 });
+    expect(v).toMatchObject({ mayComplete: false, decision: [] });
+    expect(v.reasons).toEqual(["Line SQ-DN-3290-L1 has AED 6,000 in an open dispute.", "Line SQ-DN-3290-L1 has an anomaly."]);
   });
 });

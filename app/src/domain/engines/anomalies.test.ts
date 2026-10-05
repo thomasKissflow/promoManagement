@@ -120,8 +120,23 @@ describe("anomalies on the new spine (T3.2-08, design §4)", () => {
     expect(deductionLineAnomalies(w, "DF-CLM-0612-L1")).toEqual([]);
     expect(undecidedAmount(l)).toBe(0);
   });
+  it("already claimed through execution with another invoice no.: any execution claim on the activity blocks (decision 28)", () => {
+    const w = buildSeedWorld();
+    claimOn(w, "PRM-2026-0147-L2", { customerInvoiceNo: "INV-OTHER-2", claimAmountGross: 7_000 });
+    const found = deductionLineAnomalies(w, "DF-CLM-0612-L1").filter((a) => a.kind === "already_claimed_execution");
+    expect(found.map((a) => [a.relatedLineId, a.amount])).toEqual([["PRM-2026-0147-L2", 48_300]]);
+    expect(found[0].message).toMatch(/already claimed through execution \(PRM-2026-0147-L2 carries a claim\)/);
+  });
   it("over-claim on a deduction: links above its statement amount", () => {
     expect(overClaimOnDeduction("PRM-2026-0142", "DN-PG-2291", 468_200, [445_400, 30_000])).toMatchObject({ kind: "over_claim_on_deduction", amount: 7_200 });
     expect(overClaimOnDeduction("PRM-2026-0142", "DN-PG-2291", 468_200, [445_400])).toBeNull();
+  });
+  it("over-claim on a deduction is computed on its matched lines: DF-CLM-0612 with its statement lowered to 40,000 (48,300 matched)", () => {
+    const w = buildSeedWorld();
+    const c = w.claims.find((x) => x.id === "DF-CLM-0612");
+    if (c?.deduction === undefined) throw new Error("seed");
+    expect(deductionLineAnomalies(w, "DF-CLM-0612-L1").some((a) => a.kind === "over_claim_on_deduction")).toBe(false);
+    c.deduction.statementAmount = 40_000;
+    expect(deductionLineAnomalies(w, "DF-CLM-0612-L1").filter((a) => a.kind === "over_claim_on_deduction").map((a) => a.amount)).toEqual([8_300]);
   });
 });

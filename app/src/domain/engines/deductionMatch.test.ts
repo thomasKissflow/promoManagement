@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import type { ClaimLine, TradeActivity, World } from "@/domain/types";
 import { buildSeedWorld } from "@/seed/world";
-import { accountMatches, candidateActivityLines, classifyDeduction, deductionLinkPatch, linkRefusal, matchDeduction, matchDeductionLine } from "./deductionMatch";
+import { accountMatches, candidateActivityLines, classifyDeduction, concededStoreIds, deductionLinkPatch, executionClaimedLines, linkedClaimPatch, linkRefusal, matchDeduction, matchDeductionLine } from "./deductionMatch";
 
 function find<T extends { id: string }>(xs: T[], id: string): T {
   const x = xs.find((y) => y.id === id);
@@ -56,6 +56,11 @@ describe("the hard filters", () => {
     const w = buildSeedWorld();
     expect(linkRefusal(activity(w, "PRM-2026-0131"))).toBe("activity past finance review");
     expect(linkRefusal(activity(w, "PRM-2026-0145"))).toBeNull();
+    for (const code of ["ACT.FIN_PROOF", "ACT.FIN_MD", "ACT.FIN_RET", "ACT.R2"] as const) {
+      const v = buildSeedWorld();
+      activity(v, "PRM-2026-0145").tradeActivity.stageCode = code;
+      expect(linkRefusal(activity(v, "PRM-2026-0145")), code).toBe("activity in finance rework");
+    }
     activity(w, "PRM-2026-0147").tradeActivity.stageCode = "ACT.POST_APPR";
     const r = matchDeductionLine(w, "DF-CLM-0612-L1");
     expect(r.status).toBe("unmatched");
@@ -110,6 +115,9 @@ describe("classification (D58)", () => {
   it("is Matched, Partially matched or Unmatched", () => {
     expect([classifyDeduction({ matched: 10, unmatched: 0 }), classifyDeduction({ matched: 10, unmatched: 5 }), classifyDeduction({ matched: 0, unmatched: 5 })]).toEqual(["matched", "partially_matched", "unmatched"]);
   });
+  it("a deduction that is all duplicate (AED 0 matched, nothing unmatched) reads Unmatched, never Matched", () => {
+    expect(classifyDeduction({ matched: 0, unmatched: 0 })).toBe("unmatched");
+  });
 });
 
 describe("the link (Act 2): Deduction Link section and cumulative line claims", () => {
@@ -123,5 +131,49 @@ describe("the link (Act 2): Deduction Link section and cumulative line claims", 
     expect([p.lineClaims["PRM-2026-0142-L1"].claimAmountGross, p.lineClaims["PRM-2026-0142-L2"].claimAmountGross, p.lineClaims["PRM-2026-0142-L2"].customerInvoiceNo]).toEqual([99_400, 100_800, "PG-PO-7731, PG-PO-7811"]);
     expect(Object.keys(p.lineClaims)).toHaveLength(17);
     expect(p.totals.gross).toBe(468_200);
+  });
+});
+
+describe("decision 28 and the concessions (fix-1: spec-02, spec-03)", () => {
+  it("executionClaimedLines: any gross claim on a line of an activity whose claim source is Execution", () => {
+    const w = buildSeedWorld();
+    const a = activity(w, "PRM-2026-0147");
+    expect(executionClaimedLines(a, w.promotionLines)).toEqual([]);
+    const l2 = find(w.promotionLines, "PRM-2026-0147-L2");
+    if (l2.tradeLine !== undefined) l2.tradeLine.claim = { ...l2.tradeLine.claim, claimAmountGross: 7_000 };
+    expect(executionClaimedLines(a, w.promotionLines).map((l) => l.id)).toEqual(["PRM-2026-0147-L2"]);
+    a.tradeActivity.deduction.claimSource = "deduction";
+    expect(executionClaimedLines(a, w.promotionLines)).toEqual([]);
+  });
+  it("Act 3: Silicon Oasis and Al Qusais conceded (Motor City answered with a photo); Summer Chill's lines then read 12 × 12,000 and 444,200", () => {
+    const w = buildSeedWorld();
+    const sc = activity(w, "PRM-2026-0142");
+    const dn = find(w.claims, "DN-PG-2291");
+    if (dn.deduction === undefined) throw new Error("seed");
+    dn.deduction.linkedActivityIds = [sc.id];
+    Object.assign(find(w.claimLines, "DN-PG-2291-L4"), { acceptedAmount: 144_000, recoveredAmount: 24_000 });
+    Object.assign(find(w.claimLines, "DN-PG-2291-L5"), { recoveredAmount: 22_800 });
+    const stores = ["st-pg-silicon-oasis", "st-pg-motor-city", "st-pg-al-qusais"];
+    const base = { claimId: "DN-PG-2291", claimPackId: null, partnerId: "rp-palmgate", principalId: null, status: "resolved" as const, raisedBy: { kind: "human" as const, personId: "ps-mariam" }, raisedAt: "2026-09-24T10:00:00+04:00", slaDueAt: "2026-10-04T10:00:00+04:00", letterId: null, resolvedAt: "2026-09-24T14:00:00+04:00" };
+    w.disputes.push({ ...base, id: "DSP-T-1", claimLineId: "DN-PG-2291-L4", amount: 36_000, storeIds: stores, reason: "missing_evidence", thread: [], outcome: { recovered: 24_000, accepted: 12_000, writtenOff: 0 } });
+    // No photo in the thread: three stores could be the two conceded, so none is named and the 144,000 spreads over all 14.
+    expect(concededStoreIds(w, "DN-PG-2291-L4")).toEqual([]);
+    const ev = w.evidence[0];
+    w.evidence.push({ ...ev, id: "EV-T-1", storeId: "st-pg-motor-city" });
+    (w.disputes.at(-1) as (typeof w.disputes)[number]).thread.push({ at: "2026-09-24T12:00:00+04:00", actor: { kind: "human", personId: "ps-faisal" }, body: "Photo for Motor City", evidenceId: "EV-T-1" });
+    expect(concededStoreIds(w, "DN-PG-2291-L4")).toEqual(["st-pg-al-qusais", "st-pg-silicon-oasis"]);
+    const p = linkedClaimPatch(w, sc, { id: "DN-PG-2291", statementReference: "DN-PG-2291", statementAmount: 468_200, documentName: "DN-PG-2291.pdf" });
+    const display = w.promotionLines.filter((l) => l.promotionId === sc.id && l.storeId !== null).map((l) => [l.storeId, p.lineClaims[l.id]?.claimAmountGross]);
+    expect(display.filter(([, g]) => g === 12_000)).toHaveLength(12);
+    expect(display.filter(([s]) => s === "st-pg-silicon-oasis" || s === "st-pg-al-qusais").map(([, g]) => g)).toEqual([0, 0]);
+    expect(p.totals.gross).toBe(444_200);
+  });
+  it("a dispute that loses its whole amount concedes every store it names; one that loses nothing concedes none", () => {
+    const w = buildSeedWorld();
+    const base = { claimId: "DN-PG-2291", claimPackId: null, partnerId: "rp-palmgate", principalId: null, status: "resolved" as const, raisedBy: { kind: "human" as const, personId: "ps-mariam" }, raisedAt: "2026-09-24T10:00:00+04:00", slaDueAt: "2026-10-04T10:00:00+04:00", letterId: null, resolvedAt: "2026-09-24T14:00:00+04:00", thread: [], reason: "missing_evidence" as const };
+    w.disputes.push({ ...base, id: "DSP-T-2", claimLineId: "DN-PG-2291-L4", amount: 24_000, storeIds: ["st-pg-motor-city", "st-pg-deira"], outcome: { recovered: 12_000, accepted: 0, writtenOff: 12_000 } });
+    w.disputes.push({ ...base, id: "DSP-T-3", claimLineId: "DN-PG-2291-L3", amount: 12_000, storeIds: ["st-pg-mirdif"], outcome: { recovered: 0, accepted: 12_000, writtenOff: 0 } });
+    expect(concededStoreIds(w, "DN-PG-2291-L4")).toEqual(["st-pg-deira", "st-pg-motor-city"]);
+    expect(concededStoreIds(w, "DN-PG-2291-L3")).toEqual([]);
   });
 });

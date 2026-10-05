@@ -28,6 +28,8 @@ export interface FinanceLineFacts {
   claimChange: boolean;
   /** An anomaly the analyst has not cleared. */
   anomaly: boolean;
+  /** A dispute on the line is still open (raised, with the retailer or responded). */
+  openDispute?: boolean;
 }
 
 export type FinanceLineState = "accepted" | "held" | "disputed" | "changed" | "open";
@@ -164,7 +166,8 @@ export interface SettlerFinanceVerdict {
 /**
  * The Settler completes finance review (Send to posting) only at ACT.FIN, with settler.mayCompleteFinanceReview on, and
  * when every claimed line is cleared within its limits: confidence ≥ min, ≤ the value limit, nothing held, disputed,
- * changed or anomalous on the activity. It clears; it never posts (copy: "cleared for posting").
+ * changed or anomalous on the activity. A line partly accepted and partly disputed, or with an open dispute, stays with
+ * the analyst, and so does any line with an anomaly (D55). It clears; it never posts (copy: "cleared for posting").
  */
 export function settlerMayCompleteFinanceReview(i: SettlerFinanceInput): SettlerFinanceVerdict {
   const reasons: string[] = [];
@@ -174,6 +177,7 @@ export function settlerMayCompleteFinanceReview(i: SettlerFinanceInput): Settler
   i.lines.forEach((l, k) => {
     const state = financeLineState(l);
     if (state !== "accepted") reasons.push(`Line ${l.lineId} is ${state === "open" ? "not decided" : state}.`);
+    else if (l.disputed > 0 || l.openDispute === true) reasons.push(`Line ${l.lineId} has ${l.disputed > 0 ? `AED ${n(l.disputed)}` : "money"} in an open dispute.`);
     if (l.anomaly) reasons.push(`Line ${l.lineId} has an anomaly.`);
     if ((i.confidences[k] ?? 0) < i.minConfidence) reasons.push(`Line ${l.lineId}: confidence ${(i.confidences[k] ?? 0).toFixed(2)} is below ${i.minConfidence.toFixed(2)}.`);
     if (l.claimed > i.valueLimit) reasons.push(`Line ${l.lineId}: AED ${n(l.claimed)} is above the AED ${n(i.valueLimit)} limit.`);

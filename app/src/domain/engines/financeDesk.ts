@@ -129,9 +129,10 @@ export function financeLineTotals(rows: readonly FinanceLineRow[]): FinanceLineT
 }
 
 /**
- * The Settler's verdict on an activity at finance review, on the same lines as the services (the deduction lines linked
- * to it; an activity claimed through execution has none, so the Settler never completes it), with the anomalies the
- * services' check leaves to the screen. "Send to posting" only; it clears, it never posts (D29, D55).
+ * The Settler's verdict on an activity at finance review: the deduction lines linked to it (an activity claimed through
+ * execution has none, so the Settler never completes it), each with every anomaly on it and its open disputes. The
+ * services, the agent runtime and the desk all ask this one function. "Send to posting" only; it clears, it never posts
+ * (D29, D55).
  */
 export function settlerFinanceVerdict(
   w: FinanceDeskWorld,
@@ -141,5 +142,7 @@ export function settlerFinanceVerdict(
   stage: ActivityStageCode = activity.tradeActivity.stageCode
 ): SettlerFinanceVerdict {
   const rows = financeLinesOf(w, activity).filter((r) => r.source === "deduction");
-  return settlerMayCompleteFinanceReview({ stageCode: stage, settings, minConfidence: limits.minConfidence, valueLimit: limits.valueLimit, lines: rows, confidences: rows.map((r) => r.confidence ?? 0) });
+  // The Settler reads every anomaly on the line, cleared money or not, and every open dispute (D55: nothing disputed or anomalous).
+  const lines = rows.map((r): FinanceLineFacts => ({ ...r, anomaly: r.anomalies.some((a) => a.kind !== "duplicate"), openDispute: r.openDisputeIds.length > 0 }));
+  return settlerMayCompleteFinanceReview({ stageCode: stage, settings, minConfidence: limits.minConfidence, valueLimit: limits.valueLimit, lines, confidences: rows.map((r) => r.confidence ?? 0) });
 }

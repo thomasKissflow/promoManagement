@@ -444,6 +444,11 @@ export const CONTRACT_STEPS: Step[] = [
     return `${d.deduction?.classification}; ${d.deduction?.matchedAmount} matched; now at ${d.deduction?.stageCode}`;
   } },
   { write: "claims.linkDeduction", needs: ["ded"], async run(c) {
+    // Decision 28: the execution claim saved on A4 blocks the link (refused before anything is sent); the initiator
+    // withdraws it (claim 0 clears the line claim), and then the link applies.
+    const blocked = await c.svc.claims.linkDeduction(c.v.ded as string, { by: human(person(c.w, "claims")), activityId: c.v.a4 as string }).then(() => null, (e: unknown) => e);
+    if (!(blocked instanceof Error) || !/already claimed through execution/i.test(blocked.message)) throw new Error("decision 28: the link should be refused while A4's execution claim stands");
+    await c.svc.tradeActivities.submitProof(c.v.a4 as string, { byPersonId: person(c.w, "trade"), lines: [{ lineId: c.v.a4line as string, claimAmountGross: 0 }] });
     const r = await c.svc.claims.linkDeduction(c.v.ded as string, { by: human(person(c.w, "claims")), activityId: c.v.a4 as string });
     if (r.mode === "M2") c.v.m2 = "1";
     else c.v.a4fin = "1";

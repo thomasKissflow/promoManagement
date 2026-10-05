@@ -406,7 +406,10 @@ const CASES: Record<string, Case> = {
     await once(() => svc.claims.matchDeduction("DN-PG-2400", { by: mariam, lines: [{ lineId: "DN-PG-2400-L1", status: "unmatched", reason: "No activity of this account has a sampling line" }] }));
   },
   "claims.closeDeduction": async (svc, once, never) => {
-    await never(() => svc.claims.closeDeduction("DN-PG-2291", { byPersonId: "ps-mariam", outcome: "write_off" }));
+    // D91: the matched lines link to Summer Chill first; a closed deduction cannot link any more (the Phase 4 write-off
+    // refusal is in the Phase 3 contract).
+    await never(() => svc.claims.closeDeduction("DN-PG-2291", { byPersonId: "ps-mariam", outcome: "dispute", note: "L5 repeats DN-PG-2244-L1" }));
+    await svc.claims.linkDeduction("DN-PG-2291", { by: mariam, activityId: "PRM-2026-0142" });
     await once(() => svc.claims.closeDeduction("DN-PG-2291", { byPersonId: "ps-mariam", outcome: "dispute", note: "L5 repeats DN-PG-2244-L1" }));
   },
   "claims.linkDeduction": async (svc, once, never) => {

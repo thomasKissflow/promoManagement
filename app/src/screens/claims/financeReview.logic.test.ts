@@ -23,7 +23,7 @@ describe("financeReviewView · the finance review desk on the seed", () => {
     expect(s?.suggested).toEqual(["send_to_posting"]);
     // Everything accepted on SQ-DN-3290 posted in Round 1 (pre-rebase): nothing is open for a round yet.
     expect(s?.preview).toBeNull();
-    expect(s?.settler.reasons).toEqual(["Line SQ-DN-3290-L1: confidence 0.80 is below 0.90."]);
+    expect(s?.settler.reasons).toEqual(["Line SQ-DN-3290-L1 has AED 6,000 in an open dispute.", "Line SQ-DN-3290-L1 has an anomaly.", "Line SQ-DN-3290-L1: confidence 0.80 is below 0.90."]);
     expect(s?.links.map((l) => l.deductionId)).toEqual(["SQ-DN-3307"]);
     expect(s?.acting).toMatchObject({ personId: "ps-mariam", self: true, holds: "Claims Analyst" });
   });

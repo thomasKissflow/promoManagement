@@ -4,11 +4,11 @@
 // and the link that moves an activity to finance review. Shared by the demo store and the Kissflow store. The deduction
 // hangs off the legacy claim (D74); the Kissflow writer walks the PG Deduction graph to its stage code.
 import {
-  claimFeedsActivity, classifyDeduction, cofundingInitialOnEntry, customerDisputeRouting, deductionLinkPatch, linkRefusal, stageAssignees, undecidedAmount
+  claimTotals, classifyDeduction, cofundingInitialOnEntry, customerDisputeRouting, executionClaimedLines, linkedClaimPatch, linkRefusal, stageAssignees, undecidedAmount
 } from "@/domain/engines";
 import { settingValue } from "@/domain/engines/settings";
 import {
-  DEDUCTION_LABELS, type Actor, type Claim, type ClaimLine, type DeductionStageCode, type Dispute, type DisputeReason, type Person, type TradeActivity, type World
+  DEDUCTION_LABELS, type ActivityStageCode, type Actor, type Claim, type ClaimLine, type DeductionStageCode, type Dispute, type DisputeReason, type Person, type TradeActivity, type World
 } from "@/domain/types";
 import { formatAed } from "@/lib/format";
 import { addDays } from "@/lib/time";
@@ -29,6 +29,53 @@ const LEGACY_CHANNEL: Record<string, Claim["channel"]> = { statement: "partner_u
 const READ_BY: Record<Claim["intakeSource"], string> = { ai: "read by Claim Intake (AI + rules)", kissflow_native: "read by Kissflow's own document reader (rules)", manual: "typed by hand" };
 /** The note a link applied in the one-account demo carries (D30). */
 export const M1_SAME_SESSION = "applied now because you are also the current assignee";
+
+/** Where the activity's line claims and Claim_Total_Gross may still be written (P10): execution, finance review, the proof arm and the finance return. */
+const LINE_CLAIM_STAGES: ReadonlySet<ActivityStageCode> = new Set<ActivityStageCode>(["ACT.EXEC", "ACT.EXEC_LATE", "ACT.FIN", "ACT.FIN_PROOF", "ACT.FIN_RET"]);
+
+/**
+ * Writes the activity's line claims from every deduction linked to it (linkedClaimPatch: cumulative, conceded stores at
+ * 0), keeping a verified proof status, and the header totals over every line of the activity, so Claim_Total_Gross is
+ * always the sum of its lines. The link calls it, and so does a dispute resolving on a linked deduction line (D88).
+ */
+export function writeLinkedLineClaims(w: World, a: TradeActivity, deduction: Parameters<typeof linkedClaimPatch>[2]): ReturnType<typeof linkedClaimPatch> {
+  const patch = linkedClaimPatch(w, a, deduction);
+  const activityLines = w.promotionLines.filter((l) => l.promotionId === a.id);
+  for (const l of activityLines) {
+    const claim = patch.lineClaims[l.id];
+    if (claim !== undefined && l.tradeLine !== undefined) l.tradeLine.claim = { ...claim, proofStatus: l.tradeLine.claim.proofStatus === "verified" ? "verified" : claim.proofStatus };
+  }
+  const totals = claimTotals(activityLines.map((l) => l.tradeLine?.claim ?? { claimAmountGross: null, claimBase: null, claimTax: null }));
+  Object.assign(a.tradeActivity.finance, { claimTotalGross: totals.gross, claimBase: totals.base, claimTax: totals.tax });
+  return { ...patch, totals };
+}
+
+/**
+ * After a dispute on a deduction line resolves: every activity the deduction is linked to gets its line claims spread
+ * again, the stores the dispute conceded at 0 (Act 3: Summer Chill's display line, 12 stores × 12,000 and 2 at 0;
+ * lines and header 444,200). Only where the Line Claim section is still writable; past finance review the posted
+ * rounds hold the money. Returns the activities written.
+ */
+export function respreadAfterDispute(w: World, claimLineId: string): TradeActivity[] {
+  const line = w.claimLines.find((l) => l.id === claimLineId);
+  const c = line === undefined ? undefined : w.claims.find((x) => x.id === line.claimId);
+  if (c?.deduction === undefined || c.status === "void") return [];
+  const out: TradeActivity[] = [];
+  for (const id of c.deduction.linkedActivityIds) {
+    const a = w.promotions.find((p) => p.id === id) as TradeActivity | undefined;
+    if (a?.tradeActivity === undefined || !LINE_CLAIM_STAGES.has(a.tradeActivity.stageCode)) continue;
+    const td = a.tradeActivity.deduction;
+    writeLinkedLineClaims(w, a, { id: td.deductionId ?? c.id, statementReference: td.statementReference ?? c.deduction.statementReference, statementAmount: td.statementAmount ?? c.deduction.statementAmount, documentName: td.deductionProofRef ?? c.deduction.claimDocument.documentName });
+    out.push(a);
+  }
+  return out;
+}
+
+/** A proposal or an M2 request names its activity on the deduction (PG Claim's Promotion field), as the seed does, so a fresh read restores it (D80). */
+function pointAt(w: World, c: Claim, activityId: string): void {
+  c.promotionId = activityId;
+  for (const l of w.claimLines) if (l.claimId === c.id) l.promotionId = activityId;
+}
 
 export function deductionWrites(s: WriteStore): DeductionWrites {
   const findDeduction = (w: World, id: string): Claim & { deduction: NonNullable<Claim["deduction"]> } => {
@@ -64,21 +111,11 @@ export function deductionWrites(s: WriteStore): DeductionWrites {
     Object.assign(d, { linkedAt: now, linkStatus: "applied", linkedById: byPersonId, pendingLink: null });
     c.promotionId = a.id;
     for (const l of w.claimLines.filter((x) => x.claimId === c.id && x.match?.matchStatus === "matched")) l.promotionId = a.id;
-    const activityLines = w.promotionLines.filter((l) => l.promotionId === a.id);
-    const matchedLines = w.claimLines.filter((l) => {
-      const claim = w.claims.find((x) => x.id === l.claimId);
-      return claim !== undefined && claimFeedsActivity(claim, a.id) && (l.match === undefined ? l.promotionLineIds.length > 0 : l.match.matchStatus === "matched");
-    });
-    const patch = deductionLinkPatch({ activity: a, activityLines, deduction: { id: c.id, statementReference: d.statementReference, statementAmount: d.statementAmount, documentName: d.claimDocument.documentName }, matchedLines });
     const ta = a.tradeActivity;
     const wasAt = ta.stageCode;
+    const patch = writeLinkedLineClaims(w, a, { id: c.id, statementReference: d.statementReference, statementAmount: d.statementAmount, documentName: d.claimDocument.documentName });
     // At finance review a further deduction only adds its lines (D63): the deduction that moved the activity stays.
     ta.deduction = wasAt === "ACT.FIN" && ta.deduction.deductionId !== null ? { ...ta.deduction, deductionClaimAmount: patch.deduction.deductionClaimAmount } : patch.deduction;
-    for (const l of activityLines) {
-      const claim = patch.lineClaims[l.id];
-      if (claim !== undefined && l.tradeLine !== undefined) l.tradeLine.claim = { ...claim, proofStatus: l.tradeLine.claim.proofStatus === "verified" ? "verified" : claim.proofStatus };
-    }
-    Object.assign(ta.finance, { claimTotalGross: patch.totals.gross, claimBase: patch.totals.base, claimTax: patch.totals.tax });
     if (wasAt !== "ACT.FIN") {
       ta.cofundingInitial = cofundingInitialOnEntry(ta);
       enterStage(a, "ACT.FIN", now, settingValue(w.policySettings, "proof.graceDays"));
@@ -100,14 +137,39 @@ export function deductionWrites(s: WriteStore): DeductionWrites {
     if (matched.length === 0) refuse(`${c.id} has no matched line: match it before linking.`);
     const foreign = matched.filter((l) => l.promotionLineIds.length === 0 || l.promotionLineIds.some((x) => !own.has(x)));
     if (foreign.length > 0) refuse(`${foreign.map((l) => l.id).join(", ")} ${foreign.length === 1 ? "is" : "are"} matched to lines of another activity, not ${act.name}.`);
-    if (act.tradeActivity.deduction.claimSource === "execution") {
-      const lines = w.promotionLines.filter((l) => own.has(l.id) && (l.tradeLine?.claim.claimAmountGross ?? 0) > 0);
-      for (const m of matched) {
-        const hit = lines.find((l) => (l.tradeLine?.claim.customerInvoiceNo ?? "").split(",").map((x) => x.trim()).includes(m.retailerRef));
-        if (hit !== undefined) refuse(`Already claimed through execution: invoice no. ${m.retailerRef} is on ${hit.id} of ${act.name}. Settle the existing claim or dispute the difference (decision 28).`);
-      }
-    }
+    const executed = executionBlock(w, act, matched);
+    if (executed !== null) refuse(executed);
     return act;
+  };
+  /**
+   * Decision 28: an activity already claimed through execution takes no deduction link, whatever the invoice numbers
+   * (the analyst settles the existing claim or disputes the difference). The sentence names a shared invoice no. when there is one.
+   */
+  const executionBlock = (w: World, act: TradeActivity, matched: readonly ClaimLine[]): string | null => {
+    const lines = executionClaimedLines(act, w.promotionLines);
+    if (lines.length === 0) return null;
+    for (const m of matched) {
+      const hit = lines.find((l) => (l.tradeLine?.claim.customerInvoiceNo ?? "").split(",").map((x) => x.trim()).includes(m.retailerRef));
+      if (hit !== undefined) return `Already claimed through execution: invoice no. ${m.retailerRef} is on ${hit.id} of ${act.name}. Settle the existing claim or dispute the difference (decision 28).`;
+    }
+    const total = roundMoney(lines.reduce((x, l) => x + (l.tradeLine?.claim.claimAmountGross ?? 0), 0));
+    return `Already claimed through execution: ${act.name} carries an execution claim of ${formatAed(total)} on ${lines.map((l) => l.id).join(", ")}. Settle the existing claim or dispute the difference (decision 28).`;
+  };
+  /**
+   * D91 in the services: matched lines that could still link must be linked before the close, since a closed deduction
+   * cannot link any more and its matched money would never reach a round. Returns the activity to link first, or null.
+   */
+  const linkableTarget = (w: World, c: Claim & { deduction: NonNullable<Claim["deduction"]> }): TradeActivity | null => {
+    if (c.deduction.linkedActivityIds.length > 0) return null;
+    const matched = w.claimLines.filter((l) => l.claimId === c.id && l.match?.matchStatus === "matched");
+    const ids = [...new Set(matched.flatMap((l) => l.promotionLineIds.map((x) => w.promotionLines.find((pl) => pl.id === x)?.promotionId ?? "")))].filter((x) => x !== "");
+    for (const id of ids) {
+      const a = w.promotions.find((p) => p.id === id);
+      if (a?.tradeActivity === undefined) continue;
+      const act = a as TradeActivity;
+      if (linkRefusal(act) === null && executionBlock(w, act, matched.filter((l) => l.promotionLineIds.some((x) => w.promotionLines.find((pl) => pl.id === x)?.promotionId === id))) === null) return act;
+    }
+    return null;
   };
 
   return {
@@ -196,6 +258,7 @@ export function deductionWrites(s: WriteStore): DeductionWrites {
         if (proposed !== null) {
           const a = must(w.promotions.find((p) => p.id === proposed), `Activity ${proposed}`);
           if (a.tradeActivity === undefined) invalid(`${a.name} is not a trade activity.`);
+          if (c.deduction.linkStatus !== "applied") pointAt(w, c, proposed);
           Object.assign(c.deduction, { proposedActivityId: proposed, linkStatus: c.deduction.linkStatus === "applied" ? "applied" : "proposed", linkedById: by.kind === "human" ? by.personId : (c.deduction.linkedById ?? null) });
         }
         c.deduction.matchNote = text(input.note) ?? c.deduction.matchNote ?? null;
@@ -213,6 +276,8 @@ export function deductionWrites(s: WriteStore): DeductionWrites {
         if (code !== "DED.MATCH" && code !== "DED.CLOSE") refuse(`${id} is at ${stageLabel(w, code)}: it is closed from matching or close.`);
         mustAnalyst(w, input.byPersonId, "close");
         if (input.outcome === "charge_back" || input.outcome === "write_off") refuse(`${DEDUCTION_LABELS.closeOutcome[input.outcome]} closes a deduction in Phase 4; in Phase 3 the remainder is disputed.`);
+        const first = linkableTarget(w, c);
+        if (first !== null) refuse(`Link the matched lines of ${id} to ${first.name} first: a closed deduction cannot link any more (D91).`);
         recount(w, c);
         const d = c.deduction;
         const remainder = d.unmatchedAmount > 0 || d.duplicateAmount > 0;
@@ -259,6 +324,7 @@ export function deductionWrites(s: WriteStore): DeductionWrites {
         if (by.kind === "agent") {
           if (by.agent !== "exception_worker" && by.agent !== "claim_intake") refuse(`The ${agentName(by.agent)} does not link deductions.`);
           Object.assign(c.deduction, { proposedActivityId: a.id, linkStatus: "proposed" });
+          pointAt(w, c, a.id);
           const note = `Proposed: ${a.name} (the Claims Analyst applies it)`;
           log(w, now, by, "deduction.link_proposed", { kind: "claim", id }, `${agentName(by.agent)} proposed linking ${id} to ${a.name}`);
           return { claim: copyOf(c), activity: copyOf(a), mode: "proposed" as const, note };
@@ -278,7 +344,8 @@ export function deductionWrites(s: WriteStore): DeductionWrites {
         }
         // M2: the analyst does not hold the activity's step; the intent waits on the deduction for the assignee's next action.
         const label = holders.map((h) => nameOf(w, h)).join(", ") || "nobody yet";
-        Object.assign(c.deduction, { pendingLink: { activityId: a.id, requestedById: by.personId, requestedAt: now }, linkStatus: "proposed", linkedById: by.personId, matchNote: `Link to ${a.id} requested by ${nameOf(w, by.personId)}; waits for ${label} (M2, D30).` });
+        pointAt(w, c, a.id);
+        Object.assign(c.deduction, { pendingLink: { activityId: a.id, requestedById: by.personId, requestedAt: now }, proposedActivityId: a.id, linkStatus: "proposed", linkedById: by.personId, matchNote: `Link to ${a.id} requested by ${nameOf(w, by.personId)}; waits for ${label} (M2, D30).` });
         const note = `M2: recorded for ${label}, who holds ${a.name}'s step; their next action applies it.`;
         log(w, now, human(by.personId), "deduction.link_requested", { kind: "claim", id }, `Requested the link of ${id} to ${a.id} (M2): waits for ${label}`, note);
         return { claim: copyOf(c), activity: copyOf(a), mode: "M2" as const, note };

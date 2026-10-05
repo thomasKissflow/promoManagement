@@ -9,11 +9,11 @@
 // simulated and says so; the Settler clears for posting, it never posts (D55).
 import {
   acceptanceAtErp, activityNotices, activityProofGate, agentMayActAt, AGENT_AT_POSTING_APPROVAL, checkFinanceDecision, claimTotals, cofundingInitialOnEntry, disputeRouteFor,
-  financeCommentsRequired, financeRouting, fundPosition, lineClaimFrom, matchClaimLine, nextPostingRound, openRoundLines, parkDecision, postDecision, postingSetFrom, previewRound,
-  principalDisputePlan, reapprovalFlags, reapprovalSteps, reverseDecision, settlerMayCompleteFinanceReview, stageAfterAcceptance, stageAfterDisputeStep, stageAfterErp,
+  financeCommentsRequired, financeRouting, fundPosition, lineClaimFrom, nextPostingRound, openRoundLines, parkDecision, postDecision, postingSetFrom, previewRound,
+  principalDisputePlan, reapprovalFlags, reapprovalSteps, reverseDecision, reworkRecheck, settlerFinanceVerdict, stageAfterAcceptance, stageAfterDisputeStep, stageAfterErp,
   stageAssigneesAt, verifyApproval, type NoticeContext
 } from "@/domain/engines";
-import { policyValue, POLICY_DEFAULTS } from "@/domain/engines/agents/policy";
+import { defaultAgentPolicy, policyValue, POLICY_DEFAULTS } from "@/domain/engines/agents/policy";
 import { settingValue } from "@/domain/engines/settings";
 import {
   ACTIVITY_LABELS, EMPTY_ACCEPTANCE, type ActivityStageCode, type Actor, type CreditNote, type FinanceDecision, type NotificationEvent, type PostingSetFields, type Settlement, type TradeActivity,
@@ -128,6 +128,18 @@ export function tradeActivityFinanceWrites(s: WriteStore): FinanceWrites {
     const ta = p.tradeActivity;
     ta.cofundingInitial = cofundingInitialOnEntry(ta);
     move(w, p, "ACT.FIN");
+  };
+
+  /**
+   * The Exception Queue Worker's re-check before an arm returns (D85, checklist §3.2 / T3.4-08): on the proof arm nothing
+   * may still be held for proof and no missing-evidence dispute open; on the master data arm the bounce checks re-run and
+   * must not block. Switched off in the Agent console, it decides nothing and the initiator returns the arm. The same on
+   * both stores, so a services or Kissflow caller cannot return an arm the screen would hold.
+   */
+  const mustPassRecheck = (w: World, p: TradeActivity, arm: "ACT.FIN_PROOF" | "ACT.FIN_MD") => {
+    const policy = w.agentPolicies.find((x) => x.agent === "exception_worker") ?? defaultAgentPolicy("exception_worker");
+    const d = reworkRecheck(w, p, arm, policy);
+    if (!d.ready) refuse(`The Exception Queue Worker's re-check holds the ${stageLabel(w, arm)} on ${p.name}: ${d.issues.join(" ")}`);
   };
 
   // ── posting (D54, D67): park on entry to posting approval, post on approval, reverse before post ───────────
@@ -265,13 +277,10 @@ export function tradeActivityFinanceWrites(s: WriteStore): FinanceWrites {
         if (by.kind === "agent") {
           mustAct(w, p, by, "ACT.FIN");
           const settler = w.agentPolicies.find((x) => x.agent === "straight_through_settler");
-          const lines = w.claimLines.filter((l) => w.claims.some((c) => c.id === l.claimId && c.deduction?.linkedActivityIds.includes(p.id)));
-          const verdict = settlerMayCompleteFinanceReview({
-            stageCode: ta.stageCode, settings: w.policySettings,
+          // The same verdict the desk and the agent runtime read: every anomaly and open dispute on the linked deduction lines (D55).
+          const verdict = settlerFinanceVerdict(w, p, w.policySettings, {
             minConfidence: settler === undefined ? POLICY_DEFAULTS.straight_through_settler.minConfidence : policyValue(settler, "minConfidence", POLICY_DEFAULTS.straight_through_settler.minConfidence),
-            valueLimit: settler === undefined ? POLICY_DEFAULTS.straight_through_settler.valueLimit : policyValue(settler, "valueLimit", POLICY_DEFAULTS.straight_through_settler.valueLimit),
-            lines: lines.map((l) => ({ lineId: l.id, claimed: l.claimedAmount, accepted: l.acceptedAmount, held: Math.max(0, roundMoney(l.claimedAmount - l.acceptedAmount - l.disputedAmount - l.recoveredAmount - l.writtenOffAmount)), disputed: l.disputedAmount, duplicate: l.match?.matchStatus === "duplicate", claimChange: false, anomaly: false })),
-            confidences: lines.map((l) => matchClaimLine(w, l.id).confidence)
+            valueLimit: settler === undefined ? POLICY_DEFAULTS.straight_through_settler.valueLimit : policyValue(settler, "valueLimit", POLICY_DEFAULTS.straight_through_settler.valueLimit)
           });
           if (!verdict.mayComplete) refuse(`The Straight-Through Settler cannot complete finance review of ${p.name}: ${verdict.reasons.join(" ")}`);
           if (!(decision.length === 1 && decision[0] === "send_to_posting")) refuse("The Straight-Through Settler decides Send to posting only; anything else stays with the Claims Analyst.");
@@ -307,6 +316,7 @@ export function tradeActivityFinanceWrites(s: WriteStore): FinanceWrites {
         atStage(w, p, ["ACT.FIN_PROOF"], stageLabel(w, "ACT.FIN_PROOF"));
         mustHoldAt(w, p, input.byPersonId, "ACT.FIN_PROOF");
         const totals = input.lines !== undefined && input.lines.length > 0 ? applyLineClaims(w, p, input.lines) : null;
+        mustPassRecheck(w, p, "ACT.FIN_PROOF");
         const tail = closeArm(w, p, "ACT.FIN_PROOF", null, human(input.byPersonId));
         log(w, s.nowIso(), human(input.byPersonId), "activity.proof_reworked", { kind: "promotion", id }, `Proof re-attached on ${p.name}${totals === null ? "" : ` (${formatAed(totals.gross)} incl. tax)`}${tail}`, text(input.note));
         return done(p);
@@ -333,6 +343,7 @@ export function tradeActivityFinanceWrites(s: WriteStore): FinanceWrites {
           Object.assign(p.tradeActivity, { activityTypeId: t.id, activityClass: t.activityClass, activityTypeName: t.name, postingClass: t.postingClass });
         }
         if (lines !== undefined) applyLines(w, p, buildLines(id, lines), lines);
+        mustPassRecheck(w, p, "ACT.FIN_MD");
         const tail = closeArm(w, p, "ACT.FIN_MD", null, human(input.byPersonId));
         log(w, s.nowIso(), human(input.byPersonId), "activity.master_data_fixed", { kind: "promotion", id }, `Master data corrected on ${p.name}${tail}`, text(input.note));
         return done(p);

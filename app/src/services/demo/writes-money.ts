@@ -6,6 +6,7 @@ import type { ClaimPacksApi, ClaimsApi, DisputesApi, SettlementsApi } from "../c
 import { undecidedAmount } from "../summary";
 import { copyOf, human, invalid, log, must, mustIso, mustSlaDays, nextNumber, refuse, roundMoney } from "./support";
 import type { WriteStore } from "./store";
+import { respreadAfterDispute } from "./writes-deduction";
 
 const OPEN = new Set<Dispute["status"]>(["raised", "with_retailer", "responded"]);
 /** A pack still in play (not yet confirmed, paid or withdrawn): a promotion sits in at most one of these. */
@@ -137,7 +138,7 @@ export function disputeWrites(s: WriteStore): Omit<DisputesApi, "list" | "get"> 
         return copyOf(d);
       }),
     resolve: async (id, input) =>
-      s.write(["disputes", "claimLines", "claims", "claimPacks"], (w) => {
+      s.write(["disputes", "claimLines", "claims", "claimPacks", "promotions", "promotionLines"], (w) => {
         const d = open(w, id);
         const parts = [input.recovered, input.accepted, input.writtenOff];
         if (parts.some((x) => !(x >= 0)) || fils(parts.reduce((a, b) => a + b, 0)) !== fils(d.amount)) invalid(`Recovered, accepted and written off must add up to ${formatAed(d.amount)}.`);
@@ -155,7 +156,10 @@ export function disputeWrites(s: WriteStore): Omit<DisputesApi, "list" | "get"> 
         d.outcome = { recovered: input.recovered, accepted: input.accepted, writtenOff: input.writtenOff };
         d.resolvedAt = now;
         if (input.note) d.thread.push({ at: now, actor: human(input.byPersonId), body: input.note, evidenceId: null });
-        log(w, now, human(input.byPersonId), `dispute.${d.status}`, { kind: "dispute", id }, `Closed: ${formatAed(input.recovered)} recovered, ${formatAed(input.accepted)} accepted, ${formatAed(input.writtenOff)} written off`, input.note ?? null);
+        // D88: the activity's line claims follow the concession (conceded stores at 0), where the line claims are still writable.
+        const respread = d.claimLineId === null ? [] : respreadAfterDispute(w, d.claimLineId);
+        const tail = respread.length === 0 ? "" : `; line claims spread again on ${respread.map((a) => `${a.name} (${formatAed(a.tradeActivity.finance.claimTotalGross ?? 0)})`).join(", ")}`;
+        log(w, now, human(input.byPersonId), `dispute.${d.status}`, { kind: "dispute", id }, `Closed: ${formatAed(input.recovered)} recovered, ${formatAed(input.accepted)} accepted, ${formatAed(input.writtenOff)} written off${tail}`, input.note ?? null);
         return copyOf(d);
       })
   };

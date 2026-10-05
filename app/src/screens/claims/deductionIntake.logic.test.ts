@@ -39,7 +39,7 @@ describe("deduction intake from every channel (D36, D65)", () => {
     expect(found).toEqual([
       ["SQ-ST-3320", "matched", 18_000, 0, 0, ["PRM-2026-0150"]],
       ["PC-PG-3001", "matched", 51_800, 0, 0, ["PRM-2026-0149"]],
-      ["DF-CLM-0640", "matched", 0, 48_300, 0, []],
+      ["DF-CLM-0640", "unmatched", 0, 48_300, 0, []],
       ["SQ-DN-3330", "unmatched", 0, 0, 9_600, []],
       ["PG-MAN-0007", "matched", 33_600, 0, 0, ["PRM-2026-0149"]]
     ]);

@@ -134,8 +134,9 @@ export function overClaimOnDeduction(activityId: Id, deductionId: Id, statementA
 
 /**
  * The anomalies on a deduction line read on the new spine: today's line anomalies, plus already claimed through
- * execution (the invoice no. is on an execution line claim of the activity) and a claim above the matched activity
- * lines' amount incl. tax where the cap applies (D56). Duplicate proof and proof dates are execution-side.
+ * execution (the activity carries an execution claim, decision 28; the invoice no. is named when it is the same), a
+ * claim above the matched activity lines' amount incl. tax where the cap applies (D56), and links above the deduction's
+ * statement amount (over_claim_on_deduction, D63). Duplicate proof and proof dates are execution-side.
  */
 export function deductionLineAnomalies(w: SpineAnomalyWorld, lineId: Id): Anomaly[] {
   const out = lineAnomalies(w, lineId);
@@ -143,10 +144,25 @@ export function deductionLineAnomalies(w: SpineAnomalyWorld, lineId: Id): Anomal
   const promo = line.promotionId === null ? undefined : w.promotions.find((p) => p.id === line.promotionId);
   const planLines = w.promotionLines.filter((l) => line.promotionLineIds.includes(l.id));
   if (promo?.tradeActivity === undefined || planLines.length === 0) return out;
-  const exec = promo.tradeActivity.deduction.claimSource === "execution" ? planLines.find((l) => l.tradeLine?.claim.customerInvoiceNo === line.retailerRef && (l.tradeLine.claim.claimAmountGross ?? 0) > 0) : undefined;
-  if (exec !== undefined) out.push({ kind: "already_claimed_execution", claimLineId: line.id, relatedLineId: exec.id, amount: line.claimedAmount, message: `Invoice no. ${line.retailerRef} is already claimed through execution on ${exec.id}: settle the existing claim or dispute the difference.` });
+  // Decision 28: an execution claim on the activity blocks the link, whatever the invoice numbers say; the invoice no. is named when it is the same.
+  const executed = promo.tradeActivity.deduction.claimSource === "execution" ? w.promotionLines.filter((l) => l.promotionId === promo.id && (l.tradeLine?.claim.claimAmountGross ?? 0) > 0) : [];
+  const sameInvoice = executed.find((l) => planLines.includes(l) && (l.tradeLine?.claim.customerInvoiceNo ?? "").split(",").map((x) => x.trim()).includes(line.retailerRef));
+  const exec = sameInvoice ?? executed.find((l) => planLines.includes(l)) ?? executed[0];
+  if (exec !== undefined) {
+    const message = sameInvoice !== undefined
+      ? `Invoice no. ${line.retailerRef} is already claimed through execution on ${exec.id}: settle the existing claim or dispute the difference.`
+      : `${promo.id} is already claimed through execution (${exec.id} carries a claim): settle the existing claim or dispute the difference.`;
+    out.push({ kind: "already_claimed_execution", claimLineId: line.id, relatedLineId: exec.id, amount: line.claimedAmount, message });
+  }
   const mechanic = w.mechanics.find((m) => m.id === line.mechanicId);
   const cap = lineClaimCap(round(sum(planLines.map((l) => l.tradeLine?.amountInclTax ?? 0)), 2), mechanic?.claimRule.evidence ?? "document", promo.tradeActivity.isSellOut);
   if (cap.cap !== null && line.claimedAmount > cap.cap) out.push({ kind: "claim_above_amount_incl_tax", claimLineId: line.id, relatedLineId: null, amount: round(line.claimedAmount - cap.cap, 2), message: `AED ${n(line.claimedAmount)} claimed is above the activity lines' amount incl. tax (AED ${n(cap.cap)}).` });
+  // D63: the matched lines of one deduction may not add up to more than its statement amount.
+  const claim = w.claims.find((c) => c.id === line.claimId);
+  if (claim?.deduction !== undefined && line.match?.matchStatus === "matched") {
+    const matched = w.claimLines.filter((l) => l.claimId === claim.id && l.match?.matchStatus === "matched").map((l) => l.claimedAmount);
+    const over = overClaimOnDeduction(promo.id, claim.id, claim.deduction.statementAmount, matched);
+    if (over !== null) out.push({ kind: "over_claim_on_deduction", claimLineId: line.id, relatedLineId: null, amount: over.amount, message: over.message });
+  }
   return out;
 }

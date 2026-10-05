@@ -166,8 +166,12 @@ describe("Kissflow writes: the live contract run of 25 Sep", () => {
     await svc.claims.decideLine({ lineId: "DN-PG-2291-L5", action: "write_off", amount: 22_800, by: mariam, note: "Below the recovery threshold" });
     expect(steps(fake, from)).toEqual([]);
     expect(fake.item("claim", "DN-PG-2291")).toMatchObject({ _current_step: "Matching", Write_off_Amount: 22_800 });
+    // D91: the matched lines link to Summer Chill before the close (the link stays at Matching).
+    await svc.claims.linkDeduction("DN-PG-2291", { by: mariam, activityId: "PRM-2026-0142" });
+    expect(fake.item("claim", "DN-PG-2291")).toMatchObject({ _current_step: "Matching" });
+    const beforeClose = fake.calls.length;
     await svc.claims.closeDeduction("DN-PG-2291", { byPersonId: "ps-mariam", outcome: "dispute" });
-    expect(steps(fake, from)).toEqual(["submit", "submit"]); // Matching, Close
+    expect(steps(fake, beforeClose)).toEqual(["submit", "submit"]); // Matching, Close
     expect(fake.item("claim", "DN-PG-2291")).toMatchObject({ _status: "Completed", Close_Outcome: ["Dispute"] });
     const reread = await hydrate(fake, { offsetMs: 0, cache: noSeriesCache });
     expect(reread.world.claims.find((c) => c.id === "DN-PG-2291")).toMatchObject({ status: "closed", deduction: { stageCode: "DED.DONE", closeOutcome: "dispute" } });
