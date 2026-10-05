@@ -38,7 +38,7 @@ describe("guided demo steps", () => {
   });
   it("switch to the role each beat of the story needs", () => {
     expect(STORY_STEPS.map((s) => (s.target.kind === "page" ? s.target.role : "dev"))).toEqual([
-      "executive", "claims", "retail", "claims", "claims", "principal", "trade", "trade", "finance", "approver", "principal", "trade", "retail", "retail", "field", "trade", "executive"
+      "executive", "claims", "claims", "retail", "claims", "trade", "finance", "finance", "principal", "claims", "principal", "trade", "trade", "finance", "approver", "principal", "trade", "retail", "retail", "field", "trade", "trade", "executive"
     ]);
   });
   it("keep each talking point to one or two sentences, with the act's shows line (Act 8 has none in the storyline)", () => {
@@ -47,7 +47,11 @@ describe("guided demo steps", () => {
     expect(GUIDED_SCENES.filter((s) => s.shows === null).map((s) => s.id)).toEqual(["act-8"]);
   });
   it("carry the story numbers in the talking points", () => {
+    expect(step("act-1").talkingPoint).toContain("9 lines cleared for posting for AED 486K");
     expect(step("act-2").talkingPoint).toMatch(/468,200.*420,000.*277,400.*36,000.*22,800/);
+    expect(step("act-2-finance").talkingPoint).toContain("Insufficient proof + Send to posting");
+    expect(step("act-3-posting").talkingPoint).toMatch(/421,400.*four documents.*Simulated ERP/);
+    expect(step("act-4-mariam").talkingPoint).toContain("AED 444,200");
     expect(step("act-3-mariam").talkingPoint).toContain("AED 58,800 disputed, 46,800 recovered, 12,000 accepted");
     expect(step("act-5").talkingPoint).toMatch(/\+33\.94%.*7,610\.96.*21\.35.*15\.97/);
     expect(step("act-6").talkingPoint).toMatch(/97%.*AED 40,000.*Al Ain and Ras Al Khaimah/);
@@ -59,6 +63,18 @@ describe("guided demo steps", () => {
   it("carry the presenter notes for Acts 8 and 9", () => {
     expect(step("act-8-readiness").note).toMatch(/starts at the confirmed cases.*1,176 at Palmgate Deira.*24-case shortfall/);
     expect(step("act-9-joel").note).toMatch(/demo location/);
+  });
+  it("say the Settler clears lines and never settles or posts them (D55, D29)", () => {
+    const copy = GUIDED_SCENES.flatMap((s) => s.beats.flatMap((b) => [b.talkingPoint, b.note ?? ""]));
+    expect(copy.filter((t) => /\bsettled\b|\bsettles\b/i.test(t))).toEqual([]);
+    expect(copy.filter((t) => /Settler (posted|posts)/.test(t))).toEqual([]);
+  });
+  it("land Acts 2 to 5 and 9 on the activity spine's pages", () => {
+    expect(["act-2-finance", "act-3-rework", "act-3-posting", "act-3-erp", "act-4-accept", "act-9-proof"].map((id) => targetPath(step(id).target))).toEqual([
+      "/claims/finance-review/PRM-2026-0142", "/trade/execution/PRM-2026-0142", "/finance/posting/PRM-2026-0142", "/finance/erp", "/principal/proof/PRM-2026-0142", "/trade/execution/PRM-2027-0007"
+    ]);
+    expect(step("act-5").note).toContain("Accept as Halden (fast-forward, recorded)");
+    expect(step("act-3-rework").note).toContain("recorded for Rania Aziz");
   });
   it("only fast-forward on Act 9, and never run all agents", () => {
     expect(GUIDED_STEPS.filter((s) => s.action !== undefined).map((s) => [s.id, s.action])).toEqual([["act-9-joel", "act9-fast-forward"]]);
@@ -100,8 +116,8 @@ describe("guided demo navigation", () => {
     expect(GUIDED_STEPS[neighbour(step("close").index, 1) ?? -1]?.scene.kind).toBe("side");
   });
   it("shows the step indicator on and off the story path", () => {
-    expect(progressOf(step("act-1"))).toEqual({ label: "Step 1 of 17", value: 1, max: 17 });
-    expect(progressOf(step("close")).label).toBe("Step 17 of 17");
+    expect(progressOf(step("act-1"))).toEqual({ label: "Step 1 of 23", value: 1, max: 23 });
+    expect(progressOf(step("close")).label).toBe("Step 23 of 23");
     expect(progressOf(SIDE_STEPS[1]).label).toBe(`Side trip 2 of ${SIDE_STEPS.length}`);
   });
   it("knows when the app is showing a step's page", () => {
@@ -110,8 +126,8 @@ describe("guided demo navigation", () => {
     expect(isAt(step("act-1").target, "/executive/cockpit", "")).toBe(true);
   });
   it("flattens scenes in order, whatever their size", () => {
-    const flat = flattenScenes(GUIDED_SCENES.slice(2, 4));
-    expect(flat.map((s) => [s.index, s.id])).toEqual([[0, "act-3-faisal"], [1, "act-3-mariam"], [2, "act-4-mariam"], [3, "act-4-daniel"]]);
+    const flat = flattenScenes(GUIDED_SCENES.slice(3, 5));
+    expect(flat.map((s) => [s.index, s.id])).toEqual([[0, "act-4-accept"], [1, "act-4-mariam"], [2, "act-4-daniel"], [3, "act-5"]]);
   });
 });
 
@@ -128,10 +144,11 @@ describe("guided demo keys", () => {
 describe("what Act 9's Go did", () => {
   const promotion = { id: "PRM-2027-0007", name: "Ramadan Hydration 2027" } as Promotion;
   it("says where the clock went and what was written", () => {
-    expect(act9Message({ kind: "ran", promotion, target: "2027-03-04T10:40:00+04:00", result: { photos: 12, visitsPlanned: 14, visitsCompleted: 12, advanced: true } })).toEqual({
+    expect(act9Message({ kind: "ran", promotion, target: "2027-03-04T10:40:00+04:00", result: { photos: 12, visitsPlanned: 14, visitsCompleted: 12, advanced: true, moves: ["Readiness confirmed for Rania Aziz on the start date (presenter fast-forward)"] } })).toEqual({
       tone: "proof",
-      text: "Demo clock moved to 4 Mar 2027, 10:40. Simulated field activity written: 12 verified shelf photos, 14 visits planned."
+      text: "Demo clock moved to 4 Mar 2027, 10:40. Into execution on the activity's own steps: Readiness confirmed for Rania Aziz on the start date (presenter fast-forward). Simulated field activity written: 12 verified shelf photos, 14 visits planned."
     });
+    expect(act9Message({ kind: "ran", promotion, target: "2027-03-04T10:40:00+04:00", result: { photos: 0, visitsPlanned: 0, visitsCompleted: 0, advanced: false, moves: [] } }).text).toBe("Demo clock moved to 4 Mar 2027, 10:40. Simulated field activity written: 0 verified shelf photos, 0 visits planned.");
   });
   it("explains why nothing moved", () => {
     expect(act9Message({ kind: "not_approved", promotion })).toEqual({ tone: "attention", text: "Ramadan Hydration 2027 is not approved yet, so the clock did not move. Walk Acts 6 to 8 first." });

@@ -40,6 +40,8 @@ export interface GuidedScene {
 
 const RH = "PRM-2027-0007";
 
+const SC = "PRM-2026-0142";
+
 export const GUIDED_SCENES: GuidedScene[] = [
   {
     id: "act-1", kind: "act", label: "Act 1", title: "Where's the money?", time: "2 min", optional: false,
@@ -47,31 +49,48 @@ export const GUIDED_SCENES: GuidedScene[] = [
     beats: [
       {
         id: "act-1", name: "Hessa's cockpit", target: { kind: "page", role: "executive", page: "cockpit" },
-        talkingPoint: "The four pilot metrics live from records, and the agents' overnight work: 6 deductions read, 9 lines settled for AED 486K, 2 sent to the exception queue. Ask which retailer over-claimed most: Palmgate, then drill into its Summer Chill deduction."
+        talkingPoint: "The four pilot metrics live from records, and the agents' overnight work: 6 deductions read, 9 lines cleared for posting for AED 486K, 2 sent to the exception queue. Ask which retailer over-claimed most: Palmgate, then drill into its Summer Chill deduction and the postings by round on the money trail."
       }
     ]
   },
   {
     id: "act-2", kind: "act", label: "Act 2", title: "Prove this deduction is wrong", time: "4 min", optional: false,
-    shows: "Evidence gates money; line-by-line validation; the agent's work is visible and can be reversed.",
+    shows: "Evidence gates money; line-by-line matching; the agent's work is visible, and a person decides what it cannot.",
     beats: [
       {
         id: "act-2", name: "Mariam's deduction", target: { kind: "page", role: "claims", page: "inbox", record: "DN-PG-2291" },
-        talkingPoint: "Palmgate deducted AED 468,200 against 420,000 planned. The Settler already settled 277,400, the evidence gate holds 36,000 for 3 stores without photos, and a 22,800 duplicate is caught: draft the dispute, edit it and send it."
+        talkingPoint: "Palmgate deducted AED 468,200 against 420,000 planned; Claim Intake read it and the rules matched it to Summer Chill's lines, the Settler cleared 277,400 for posting, the evidence gate holds 36,000 for 3 stores without photos and the 22,800 duplicate is excluded. Record the match, send the dispute, link the deduction to Summer Chill (applied now because you are also the assignee) and close the remainder."
+      },
+      {
+        id: "act-2-finance", name: "Finance review", target: { kind: "page", role: "claims", page: "finance-review", record: SC },
+        talkingPoint: "The link moved Summer Chill to finance review; with 3 stores short of proof it is outside the Settler's limits, so Mariam records Insufficient proof + Send to posting. The proof rework opens with Rania, and the clean lines post once it closes."
       }
     ]
   },
   {
-    id: "act-3", kind: "act", label: "Act 3", title: "Settle it without a fight", time: "2 min", optional: false,
-    shows: "The retailer is a user inside the flow; fewer disputes, faster closure.",
+    id: "act-3", kind: "act", label: "Act 3", title: "Settle it without a fight", time: "3 min", optional: false,
+    shows: "The retailer is a user inside the flow; fewer disputes, faster closure, and posting a person approves.",
     beats: [
       {
         id: "act-3-faisal", name: "Faisal replies", target: { kind: "page", role: "retail", page: "desk" },
         talkingPoint: "Faisal sees the dispute with the evidence already attached. He accepts the duplicate and 2 of the 3 stores, and sends a staff photo for Palmgate Motor City."
       },
       {
-        id: "act-3-mariam", name: "Mariam settles", target: { kind: "page", role: "claims", page: "disputes", record: "DSP-2026-031" },
-        talkingPoint: "Mariam checks Faisal's photo and accepts it, resolves both disputes and approves the settlement: AED 58,800 disputed, 46,800 recovered, 12,000 accepted, caught before payment."
+        id: "act-3-mariam", name: "Mariam resolves", target: { kind: "page", role: "claims", page: "disputes", record: "DSP-2026-031" },
+        talkingPoint: "Mariam checks Faisal's photo and accepts it, and resolves both disputes: AED 58,800 disputed, 46,800 recovered, 12,000 accepted, caught before payment."
+      },
+      {
+        id: "act-3-rework", name: "The proof rework closes", target: { kind: "page", role: "trade", page: "execution", record: SC },
+        talkingPoint: "The Exception Queue Worker re-checks the proof rework and it passes now that the disputes are resolved. Rania returns Summer Chill to finance review and the round parks for posting.",
+        note: "The presenter holds the initiator's slot: the return is recorded for Rania Aziz, and the screen says so."
+      },
+      {
+        id: "act-3-posting", name: "Arjun approves the posting", target: { kind: "page", role: "finance", page: "posting", record: SC },
+        talkingPoint: "Round 2 is parked as AED 421,400 in four documents from the posting rules: the credit note with per-line tax, the fund draw, the distributor share and the margin adjustment. Arjun approves it (no agent acts at posting approval) and the Simulated ERP posts it."
+      },
+      {
+        id: "act-3-erp", name: "ERP on the next catch-up", target: { kind: "page", role: "finance", page: "erp" },
+        talkingPoint: "The ERP references come back on the next catch-up, simulated and labelled so. The Settler's watch completes ERP posting and Summer Chill goes on to Halden's proof acceptance."
       }
     ]
   },
@@ -80,8 +99,12 @@ export const GUIDED_SCENES: GuidedScene[] = [
     shows: "One record proves both sides; the brand owner's trust.",
     beats: [
       {
+        id: "act-4-accept", name: "Daniel accepts the proof", target: { kind: "page", role: "principal", page: "proof", record: SC },
+        talkingPoint: "Halden sees the Principal Reporter's proof pack on the activity: the lines, proof per line, the verified photos and the posted documents it may see. Daniel accepts; a dispute would show the route it takes before he sends it."
+      },
+      {
         id: "act-4-mariam", name: "The claim pack", target: { kind: "page", role: "claims", page: "claim-packs", record: "CP-2026-014" },
-        talkingPoint: "The Principal Reporter built Summer Chill's claim pack: spend by mechanic, 100% of spend with evidence, photos per store and the sell-out uplift. Mariam submits it to Halden."
+        talkingPoint: "The Principal Reporter built Summer Chill's claim pack from the posted rounds: AED 444,200, spend by mechanic, 100% of spend with evidence, photos per store and the sell-out uplift. Mariam submits it to Halden."
       },
       {
         id: "act-4-daniel", name: "Daniel confirms", target: { kind: "page", role: "principal", page: "overview" },
@@ -94,8 +117,9 @@ export const GUIDED_SCENES: GuidedScene[] = [
     shows: "Learning feeds the next decision automatically, but a human decides.",
     beats: [
       {
-        id: "act-5", name: "Summer Chill's review", target: { kind: "page", role: "trade", page: "reviews", record: "PRM-2026-0142" },
-        talkingPoint: "Uplift over a seasonal baseline, computed in code: +33.94% gross, net 7,610.96 cases after cannibalisation and the post-promo dip. Display returned 21.35 incremental cases per AED 1,000 against 15.97 for price-off; open the next-cycle draft."
+        id: "act-5", name: "Summer Chill's review", target: { kind: "page", role: "trade", page: "reviews", record: SC },
+        talkingPoint: "Uplift over a seasonal baseline, computed in code: +33.94% gross, net 7,610.96 cases after cannibalisation and the post-promo dip. Display returned 21.35 incremental cases per AED 1,000 against 15.97 for price-off; close the review on the activity spine, which completes Summer Chill, and open the next-cycle draft.",
+        note: "If Act 4 was skipped, Summer Chill waits on Halden's acceptance: use \"Accept as Halden (fast-forward, recorded)\" first, which records a real acceptance for the principal of record."
       }
     ]
   },
@@ -153,12 +177,16 @@ export const GUIDED_SCENES: GuidedScene[] = [
     beats: [
       {
         id: "act-9-joel", name: "Joel at the shelf", target: { kind: "page", role: "field", page: "today" }, action: "act9-fast-forward",
-        talkingPoint: "Go moves the demo clock into the Ramadan window, labelled on screen, with simulated field activity. At Palmgate Al Barsha Joel photographs the gondola end (display present, 4 of 5 SKUs, old price tag) and logs the price issue.",
+        talkingPoint: "Go moves the demo clock into the Ramadan window, labelled on screen: readiness is confirmed on the start date for the initiator (recorded and labelled), so Ramadan is in execution, with simulated field activity. At Palmgate Al Barsha Joel photographs the gondola end (display present, 4 of 5 SKUs, old price tag) and logs the price issue.",
         note: "In a demo room keep the demo location: do not press \"Use this phone's location\"."
       },
       {
         id: "act-9-rania", name: "Rania's live status", target: { kind: "page", role: "trade", page: "execution" },
         talkingPoint: "The live status reads \"12 of 14 stores verified; 1 price issue; 1 store not yet visited\", and the Evidence Chaser has already nudged the missing store."
+      },
+      {
+        id: "act-9-proof", name: "Proof on the activity line", target: { kind: "page", role: "trade", page: "execution", record: RH },
+        talkingPoint: "Joel's photo lands on Palmgate Al Barsha's activity line in Execution & proof, with the old price tag that keeps it from counting until the store fixes it. 12 of the 14 display lines already carry verified shelf proof, so the claim is protected before it is ever filed."
       }
     ]
   },
@@ -178,8 +206,8 @@ export const GUIDED_SCENES: GuidedScene[] = [
     beats: [
       {
         id: "side-agents", name: "Agent console", target: { kind: "page", role: "admin", page: "agents" },
-        talkingPoint: "Each agent's policy, its runs with the confidence at the time of the run, Run now and Undo. Only the Straight-Through Settler moves money, and only by rules.",
-        note: "Run all agents drafts four more claim packs on the seed: use it only off the story path."
+        talkingPoint: "Each agent's policy, its runs with the confidence at the time of the run, Run now and Undo. Only the Straight-Through Settler clears money, by rules, and it never approves a posting.",
+        note: "Run all agents drafts two more claim packs on the seed: use it only off the story path."
       }
     ]
   },
@@ -190,7 +218,7 @@ export const GUIDED_SCENES: GuidedScene[] = [
       {
         id: "side-escalation", name: "Overdue twin", target: { kind: "page", role: "admin", page: "agents" },
         talkingPoint: "Winter Hair Rituals has waited at level 2 past its 3-day deadline. Run the Deadline Shepherd: it sets the breach flag and submits it into the overdue step, notifies Nadia, and Decisions shows it escalated.",
-        note: "Run now on the Deadline Shepherd only; Run all also drafts four claim packs."
+        note: "Run now on the Deadline Shepherd only; Run all also drafts two claim packs."
       }
     ]
   },
@@ -215,12 +243,12 @@ export const GUIDED_SCENES: GuidedScene[] = [
     ]
   },
   {
-    id: "side-kam", kind: "side", label: "Side trip", title: "A brand owner's dispute, routed to the KAM", time: null, optional: true,
-    shows: "A dispute reaches the owner of the account, on an SLA clock.",
+    id: "side-kam", kind: "side", label: "Side trip", title: "A brand owner's dispute, routed by rule", time: null, optional: true,
+    shows: "A dispute reaches its owner by the dispute route, on an SLA clock.",
     beats: [
       {
         id: "side-kam", name: "Routed to the KAM", target: { kind: "page", role: "trade", page: "workspace" },
-        talkingPoint: "Halden disputes a claim pack; the dispute is routed to Omar Haddad, the key account manager, with its SLA clock on Rania's workspace."
+        talkingPoint: "Halden disputed a claim pack before the rebase, and it is routed to Omar Haddad, the key account manager, with its SLA clock on Rania's workspace. On the activity spine a principal dispute at proof acceptance follows its dispute route: a pricing dispute comes back to the initiator and is answered on Execution & proof."
       }
     ]
   },
@@ -230,7 +258,7 @@ export const GUIDED_SCENES: GuidedScene[] = [
     beats: [
       {
         id: "side-write-off", name: "Write-off", target: { kind: "page", role: "claims", page: "disputes", record: "DSP-2026-028" },
-        talkingPoint: "Dunefresh could not support AED 3,400 of a loyalty claim; Arjun approved the write-off because it is below the recovery threshold."
+        talkingPoint: "Dunefresh could not support AED 3,400 of a loyalty claim; Arjun approved the write-off because it is below the recovery threshold, on record from before the rebase."
       }
     ]
   },
@@ -250,7 +278,7 @@ export const GUIDED_SCENES: GuidedScene[] = [
     beats: [
       {
         id: "side-excel", name: "Dunefresh's Excel claim", target: { kind: "page", role: "claims", page: "inbox", record: "DF-CLM-0612" },
-        talkingPoint: "Dunefresh sends claims as Excel. The same Claim Intake read DF-CLM-0612.xlsx, and the Settler settled it overnight."
+        talkingPoint: "Dunefresh sends claims as Excel. The same Claim Intake read DF-CLM-0612.xlsx into a deduction, and the Settler cleared its line for posting overnight."
       }
     ]
   },

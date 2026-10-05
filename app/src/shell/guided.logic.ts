@@ -2,7 +2,7 @@
 // copy for what Act 9's Go did. GuidedDemo.tsx stays a thin shell over this.
 import { findPage, pagePath, recordPath, ROLES } from "@/app/roles";
 import { formatDateTime } from "@/lib/format";
-import type { Act9Outcome } from "@/screens/shared/fieldActivity.logic";
+import { startMovesText, type Act9Outcome } from "@/screens/shared/fieldActivity.logic";
 import { GUIDED_SCENES, type GuidedBeat, type GuidedScene, type GuidedTarget } from "./guidedSteps";
 
 export interface GuidedStep extends GuidedBeat {
@@ -92,7 +92,7 @@ export function act9Message(outcome: Act9Outcome): { tone: "proof" | "attention"
     case "ran":
       return {
         tone: "proof",
-        text: `Demo clock moved to ${formatDateTime(outcome.target)}. Simulated field activity written: ${outcome.result.photos} verified shelf photos, ${outcome.result.visitsPlanned} visits planned.`
+        text: `Demo clock moved to ${formatDateTime(outcome.target)}. ${startMovesText(outcome.result.moves)}Simulated field activity written: ${outcome.result.photos} verified shelf photos, ${outcome.result.visitsPlanned} visits planned.`
       };
     case "done":
       return { tone: "proof", text: `Already in the window of ${outcome.promotion.name}, with the simulated field activity written.` };
