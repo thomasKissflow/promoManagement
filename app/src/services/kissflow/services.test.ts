@@ -29,7 +29,9 @@ describe("the Kissflow flows", () => {
   it("name every flow the seeding plan fills, with the same Kissflow ids", () => {
     // plan-counts.json is the backend seeding plan (npm run kf:plan-counts), in seeding order; the app reads in its own order.
     const pairs = (xs: Array<[string, string]>) => xs.map(([id, name]) => `${id} ${name}`).sort();
-    expect(pairs(FLOW_LIST.map((f) => [f.id, f.name]))).toEqual(pairs(planCounts.flows.map((f) => [f.flowId, f.flow])));
+    // PG Posting Line (rebase T3.1) is filled by the services and kf:rebase seed-s3, not by the backend seeding plan.
+    const NOT_IN_PLAN = new Set(["PG_Posting_Line_A00"]);
+    expect(pairs(FLOW_LIST.filter((f) => !NOT_IN_PLAN.has(f.id)).map((f) => [f.id, f.name]))).toEqual(pairs(planCounts.flows.map((f) => [f.flowId, f.flow])));
     expect(planCounts.totals.rows).toBe(planCounts.flows.reduce((n, f) => n + f.rows, 0));
     expect(FLOW_LIST.filter((f) => f.family === "process").every((f) => (f.columns ?? []).includes("_current_step"))).toBe(true);
   });

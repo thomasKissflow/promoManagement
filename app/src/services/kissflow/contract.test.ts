@@ -33,6 +33,19 @@ describe("the kf:contract run, on the simulated Kissflow", () => {
     expect(fake.rows("promotion").find((r) => String(r.Promotion_Title).startsWith("[TEST] Contract promotion to reject"))).toMatchObject({ _status: "Withdrawn", _note: [{ Note: "[TEST] rejected by the contract run", Type: "withdraw" }] });
     expect(fake.rows("promotion").find((r) => String(r.Promotion_Title).startsWith("[TEST] Contract activity to withdraw"))).toMatchObject({ _status: "Withdrawn", _note: [{ Note: "[TEST] withdrawn by the contract run", Type: "withdraw" }] });
     expect(fake.rows("promotion").find((r) => String(r.Promotion_Title).startsWith("[TEST] Contract activity "))).toMatchObject({ _status: "Rejected", Activity_Cancelled: "Yes" });
+    // Phase 3 (T3.3): A4 walks proof, the deduction link, finance review with parallel arms and re-approval, posting
+    // approval (a write there refused, P10), ERP, the principal's routed dispute and acceptance, and review: Completed.
+    const detail = (w: string) => run.results.find((r) => r.write === w)?.detail ?? "";
+    expect(detail("tradeActivities.financeDecide")).toBe("open in parallel: ACT.FIN_MD + ACT.FIN_RET");
+    expect(detail("tradeActivities.reapprove")).toMatch(/^re-approved ACT\.R/);
+    expect(detail("tradeActivities.parkPosting (P10 at posting approval)")).toMatch(/^refused at ACT\.POST_APPR: 400 KISSFLOW_ERROR_050313 .*Finance_Comments/);
+    expect(detail("tradeActivities.approvePosting")).toMatch(/Simulated ERP/);
+    expect(detail("tradeActivities.disputeRespond")).toMatch(/back at ACT\.P_ACCEPT$/);
+    expect(fake.rows("promotion").find((r) => String(r.Promotion_Title).startsWith("[TEST] Contract Phase 3 activity"))).toMatchObject({ _status: "Completed", Principal_Acceptance: "Accept", Finance_Decision: ["Insufficient proof", "Send to posting"] });
+    expect(fake.rows("claim").find((r) => String(r.Claim_Reference).startsWith("[TEST]-DED-"))).toMatchObject({ _status: "Completed", Classification: "Matched", Link_Status: "Applied" });
+    const set = fake.rows("settlement").find((r) => String(r.Settlement_Title).includes("[TEST]-DED-"));
+    expect(set).toMatchObject({ Park_Status: "Posted", Settlement_Route: "Posting approval" });
+    expect(fake.rows("postingLine").filter((r) => (r.Posting_Set as { _id?: string } | undefined)?._id === set?._id).length).toBeGreaterThan(0);
   });
 
   it("ends a [TEST] activity left at Customer acceptance: walks it on to a step where the Cancellation section is editable first (review finding 7)", async () => {

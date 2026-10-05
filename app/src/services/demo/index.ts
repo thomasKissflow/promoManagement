@@ -11,6 +11,7 @@ import { mastersWrites } from "./writes-masters";
 import { executionWrites } from "./writes-field";
 import { claimPackWrites, claimWrites, disputeWrites, settlementWrites } from "./writes-money";
 import { tradeActivityWrites } from "./writes-activity";
+import { deductionWrites } from "./writes-deduction";
 import { envelopeWrites, promotionWrites } from "./writes-plan";
 
 /** The two things the demo services need from the demo clock. */
@@ -34,7 +35,7 @@ export function createDemoServices(opts: { clock: ServicesClock; storage?: KeyVa
     tradeActivities: { ...tradeActivityReads(store), ...tradeActivityWrites(store) },
     execution: { ...executionReads(store), ...executionWrites(store) },
     performance: performanceReads(store),
-    claims: { ...claimReads(store), ...claimWrites(store) },
+    claims: { ...claimReads(store), ...claimWrites(store), ...deductionWrites(store) },
     disputes: { ...disputeReads(store), ...disputeWrites(store) },
     settlements: { ...settlementReads(store), ...settlementWrites(store) },
     claimPacks: { ...claimPackReads(store), ...claimPackWrites(store) },

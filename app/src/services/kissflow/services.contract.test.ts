@@ -2,7 +2,9 @@
 // messages and results as the demo, with every write saved to Kissflow first and read back.
 import { activityContract } from "../activity-suite";
 import { servicesContract } from "../contract-suite";
+import { phase3Contract } from "../phase3-suite";
 import { kissflowFactory } from "../factories";
 
 servicesContract(kissflowFactory());
 activityContract(kissflowFactory());
+phase3Contract(kissflowFactory());

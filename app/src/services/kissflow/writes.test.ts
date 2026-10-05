@@ -156,15 +156,21 @@ describe("Kissflow writes: the live contract run of 25 Sep", () => {
     expect(reread.world.promotions.find((x) => x.id === p.id)).toMatchObject({ status: "rejected", tradeActivity: { stageCode: "ACT.CANCELLED" } });
   });
 
-  it("disputes.resolve / a write-off: the claim is walked through the conditional Write-off Approval step to Closed", async () => {
+  // Rewritten for rebase T3.3 (D53): PG Claim is PG Deduction. A line decision no longer walks the legacy Validation →
+  // Write-off Approval → Settlement steps: the deduction stays at Matching, and Phase 3's close (Close outcome Dispute)
+  // completes it through the conditional Close step; Write-off approval never runs in Phase 3.
+  it("disputes.resolve / a write-off: the deduction stays at Matching; its close walks the conditional Close step to Completed (Write-off approval never runs)", async () => {
     const { svc, fake } = setup({ d22Applied: true });
     const from = fake.calls.length;
     await svc.claims.decideLine({ lineId: "DN-PG-2291-L4", action: "accept", amount: 168_000, by: mariam });
     await svc.claims.decideLine({ lineId: "DN-PG-2291-L5", action: "write_off", amount: 22_800, by: mariam, note: "Below the recovery threshold" });
-    expect(steps(fake, from)).toEqual(["submit", "submit", "submit"]); // Validation, Write-off Approval, Settlement
-    expect(fake.item("claim", "DN-PG-2291")).toMatchObject({ _status: "Completed", Write_off_Amount: 22_800 });
+    expect(steps(fake, from)).toEqual([]);
+    expect(fake.item("claim", "DN-PG-2291")).toMatchObject({ _current_step: "Matching", Write_off_Amount: 22_800 });
+    await svc.claims.closeDeduction("DN-PG-2291", { byPersonId: "ps-mariam", outcome: "dispute" });
+    expect(steps(fake, from)).toEqual(["submit", "submit"]); // Matching, Close
+    expect(fake.item("claim", "DN-PG-2291")).toMatchObject({ _status: "Completed", Close_Outcome: ["Dispute"] });
     const reread = await hydrate(fake, { offsetMs: 0, cache: noSeriesCache });
-    expect(reread.world.claims.find((c) => c.id === "DN-PG-2291")?.status).toBe("closed");
+    expect(reread.world.claims.find((c) => c.id === "DN-PG-2291")).toMatchObject({ status: "closed", deduction: { stageCode: "DED.DONE", closeOutcome: "dispute" } });
   });
 
   it("claimPacks.confirm and recordPayment: the pack is walked through Statement of Account to Payment Confirmation, then closed", async () => {

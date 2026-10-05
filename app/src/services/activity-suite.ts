@@ -3,7 +3,7 @@
 // services (demo/activity.test.ts) and on the Kissflow services over the simulated Kissflow
 // (kissflow/services.contract.test.ts), where each write must also leave exactly one PG Activity Log row in Kissflow.
 import { describe, expect, it } from "vitest";
-import type { Actor } from "@/domain/types";
+import type { Actor, World } from "@/domain/types";
 import { memoryStore } from "@/lib/storage";
 import { DEMO_DESIGN_NOW } from "@/seed/constants";
 import { ServiceError } from "./contracts";
@@ -13,6 +13,7 @@ import { configWrites } from "./demo/writes-config";
 import { mastersWrites } from "./demo/writes-masters";
 import { executionWrites } from "./demo/writes-field";
 import { claimPackWrites, claimWrites, disputeWrites, settlementWrites } from "./demo/writes-money";
+import { deductionWrites } from "./demo/writes-deduction";
 import { tradeActivityWrites } from "./demo/writes-activity";
 import { envelopeWrites, promotionWrites } from "./demo/writes-plan";
 import type { ServicesFactory, TestServices } from "./factories";
@@ -37,6 +38,26 @@ const aiInput = (id: string) => ({ kind: "approval_brief" as const, recordRef: {
 const dirInput = { key: "DIR-90", processScope: "all" as const, position: "key_account_lead" as const, roleType: "primary" as const, personId: "ps-farah", legalEntityId: null, salesUnitId: "su-central", principalId: null, customerGroup: "traditional_trade" as const, outletClass: null, customerChain: null, customerAccountId: null, priority: 100, effectiveFrom: T("2026-10-01"), effectiveTo: null, status: "active" as const, source: "manual" as const, notes: "Covers the Central traditional-trade gap" };
 const noticeInput = { ruleId: "ntf-01", event: "submitted" as const, recipientPersonId: "ps-farah", recipientLabel: "Farah Mansour", channel: "in_app" as const, subject: "PRM-2026-0174 is waiting for your approval", body: "Submitted for level 1.", record: { flow: "promotions", id: "PRM-2026-0174" }, at: DEMO_DESIGN_NOW, status: "sent" as const };
 const packInput = { principalId: "pr-orchardline", promotionIds: ["PRM-2026-0137"], cadence: "monthly" as const, periodStart: T("2026-07-01"), periodEnd: T("2026-08-31"), narrativeId: null };
+
+const deductionInput = {
+  documentNumber: "DN-PG-2400", channel: "manual" as const, partnerId: "rp-palmgate", principalId: "pr-halden", statementAmount: 4_000, format: "pdf_deduction_note" as const, language: "en" as const,
+  documentName: "DN-PG-2400.pdf", uploadedBy: mariam, intakeConfidence: null, intakeSource: "manual" as const,
+  lines: [{ promotionLineIds: [], mechanicId: "mech-sampling", skuId: null, storeIds: [], description: "Sampling", retailerRef: "DN-2400-1", periodStart: T("2026-08-01"), periodEnd: T("2026-08-31"), claimedQty: 1, claimedAmount: 4_000 }]
+};
+/** Souqline Summer Bulk at finance review: the overnight SQ-DN-3307 linked (adds its lines, D63), Send to posting (the round parks). */
+async function toPosting0145(svc: TestServices): Promise<void> {
+  await svc.claims.linkDeduction("SQ-DN-3307", { by: mariam, activityId: "PRM-2026-0145" });
+  await svc.tradeActivities.financeDecide("PRM-2026-0145", { by: mariam, decision: ["send_to_posting"] });
+}
+async function toAcceptance0145(svc: TestServices): Promise<void> {
+  await toPosting0145(svc);
+  await svc.tradeActivities.approvePosting("PRM-2026-0145", { by: arjun });
+  await svc.tradeActivities.completeErp("PRM-2026-0145", { by: arjun });
+}
+/** The M2 hand-off needs an analyst with a Kissflow user of her own (D30). */
+const M2_WORLD = (w: World) => {
+  for (const p of w.people) if (p.id === "ps-mariam") p.kissflowUserId = "UsMariamOwn";
+};
 
 const CASES: Record<string, Case> = {
   "envelopes.createRequest": async (svc, once, never) => {
@@ -299,6 +320,99 @@ const CASES: Record<string, Case> = {
     await once(() => svc.masters.update("retailPartners", "rp-souqline", { salesUnitId: "su-central", customerGroup: "food_service" }, { byPersonId: "ps-leena", note: "Moved to the Central food-service desk" }));
     await never(() => svc.masters.update("principals", "pr-halden", { name: "Renamed" } as never, { byPersonId: "ps-leena" }));
   },
+  // ── Phase 3 (rebase T3.3) ──
+  "tradeActivities.submitProof": async (svc, once, never) => {
+    await never(() => svc.tradeActivities.submitProof("PRM-2026-0149", { byPersonId: "ps-mariam", lines: [{ lineId: "PRM-2026-0149-L3", claimAmountGross: 10_500 }] }));
+    await once(() => svc.tradeActivities.submitProof("PRM-2026-0149", { byPersonId: "ps-rania", lines: [{ lineId: "PRM-2026-0149-L3", claimAmountGross: 10_500, customerInvoiceNo: "PG-INV-9001", proofRef: "PG-BARSHA.jpg" }] }));
+  },
+  "tradeActivities.markProofOverdue": async (svc, once, never) => {
+    await never(() => svc.tradeActivities.markProofOverdue("PRM-2026-0149", { by: { kind: "agent", agent: "deadline_shepherd" } }));
+    await once(() => svc.tradeActivities.markProofOverdue("PRM-2026-0142", { by: { kind: "agent", agent: "deadline_shepherd" } }));
+  },
+  "tradeActivities.financeDecide": async (svc, once, never) => {
+    await never(() => svc.tradeActivities.financeDecide("PRM-2026-0145", { by: mariam, decision: ["master_data_correction"] }));
+    await once(() => svc.tradeActivities.financeDecide("PRM-2026-0145", { by: mariam, decision: ["master_data_correction"], comments: "The sales unit is wrong" }));
+  },
+  "tradeActivities.reworkProof": async (svc, once, never) => {
+    await svc.tradeActivities.financeDecide("PRM-2026-0145", { by: mariam, decision: ["insufficient_proof"], comments: "Attach the bulk invoice" });
+    await never(() => svc.tradeActivities.reworkProof("PRM-2026-0145", { byPersonId: "ps-mariam" }));
+    await once(() => svc.tradeActivities.reworkProof("PRM-2026-0145", { byPersonId: "ps-omar", note: "Invoice attached" }));
+  },
+  "tradeActivities.reworkMasterData": async (svc, once, never) => {
+    await svc.tradeActivities.financeDecide("PRM-2026-0145", { by: mariam, decision: ["master_data_correction"], comments: "The sales unit is wrong" });
+    await never(() => svc.tradeActivities.reworkMasterData("PRM-2026-0145", { byPersonId: "ps-faisal" }));
+    await once(() => svc.tradeActivities.reworkMasterData("PRM-2026-0145", { byPersonId: "ps-omar", note: "Checked" }));
+  },
+  "tradeActivities.financeReturn": async (svc, once, never) => {
+    await svc.tradeActivities.financeDecide("PRM-2026-0145", { by: mariam, decision: ["cofunding_change"], comments: "Halden agreed 50%" });
+    await never(() => svc.tradeActivities.financeReturn("PRM-2026-0145", { byPersonId: "ps-omar", cofundingPct: 150 }));
+    await once(() => svc.tradeActivities.financeReturn("PRM-2026-0145", { byPersonId: "ps-omar", cofundingPct: 50 }));
+  },
+  "tradeActivities.reapprove": async (svc, once, never) => {
+    await svc.tradeActivities.financeDecide("PRM-2026-0145", { by: mariam, decision: ["cofunding_change"], comments: "Halden agreed 50%" });
+    await svc.tradeActivities.financeReturn("PRM-2026-0145", { byPersonId: "ps-omar", cofundingPct: 50 });
+    await never(() => svc.tradeActivities.reapprove("PRM-2026-0145", { byPersonId: "ps-tariq" }));
+    await once(() => svc.tradeActivities.reapprove("PRM-2026-0145", { byPersonId: "ps-khalid" }));
+  },
+  "tradeActivities.parkPosting": async (svc, once, never) => {
+    await toPosting0145(svc);
+    await never(() => svc.tradeActivities.parkPosting("PRM-2026-0142", { by: arjun }));
+    await once(() => svc.tradeActivities.parkPosting("PRM-2026-0145", { by: arjun }));
+  },
+  "tradeActivities.approvePosting": async (svc, once, never) => {
+    await toPosting0145(svc);
+    await never(() => svc.tradeActivities.approvePosting("PRM-2026-0145", { by: { kind: "agent", agent: "straight_through_settler" } }));
+    await once(() => svc.tradeActivities.approvePosting("PRM-2026-0145", { by: arjun }));
+  },
+  "tradeActivities.completeErp": async (svc, once, never) => {
+    await toPosting0145(svc);
+    await svc.tradeActivities.approvePosting("PRM-2026-0145", { by: arjun });
+    await never(() => svc.tradeActivities.completeErp("PRM-2026-0142", { by: arjun }));
+    await once(() => svc.tradeActivities.completeErp("PRM-2026-0145", { by: arjun }));
+  },
+  "tradeActivities.principalAccept": async (svc, once, never) => {
+    await toAcceptance0145(svc);
+    await never(() => svc.tradeActivities.principalAccept("PRM-2026-0145", { byPersonId: "ps-claire" }));
+    await once(() => svc.tradeActivities.principalAccept("PRM-2026-0145", { byPersonId: "ps-daniel" }));
+  },
+  "tradeActivities.principalDispute": async (svc, once, never) => {
+    await toAcceptance0145(svc);
+    await never(() => svc.tradeActivities.principalDispute("PRM-2026-0145", { byPersonId: "ps-daniel", reason: "duplicate", note: " " }));
+    await once(() => svc.tradeActivities.principalDispute("PRM-2026-0145", { byPersonId: "ps-daniel", reason: "duplicate", note: "Line 2 repeats an earlier claim" }));
+  },
+  "tradeActivities.disputeRespond": async (svc, once, never) => {
+    await toAcceptance0145(svc);
+    await svc.tradeActivities.principalDispute("PRM-2026-0145", { byPersonId: "ps-daniel", reason: "duplicate", note: "Line 2 repeats an earlier claim" });
+    await never(() => svc.tradeActivities.disputeRespond("PRM-2026-0145", { byPersonId: "ps-arjun", response: " " }));
+    await once(() => svc.tradeActivities.disputeRespond("PRM-2026-0145", { byPersonId: "ps-arjun", response: "Dispute settled: a different invoice" }));
+  },
+  "tradeActivities.closeReview": async (svc, once, never) => {
+    const owner = svc.debugWorld().promotions.find((p) => p.id === "PRM-2026-0137")?.ownerId ?? "";
+    await never(() => svc.tradeActivities.closeReview("PRM-2026-0137", { byPersonId: "ps-mariam" }));
+    await once(() => svc.tradeActivities.closeReview("PRM-2026-0137", { byPersonId: owner }));
+  },
+  "claims.intakeDeduction": async (svc, once, never) => {
+    await never(() => svc.claims.intakeDeduction({ ...deductionInput, partnerId: null }, mariam));
+    await once(() => svc.claims.intakeDeduction(deductionInput, mariam));
+  },
+  "claims.matchDeduction": async (svc, once, never) => {
+    await svc.claims.intakeDeduction(deductionInput, mariam);
+    await never(() => svc.claims.matchDeduction("DN-PG-2400", { by: mariam, lines: [{ lineId: "DN-PG-2400-L9", status: "unmatched", reason: "x" }] }));
+    await once(() => svc.claims.matchDeduction("DN-PG-2400", { by: mariam, lines: [{ lineId: "DN-PG-2400-L1", status: "unmatched", reason: "No activity of this account has a sampling line" }] }));
+  },
+  "claims.closeDeduction": async (svc, once, never) => {
+    await never(() => svc.claims.closeDeduction("DN-PG-2291", { byPersonId: "ps-mariam", outcome: "write_off" }));
+    await once(() => svc.claims.closeDeduction("DN-PG-2291", { byPersonId: "ps-mariam", outcome: "dispute", note: "L5 repeats DN-PG-2244-L1" }));
+  },
+  "claims.linkDeduction": async (svc, once, never) => {
+    await never(() => svc.claims.linkDeduction("DN-PG-2291", { by: mariam, activityId: "PRM-2026-0131" }));
+    await once(() => svc.claims.linkDeduction("DN-PG-2291", { by: mariam, activityId: "PRM-2026-0142" }));
+  },
+  "claims.applyLink": async (svc, once, never) => {
+    await svc.claims.linkDeduction("DF-CLM-0613", { by: mariam, activityId: "PRM-2026-0144" });
+    await never(() => svc.claims.applyLink("DF-CLM-0613", { byPersonId: "ps-mariam" }));
+    await once(() => svc.claims.applyLink("DF-CLM-0613", { byPersonId: "ps-omar" }));
+  },
   "activity.append": async (svc, once, never) => {
     await once(() => svc.activity.append({ actor: rania, action: "note.added", recordRef: { kind: "promotion", id: "PRM-2026-0142" }, summary: "Called Faisal", note: null }));
     await never(() => svc.activity.append({ actor: rania, action: "note.added", recordRef: { kind: "promotion", id: "PRM-2026-9999" }, summary: "Nowhere", note: null }));
@@ -309,7 +423,7 @@ const CASES: Record<string, Case> = {
 export function writeNames(): string[] {
   const s = createDemoStore({ storage: memoryStore(), offsetMs: 0, now: () => Date.parse(DEMO_DESIGN_NOW) });
   const groups: Array<[string, object]> = [
-    ["envelopes", envelopeWrites(s)], ["promotions", promotionWrites(s)], ["tradeActivities", tradeActivityWrites(s)], ["execution", executionWrites(s)], ["claims", claimWrites(s)], ["disputes", disputeWrites(s)],
+    ["envelopes", envelopeWrites(s)], ["promotions", promotionWrites(s)], ["tradeActivities", tradeActivityWrites(s)], ["execution", executionWrites(s)], ["claims", { ...claimWrites(s), ...deductionWrites(s) }], ["disputes", disputeWrites(s)],
     ["settlements", settlementWrites(s)], ["claimPacks", claimPackWrites(s)], ["learning", learningWrites(s)], ["agents", agentWrites(s)], ["activity", activityWrites(s)],
     ["config", configWrites(s)], ["masters", mastersWrites(s)]
   ];
@@ -320,11 +434,11 @@ export function activityContract(f: ServicesFactory): void {
   describe(`activity log, write by write (BR14), ${f.name} services`, () => {
     it("covers every write", () => {
       expect(Object.keys(CASES).sort()).toEqual(writeNames());
-      expect(writeNames()).toHaveLength(64);
+      expect(writeNames()).toHaveLength(83);
     });
     for (const [name, run] of Object.entries(CASES)) {
       it(`${name}: one entry on success, none on refusal`, async () => {
-        const svc = f.make();
+        const svc = name === "claims.applyLink" ? f.makeWith(M2_WORLD) : f.make();
         const calls = { once: 0, never: 0 };
         const stored = () => f.storedActivityCount?.(svc) ?? 0;
         const once: Step = async (call) => {

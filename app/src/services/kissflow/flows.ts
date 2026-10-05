@@ -32,7 +32,7 @@ export interface FlowDef {
 export const FLOW_KEYS = [
   "principal", "category", "retailPartner", "mechanic", "seasonalWindow", "policy", "aiSettings", "brand", "sku", "authorityMatrix",
   "person", "store", "tradeBudget", "supportEnvelope", "erpInvoice", "sellOut", "envelopeRequest", "promotion", "promotionLine",
-  "storeReadiness", "storeVisit", "evidence", "scorecard", "claim", "claimDocument", "settlement", "claimLine", "matchResult",
+  "storeReadiness", "storeVisit", "evidence", "scorecard", "claim", "claimDocument", "settlement", "postingLine", "claimLine", "matchResult",
   "claimPack", "agentRun", "aiOutput", "claimPackLine", "dispute",
   // The configuration flows (rebase T1.1), before the activity log: a configuration write's log row points at its row.
   "legalEntity", "salesUnit", "activityType", "approverDirectory", "delegation", "notificationRule", "notificationLog", "stageMap", "taxClass", "glAccount", "postingRule",
@@ -55,7 +55,18 @@ export const TRADE_ACTIVITY_COLUMNS: readonly string[] = [
   "Level_3_Escalation", "Level_3_Approved_By", "Level_3_Approved_On", "SLA_Breached_L3", "Level_4_Approver", "Level_4_Escalation", "Level_4_Approved_By", "Level_4_Approved_On", "SLA_Breached_L4",
   "Approval_SLA_Days", "Routing_JSON", "Routing_Hash", "Routing_Explanation", "No_Match_Levels", "Finance_Reviewer", "Posting_Approver", "Stage_Code", "Activity_Status", "Send_Back_Count",
   "Revision_Round", "Proof_Due_Date", "Principal_Decision", "Principal_Decision_Reason", "Activity_Cancelled", "Cancellation_Reason", "Cancel_Final_Actor", "Agreement_Issued", "Claim_Source",
-  "Finance_Decision"
+  "Finance_Decision",
+  // Phase 3 (T3.3)
+  "Proof_Overdue", "Claim_Total_Gross", "Claim_Base", "Claim_Tax", "Deduction", "Statement_Reference", "Statement_Amount", "Deduction_Claim_Amount", "Deduction_Proof_Ref", "Deduction_Invoice_No",
+  "Deduction_Contract_No", "Cofunding_Initial", "Finance_Comments", "Comments_For_Principal", "Principal_Origin", "Fund_Check", "Fund_Available_At_Check", "Recovery_Method", "Principal_Tax_Calculated",
+  "Margin_Pct", "Posting_Set", "ERP_Status", "Reapproval_R3_Required", "Reapproval_R4_Required", "Principal_Acceptance_Required", "Principal_Acceptance", "Dispute_Reason", "Dispute_Route_To",
+  "Requires_Extra_Approval", "Dispute_SLA_Days", "Dispute_Approver", "Dispute_Extra_Approver", "Dispute_Response", "Actual_Spend"
+];
+
+/** The PG Deduction fields the forward map writes (rebase T3.1 Statement, Matching and Close sections). */
+export const DEDUCTION_COLUMNS: readonly string[] = [
+  "Intake_Channel", "Settlement_Account", "Statement_Reference", "Statement_Amount", "Statement_Date", "Deduction_Description", "Principal", "Supporting_Document_Ref", "Pre_Rebase", "Matched_Amount",
+  "Unmatched_Amount", "Classification", "Link_Status", "Linked_At", "Linked_By_Name", "Match_Note", "Close_Outcome", "Close_Note", "Closed_At"
 ];
 
 const DEFS: Array<Omit<FlowDef, "id"> & { id?: string }> = [
@@ -95,14 +106,18 @@ const DEFS: Array<Omit<FlowDef, "id"> & { id?: string }> = [
   { key: "evidence", name: "PG Evidence", family: "form", businessKey: "Evidence_Title" },
   { key: "scorecard", name: "PG Scorecard", family: "form", businessKey: "Scorecard_Title" },
   {
+    // PG Claim is shown as PG Deduction (rebase T3.1, D53; the flow id and IR name are kept).
     key: "claim", name: "PG Claim", family: "process", businessKey: "Claim_Reference",
     columns: [
       "Claim_Title", "Claim_Reference", "Promotion", "Retail_Partner", "Retailer_Document_Number", "Claim_Format", "Claim_Language", "Claim_Date", "Claim_Period_From", "Claim_Period_To", "Claimed_Total", "Planned_Spend", "Line_Count",
-      "Intake_Confidence", "Intake_By", "Accepted_Amount", "Disputed_Amount", "Evidence_Blocked_Amount", "Duplicate_Amount", "Write_off_Amount", "Settled_Amount", "Recovered_Amount", "Written_Off_Amount", "Settlement_Completed_On", ...PROCESS_STATE
+      "Intake_Confidence", "Intake_By", "Accepted_Amount", "Disputed_Amount", "Evidence_Blocked_Amount", "Duplicate_Amount", "Write_off_Amount", "Settled_Amount", "Recovered_Amount", "Written_Off_Amount", "Settlement_Completed_On",
+      ...DEDUCTION_COLUMNS, ...PROCESS_STATE
     ]
   },
   { key: "claimDocument", name: "PG Claim Document", family: "form", businessKey: "Retailer_Document_Number" },
+  // PG Settlement is shown as PG Posting Set; its documents are PG Posting Line rows (rebase T3.1, D54, D67).
   { key: "settlement", name: "PG Settlement", family: "form", businessKey: "Settlement_Title" },
+  { key: "postingLine", name: "PG Posting Line", family: "form", businessKey: "Posting_Line_Title" },
   { key: "claimLine", name: "PG Claim Line", family: "form", businessKey: "Claim_Line_Title" },
   { key: "matchResult", name: "PG Match Result", family: "form", businessKey: "Match_Title" },
   {

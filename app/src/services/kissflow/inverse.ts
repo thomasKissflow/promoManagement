@@ -12,7 +12,8 @@ import {
   type RecordRef, type RetailPartner, type Scorecard, type SeasonalWindow, type SellOutWeek, type Settlement, type Sku, type Store, type StoreReadiness, type StoreVisit, type SupportEnvelope, type TradeBudget,
   type TradeTerms, type World, CONFIG_ID_FROM_KEY, CONFIG_POLICY_DEFAULTS, LOCKED_POLICY_KEYS, type ApprovalLevel, type ApprovalRule, type ConfigStatus, type DirectoryRow, type LevelMode, type PolicyKey,
   type PolicySetting, type PostingRule, type StageMapRow, ACTIVITY_LABELS, ACTIVITY_LIST_VALUES, ACTIVITY_STAGE_CODES, EMPTY_ACTIVITY_FINANCE, EMPTY_CANCELLATION, EMPTY_DEDUCTION_LINK, EMPTY_LINE_CLAIM,
-  type ActivityLevelSlot, type ActivityRouting, type ActivityStageCode, type FinanceDecision, type RoutingSnapshot, type RoutingTrigger, type TradeActivityFields
+  type ActivityLevelSlot, type ActivityRouting, type ActivityStageCode, type FinanceDecision, type RoutingSnapshot, type RoutingTrigger, type TradeActivityFields,
+  DEDUCTION_LIST_VALUES, DEDUCTION_STAGE_CODES, POSTING_LABELS, type ActivityAcceptance, type DeductionFields, type DeductionStageCode, type DisputeRouting, type PostingLine, type PostingSetFields
 } from "@/domain/types";
 import { legacyStageStatus } from "@/domain/engines/stageCompat";
 import { levelOfStage } from "@/domain/engines/activity";
@@ -124,6 +125,18 @@ const inv = {
   lineType: invert(ACTIVITY_LABELS.lineType),
   // D57: one list map, five values (the "Claim or co-funding change" outcome writes Claim change and/or Co-funding change).
   financeDecision: invert(ACTIVITY_LIST_VALUES.financeDecision),
+  // Phase 3 (T3.3)
+  proofStatus: invert(ACTIVITY_LIST_VALUES.proofStatus),
+  disputeRouteTo: invert(ACTIVITY_LIST_VALUES.disputeRouteTo),
+  principalAcceptance: invert({ accepted: "Accept", disputed: "Dispute" }),
+  deductionChannel: invert(DEDUCTION_LIST_VALUES.channel),
+  classification: invert(DEDUCTION_LIST_VALUES.classification),
+  closeOutcome: invert(DEDUCTION_LIST_VALUES.closeOutcome),
+  matchStatus: invert(DEDUCTION_LIST_VALUES.matchStatus),
+  linkStatus: invert({ proposed: "Proposed", applied: "Applied", blocked: "Blocked" }),
+  parkStatus: invert(POSTING_LABELS.parkStatus),
+  postingSource: invert(POSTING_LABELS.source),
+  postingDocument: invert(POSTING_LABELS.document),
   // the configuration lists (rebase T1.1)
   ...(Object.fromEntries(Object.entries(V.config).map(([k, labels]) => [`c_${k}`, invert(labels as Record<string, string>)])) as { [K in keyof typeof V.config as `c_${K}`]: (v: unknown) => keyof (typeof V.config)[K] | null })
 };
@@ -168,7 +181,7 @@ export function businessIdOf(flow: FlowKey, row: KfRow): string | null {
       const m = /Seed record (\S+?)\.(?:\s|$)/.exec(text(row.Budget_Notes) ?? "");
       return m?.[1] ?? null;
     }
-    case "promotionLine": case "storeReadiness": case "storeVisit": case "evidence": case "scorecard": case "settlement": case "claimLine": case "agentRun": case "aiOutput": case "dispute": case "activityLog": case "authorityMatrix":
+    case "promotionLine": case "storeReadiness": case "storeVisit": case "evidence": case "scorecard": case "settlement": case "postingLine": case "claimLine": case "agentRun": case "aiOutput": case "dispute": case "activityLog": case "authorityMatrix":
     case "legalEntity": case "salesUnit": case "activityType": case "delegation": case "notificationLog": case "taxClass": case "glAccount": case "postingRule": case "principalMargin": case "disputeRoute":
       return leadId(row[key]);
     // Configuration rows keyed by a code: the World id derives from it (CONFIG_ID_FROM_KEY, the seed's rule).
@@ -732,7 +745,11 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean } = {}): In
       line.tradeLine = {
         brandId: ref(row.Brand, "brand") ?? "", subCategoryId: ref(row.Sub_Category, "category"), lineType: inv.lineType(row.Line_Type) ?? "quantity", contributionAmount: aed(row.Contribution_Amount),
         taxClass: text(row.Tax_Class) ?? "", taxRatePct: num(row.Tax_Rate_Pct) ?? 0, taxAmount: aed(row.Tax_Amount) ?? 0, amountInclTax: aed(row.Amount_Incl_Tax) ?? 0, lineKpi: text(row.Line_KPI) ?? "",
-        description: text(row.Line_Description), lineStatus: "active", changeRequestId: null, claim: { ...EMPTY_LINE_CLAIM }
+        description: text(row.Line_Description), lineStatus: "active", changeRequestId: null,
+        claim: {
+          ...EMPTY_LINE_CLAIM, customerInvoiceNo: text(row.Customer_Invoice_No), contractNo: text(row.Contract_No), claimAmountGross: aed(row.Claim_Amount_Gross), claimBase: aed(row.Claim_Base), claimTax: aed(row.Claim_Tax),
+          proofRef: text(row.Proof_Ref), proofStatus: inv.proofStatus(row.Proof_Status)
+        }
       };
     w.promotionLines.push(line);
   }
@@ -848,12 +865,25 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean } = {}): In
     const moved = activityFor(id, (a) => a.startsWith("activity.") || /^promotion\.(submitted|funds_|authority_|sent_back|advanced|rejected)/.test(a)).at(-1) ?? null;
     const onHold = inv.activityStatus(row.Activity_Status) === "on_hold_by_customer";
     const fd = multi(row.Finance_Decision).map((x) => inv.financeDecision(x)).filter((x): x is FinanceDecision => x !== null);
+    // Inside the finance rework Kissflow holds one step per open arm (T3.3).
+    const ctx = Array.isArray(row._current_context) ? (row._current_context as Array<Record<string, unknown>>) : [];
+    const arms = ctx.map((c) => stageByStep(text(c._context_current_step))).filter((c): c is ActivityStageCode => c !== null && (["ACT.FIN_PROOF", "ACT.FIN_MD", "ACT.FIN_RET", "ACT.R1", "ACT.R2", "ACT.R3", "ACT.R4"] as string[]).includes(c));
+    const acceptance: ActivityAcceptance | undefined =
+      text(row.Principal_Acceptance_Required) === null && text(row.Principal_Acceptance) === null
+        ? undefined
+        : {
+            required: yes(row.Principal_Acceptance_Required), disputeApproverIds: personsFor(usersOf(row.Dispute_Approver), []), disputeExtraApproverIds: personsFor(usersOf(row.Dispute_Extra_Approver), []),
+            outcome: inv.principalAcceptance(row.Principal_Acceptance), disputeReason: sel(inv.c_disputeReason, row.Dispute_Reason, what), disputeRouteTo: inv.disputeRouteTo(row.Dispute_Route_To),
+            requiresExtraApproval: yes(row.Requires_Extra_Approval), disputeSlaDays: num(row.Dispute_SLA_Days), disputeResponse: text(row.Dispute_Response),
+            decidedById: humanOf(lastAct(id, ["activity.principal_accepted", "activity.principal_disputed"])), decidedAt: lastAct(id, ["activity.principal_accepted", "activity.principal_disputed"])?.at ?? null
+          };
+    const reviewClosed = lastAct(id, ["activity.review_closed"]);
     return {
       legalEntityId: ref(row.Legal_Entity, "legalEntity") ?? "", salesUnitId: ref(row.Sales_Unit, "salesUnit") ?? "", accountLevel: inv.accountLevel(row.Account_Level) ?? "account",
       customerGroup: sel(inv.c_customerGroup, row.Customer_Group, what), outletClass: sel(inv.c_outletClass, row.Outlet_Class, what), customerChain: w.retailPartners.find((r) => r.id === ref(row.Retail_Partner, "retailPartner", true))?.chainCode ?? null,
       settlementAccount: text(row.Settlement_Account), activityTypeId: typeId, activityClass: type?.activityClass ?? sel(inv.c_activityClass, row.Activity_Class, what) ?? "promotion",
       activityTypeName: text(row.Activity_Type_Name) ?? type?.name ?? "", postingClass: sel(inv.c_postingClass, row.Posting_Class, what) ?? "discount",
-      plannedTax: aed(row.Planned_Tax) ?? 0, plannedSpendInclTax: aed(row.Planned_Spend_Incl_Tax) ?? 0, cofundingPct: num(row.Principal_Cofunding_Pct), cofundingInitial: null,
+      plannedTax: aed(row.Planned_Tax) ?? 0, plannedSpendInclTax: aed(row.Planned_Spend_Incl_Tax) ?? 0, cofundingPct: num(row.Principal_Cofunding_Pct), cofundingInitial: num(row.Cofunding_Initial),
       principalReference: text(row.Principal_Reference), isSellOut: bool(row.Is_Sell_Out) === true, supportingDocumentRef: text(row.Supporting_Document_Ref), currency: text(row.Currency_Code) ?? "",
       activityOrigin: inv.activityOrigin(row.Origin) ?? (inv.origin(row.Origin) === "agent" ? "next_cycle_planner" : "manual"), bulkBatch: text(row.Bulk_Batch), bulkSequence: num(row.Bulk_Sequence),
       levels, routing, financeReviewerIds: personsFor(usersOf(row.Finance_Reviewer), []), postingApproverIds: personsFor(usersOf(row.Posting_Approver), []),
@@ -865,8 +895,20 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean } = {}): In
           : { outcome: decision === "Dispute" ? "disputed" : "approved", reason: text(row.Principal_Decision_Reason), byId: humanOf(decided) ?? w.principals.find((x) => x.id === principalId)?.contactId ?? "", at: decided?.at ?? routing?.routedAt ?? "" },
       stageCode: code, stageEnteredAt: moved?.at ?? null, activityStatus: inv.activityStatus(row.Activity_Status), holdReason: onHold ? text(row.Hold_Reason) : null,
       sendBackCount: num(row.Send_Back_Count) ?? 0, revisionRound: num(row.Revision_Round) ?? 0, revisionScope: null, agreementIssued: yes(row.Agreement_Issued), proofDueAt: date(row.Proof_Due_Date),
-      finance: { ...EMPTY_ACTIVITY_FINANCE, financeDecision: fd },
-      deduction: { ...EMPTY_DEDUCTION_LINK, claimSource: inv.claimSource(row.Claim_Source) ?? "execution" },
+      ...(yes(row.Proof_Overdue) ? { proofOverdue: true } : {}),
+      ...(reviewClosed !== null ? { reviewClosedAt: reviewClosed.at, reviewClosedById: humanOf(reviewClosed) } : {}),
+      finance: {
+        ...EMPTY_ACTIVITY_FINANCE, financeDecision: fd, financeComments: text(row.Finance_Comments), commentsForPrincipal: text(row.Comments_For_Principal), claimTotalGross: aed(row.Claim_Total_Gross),
+        claimBase: aed(row.Claim_Base), claimTax: aed(row.Claim_Tax), principalOrigin: sel(inv.c_principalOrigin, row.Principal_Origin, what), fundCheck: sel(inv.c_fundCheck, row.Fund_Check, what),
+        fundAvailableAtCheck: aed(row.Fund_Available_At_Check), recoveryMethod: sel(inv.c_recoveryMethod, row.Recovery_Method, what), principalTaxCalculated: text(row.Principal_Tax_Calculated) === null ? null : yes(row.Principal_Tax_Calculated),
+        marginPct: num(row.Margin_Pct), postingSetId: ref(row.Posting_Set, "settlement", true), erpStatus: text(row.ERP_Status), reapprovalR3Required: yes(row.Reapproval_R3_Required), reapprovalR4Required: yes(row.Reapproval_R4_Required),
+        ...(arms.length > 0 ? { openArms: arms } : {})
+      },
+      deduction: {
+        ...EMPTY_DEDUCTION_LINK, claimSource: inv.claimSource(row.Claim_Source) ?? "execution", deductionId: ref(row.Deduction, "claim", true), statementReference: text(row.Statement_Reference), statementAmount: aed(row.Statement_Amount),
+        deductionClaimAmount: aed(row.Deduction_Claim_Amount), deductionProofRef: text(row.Deduction_Proof_Ref), deductionInvoiceNo: text(row.Deduction_Invoice_No), deductionContractNo: text(row.Deduction_Contract_No)
+      },
+      ...(acceptance !== undefined ? { acceptance } : {}),
       cancellation: {
         ...EMPTY_CANCELLATION, cancelApproverIds: [], activityCancelled: yes(row.Activity_Cancelled), cancellationReason: text(row.Cancellation_Reason) ?? (code === "ACT.CANCELLED" ? (ended?.note ?? null) : null),
         cancelFinalActorId: personsFor(usersOf(row.Cancel_Final_Actor), [ownerId])[0] ?? null
@@ -1041,15 +1083,49 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean } = {}): In
     const c = ref(row.Claim, "claim");
     if (c !== null && !docByClaim.has(c)) docByClaim.set(c, row);
   }
+  const dedStage = (state: ReturnType<typeof processState>["state"], step: string | null): DeductionStageCode => {
+    if (state === "completed") return "DED.DONE";
+    const hit = w.stageMap.find((r) => r.process === "deduction" && r.nativeStepName === step)?.stageCode ?? (step !== null ? stepDef("claim", step)?.code : undefined);
+    return ((DEDUCTION_STAGE_CODES as readonly string[]).includes(hit ?? "") ? hit : "DED.INTAKE") as DeductionStageCode;
+  };
+  /** The PG Deduction fields (rebase T3.1), when the row carries them; the claim's legacy status is the line projection (D74). */
+  const deductionOf = (id: string, row: KfRow, doc: KfRow | undefined, state: ReturnType<typeof processState>["state"], step: string | null): DeductionFields | undefined => {
+    const channel = inv.deductionChannel(row.Intake_Channel);
+    if (channel === null) return undefined;
+    const what = `PG Deduction ${id}`;
+    const linkStatus = inv.linkStatus(row.Link_Status);
+    const promotionRef = ref(row.Promotion, "promotion", true);
+    const note = text(row.Match_Note);
+    const m2 = linkStatus === "proposed" && note !== null && note.includes("(M2");
+    const received = firstAct(id, ["deduction.received", "claim.received"]);
+    const linkedBy = text(row.Linked_By_Name) === null ? null : person(row.Linked_By_Name, what) || null;
+    return {
+      stageCode: dedStage(state, step), stageEnteredAt: activityFor(id, (a) => a.startsWith("deduction.")).at(-1)?.at ?? null, channel, channelNote: null, settlementAccount: text(row.Settlement_Account),
+      statementReference: text(row.Statement_Reference) ?? id, statementAmount: aed(row.Statement_Amount) ?? aed(row.Claimed_Total) ?? 0, statementDate: date(row.Statement_Date) ?? date(row.Claim_Date) ?? "",
+      description: text(row.Deduction_Description), suspectedSalesUnitIds: [],
+      claimDocument: { id: `CD-${id}`, channel, documentName: text(doc?.Document_Title) ?? id, receivedAt: dateTime(doc?.Received_At) ?? date(row.Claim_Date) ?? "", uploadedBy: received?.actor ?? { kind: "agent", agent: "claim_intake" } },
+      supportingDocumentRef: text(row.Supporting_Document_Ref), matchedAmount: aed(row.Matched_Amount) ?? 0, duplicateAmount: aed(row.Duplicate_Amount) ?? 0, unmatchedAmount: aed(row.Unmatched_Amount) ?? 0,
+      claimedAmount: 0, claimerIds: [], forceSubmitted: false, claimRoute: null, classification: inv.classification(row.Classification), closeOutcome: inv.closeOutcome(multi(row.Close_Outcome)[0]),
+      linkedActivityIds: linkStatus === "applied" && promotionRef !== null ? [promotionRef] : [], linkedAt: linkStatus === "applied" ? dateTime(row.Linked_At) : null,
+      proposedActivityId: linkStatus === "proposed" || linkStatus === "applied" ? promotionRef : null, preRebase: yes(row.Pre_Rebase),
+      ...(linkStatus !== null ? { linkStatus } : {}), linkedById: linkedBy, matchNote: note,
+      pendingLink: m2 && promotionRef !== null ? { activityId: promotionRef, requestedById: linkedBy ?? "", requestedAt: dateTime(row.Linked_At) ?? "" } : null,
+      closeNote: text(row.Close_Note), closedAt: dateTime(row.Closed_At)
+    };
+  };
   for (const { id, row } of claimRows) {
-    const { state } = processState(row);
+    const { state, step } = processState(row);
     const doc = docByClaim.get(id);
     const promotionId = ref(row.Promotion, "promotion");
+    const deduction = deductionOf(id, row, doc, state, step);
+    const voided = (text(row.Match_Note) ?? "").startsWith("[VOID]");
     w.claims.push({
       id, partnerId: ref(row.Retail_Partner, "retailPartner") ?? "", principalId: promotion(promotionId)?.principalId ?? "", promotionId, format: inv.claimFormat(row.Claim_Format) ?? "pdf_deduction_note",
       language: inv.language(row.Claim_Language) ?? "en", channel: inv.intakeChannel(doc?.Intake_Channel) ?? "partner_upload", sourceDocumentName: text(doc?.Document_Title) ?? id,
       receivedAt: dateTime(doc?.Received_At) ?? date(row.Claim_Date) ?? "", documentTotal: aed(row.Claimed_Total) ?? 0, intakeConfidence: num(row.Intake_Confidence) ?? num(doc?.Extraction_Confidence),
-      intakeSource: inv.intakeBy(row.Intake_By) ?? inv.extractionSource(doc?.Extraction_Source) ?? "manual", status: state === "completed" ? "closed" : state === "rejected" || state === "withdrawn" ? "void" : "open"
+      intakeSource: inv.intakeBy(row.Intake_By) ?? inv.extractionSource(doc?.Extraction_Source) ?? "manual",
+      status: voided || state === "rejected" || state === "withdrawn" ? "void" : deduction !== undefined ? "open" : state === "completed" ? "closed" : "open",
+      ...(deduction !== undefined ? { deduction } : {})
     } satisfies Claim);
   }
   const claim = (id: string | null) => (id === null ? undefined : w.claims.find((c) => c.id === id));
@@ -1067,9 +1143,24 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean } = {}): In
       id, claimId, lineNo: num(row.Line_Order) ?? 0, promotionId: claim(claimId)?.promotionId ?? null, promotionLineIds: refs.length > 0 ? refs : single !== null ? [single] : [], mechanicId, skuId: ref(row.SKU, "sku"),
       storeIds: stores.length > 0 ? stores : store !== null ? [store] : [], description: text(row.Claimed_Description) ?? "", retailerRef: text(row.Retailer_Line_Reference) ?? "",
       periodStart: date(row.Period_From) ?? "", periodEnd: date(row.Period_To) ?? "", claimedQty: num(row.Claimed_Quantity) ?? 0, claimedAmount: aed(row.Claimed_Amount) ?? 0, acceptedAmount: aed(row.Accepted_Amount) ?? 0,
-      disputedAmount: aed(row.Disputed_Amount) ?? 0, recoveredAmount: aed(row.Recovered_Amount) ?? 0, writtenOffAmount: aed(row.Written_Off_Amount) ?? 0
+      disputedAmount: aed(row.Disputed_Amount) ?? 0, recoveredAmount: aed(row.Recovered_Amount) ?? 0, writtenOffAmount: aed(row.Written_Off_Amount) ?? 0,
+      ...(inv.matchStatus(row.Match_Status) !== null
+        ? {
+            match: {
+              matchStatus: inv.matchStatus(row.Match_Status) ?? "unmatched", matchReason: text(row.Match_Reason) ?? "", duplicateOfLineId: text(row.Duplicate_Of_Line), invoiceNo: text(row.Retailer_Line_Reference) ?? "",
+              brandId: ref(row.Brand, "brand", true), decidedBy: dateTime(row.Decided_At) === null ? null : text(row.Decided_By) === V.actorType.agent ? { kind: "agent" as const, agent: inv.agent(row.Decided_By_Name) ?? "straight_through_settler" } : { kind: "human" as const, personId: person(row.Decided_By_Name, `claim line ${id}`) },
+              decidedAt: dateTime(row.Decided_At)
+            }
+          }
+        : {})
     } satisfies ClaimLine);
   }
+  // A deduction's legacy status is the line projection (D74): closed once every line is decided and nothing is disputed.
+  for (const c of w.claims)
+    if (c.deduction !== undefined && c.status === "open") {
+      const lines = w.claimLines.filter((l) => l.claimId === c.id);
+      if (lines.length > 0 && lines.every((l) => Math.abs(l.claimedAmount - l.acceptedAmount - l.disputedAmount - l.recoveredAmount - l.writtenOffAmount) < 0.005 && l.disputedAmount === 0)) c.status = "closed";
+    }
   w.claimLines = [...w.claimLines].sort((a, b) => a.claimId.localeCompare(b.claimId) || a.lineNo - b.lineNo);
   for (const c of w.claims)
     if (c.principalId === "") {
@@ -1137,8 +1228,19 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean } = {}): In
     } satisfies MatchResult);
   }
 
+  const postingLinesOf = new Map<string, PostingLine[]>();
+  for (const { id, row } of byOrder(all("postingLine"), (x) => num(x.row.Line_Order) ?? 0)) {
+    const setId = ref(row.Posting_Set, "settlement");
+    if (setId === null) continue;
+    postingLinesOf.set(setId, [...(postingLinesOf.get(setId) ?? []), {
+      id, postingSetId: setId, document: inv.postingDocument(row.Document) ?? "customer_credit_note", docType: text(row.Doc_Type), postingKey: text(row.Posting_Key), taxCode: text(row.Tax_Code),
+      taxCalculated: yes(row.Tax_Calculated), account: text(row.Account), amountBase: aed(row.Amount_Base) ?? 0, taxAmount: aed(row.Tax_Amount) ?? 0, amountGross: aed(row.Amount_Gross) ?? 0,
+      activityLineId: ref(row.Activity_Line, "promotionLine", true), erpDocNo: text(row.ERP_Doc_No), status: inv.parkStatus(row.Posting_Status) ?? "not_parked"
+    }]);
+  }
   for (const { id, row } of all("settlement")) {
-    const claimId = ref(row.Claim, "claim") ?? "";
+    const parkStatus = inv.parkStatus(row.Park_Status);
+    const claimId = ref(row.Claim, "claim") ?? (parkStatus !== null ? null : "");
     const reversed = bool(row.Reversed) === true || text(row.ERP_Posting_Status) === "Reversed";
     const posted = text(row.ERP_Posting_Status) === V.erpPosting.posted;
     const amount = aed(row.Settlement_Amount) ?? 0;
@@ -1147,9 +1249,24 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean } = {}): In
     w.settlements.push({
       id, claimId, allocations: json<Settlement["allocations"]>(row.Allocations_JSON) ?? [], amount,
       approvedBy: text(row.Settled_By) === V.actorType.agent ? { kind: "agent", agent: inv.agent(row.Settled_By_Name) ?? "straight_through_settler" } : { kind: "human", personId: person(row.Settled_By_Name, `settlement ${id}`) },
-      approvedAt, status: reversed ? "reversed" : posted ? "posted" : "approved", erpPosting: posted ? "posted" : "queued", creditNoteId
+      approvedAt, status: reversed ? "reversed" : posted ? "posted" : "approved", erpPosting: posted ? "posted" : "queued", creditNoteId,
+      ...(parkStatus !== null ? { postingSet: postingSetOf(id, row, parkStatus) } : {})
     } satisfies Settlement);
-    w.creditNotes.push({ id: creditNoteId, settlementId: id, partnerId: claim(claimId)?.partnerId ?? "", amount, issuedAt: approvedAt, language: "en+ar", format: "e_invoice_style", status: "issued" } satisfies CreditNote);
+    const activityPartner = w.promotions.find((p) => p.id === ref(row.Activity, "promotion", true))?.partnerId;
+    w.creditNotes.push({ id: creditNoteId, settlementId: id, partnerId: claim(claimId)?.partnerId ?? activityPartner ?? "", amount, issuedAt: approvedAt, language: "en+ar", format: "e_invoice_style", status: reversed ? "void" : "issued" } satisfies CreditNote);
+  }
+
+  /** PG Posting Set fields (rebase T3.1): every ERP number is simulated; Reversed follows Park_Status. */
+  function postingSetOf(id: string, row: KfRow, parkStatus: PostingSetFields["parkStatus"]): PostingSetFields {
+    const what = `PG Posting Set ${id}`;
+    const posted = lastAct(id, ["posting.approved"]);
+    return {
+      source: inv.postingSource(row.Source) ?? "activity", activityId: ref(row.Activity, "promotion") ?? "", round: num(row.Round) ?? 1, attempt: num(row.Attempt) ?? 1, legalEntityId: ref(row.Legal_Entity, "legalEntity") ?? "",
+      currency: text(row.Currency) ?? "", totalGross: aed(row.Total_Gross) ?? 0, totalBase: aed(row.Total_Base) ?? 0, totalTax: aed(row.Total_Tax) ?? 0, recoveryMethod: sel(inv.c_recoveryMethod, row.Recovery_Method, what),
+      fundCheck: sel(inv.c_fundCheck, row.Fund_Check, what) ?? "na", parkStatus, erpDocNumbers: text(row.ERP_Doc_Numbers), preRebase: yes(row.Pre_Rebase), idempotencyKey: text(row.Idempotency_Key) ?? "",
+      parkedAt: dateTime(row.Parked_At), postedAt: dateTime(row.Posted_At), postedById: text(row.Posted_By_Person) ?? humanOf(posted), reversed: parkStatus === "reversed", reversalReason: text(row.Reversal_Reason),
+      reversedAt: dateTime(row.Reversed_At), lines: postingLinesOf.get(id) ?? []
+    };
   }
 
   // Claim packs + their per-promotion lines + the payment (Payment section of the pack).
@@ -1185,6 +1302,18 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean } = {}): In
     }
   }
 
+  /** The route a dispute card carries (D59, rebase T3.1 fields). */
+  function routeOf(id: string, row: KfRow): DisputeRouting | null {
+    const routeId = ref(row.Route, "disputeRoute", true);
+    if (routeId === null) return null;
+    const r = w.disputeRoutes.find((x) => x.id === routeId);
+    const what = `PG Dispute ${id}`;
+    return {
+      routeId, reason: r?.reason ?? "not_in_plan", routeTo: sel(inv.c_routeTo, row.Route_To, what) ?? r?.routeTo ?? "finance", requiresExtraApproval: yes(row.Requires_Extra_Approval),
+      category: sel(inv.c_disputeCategory, row.Dispute_Category, what) ?? r?.category ?? "other", slaDays: num(row.SLA_Days) ?? r?.slaDays ?? 0, ownerIds: codes(row.Owner_Person_Ids),
+      ownerRole: text(row.Owner_Role) === null ? null : inv.persona(row.Owner_Role), ownerNote: text(row.Owner_Note) ?? ""
+    };
+  }
   for (const { id, row } of disputeRows) {
     const status = inv.disputeStatus(row._status_name) ?? inv.disputeStatus(row._status) ?? "raised";
     const claimId = ref(row.Claim, "claim"), claimPackId = ref(row.Claim_Pack, "claimPack");
@@ -1197,7 +1326,8 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean } = {}): In
       principalId: claimPackId !== null ? (w.claimPacks.find((p) => p.id === claimPackId)?.principalId ?? null) : null, amount: aed(row.Disputed_Amount) ?? 0, storeIds: codes(row.Store_Codes),
       reason: inv.disputeReason(row.Dispute_Reason) ?? "not_in_plan", status, raisedBy: thread[0]?.actor ?? actorByName(row.Dispute_Owner_Name, `dispute ${id}`), raisedAt,
       slaDueAt: sla !== null && raisedAt !== "" ? addDays(raisedAt, sla) : (date(row.SLA_Due_Date) ?? ""), letterId: aiOutputFor("dispute_letter", { kind: "dispute", id })?.id ?? null, thread,
-      outcome: closed ? { recovered: aed(row.Recovered_Amount) ?? 0, accepted: aed(row.Accepted_Amount) ?? 0, writtenOff: aed(row.Written_Off_Amount) ?? 0 } : null, resolvedAt: closed ? dateTime(row.Resolved_At) : null
+      outcome: closed ? { recovered: aed(row.Recovered_Amount) ?? 0, accepted: aed(row.Accepted_Amount) ?? 0, writtenOff: aed(row.Written_Off_Amount) ?? 0 } : null, resolvedAt: closed ? dateTime(row.Resolved_At) : null,
+      ...(routeOf(id, row) !== null ? { route: routeOf(id, row) as DisputeRouting } : {})
     } satisfies Dispute);
   }
 

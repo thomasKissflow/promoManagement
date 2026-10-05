@@ -3,10 +3,11 @@
 // seed world through the forward map, as the seeding run leaves the live app.
 import type { World } from "@/domain/types";
 import { memoryStore, type KeyValueStore } from "@/lib/storage";
-import { DEMO_DESIGN_NOW } from "@/seed/constants";
+import { DEMO_DESIGN_NOW, SEED_VERSION } from "@/seed/constants";
 import { buildSeedWorld } from "@/seed/world";
 import type { Services } from "./contracts";
 import { createDemoServices } from "./demo";
+import { SNAPSHOT_KEY } from "./demo/store";
 import { createFakeKissflow, type FakeKissflow, type FakeOptions, type FakeSnapshot } from "./kissflow/fakeTransport";
 import { hydrate, noSeriesCache, type Hydrated } from "./kissflow/hydrate";
 import { createKissflowServices, type KissflowServices } from "./kissflow/index";
@@ -19,6 +20,8 @@ export interface ServicesFactory {
   name: string;
   /** Fresh services on the seed world at `now` (default: the design instant), world offset 0. */
   make(now?: string): TestServices;
+  /** Fresh services on a changed seed world (e.g. people with their own Kissflow users, for the M2 hand-off). */
+  makeWith(patch: (w: World) => void, now?: string): TestServices;
   /** The saved state opened again at another time: the demo's storage, or a fresh read of Kissflow. */
   reopen(svc: TestServices, now: string): Promise<TestServices>;
   /** Reset restores the seed (demo); the Kissflow services re-read Kissflow instead, where nothing is deleted. */
@@ -40,6 +43,14 @@ export function demoFactory(): ServicesFactory {
     name: "demo",
     resetRestoresSeed: true,
     make: (now = DEMO_DESIGN_NOW) => open(now, memoryStore()),
+    makeWith(patch, now = DEMO_DESIGN_NOW) {
+      // The demo store lays a saved snapshot over the seed: save the changed collections as one.
+      const w = buildSeedWorld();
+      patch(w);
+      const storage = memoryStore();
+      storage.set(SNAPSHOT_KEY, JSON.stringify({ version: SEED_VERSION, offsetMs: 0, collections: w }));
+      return open(now, storage);
+    },
     reopen: async (svc, now) => open(now, storages.get(svc) ?? memoryStore())
   };
 }
@@ -71,6 +82,14 @@ export function kissflowFactory(opts: FakeOptions = { d22Applied: true }): Kissf
     make(now = DEMO_DESIGN_NOW) {
       const fake = seeded();
       const hydrated: Hydrated = { world: buildSeedWorld(), ids: fake.idMap(), flows: [], warnings: [], integrity: [], offsetMs: 0, ms: 0, loadedAt: now };
+      return build(fake, hydrated, now);
+    },
+    makeWith(patch, now = DEMO_DESIGN_NOW) {
+      const world = buildSeedWorld();
+      patch(world);
+      const fake = createFakeKissflow({ ...opts });
+      fake.seedWorld(world);
+      const hydrated: Hydrated = { world, ids: fake.idMap(), flows: [], warnings: [], integrity: [], offsetMs: 0, ms: 0, loadedAt: now };
       return build(fake, hydrated, now);
     },
     async reopen(svc, now) {

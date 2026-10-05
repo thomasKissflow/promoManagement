@@ -18,6 +18,7 @@ import type { ActivityOptions, ActivityPatch, TradeActivitiesApi } from "../cont
 import { copyOf, human, invalid, log, must, mustIso, nextNumber, refuse } from "./support";
 import type { WriteStore } from "./store";
 import { applyLines, buildLines, checkEnvelope, createDraftIn, utilisationPct } from "./writes-plan";
+import { reverseParkedSet, tradeActivityFinanceWrites } from "./writes-finance";
 
 /** Stages before approval: Withdraw is shown up to the principal's return (TRADE-ACTIVITY.md, Buttons). */
 const PRE_APPROVAL = new Set<ActivityStageCode>([
@@ -33,7 +34,12 @@ const actorName = (w: World, a: Actor): string => (a.kind === "human" ? nameOf(w
 /** The stage's business label from PG Stage Map (the Custom UI's words), else the code. */
 const stageLabel = (w: World, code: ActivityStageCode): string => w.stageMap.find((r) => r.stageCode === code)?.label ?? code;
 
+/** Every trade-activity write: the Phase 2 graph (this module) and Phase 3's proof, finance, posting and acceptance (writes-finance.ts). */
 export function tradeActivityWrites(s: WriteStore): Omit<TradeActivitiesApi, "list" | "get" | "myTasks"> {
+  return { ...phase2Writes(s), ...tradeActivityFinanceWrites(s) };
+}
+
+function phase2Writes(s: WriteStore): Omit<TradeActivitiesApi, "list" | "get" | "myTasks" | keyof ReturnType<typeof tradeActivityFinanceWrites>> {
   const find = (w: World, id: string): TradeActivity => {
     const p = must(w.promotions.find((x) => x.id === id), `Activity ${id}`);
     if (p.tradeActivity === undefined) refuse(`${p.name} has no trade-activity fields (a record from before the rebase); it is read-only on the new graph.`);
@@ -216,11 +222,23 @@ export function tradeActivityWrites(s: WriteStore): Omit<TradeActivitiesApi, "li
       }),
 
     sendBack: async (id, input) =>
-      write((w) => {
+      s.write(["promotions", "notificationLog", "settlements", "creditNotes"], (w) => {
         const p = find(w, id);
         const ta = p.tradeActivity;
         const code = ta.stageCode;
         if (typeof input.note !== "string" || input.note.trim() === "") invalid("Say what needs to change.");
+        // Posting approval goes back to finance review only, reversing the parked set first (D67; T3.3-04).
+        if (code === "ACT.POST_APPR") {
+          if (input.to !== "ACT.FIN") refuse(`From ${stageLabel(w, code)}, ${p.name} can go back to ${stageLabel(w, "ACT.FIN")} only, not ${stageLabel(w, input.to)}.`);
+          mustHold(w, p, input.byPersonId);
+          const tail = reverseParkedSet(w, p, input.note.trim(), s.nowIso());
+          ta.sendBackCount += 1;
+          ta.finance.financeDecision = [];
+          enterStage(p, "ACT.FIN", s.nowIso(), graceDays(w));
+          notify(w, "finance_returned", p, { actorName: nameOf(w, input.byPersonId), reason: input.note.trim() });
+          log(w, s.nowIso(), human(input.byPersonId), "activity.sent_back", { kind: "promotion", id }, `Sent ${p.name} back from ${stageLabel(w, code)} to ${stageLabel(w, "ACT.FIN")}${tail}`, input.note.trim());
+          return done(p);
+        }
         const targets: ActivityStageCode[] = code === "ACT.ACCEPT" ? ["ACT.APPROVED"] : sendBackTargets(p, code);
         if (targets.length === 0) refuse(`${p.name} cannot be sent back from ${stageLabel(w, code)}.`);
         if (!targets.includes(input.to)) refuse(`From ${stageLabel(w, code)}, ${p.name} can go back to ${targets.map((t) => stageLabel(w, t)).join(" or ")}, not ${stageLabel(w, input.to)}.`);

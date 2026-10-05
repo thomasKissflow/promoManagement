@@ -19,7 +19,7 @@
 // simulated API user, whose id `_created_by` carries (User fields resolve to it in the one-account demo, D30).
 // It seeds itself from a World through the forward map (as seeding would), or from raw rows (the seeding payloads).
 import type { World } from "@/domain/types";
-import { blueprintOf, buttonShown, fieldType, gotoFrom, hasField, listItems, NEVER_WRITTEN, permAt, phaseOf, phases, stepDef, stepRuns, type StepDef } from "./blueprint";
+import { blueprintOf, buttonShown, fieldType, gotoFrom, hasField, listItems, NEVER_WRITTEN, parallelArms, permAt, phaseOf, phases, stepDef, stepRuns, type StepDef } from "./blueprint";
 import { FLOW_LIST, FLOWS, type FlowDef, type FlowKey } from "./flows";
 import { designView, disputeStatusName, forwardWorld, isKfUsers, PROCESS_COLLECTION, processTarget, type KfValue } from "./forward";
 import { businessIdOf, personIdFor, type KfIdMap } from "./inverse";
@@ -152,7 +152,24 @@ export function createFakeKissflow(opts: FakeOptions = {}): FakeKissflow & { see
   };
 
   // ── process steps ────────────────────────────────────────────────────────────────────────────────────────────────
-  const ctxs = (flow: FlowKey, phase: number): Context[] => (phases(flow)[phase] ?? []).map((s) => ({ step: s.name, aiid: newId("Ai"), done: false }));
+  /**
+   * The steps a phase opens. A parallel block opens one step per arm: the arm's first step whose condition holds on the
+   * item (an arm with none is skipped), as Kissflow runs conditional arms (P6: the rework arms).
+   */
+  const ctxs = (flow: FlowKey, phase: number, fields?: Record<string, unknown>): Context[] => {
+    const arms = parallelArms(flow, phase);
+    if (arms === null || fields === undefined) return (phases(flow)[phase] ?? []).map((s) => ({ step: s.name, aiid: newId("Ai"), done: false }));
+    return arms.flatMap((arm) => {
+      const first = arm.find((s) => stepRuns(s, fields));
+      return first === undefined ? [] : [{ step: first.name, aiid: newId("Ai"), done: false }];
+    });
+  };
+  /** The next step of an arm after `step` whose condition holds (the re-approval arm: Finance return → Re-approval 1–4), or null. */
+  const nextInArm = (flow: FlowKey, phase: number, step: string, fields: Record<string, unknown>): StepDef | null => {
+    const arm = parallelArms(flow, phase)?.find((a) => a.some((s) => s.name === step));
+    if (arm === undefined) return null;
+    return arm.slice(arm.findIndex((s) => s.name === step) + 1).find((s) => stepRuns(s, fields)) ?? null;
+  };
   /** The item leaves its current steps: their activity instances stay readable, as finished ones. */
   const retire = (it: Item) => {
     it.past = [...(it.past ?? []), ...(it.contexts ?? []).map((c) => ({ aiid: c.aiid, step: c.step, state: "Completed" as const }))];
@@ -180,7 +197,7 @@ export function createFakeKissflow(opts: FakeOptions = {}): FakeKissflow & { see
     }
     it.phase = k;
     it.status = "InProgress";
-    it.contexts = ctxs(it.flow, k);
+    it.contexts = ctxs(it.flow, k, it.fields);
   }
   function current(it: Item, aiid: string): Context {
     const c = (it.contexts ?? []).find((x) => x.aiid === aiid && !x.done);
@@ -314,6 +331,13 @@ export function createFakeKissflow(opts: FakeOptions = {}): FakeKissflow & { see
         const ctx = current(it, b);
         const missing = Object.keys(blueprintOf(flow).fields).filter((f) => permAt(flow, ctx.step, f) === "Mandatory" && (it.fields[f] === undefined || it.fields[f] === null || it.fields[f] === ""));
         if (missing.length > 0) throw err(400, "FormValidationError", `Value is required: ${missing.join(", ")}`, "KISSFLOW_ERROR_050312");
+        // Inside a parallel arm the next step of the same arm opens (its own instance); the block joins when every arm is done.
+        const next = nextInArm(flow, it.phase ?? 0, ctx.step, it.fields);
+        if (next !== null) {
+          it.past = [...(it.past ?? []), { aiid: ctx.aiid, step: ctx.step, state: "Completed" }];
+          it.contexts = (it.contexts ?? []).map((x) => (x === ctx ? { step: next.name, aiid: newId("Ai"), done: false } : x));
+          return { success: "Submitted successfully" };
+        }
         ctx.done = true;
         if ((it.contexts ?? []).every((x) => x.done)) enterPhase(it, (it.phase ?? 0) + 1);
         return { success: "Submitted successfully" };
@@ -343,7 +367,7 @@ export function createFakeKissflow(opts: FakeOptions = {}): FakeKissflow & { see
         it.notes = [...(it.notes ?? []), { Note: typeof Note === "string" && Note.trim() !== "" ? Note : null, Type: "sendback" }];
         it.phase = phaseOf(flow, back.Name);
         it.status = "InProgress";
-        it.contexts = ctxs(flow, it.phase);
+        it.contexts = ctxs(flow, it.phase, it.fields);
         return { Success: "Sent back successfully" };
       }
     }
@@ -481,7 +505,8 @@ export function createFakeKissflow(opts: FakeOptions = {}): FakeKissflow & { see
           const ph = phases(row.flow);
           const k = Math.max(0, phaseOf(row.flow, target.step));
           it.phase = k;
-          it.contexts = k === ph.length - 1 ? [] : ctxs(row.flow, k);
+          // Inside the finance rework the item stands on the arm steps its stage codes name (T3.3).
+          it.contexts = k === ph.length - 1 ? [] : target.steps !== undefined ? target.steps.map((step) => ({ step, aiid: newId("Ai"), done: false })) : phaseOf(row.flow, target.step) >= 0 && parallelArms(row.flow, k) !== null ? [{ step: target.step, aiid: newId("Ai"), done: false }] : ctxs(row.flow, k);
           walked(it, k);
           // A trade activity sent back to Request after a submit stands there InProgress (only a never-submitted item is a draft).
           const submitted = (rec as { submittedAt?: unknown } | undefined)?.submittedAt != null;
@@ -512,7 +537,7 @@ export function createFakeKissflow(opts: FakeOptions = {}): FakeKissflow & { see
 }
 
 /** Where seeding leaves a process item (mapping.mjs TARGETS; open claims split by whether any amount is undecided). */
-function seedTarget(flow: FlowKey, r: any, view: ReturnType<typeof designView>): { step: string; reject: boolean; withdrawn?: boolean } { // eslint-disable-line @typescript-eslint/no-explicit-any
+function seedTarget(flow: FlowKey, r: any, view: ReturnType<typeof designView>): { step: string; steps?: string[]; reject: boolean; withdrawn?: boolean } { // eslint-disable-line @typescript-eslint/no-explicit-any
   const coll = PROCESS_COLLECTION[flow];
   if (coll === undefined || r === undefined) return { step: "", reject: false };
   // A trade activity stands on the step its stage code names; a cancelled one where it ended (rejected at the cancelled
@@ -525,17 +550,13 @@ function seedTarget(flow: FlowKey, r: any, view: ReturnType<typeof designView>):
       return { step: "Funds review", reject: false, withdrawn: true };
     }
     const t = processTarget(coll, r, view);
-    return { step: t?.step ?? "", reject: false };
+    return { step: t?.step ?? "", ...(t?.steps !== undefined ? { steps: t.steps } : {}), reject: false };
   }
   if (flow === "promotion" && r.status === "rejected") return { step: r.approvals.at(-1)?.step === "authority" ? "Authority Approval" : "Funds Approval", reject: true };
   if (flow === "promotion" && r.status === "withdrawn") return { step: "Proposal", reject: true };
   if (flow === "envelopeRequest" && r.status === "rejected") return { step: "Principal Approval", reject: true };
-  if (flow === "claim" && r.status === "void") return { step: "Intake", reject: true };
   if (flow === "claimPack" && r.status === "withdrawn") return { step: "Prepare", reject: true };
-  if (flow === "claim" && r.status === "open") {
-    const undecided = view.all("claimLines").filter((l: any) => l.claimId === r.id).reduce((a: number, l: any) => a + l.claimedAmount - l.acceptedAmount - l.disputedAmount - l.recoveredAmount - l.writtenOffAmount, 0); // eslint-disable-line @typescript-eslint/no-explicit-any
-    return { step: undecided > 0 ? "Validation" : "Settlement", reject: false };
-  }
+  // A deduction stands on the PG Deduction step its stage code names (a claim from before the rebase at Matching, D53).
   const t = processTarget(coll, r, view);
   return { step: t?.step ?? "", reject: false };
 }

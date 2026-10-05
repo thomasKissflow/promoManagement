@@ -6,7 +6,8 @@ import type {
   EvidenceCheck, Mechanic, MatchResult, NextCycleRecommendation, PaymentConfirmation, Person, Policy, Principal, Promotion, PromotionLine,
   PromotionStage, PromotionStatus, RecordRef, RetailPartner, RoleKey, Scorecard, SeasonalWindow, SellOutWeek, Settlement, Sku, Store,
   StoreReadiness, StoreVisit, SupportEnvelope, TradeBudget, TradeTerms, UndoKind, VisitUpdate, ConfigCollectionKey, ConfigRow, ConfigWorld,
-  NotificationLogEntry, PolicyKey, PolicySetting, PolicyValues, ActivityStageCode, ActivityStatusFlag, TradeActivity, AccountLevel, ActivityOrigin, ActivityLineType
+  NotificationLogEntry, PolicyKey, PolicySetting, PolicyValues, ActivityStageCode, ActivityStatusFlag, TradeActivity, AccountLevel, ActivityOrigin, ActivityLineType,
+  DeductionChannel, DisputeRouteReason, FinanceDecision, MatchStatus
 } from "@/domain/types";
 
 export type ServiceErrorCode = "not_found" | "invalid_state" | "invalid_input";
@@ -169,6 +170,59 @@ export interface DecideLineInput {
   dispute?: { reason: DisputeReason; storeIds?: string[]; slaDays: number; letterId?: string | null };
 }
 
+// ── Phase 3 inputs (rebase T3.3) ──────────────────────────────────────────────────
+/** One activity line's claim (PG Activity Line, Line Claim section): base and tax follow from the gross at the line's rate. */
+export interface LineClaimInput {
+  lineId: string;
+  customerInvoiceNo?: string | null;
+  contractNo?: string | null;
+  /** Gross claim incl. tax; 0 clears the line's claim. */
+  claimAmountGross: number;
+  proofRef?: string | null;
+  /** Canonical Dubai instants (proof captured / customer invoice date). */
+  proofAt?: string | null;
+  invoiceDate?: string | null;
+}
+
+/** A deduction read from a statement, a portal claim, email (simulated), WhatsApp (simulated) or by hand (design §2.7 Intake, D36). */
+export interface DeductionIntakeInput {
+  /** The document number becomes the deduction id, e.g. "DN-PG-2291". */
+  documentNumber: string;
+  channel: DeductionChannel;
+  /** The customer account; may be left out when the settlement account names it (the intake gate needs one of the two). */
+  partnerId?: string | null;
+  settlementAccount?: string | null;
+  principalId: string;
+  statementReference?: string | null;
+  statementAmount: number;
+  statementDate?: string | null;
+  description?: string | null;
+  channelNote?: string | null;
+  format: Claim["format"];
+  language: Claim["language"];
+  documentName: string;
+  /** Who sent the document in: the Retail Partner for a portal claim (D36), otherwise the analyst or Claim Intake. */
+  uploadedBy: Actor;
+  intakeConfidence: number | null;
+  /** Read by AI + rules, by rules alone, or typed by hand: shown as it is (F7, no AI label on rules). */
+  intakeSource: Claim["intakeSource"];
+  supportingDocumentRef?: string | null;
+  lines: Array<Pick<ClaimLine, "promotionLineIds" | "mechanicId" | "skuId" | "storeIds" | "description" | "retailerRef" | "periodStart" | "periodEnd" | "claimedQty" | "claimedAmount"> & { brandId?: string | null }>;
+}
+
+/** One deduction line's match result (design §2.7 Matching, D58). */
+export interface DeductionLineMatchInput {
+  lineId: string;
+  status: MatchStatus;
+  reason: string;
+  duplicateOfLineId?: string | null;
+  /** The activity lines a matched line claims against (replaces the line's own when given). */
+  promotionLineIds?: string[];
+}
+
+/** The route a principal dispute takes is read off PG Dispute Route by its reason (D59). */
+export type PrincipalDisputeReason = DisputeRouteReason;
+
 // ── APIs ───────────────────────────────────────────────────────────────────────
 export interface MastersApi {
   principals(): Promise<Principal[]>;
@@ -320,6 +374,59 @@ export interface TradeActivitiesApi {
    * after approval it needs the cancellation branch, which Phase 4 builds, and is refused.
    */
   retire(id: string, input: { byPersonId: string; note?: string | null }): Promise<TradeActivity>;
+
+  // ── Phase 3 (rebase T3.3): proof, finance review, posting, ERP, principal acceptance, review ──
+  /**
+   * At ACT.EXEC or ACT.EXEC_LATE the initiator (or level 1 of record) writes the line claims and the header totals; with
+   * `submit` the proof gate is checked (per-line proof, the D56 cap, an invoice no.) and the activity goes to finance
+   * review (EXEC_LATE is skipped while Proof_Overdue is No). Without `submit` the claims are saved where they stand.
+   */
+  submitProof(id: string, input: { byPersonId: string; lines: LineClaimInput[]; submit?: boolean }): Promise<TradeActivity>;
+  /** The Deadline Shepherd (or a person) after Proof_Due_Date: Proof_Overdue = Yes and EXEC → EXEC_LATE (the cap still applies). */
+  markProofOverdue(id: string, input: { by: Actor }): Promise<TradeActivity>;
+  /**
+   * The finance review decision at ACT.FIN (a multi-select of the 5 list values behind 4 outcomes, D57): the comments
+   * rule, Cofunding_Initial on the first entry, the finance fields and the posting preview, then the arms (FIN_PROOF,
+   * FIN_MD, FIN_RET) in parallel, or posting approval at once (the round is parked on entry, D67). The Straight-Through
+   * Settler may decide Send to posting only within its limits (D29, D55).
+   */
+  financeDecide(id: string, input: { by: Actor; decision: FinanceDecision[]; comments?: string | null; commentsForPrincipal?: string | null }): Promise<TradeActivity>;
+  /** The proof arm (ACT.FIN_PROOF): the initiator re-attaches proof per line; the arm closes (the join waits for the others). */
+  reworkProof(id: string, input: { byPersonId: string; lines?: LineClaimInput[]; note?: string | null }): Promise<TradeActivity>;
+  /** The master data arm (ACT.FIN_MD): the initiator or level 1 of record fixes the header (bounce checks re-run); the arm closes. */
+  reworkMasterData(id: string, input: { byPersonId: string; patch?: ActivityPatch; note?: string | null }): Promise<TradeActivity>;
+  /**
+   * The re-approval arm's first step (ACT.FIN_RET): the initiator edits co-funding and line claims; the R3/R4 flags are
+   * set (co-funding ≠ 100, or 100 with no principal workspace / co-funding ≠ 100) and the arm goes to the first
+   * re-approval level of record that runs, or closes.
+   */
+  financeReturn(id: string, input: { byPersonId: string; cofundingPct?: number | null; lines?: LineClaimInput[]; note?: string | null }): Promise<TradeActivity>;
+  /** ACT.R1–R4: the level of record re-approves (re-verified like an approval, D49); the arm goes on or closes. */
+  reapprove(id: string, input: { byPersonId: string; note?: string | null }): Promise<TradeActivity>;
+  /**
+   * Parks the round at ACT.POST_APPR (D67): a set already parked for this round and attempt is a repeat with the same
+   * key and the same simulated numbers; nothing is parked again (the write records only the repeat).
+   */
+  parkPosting(id: string, input: { by: Actor }): Promise<TradeActivity>;
+  /**
+   * Posting approval (ACT.POST_APPR, Commercial Finance, human only: an agent is refused, D29) posts the parked set to the
+   * simulated ERP and moves to ACT.ERP; a repeat at ACT.ERP for the posted set returns the same numbers and posts nothing.
+   */
+  approvePosting(id: string, input: { by: Actor; note?: string | null }): Promise<TradeActivity>;
+  /**
+   * ACT.ERP completes when the simulated ERP references return (the next catch-up): ERP_Status, whether principal
+   * acceptance runs, and the dispute approvers (level 3 / 4 of record, else the chain) are written; then principal
+   * acceptance, review or completed. The Settler's watch may complete it.
+   */
+  completeErp(id: string, input: { by: Actor }): Promise<TradeActivity>;
+  /** The principal accepts the proof at ACT.P_ACCEPT: on to review when required, else completed. */
+  principalAccept(id: string, input: { byPersonId: string; comment?: string | null }): Promise<TradeActivity>;
+  /** The principal disputes with a reason: the route (PG Dispute Route) is copied and decides the dispute step (D59). */
+  principalDispute(id: string, input: { byPersonId: string; reason: PrincipalDisputeReason; note: string }): Promise<TradeActivity>;
+  /** A dispute step (finance, initiator, level 3, extra approval) settles with a response; back to principal acceptance, or on to the extra approval. */
+  disputeRespond(id: string, input: { byPersonId: string; response: string }): Promise<TradeActivity>;
+  /** Closes the review at ACT.REVIEW (Reviewed_On, the next-cycle draft link): the activity is completed. */
+  closeReview(id: string, input: { byPersonId: string; note?: string | null }): Promise<TradeActivity>;
 }
 
 export interface ExecutionApi {
@@ -367,6 +474,32 @@ export interface ClaimsApi {
   ingestDocument(input: IngestInput, by: Actor): Promise<Claim>;
   recordMatch(input: Omit<MatchResult, "id" | "matchedAt">, by: Actor): Promise<MatchResult>;
   decideLine(input: DecideLineInput): Promise<{ line: ClaimLine; dispute: Dispute | null }>;
+
+  // ── PG Deduction (rebase T3.3; design §2.7, D53, D58, D63, D30) ──
+  /** Creates a deduction at DED.INTAKE with its lines and its PG Claim Document (the intake gate: a customer or a settlement account). */
+  intakeDeduction(input: DeductionIntakeInput, by: Actor): Promise<Claim>;
+  /**
+   * Records the line match results (Matched / Duplicate / Unmatched), the amounts and the classification (D58), and the
+   * proposed link when one activity is the clear candidate; from DED.INTAKE the deduction moves to matching.
+   */
+  matchDeduction(id: string, input: { by: Actor; lines: DeductionLineMatchInput[]; proposedActivityId?: string | null; note?: string | null }): Promise<Claim>;
+  /**
+   * Finishes matching: with a remainder (unmatched or duplicate) the deduction goes to DED.CLOSE, where Phase 3's only
+   * outcome is Dispute (a PG Dispute card per remainder line not yet disputed, routed per D59); charge-back and
+   * write-off are refused ("Phase 4"); with nothing left it is completed.
+   */
+  closeDeduction(id: string, input: { byPersonId: string; outcome?: "dispute" | "charge_back" | "write_off"; note?: string | null; letterId?: string | null; slaDays?: number }): Promise<{ claim: Claim; disputes: Dispute[] }>;
+  /**
+   * Links a matched deduction to an activity (D63): the activity's Deduction Link section and line claims, then its
+   * current step is submitted so it lands at finance review (from Approved, On hold, Execution or Execution – proof
+   * overdue; at finance review it only adds lines). Refused past finance review or when the lines were already claimed
+   * through execution (decision 28). M1 when the session holds the activity's step (in the one-account demo: "applied now
+   * because you are also the current assignee"); otherwise M2: the link is recorded on the deduction and the activity's
+   * assignee applies it (applyLink). The Exception Queue Worker only proposes (D55).
+   */
+  linkDeduction(id: string, input: { by: Actor; activityId: string }): Promise<{ claim: Claim; activity: TradeActivity; mode: "M1" | "M2" | "proposed"; note: string }>;
+  /** The activity's assignee applies a link an analyst recorded (the M2 hand-off, D30). */
+  applyLink(id: string, input: { byPersonId: string }): Promise<{ claim: Claim; activity: TradeActivity }>;
 }
 
 export interface DisputesApi {

@@ -99,7 +99,18 @@ interface ProcState {
  */
 const SOFT: Partial<Record<FlowKey, Set<string>>> = {
   // Next_Cycle_Draft_Id mirrors a link held on the draft (Source_Promotion_Id) and its AI output: it waits for Review.
-  promotion: new Set(["Agreed_Slots", "Principal_Agreed_On", "Retail_Partner_Agreed_On", "Authority_Decision_Note", "Authority_Approved_On", "Next_Cycle_Draft_Id"])
+  // Phase 3 (T3.3, D64): finance, deduction-link, posting, ERP and acceptance history of an item already past the step
+  // that writes it waits (blank live; the reader derives it from posting sets and deductions). The services themselves
+  // write each at its own step, and refuse a write outside the step's rights before Kissflow would.
+  promotion: new Set([
+    "Agreed_Slots", "Principal_Agreed_On", "Retail_Partner_Agreed_On", "Authority_Decision_Note", "Authority_Approved_On", "Next_Cycle_Draft_Id",
+    "Proof_Overdue", "Claim_Total_Gross", "Claim_Base", "Claim_Tax", "Claim_Source", "Deduction", "Statement_Reference", "Statement_Amount", "Deduction_Claim_Amount", "Deduction_Proof_Ref",
+    "Deduction_Invoice_No", "Deduction_Contract_No", "Cofunding_Initial", "Finance_Comments", "Comments_For_Principal", "Principal_Origin", "Fund_Check", "Fund_Available_At_Check",
+    "Recovery_Method", "Principal_Tax_Calculated", "Margin_Pct", "Posting_Set", "ERP_Status", "Reapproval_R3_Required", "Reapproval_R4_Required", "Principal_Acceptance_Required",
+    "Principal_Acceptance", "Dispute_Reason", "Dispute_Route_To", "Requires_Extra_Approval", "Dispute_SLA_Days", "Dispute_Approver", "Dispute_Extra_Approver", "Dispute_Response", "Reviewed_On"
+  ]),
+  // A deduction decided before the rebase (D64) carries its statement, match and close facts; once past a section's step they wait.
+  claim: new Set(["Matched_Amount", "Unmatched_Amount", "Classification", "Link_Status", "Linked_At", "Linked_By_Name", "Match_Note", "Close_Outcome", "Close_Note", "Closed_At", "Promotion"])
 };
 /** Children whose change also changes derived figures on a parent row, when the parent's collection is in the write. */
 const PARENTS: Partial<Record<CollectionKey, (r: any) => Array<[CollectionKey, string | null | undefined]>>> = {
@@ -322,7 +333,9 @@ function parseState(flow: FlowKey, itemId: string, d: Record<string, unknown>): 
   let contexts = ctx.map((c) => ({ step: text(c._context_current_step) ?? text(c._context_activity_name) ?? text(c.Name) ?? "", aiid: text(c._context_activity_instance_id) ?? "" })).filter((c) => c.step !== "" && c.aiid !== "");
   if (contexts.length === 0 && text(d._current_step) !== null && text(d._activity_instance_id) !== null) contexts = [{ step: text(d._current_step) as string, aiid: text(d._activity_instance_id) as string }];
   const ph = phases(flow);
-  const phase = status === "Completed" ? ph.length - 1 : Math.max(0, ph.findIndex((p) => p.some((x) => contexts.some((c) => c.step === x.name))));
+  // A step inside a parallel arm (the re-approval arm's Re-approval 1–4) stands in its block's phase.
+  const known = contexts.map((c) => phaseOf(flow, c.step)).filter((k) => k >= 0);
+  const phase = status === "Completed" ? ph.length - 1 : known.length === 0 ? 0 : Math.min(...known);
   return { itemId, status, phase, contexts, fields: d };
 }
 
@@ -360,6 +373,29 @@ function plainValues(want: Record<string, Want>): Record<string, unknown> {
   return Object.fromEntries(Object.entries(want).map(([k, v]) => [k, v !== null && typeof v === "object" && !Array.isArray(v) ? ("$users" in v ? v.$users : "$ref" in v ? v.$ref.key : v.$kfId.key) : v]));
 }
 
+/**
+ * Parents before children by flow order, except where a row points at a row this same write creates later in that
+ * order (an activity's Posting_Set at finance review → the posting set parked in the same write, T3.3): the created row
+ * goes first. A cycle keeps the flow order (the reference then fails plainly, nothing half-sent).
+ */
+function orderByReferences(changes: RowChange[], ids: KfIdMap): RowChange[] {
+  const keyOf = (ch: RowChange) => `${ch.flow}|${ch.key}`;
+  const created = new Set(changes.filter((ch) => ch.kind === "create" && ids.byBusinessId[ch.flow].get(ch.key) === undefined).map(keyOf));
+  const deps = (ch: RowChange): string[] =>
+    Object.values(ch.want).flatMap((v) => (v !== null && typeof v === "object" && !Array.isArray(v) ? ("$ref" in v ? [`${v.$ref.flow}|${v.$ref.key}`] : "$kfId" in v ? [`${v.$kfId.flow}|${v.$kfId.key}`] : []) : [])).filter((k) => created.has(k) && k !== keyOf(ch));
+  const out: RowChange[] = [];
+  const placed = new Set<string>();
+  const left = [...changes];
+  while (left.length > 0) {
+    const i = left.findIndex((ch) => deps(ch).every((d) => placed.has(d)));
+    if (i < 0) return [...out, ...left];
+    const [ch] = left.splice(i, 1) as [RowChange];
+    out.push(ch);
+    placed.add(keyOf(ch));
+  }
+  return out;
+}
+
 // ── the write ───────────────────────────────────────────────────────────────────────────────────────────────────────
 export async function persistChange(deps: WriterDeps, before: World, after: World, touched: CollectionKey[]): Promise<PersistReport> {
   const { transport, ids } = deps;
@@ -368,7 +404,7 @@ export async function persistChange(deps: WriterDeps, before: World, after: Worl
     report.calls++;
     return transport.api(method, path, body);
   };
-  const changes = diffRows(before, after, touched.filter((k) => (COLLECTION_KEYS as readonly string[]).includes(k)), deps.offsetMs);
+  const changes = orderByReferences(diffRows(before, after, touched.filter((k) => (COLLECTION_KEYS as readonly string[]).includes(k)), deps.offsetMs), ids);
   const progress = new Progress();
 
   // ── list values: Kissflow takes a Select or Multiselect value outside its list with 200 and silently clears the field
@@ -411,7 +447,10 @@ export async function persistChange(deps: WriterDeps, before: World, after: Worl
     if (action === "stop" && to < from) {
       // Back to an earlier step: through a GotoTask after the current step when its condition will hold (the principal
       // return, a revision, the finance rework loop), otherwise a send-back.
-      const g = gotoFrom(ch.flow, from, { ...(st?.fields ?? {}), ...plainValues(ch.want) });
+      const values = { ...(st?.fields ?? {}), ...plainValues(ch.want) };
+      // The GotoTask may sit after a later step that will be skipped (the dispute steps loop back after the extra approval).
+      let g = gotoFrom(ch.flow, from, values);
+      for (let k = from + 1; g === null && k < phases(ch.flow).length - 1 && (phases(ch.flow)[k] as StepDef[]).every((x) => !stepRuns(x, values)); k++) g = gotoFrom(ch.flow, k, values);
       if (g !== null && g <= to) loop = { goto: g };
       else action = "sendback";
     }
@@ -663,6 +702,23 @@ export async function persistChange(deps: WriterDeps, before: World, after: Worl
         progress.note(`${ch.label}: ${sentNow.length} field(s) at ${ctx.step}`);
       };
       const open = () => (st as ProcState).contexts;
+      // Inside a parallel block (the finance rework): submit the arms the write closed or moved on, one at a time, until the
+      // open steps are the ones the target names (an arm's next step, e.g. Finance return → Re-approval 2, opens on submit).
+      const desired = ch.target?.steps ?? (ch.target?.step ? [ch.target.step] : []);
+      if (plan.action === "stop" && plan.to === st.phase && desired.length > 0 && open().some((c) => !desired.includes(c.step))) {
+        for (let guard = 0; st.phase === plan.to && st.status === "InProgress" && open().some((c) => !desired.includes(c.step)) && guard < 8; guard++) {
+          const ctx = open().find((c) => !desired.includes(c.step)) as { step: string; aiid: string };
+          await fill(ctx, true);
+          stepName = ctx.step;
+          sentNow = [];
+          await call("POST", `/process/2/{acc}/${P}/${itemId}/${ctx.aiid}/submit`, {});
+          progress.note(`${ch.label} submitted at ${ctx.step}`);
+          report.steps.push(`${ch.label}: ${ctx.step} submitted`);
+          st = await readProcess(ch.flow, itemId);
+        }
+        if (st.status !== "Completed") for (const ctx of open()) await fill(ctx, false);
+        return;
+      }
       if (plan.action === "stay" || (plan.action === "stop" && plan.to === st.phase)) {
         for (const ctx of open()) await fill(ctx, false);
         return;
@@ -783,8 +839,9 @@ export async function persistChange(deps: WriterDeps, before: World, after: Worl
         if (plan?.action === "withdraw" && (text(st.fields._status) ?? "").toLowerCase() !== "withdrawn")
           throw new ServiceError("invalid_state", `Kissflow shows ${ch.label} as ${text(st.fields._status) ?? st.status}, not withdrawn; the screen was not updated.${progress.tail()}`);
         if (plan?.action === "stop" && t !== undefined && t !== null && t.step !== "" && st.status !== "Rejected") {
-          const ok = t.step === "Closed" ? st.status === "Completed" : st.contexts.some((c) => c.step === t.step);
-          if (!ok) throw new ServiceError("invalid_state", `Kissflow shows ${ch.label} at ${stepNow || st.status}, not at ${t.step}; the screen was not updated.`);
+          const want = t.steps ?? [t.step];
+          const ok = t.step === "Closed" ? st.status === "Completed" : want.every((x) => st.contexts.some((c) => c.step === x)) && (t.steps === undefined || st.contexts.every((c) => want.includes(c.step)));
+          if (!ok) throw new ServiceError("invalid_state", `Kissflow shows ${ch.label} at ${st.contexts.map((c) => c.step).join(" and ") || st.status}, not at ${want.join(" and ")}; the screen was not updated.`);
         }
       } else if (fam === "case") {
         got = (await call("GET", `/case/2/{acc}/${FLOWS[ch.flow].id}/${itemId}`)) as Record<string, unknown>;

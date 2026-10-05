@@ -83,6 +83,12 @@ function allSteps(flow: FlowKey): StepDef[][] {
   return (blueprintOf(flow).steps ?? []).map((s) => ("parallel" in s ? s.parallel.flat() : [s]));
 }
 
+/** The arms of a parallel phase (each arm's steps in order), or null when the phase is a single step. */
+export function parallelArms(flow: FlowKey, phase: number): StepDef[][] | null {
+  const raw = blueprintOf(flow).steps?.[phase];
+  return raw !== undefined && "parallel" in raw ? raw.parallel : null;
+}
+
 /** The phase a step stands in (a step inside a parallel arm: the block's phase); "Closed" (a completed item) is the terminal phase. */
 export function phaseOf(flow: FlowKey, step: string): number {
   const ph = allSteps(flow);

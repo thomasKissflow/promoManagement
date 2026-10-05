@@ -392,6 +392,161 @@ export const CONTRACT_STEPS: Step[] = [
   { write: "promotions.advance (to closed)", needs: ["executing"], async run(c) {
     await c.svc.promotions.advance(c.v.p1 as string, "review", human(person(c.w, "trade")));
     await c.svc.promotions.advance(c.v.p1 as string, "closed", human(person(c.w, "trade")));
+  } },
+  // ── Phase 3 (rebase T3.3): A4 walks Phase 2 into execution, then proof, a [TEST] deduction (intake → match → link →
+  // close), finance review with parallel arms and re-approval, posting approval (park / post on the dataforms, a write
+  // there refused, P10), ERP, the principal's routed dispute and acceptance, and review: it ends Completed.
+  { write: "tradeActivities.submitProof", needs: [], async run(c) {
+    const owner = person(c.w, "trade");
+    const a4 = await c.svc.tradeActivities.create(activityPlanFor(c, "Contract Phase 3 activity"), human(owner));
+    c.v.a4 = a4.id;
+    c.items.push({ flow: "promotion", key: a4.id });
+    await c.svc.tradeActivities.submit(a4.id, { byPersonId: owner });
+    await approveThrough(c, a4.id);
+    for (let guard = 0; guard < 6; guard++) {
+      const p = (await c.svc.tradeActivities.get(a4.id)) as TradeActivity;
+      const code = p.tradeActivity.stageCode;
+      const holder = stageAssignees(p, c.svc.debugWorld()).personIds[0] ?? owner;
+      if (code === "ACT.EXEC") break;
+      if (code === "ACT.PRINCIPAL") await c.svc.tradeActivities.principalDecide(a4.id, { byPersonId: holder, decision: "approve" });
+      else if (code === "ACT.APPROVED") await c.svc.tradeActivities.confirm(a4.id, { byPersonId: owner });
+      else if (code === "ACT.ACCEPT") await c.svc.tradeActivities.accept(a4.id, { byPersonId: holder });
+      else if (code === "ACT.READY") await c.svc.tradeActivities.confirmReady(a4.id, { byPersonId: owner });
+      else throw new Error(`${a4.id} stopped at ${code} on its way to execution`);
+    }
+    const line = (await c.svc.promotions.lines(a4.id))[0];
+    if (line === undefined) throw new Error(`${a4.id} has no line`);
+    c.v.a4line = line.id;
+    const p = await c.svc.tradeActivities.submitProof(a4.id, { byPersonId: owner, lines: [{ lineId: line.id, claimAmountGross: 105, customerInvoiceNo: `[TEST]-INV-${c.stamp}`, proofRef: "[TEST] proof.pdf" }] });
+    c.v.a4exec = "1";
+    return `${a4.id} at ${p.tradeActivity.stageCode}: line claim ${p.tradeActivity.finance.claimTotalGross ?? 0} incl. tax saved (the proof gate waits for the start date)`;
+  } },
+  { write: "tradeActivities.markProofOverdue", needs: ["a4exec"], async run(c) {
+    const p = (await c.svc.tradeActivities.get(c.v.a4 as string)) as TradeActivity;
+    const due = p.tradeActivity.proofDueAt ?? addDays(p.end, 5);
+    if (Date.parse(due) >= Date.parse(c.nowIso)) return `skipped: proof on ${p.id} is due ${due.slice(0, 10)}, not overdue (the Deadline Shepherd moves it after that)`;
+    return `now at ${(await c.svc.tradeActivities.markProofOverdue(p.id, { by: { kind: "agent", agent: "deadline_shepherd" } })).tradeActivity.stageCode}`;
+  } },
+  { write: "claims.intakeDeduction", needs: ["a4exec"], async run(c) {
+    const p = (await c.svc.tradeActivities.get(c.v.a4 as string)) as TradeActivity;
+    const line = (await c.svc.promotions.lines(p.id)).find((l) => l.id === c.v.a4line);
+    const d = await c.svc.claims.intakeDeduction({
+      documentNumber: `[TEST]-DED-${c.stamp}`, channel: "manual", partnerId: p.partnerId, principalId: p.principalId, statementAmount: 210, format: "pdf_deduction_note", language: "en", documentName: "[TEST] deduction.pdf",
+      uploadedBy: human(person(c.w, "claims")), intakeConfidence: null, intakeSource: "manual",
+      lines: [{ promotionLineIds: [], mechanicId: line?.mechanicId ?? "mech-price-off", skuId: line?.skuId ?? null, storeIds: [], description: "[TEST] deduction line", retailerRef: `[TEST]-DED-${c.stamp}-1`, periodStart: p.start, periodEnd: p.end, claimedQty: 21, claimedAmount: 210 }]
+    }, human(person(c.w, "claims")));
+    c.v.ded = d.id;
+    c.items.push({ flow: "claim", key: d.id });
+    return `${d.id} at ${d.deduction?.stageCode}`;
+  } },
+  { write: "claims.matchDeduction", needs: ["ded"], async run(c) {
+    const d = await c.svc.claims.matchDeduction(c.v.ded as string, { by: human(person(c.w, "claims")), lines: [{ lineId: `${c.v.ded as string}-L1`, status: "matched", reason: "[TEST] matched by the contract run", promotionLineIds: [c.v.a4line as string] }], proposedActivityId: c.v.a4 as string });
+    return `${d.deduction?.classification}; ${d.deduction?.matchedAmount} matched; now at ${d.deduction?.stageCode}`;
+  } },
+  { write: "claims.linkDeduction", needs: ["ded"], async run(c) {
+    const r = await c.svc.claims.linkDeduction(c.v.ded as string, { by: human(person(c.w, "claims")), activityId: c.v.a4 as string });
+    if (r.mode === "M2") c.v.m2 = "1";
+    else c.v.a4fin = "1";
+    return `${r.mode}: ${r.note}`;
+  } },
+  { write: "claims.applyLink", needs: ["ded"], async run(c) {
+    if (c.v.m2 !== "1") return "skipped: the analyst's session holds the activity's step (M1, one-account), so the link applied at once";
+    await c.svc.claims.applyLink(c.v.ded as string, { byPersonId: (await c.svc.tradeActivities.get(c.v.a4 as string))?.ownerId ?? "" });
+    c.v.a4fin = "1";
+  } },
+  { write: "claims.closeDeduction", needs: ["ded", "a4fin"], async run(c) {
+    // The analyst clears the matched line for posting first (the round settles accepted amounts).
+    await c.svc.claims.decideLine({ lineId: `${c.v.ded as string}-L1`, action: "accept", amount: 210, by: human(person(c.w, "claims")), note: "[TEST] cleared by the contract run" });
+    const r = await c.svc.claims.closeDeduction(c.v.ded as string, { byPersonId: person(c.w, "claims"), note: "[TEST] closed by the contract run" });
+    return `now at ${r.claim.deduction?.stageCode}; ${r.disputes.length} dispute(s)`;
+  } },
+  { write: "tradeActivities.financeDecide", needs: ["a4fin"], async run(c) {
+    const p = await c.svc.tradeActivities.financeDecide(c.v.a4 as string, { by: human(person(c.w, "claims")), decision: ["master_data_correction", "cofunding_change"], comments: "[TEST] co-funding and master data" });
+    c.v.a4arms = "1";
+    return `open in parallel: ${(p.tradeActivity.finance.openArms ?? []).join(" + ")}`;
+  } },
+  { write: "tradeActivities.financeReturn", needs: ["a4arms"], async run(c) {
+    const p = await c.svc.tradeActivities.financeReturn(c.v.a4 as string, { byPersonId: (await c.svc.tradeActivities.get(c.v.a4 as string))?.ownerId ?? "", cofundingPct: 50, note: "[TEST] co-funding 50%" });
+    return `R3 ${p.tradeActivity.finance.reapprovalR3Required ? "yes" : "no"}, R4 ${p.tradeActivity.finance.reapprovalR4Required ? "yes" : "no"}; open: ${(p.tradeActivity.finance.openArms ?? []).join(" + ")}`;
+  } },
+  { write: "tradeActivities.reapprove", needs: ["a4arms"], async run(c) {
+    const done: string[] = [];
+    for (let guard = 0; guard < 4; guard++) {
+      const p = (await c.svc.tradeActivities.get(c.v.a4 as string)) as TradeActivity;
+      const arm = (p.tradeActivity.finance.openArms ?? []).find((a) => /^ACT\.R\d$/.test(a));
+      if (arm === undefined) break;
+      const level = Number(arm.slice(-1));
+      const w = c.svc.debugWorld();
+      const who = p.tradeActivity.levels[level - 1]?.approverIds.find((x) => verifyApproval({ ...p, tradeActivity: { ...p.tradeActivity, cofundingPct: p.tradeActivity.cofundingInitial, stageCode: `ACT.L${level}` as ActivityStageCode } }, w, x).allowed);
+      if (who === undefined) throw new Error(`nobody may re-approve level ${level}`);
+      await c.svc.tradeActivities.reapprove(p.id, { byPersonId: who, note: "[TEST] re-approved by the contract run" });
+      done.push(arm);
+    }
+    return done.length === 0 ? "skipped: no level of record re-approves (the arm closed at Finance return)" : `re-approved ${done.join(", ")}`;
+  } },
+  { write: "tradeActivities.reworkMasterData", needs: ["a4arms"], async run(c) {
+    const p = await c.svc.tradeActivities.reworkMasterData(c.v.a4 as string, { byPersonId: (await c.svc.tradeActivities.get(c.v.a4 as string))?.ownerId ?? "", note: "[TEST] checked" });
+    return `now at ${p.tradeActivity.stageCode}`;
+  } },
+  { write: "tradeActivities.reworkProof", needs: ["a4arms"], async run(c) {
+    const at = await codeOf(c, c.v.a4 as string);
+    if (at !== "ACT.FIN") return `skipped: ${c.v.a4 as string} is at ${at ?? "?"}`;
+    await c.svc.tradeActivities.financeDecide(c.v.a4 as string, { by: human(person(c.w, "claims")), decision: ["insufficient_proof", "send_to_posting"], comments: "[TEST] one more proof" });
+    const p = await c.svc.tradeActivities.reworkProof(c.v.a4 as string, { byPersonId: (await c.svc.tradeActivities.get(c.v.a4 as string))?.ownerId ?? "", note: "[TEST] proof attached" });
+    if (p.tradeActivity.stageCode === "ACT.POST_APPR") c.v.a4post = "1";
+    return `now at ${p.tradeActivity.stageCode}; posting set ${p.tradeActivity.finance.postingSetId ?? "none"}`;
+  } },
+  // P10 at posting approval: every section is read-only; the raw assignee route must answer 400 050313 naming the field.
+  { write: "tradeActivities.parkPosting (P10 at posting approval)", needs: ["a4post"], async run(c) {
+    const ids = c.svc.connection().hydrated.ids;
+    const itemId = ids.byBusinessId.promotion.get(c.v.a4 as string) as string;
+    const aiid = ids.activityInstance.get(itemId) as string;
+    const answer = await c.svc.connection().transport.api("POST", `/process/2/{acc}/${FLOWS.promotion.id}/${itemId}/${aiid}`, { Finance_Comments: "[TEST] P10 write at posting approval" }).then(() => "accepted", (e: unknown) => (e instanceof Error ? e.message : String(e)));
+    if (!/050313|PermissionDeniedToUpdate/.test(answer) || !/Finance_Comments/.test(answer)) throw new Error(`Kissflow did not refuse Finance_Comments at posting approval: ${answer}`);
+    return `refused at ACT.POST_APPR: ${answer.slice(0, 120)}`;
+  } },
+  { write: "tradeActivities.parkPosting", needs: ["a4post"], async run(c) {
+    const before = (await c.svc.settlements.list()).length;
+    await c.svc.tradeActivities.parkPosting(c.v.a4 as string, { by: human(person(c.w, "finance")) });
+    if ((await c.svc.settlements.list()).length !== before) throw new Error("a repeated park created another posting set");
+    return "repeat: the same key and simulated numbers, nothing parked again";
+  } },
+  { write: "tradeActivities.approvePosting", needs: ["a4post"], async run(c) {
+    const p = await c.svc.tradeActivities.approvePosting(c.v.a4 as string, { by: human(person(c.w, "finance")), note: "[TEST] posted by the contract run" });
+    c.v.a4erp = "1";
+    return `${p.tradeActivity.finance.erpStatus ?? ""}; now at ${p.tradeActivity.stageCode}`;
+  } },
+  { write: "tradeActivities.completeErp", needs: ["a4erp"], async run(c) {
+    const p = await c.svc.tradeActivities.completeErp(c.v.a4 as string, { by: human(person(c.w, "finance")) });
+    if (p.tradeActivity.stageCode === "ACT.P_ACCEPT") c.v.a4acc = "1";
+    return `now at ${p.tradeActivity.stageCode}`;
+  } },
+  { write: "tradeActivities.principalDispute", needs: ["a4acc"], async run(c) {
+    const p = (await c.svc.tradeActivities.get(c.v.a4 as string)) as TradeActivity;
+    const contact = stageAssignees(p, c.svc.debugWorld()).personIds[0] ?? "";
+    c.v.a4contact = contact;
+    const d = await c.svc.tradeActivities.principalDispute(p.id, { byPersonId: contact, reason: "duplicate", note: "[TEST] disputed by the contract run" });
+    return `routed to ${d.tradeActivity.stageCode}`;
+  } },
+  { write: "tradeActivities.disputeRespond", needs: ["a4acc"], async run(c) {
+    const done: string[] = [];
+    for (let guard = 0; guard < 3; guard++) {
+      const p = (await c.svc.tradeActivities.get(c.v.a4 as string)) as TradeActivity;
+      if (!p.tradeActivity.stageCode.startsWith("ACT.P_DISPUTE")) break;
+      const who = stageAssignees(p, c.svc.debugWorld()).personIds[0] ?? "";
+      done.push(p.tradeActivity.stageCode);
+      await c.svc.tradeActivities.disputeRespond(p.id, { byPersonId: who, response: "[TEST] dispute settled" });
+    }
+    return `settled at ${done.join(", ")}; back at ${(await codeOf(c, c.v.a4 as string)) ?? "?"}`;
+  } },
+  { write: "tradeActivities.principalAccept", needs: ["a4acc"], async run(c) {
+    const p = await c.svc.tradeActivities.principalAccept(c.v.a4 as string, { byPersonId: c.v.a4contact as string });
+    return `now at ${p.tradeActivity.stageCode}`;
+  } },
+  { write: "tradeActivities.closeReview", needs: ["a4erp"], async run(c) {
+    const p = (await c.svc.tradeActivities.get(c.v.a4 as string)) as TradeActivity;
+    if (p.tradeActivity.stageCode !== "ACT.REVIEW") return `skipped: ${p.id} is at ${p.tradeActivity.stageCode}`;
+    return `now at ${(await c.svc.tradeActivities.closeReview(p.id, { byPersonId: p.ownerId, note: "[TEST] review closed by the contract run" })).tradeActivity.stageCode}`;
   } }
 ];
 
@@ -477,13 +632,14 @@ export async function runContract(transport: KfTransport, opts: { offsetMs: numb
   }
   // The app's own read must not see the run.
   const fresh = await hydrate(transport, { offsetMs: opts.offsetMs, cache: noSeriesCache });
-  const ours = new Set([c.v.p1, c.v.p2, c.v.p3, c.v.a1, c.v.a2, c.v.a3, c.v.claim, c.v.pack, c.v.er, c.v.dsp, c.v.sc].filter((x): x is string => x !== undefined));
+  const ours = new Set([c.v.p1, c.v.p2, c.v.p3, c.v.a1, c.v.a2, c.v.a3, c.v.a4, c.v.claim, c.v.ded, c.v.pack, c.v.er, c.v.dsp, c.v.sc].filter((x): x is string => x !== undefined));
   const leaked = [
     ...fresh.world.promotions.filter((p) => ours.has(p.id)).map((p) => p.id),
     ...fresh.world.claims.filter((x) => ours.has(x.id)).map((x) => x.id),
     ...fresh.world.claimPacks.filter((x) => ours.has(x.id)).map((x) => x.id),
     ...fresh.world.envelopeRequests.filter((x) => ours.has(x.id)).map((x) => x.id),
     ...fresh.world.disputes.filter((x) => ours.has(x.id)).map((x) => x.id),
+    ...fresh.world.settlements.filter((x) => x.postingSet !== undefined && ours.has(x.postingSet.activityId)).map((x) => x.id),
     ...fresh.world.scorecards.filter((x) => ours.has(x.id)).map((x) => x.id),
     ...fresh.world.activity.filter((a) => a.summary.includes("[TEST]")).map((a) => a.id),
     ...fresh.world.legalEntities.filter((x) => x.id === c.v.le || x.name.includes("[TEST]")).map((x) => x.id),

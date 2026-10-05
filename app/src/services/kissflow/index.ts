@@ -13,6 +13,7 @@ import { mastersWrites } from "../demo/writes-masters";
 import { executionWrites } from "../demo/writes-field";
 import { claimPackWrites, claimWrites, disputeWrites, settlementWrites } from "../demo/writes-money";
 import { tradeActivityWrites } from "../demo/writes-activity";
+import { deductionWrites } from "../demo/writes-deduction";
 import { envelopeWrites, promotionWrites } from "../demo/writes-plan";
 import { activityReads, agentReads, claimPackReads, claimReads, configReads, disputeReads, envelopeReads, executionReads, learningReads, mastersReads, performanceReads, promotionReads, settlementReads, tradeActivityReads } from "../reads";
 import { summarize } from "../summary";
@@ -23,14 +24,18 @@ import { persistChange, type PersistReport } from "./writer";
 export type { Hydrated, HydrateProgress } from "./hydrate";
 export type { KfTransport, TransportStatus } from "./transport";
 
-/** Every write in the contract, by API (64): each is saved to Kissflow by writer.ts. */
+/** Every write in the contract, by API (83): each is saved to Kissflow by writer.ts. */
 export const WRITE_METHODS = {
   masters: ["update"],
   envelopes: ["createRequest", "submitRequest", "decideRequest"],
   promotions: ["createDraft", "updateDraft", "submit", "setHold", "approveFunds", "approveAuthority", "sendBack", "reject", "advance"],
-  tradeActivities: ["create", "update", "submit", "approve", "sendBack", "escalate", "principalDecide", "confirm", "hold", "resume", "accept", "confirmReady", "withdraw", "retire"],
+  tradeActivities: [
+    "create", "update", "submit", "approve", "sendBack", "escalate", "principalDecide", "confirm", "hold", "resume", "accept", "confirmReady", "withdraw", "retire",
+    "submitProof", "markProofOverdue", "financeDecide", "reworkProof", "reworkMasterData", "financeReturn", "reapprove", "parkPosting", "approvePosting", "completeErp", "principalAccept",
+    "principalDispute", "disputeRespond", "closeReview"
+  ],
   execution: ["generateTerms", "sendTerms", "acceptTerms", "confirmReadiness", "recordReceipt", "scheduleVisit", "recordVisit", "logUpdate", "nudgeVisit", "addEvidence", "overrideVerdict"],
-  claims: ["ingestDocument", "recordMatch", "decideLine"],
+  claims: ["ingestDocument", "recordMatch", "decideLine", "intakeDeduction", "matchDeduction", "closeDeduction", "linkDeduction", "applyLink"],
   disputes: ["move", "respond", "attachLetter", "resolve"],
   settlements: ["approve", "markPosted", "reverse"],
   claimPacks: ["draft", "submit", "confirm", "dispute", "recordPayment"],
@@ -152,7 +157,7 @@ export function createKissflowServices(opts: {
     tradeActivities: { ...tradeActivityReads(store), ...tradeActivityWrites(store) },
     execution: { ...executionReads(store), ...executionWrites(store) },
     performance: performanceReads(store),
-    claims: { ...claimReads(store), ...claimWrites(store) },
+    claims: { ...claimReads(store), ...claimWrites(store), ...deductionWrites(store) },
     disputes: { ...disputeReads(store), ...disputeWrites(store) },
     settlements: { ...settlementReads(store), ...settlementWrites(store) },
     claimPacks: { ...claimPackReads(store), ...claimPackWrites(store) },

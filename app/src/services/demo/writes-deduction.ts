@@ -1,0 +1,299 @@
+// PG Deduction writes (rebase design v2 §2.7, D53, D58, D63, D30, D36; checklist T3.3-07 … T3.3-09): intake from a
+// statement, a portal claim, email or WhatsApp (simulated) or by hand; matching (line statuses, amounts,
+// classification, the proposed link); close of the remainder with a dispute (charge-back and write-off are Phase 4);
+// and the link that moves an activity to finance review. Shared by the demo store and the Kissflow store. The deduction
+// hangs off the legacy claim (D74); the Kissflow writer walks the PG Deduction graph to its stage code.
+import {
+  claimFeedsActivity, classifyDeduction, cofundingInitialOnEntry, customerDisputeRouting, deductionLinkPatch, enterStage, linkRefusal, stageAssignees, undecidedAmount
+} from "@/domain/engines";
+import { settingValue } from "@/domain/engines/settings";
+import {
+  DEDUCTION_LABELS, type Actor, type Claim, type ClaimLine, type DeductionStageCode, type Dispute, type DisputeReason, type Person, type TradeActivity, type World
+} from "@/domain/types";
+import { formatAed } from "@/lib/format";
+import { addDays } from "@/lib/time";
+import type { ClaimsApi } from "../contracts";
+import { copyOf, human, invalid, log, must, mustIso, mustSlaDays, nextNumber, refuse, roundMoney } from "./support";
+import type { WriteStore } from "./store";
+
+type DeductionWrites = Pick<ClaimsApi, "intakeDeduction" | "matchDeduction" | "closeDeduction" | "linkDeduction" | "applyLink">;
+
+const nameOf = (w: World, id: string): string => w.people.find((x) => x.id === id)?.name ?? id;
+const agentName = (agent: string): string => agent.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+const actorName = (w: World, a: Actor): string => (a.kind === "human" ? nameOf(w, a.personId) : agentName(a.agent));
+const text = (v: string | null | undefined): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
+const stageLabel = (w: World, code: string): string => w.stageMap.find((r) => r.stageCode === code)?.label ?? code;
+const LEGACY_CHANNEL: Record<string, Claim["channel"]> = { statement: "partner_upload", portal_claim: "partner_upload", email: "email_inbox", whatsapp: "whatsapp_inbox", manual: "partner_upload" };
+/** F7: say who read the document, honestly: AI only where the model read it. */
+const READ_BY: Record<Claim["intakeSource"], string> = { ai: "read by Claim Intake (AI + rules)", kissflow_native: "read by Kissflow's own document reader (rules)", manual: "typed by hand" };
+/** The note a link applied in the one-account demo carries (D30). */
+export const M1_SAME_SESSION = "applied now because you are also the current assignee";
+
+export function deductionWrites(s: WriteStore): DeductionWrites {
+  const findDeduction = (w: World, id: string): Claim & { deduction: NonNullable<Claim["deduction"]> } => {
+    const c = must(w.claims.find((x) => x.id === id), `Deduction ${id}`);
+    if (c.deduction === undefined) refuse(`${id} is a claim from before the rebase: it has no deduction fields.`);
+    if (c.status === "void") refuse(`${id} is void.`);
+    return c as Claim & { deduction: NonNullable<Claim["deduction"]> };
+  };
+  const mustAnalyst = (w: World, personId: string, what: string): Person => {
+    const p = must(w.people.find((x) => x.id === personId), `Person ${personId}`);
+    if (p.role !== "claims") refuse(`${p.name} is not a Claims Analyst: ${what} is the Claims Analyst's step.`);
+    return p;
+  };
+  const moveDeduction = (c: Claim & { deduction: NonNullable<Claim["deduction"]> }, code: DeductionStageCode) => {
+    c.deduction.stageCode = code;
+    c.deduction.stageEnteredAt = s.nowIso();
+  };
+  /** The amounts and classification the line statuses give (D58): Unmatched_Amount = statement − matched − duplicate, never negative. */
+  const recount = (w: World, c: Claim & { deduction: NonNullable<Claim["deduction"]> }) => {
+    const lines = w.claimLines.filter((l) => l.claimId === c.id);
+    const of = (st: string) => roundMoney(lines.filter((l) => (l.match?.matchStatus ?? "unmatched") === st).reduce((a, l) => a + l.claimedAmount, 0));
+    const matched = of("matched");
+    const duplicate = of("duplicate");
+    const unmatched = Math.max(0, roundMoney(c.deduction.statementAmount - matched - duplicate));
+    Object.assign(c.deduction, { matchedAmount: matched, duplicateAmount: duplicate, unmatchedAmount: unmatched, classification: classifyDeduction({ matched, unmatched }) });
+  };
+
+  /** Applies the link (D63): the activity's Deduction Link section and cumulative line claims; it lands at finance review. */
+  const apply = (w: World, c: Claim & { deduction: NonNullable<Claim["deduction"]> }, a: TradeActivity, byPersonId: string): string => {
+    const now = s.nowIso();
+    const d = c.deduction;
+    d.linkedActivityIds = [...new Set([...d.linkedActivityIds, a.id])];
+    Object.assign(d, { linkedAt: now, linkStatus: "applied", linkedById: byPersonId, pendingLink: null });
+    c.promotionId = a.id;
+    for (const l of w.claimLines.filter((x) => x.claimId === c.id && x.match?.matchStatus === "matched")) l.promotionId = a.id;
+    const activityLines = w.promotionLines.filter((l) => l.promotionId === a.id);
+    const matchedLines = w.claimLines.filter((l) => {
+      const claim = w.claims.find((x) => x.id === l.claimId);
+      return claim !== undefined && claimFeedsActivity(claim, a.id) && (l.match === undefined ? l.promotionLineIds.length > 0 : l.match.matchStatus === "matched");
+    });
+    const patch = deductionLinkPatch({ activity: a, activityLines, deduction: { id: c.id, statementReference: d.statementReference, statementAmount: d.statementAmount, documentName: d.claimDocument.documentName }, matchedLines });
+    const ta = a.tradeActivity;
+    const wasAt = ta.stageCode;
+    // At finance review a further deduction only adds its lines (D63): the deduction that moved the activity stays.
+    ta.deduction = wasAt === "ACT.FIN" && ta.deduction.deductionId !== null ? { ...ta.deduction, deductionClaimAmount: patch.deduction.deductionClaimAmount } : patch.deduction;
+    for (const l of activityLines) {
+      const claim = patch.lineClaims[l.id];
+      if (claim !== undefined && l.tradeLine !== undefined) l.tradeLine.claim = { ...claim, proofStatus: l.tradeLine.claim.proofStatus === "verified" ? "verified" : claim.proofStatus };
+    }
+    Object.assign(ta.finance, { claimTotalGross: patch.totals.gross, claimBase: patch.totals.base, claimTax: patch.totals.tax });
+    if (wasAt !== "ACT.FIN") {
+      ta.cofundingInitial = cofundingInitialOnEntry(ta);
+      enterStage(a, "ACT.FIN", now, settingValue(w.policySettings, "proof.graceDays"));
+      ta.finance.openArms = [];
+    }
+    return wasAt === "ACT.FIN" ? `${a.name} is at finance review already: its lines now carry ${formatAed(patch.totals.gross)}` : `${a.name} moved from ${stageLabel(w, wasAt)} to ${stageLabel(w, "ACT.FIN")} with ${formatAed(patch.totals.gross)} claimed`;
+  };
+  /** The checks every link runs (D63, decision 28), before M1, M2 or a proposal. */
+  const checkLink = (w: World, c: Claim & { deduction: NonNullable<Claim["deduction"]> }, activityId: string): TradeActivity => {
+    if (c.deduction.stageCode !== "DED.MATCH") refuse(`${c.id} is at ${stageLabel(w, c.deduction.stageCode)}: a link is recorded at matching.`);
+    const a = must(w.promotions.find((p) => p.id === activityId), `Activity ${activityId}`);
+    if (a.tradeActivity === undefined) refuse(`${a.name} is a record from before the rebase: a deduction links to a trade activity.`);
+    const act = a as TradeActivity;
+    const refusal = linkRefusal(act);
+    if (refusal !== null) refuse(`${c.id} cannot link to ${act.name}: ${refusal}${refusal === "activity past finance review" ? "; its lines read Unmatched and the remainder is disputed (D63)" : ""}.`);
+    if (c.deduction.linkedActivityIds.includes(act.id)) refuse(`${c.id} is already linked to ${act.name}.`);
+    const own = new Set(w.promotionLines.filter((l) => l.promotionId === act.id).map((l) => l.id));
+    const matched = w.claimLines.filter((l) => l.claimId === c.id && l.match?.matchStatus === "matched");
+    if (matched.length === 0) refuse(`${c.id} has no matched line: match it before linking.`);
+    const foreign = matched.filter((l) => l.promotionLineIds.length === 0 || l.promotionLineIds.some((x) => !own.has(x)));
+    if (foreign.length > 0) refuse(`${foreign.map((l) => l.id).join(", ")} ${foreign.length === 1 ? "is" : "are"} matched to lines of another activity, not ${act.name}.`);
+    if (act.tradeActivity.deduction.claimSource === "execution") {
+      const lines = w.promotionLines.filter((l) => own.has(l.id) && (l.tradeLine?.claim.claimAmountGross ?? 0) > 0);
+      for (const m of matched) {
+        const hit = lines.find((l) => (l.tradeLine?.claim.customerInvoiceNo ?? "").split(",").map((x) => x.trim()).includes(m.retailerRef));
+        if (hit !== undefined) refuse(`Already claimed through execution: invoice no. ${m.retailerRef} is on ${hit.id} of ${act.name}. Settle the existing claim or dispute the difference (decision 28).`);
+      }
+    }
+    return act;
+  };
+
+  return {
+    intakeDeduction: async (input, by) =>
+      s.write(["claims", "claimLines"], (w) => {
+        const id = text(input.documentNumber) ?? invalid("Give the document number: it becomes the deduction id.");
+        if (w.claims.some((c) => c.id === id)) invalid(`${id} has already been read.`);
+        if (!(input.channel in DEDUCTION_LABELS.channel)) invalid(`${String(input.channel)} is not an intake channel.`);
+        const account = text(input.settlementAccount);
+        let partnerId = text(input.partnerId);
+        if (partnerId === null && account !== null) partnerId = w.retailPartners.find((r) => r.settlementAccount === account)?.id ?? invalid(`No customer account has the settlement account ${account}.`);
+        if (partnerId === null) invalid("A deduction needs a customer account or a settlement account.");
+        const partner = must(w.retailPartners.find((r) => r.id === partnerId), `Customer account ${partnerId}`);
+        must(w.principals.find((p) => p.id === input.principalId), `Principal ${input.principalId}`);
+        if (!(input.statementAmount > 0)) invalid("The deduction amount must be more than zero.");
+        if (input.lines.length === 0) invalid("The document has no lines.");
+        if (input.statementDate !== undefined && input.statementDate !== null) mustIso(input.statementDate, "statement date");
+        input.lines.forEach((l, i) => (mustIso(l.periodStart, `line ${i + 1} period start`), mustIso(l.periodEnd, `line ${i + 1} period end`)));
+        // D36: a portal claim is the Retail Partner's own upload; Claim Intake reads it in the analyst's session.
+        const up = input.uploadedBy;
+        if (input.channel === "portal_claim") {
+          const uploader = up.kind === "human" ? w.people.find((x) => x.id === up.personId) : undefined;
+          if (uploader === undefined || uploader.role !== "retail" || uploader.orgId !== partner.id) invalid(`A portal claim is uploaded by ${partner.name}'s own Retail Partner login.`);
+        }
+        if (by.kind === "human") mustAnalyst(w, by.personId, "intake");
+        else if (by.agent !== "claim_intake") refuse(`The ${agentName(by.agent)} does not read deductions; Claim Intake does.`);
+        const now = s.nowIso();
+        const claim: Claim = {
+          id, partnerId: partner.id, principalId: input.principalId, promotionId: null, format: input.format, language: input.language, channel: LEGACY_CHANNEL[input.channel] ?? "partner_upload",
+          sourceDocumentName: input.documentName, receivedAt: now, documentTotal: roundMoney(input.statementAmount), intakeConfidence: input.intakeConfidence, intakeSource: input.intakeSource, status: "open",
+          deduction: {
+            stageCode: "DED.INTAKE", stageEnteredAt: now, channel: input.channel, channelNote: text(input.channelNote), settlementAccount: account ?? partner.settlementAccount ?? null,
+            statementReference: text(input.statementReference) ?? id, statementAmount: roundMoney(input.statementAmount), statementDate: input.statementDate ?? now, description: text(input.description),
+            suspectedSalesUnitIds: [], claimDocument: { id: `CD-${id}`, channel: input.channel, documentName: input.documentName, receivedAt: now, uploadedBy: up },
+            supportingDocumentRef: text(input.supportingDocumentRef), matchedAmount: 0, duplicateAmount: 0, unmatchedAmount: roundMoney(input.statementAmount), claimedAmount: 0, claimerIds: [],
+            forceSubmitted: false, claimRoute: null, classification: null, closeOutcome: null, linkedActivityIds: [], linkedAt: null, proposedActivityId: null, preRebase: false
+          }
+        };
+        const lines: ClaimLine[] = input.lines.map((l, i) => {
+          const { brandId, ...rest } = l;
+          return {
+            ...rest, id: `${id}-L${i + 1}`, claimId: id, lineNo: i + 1, promotionId: null, acceptedAmount: 0, disputedAmount: 0, recoveredAmount: 0, writtenOffAmount: 0,
+            match: { matchStatus: "unmatched", matchReason: "Not matched yet.", duplicateOfLineId: null, invoiceNo: l.retailerRef, brandId: brandId ?? null, decidedBy: null, decidedAt: null }
+          };
+        });
+        w.claims.push(claim);
+        w.claimLines.push(...lines);
+        const via = input.channel === "portal_claim" ? `, uploaded by ${actorName(w, up)} on the portal` : "";
+        log(w, now, by, "deduction.received", { kind: "claim", id }, `Read ${id} (${DEDUCTION_LABELS.channel[input.channel]}${via}) into ${lines.length} lines for ${formatAed(claim.documentTotal)}: ${READ_BY[input.intakeSource]}${input.intakeConfidence === null ? "" : `, confidence ${input.intakeConfidence.toFixed(2)}`}`);
+        return copyOf(claim);
+      }),
+
+    matchDeduction: async (id, input) =>
+      s.write(["claims", "claimLines"], (w) => {
+        const c = findDeduction(w, id);
+        const code = c.deduction.stageCode;
+        if (code !== "DED.INTAKE" && code !== "DED.MATCH") refuse(`${id} is at ${stageLabel(w, code)}: lines are matched at intake or matching.`);
+        const by = input.by;
+        if (by.kind === "human") mustAnalyst(w, by.personId, "matching");
+        else if (by.agent !== "claim_intake" && by.agent !== "exception_worker" && by.agent !== "straight_through_settler") refuse(`The ${agentName(by.agent)} does not match deductions.`);
+        if (input.lines.length === 0) invalid("Give at least one line's match.");
+        const seen = new Set<string>();
+        for (const m of input.lines) {
+          if (seen.has(m.lineId)) invalid(`${m.lineId} appears twice.`);
+          seen.add(m.lineId);
+          const line = must(w.claimLines.find((l) => l.id === m.lineId && l.claimId === id), `Line ${m.lineId} of ${id}`);
+          if (!["matched", "duplicate", "unmatched"].includes(m.status)) invalid(`${String(m.status)} is not a match status (Matched, Duplicate or Unmatched).`);
+          const reason = text(m.reason) ?? invalid(`Say why ${m.lineId} is ${m.status}.`);
+          const dupOf = text(m.duplicateOfLineId);
+          if (m.status === "duplicate") {
+            if (dupOf === null) invalid(`A duplicate names the earlier line it repeats (${m.lineId}).`);
+            const earlier = must(w.claimLines.find((l) => l.id === dupOf), `Line ${dupOf}`);
+            if (earlier.claimId === id) invalid(`${m.lineId} cannot repeat a line of its own deduction.`);
+          }
+          const lineIds = m.promotionLineIds ?? line.promotionLineIds;
+          if (m.status === "matched") {
+            if (lineIds.length === 0) invalid(`A matched line names the activity lines it claims against (${m.lineId}).`);
+            const targets = lineIds.map((x) => must(w.promotionLines.find((l) => l.id === x), `Activity line ${x}`));
+            if (new Set(targets.map((t) => t.promotionId)).size > 1) invalid(`${m.lineId} is matched to lines of more than one activity.`);
+          }
+          line.promotionLineIds = m.status === "matched" ? [...lineIds] : line.promotionLineIds;
+          line.match = { ...(line.match ?? { invoiceNo: line.retailerRef, brandId: null, decidedBy: null, decidedAt: null }), matchStatus: m.status, matchReason: reason, duplicateOfLineId: m.status === "duplicate" ? dupOf : null };
+        }
+        recount(w, c);
+        const proposed = text(input.proposedActivityId);
+        if (proposed !== null) {
+          const a = must(w.promotions.find((p) => p.id === proposed), `Activity ${proposed}`);
+          if (a.tradeActivity === undefined) invalid(`${a.name} is not a trade activity.`);
+          Object.assign(c.deduction, { proposedActivityId: proposed, linkStatus: c.deduction.linkStatus === "applied" ? "applied" : "proposed", linkedById: by.kind === "human" ? by.personId : (c.deduction.linkedById ?? null) });
+        }
+        c.deduction.matchNote = text(input.note) ?? c.deduction.matchNote ?? null;
+        if (code === "DED.INTAKE") moveDeduction(c, "DED.MATCH");
+        const d = c.deduction;
+        log(w, s.nowIso(), by, "deduction.matched", { kind: "claim", id },
+          `Matched ${id}: ${formatAed(d.matchedAmount)} matched, ${formatAed(d.duplicateAmount)} duplicate, ${formatAed(d.unmatchedAmount)} unmatched (${DEDUCTION_LABELS.classification[d.classification ?? "unmatched"]})${proposed === null ? "" : `; proposed link to ${proposed}`}`, text(input.note));
+        return copyOf(c);
+      }),
+
+    closeDeduction: async (id, input) =>
+      s.write(["claims", "claimLines", "disputes"], (w) => {
+        const c = findDeduction(w, id);
+        const code = c.deduction.stageCode;
+        if (code !== "DED.MATCH" && code !== "DED.CLOSE") refuse(`${id} is at ${stageLabel(w, code)}: it is closed from matching or close.`);
+        mustAnalyst(w, input.byPersonId, "close");
+        if (input.outcome === "charge_back" || input.outcome === "write_off") refuse(`${DEDUCTION_LABELS.closeOutcome[input.outcome]} closes a deduction in Phase 4; in Phase 3 the remainder is disputed.`);
+        recount(w, c);
+        const d = c.deduction;
+        const remainder = d.unmatchedAmount > 0 || d.duplicateAmount > 0;
+        const now = s.nowIso();
+        const opened: Dispute[] = [];
+        if (remainder) {
+          if (input.outcome !== "dispute") invalid(`${id} has ${formatAed(roundMoney(d.unmatchedAmount + d.duplicateAmount))} left (unmatched or duplicate): close it with a dispute.`);
+          if (input.slaDays !== undefined) mustSlaDays(input.slaDays);
+          const activity = (w.promotions.find((p) => p.id === (d.linkedActivityIds[0] ?? d.proposedActivityId)) as TradeActivity | undefined) ?? null;
+          for (const l of w.claimLines.filter((x) => x.claimId === id && (x.match?.matchStatus === "duplicate" || x.match?.matchStatus === "unmatched"))) {
+            const amount = undecidedAmount(l);
+            if (!(amount > 0)) continue;
+            const reason: DisputeReason = l.match?.matchStatus === "duplicate" ? "duplicate" : "not_in_plan";
+            const dispute: Dispute = {
+              id: nextNumber(w.disputes.map((x) => x.id), `DSP-${now.slice(0, 4)}-`, 3), claimId: id, claimLineId: l.id, claimPackId: null, partnerId: c.partnerId, principalId: null, amount, storeIds: l.storeIds,
+              reason, status: "raised", raisedBy: human(input.byPersonId), raisedAt: now, slaDueAt: now, letterId: text(input.letterId),
+              thread: [{ at: now, actor: human(input.byPersonId), body: text(input.note) ?? `Closing ${id}: ${l.match?.matchReason ?? "remainder disputed"}`, evidenceId: null }], outcome: null, resolvedAt: null
+            };
+            const route = customerDisputeRouting(dispute, w.disputeRoutes, activity !== null && activity.tradeActivity !== undefined ? activity : null, w, now);
+            if (route !== null) dispute.route = route;
+            // The SLA is the route's (D59) unless the analyst set one.
+            dispute.slaDueAt = addDays(now, input.slaDays ?? route?.slaDays ?? 10);
+            l.disputedAmount = roundMoney(l.disputedAmount + amount);
+            w.disputes.push(dispute);
+            opened.push(dispute);
+          }
+          if (text(input.letterId) !== null) must(w.aiOutputs.find((o) => o.id === input.letterId), `AI output ${input.letterId}`);
+          d.closeOutcome = "dispute";
+        }
+        Object.assign(d, { closeNote: text(input.note), closedAt: now });
+        moveDeduction(c, "DED.DONE");
+        log(w, now, human(input.byPersonId), "deduction.closed", { kind: "claim", id },
+          remainder ? `Closed ${id} with a dispute: ${opened.length === 0 ? "the remainder was already disputed" : opened.map((x) => `${x.id} ${formatAed(x.amount)} (${x.route?.ownerNote ?? "Claims Analyst"})`).join("; ")}` : `Closed ${id}: every line matched, nothing left to dispute`, text(input.note));
+        return { claim: copyOf(c), disputes: opened.map(copyOf) };
+      }),
+
+    linkDeduction: async (id, input) =>
+      s.write(["claims", "claimLines", "promotions", "promotionLines", "notificationLog"], (w) => {
+        const c = findDeduction(w, id);
+        const a = checkLink(w, c, input.activityId);
+        const by = input.by;
+        const now = s.nowIso();
+        // The Exception Queue Worker proposes links; it never applies them (D55).
+        if (by.kind === "agent") {
+          if (by.agent !== "exception_worker" && by.agent !== "claim_intake") refuse(`The ${agentName(by.agent)} does not link deductions.`);
+          Object.assign(c.deduction, { proposedActivityId: a.id, linkStatus: "proposed" });
+          const note = `Proposed: ${a.name} (the Claims Analyst applies it)`;
+          log(w, now, by, "deduction.link_proposed", { kind: "claim", id }, `${agentName(by.agent)} proposed linking ${id} to ${a.name}`);
+          return { claim: copyOf(c), activity: copyOf(a), mode: "proposed" as const, note };
+        }
+        mustAnalyst(w, by.personId, "the link");
+        const holders = stageAssignees(a, w).personIds;
+        const kfUser = (pid: string) => w.people.find((x) => x.id === pid)?.kissflowUserId ?? null;
+        const holds = holders.includes(by.personId);
+        // D30: persons without a Kissflow user of their own act as the one session user; then the analyst's session holds the step too.
+        const sameSession = !holds && holders.some((h) => kfUser(h) === kfUser(by.personId));
+        if (holds || sameSession) {
+          const moved = apply(w, c, a, by.personId);
+          const note = holds ? "Applied now: you hold the activity's step." : `Link ${M1_SAME_SESSION} (one-account demo, D30).`;
+          c.deduction.matchNote = sameSession ? `Link applied (M1, ${M1_SAME_SESSION}).` : c.deduction.matchNote ?? null;
+          log(w, now, human(by.personId), "deduction.linked", { kind: "claim", id }, `Linked ${id} to ${a.id}: ${moved}`, note);
+          return { claim: copyOf(c), activity: copyOf(w.promotions.find((p) => p.id === a.id) as TradeActivity), mode: "M1" as const, note };
+        }
+        // M2: the analyst does not hold the activity's step; the intent waits on the deduction for the assignee's next action.
+        const label = holders.map((h) => nameOf(w, h)).join(", ") || "nobody yet";
+        Object.assign(c.deduction, { pendingLink: { activityId: a.id, requestedById: by.personId, requestedAt: now }, linkStatus: "proposed", linkedById: by.personId, matchNote: `Link to ${a.id} requested by ${nameOf(w, by.personId)}; waits for ${label} (M2, D30).` });
+        const note = `M2: recorded for ${label}, who holds ${a.name}'s step; their next action applies it.`;
+        log(w, now, human(by.personId), "deduction.link_requested", { kind: "claim", id }, `Requested the link of ${id} to ${a.id} (M2): waits for ${label}`, note);
+        return { claim: copyOf(c), activity: copyOf(a), mode: "M2" as const, note };
+      }),
+
+    applyLink: async (id, input) =>
+      s.write(["claims", "claimLines", "promotions", "promotionLines", "notificationLog"], (w) => {
+        const c = findDeduction(w, id);
+        const pending = c.deduction.pendingLink ?? refuse(`${id} has no link waiting for an assignee.`);
+        const a = checkLink(w, c, pending.activityId);
+        must(w.people.find((x) => x.id === input.byPersonId), `Person ${input.byPersonId}`);
+        if (!stageAssignees(a, w).personIds.includes(input.byPersonId)) refuse(`${nameOf(w, input.byPersonId)} does not hold ${a.name}'s step, so cannot apply the link ${nameOf(w, pending.requestedById)} recorded.`);
+        const moved = apply(w, c, a, input.byPersonId);
+        c.deduction.linkedById = pending.requestedById;
+        log(w, s.nowIso(), human(input.byPersonId), "deduction.linked", { kind: "claim", id }, `Applied the link of ${id} to ${a.id} that ${nameOf(w, pending.requestedById)} recorded (M2): ${moved}`);
+        return { claim: copyOf(c), activity: copyOf(w.promotions.find((p) => p.id === a.id) as TradeActivity) };
+      })
+  };
+}

@@ -15,7 +15,7 @@ import type { CollectionKey, World } from "@/domain/types";
 import { shiftWorld } from "@/seed/shift";
 import { stepByCode } from "./blueprint";
 import { FLOWS, type FlowKey } from "./flows";
-import { ACTIVITY_LABELS, ACTIVITY_LIST_VALUES } from "@/domain/types";
+import { ACTIVITY_LABELS, ACTIVITY_LIST_VALUES, DEDUCTION_LIST_VALUES, POSTING_LABELS } from "@/domain/types";
 import { DISTRIBUTOR_NAME, V } from "./vocab";
 
 type Rec = any;
@@ -329,6 +329,10 @@ const AL = ACTIVITY_LABELS;
 /** A trade-activity value, or nothing on a record without trade-activity fields. */
 const ta = (fn: (t: Rec, r: Rec, c: View) => unknown): Get => (r, c) => (r.tradeActivity ? fn(r.tradeActivity, r, c) : undefined);
 const tl = (fn: (t: Rec, r: Rec, c: View) => unknown): Get => (r, c) => (r.tradeLine ? fn(r.tradeLine, r, c) : undefined);
+/** A deduction value (PG Claim = PG Deduction), or nothing on a claim from before the rebase. */
+const dd = (fn: (d: Rec, r: Rec, c: View) => unknown): Get => (r, c) => (r.deduction ? fn(r.deduction, r, c) : undefined);
+/** A posting set value (PG Settlement = PG Posting Set), or nothing on a legacy settlement. */
+const ps = (fn: (p: Rec, r: Rec, c: View) => unknown): Get => (r, c) => (r.postingSet ? fn(r.postingSet, r, c) : undefined);
 /** PG Yes No. */
 const yn = (g: Get): Spec => ({ t: "list", get: (r, c) => { const v = g(r, c); return v === undefined || v === null ? undefined : v === true ? "Yes" : "No"; } });
 const yesOnly = (g: Get): Spec => ({ t: "list", get: (r, c) => (g(r, c) === true ? "Yes" : undefined) });
@@ -339,6 +343,10 @@ const FINANCE_DECISION: Record<string, string> = ACTIVITY_LIST_VALUES.financeDec
 const PRINCIPAL_CHECKPOINT: Record<string, string> = { pre_plan: "Pre-plan", post_approval: "Post-approval", both: "Both" };
 const ENGAGEMENT: Record<string, string> = { portal: "Portal", notify_only: "Offline" };
 const PRINCIPAL_DECISION: Record<string, string> = { approved: "Approve", disputed: "Dispute" };
+const PRINCIPAL_ACCEPTANCE: Record<string, string> = { accepted: "Accept", disputed: "Dispute" };
+const LINK_STATUS: Record<string, string> = { proposed: "Proposed", applied: "Applied", blocked: "Blocked" };
+/** The marker a void claim carries on the PG Deduction graph, where Reject is hidden (P7): it is completed with this note. */
+export const VOID_MARK = "[VOID]";
 /** Routing_JSON: what the hash covers (the snapshot) plus the facts re-verification replays and the per-level notes. */
 export const routingJson = (r: Rec): string | undefined =>
   r.routing ? JSON.stringify({ snapshot: r.routing.snapshot, inputs: r.routing.inputs, routedAt: r.routing.routedAt, trigger: r.routing.trigger, levelNotes: r.routing.levelNotes }) : undefined;
@@ -383,12 +391,40 @@ const TRADE_ACTIVITY_FIELDS: Record<string, Spec> = {
   Cancel_Final_Actor: derived(users(ta((t) => t.cancellation.cancelFinalActorId), true)), Agreement_Issued: derived(yesOnly(ta((t) => t.agreementIssued))),
   // Deduction link and finance (Phase 3); past finance review the compatibility walk records Send to posting
   Claim_Source: list(ta((t) => t.deduction.claimSource), AL.claimSource),
-  Finance_Decision: derived(multi(ta((t) => (t.finance.financeDecision.length > 0 ? t.finance.financeDecision : PAST_FINANCE.has(t.stageCode) ? ["send_to_posting"] : undefined)), FINANCE_DECISION))
+  Finance_Decision: derived(multi(ta((t) => (t.finance.financeDecision.length > 0 ? t.finance.financeDecision : PAST_FINANCE.has(t.stageCode) ? ["send_to_posting"] : undefined)), FINANCE_DECISION)),
+  // Phase 3 (T3.3). Each is written by the service of its step (P10); history on items already past that step waits in
+  // the writer's SOFT set (D64).
+  Proof_Overdue: yesOnly(ta((t) => t.proofOverdue === true)),
+  Claim_Total_Gross: aed(ta((t) => t.finance.claimTotalGross)), Claim_Base: aed(ta((t) => t.finance.claimBase)), Claim_Tax: aed(ta((t) => t.finance.claimTax)),
+  Deduction: ref("claim", ta((t) => t.deduction.deductionId)), Statement_Reference: text(ta((t) => t.deduction.statementReference)), Statement_Amount: aed(ta((t) => t.deduction.statementAmount)),
+  Deduction_Claim_Amount: aed(ta((t) => t.deduction.deductionClaimAmount)), Deduction_Proof_Ref: text(ta((t) => t.deduction.deductionProofRef)), Deduction_Invoice_No: text(ta((t) => t.deduction.deductionInvoiceNo)),
+  Deduction_Contract_No: text(ta((t) => t.deduction.deductionContractNo)),
+  Cofunding_Initial: num(ta((t) => t.cofundingInitial)), Finance_Comments: text(ta((t) => t.finance.financeComments)), Comments_For_Principal: text(ta((t) => t.finance.commentsForPrincipal)),
+  Principal_Origin: list(ta((t) => t.finance.principalOrigin), C.principalOrigin), Fund_Check: list(ta((t) => t.finance.fundCheck), C.fundCheck), Fund_Available_At_Check: aed(ta((t) => t.finance.fundAvailableAtCheck)),
+  Recovery_Method: list(ta((t) => t.finance.recoveryMethod), C.recoveryMethod), Principal_Tax_Calculated: yn(ta((t) => t.finance.principalTaxCalculated)), Margin_Pct: num(ta((t) => t.finance.marginPct)),
+  Posting_Set: ref("settlement", ta((t) => t.finance.postingSetId)), ERP_Status: text(ta((t) => t.finance.erpStatus)),
+  // The R3/R4 flags exist once a claim or co-funding change ran the re-approval arm (written at ACT.FIN_RET).
+  Reapproval_R3_Required: yn(ta((t) => (reapprovalRan(t) ? t.finance.reapprovalR3Required : undefined))), Reapproval_R4_Required: yn(ta((t) => (reapprovalRan(t) ? t.finance.reapprovalR4Required : undefined))),
+  Principal_Acceptance_Required: yn(ta((t) => t.acceptance?.required)),
+  Principal_Acceptance: list(ta((t) => t.acceptance?.outcome), PRINCIPAL_ACCEPTANCE), Dispute_Reason: list(ta((t) => t.acceptance?.disputeReason), C.disputeReason),
+  Dispute_Route_To: list(ta((t) => t.acceptance?.disputeRouteTo), ACTIVITY_LIST_VALUES.disputeRouteTo), Requires_Extra_Approval: yn(ta((t) => (t.acceptance?.outcome === "disputed" ? t.acceptance.requiresExtraApproval : undefined))),
+  Dispute_SLA_Days: num(ta((t) => t.acceptance?.disputeSlaDays)), Dispute_Approver: users(ta((t) => t.acceptance?.disputeApproverIds)), Dispute_Extra_Approver: users(ta((t) => t.acceptance?.disputeExtraApproverIds)),
+  Dispute_Response: text(ta((t) => t.acceptance?.disputeResponse)),
+  // The review (ACT.REVIEW): the activity's posted spend.
+  Actual_Spend: derived(aed(ta((_t, r, c) => { const v = sum(c.all("settlements").filter((x: Rec) => x.postingSet?.activityId === r.id && x.postingSet.parkStatus === "posted").map((x: Rec) => x.postingSet.totalGross)); return v > 0 ? v : undefined; })))
 };
+/** A claim or co-funding change ran the re-approval arm (ACT.FIN_RET wrote the flags). */
+function reapprovalRan(t: Rec): boolean {
+  return t.finance.financeDecision.includes("claim_change") || t.finance.financeDecision.includes("cofunding_change");
+}
 const ACTIVITY_LINE_FIELDS: Record<string, Spec> = {
   Brand: ref("brand", tl((t) => t.brandId)), Sub_Category: ref("category", tl((t) => t.subCategoryId)), Line_Type: list(tl((t) => t.lineType), AL.lineType), Contribution_Amount: aed(tl((t) => t.contributionAmount)),
   Line_KPI: text(tl((t) => t.lineKpi)), Line_Description: text(tl((t) => t.description)), Tax_Class: text(tl((t) => t.taxClass)), Tax_Rate_Pct: num(tl((t) => t.taxRatePct)), Tax_Amount: aed(tl((t) => t.taxAmount)),
-  Amount_Incl_Tax: aed(tl((t) => t.amountInclTax))
+  Amount_Incl_Tax: aed(tl((t) => t.amountInclTax)),
+  // Line Claim (Phase 3): the line's own claim, cumulative over the rounds (D54).
+  Customer_Invoice_No: text(tl((t) => t.claim.customerInvoiceNo)), Contract_No: text(tl((t) => t.claim.contractNo)), Claim_Amount_Gross: aed(tl((t) => t.claim.claimAmountGross)),
+  Claim_Base: aed(tl((t) => t.claim.claimBase)), Claim_Tax: aed(tl((t) => t.claim.claimTax)), Proof_Ref: text(tl((t) => t.claim.proofRef)),
+  Proof_Status: list(tl((t) => t.claim.proofStatus), ACTIVITY_LIST_VALUES.proofStatus)
 };
 /** Every trade-activity field the map writes (the process list must name them, FLOWS.promotion.columns). */
 export const TRADE_ACTIVITY_FIELD_IDS: readonly string[] = Object.keys(TRADE_ACTIVITY_FIELDS);
@@ -404,7 +440,7 @@ interface CollectionMap {
   filter?: (r: Rec, c: View) => boolean;
 }
 
-const MAP: Partial<Record<CollectionKey | "requestedEnvelopes" | "claimDocuments" | "claimPackLines", CollectionMap>> = {
+const MAP: Partial<Record<CollectionKey | "requestedEnvelopes" | "claimDocuments" | "claimPackLines" | "postingLines", CollectionMap>> = {
   principals: {
     flow: "principal",
     fields: {
@@ -604,7 +640,7 @@ const MAP: Partial<Record<CollectionKey | "requestedEnvelopes" | "claimDocuments
       Actual_Volume: derived(num((r, c) => (c.all("scorecards").some((s: Rec) => s.promotionId === r.id) ? c.d.uplift(r.id)?.actualUnits : undefined))),
       Baselined_Uplift_Pct: derived(pct((r, c) => (c.all("scorecards").some((s: Rec) => s.promotionId === r.id) ? c.d.uplift(r.id)?.upliftPct : undefined))),
       Trade_ROI: derived(num((r, c) => (c.all("scorecards").some((s: Rec) => s.promotionId === r.id) ? c.d.uplift(r.id)?.roi : undefined))),
-      Reviewed_On: date((r, c) => c.all("scorecards").find((s: Rec) => s.promotionId === r.id && s.status === "final")?.finalisedAt),
+      Reviewed_On: date((r, c) => c.all("scorecards").find((s: Rec) => s.promotionId === r.id && s.status === "final")?.finalisedAt ?? r.tradeActivity?.reviewClosedAt),
       Next_Cycle_Draft_Id: kfid("promotion", (r, c) => c.all("nextCycleRecommendations").find((n: Rec) => n.sourcePromotionId === r.id)?.createdPromotionId),
       ...TRADE_ACTIVITY_FIELDS
     }
@@ -680,22 +716,36 @@ const MAP: Partial<Record<CollectionKey | "requestedEnvelopes" | "claimDocuments
       Retailer_Document_Number: text("id"), Claim_Format: list("format", V.claimFormat), Claim_Language: list("language", V.language), Claim_Date: date("receivedAt"),
       Claim_Period_From: derived(date((r, c) => c.all("claimLines").filter((l: Rec) => l.claimId === r.id).map((l: Rec) => l.periodStart).sort()[0])),
       Claim_Period_To: derived(date((r, c) => c.all("claimLines").filter((l: Rec) => l.claimId === r.id).map((l: Rec) => l.periodEnd).sort().at(-1))),
-      Claimed_Total: aed("documentTotal"), Planned_Spend: aed((r, c) => (r.promotionId ? c.get("promotions", r.promotionId)?.plannedSpend : undefined)),
+      // Planned_Spend mirrors the linked activity, which a deduction gains at matching: it waits for a step that takes it.
+      Claimed_Total: aed("documentTotal"), Planned_Spend: derived(aed((r, c) => (r.promotionId ? c.get("promotions", r.promotionId)?.plannedSpend : undefined))),
       Line_Count: derived(num((r, c) => c.all("claimLines").filter((l: Rec) => l.claimId === r.id).length)), Intake_Confidence: num("intakeConfidence"), Intake_By: list("intakeSource", V.intakeBy),
       Accepted_Amount: derived(aed((r, c) => claimSums(r.id, c).accepted)), Disputed_Amount: derived(aed((r, c) => claimSums(r.id, c).disputed)),
       Evidence_Blocked_Amount: derived(aed((r, c) => sum(c.all("claimLines").filter((l: Rec) => l.claimId === r.id).map((l: Rec) => c.d.match(l.id)?.gate.heldAmount)))),
-      Duplicate_Amount: derived(aed((r, c) => sum(c.all("claimLines").filter((l: Rec) => l.claimId === r.id && c.d.match(l.id)?.duplicateOfLineId).map((l: Rec) => l.claimedAmount)))),
+      // A deduction's Duplicate_Amount is its own (written at matching, before the Close condition reads it).
+      Duplicate_Amount: derived(aed((r, c) => (r.deduction ? r.deduction.duplicateAmount : sum(c.all("claimLines").filter((l: Rec) => l.claimId === r.id && c.d.match(l.id)?.duplicateOfLineId).map((l: Rec) => l.claimedAmount))))),
       Write_off_Amount: derived(aed((r, c) => claimSums(r.id, c).writtenOff)),
       Settled_Amount: derived(aed((r, c) => sum(c.all("settlements").filter((s: Rec) => s.claimId === r.id && s.status !== "reversed").map((s: Rec) => s.amount)))),
       Recovered_Amount: derived(aed((r, c) => claimSums(r.id, c).recovered)), Written_Off_Amount: derived(aed((r, c) => claimSums(r.id, c).writtenOff)),
-      Settlement_Completed_On: derived(date((r, c) => (r.status === "closed" ? c.all("settlements").filter((s: Rec) => s.claimId === r.id).map((s: Rec) => s.approvedAt).sort().at(-1) : undefined)))
+      Settlement_Completed_On: derived(date((r, c) => (r.status === "closed" ? c.all("settlements").filter((s: Rec) => s.claimId === r.id).map((s: Rec) => s.approvedAt).sort().at(-1) : undefined))),
+      // PG Deduction (rebase T3.1 fields, PHASE3-FLOWS.md): Statement (at Intake), Matching, Close. The document links to the
+      // deduction through its own Claim reference; Claim_Document is left blank (both are created in one write).
+      Intake_Channel: list(dd((d) => d.channel), DEDUCTION_LIST_VALUES.channel), Settlement_Account: text(dd((d) => d.settlementAccount)), Statement_Reference: text(dd((d) => d.statementReference)),
+      Statement_Amount: aed(dd((d) => d.statementAmount)), Statement_Date: date(dd((d) => d.statementDate)), Deduction_Description: text(dd((d) => d.description)), Principal: ref("principal", dd((_d, r) => r.principalId)),
+      Supporting_Document_Ref: text(dd((d) => d.supportingDocumentRef)), Pre_Rebase: yesOnly(dd((d) => d.preRebase)),
+      Matched_Amount: aed(dd((d) => (d.stageCode === "DED.INTAKE" ? undefined : d.matchedAmount))), Unmatched_Amount: aed(dd((d) => (d.stageCode === "DED.INTAKE" ? undefined : d.unmatchedAmount))),
+      Classification: list(dd((d) => d.classification), DEDUCTION_LIST_VALUES.classification), Link_Status: list(dd((d) => d.linkStatus), LINK_STATUS), Linked_At: dt(dd((d) => d.linkedAt ?? d.pendingLink?.requestedAt)),
+      Linked_By_Name: text(dd((d, _r, c) => (d.linkedById ? c.get("people", d.linkedById)?.name : undefined))),
+      Match_Note: text((r) => (r.status === "void" ? `${VOID_MARK} Voided: the claim intake was undone.` : r.deduction?.matchNote)),
+      Close_Outcome: multi(dd((d) => (d.closeOutcome ? [d.closeOutcome] : undefined)), DEDUCTION_LIST_VALUES.closeOutcome), Close_Note: text(dd((d) => d.closeNote)), Closed_At: dt(dd((d) => d.closedAt))
     }
   },
   claimDocuments: {
     flow: "claimDocument",
     fields: {
-      Document_Title: text("sourceDocumentName"), Retailer_Document_Number: text("id"), Retail_Partner: ref("retailPartner", "partnerId"), Claim: ref("claim", "id"), Document_Format: list("format", V.claimFormat),
-      Document_Language: list("language", V.language), Intake_Channel: list("channel", V.intakeChannel), Received_At: dt("receivedAt"), Document_Status: derived(list((r) => (r.status === "void" ? "Void" : "Linked"))),
+      Document_Title: text((r) => r.deduction?.claimDocument.documentName ?? r.sourceDocumentName), Retailer_Document_Number: text("id"), Retail_Partner: ref("retailPartner", "partnerId"), Claim: ref("claim", "id"),
+      Document_Format: list("format", V.claimFormat), Document_Language: list("language", V.language),
+      // A deduction's document channel (PG Intake Channel: Statement and Portal claim appended; the simulated channels keep "(simulated)", D72).
+      Intake_Channel: list((r) => (r.deduction ? DEDUCTION_LIST_VALUES.documentChannel[r.deduction.channel as "statement"] : (V.intakeChannel as Rec)[r.channel])), Received_At: dt((r) => r.deduction?.claimDocument.receivedAt ?? r.receivedAt), Document_Status: derived(list((r) => (r.status === "void" ? "Void" : "Linked"))),
       Extraction_Source: list("intakeSource", V.extractionSource), Extraction_Confidence: num("intakeConfidence"), Extracted_Total: aed("documentTotal"),
       Extracted_Line_Count: derived(num((r, c) => c.all("claimLines").filter((l: Rec) => l.claimId === r.id).length)), Extracted_Promotion_Reference: text("promotionId")
     }
@@ -712,8 +762,13 @@ const MAP: Partial<Record<CollectionKey | "requestedEnvelopes" | "claimDocuments
       Evidence_Blocked_Amount: derived(aed((r, c) => c.d.match(r.id)?.gate.heldAmount)), Duplicate_Flag: derived(bool((r, c) => Boolean(c.d.match(r.id)?.duplicateOfLineId))),
       Duplicate_Of_Reference: text((r, c) => c.d.match(r.id)?.duplicateOfLineId), Claim_Line_Status: derived(list((r, c) => claimLineStatus(r, c))),
       Accepted_Amount: aed("acceptedAmount"), Disputed_Amount: aed("disputedAmount"), Recovered_Amount: aed("recoveredAmount"), Written_Off_Amount: aed("writtenOffAmount"),
-      Decided_By: list((r, c) => (c.all("matchResults").find((m: Rec) => m.claimLineId === r.id)?.agentDecision === "straight_through" ? "agent" : undefined), V.actorType),
-      Settlement: ref("settlement", (r, c) => c.all("settlements").find((s: Rec) => s.allocations.some((a: Rec) => a.lineId === r.id))?.id), Retailer_Line_Reference: text("retailerRef"),
+      Decided_By: list((r, c) => r.match?.decidedBy?.kind ?? (c.all("matchResults").find((m: Rec) => m.claimLineId === r.id)?.agentDecision === "straight_through" ? "agent" : undefined), V.actorType),
+      Decided_By_Name: text((r, c) => (r.match?.decidedBy ? actorName(r.match.decidedBy, c) : undefined)), Decided_At: dt((r) => r.match?.decidedAt),
+      // The settlement that settles the line: a live one first (a set reversed before posting settles nothing, D67).
+      Settlement: ref("settlement", (r, c) => { const all = c.all("settlements").filter((s: Rec) => s.allocations.some((a: Rec) => a.lineId === r.id)); return (all.find((s: Rec) => s.status !== "reversed" && s.postingSet?.parkStatus !== "reversed") ?? all[0])?.id; }),
+      Retailer_Line_Reference: text("retailerRef"),
+      Match_Status: list((r) => r.match?.matchStatus, DEDUCTION_LIST_VALUES.matchStatus), Match_Reason: text((r) => r.match?.matchReason), Duplicate_Of_Line: text((r) => r.match?.duplicateOfLineId),
+      Brand: ref("brand", (r) => r.match?.brandId),
       Promotion_Line_Refs: text((r) => r.promotionLineIds.join(", ")), Store_Codes: text((r) => r.storeIds.join(", ")), Period_From: date("periodStart"), Period_To: date("periodEnd")
     }
   },
@@ -734,10 +789,31 @@ const MAP: Partial<Record<CollectionKey | "requestedEnvelopes" | "claimDocuments
   settlements: {
     flow: "settlement",
     fields: {
-      Settlement_Title: text((r) => `${r.id} · ${r.claimId}`), Credit_Note_Reference: text("creditNoteId"), Claim: ref("claim", "claimId"), Settlement_Amount: aed("amount"), Settled_Line_Count: num((r) => r.allocations.length),
-      Settlement_Route: list((r) => (r.approvedBy.kind === "agent" ? "Straight-Through" : "Analyst Approved")), Settled_By: list((r) => r.approvedBy.kind, V.actorType), Settled_By_Name: text((r, c) => actorName(r.approvedBy, c)),
+      Settlement_Title: text((r) => `${r.id} · ${r.claimId ?? r.postingSet?.activityId ?? ""}`), Credit_Note_Reference: text("creditNoteId"), Claim: ref("claim", "claimId"), Settlement_Amount: aed("amount"), Settled_Line_Count: num((r) => r.allocations.length),
+      // A posting round (D54) is approved at posting approval; a legacy settlement by the Settler or an analyst.
+      Settlement_Route: list((r) => (r.postingSet !== undefined && !r.postingSet.preRebase ? "Posting approval" : r.approvedBy.kind === "agent" ? "Straight-Through" : "Analyst Approved")), Settled_By: list((r) => r.approvedBy.kind, V.actorType), Settled_By_Name: text((r, c) => actorName(r.approvedBy, c)),
+      // The legacy projection (D74): a set the rebase reversed before posting still reads its legacy status until T3.4; Park_Status is the posting truth.
       Approved_At: dt("approvedAt"), ERP_Posting_Status: list((r) => (r.status === "reversed" ? "Reversed" : (V.erpPosting as Rec)[r.erpPosting])), Reversed: bool((r) => r.status === "reversed"),
-      Allocations_JSON: text((r) => JSON.stringify(r.allocations))
+      Allocations_JSON: text((r) => JSON.stringify(r.allocations)),
+      // PG Posting Set (rebase T3.1; D54, D67): every ERP number is simulated.
+      Source: list(ps((p) => p.source), POSTING_LABELS.source), Activity: ref("promotion", ps((p) => p.activityId)), Round: num(ps((p) => p.round)), Attempt: num(ps((p) => p.attempt)),
+      Legal_Entity: ref("legalEntity", ps((p) => p.legalEntityId)), Currency: text(ps((p) => p.currency)), Total_Gross: aed(ps((p) => p.totalGross)), Total_Base: aed(ps((p) => p.totalBase)), Total_Tax: aed(ps((p) => p.totalTax)),
+      Recovery_Method: list(ps((p) => p.recoveryMethod), C.recoveryMethod), Fund_Check: list(ps((p) => p.fundCheck), C.fundCheck), Park_Status: list(ps((p) => p.parkStatus), POSTING_LABELS.parkStatus),
+      Parked_At: dt(ps((p) => p.parkedAt)), ERP_Doc_Numbers: text(ps((p) => p.erpDocNumbers)), Pre_Rebase: yesOnly(ps((p) => p.preRebase)), Idempotency_Key: text(ps((p) => p.idempotencyKey)),
+      Posted_At: dt(ps((p) => p.postedAt)), Reversal_Reason: text(ps((p) => p.reversalReason)), Reversed_At: dt(ps((p) => p.reversedAt)), Posted_By_Person: text(ps((p) => p.postedById)),
+      ERP_Posting_Reference: text(ps((p) => (p.parkStatus === "posted" ? p.erpDocNumbers : undefined)))
+    }
+  },
+  // PG Posting Line (new, T3.1): one row per document of a posting set.
+  postingLines: {
+    flow: "postingLine",
+    rows: (s) => (s.postingSet?.lines ?? []).map((l: Rec, i: number) => ({ s, l, i })),
+    key: (x) => x.l.id,
+    fields: {
+      Posting_Line_Title: text((x) => `${x.l.id} · ${(POSTING_LABELS.document as Rec)[x.l.document]}`), Posting_Set: ref("settlement", (x) => x.s.id), Line_Order: num((x) => x.i + 1),
+      Document: list((x) => x.l.document, POSTING_LABELS.document), Doc_Type: text((x) => x.l.docType), Posting_Key: text((x) => x.l.postingKey), Tax_Code: text((x) => x.l.taxCode),
+      Tax_Calculated: list((x) => (x.l.taxCalculated ? "Yes" : "No")), Account: text((x) => x.l.account), Amount_Base: aed((x) => x.l.amountBase), Tax_Amount: aed((x) => x.l.taxAmount), Amount_Gross: aed((x) => x.l.amountGross),
+      Activity_Line: ref("promotionLine", (x) => x.l.activityLineId), ERP_Doc_No: text((x) => x.l.erpDocNo), Posting_Status: list((x) => x.l.status, POSTING_LABELS.parkStatus)
     }
   },
   claimPacks: {
@@ -778,7 +854,11 @@ const MAP: Partial<Record<CollectionKey | "requestedEnvelopes" | "claimDocuments
       Resolution_Outcome: derived(list((r) => { const o = r.outcome; if (!o) return undefined; if (o.recovered >= r.amount) return "Recovered"; if (o.recovered > 0) return "Partially Recovered"; if (o.writtenOff > 0) return "Written Off"; if (o.accepted > 0) return "Accepted Counter-Evidence"; return "Withdrawn"; })),
       Resolved_At: dt("resolvedAt"),
       Resolution_Note: text((r, c) => (r.outcome ? r.thread.slice(1).filter((m: Rec) => m.actor.kind === "human" && c.get("people", m.actor.personId)?.orgKind === "distributor").map((m: Rec) => m.body).at(-1) : undefined)),
-      Store_Codes: text((r) => r.storeIds.join(", ")), Thread_JSON: text((r) => JSON.stringify(r.thread))
+      Store_Codes: text((r) => r.storeIds.join(", ")), Thread_JSON: text((r) => JSON.stringify(r.thread)),
+      // Routing (D59, T3.1): the route by reason, its owner and SLA; the Claims Analyst stays the coordinator.
+      Route: ref("disputeRoute", (r) => r.route?.routeId), Route_To: list((r) => r.route?.routeTo, C.routeTo), Requires_Extra_Approval: list((r) => (r.route ? (r.route.requiresExtraApproval ? "Yes" : "No") : undefined)),
+      Dispute_Owner: users((r) => r.route?.ownerIds), Dispute_Category: list((r) => r.route?.category, C.disputeCategory), Owner_Person_Ids: text((r) => (r.route?.ownerIds.length ? r.route.ownerIds.join(", ") : undefined)),
+      Owner_Role: text((r) => (r.route?.ownerRole ? (V.persona as Rec)[r.route.ownerRole] ?? r.route.ownerRole : undefined)), Owner_Note: text((r) => r.route?.ownerNote)
     }
   },
   scorecards: {
@@ -955,7 +1035,7 @@ export const MERGED_INTO: Partial<Record<CollectionKey, (r: Rec, c: View) => Arr
   nextCycleRecommendations: (n) => [...(n.createdPromotionId ? [{ collection: "promotions" as const, id: n.createdPromotionId }] : []), { collection: "promotions", id: n.sourcePromotionId }, ...(n.rationaleId ? [{ collection: "aiOutputs" as const, id: n.rationaleId }] : [])]
 };
 /** Rows derived from a collection besides its own (the claim document of a claim, the lines of a pack, a Requested envelope). */
-const ALSO: Partial<Record<CollectionKey, Array<keyof typeof MAP>>> = { claims: ["claimDocuments"], claimPacks: ["claimPackLines"], envelopeRequests: ["requestedEnvelopes"] };
+const ALSO: Partial<Record<CollectionKey, Array<keyof typeof MAP>>> = { claims: ["claimDocuments"], claimPacks: ["claimPackLines"], envelopeRequests: ["requestedEnvelopes"], settlements: ["postingLines"] };
 
 function rowsFor(mapKey: keyof typeof MAP, collection: CollectionKey, r: Rec, c: View): FwdRow[] {
   const m = MAP[mapKey];
@@ -994,6 +1074,8 @@ export function forwardWorld(world: World, offsetMs = 0): FwdRow[] {
 /** Where a World record's process item should stand (mapping.mjs TARGETS, with the services' own stages). */
 export interface StepTarget {
   step: string;
+  /** Inside a parallel block: every step that must be open after the write (the finance rework's arms, T3.3). */
+  steps?: string[];
   /** stop at `step`; reject (a refusal: rejected, void); withdraw (the initiator pulls a discarded draft back); stay. */
   action: "stop" | "reject" | "withdraw" | "stay";
 }
@@ -1007,7 +1089,22 @@ export function activityTarget(r: Rec): StepTarget {
   const code = r.tradeActivity.stageCode as string;
   if (code === "ACT.DONE") return { step: "Closed", action: "stop" };
   if (code === "ACT.CANCELLED") return isRetiredDraft(r) ? { step: "Request", action: "stay" } : { step: "", action: "withdraw" };
+  const arms: string[] = r.tradeActivity.finance?.openArms ?? [];
+  if (arms.length > 1) return { step: stepByCode("promotion", arms[0])?.name ?? arms[0], steps: arms.map((a) => stepByCode("promotion", a)?.name ?? a), action: "stop" };
   return { step: stepByCode("promotion", code)?.name ?? code, action: "stop" };
+}
+
+/**
+ * Where a deduction stands on the PG Deduction graph (rebase T3.1): the native step its stage code names; DED.DONE is
+ * the completed item. Reject is hidden on every step (P7), so a void claim is completed with the [VOID] note instead.
+ * A claim read before the rebase (no deduction group) stands at Matching until it closes.
+ */
+export function deductionTarget(r: Rec): StepTarget {
+  if (r.status === "void") return { step: "Closed", action: "stop" };
+  if (r.deduction === undefined) return r.status === "closed" ? { step: "Closed", action: "stop" } : { step: "Matching", action: "stay" };
+  const code = r.deduction.stageCode as string;
+  if (code === "DED.DONE") return { step: "Closed", action: "stop" };
+  return { step: stepByCode("claim", code)?.name ?? code, action: "stop" };
 }
 
 export function processTarget(collection: CollectionKey, r: Rec, c: View): StepTarget | null {
@@ -1037,10 +1134,7 @@ export function processTarget(collection: CollectionKey, r: Rec, c: View): StepT
     case "envelopeRequests":
       return ({ draft: { step: "Request", action: "stop" }, pending: { step: "Principal Approval", action: "stop" }, approved: { step: "Closed", action: "stop" }, rejected: { step: "", action: "reject" } } as Record<string, StepTarget>)[r.status] ?? null;
     case "claims":
-      // An open claim stays where it is (Validation, or Settlement once every line is decided): only closing and voiding move it.
-      if (r.status === "closed") return { step: "Closed", action: "stop" };
-      if (r.status === "void") return { step: "", action: "reject" };
-      return { step: "Validation", action: "stay" };
+      return deductionTarget(r);
     case "claimPacks":
       return ({
         draft: { step: "Prepare", action: "stop" }, submitted: { step: "Principal Confirmation", action: "stop" }, disputed: { step: "Principal Confirmation", action: "stop" }, paid: { step: "Closed", action: "stop" },
