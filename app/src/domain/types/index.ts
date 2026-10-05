@@ -8,6 +8,7 @@ export * from "./claims";
 export * from "./learning";
 export * from "./agents";
 export * from "./world";
+export * from "./config";
 
 /**
  * Every entity in the domain IR (runs/promotion-governance/app-spec.json#domain.entities) → where it lives here.
