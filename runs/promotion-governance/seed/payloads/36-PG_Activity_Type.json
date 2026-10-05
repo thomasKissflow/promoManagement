@@ -1,0 +1,275 @@
+{
+ "flow": "PG Activity Type",
+ "flowId": "PG_Activity_Type_A00",
+ "flowIdNote": "expected engine id (slug + _A00); confirm from runs/current/apply-state/id-map.json after the live apply",
+ "family": "form",
+ "flowType": "Form",
+ "position": 36,
+ "wave": null,
+ "sources": [
+  "activityTypes"
+ ],
+ "key": [
+  "Type_Name"
+ ],
+ "dependsOn": [],
+ "endpoints": {
+  "create": "POST /form/2/{acc}/PG_Activity_Type_A00/batch?_application_id={app}",
+  "createBody": "array of rows, each with _is_created:true, at most 50 per call, calls sequential",
+  "readBack": "POST /form/2/{acc}/PG_Activity_Type_A00/allitems/list?_application_id={app}&page_size=200&page_number={n}"
+ },
+ "count": 15,
+ "rows": [
+  {
+   "seedId": "at-sell-in",
+   "source": "activityTypes",
+   "key": {
+    "Type_Name": "at-sell-in · Sell-in compensation"
+   },
+   "fields": {
+    "Type_Name": "at-sell-in · Sell-in compensation",
+    "Type_Code": "PRM-01",
+    "Activity_Class": "Promotion",
+    "Posting_Class": "Discount",
+    "Proof_Rule": "Invoice",
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "at-sell-out",
+   "source": "activityTypes",
+   "key": {
+    "Type_Name": "at-sell-out · Sell-out compensation"
+   },
+   "fields": {
+    "Type_Name": "at-sell-out · Sell-out compensation",
+    "Type_Code": "PRM-02",
+    "Activity_Class": "Promotion",
+    "Posting_Class": "Discount",
+    "Proof_Rule": "Sell-out",
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "at-liquidation",
+   "source": "activityTypes",
+   "key": {
+    "Type_Name": "at-liquidation · Liquidation support"
+   },
+   "fields": {
+    "Type_Name": "at-liquidation · Liquidation support",
+    "Type_Code": "PRM-03",
+    "Activity_Class": "Promotion",
+    "Posting_Class": "Discount",
+    "Proof_Rule": "Document",
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "at-off-shelf",
+   "source": "activityTypes",
+   "key": {
+    "Type_Name": "at-off-shelf · Off-shelf displays"
+   },
+   "fields": {
+    "Type_Name": "at-off-shelf · Off-shelf displays",
+    "Type_Code": "PRM-04",
+    "Activity_Class": "Promotion",
+    "Posting_Class": "Service",
+    "Proof_Rule": "Photo",
+    "Optional_Steps": [
+     "Readiness",
+     "Review"
+    ],
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "at-shelf-branding",
+   "source": "activityTypes",
+   "key": {
+    "Type_Name": "at-shelf-branding · Shelf / category branding"
+   },
+   "fields": {
+    "Type_Name": "at-shelf-branding · Shelf / category branding",
+    "Type_Code": "PRM-05",
+    "Activity_Class": "Promotion",
+    "Posting_Class": "Service",
+    "Proof_Rule": "Photo",
+    "Optional_Steps": [
+     "Readiness",
+     "Review"
+    ],
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "at-flyer",
+   "source": "activityTypes",
+   "key": {
+    "Type_Name": "at-flyer · Flyer promotion"
+   },
+   "fields": {
+    "Type_Name": "at-flyer · Flyer promotion",
+    "Type_Code": "PRM-06",
+    "Activity_Class": "Promotion",
+    "Posting_Class": "Service",
+    "Proof_Rule": "Document",
+    "Optional_Steps": [
+     "Review"
+    ],
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "at-in-store",
+   "source": "activityTypes",
+   "key": {
+    "Type_Name": "at-in-store · In-store promotion"
+   },
+   "fields": {
+    "Type_Name": "at-in-store · In-store promotion",
+    "Type_Code": "PRM-07",
+    "Activity_Class": "Promotion",
+    "Posting_Class": "Discount",
+    "Proof_Rule": "Photo",
+    "Optional_Steps": [
+     "Review"
+    ],
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "at-seasonal",
+   "source": "activityTypes",
+   "key": {
+    "Type_Name": "at-seasonal · Seasonal festival"
+   },
+   "fields": {
+    "Type_Name": "at-seasonal · Seasonal festival",
+    "Type_Code": "PRM-08",
+    "Activity_Class": "Promotion",
+    "Posting_Class": "Service",
+    "Proof_Rule": "Photo",
+    "Optional_Steps": [
+     "Readiness",
+     "Review"
+    ],
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "at-theme-event",
+   "source": "activityTypes",
+   "key": {
+    "Type_Name": "at-theme-event · Customer theme event"
+   },
+   "fields": {
+    "Type_Name": "at-theme-event · Customer theme event",
+    "Type_Code": "PRM-09",
+    "Activity_Class": "Promotion",
+    "Posting_Class": "Service",
+    "Proof_Rule": "Photo",
+    "Optional_Steps": [
+     "Review"
+    ],
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "at-cross",
+   "source": "activityTypes",
+   "key": {
+    "Type_Name": "at-cross · Cross / hybrid promotion"
+   },
+   "fields": {
+    "Type_Name": "at-cross · Cross / hybrid promotion",
+    "Type_Code": "PRM-10",
+    "Activity_Class": "Promotion",
+    "Posting_Class": "Discount",
+    "Proof_Rule": "Document",
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "at-loyalty",
+   "source": "activityTypes",
+   "key": {
+    "Type_Name": "at-loyalty · Loyalty"
+   },
+   "fields": {
+    "Type_Name": "at-loyalty · Loyalty",
+    "Type_Code": "PRM-11",
+    "Activity_Class": "Promotion",
+    "Posting_Class": "Discount",
+    "Proof_Rule": "Document",
+    "Config_Status": "Retired",
+    "Type_Notes": "Inactive: handled by agreements"
+   }
+  },
+  {
+   "seedId": "at-agreement",
+   "source": "activityTypes",
+   "key": {
+    "Type_Name": "at-agreement · Agreement"
+   },
+   "fields": {
+    "Type_Name": "at-agreement · Agreement",
+    "Type_Code": "PRM-12",
+    "Activity_Class": "Promotion",
+    "Posting_Class": "Service",
+    "Proof_Rule": "Document",
+    "Config_Status": "Retired",
+    "Type_Notes": "Inactive: handled by agreements"
+   }
+  },
+  {
+   "seedId": "at-ret-damage",
+   "source": "activityTypes",
+   "key": {
+    "Type_Name": "at-ret-damage · Damage"
+   },
+   "fields": {
+    "Type_Name": "at-ret-damage · Damage",
+    "Type_Code": "RET-01",
+    "Activity_Class": "Returns",
+    "Posting_Class": "Discount",
+    "Proof_Rule": "Document",
+    "Config_Status": "Retired",
+    "Type_Notes": "Returns class, inactive"
+   }
+  },
+  {
+   "seedId": "at-ret-expiry",
+   "source": "activityTypes",
+   "key": {
+    "Type_Name": "at-ret-expiry · Expiry"
+   },
+   "fields": {
+    "Type_Name": "at-ret-expiry · Expiry",
+    "Type_Code": "RET-02",
+    "Activity_Class": "Returns",
+    "Posting_Class": "Discount",
+    "Proof_Rule": "Document",
+    "Config_Status": "Retired",
+    "Type_Notes": "Returns class, inactive"
+   }
+  },
+  {
+   "seedId": "at-ret-liquidation",
+   "source": "activityTypes",
+   "key": {
+    "Type_Name": "at-ret-liquidation · Liquidation banding"
+   },
+   "fields": {
+    "Type_Name": "at-ret-liquidation · Liquidation banding",
+    "Type_Code": "RET-03",
+    "Activity_Class": "Returns",
+    "Posting_Class": "Discount",
+    "Proof_Rule": "Document",
+    "Config_Status": "Retired",
+    "Type_Notes": "Returns class, inactive"
+   }
+  }
+ ]
+}

@@ -1,0 +1,1262 @@
+{
+ "flow": "PG Stage Map",
+ "flowId": "PG_Stage_Map_A00",
+ "flowIdNote": "expected engine id (slug + _A00); confirm from runs/current/apply-state/id-map.json after the live apply",
+ "family": "form",
+ "flowType": "Form",
+ "position": 42,
+ "wave": null,
+ "sources": [
+  "stageMap"
+ ],
+ "key": [
+  "Stage_Code"
+ ],
+ "dependsOn": [],
+ "endpoints": {
+  "create": "POST /form/2/{acc}/PG_Stage_Map_A00/batch?_application_id={app}",
+  "createBody": "array of rows, each with _is_created:true, at most 50 per call, calls sequential",
+  "readBack": "POST /form/2/{acc}/PG_Stage_Map_A00/allitems/list?_application_id={app}&page_size=200&page_number={n}"
+ },
+ "count": 63,
+ "rows": [
+  {
+   "seedId": "stg-act-req",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.REQ"
+   },
+   "fields": {
+    "Stage_Code": "ACT.REQ",
+    "Stage_Process": "Activity",
+    "Native_Step_Name": "Request",
+    "Stage_Label": "Request",
+    "Spine_Stage": "Request",
+    "ERP_Status": "DRAFT",
+    "ERP_Cancel_Status": "CANCEL-PRE",
+    "Cancel_Phase": "Pre-approval",
+    "Open_Closed": "Open",
+    "Sort_Order": 1000,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-act-route",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.ROUTE"
+   },
+   "fields": {
+    "Stage_Code": "ACT.ROUTE",
+    "Stage_Process": "Activity",
+    "Stage_Label": "Role assignment",
+    "Spine_Stage": "Role assignment",
+    "ERP_Cancel_Status": "CANCEL-PRE",
+    "Cancel_Phase": "Pre-approval",
+    "Open_Closed": "Open",
+    "Sort_Order": 1010,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-act-upload",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.UPLOAD"
+   },
+   "fields": {
+    "Stage_Code": "ACT.UPLOAD",
+    "Stage_Process": "Activity",
+    "Native_Step_Name": "Bulk upload",
+    "Stage_Label": "Bulk upload document",
+    "Spine_Stage": "Request",
+    "ERP_Status": "DRAFT",
+    "ERP_Cancel_Status": "CANCEL-PRE",
+    "Cancel_Phase": "Pre-approval",
+    "Open_Closed": "Open",
+    "Sort_Order": 1020,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-act-pre",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.PRE"
+   },
+   "fields": {
+    "Stage_Code": "ACT.PRE",
+    "Stage_Process": "Activity",
+    "Native_Step_Name": "Principal pre-agreement",
+    "Stage_Label": "Principal pre-agreement",
+    "Spine_Stage": "Principal",
+    "ERP_Status": "PENDING-PRINCIPAL-PRE",
+    "ERP_SendBack_Status": "RETURNED",
+    "ERP_Cancel_Status": "CANCEL-PRE",
+    "Cancel_Phase": "Pre-approval",
+    "Open_Closed": "Open",
+    "Sort_Order": 1030,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-act-funds",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.FUNDS"
+   },
+   "fields": {
+    "Stage_Code": "ACT.FUNDS",
+    "Stage_Process": "Activity",
+    "Native_Step_Name": "Funds review",
+    "Stage_Label": "Funds review",
+    "Spine_Stage": "Approval",
+    "ERP_Status": "PENDING-FUNDS",
+    "ERP_SendBack_Status": "RETURNED",
+    "ERP_Cancel_Status": "CANCEL-PRE",
+    "Cancel_Phase": "Pre-approval",
+    "Open_Closed": "Open",
+    "Sort_Order": 1040,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-act-l1",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.L1"
+   },
+   "fields": {
+    "Stage_Code": "ACT.L1",
+    "Stage_Process": "Activity",
+    "Native_Step_Name": "Approval level 1",
+    "Stage_Label": "Pending Key Account Lead approval",
+    "Spine_Stage": "Approval",
+    "Approval_Level": 1,
+    "Position": "Key Account Lead",
+    "ERP_Status": "PENDING-L1",
+    "ERP_SendBack_Status": "RETURNED",
+    "ERP_Cancel_Status": "CANCEL-PRE",
+    "Cancel_Phase": "Pre-approval",
+    "Open_Closed": "Open",
+    "Sort_Order": 1050,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-act-l1-od",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.L1_OD"
+   },
+   "fields": {
+    "Stage_Code": "ACT.L1_OD",
+    "Stage_Process": "Activity",
+    "Native_Step_Name": "Approval level 1 – overdue",
+    "Stage_Label": "Key Account Lead approval overdue",
+    "Spine_Stage": "Approval",
+    "Approval_Level": 1,
+    "Position": "Key Account Lead",
+    "Overdue_Twin_Of": "ACT.L1",
+    "ERP_Status": "PENDING-L1",
+    "ERP_SendBack_Status": "RETURNED",
+    "ERP_Cancel_Status": "CANCEL-PRE",
+    "Cancel_Phase": "Pre-approval",
+    "Open_Closed": "Open",
+    "Sort_Order": 1060,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-act-l2",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.L2"
+   },
+   "fields": {
+    "Stage_Code": "ACT.L2",
+    "Stage_Process": "Activity",
+    "Native_Step_Name": "Approval level 2",
+    "Stage_Label": "Pending Sales Manager approval",
+    "Spine_Stage": "Approval",
+    "Approval_Level": 2,
+    "Position": "Sales Manager",
+    "ERP_Status": "PENDING-L2",
+    "ERP_SendBack_Status": "RETURNED",
+    "ERP_Cancel_Status": "CANCEL-PRE",
+    "Cancel_Phase": "Pre-approval",
+    "Open_Closed": "Open",
+    "Sort_Order": 1070,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-act-l2-od",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.L2_OD"
+   },
+   "fields": {
+    "Stage_Code": "ACT.L2_OD",
+    "Stage_Process": "Activity",
+    "Native_Step_Name": "Approval level 2 – overdue",
+    "Stage_Label": "Sales Manager approval overdue",
+    "Spine_Stage": "Approval",
+    "Approval_Level": 2,
+    "Position": "Sales Manager",
+    "Overdue_Twin_Of": "ACT.L2",
+    "ERP_Status": "PENDING-L2",
+    "ERP_SendBack_Status": "RETURNED",
+    "ERP_Cancel_Status": "CANCEL-PRE",
+    "Cancel_Phase": "Pre-approval",
+    "Open_Closed": "Open",
+    "Sort_Order": 1080,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-act-l3",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.L3"
+   },
+   "fields": {
+    "Stage_Code": "ACT.L3",
+    "Stage_Process": "Activity",
+    "Native_Step_Name": "Approval level 3",
+    "Stage_Label": "Pending Sales Unit Head approval",
+    "Spine_Stage": "Approval",
+    "Approval_Level": 3,
+    "Position": "Sales Unit Head",
+    "ERP_Status": "PENDING-L3",
+    "ERP_SendBack_Status": "RETURNED",
+    "ERP_Cancel_Status": "CANCEL-PRE",
+    "Cancel_Phase": "Pre-approval",
+    "Open_Closed": "Open",
+    "Sort_Order": 1090,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-act-l3-od",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.L3_OD"
+   },
+   "fields": {
+    "Stage_Code": "ACT.L3_OD",
+    "Stage_Process": "Activity",
+    "Native_Step_Name": "Approval level 3 – overdue",
+    "Stage_Label": "Sales Unit Head approval overdue",
+    "Spine_Stage": "Approval",
+    "Approval_Level": 3,
+    "Position": "Sales Unit Head",
+    "Overdue_Twin_Of": "ACT.L3",
+    "ERP_Status": "PENDING-L3",
+    "ERP_SendBack_Status": "RETURNED",
+    "ERP_Cancel_Status": "CANCEL-PRE",
+    "Cancel_Phase": "Pre-approval",
+    "Open_Closed": "Open",
+    "Sort_Order": 1100,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-act-l4",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.L4"
+   },
+   "fields": {
+    "Stage_Code": "ACT.L4",
+    "Stage_Process": "Activity",
+    "Native_Step_Name": "Approval level 4",
+    "Stage_Label": "Pending Commercial Director approval",
+    "Spine_Stage": "Approval",
+    "Approval_Level": 4,
+    "Position": "Commercial Director",
+    "ERP_Status": "PENDING-L4",
+    "ERP_SendBack_Status": "RETURNED",
+    "ERP_Cancel_Status": "CANCEL-PRE",
+    "Cancel_Phase": "Pre-approval",
+    "Open_Closed": "Open",
+    "Sort_Order": 1110,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-act-l4-od",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.L4_OD"
+   },
+   "fields": {
+    "Stage_Code": "ACT.L4_OD",
+    "Stage_Process": "Activity",
+    "Native_Step_Name": "Approval level 4 – overdue",
+    "Stage_Label": "Commercial Director approval overdue",
+    "Spine_Stage": "Approval",
+    "Approval_Level": 4,
+    "Position": "Commercial Director",
+    "Overdue_Twin_Of": "ACT.L4",
+    "ERP_Status": "PENDING-L4",
+    "ERP_SendBack_Status": "RETURNED",
+    "ERP_Cancel_Status": "CANCEL-PRE",
+    "Cancel_Phase": "Pre-approval",
+    "Open_Closed": "Open",
+    "Sort_Order": 1120,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-act-principal",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.PRINCIPAL"
+   },
+   "fields": {
+    "Stage_Code": "ACT.PRINCIPAL",
+    "Stage_Process": "Activity",
+    "Native_Step_Name": "Principal approval",
+    "Stage_Label": "Pending principal approval",
+    "Spine_Stage": "Principal",
+    "ERP_Status": "PENDING-PRINCIPAL",
+    "ERP_SendBack_Status": "RETURNED",
+    "ERP_Cancel_Status": "CANCEL-PRE",
+    "Cancel_Phase": "Pre-approval",
+    "Open_Closed": "Open",
+    "Sort_Order": 1130,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-act-principal-ret",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.PRINCIPAL_RET"
+   },
+   "fields": {
+    "Stage_Code": "ACT.PRINCIPAL_RET",
+    "Stage_Process": "Activity",
+    "Native_Step_Name": "Returned by principal",
+    "Stage_Label": "Returned by the principal",
+    "Spine_Stage": "Request",
+    "ERP_Status": "RETURNED-PRINCIPAL",
+    "ERP_Cancel_Status": "CANCEL-PRE",
+    "Cancel_Phase": "Pre-approval",
+    "Open_Closed": "Open",
+    "Sort_Order": 1140,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-act-approved",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.APPROVED"
+   },
+   "fields": {
+    "Stage_Code": "ACT.APPROVED",
+    "Stage_Process": "Activity",
+    "Native_Step_Name": "Approved",
+    "Stage_Label": "Approved: agreement issued",
+    "Spine_Stage": "Approved",
+    "ERP_Status": "APPROVED",
+    "ERP_Cancel_Status": "CANCEL-POST",
+    "Cancel_Phase": "Post-approval",
+    "Open_Closed": "Open",
+    "Sort_Order": 1150,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-act-accept",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.ACCEPT"
+   },
+   "fields": {
+    "Stage_Code": "ACT.ACCEPT",
+    "Stage_Process": "Activity",
+    "Native_Step_Name": "Customer acceptance",
+    "Stage_Label": "Customer acceptance",
+    "Spine_Stage": "Approved",
+    "ERP_Status": "PENDING-CUSTOMER",
+    "ERP_Cancel_Status": "CANCEL-POST",
+    "Cancel_Phase": "Post-approval",
+    "Open_Closed": "Open",
+    "Sort_Order": 1160,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-act-ready",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.READY"
+   },
+   "fields": {
+    "Stage_Code": "ACT.READY",
+    "Stage_Process": "Activity",
+    "Native_Step_Name": "Readiness",
+    "Stage_Label": "Readiness",
+    "Spine_Stage": "Approved",
+    "ERP_Status": "READY",
+    "ERP_Cancel_Status": "CANCEL-POST",
+    "Cancel_Phase": "Post-approval",
+    "Open_Closed": "Open",
+    "Sort_Order": 1170,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-act-hold",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.HOLD"
+   },
+   "fields": {
+    "Stage_Code": "ACT.HOLD",
+    "Stage_Process": "Activity",
+    "Native_Step_Name": "On hold",
+    "Stage_Label": "On hold",
+    "Spine_Stage": "Approved",
+    "ERP_Status": "ON-HOLD",
+    "ERP_Cancel_Status": "CANCEL-POST",
+    "Cancel_Phase": "Post-approval",
+    "Open_Closed": "Open",
+    "Sort_Order": 1180,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-act-exec",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.EXEC"
+   },
+   "fields": {
+    "Stage_Code": "ACT.EXEC",
+    "Stage_Process": "Activity",
+    "Native_Step_Name": "Execution",
+    "Stage_Label": "In execution",
+    "Spine_Stage": "Execution",
+    "ERP_Status": "IN-EXECUTION",
+    "ERP_Cancel_Status": "CANCEL-POST",
+    "Cancel_Phase": "Post-approval",
+    "Open_Closed": "Open",
+    "Sort_Order": 1190,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-act-exec-late",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.EXEC_LATE"
+   },
+   "fields": {
+    "Stage_Code": "ACT.EXEC_LATE",
+    "Stage_Process": "Activity",
+    "Native_Step_Name": "Execution – proof overdue",
+    "Stage_Label": "Proof overdue",
+    "Spine_Stage": "Execution",
+    "ERP_Status": "PROOF-OVERDUE",
+    "ERP_Cancel_Status": "CANCEL-POST",
+    "Cancel_Phase": "Post-approval",
+    "Open_Closed": "Open",
+    "Sort_Order": 1200,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-act-fin",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.FIN"
+   },
+   "fields": {
+    "Stage_Code": "ACT.FIN",
+    "Stage_Process": "Activity",
+    "Native_Step_Name": "Finance review",
+    "Stage_Label": "Finance review",
+    "Spine_Stage": "Finance review",
+    "ERP_Status": "FINANCE-REVIEW",
+    "ERP_Cancel_Status": "CANCEL-POST",
+    "Cancel_Phase": "Post-approval",
+    "Open_Closed": "Open",
+    "Sort_Order": 1210,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-act-fin-proof",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.FIN_PROOF"
+   },
+   "fields": {
+    "Stage_Code": "ACT.FIN_PROOF",
+    "Stage_Process": "Activity",
+    "Native_Step_Name": "Proof rework",
+    "Stage_Label": "Proof rework",
+    "Spine_Stage": "Finance review",
+    "ERP_Status": "PROOF-REWORK",
+    "ERP_Cancel_Status": "CANCEL-POST",
+    "Cancel_Phase": "Post-approval",
+    "Open_Closed": "Open",
+    "Sort_Order": 1220,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-act-fin-md",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.FIN_MD"
+   },
+   "fields": {
+    "Stage_Code": "ACT.FIN_MD",
+    "Stage_Process": "Activity",
+    "Native_Step_Name": "Master data rework",
+    "Stage_Label": "Master data correction",
+    "Spine_Stage": "Finance review",
+    "ERP_Status": "DATA-REWORK",
+    "ERP_Cancel_Status": "CANCEL-POST",
+    "Cancel_Phase": "Post-approval",
+    "Open_Closed": "Open",
+    "Sort_Order": 1230,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-act-fin-ret",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.FIN_RET"
+   },
+   "fields": {
+    "Stage_Code": "ACT.FIN_RET",
+    "Stage_Process": "Activity",
+    "Native_Step_Name": "Finance return",
+    "Stage_Label": "Returned by finance",
+    "Spine_Stage": "Finance review",
+    "ERP_Status": "REAPPROVAL",
+    "ERP_Cancel_Status": "CANCEL-POST",
+    "Cancel_Phase": "Post-approval",
+    "Open_Closed": "Open",
+    "Sort_Order": 1240,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-act-r1",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.R1"
+   },
+   "fields": {
+    "Stage_Code": "ACT.R1",
+    "Stage_Process": "Activity",
+    "Native_Step_Name": "Re-approval 1",
+    "Stage_Label": "Re-approval: level 1 of record",
+    "Spine_Stage": "Finance review",
+    "ERP_Status": "REAPPROVAL",
+    "ERP_Cancel_Status": "CANCEL-POST",
+    "Cancel_Phase": "Post-approval",
+    "Open_Closed": "Open",
+    "Sort_Order": 1250,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-act-r2",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.R2"
+   },
+   "fields": {
+    "Stage_Code": "ACT.R2",
+    "Stage_Process": "Activity",
+    "Native_Step_Name": "Re-approval 2",
+    "Stage_Label": "Re-approval: level 2 of record",
+    "Spine_Stage": "Finance review",
+    "ERP_Status": "REAPPROVAL",
+    "ERP_Cancel_Status": "CANCEL-POST",
+    "Cancel_Phase": "Post-approval",
+    "Open_Closed": "Open",
+    "Sort_Order": 1260,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-act-r3",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.R3"
+   },
+   "fields": {
+    "Stage_Code": "ACT.R3",
+    "Stage_Process": "Activity",
+    "Native_Step_Name": "Re-approval 3",
+    "Stage_Label": "Re-approval: level 3 of record",
+    "Spine_Stage": "Finance review",
+    "ERP_Status": "REAPPROVAL",
+    "ERP_Cancel_Status": "CANCEL-POST",
+    "Cancel_Phase": "Post-approval",
+    "Open_Closed": "Open",
+    "Sort_Order": 1270,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-act-r4",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.R4"
+   },
+   "fields": {
+    "Stage_Code": "ACT.R4",
+    "Stage_Process": "Activity",
+    "Native_Step_Name": "Re-approval 4",
+    "Stage_Label": "Re-approval: level 4 of record",
+    "Spine_Stage": "Finance review",
+    "ERP_Status": "REAPPROVAL",
+    "ERP_Cancel_Status": "CANCEL-POST",
+    "Cancel_Phase": "Post-approval",
+    "Open_Closed": "Open",
+    "Sort_Order": 1280,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-act-post-appr",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.POST_APPR"
+   },
+   "fields": {
+    "Stage_Code": "ACT.POST_APPR",
+    "Stage_Process": "Activity",
+    "Native_Step_Name": "Posting approval",
+    "Stage_Label": "Posting approval",
+    "Spine_Stage": "Posting",
+    "ERP_Status": "PARKED",
+    "ERP_SendBack_Status": "FINANCE-REVIEW",
+    "ERP_Cancel_Status": "CANCEL-POST",
+    "Cancel_Phase": "Post-approval",
+    "Open_Closed": "Open",
+    "Sort_Order": 1290,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-act-erp",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.ERP"
+   },
+   "fields": {
+    "Stage_Code": "ACT.ERP",
+    "Stage_Process": "Activity",
+    "Native_Step_Name": "ERP posting",
+    "Stage_Label": "ERP posting",
+    "Spine_Stage": "Posting",
+    "ERP_Status": "POSTING",
+    "ERP_Cancel_Status": "CANCEL-POST",
+    "Cancel_Phase": "Post-approval",
+    "Open_Closed": "Open",
+    "Sort_Order": 1300,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-act-p-accept",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.P_ACCEPT"
+   },
+   "fields": {
+    "Stage_Code": "ACT.P_ACCEPT",
+    "Stage_Process": "Activity",
+    "Native_Step_Name": "Principal acceptance",
+    "Stage_Label": "Principal acceptance",
+    "Spine_Stage": "Principal acceptance",
+    "ERP_Status": "POSTED",
+    "ERP_Cancel_Status": "CANCEL-POST",
+    "Cancel_Phase": "Post-approval",
+    "Open_Closed": "Open",
+    "Sort_Order": 1310,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-act-p-dispute",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.P_DISPUTE"
+   },
+   "fields": {
+    "Stage_Code": "ACT.P_DISPUTE",
+    "Stage_Process": "Activity",
+    "Native_Step_Name": "Dispute review – finance",
+    "Stage_Label": "Principal dispute: finance review",
+    "Spine_Stage": "Principal acceptance",
+    "ERP_Status": "PRINCIPAL-DISPUTE",
+    "ERP_Cancel_Status": "CANCEL-POST",
+    "Cancel_Phase": "Post-approval",
+    "Open_Closed": "Open",
+    "Sort_Order": 1320,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-act-p-dispute-init",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.P_DISPUTE_INIT"
+   },
+   "fields": {
+    "Stage_Code": "ACT.P_DISPUTE_INIT",
+    "Stage_Process": "Activity",
+    "Native_Step_Name": "Dispute review – initiator",
+    "Stage_Label": "Principal dispute: initiator review",
+    "Spine_Stage": "Principal acceptance",
+    "ERP_Status": "PRINCIPAL-DISPUTE",
+    "ERP_Cancel_Status": "CANCEL-POST",
+    "Cancel_Phase": "Post-approval",
+    "Open_Closed": "Open",
+    "Sort_Order": 1330,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-act-p-dispute-l3",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.P_DISPUTE_L3"
+   },
+   "fields": {
+    "Stage_Code": "ACT.P_DISPUTE_L3",
+    "Stage_Process": "Activity",
+    "Native_Step_Name": "Dispute review – level 3",
+    "Stage_Label": "Principal dispute: level 3 review",
+    "Spine_Stage": "Principal acceptance",
+    "ERP_Status": "PRINCIPAL-DISPUTE",
+    "ERP_Cancel_Status": "CANCEL-POST",
+    "Cancel_Phase": "Post-approval",
+    "Open_Closed": "Open",
+    "Sort_Order": 1340,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-act-p-dispute-extra",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.P_DISPUTE_EXTRA"
+   },
+   "fields": {
+    "Stage_Code": "ACT.P_DISPUTE_EXTRA",
+    "Stage_Process": "Activity",
+    "Native_Step_Name": "Dispute extra approval",
+    "Stage_Label": "Principal dispute: extra approval",
+    "Spine_Stage": "Principal acceptance",
+    "ERP_Status": "PRINCIPAL-DISPUTE",
+    "ERP_Cancel_Status": "CANCEL-POST",
+    "Cancel_Phase": "Post-approval",
+    "Open_Closed": "Open",
+    "Sort_Order": 1350,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-act-review",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.REVIEW"
+   },
+   "fields": {
+    "Stage_Code": "ACT.REVIEW",
+    "Stage_Process": "Activity",
+    "Native_Step_Name": "Review",
+    "Stage_Label": "Review",
+    "Spine_Stage": "Review",
+    "ERP_Status": "POSTED",
+    "ERP_Cancel_Status": "CANCEL-POST",
+    "Cancel_Phase": "Post-approval",
+    "Open_Closed": "Open",
+    "Sort_Order": 1360,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-act-done",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.DONE"
+   },
+   "fields": {
+    "Stage_Code": "ACT.DONE",
+    "Stage_Process": "Activity",
+    "Native_Step_Name": "Completed",
+    "Stage_Label": "Completed",
+    "Spine_Stage": "Completed",
+    "ERP_Status": "COMPLETED",
+    "Open_Closed": "Closed",
+    "Sort_Order": 1370,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-act-cxl-fin",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.CXL_FIN"
+   },
+   "fields": {
+    "Stage_Code": "ACT.CXL_FIN",
+    "Stage_Process": "Activity",
+    "Native_Step_Name": "Cancellation – finance controller",
+    "Stage_Label": "Cancellation: finance controller",
+    "Spine_Stage": "Cancelled",
+    "ERP_Status": "CANCEL-REVIEW",
+    "ERP_Cancel_Status": "CANCEL-POST",
+    "Cancel_Phase": "Post-approval",
+    "Open_Closed": "Open",
+    "Sort_Order": 1380,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-act-cxl-l3",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.CXL_L3"
+   },
+   "fields": {
+    "Stage_Code": "ACT.CXL_L3",
+    "Stage_Process": "Activity",
+    "Native_Step_Name": "Cancellation – level 3",
+    "Stage_Label": "Cancellation: level 3",
+    "Spine_Stage": "Cancelled",
+    "ERP_Status": "CANCEL-REVIEW",
+    "ERP_Cancel_Status": "CANCEL-POST",
+    "Cancel_Phase": "Post-approval",
+    "Open_Closed": "Open",
+    "Sort_Order": 1390,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-act-cancelled",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "ACT.CANCELLED"
+   },
+   "fields": {
+    "Stage_Code": "ACT.CANCELLED",
+    "Stage_Process": "Activity",
+    "Native_Step_Name": "Cancelled",
+    "Stage_Label": "Cancelled",
+    "Spine_Stage": "Cancelled",
+    "ERP_Status": "CANCELLED",
+    "Open_Closed": "Cancelled",
+    "Sort_Order": 1400,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-agr-draft",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "AGR.DRAFT"
+   },
+   "fields": {
+    "Stage_Code": "AGR.DRAFT",
+    "Stage_Process": "Agreement",
+    "Native_Step_Name": "Draft",
+    "Stage_Label": "Draft",
+    "Spine_Stage": "Request",
+    "ERP_Status": "DRAFT",
+    "Open_Closed": "Open",
+    "Sort_Order": 2000,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-agr-l1",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "AGR.L1"
+   },
+   "fields": {
+    "Stage_Code": "AGR.L1",
+    "Stage_Process": "Agreement",
+    "Native_Step_Name": "Approval level 1",
+    "Stage_Label": "Pending Sales Unit Head approval",
+    "Spine_Stage": "Approval",
+    "Approval_Level": 1,
+    "Position": "Sales Unit Head",
+    "ERP_Status": "SUBMITTED",
+    "ERP_SendBack_Status": "RETURNED",
+    "Open_Closed": "Open",
+    "Sort_Order": 2010,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-agr-l2",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "AGR.L2"
+   },
+   "fields": {
+    "Stage_Code": "AGR.L2",
+    "Stage_Process": "Agreement",
+    "Native_Step_Name": "Approval level 2",
+    "Stage_Label": "Pending Commercial Director approval",
+    "Spine_Stage": "Approval",
+    "Approval_Level": 2,
+    "Position": "Commercial Director",
+    "ERP_Status": "L1-APPROVED",
+    "ERP_SendBack_Status": "RETURNED",
+    "Open_Closed": "Open",
+    "Sort_Order": 2020,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-agr-principal",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "AGR.PRINCIPAL"
+   },
+   "fields": {
+    "Stage_Code": "AGR.PRINCIPAL",
+    "Stage_Process": "Agreement",
+    "Native_Step_Name": "Principal approval",
+    "Stage_Label": "Pending principal approval",
+    "Spine_Stage": "Principal",
+    "ERP_Status": "L2-APPROVED",
+    "ERP_SendBack_Status": "RETURNED",
+    "Open_Closed": "Open",
+    "Sort_Order": 2030,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-agr-principal-ret",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "AGR.PRINCIPAL_RET"
+   },
+   "fields": {
+    "Stage_Code": "AGR.PRINCIPAL_RET",
+    "Stage_Process": "Agreement",
+    "Native_Step_Name": "Returned by principal",
+    "Stage_Label": "Returned by the principal",
+    "Spine_Stage": "Request",
+    "ERP_Status": "RETURNED",
+    "Open_Closed": "Open",
+    "Sort_Order": 2040,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-agr-active",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "AGR.ACTIVE"
+   },
+   "fields": {
+    "Stage_Code": "AGR.ACTIVE",
+    "Stage_Process": "Agreement",
+    "Native_Step_Name": "Active",
+    "Stage_Label": "Active",
+    "Spine_Stage": "Approved",
+    "ERP_Status": "ACTIVE",
+    "Open_Closed": "Open",
+    "Sort_Order": 2050,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-agr-amend",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "AGR.AMEND"
+   },
+   "fields": {
+    "Stage_Code": "AGR.AMEND",
+    "Stage_Process": "Agreement",
+    "Stage_Label": "Amendment in approval",
+    "Spine_Stage": "Approval",
+    "ERP_Status": "AMENDING",
+    "Open_Closed": "Open",
+    "Sort_Order": 2060,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-agr-expired",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "AGR.EXPIRED"
+   },
+   "fields": {
+    "Stage_Code": "AGR.EXPIRED",
+    "Stage_Process": "Agreement",
+    "Native_Step_Name": "Expired",
+    "Stage_Label": "Expired",
+    "Spine_Stage": "Completed",
+    "ERP_Status": "EXPIRED",
+    "Open_Closed": "Open",
+    "Sort_Order": 2070,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-agr-closed",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "AGR.CLOSED"
+   },
+   "fields": {
+    "Stage_Code": "AGR.CLOSED",
+    "Stage_Process": "Agreement",
+    "Native_Step_Name": "Closed",
+    "Stage_Label": "Closed",
+    "Spine_Stage": "Completed",
+    "ERP_Status": "CLOSED",
+    "Open_Closed": "Closed",
+    "Sort_Order": 2080,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-reb-fin",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "REB.FIN"
+   },
+   "fields": {
+    "Stage_Code": "REB.FIN",
+    "Stage_Process": "Rebate settlement",
+    "Native_Step_Name": "Finance review",
+    "Stage_Label": "Finance review",
+    "Spine_Stage": "Finance review",
+    "ERP_Status": "FINANCE-REVIEW",
+    "Open_Closed": "Open",
+    "Sort_Order": 3000,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-reb-post-appr",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "REB.POST_APPR"
+   },
+   "fields": {
+    "Stage_Code": "REB.POST_APPR",
+    "Stage_Process": "Rebate settlement",
+    "Native_Step_Name": "Posting approval",
+    "Stage_Label": "Posting approval",
+    "Spine_Stage": "Posting",
+    "ERP_Status": "PARKED",
+    "Open_Closed": "Open",
+    "Sort_Order": 3010,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-reb-erp",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "REB.ERP"
+   },
+   "fields": {
+    "Stage_Code": "REB.ERP",
+    "Stage_Process": "Rebate settlement",
+    "Native_Step_Name": "ERP posting",
+    "Stage_Label": "ERP posting",
+    "Spine_Stage": "Posting",
+    "ERP_Status": "POSTING",
+    "Open_Closed": "Open",
+    "Sort_Order": 3020,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-reb-done",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "REB.DONE"
+   },
+   "fields": {
+    "Stage_Code": "REB.DONE",
+    "Stage_Process": "Rebate settlement",
+    "Native_Step_Name": "Completed",
+    "Stage_Label": "Settled",
+    "Spine_Stage": "Completed",
+    "ERP_Status": "POSTED",
+    "Open_Closed": "Closed",
+    "Sort_Order": 3030,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-chg-req",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "CHG.REQ"
+   },
+   "fields": {
+    "Stage_Code": "CHG.REQ",
+    "Stage_Process": "Change request",
+    "Native_Step_Name": "Request",
+    "Stage_Label": "Change request",
+    "Spine_Stage": "Request",
+    "Open_Closed": "Open",
+    "Sort_Order": 4000,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-chg-done",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "CHG.DONE"
+   },
+   "fields": {
+    "Stage_Code": "CHG.DONE",
+    "Stage_Process": "Change request",
+    "Native_Step_Name": "Completed",
+    "Stage_Label": "Change submitted",
+    "Spine_Stage": "Completed",
+    "Open_Closed": "Closed",
+    "Sort_Order": 4010,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-ded-intake",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "DED.INTAKE"
+   },
+   "fields": {
+    "Stage_Code": "DED.INTAKE",
+    "Stage_Process": "Deduction",
+    "Native_Step_Name": "Intake",
+    "Stage_Label": "Deduction intake",
+    "Spine_Stage": "Request",
+    "Open_Closed": "Open",
+    "Sort_Order": 5000,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-ded-match",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "DED.MATCH"
+   },
+   "fields": {
+    "Stage_Code": "DED.MATCH",
+    "Stage_Process": "Deduction",
+    "Native_Step_Name": "Matching",
+    "Stage_Label": "Matching",
+    "Spine_Stage": "Finance review",
+    "Open_Closed": "Open",
+    "Sort_Order": 5010,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-ded-unit-claim",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "DED.UNIT_CLAIM"
+   },
+   "fields": {
+    "Stage_Code": "DED.UNIT_CLAIM",
+    "Stage_Process": "Deduction",
+    "Native_Step_Name": "Sales unit review and claim",
+    "Stage_Label": "Sales unit review and claim",
+    "Spine_Stage": "Finance review",
+    "Open_Closed": "Open",
+    "Sort_Order": 5020,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-ded-classify",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "DED.CLASSIFY"
+   },
+   "fields": {
+    "Stage_Code": "DED.CLASSIFY",
+    "Stage_Process": "Deduction",
+    "Stage_Label": "Classified",
+    "Spine_Stage": "Finance review",
+    "Open_Closed": "Open",
+    "Sort_Order": 5030,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-ded-close",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "DED.CLOSE"
+   },
+   "fields": {
+    "Stage_Code": "DED.CLOSE",
+    "Stage_Process": "Deduction",
+    "Native_Step_Name": "Close",
+    "Stage_Label": "Close the remainder",
+    "Spine_Stage": "Finance review",
+    "Open_Closed": "Open",
+    "Sort_Order": 5040,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-ded-writeoff",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "DED.WRITEOFF"
+   },
+   "fields": {
+    "Stage_Code": "DED.WRITEOFF",
+    "Stage_Process": "Deduction",
+    "Native_Step_Name": "Write-off approval",
+    "Stage_Label": "Write-off approval",
+    "Spine_Stage": "Finance review",
+    "Open_Closed": "Open",
+    "Sort_Order": 5050,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "stg-ded-done",
+   "source": "stageMap",
+   "key": {
+    "Stage_Code": "DED.DONE"
+   },
+   "fields": {
+    "Stage_Code": "DED.DONE",
+    "Stage_Process": "Deduction",
+    "Native_Step_Name": "Completed",
+    "Stage_Label": "Closed",
+    "Spine_Stage": "Completed",
+    "Open_Closed": "Closed",
+    "Sort_Order": 5060,
+    "Config_Status": "Active"
+   }
+  }
+ ]
+}

@@ -1,0 +1,595 @@
+{
+ "flow": "PG Approver Directory",
+ "flowId": "PG_Approver_Directory_A00",
+ "flowIdNote": "expected engine id (slug + _A00); confirm from runs/current/apply-state/id-map.json after the live apply",
+ "family": "form",
+ "flowType": "Form",
+ "position": 38,
+ "wave": null,
+ "sources": [
+  "approverDirectory"
+ ],
+ "key": [
+  "Directory_Key"
+ ],
+ "dependsOn": [
+  "PG Person",
+  "PG Legal Entity",
+  "PG Sales Unit",
+  "PG Principal",
+  "PG Retail Partner"
+ ],
+ "endpoints": {
+  "create": "POST /form/2/{acc}/PG_Approver_Directory_A00/batch?_application_id={app}",
+  "createBody": "array of rows, each with _is_created:true, at most 50 per call, calls sequential",
+  "readBack": "POST /form/2/{acc}/PG_Approver_Directory_A00/allitems/list?_application_id={app}&page_size=200&page_number={n}"
+ },
+ "count": 21,
+ "rows": [
+  {
+   "seedId": "dir-01",
+   "source": "approverDirectory",
+   "key": {
+    "Directory_Key": "DIR-01"
+   },
+   "fields": {
+    "Directory_Key": "DIR-01",
+    "Process_Scope": "All",
+    "Position": "Key Account Lead",
+    "Role_Type": "Primary",
+    "Person": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-farah"
+     }
+    },
+    "Sales_Unit": {
+     "$ref": {
+      "flow": "PG Sales Unit",
+      "seedId": "su-central"
+     }
+    },
+    "Customer_Group": "Modern Trade / Key Account",
+    "Priority_Rank": 100,
+    "Effective_From": "2026-01-01",
+    "Config_Status": "Active",
+    "Source": "Manual"
+   }
+  },
+  {
+   "seedId": "dir-02",
+   "source": "approverDirectory",
+   "key": {
+    "Directory_Key": "DIR-02"
+   },
+   "fields": {
+    "Directory_Key": "DIR-02",
+    "Process_Scope": "All",
+    "Position": "Key Account Lead",
+    "Role_Type": "Primary",
+    "Person": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-yousef"
+     }
+    },
+    "Sales_Unit": {
+     "$ref": {
+      "flow": "PG Sales Unit",
+      "seedId": "su-north"
+     }
+    },
+    "Priority_Rank": 100,
+    "Effective_From": "2026-01-01",
+    "Config_Status": "Active",
+    "Source": "Manual"
+   }
+  },
+  {
+   "seedId": "dir-03",
+   "source": "approverDirectory",
+   "key": {
+    "Directory_Key": "DIR-03"
+   },
+   "fields": {
+    "Directory_Key": "DIR-03",
+    "Process_Scope": "All",
+    "Position": "Key Account Lead",
+    "Role_Type": "Primary",
+    "Person": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-meera"
+     }
+    },
+    "Sales_Unit": {
+     "$ref": {
+      "flow": "PG Sales Unit",
+      "seedId": "su-south"
+     }
+    },
+    "Priority_Rank": 100,
+    "Effective_From": "2026-01-01",
+    "Config_Status": "Active",
+    "Source": "Manual"
+   }
+  },
+  {
+   "seedId": "dir-04",
+   "source": "approverDirectory",
+   "key": {
+    "Directory_Key": "DIR-04"
+   },
+   "fields": {
+    "Directory_Key": "DIR-04",
+    "Process_Scope": "All",
+    "Position": "Key Account Lead",
+    "Role_Type": "Primary",
+    "Person": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-yousef"
+     }
+    },
+    "Sales_Unit": {
+     "$ref": {
+      "flow": "PG Sales Unit",
+      "seedId": "su-south"
+     }
+    },
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-verdalia"
+     }
+    },
+    "Priority_Rank": 100,
+    "Effective_From": "2026-01-01",
+    "Config_Status": "Active",
+    "Source": "Manual",
+    "Notes": "Verdalia accounts in the South stay with Yousef"
+   }
+  },
+  {
+   "seedId": "dir-05",
+   "source": "approverDirectory",
+   "key": {
+    "Directory_Key": "DIR-05"
+   },
+   "fields": {
+    "Directory_Key": "DIR-05",
+    "Process_Scope": "All",
+    "Position": "Key Account Lead",
+    "Role_Type": "Escalation",
+    "Person": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-khalid"
+     }
+    },
+    "Priority_Rank": 100,
+    "Effective_From": "2026-01-01",
+    "Config_Status": "Active",
+    "Source": "Manual"
+   }
+  },
+  {
+   "seedId": "dir-06",
+   "source": "approverDirectory",
+   "key": {
+    "Directory_Key": "DIR-06"
+   },
+   "fields": {
+    "Directory_Key": "DIR-06",
+    "Process_Scope": "All",
+    "Position": "Sales Manager",
+    "Role_Type": "Primary",
+    "Person": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-khalid"
+     }
+    },
+    "Sales_Unit": {
+     "$ref": {
+      "flow": "PG Sales Unit",
+      "seedId": "su-central"
+     }
+    },
+    "Priority_Rank": 100,
+    "Effective_From": "2026-01-01",
+    "Config_Status": "Active",
+    "Source": "Manual"
+   }
+  },
+  {
+   "seedId": "dir-07",
+   "source": "approverDirectory",
+   "key": {
+    "Directory_Key": "DIR-07"
+   },
+   "fields": {
+    "Directory_Key": "DIR-07",
+    "Process_Scope": "All",
+    "Position": "Sales Manager",
+    "Role_Type": "Primary",
+    "Person": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-khalid"
+     }
+    },
+    "Sales_Unit": {
+     "$ref": {
+      "flow": "PG Sales Unit",
+      "seedId": "su-north"
+     }
+    },
+    "Priority_Rank": 100,
+    "Effective_From": "2026-01-01",
+    "Config_Status": "Active",
+    "Source": "Manual"
+   }
+  },
+  {
+   "seedId": "dir-08",
+   "source": "approverDirectory",
+   "key": {
+    "Directory_Key": "DIR-08"
+   },
+   "fields": {
+    "Directory_Key": "DIR-08",
+    "Process_Scope": "All",
+    "Position": "Sales Manager",
+    "Role_Type": "Primary",
+    "Person": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-grace"
+     }
+    },
+    "Sales_Unit": {
+     "$ref": {
+      "flow": "PG Sales Unit",
+      "seedId": "su-south"
+     }
+    },
+    "Priority_Rank": 100,
+    "Effective_From": "2026-01-01",
+    "Config_Status": "Active",
+    "Source": "Manual"
+   }
+  },
+  {
+   "seedId": "dir-09",
+   "source": "approverDirectory",
+   "key": {
+    "Directory_Key": "DIR-09"
+   },
+   "fields": {
+    "Directory_Key": "DIR-09",
+    "Process_Scope": "All",
+    "Position": "Sales Manager",
+    "Role_Type": "Primary",
+    "Person": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-salma"
+     }
+    },
+    "Priority_Rank": 200,
+    "Effective_From": "2026-01-01",
+    "Config_Status": "Active",
+    "Source": "Manual",
+    "Notes": "Backup for every unit"
+   }
+  },
+  {
+   "seedId": "dir-10",
+   "source": "approverDirectory",
+   "key": {
+    "Directory_Key": "DIR-10"
+   },
+   "fields": {
+    "Directory_Key": "DIR-10",
+    "Process_Scope": "All",
+    "Position": "Sales Manager",
+    "Role_Type": "Escalation",
+    "Person": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-nadia"
+     }
+    },
+    "Priority_Rank": 100,
+    "Effective_From": "2026-01-01",
+    "Config_Status": "Active",
+    "Source": "Manual"
+   }
+  },
+  {
+   "seedId": "dir-11",
+   "source": "approverDirectory",
+   "key": {
+    "Directory_Key": "DIR-11"
+   },
+   "fields": {
+    "Directory_Key": "DIR-11",
+    "Process_Scope": "All",
+    "Position": "Sales Unit Head",
+    "Role_Type": "Primary",
+    "Person": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-nadia"
+     }
+    },
+    "Sales_Unit": {
+     "$ref": {
+      "flow": "PG Sales Unit",
+      "seedId": "su-central"
+     }
+    },
+    "Priority_Rank": 100,
+    "Effective_From": "2026-01-01",
+    "Config_Status": "Active",
+    "Source": "Manual"
+   }
+  },
+  {
+   "seedId": "dir-12",
+   "source": "approverDirectory",
+   "key": {
+    "Directory_Key": "DIR-12"
+   },
+   "fields": {
+    "Directory_Key": "DIR-12",
+    "Process_Scope": "All",
+    "Position": "Sales Unit Head",
+    "Role_Type": "Primary",
+    "Person": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-salma"
+     }
+    },
+    "Sales_Unit": {
+     "$ref": {
+      "flow": "PG Sales Unit",
+      "seedId": "su-north"
+     }
+    },
+    "Priority_Rank": 100,
+    "Effective_From": "2026-01-01",
+    "Config_Status": "Active",
+    "Source": "Manual"
+   }
+  },
+  {
+   "seedId": "dir-13",
+   "source": "approverDirectory",
+   "key": {
+    "Directory_Key": "DIR-13"
+   },
+   "fields": {
+    "Directory_Key": "DIR-13",
+    "Process_Scope": "All",
+    "Position": "Sales Unit Head",
+    "Role_Type": "Primary",
+    "Person": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-hamad"
+     }
+    },
+    "Sales_Unit": {
+     "$ref": {
+      "flow": "PG Sales Unit",
+      "seedId": "su-south"
+     }
+    },
+    "Priority_Rank": 100,
+    "Effective_From": "2026-01-01",
+    "Config_Status": "Active",
+    "Source": "Manual",
+    "Notes": "Left the company; kept for history"
+   }
+  },
+  {
+   "seedId": "dir-14",
+   "source": "approverDirectory",
+   "key": {
+    "Directory_Key": "DIR-14"
+   },
+   "fields": {
+    "Directory_Key": "DIR-14",
+    "Process_Scope": "All",
+    "Position": "Sales Unit Head",
+    "Role_Type": "Primary",
+    "Person": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-salma"
+     }
+    },
+    "Sales_Unit": {
+     "$ref": {
+      "flow": "PG Sales Unit",
+      "seedId": "su-south"
+     }
+    },
+    "Priority_Rank": 120,
+    "Effective_From": "2026-01-01",
+    "Config_Status": "Active",
+    "Source": "Manual"
+   }
+  },
+  {
+   "seedId": "dir-15",
+   "source": "approverDirectory",
+   "key": {
+    "Directory_Key": "DIR-15"
+   },
+   "fields": {
+    "Directory_Key": "DIR-15",
+    "Process_Scope": "All",
+    "Position": "Sales Unit Head",
+    "Role_Type": "Escalation",
+    "Person": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-tariq"
+     }
+    },
+    "Priority_Rank": 100,
+    "Effective_From": "2026-01-01",
+    "Config_Status": "Active",
+    "Source": "Manual"
+   }
+  },
+  {
+   "seedId": "dir-16",
+   "source": "approverDirectory",
+   "key": {
+    "Directory_Key": "DIR-16"
+   },
+   "fields": {
+    "Directory_Key": "DIR-16",
+    "Process_Scope": "All",
+    "Position": "Commercial Director",
+    "Role_Type": "Primary",
+    "Person": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-tariq"
+     }
+    },
+    "Priority_Rank": 100,
+    "Effective_From": "2026-01-01",
+    "Config_Status": "Active",
+    "Source": "Manual"
+   }
+  },
+  {
+   "seedId": "dir-17",
+   "source": "approverDirectory",
+   "key": {
+    "Directory_Key": "DIR-17"
+   },
+   "fields": {
+    "Directory_Key": "DIR-17",
+    "Process_Scope": "All",
+    "Position": "Commercial Director",
+    "Role_Type": "Escalation",
+    "Person": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-hessa"
+     }
+    },
+    "Priority_Rank": 100,
+    "Effective_From": "2026-01-01",
+    "Config_Status": "Active",
+    "Source": "Manual"
+   }
+  },
+  {
+   "seedId": "dir-18",
+   "source": "approverDirectory",
+   "key": {
+    "Directory_Key": "DIR-18"
+   },
+   "fields": {
+    "Directory_Key": "DIR-18",
+    "Process_Scope": "All",
+    "Position": "Finance Reviewer",
+    "Role_Type": "Primary",
+    "Person": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-mariam"
+     }
+    },
+    "Priority_Rank": 100,
+    "Effective_From": "2026-01-01",
+    "Config_Status": "Active",
+    "Source": "Manual"
+   }
+  },
+  {
+   "seedId": "dir-19",
+   "source": "approverDirectory",
+   "key": {
+    "Directory_Key": "DIR-19"
+   },
+   "fields": {
+    "Directory_Key": "DIR-19",
+    "Process_Scope": "All",
+    "Position": "Finance Reviewer",
+    "Role_Type": "Primary",
+    "Person": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-sara"
+     }
+    },
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-orchardline"
+     }
+    },
+    "Priority_Rank": 100,
+    "Effective_From": "2026-01-01",
+    "Config_Status": "Active",
+    "Source": "Manual"
+   }
+  },
+  {
+   "seedId": "dir-20",
+   "source": "approverDirectory",
+   "key": {
+    "Directory_Key": "DIR-20"
+   },
+   "fields": {
+    "Directory_Key": "DIR-20",
+    "Process_Scope": "All",
+    "Position": "Posting Approver",
+    "Role_Type": "Primary",
+    "Person": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-arjun"
+     }
+    },
+    "Priority_Rank": 100,
+    "Effective_From": "2026-01-01",
+    "Config_Status": "Active",
+    "Source": "Manual"
+   }
+  },
+  {
+   "seedId": "dir-21",
+   "source": "approverDirectory",
+   "key": {
+    "Directory_Key": "DIR-21"
+   },
+   "fields": {
+    "Directory_Key": "DIR-21",
+    "Process_Scope": "All",
+    "Position": "Finance Controller",
+    "Role_Type": "Primary",
+    "Person": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-hessa"
+     }
+    },
+    "Priority_Rank": 100,
+    "Effective_From": "2026-01-01",
+    "Config_Status": "Active",
+    "Source": "Manual"
+   }
+  }
+ ]
+}

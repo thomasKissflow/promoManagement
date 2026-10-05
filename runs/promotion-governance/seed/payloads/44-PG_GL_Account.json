@@ -1,0 +1,72 @@
+{
+ "flow": "PG GL Account",
+ "flowId": "PG_GL_Account_A00",
+ "flowIdNote": "expected engine id (slug + _A00); confirm from runs/current/apply-state/id-map.json after the live apply",
+ "family": "form",
+ "flowType": "Form",
+ "position": 44,
+ "wave": null,
+ "sources": [
+  "glAccounts"
+ ],
+ "key": [
+  "GL_Name"
+ ],
+ "dependsOn": [],
+ "endpoints": {
+  "create": "POST /form/2/{acc}/PG_GL_Account_A00/batch?_application_id={app}",
+  "createBody": "array of rows, each with _is_created:true, at most 50 per call, calls sequential",
+  "readBack": "POST /form/2/{acc}/PG_GL_Account_A00/allitems/list?_application_id={app}&page_size=200&page_number={n}"
+ },
+ "count": 3,
+ "rows": [
+  {
+   "seedId": "gl-distributor-share",
+   "source": "glAccounts",
+   "key": {
+    "GL_Name": "gl-distributor-share · Distributor share of trade spend"
+   },
+   "fields": {
+    "GL_Name": "gl-distributor-share · Distributor share of trade spend",
+    "Component": "Distributor share",
+    "Account_No": "GL-6101",
+    "Document_Type": "JRN",
+    "Posting_Key": "DR",
+    "Tax_Code": "TX-NONE",
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "gl-margin-adjustment",
+   "source": "glAccounts",
+   "key": {
+    "GL_Name": "gl-margin-adjustment · Principal margin adjustment"
+   },
+   "fields": {
+    "GL_Name": "gl-margin-adjustment · Principal margin adjustment",
+    "Component": "Margin adjustment",
+    "Account_No": "GL-6102",
+    "Document_Type": "JRN",
+    "Posting_Key": "DR",
+    "Tax_Code": "TX-NONE",
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "gl-fund-draw",
+   "source": "glAccounts",
+   "key": {
+    "GL_Name": "gl-fund-draw · Principal fund clearing"
+   },
+   "fields": {
+    "GL_Name": "gl-fund-draw · Principal fund clearing",
+    "Component": "Fund draw",
+    "Account_No": "GL-2401",
+    "Document_Type": "FDR",
+    "Posting_Key": "CR",
+    "Tax_Code": "TX-NONE",
+    "Config_Status": "Active"
+   }
+  }
+ ]
+}

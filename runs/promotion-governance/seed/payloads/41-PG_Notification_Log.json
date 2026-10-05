@@ -1,0 +1,26 @@
+{
+ "flow": "PG Notification Log",
+ "flowId": "PG_Notification_Log_A00",
+ "flowIdNote": "expected engine id (slug + _A00); confirm from runs/current/apply-state/id-map.json after the live apply",
+ "family": "form",
+ "flowType": "Form",
+ "position": 41,
+ "wave": null,
+ "sources": [
+  "notificationLog"
+ ],
+ "key": [
+  "Log_Subject"
+ ],
+ "dependsOn": [
+  "PG Notification Rule",
+  "PG Person"
+ ],
+ "endpoints": {
+  "create": "POST /form/2/{acc}/PG_Notification_Log_A00/batch?_application_id={app}",
+  "createBody": "array of rows, each with _is_created:true, at most 50 per call, calls sequential",
+  "readBack": "POST /form/2/{acc}/PG_Notification_Log_A00/allitems/list?_application_id={app}&page_size=200&page_number={n}"
+ },
+ "count": 0,
+ "rows": []
+}

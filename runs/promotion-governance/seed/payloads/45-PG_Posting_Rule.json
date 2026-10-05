@@ -1,0 +1,502 @@
+{
+ "flow": "PG Posting Rule",
+ "flowId": "PG_Posting_Rule_A00",
+ "flowIdNote": "expected engine id (slug + _A00); confirm from runs/current/apply-state/id-map.json after the live apply",
+ "family": "form",
+ "flowType": "Form",
+ "position": 45,
+ "wave": null,
+ "sources": [
+  "postingRules"
+ ],
+ "key": [
+  "Rule_Label"
+ ],
+ "dependsOn": [],
+ "endpoints": {
+  "create": "POST /form/2/{acc}/PG_Posting_Rule_A00/batch?_application_id={app}",
+  "createBody": "array of rows, each with _is_created:true, at most 50 per call, calls sequential",
+  "readBack": "POST /form/2/{acc}/PG_Posting_Rule_A00/allitems/list?_application_id={app}&page_size=200&page_number={n}"
+ },
+ "count": 26,
+ "rows": [
+  {
+   "seedId": "prl-rec-local-discount-na",
+   "source": "postingRules",
+   "key": {
+    "Rule_Label": "prl-rec-local-discount-na · Recovery · Local · Discount · fund NA"
+   },
+   "fields": {
+    "Rule_Label": "prl-rec-local-discount-na · Recovery · Local · Discount · fund NA",
+    "Rule_Kind": "Recovery",
+    "Principal_Origin": "Local",
+    "Posting_Class": "Discount",
+    "Fund_Check": "NA",
+    "Recovery_Method": "Debit note",
+    "Document_Type": "PDN",
+    "Posting_Key": "DR",
+    "Debit_Note_Required": true,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "prl-rec-local-discount-yes",
+   "source": "postingRules",
+   "key": {
+    "Rule_Label": "prl-rec-local-discount-yes · Recovery · Local · Discount · fund Yes"
+   },
+   "fields": {
+    "Rule_Label": "prl-rec-local-discount-yes · Recovery · Local · Discount · fund Yes",
+    "Rule_Kind": "Recovery",
+    "Principal_Origin": "Local",
+    "Posting_Class": "Discount",
+    "Fund_Check": "Yes",
+    "Recovery_Method": "Debit note",
+    "Document_Type": "PDN",
+    "Posting_Key": "DR",
+    "Debit_Note_Required": true,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "prl-rec-local-discount-no",
+   "source": "postingRules",
+   "key": {
+    "Rule_Label": "prl-rec-local-discount-no · Recovery · Local · Discount · fund No"
+   },
+   "fields": {
+    "Rule_Label": "prl-rec-local-discount-no · Recovery · Local · Discount · fund No",
+    "Rule_Kind": "Recovery",
+    "Principal_Origin": "Local",
+    "Posting_Class": "Discount",
+    "Fund_Check": "No",
+    "Recovery_Method": "Debit note",
+    "Document_Type": "PDN",
+    "Posting_Key": "DR",
+    "Debit_Note_Required": true,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "prl-rec-local-service-na",
+   "source": "postingRules",
+   "key": {
+    "Rule_Label": "prl-rec-local-service-na · Recovery · Local · Service · fund NA"
+   },
+   "fields": {
+    "Rule_Label": "prl-rec-local-service-na · Recovery · Local · Service · fund NA",
+    "Rule_Kind": "Recovery",
+    "Principal_Origin": "Local",
+    "Posting_Class": "Service",
+    "Fund_Check": "NA",
+    "Recovery_Method": "Debit note",
+    "Document_Type": "PDN",
+    "Posting_Key": "DR",
+    "Debit_Note_Required": true,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "prl-rec-local-service-yes",
+   "source": "postingRules",
+   "key": {
+    "Rule_Label": "prl-rec-local-service-yes · Recovery · Local · Service · fund Yes"
+   },
+   "fields": {
+    "Rule_Label": "prl-rec-local-service-yes · Recovery · Local · Service · fund Yes",
+    "Rule_Kind": "Recovery",
+    "Principal_Origin": "Local",
+    "Posting_Class": "Service",
+    "Fund_Check": "Yes",
+    "Recovery_Method": "Debit note",
+    "Document_Type": "PDN",
+    "Posting_Key": "DR",
+    "Debit_Note_Required": true,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "prl-rec-local-service-no",
+   "source": "postingRules",
+   "key": {
+    "Rule_Label": "prl-rec-local-service-no · Recovery · Local · Service · fund No"
+   },
+   "fields": {
+    "Rule_Label": "prl-rec-local-service-no · Recovery · Local · Service · fund No",
+    "Rule_Kind": "Recovery",
+    "Principal_Origin": "Local",
+    "Posting_Class": "Service",
+    "Fund_Check": "No",
+    "Recovery_Method": "Debit note",
+    "Document_Type": "PDN",
+    "Posting_Key": "DR",
+    "Debit_Note_Required": true,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "prl-rec-foreign-discount-na",
+   "source": "postingRules",
+   "key": {
+    "Rule_Label": "prl-rec-foreign-discount-na · Recovery · Foreign · Discount · fund NA"
+   },
+   "fields": {
+    "Rule_Label": "prl-rec-foreign-discount-na · Recovery · Foreign · Discount · fund NA",
+    "Rule_Kind": "Recovery",
+    "Principal_Origin": "Foreign",
+    "Posting_Class": "Discount",
+    "Fund_Check": "NA",
+    "Recovery_Method": "Debit note",
+    "Document_Type": "PDN",
+    "Posting_Key": "DR",
+    "Debit_Note_Required": true,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "prl-rec-foreign-discount-yes",
+   "source": "postingRules",
+   "key": {
+    "Rule_Label": "prl-rec-foreign-discount-yes · Recovery · Foreign · Discount · fund Yes"
+   },
+   "fields": {
+    "Rule_Label": "prl-rec-foreign-discount-yes · Recovery · Foreign · Discount · fund Yes",
+    "Rule_Kind": "Recovery",
+    "Principal_Origin": "Foreign",
+    "Posting_Class": "Discount",
+    "Fund_Check": "Yes",
+    "Recovery_Method": "Fund draw",
+    "Document_Type": "FDR",
+    "Posting_Key": "CR",
+    "Debit_Note_Required": false,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "prl-rec-foreign-discount-no",
+   "source": "postingRules",
+   "key": {
+    "Rule_Label": "prl-rec-foreign-discount-no · Recovery · Foreign · Discount · fund No"
+   },
+   "fields": {
+    "Rule_Label": "prl-rec-foreign-discount-no · Recovery · Foreign · Discount · fund No",
+    "Rule_Kind": "Recovery",
+    "Principal_Origin": "Foreign",
+    "Posting_Class": "Discount",
+    "Fund_Check": "No",
+    "Recovery_Method": "Debit note",
+    "Document_Type": "PDN",
+    "Posting_Key": "DR",
+    "Debit_Note_Required": true,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "prl-rec-foreign-service-na",
+   "source": "postingRules",
+   "key": {
+    "Rule_Label": "prl-rec-foreign-service-na · Recovery · Foreign · Service · fund NA"
+   },
+   "fields": {
+    "Rule_Label": "prl-rec-foreign-service-na · Recovery · Foreign · Service · fund NA",
+    "Rule_Kind": "Recovery",
+    "Principal_Origin": "Foreign",
+    "Posting_Class": "Service",
+    "Fund_Check": "NA",
+    "Recovery_Method": "Debit note",
+    "Document_Type": "PDN",
+    "Posting_Key": "DR",
+    "Debit_Note_Required": true,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "prl-rec-foreign-service-yes",
+   "source": "postingRules",
+   "key": {
+    "Rule_Label": "prl-rec-foreign-service-yes · Recovery · Foreign · Service · fund Yes"
+   },
+   "fields": {
+    "Rule_Label": "prl-rec-foreign-service-yes · Recovery · Foreign · Service · fund Yes",
+    "Rule_Kind": "Recovery",
+    "Principal_Origin": "Foreign",
+    "Posting_Class": "Service",
+    "Fund_Check": "Yes",
+    "Recovery_Method": "Fund draw",
+    "Document_Type": "FDR",
+    "Posting_Key": "CR",
+    "Debit_Note_Required": false,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "prl-rec-foreign-service-no",
+   "source": "postingRules",
+   "key": {
+    "Rule_Label": "prl-rec-foreign-service-no · Recovery · Foreign · Service · fund No"
+   },
+   "fields": {
+    "Rule_Label": "prl-rec-foreign-service-no · Recovery · Foreign · Service · fund No",
+    "Rule_Kind": "Recovery",
+    "Principal_Origin": "Foreign",
+    "Posting_Class": "Service",
+    "Fund_Check": "No",
+    "Recovery_Method": "Debit note",
+    "Document_Type": "PDN",
+    "Posting_Key": "DR",
+    "Debit_Note_Required": true,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "prl-tax-ae-local-discount-na",
+   "source": "postingRules",
+   "key": {
+    "Rule_Label": "prl-tax-ae-local-discount-na · Principal tax · Local · Discount · fund NA · AE"
+   },
+   "fields": {
+    "Rule_Label": "prl-tax-ae-local-discount-na · Principal tax · Local · Discount · fund NA · AE",
+    "Rule_Kind": "Principal tax",
+    "Principal_Origin": "Local",
+    "Posting_Class": "Discount",
+    "Fund_Check": "NA",
+    "Entity_Country": "AE",
+    "Tax_Code": "TX-STD",
+    "Tax_Calculated": true,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "prl-tax-ae-local-discount-yes",
+   "source": "postingRules",
+   "key": {
+    "Rule_Label": "prl-tax-ae-local-discount-yes · Principal tax · Local · Discount · fund Yes · AE"
+   },
+   "fields": {
+    "Rule_Label": "prl-tax-ae-local-discount-yes · Principal tax · Local · Discount · fund Yes · AE",
+    "Rule_Kind": "Principal tax",
+    "Principal_Origin": "Local",
+    "Posting_Class": "Discount",
+    "Fund_Check": "Yes",
+    "Entity_Country": "AE",
+    "Tax_Code": "TX-STD",
+    "Tax_Calculated": true,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "prl-tax-ae-local-discount-no",
+   "source": "postingRules",
+   "key": {
+    "Rule_Label": "prl-tax-ae-local-discount-no · Principal tax · Local · Discount · fund No · AE"
+   },
+   "fields": {
+    "Rule_Label": "prl-tax-ae-local-discount-no · Principal tax · Local · Discount · fund No · AE",
+    "Rule_Kind": "Principal tax",
+    "Principal_Origin": "Local",
+    "Posting_Class": "Discount",
+    "Fund_Check": "No",
+    "Entity_Country": "AE",
+    "Tax_Code": "TX-STD",
+    "Tax_Calculated": true,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "prl-tax-ae-local-service-na",
+   "source": "postingRules",
+   "key": {
+    "Rule_Label": "prl-tax-ae-local-service-na · Principal tax · Local · Service · fund NA · AE"
+   },
+   "fields": {
+    "Rule_Label": "prl-tax-ae-local-service-na · Principal tax · Local · Service · fund NA · AE",
+    "Rule_Kind": "Principal tax",
+    "Principal_Origin": "Local",
+    "Posting_Class": "Service",
+    "Fund_Check": "NA",
+    "Entity_Country": "AE",
+    "Tax_Code": "TX-STD",
+    "Tax_Calculated": true,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "prl-tax-ae-local-service-yes",
+   "source": "postingRules",
+   "key": {
+    "Rule_Label": "prl-tax-ae-local-service-yes · Principal tax · Local · Service · fund Yes · AE"
+   },
+   "fields": {
+    "Rule_Label": "prl-tax-ae-local-service-yes · Principal tax · Local · Service · fund Yes · AE",
+    "Rule_Kind": "Principal tax",
+    "Principal_Origin": "Local",
+    "Posting_Class": "Service",
+    "Fund_Check": "Yes",
+    "Entity_Country": "AE",
+    "Tax_Code": "TX-STD",
+    "Tax_Calculated": true,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "prl-tax-ae-local-service-no",
+   "source": "postingRules",
+   "key": {
+    "Rule_Label": "prl-tax-ae-local-service-no · Principal tax · Local · Service · fund No · AE"
+   },
+   "fields": {
+    "Rule_Label": "prl-tax-ae-local-service-no · Principal tax · Local · Service · fund No · AE",
+    "Rule_Kind": "Principal tax",
+    "Principal_Origin": "Local",
+    "Posting_Class": "Service",
+    "Fund_Check": "No",
+    "Entity_Country": "AE",
+    "Tax_Code": "TX-STD",
+    "Tax_Calculated": true,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "prl-tax-ae-foreign-discount-na",
+   "source": "postingRules",
+   "key": {
+    "Rule_Label": "prl-tax-ae-foreign-discount-na · Principal tax · Foreign · Discount · fund NA · AE"
+   },
+   "fields": {
+    "Rule_Label": "prl-tax-ae-foreign-discount-na · Principal tax · Foreign · Discount · fund NA · AE",
+    "Rule_Kind": "Principal tax",
+    "Principal_Origin": "Foreign",
+    "Posting_Class": "Discount",
+    "Fund_Check": "NA",
+    "Entity_Country": "AE",
+    "Tax_Code": "TX-NONE",
+    "Tax_Calculated": false,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "prl-tax-ae-foreign-discount-yes",
+   "source": "postingRules",
+   "key": {
+    "Rule_Label": "prl-tax-ae-foreign-discount-yes · Principal tax · Foreign · Discount · fund Yes · AE"
+   },
+   "fields": {
+    "Rule_Label": "prl-tax-ae-foreign-discount-yes · Principal tax · Foreign · Discount · fund Yes · AE",
+    "Rule_Kind": "Principal tax",
+    "Principal_Origin": "Foreign",
+    "Posting_Class": "Discount",
+    "Fund_Check": "Yes",
+    "Entity_Country": "AE",
+    "Tax_Code": "TX-NONE",
+    "Tax_Calculated": false,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "prl-tax-ae-foreign-discount-no",
+   "source": "postingRules",
+   "key": {
+    "Rule_Label": "prl-tax-ae-foreign-discount-no · Principal tax · Foreign · Discount · fund No · AE"
+   },
+   "fields": {
+    "Rule_Label": "prl-tax-ae-foreign-discount-no · Principal tax · Foreign · Discount · fund No · AE",
+    "Rule_Kind": "Principal tax",
+    "Principal_Origin": "Foreign",
+    "Posting_Class": "Discount",
+    "Fund_Check": "No",
+    "Entity_Country": "AE",
+    "Tax_Code": "TX-STD",
+    "Tax_Calculated": true,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "prl-tax-ae-foreign-service-na",
+   "source": "postingRules",
+   "key": {
+    "Rule_Label": "prl-tax-ae-foreign-service-na · Principal tax · Foreign · Service · fund NA · AE"
+   },
+   "fields": {
+    "Rule_Label": "prl-tax-ae-foreign-service-na · Principal tax · Foreign · Service · fund NA · AE",
+    "Rule_Kind": "Principal tax",
+    "Principal_Origin": "Foreign",
+    "Posting_Class": "Service",
+    "Fund_Check": "NA",
+    "Entity_Country": "AE",
+    "Tax_Code": "TX-STD",
+    "Tax_Calculated": true,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "prl-tax-ae-foreign-service-yes",
+   "source": "postingRules",
+   "key": {
+    "Rule_Label": "prl-tax-ae-foreign-service-yes · Principal tax · Foreign · Service · fund Yes · AE"
+   },
+   "fields": {
+    "Rule_Label": "prl-tax-ae-foreign-service-yes · Principal tax · Foreign · Service · fund Yes · AE",
+    "Rule_Kind": "Principal tax",
+    "Principal_Origin": "Foreign",
+    "Posting_Class": "Service",
+    "Fund_Check": "Yes",
+    "Entity_Country": "AE",
+    "Tax_Code": "TX-NONE",
+    "Tax_Calculated": false,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "prl-tax-ae-foreign-service-no",
+   "source": "postingRules",
+   "key": {
+    "Rule_Label": "prl-tax-ae-foreign-service-no · Principal tax · Foreign · Service · fund No · AE"
+   },
+   "fields": {
+    "Rule_Label": "prl-tax-ae-foreign-service-no · Principal tax · Foreign · Service · fund No · AE",
+    "Rule_Kind": "Principal tax",
+    "Principal_Origin": "Foreign",
+    "Posting_Class": "Service",
+    "Fund_Check": "No",
+    "Entity_Country": "AE",
+    "Tax_Code": "TX-STD",
+    "Tax_Calculated": true,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "prl-cust-ae-discount",
+   "source": "postingRules",
+   "key": {
+    "Rule_Label": "prl-cust-ae-discount · Customer document · Discount · AE"
+   },
+   "fields": {
+    "Rule_Label": "prl-cust-ae-discount · Customer document · Discount · AE",
+    "Rule_Kind": "Customer document",
+    "Posting_Class": "Discount",
+    "Customer_Country": "AE",
+    "Document_Type": "CCN",
+    "Posting_Key": "CR",
+    "Tax_Code": "TX-STD",
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "prl-cust-ae-service",
+   "source": "postingRules",
+   "key": {
+    "Rule_Label": "prl-cust-ae-service · Customer document · Service · AE"
+   },
+   "fields": {
+    "Rule_Label": "prl-cust-ae-service · Customer document · Service · AE",
+    "Rule_Kind": "Customer document",
+    "Posting_Class": "Service",
+    "Customer_Country": "AE",
+    "Document_Type": "CCN",
+    "Posting_Key": "CR",
+    "Tax_Code": "TX-STD",
+    "Config_Status": "Active"
+   }
+  }
+ ]
+}

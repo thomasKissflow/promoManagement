@@ -1,0 +1,1824 @@
+{
+ "flow": "PG Store Readiness",
+ "flowId": "PG_Store_Readiness_A00",
+ "flowIdNote": "expected engine id (slug + _A00); confirm from runs/current/apply-state/id-map.json after the live apply",
+ "family": "form",
+ "flowType": "Form",
+ "position": 21,
+ "wave": 7,
+ "sources": [
+  "storeReadiness"
+ ],
+ "key": [
+  "Readiness_Title"
+ ],
+ "dependsOn": [
+  "PG Promotion",
+  "PG Promotion Line",
+  "PG Store"
+ ],
+ "endpoints": {
+  "create": "POST /form/2/{acc}/PG_Store_Readiness_A00/batch?_application_id={app}",
+  "createBody": "array of rows, each with _is_created:true, at most 50 per call, calls sequential",
+  "readBack": "POST /form/2/{acc}/PG_Store_Readiness_A00/allitems/list?_application_id={app}&page_size=200&page_number={n}"
+ },
+ "count": 42,
+ "rows": [
+  {
+   "seedId": "RD-2026-0142-al-barsha",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0142-al-barsha · Palmgate Al Barsha"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0142-al-barsha · Palmgate Al Barsha",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0142-L4"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-barsha"
+     }
+    },
+    "Readiness_Status": "Ready",
+    "Planned_Quantity": 1200,
+    "ERP_Stock_Quantity": 1600,
+    "Shortfall_Quantity": 0,
+    "Confirmed_Quantity": 1200,
+    "Received_Quantity": 1200,
+    "Variance_Resolution": "None",
+    "Confirmation_Deadline": "2026-06-24T14:00:00Z",
+    "Confirmed_At": "2026-06-17T11:00:00Z",
+    "Stock_Checked_At": "2026-06-17T04:00:00Z",
+    "Received_At": "2026-06-27T06:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0142-mirdif",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0142-mirdif · Palmgate Mirdif"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0142-mirdif · Palmgate Mirdif",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0142-L5"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-mirdif"
+     }
+    },
+    "Readiness_Status": "Ready",
+    "Planned_Quantity": 1200,
+    "ERP_Stock_Quantity": 1600,
+    "Shortfall_Quantity": 0,
+    "Confirmed_Quantity": 1200,
+    "Received_Quantity": 1200,
+    "Variance_Resolution": "None",
+    "Confirmation_Deadline": "2026-06-24T14:00:00Z",
+    "Confirmed_At": "2026-06-17T11:00:00Z",
+    "Stock_Checked_At": "2026-06-17T04:00:00Z",
+    "Received_At": "2026-06-27T06:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0142-silicon-oasis",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0142-silicon-oasis · Palmgate Silicon Oasis"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0142-silicon-oasis · Palmgate Silicon Oasis",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0142-L6"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-silicon-oasis"
+     }
+    },
+    "Readiness_Status": "Ready",
+    "Planned_Quantity": 900,
+    "ERP_Stock_Quantity": 1300,
+    "Shortfall_Quantity": 0,
+    "Confirmed_Quantity": 900,
+    "Received_Quantity": 900,
+    "Variance_Resolution": "None",
+    "Confirmation_Deadline": "2026-06-24T14:00:00Z",
+    "Confirmed_At": "2026-06-17T11:00:00Z",
+    "Stock_Checked_At": "2026-06-17T04:00:00Z",
+    "Received_At": "2026-06-27T06:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0142-motor-city",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0142-motor-city · Palmgate Motor City"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0142-motor-city · Palmgate Motor City",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0142-L7"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-motor-city"
+     }
+    },
+    "Readiness_Status": "Ready",
+    "Planned_Quantity": 900,
+    "ERP_Stock_Quantity": 1300,
+    "Shortfall_Quantity": 0,
+    "Confirmed_Quantity": 900,
+    "Received_Quantity": 900,
+    "Variance_Resolution": "None",
+    "Confirmation_Deadline": "2026-06-24T14:00:00Z",
+    "Confirmed_At": "2026-06-17T11:00:00Z",
+    "Stock_Checked_At": "2026-06-17T04:00:00Z",
+    "Received_At": "2026-06-27T06:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0142-al-qusais",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0142-al-qusais · Palmgate Al Qusais"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0142-al-qusais · Palmgate Al Qusais",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0142-L8"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-qusais"
+     }
+    },
+    "Readiness_Status": "Ready",
+    "Planned_Quantity": 900,
+    "ERP_Stock_Quantity": 1300,
+    "Shortfall_Quantity": 0,
+    "Confirmed_Quantity": 900,
+    "Received_Quantity": 900,
+    "Variance_Resolution": "None",
+    "Confirmation_Deadline": "2026-06-24T14:00:00Z",
+    "Confirmed_At": "2026-06-17T11:00:00Z",
+    "Stock_Checked_At": "2026-06-17T04:00:00Z",
+    "Received_At": "2026-06-27T06:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0142-deira",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0142-deira · Palmgate Deira"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0142-deira · Palmgate Deira",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0142-L9"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-deira"
+     }
+    },
+    "Readiness_Status": "Re-dispatched",
+    "Planned_Quantity": 1200,
+    "ERP_Stock_Quantity": 1600,
+    "Shortfall_Quantity": 0,
+    "Confirmed_Quantity": 1200,
+    "Received_Quantity": 1160,
+    "Variance_Resolution": "Re-dispatch",
+    "Confirmation_Deadline": "2026-06-24T14:00:00Z",
+    "Confirmed_At": "2026-06-17T11:00:00Z",
+    "Stock_Checked_At": "2026-06-17T04:00:00Z",
+    "Received_At": "2026-06-27T06:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0142-jvc",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0142-jvc · Palmgate Jumeirah Village Circle"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0142-jvc · Palmgate Jumeirah Village Circle",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0142-L10"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-jvc"
+     }
+    },
+    "Readiness_Status": "Ready",
+    "Planned_Quantity": 900,
+    "ERP_Stock_Quantity": 1300,
+    "Shortfall_Quantity": 0,
+    "Confirmed_Quantity": 900,
+    "Received_Quantity": 900,
+    "Variance_Resolution": "None",
+    "Confirmation_Deadline": "2026-06-24T14:00:00Z",
+    "Confirmed_At": "2026-06-17T11:00:00Z",
+    "Stock_Checked_At": "2026-06-17T04:00:00Z",
+    "Received_At": "2026-06-27T06:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0142-marina",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0142-marina · Palmgate Dubai Marina"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0142-marina · Palmgate Dubai Marina",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0142-L11"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-marina"
+     }
+    },
+    "Readiness_Status": "Ready",
+    "Planned_Quantity": 1200,
+    "ERP_Stock_Quantity": 1600,
+    "Shortfall_Quantity": 0,
+    "Confirmed_Quantity": 1200,
+    "Received_Quantity": 1200,
+    "Variance_Resolution": "None",
+    "Confirmation_Deadline": "2026-06-24T14:00:00Z",
+    "Confirmed_At": "2026-06-17T11:00:00Z",
+    "Stock_Checked_At": "2026-06-17T04:00:00Z",
+    "Received_At": "2026-06-27T06:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0142-al-nahda",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0142-al-nahda · Palmgate Al Nahda"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0142-al-nahda · Palmgate Al Nahda",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0142-L12"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-nahda"
+     }
+    },
+    "Readiness_Status": "Ready",
+    "Planned_Quantity": 900,
+    "ERP_Stock_Quantity": 1300,
+    "Shortfall_Quantity": 0,
+    "Confirmed_Quantity": 900,
+    "Received_Quantity": 900,
+    "Variance_Resolution": "None",
+    "Confirmation_Deadline": "2026-06-24T14:00:00Z",
+    "Confirmed_At": "2026-06-17T11:00:00Z",
+    "Stock_Checked_At": "2026-06-17T04:00:00Z",
+    "Received_At": "2026-06-27T06:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0142-al-majaz",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0142-al-majaz · Palmgate Al Majaz"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0142-al-majaz · Palmgate Al Majaz",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0142-L13"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-majaz"
+     }
+    },
+    "Readiness_Status": "Ready",
+    "Planned_Quantity": 900,
+    "ERP_Stock_Quantity": 1300,
+    "Shortfall_Quantity": 0,
+    "Confirmed_Quantity": 900,
+    "Received_Quantity": 900,
+    "Variance_Resolution": "None",
+    "Confirmation_Deadline": "2026-06-24T14:00:00Z",
+    "Confirmed_At": "2026-06-17T11:00:00Z",
+    "Stock_Checked_At": "2026-06-17T04:00:00Z",
+    "Received_At": "2026-06-27T06:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0142-khalifa-city",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0142-khalifa-city · Palmgate Khalifa City"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0142-khalifa-city · Palmgate Khalifa City",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0142-L14"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-khalifa-city"
+     }
+    },
+    "Readiness_Status": "Ready",
+    "Planned_Quantity": 1200,
+    "ERP_Stock_Quantity": 1600,
+    "Shortfall_Quantity": 0,
+    "Confirmed_Quantity": 1200,
+    "Received_Quantity": 1200,
+    "Variance_Resolution": "None",
+    "Confirmation_Deadline": "2026-06-24T14:00:00Z",
+    "Confirmed_At": "2026-06-17T11:00:00Z",
+    "Stock_Checked_At": "2026-06-17T04:00:00Z",
+    "Received_At": "2026-06-27T06:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0142-al-reem",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0142-al-reem · Palmgate Al Reem Island"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0142-al-reem · Palmgate Al Reem Island",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0142-L15"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-reem"
+     }
+    },
+    "Readiness_Status": "Ready",
+    "Planned_Quantity": 1200,
+    "ERP_Stock_Quantity": 1600,
+    "Shortfall_Quantity": 0,
+    "Confirmed_Quantity": 1200,
+    "Received_Quantity": 1200,
+    "Variance_Resolution": "None",
+    "Confirmation_Deadline": "2026-06-24T14:00:00Z",
+    "Confirmed_At": "2026-06-17T11:00:00Z",
+    "Stock_Checked_At": "2026-06-17T04:00:00Z",
+    "Received_At": "2026-06-27T06:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0142-al-ain",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0142-al-ain · Palmgate Al Ain"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0142-al-ain · Palmgate Al Ain",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0142-L16"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-ain"
+     }
+    },
+    "Readiness_Status": "Ready",
+    "Planned_Quantity": 600,
+    "ERP_Stock_Quantity": 1000,
+    "Shortfall_Quantity": 0,
+    "Confirmed_Quantity": 600,
+    "Received_Quantity": 600,
+    "Variance_Resolution": "None",
+    "Confirmation_Deadline": "2026-06-24T14:00:00Z",
+    "Confirmed_At": "2026-06-17T11:00:00Z",
+    "Stock_Checked_At": "2026-06-17T04:00:00Z",
+    "Received_At": "2026-06-27T06:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0142-rak",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0142-rak · Palmgate Ras Al Khaimah"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0142-rak · Palmgate Ras Al Khaimah",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0142-L17"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-rak"
+     }
+    },
+    "Readiness_Status": "Ready",
+    "Planned_Quantity": 600,
+    "ERP_Stock_Quantity": 1000,
+    "Shortfall_Quantity": 0,
+    "Confirmed_Quantity": 600,
+    "Received_Quantity": 600,
+    "Variance_Resolution": "None",
+    "Confirmation_Deadline": "2026-06-24T14:00:00Z",
+    "Confirmed_At": "2026-06-17T11:00:00Z",
+    "Stock_Checked_At": "2026-06-17T04:00:00Z",
+    "Received_At": "2026-06-27T06:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0149-al-barsha",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0149-al-barsha · Palmgate Al Barsha"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0149-al-barsha · Palmgate Al Barsha",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0149-L3"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-barsha"
+     }
+    },
+    "Readiness_Status": "Ready",
+    "Planned_Quantity": 1200,
+    "ERP_Stock_Quantity": 1600,
+    "Shortfall_Quantity": 0,
+    "Confirmed_Quantity": 1200,
+    "Received_Quantity": 1200,
+    "Variance_Resolution": "None",
+    "Confirmation_Deadline": "2026-08-17T14:00:00Z",
+    "Confirmed_At": "2026-08-10T11:00:00Z",
+    "Stock_Checked_At": "2026-08-10T04:00:00Z",
+    "Received_At": "2026-08-20T06:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0149-mirdif",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0149-mirdif · Palmgate Mirdif"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0149-mirdif · Palmgate Mirdif",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0149-L4"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-mirdif"
+     }
+    },
+    "Readiness_Status": "Ready",
+    "Planned_Quantity": 1200,
+    "ERP_Stock_Quantity": 1600,
+    "Shortfall_Quantity": 0,
+    "Confirmed_Quantity": 1200,
+    "Received_Quantity": 1200,
+    "Variance_Resolution": "None",
+    "Confirmation_Deadline": "2026-08-17T14:00:00Z",
+    "Confirmed_At": "2026-08-10T11:00:00Z",
+    "Stock_Checked_At": "2026-08-10T04:00:00Z",
+    "Received_At": "2026-08-20T06:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0149-silicon-oasis",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0149-silicon-oasis · Palmgate Silicon Oasis"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0149-silicon-oasis · Palmgate Silicon Oasis",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0149-L5"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-silicon-oasis"
+     }
+    },
+    "Readiness_Status": "Ready",
+    "Planned_Quantity": 900,
+    "ERP_Stock_Quantity": 1300,
+    "Shortfall_Quantity": 0,
+    "Confirmed_Quantity": 900,
+    "Received_Quantity": 900,
+    "Variance_Resolution": "None",
+    "Confirmation_Deadline": "2026-08-17T14:00:00Z",
+    "Confirmed_At": "2026-08-10T11:00:00Z",
+    "Stock_Checked_At": "2026-08-10T04:00:00Z",
+    "Received_At": "2026-08-20T06:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0149-motor-city",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0149-motor-city · Palmgate Motor City"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0149-motor-city · Palmgate Motor City",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0149-L6"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-motor-city"
+     }
+    },
+    "Readiness_Status": "Ready",
+    "Planned_Quantity": 900,
+    "ERP_Stock_Quantity": 1300,
+    "Shortfall_Quantity": 0,
+    "Confirmed_Quantity": 900,
+    "Received_Quantity": 900,
+    "Variance_Resolution": "None",
+    "Confirmation_Deadline": "2026-08-17T14:00:00Z",
+    "Confirmed_At": "2026-08-10T11:00:00Z",
+    "Stock_Checked_At": "2026-08-10T04:00:00Z",
+    "Received_At": "2026-08-20T06:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0149-al-qusais",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0149-al-qusais · Palmgate Al Qusais"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0149-al-qusais · Palmgate Al Qusais",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0149-L7"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-qusais"
+     }
+    },
+    "Readiness_Status": "Ready",
+    "Planned_Quantity": 900,
+    "ERP_Stock_Quantity": 1300,
+    "Shortfall_Quantity": 0,
+    "Confirmed_Quantity": 900,
+    "Received_Quantity": 900,
+    "Variance_Resolution": "None",
+    "Confirmation_Deadline": "2026-08-17T14:00:00Z",
+    "Confirmed_At": "2026-08-10T11:00:00Z",
+    "Stock_Checked_At": "2026-08-10T04:00:00Z",
+    "Received_At": "2026-08-20T06:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0149-deira",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0149-deira · Palmgate Deira"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0149-deira · Palmgate Deira",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0149-L8"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-deira"
+     }
+    },
+    "Readiness_Status": "Ready",
+    "Planned_Quantity": 1200,
+    "ERP_Stock_Quantity": 1600,
+    "Shortfall_Quantity": 0,
+    "Confirmed_Quantity": 1200,
+    "Received_Quantity": 1200,
+    "Variance_Resolution": "None",
+    "Confirmation_Deadline": "2026-08-17T14:00:00Z",
+    "Confirmed_At": "2026-08-10T11:00:00Z",
+    "Stock_Checked_At": "2026-08-10T04:00:00Z",
+    "Received_At": "2026-08-20T06:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0149-jvc",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0149-jvc · Palmgate Jumeirah Village Circle"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0149-jvc · Palmgate Jumeirah Village Circle",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0149-L9"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-jvc"
+     }
+    },
+    "Readiness_Status": "Ready",
+    "Planned_Quantity": 900,
+    "ERP_Stock_Quantity": 1300,
+    "Shortfall_Quantity": 0,
+    "Confirmed_Quantity": 900,
+    "Received_Quantity": 900,
+    "Variance_Resolution": "None",
+    "Confirmation_Deadline": "2026-08-17T14:00:00Z",
+    "Confirmed_At": "2026-08-10T11:00:00Z",
+    "Stock_Checked_At": "2026-08-10T04:00:00Z",
+    "Received_At": "2026-08-20T06:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0149-marina",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0149-marina · Palmgate Dubai Marina"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0149-marina · Palmgate Dubai Marina",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0149-L10"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-marina"
+     }
+    },
+    "Readiness_Status": "Ready",
+    "Planned_Quantity": 1200,
+    "ERP_Stock_Quantity": 1600,
+    "Shortfall_Quantity": 0,
+    "Confirmed_Quantity": 1200,
+    "Received_Quantity": 1200,
+    "Variance_Resolution": "None",
+    "Confirmation_Deadline": "2026-08-17T14:00:00Z",
+    "Confirmed_At": "2026-08-10T11:00:00Z",
+    "Stock_Checked_At": "2026-08-10T04:00:00Z",
+    "Received_At": "2026-08-20T06:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0149-al-nahda",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0149-al-nahda · Palmgate Al Nahda"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0149-al-nahda · Palmgate Al Nahda",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0149-L11"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-nahda"
+     }
+    },
+    "Readiness_Status": "Ready",
+    "Planned_Quantity": 900,
+    "ERP_Stock_Quantity": 1300,
+    "Shortfall_Quantity": 0,
+    "Confirmed_Quantity": 900,
+    "Received_Quantity": 900,
+    "Variance_Resolution": "None",
+    "Confirmation_Deadline": "2026-08-17T14:00:00Z",
+    "Confirmed_At": "2026-08-10T11:00:00Z",
+    "Stock_Checked_At": "2026-08-10T04:00:00Z",
+    "Received_At": "2026-08-20T06:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0149-al-majaz",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0149-al-majaz · Palmgate Al Majaz"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0149-al-majaz · Palmgate Al Majaz",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0149-L12"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-majaz"
+     }
+    },
+    "Readiness_Status": "Ready",
+    "Planned_Quantity": 900,
+    "ERP_Stock_Quantity": 1300,
+    "Shortfall_Quantity": 0,
+    "Confirmed_Quantity": 900,
+    "Received_Quantity": 900,
+    "Variance_Resolution": "None",
+    "Confirmation_Deadline": "2026-08-17T14:00:00Z",
+    "Confirmed_At": "2026-08-10T11:00:00Z",
+    "Stock_Checked_At": "2026-08-10T04:00:00Z",
+    "Received_At": "2026-08-20T06:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0149-khalifa-city",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0149-khalifa-city · Palmgate Khalifa City"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0149-khalifa-city · Palmgate Khalifa City",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0149-L13"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-khalifa-city"
+     }
+    },
+    "Readiness_Status": "Ready",
+    "Planned_Quantity": 1200,
+    "ERP_Stock_Quantity": 1600,
+    "Shortfall_Quantity": 0,
+    "Confirmed_Quantity": 1200,
+    "Received_Quantity": 1200,
+    "Variance_Resolution": "None",
+    "Confirmation_Deadline": "2026-08-17T14:00:00Z",
+    "Confirmed_At": "2026-08-10T11:00:00Z",
+    "Stock_Checked_At": "2026-08-10T04:00:00Z",
+    "Received_At": "2026-08-20T06:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0149-al-reem",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0149-al-reem · Palmgate Al Reem Island"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0149-al-reem · Palmgate Al Reem Island",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0149-L14"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-reem"
+     }
+    },
+    "Readiness_Status": "Ready",
+    "Planned_Quantity": 1200,
+    "ERP_Stock_Quantity": 1600,
+    "Shortfall_Quantity": 0,
+    "Confirmed_Quantity": 1200,
+    "Received_Quantity": 1200,
+    "Variance_Resolution": "None",
+    "Confirmation_Deadline": "2026-08-17T14:00:00Z",
+    "Confirmed_At": "2026-08-10T11:00:00Z",
+    "Stock_Checked_At": "2026-08-10T04:00:00Z",
+    "Received_At": "2026-08-20T06:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0149-al-ain",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0149-al-ain · Palmgate Al Ain"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0149-al-ain · Palmgate Al Ain",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0149-L15"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-ain"
+     }
+    },
+    "Readiness_Status": "Ready",
+    "Planned_Quantity": 600,
+    "ERP_Stock_Quantity": 1000,
+    "Shortfall_Quantity": 0,
+    "Confirmed_Quantity": 600,
+    "Received_Quantity": 600,
+    "Variance_Resolution": "None",
+    "Confirmation_Deadline": "2026-08-17T14:00:00Z",
+    "Confirmed_At": "2026-08-10T11:00:00Z",
+    "Stock_Checked_At": "2026-08-10T04:00:00Z",
+    "Received_At": "2026-08-20T06:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0149-rak",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0149-rak · Palmgate Ras Al Khaimah"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0149-rak · Palmgate Ras Al Khaimah",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0149"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0149-L16"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-rak"
+     }
+    },
+    "Readiness_Status": "Ready",
+    "Planned_Quantity": 600,
+    "ERP_Stock_Quantity": 1000,
+    "Shortfall_Quantity": 0,
+    "Confirmed_Quantity": 600,
+    "Received_Quantity": 600,
+    "Variance_Resolution": "None",
+    "Confirmation_Deadline": "2026-08-17T14:00:00Z",
+    "Confirmed_At": "2026-08-10T11:00:00Z",
+    "Stock_Checked_At": "2026-08-10T04:00:00Z",
+    "Received_At": "2026-08-20T06:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0153-al-barsha",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0153-al-barsha · Palmgate Al Barsha"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0153-al-barsha · Palmgate Al Barsha",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0153"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0153-L1"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-barsha"
+     }
+    },
+    "Readiness_Status": "Confirmed",
+    "Planned_Quantity": 1200,
+    "ERP_Stock_Quantity": 1600,
+    "Shortfall_Quantity": 0,
+    "Confirmed_Quantity": 1200,
+    "Confirmation_Deadline": "2026-09-27T14:00:00Z",
+    "Confirmed_At": "2026-09-20T11:00:00Z",
+    "Stock_Checked_At": "2026-09-20T04:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0153-mirdif",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0153-mirdif · Palmgate Mirdif"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0153-mirdif · Palmgate Mirdif",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0153"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0153-L2"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-mirdif"
+     }
+    },
+    "Readiness_Status": "Confirmed",
+    "Planned_Quantity": 1200,
+    "ERP_Stock_Quantity": 1600,
+    "Shortfall_Quantity": 0,
+    "Confirmed_Quantity": 1200,
+    "Confirmation_Deadline": "2026-09-27T14:00:00Z",
+    "Confirmed_At": "2026-09-20T11:00:00Z",
+    "Stock_Checked_At": "2026-09-20T04:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0153-silicon-oasis",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0153-silicon-oasis · Palmgate Silicon Oasis"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0153-silicon-oasis · Palmgate Silicon Oasis",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0153"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0153-L3"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-silicon-oasis"
+     }
+    },
+    "Readiness_Status": "Confirmed",
+    "Planned_Quantity": 900,
+    "ERP_Stock_Quantity": 1300,
+    "Shortfall_Quantity": 0,
+    "Confirmed_Quantity": 900,
+    "Confirmation_Deadline": "2026-09-27T14:00:00Z",
+    "Confirmed_At": "2026-09-20T11:00:00Z",
+    "Stock_Checked_At": "2026-09-20T04:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0153-motor-city",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0153-motor-city · Palmgate Motor City"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0153-motor-city · Palmgate Motor City",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0153"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0153-L4"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-motor-city"
+     }
+    },
+    "Readiness_Status": "Confirmed",
+    "Planned_Quantity": 900,
+    "ERP_Stock_Quantity": 1300,
+    "Shortfall_Quantity": 0,
+    "Confirmed_Quantity": 900,
+    "Confirmation_Deadline": "2026-09-27T14:00:00Z",
+    "Confirmed_At": "2026-09-20T11:00:00Z",
+    "Stock_Checked_At": "2026-09-20T04:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0153-al-qusais",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0153-al-qusais · Palmgate Al Qusais"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0153-al-qusais · Palmgate Al Qusais",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0153"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0153-L5"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-qusais"
+     }
+    },
+    "Readiness_Status": "Confirmed",
+    "Planned_Quantity": 900,
+    "ERP_Stock_Quantity": 1300,
+    "Shortfall_Quantity": 0,
+    "Confirmed_Quantity": 900,
+    "Confirmation_Deadline": "2026-09-27T14:00:00Z",
+    "Confirmed_At": "2026-09-20T11:00:00Z",
+    "Stock_Checked_At": "2026-09-20T04:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0153-deira",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0153-deira · Palmgate Deira"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0153-deira · Palmgate Deira",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0153"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0153-L6"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-deira"
+     }
+    },
+    "Readiness_Status": "Confirmed",
+    "Planned_Quantity": 1200,
+    "ERP_Stock_Quantity": 1600,
+    "Shortfall_Quantity": 0,
+    "Confirmed_Quantity": 1200,
+    "Confirmation_Deadline": "2026-09-27T14:00:00Z",
+    "Confirmed_At": "2026-09-20T11:00:00Z",
+    "Stock_Checked_At": "2026-09-20T04:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0153-jvc",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0153-jvc · Palmgate Jumeirah Village Circle"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0153-jvc · Palmgate Jumeirah Village Circle",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0153"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0153-L7"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-jvc"
+     }
+    },
+    "Readiness_Status": "Checked",
+    "Planned_Quantity": 900,
+    "ERP_Stock_Quantity": 1300,
+    "Shortfall_Quantity": 0,
+    "Confirmation_Deadline": "2026-09-27T14:00:00Z",
+    "Stock_Checked_At": "2026-09-20T04:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0153-marina",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0153-marina · Palmgate Dubai Marina"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0153-marina · Palmgate Dubai Marina",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0153"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0153-L8"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-marina"
+     }
+    },
+    "Readiness_Status": "Checked",
+    "Planned_Quantity": 1200,
+    "ERP_Stock_Quantity": 1600,
+    "Shortfall_Quantity": 0,
+    "Confirmation_Deadline": "2026-09-27T14:00:00Z",
+    "Stock_Checked_At": "2026-09-20T04:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0153-al-nahda",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0153-al-nahda · Palmgate Al Nahda"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0153-al-nahda · Palmgate Al Nahda",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0153"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0153-L9"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-nahda"
+     }
+    },
+    "Readiness_Status": "Shortfall Flagged",
+    "Planned_Quantity": 900,
+    "ERP_Stock_Quantity": 720,
+    "Shortfall_Quantity": 180,
+    "Confirmation_Deadline": "2026-09-27T14:00:00Z",
+    "Stock_Checked_At": "2026-09-20T04:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0153-al-majaz",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0153-al-majaz · Palmgate Al Majaz"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0153-al-majaz · Palmgate Al Majaz",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0153"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0153-L10"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-majaz"
+     }
+    },
+    "Readiness_Status": "Confirmed",
+    "Planned_Quantity": 900,
+    "ERP_Stock_Quantity": 1300,
+    "Shortfall_Quantity": 0,
+    "Confirmed_Quantity": 900,
+    "Confirmation_Deadline": "2026-09-27T14:00:00Z",
+    "Confirmed_At": "2026-09-20T11:00:00Z",
+    "Stock_Checked_At": "2026-09-20T04:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0153-khalifa-city",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0153-khalifa-city · Palmgate Khalifa City"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0153-khalifa-city · Palmgate Khalifa City",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0153"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0153-L11"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-khalifa-city"
+     }
+    },
+    "Readiness_Status": "Confirmed",
+    "Planned_Quantity": 1200,
+    "ERP_Stock_Quantity": 1600,
+    "Shortfall_Quantity": 0,
+    "Confirmed_Quantity": 1200,
+    "Confirmation_Deadline": "2026-09-27T14:00:00Z",
+    "Confirmed_At": "2026-09-20T11:00:00Z",
+    "Stock_Checked_At": "2026-09-20T04:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0153-al-reem",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0153-al-reem · Palmgate Al Reem Island"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0153-al-reem · Palmgate Al Reem Island",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0153"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0153-L12"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-reem"
+     }
+    },
+    "Readiness_Status": "Confirmed",
+    "Planned_Quantity": 1200,
+    "ERP_Stock_Quantity": 1600,
+    "Shortfall_Quantity": 0,
+    "Confirmed_Quantity": 1200,
+    "Confirmation_Deadline": "2026-09-27T14:00:00Z",
+    "Confirmed_At": "2026-09-20T11:00:00Z",
+    "Stock_Checked_At": "2026-09-20T04:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0153-al-ain",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0153-al-ain · Palmgate Al Ain"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0153-al-ain · Palmgate Al Ain",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0153"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0153-L13"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-al-ain"
+     }
+    },
+    "Readiness_Status": "Shortfall Flagged",
+    "Planned_Quantity": 600,
+    "ERP_Stock_Quantity": 420,
+    "Shortfall_Quantity": 180,
+    "Confirmation_Deadline": "2026-09-27T14:00:00Z",
+    "Stock_Checked_At": "2026-09-20T04:00:00Z"
+   }
+  },
+  {
+   "seedId": "RD-2026-0153-rak",
+   "source": "storeReadiness",
+   "key": {
+    "Readiness_Title": "RD-2026-0153-rak · Palmgate Ras Al Khaimah"
+   },
+   "derivedFields": [
+    "Promotion_Line",
+    "Readiness_Status",
+    "Shortfall_Quantity"
+   ],
+   "fields": {
+    "Readiness_Title": "RD-2026-0153-rak · Palmgate Ras Al Khaimah",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0153"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0153-L14"
+     }
+    },
+    "Store": {
+     "$ref": {
+      "flow": "PG Store",
+      "seedId": "st-pg-rak"
+     }
+    },
+    "Readiness_Status": "Checked",
+    "Planned_Quantity": 600,
+    "ERP_Stock_Quantity": 1000,
+    "Shortfall_Quantity": 0,
+    "Confirmation_Deadline": "2026-09-27T14:00:00Z",
+    "Stock_Checked_At": "2026-09-20T04:00:00Z"
+   }
+  }
+ ]
+}

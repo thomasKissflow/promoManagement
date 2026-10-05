@@ -1,0 +1,390 @@
+{
+ "flow": "PG Settlement",
+ "flowId": "PG_Settlement_A00",
+ "flowIdNote": "expected engine id (slug + _A00); confirm from runs/current/apply-state/id-map.json after the live apply",
+ "family": "form",
+ "flowType": "Form",
+ "position": 27,
+ "wave": 8,
+ "sources": [
+  "settlements"
+ ],
+ "key": [
+  "Credit_Note_Reference"
+ ],
+ "dependsOn": [
+  "PG Claim"
+ ],
+ "endpoints": {
+  "create": "POST /form/2/{acc}/PG_Settlement_A00/batch?_application_id={app}",
+  "createBody": "array of rows, each with _is_created:true, at most 50 per call, calls sequential",
+  "readBack": "POST /form/2/{acc}/PG_Settlement_A00/allitems/list?_application_id={app}&page_size=200&page_number={n}"
+ },
+ "count": 14,
+ "rows": [
+  {
+   "seedId": "STL-2026-0301",
+   "source": "settlements",
+   "key": {
+    "Credit_Note_Reference": "CN-2026-0401"
+   },
+   "fields": {
+    "Settlement_Title": "STL-2026-0301 · DF-CLM-0588",
+    "Credit_Note_Reference": "CN-2026-0401",
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DF-CLM-0588"
+     }
+    },
+    "Settlement_Amount": 176600,
+    "Settled_Line_Count": 3,
+    "Settlement_Route": "Straight-Through",
+    "Settled_By": "Agent",
+    "Settled_By_Name": "Straight-Through Settler",
+    "Approved_At": "2026-08-10T22:10:00Z",
+    "ERP_Posting_Status": "Posted",
+    "Reversed": false,
+    "Allocations_JSON": "[{\"lineId\":\"DF-CLM-0588-L1\",\"amount\":58400},{\"lineId\":\"DF-CLM-0588-L2\",\"amount\":58200},{\"lineId\":\"DF-CLM-0588-L3\",\"amount\":60000}]"
+   }
+  },
+  {
+   "seedId": "STL-2026-0302",
+   "source": "settlements",
+   "key": {
+    "Credit_Note_Reference": "CN-2026-0402"
+   },
+   "fields": {
+    "Settlement_Title": "STL-2026-0302 · DN-PG-2187",
+    "Credit_Note_Reference": "CN-2026-0402",
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DN-PG-2187"
+     }
+    },
+    "Settlement_Amount": 127700,
+    "Settled_Line_Count": 3,
+    "Settlement_Route": "Straight-Through",
+    "Settled_By": "Agent",
+    "Settled_By_Name": "Straight-Through Settler",
+    "Approved_At": "2026-08-06T22:20:00Z",
+    "ERP_Posting_Status": "Posted",
+    "Reversed": false,
+    "Allocations_JSON": "[{\"lineId\":\"DN-PG-2187-L1\",\"amount\":58500},{\"lineId\":\"DN-PG-2187-L2\",\"amount\":61200},{\"lineId\":\"DN-PG-2187-L4\",\"amount\":8000}]"
+   }
+  },
+  {
+   "seedId": "STL-2026-0305",
+   "source": "settlements",
+   "key": {
+    "Credit_Note_Reference": "CN-2026-0405"
+   },
+   "fields": {
+    "Settlement_Title": "STL-2026-0305 · DN-PG-2187",
+    "Credit_Note_Reference": "CN-2026-0405",
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DN-PG-2187"
+     }
+    },
+    "Settlement_Amount": 104000,
+    "Settled_Line_Count": 1,
+    "Settlement_Route": "Analyst Approved",
+    "Settled_By": "Human",
+    "Settled_By_Name": "Mariam Saleh",
+    "Approved_At": "2026-08-20T07:00:00Z",
+    "ERP_Posting_Status": "Posted",
+    "Reversed": false,
+    "Allocations_JSON": "[{\"lineId\":\"DN-PG-2187-L3\",\"amount\":104000}]"
+   }
+  },
+  {
+   "seedId": "STL-2026-0306",
+   "source": "settlements",
+   "key": {
+    "Credit_Note_Reference": "CN-2026-0406"
+   },
+   "fields": {
+    "Settlement_Title": "STL-2026-0306 · DN-PG-2244",
+    "Credit_Note_Reference": "CN-2026-0406",
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DN-PG-2244"
+     }
+    },
+    "Settlement_Amount": 22800,
+    "Settled_Line_Count": 1,
+    "Settlement_Route": "Straight-Through",
+    "Settled_By": "Agent",
+    "Settled_By_Name": "Straight-Through Settler",
+    "Approved_At": "2026-08-11T22:15:00Z",
+    "ERP_Posting_Status": "Posted",
+    "Reversed": false,
+    "Allocations_JSON": "[{\"lineId\":\"DN-PG-2244-L1\",\"amount\":22800}]"
+   }
+  },
+  {
+   "seedId": "STL-2026-0309",
+   "source": "settlements",
+   "key": {
+    "Credit_Note_Reference": "CN-2026-0409"
+   },
+   "fields": {
+    "Settlement_Title": "STL-2026-0309 · DF-CLM-0590",
+    "Credit_Note_Reference": "CN-2026-0409",
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DF-CLM-0590"
+     }
+    },
+    "Settlement_Amount": 104000,
+    "Settled_Line_Count": 3,
+    "Settlement_Route": "Analyst Approved",
+    "Settled_By": "Human",
+    "Settled_By_Name": "Mariam Saleh",
+    "Approved_At": "2026-09-05T06:00:00Z",
+    "ERP_Posting_Status": "Posted",
+    "Reversed": false,
+    "Allocations_JSON": "[{\"lineId\":\"DF-CLM-0590-L1\",\"amount\":49000},{\"lineId\":\"DF-CLM-0590-L2\",\"amount\":30000},{\"lineId\":\"DF-CLM-0590-L3\",\"amount\":25000}]"
+   }
+  },
+  {
+   "seedId": "STL-2026-0311",
+   "source": "settlements",
+   "key": {
+    "Credit_Note_Reference": "CN-2026-0411"
+   },
+   "fields": {
+    "Settlement_Title": "STL-2026-0311 · DN-PG-2263",
+    "Credit_Note_Reference": "CN-2026-0411",
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DN-PG-2263"
+     }
+    },
+    "Settlement_Amount": 78750,
+    "Settled_Line_Count": 2,
+    "Settlement_Route": "Straight-Through",
+    "Settled_By": "Agent",
+    "Settled_By_Name": "Straight-Through Settler",
+    "Approved_At": "2026-08-28T22:05:00Z",
+    "ERP_Posting_Status": "Posted",
+    "Reversed": false,
+    "Allocations_JSON": "[{\"lineId\":\"DN-PG-2263-L2\",\"amount\":37350},{\"lineId\":\"DN-PG-2263-L3\",\"amount\":41400}]"
+   }
+  },
+  {
+   "seedId": "STL-2026-0312",
+   "source": "settlements",
+   "key": {
+    "Credit_Note_Reference": "CN-2026-0412"
+   },
+   "fields": {
+    "Settlement_Title": "STL-2026-0312 · DN-PG-2263",
+    "Credit_Note_Reference": "CN-2026-0412",
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DN-PG-2263"
+     }
+    },
+    "Settlement_Amount": 30800,
+    "Settled_Line_Count": 1,
+    "Settlement_Route": "Analyst Approved",
+    "Settled_By": "Human",
+    "Settled_By_Name": "Mariam Saleh",
+    "Approved_At": "2026-09-09T11:00:00Z",
+    "ERP_Posting_Status": "Posted",
+    "Reversed": false,
+    "Allocations_JSON": "[{\"lineId\":\"DN-PG-2263-L1\",\"amount\":30800}]"
+   }
+  },
+  {
+   "seedId": "STL-2026-0314",
+   "source": "settlements",
+   "key": {
+    "Credit_Note_Reference": "CN-2026-0414"
+   },
+   "fields": {
+    "Settlement_Title": "STL-2026-0314 · SQ-DN-3290",
+    "Credit_Note_Reference": "CN-2026-0414",
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "SQ-DN-3290"
+     }
+    },
+    "Settlement_Amount": 90000,
+    "Settled_Line_Count": 1,
+    "Settlement_Route": "Analyst Approved",
+    "Settled_By": "Human",
+    "Settled_By_Name": "Mariam Saleh",
+    "Approved_At": "2026-09-22T08:00:00Z",
+    "ERP_Posting_Status": "Posted",
+    "Reversed": false,
+    "Allocations_JSON": "[{\"lineId\":\"SQ-DN-3290-L1\",\"amount\":90000}]"
+   }
+  },
+  {
+   "seedId": "STL-2026-0318",
+   "source": "settlements",
+   "key": {
+    "Credit_Note_Reference": "CN-2026-0418"
+   },
+   "fields": {
+    "Settlement_Title": "STL-2026-0318 · DN-PG-2291",
+    "Credit_Note_Reference": "CN-2026-0418",
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DN-PG-2291"
+     }
+    },
+    "Settlement_Amount": 277400,
+    "Settled_Line_Count": 3,
+    "Settlement_Route": "Straight-Through",
+    "Settled_By": "Agent",
+    "Settled_By_Name": "Straight-Through Settler",
+    "Approved_At": "2026-09-23T22:05:00Z",
+    "ERP_Posting_Status": "Requested",
+    "Reversed": false,
+    "Allocations_JSON": "[{\"lineId\":\"DN-PG-2291-L1\",\"amount\":99400},{\"lineId\":\"DN-PG-2291-L2\",\"amount\":78000},{\"lineId\":\"DN-PG-2291-L3\",\"amount\":100000}]"
+   }
+  },
+  {
+   "seedId": "STL-2026-0319",
+   "source": "settlements",
+   "key": {
+    "Credit_Note_Reference": "CN-2026-0419"
+   },
+   "fields": {
+    "Settlement_Title": "STL-2026-0319 · DF-CLM-0612",
+    "Credit_Note_Reference": "CN-2026-0419",
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DF-CLM-0612"
+     }
+    },
+    "Settlement_Amount": 48300,
+    "Settled_Line_Count": 1,
+    "Settlement_Route": "Straight-Through",
+    "Settled_By": "Agent",
+    "Settled_By_Name": "Straight-Through Settler",
+    "Approved_At": "2026-09-23T22:07:00Z",
+    "ERP_Posting_Status": "Requested",
+    "Reversed": false,
+    "Allocations_JSON": "[{\"lineId\":\"DF-CLM-0612-L1\",\"amount\":48300}]"
+   }
+  },
+  {
+   "seedId": "STL-2026-0320",
+   "source": "settlements",
+   "key": {
+    "Credit_Note_Reference": "CN-2026-0420"
+   },
+   "fields": {
+    "Settlement_Title": "STL-2026-0320 · DF-CLM-0613",
+    "Credit_Note_Reference": "CN-2026-0420",
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DF-CLM-0613"
+     }
+    },
+    "Settlement_Amount": 30600,
+    "Settled_Line_Count": 1,
+    "Settlement_Route": "Straight-Through",
+    "Settled_By": "Agent",
+    "Settled_By_Name": "Straight-Through Settler",
+    "Approved_At": "2026-09-23T22:08:00Z",
+    "ERP_Posting_Status": "Requested",
+    "Reversed": false,
+    "Allocations_JSON": "[{\"lineId\":\"DF-CLM-0613-L1\",\"amount\":30600}]"
+   }
+  },
+  {
+   "seedId": "STL-2026-0321",
+   "source": "settlements",
+   "key": {
+    "Credit_Note_Reference": "CN-2026-0421"
+   },
+   "fields": {
+    "Settlement_Title": "STL-2026-0321 · SQ-DN-3307",
+    "Credit_Note_Reference": "CN-2026-0421",
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "SQ-DN-3307"
+     }
+    },
+    "Settlement_Amount": 54400,
+    "Settled_Line_Count": 2,
+    "Settlement_Route": "Straight-Through",
+    "Settled_By": "Agent",
+    "Settled_By_Name": "Straight-Through Settler",
+    "Approved_At": "2026-09-23T22:10:00Z",
+    "ERP_Posting_Status": "Requested",
+    "Reversed": false,
+    "Allocations_JSON": "[{\"lineId\":\"SQ-DN-3307-L1\",\"amount\":28000},{\"lineId\":\"SQ-DN-3307-L2\",\"amount\":26400}]"
+   }
+  },
+  {
+   "seedId": "STL-2026-0322",
+   "source": "settlements",
+   "key": {
+    "Credit_Note_Reference": "CN-2026-0422"
+   },
+   "fields": {
+    "Settlement_Title": "STL-2026-0322 · DF-CLM-0614",
+    "Credit_Note_Reference": "CN-2026-0422",
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DF-CLM-0614"
+     }
+    },
+    "Settlement_Amount": 34500,
+    "Settled_Line_Count": 1,
+    "Settlement_Route": "Straight-Through",
+    "Settled_By": "Agent",
+    "Settled_By_Name": "Straight-Through Settler",
+    "Approved_At": "2026-09-23T22:12:00Z",
+    "ERP_Posting_Status": "Requested",
+    "Reversed": false,
+    "Allocations_JSON": "[{\"lineId\":\"DF-CLM-0614-L1\",\"amount\":34500}]"
+   }
+  },
+  {
+   "seedId": "STL-2026-0323",
+   "source": "settlements",
+   "key": {
+    "Credit_Note_Reference": "CN-2026-0423"
+   },
+   "fields": {
+    "Settlement_Title": "STL-2026-0323 · DF-CLM-0615",
+    "Credit_Note_Reference": "CN-2026-0423",
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DF-CLM-0615"
+     }
+    },
+    "Settlement_Amount": 40800,
+    "Settled_Line_Count": 1,
+    "Settlement_Route": "Straight-Through",
+    "Settled_By": "Agent",
+    "Settled_By_Name": "Straight-Through Settler",
+    "Approved_At": "2026-09-23T22:13:00Z",
+    "ERP_Posting_Status": "Requested",
+    "Reversed": false,
+    "Allocations_JSON": "[{\"lineId\":\"DF-CLM-0615-L1\",\"amount\":40800}]"
+   }
+  }
+ ]
+}

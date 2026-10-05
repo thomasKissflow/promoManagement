@@ -1,0 +1,61 @@
+{
+ "flow": "PG Delegation",
+ "flowId": "PG_Delegation_A00",
+ "flowIdNote": "expected engine id (slug + _A00); confirm from runs/current/apply-state/id-map.json after the live apply",
+ "family": "form",
+ "flowType": "Form",
+ "position": 39,
+ "wave": null,
+ "sources": [
+  "delegations"
+ ],
+ "key": [
+  "Delegation_Title"
+ ],
+ "dependsOn": [
+  "PG Person",
+  "PG Sales Unit"
+ ],
+ "endpoints": {
+  "create": "POST /form/2/{acc}/PG_Delegation_A00/batch?_application_id={app}",
+  "createBody": "array of rows, each with _is_created:true, at most 50 per call, calls sequential",
+  "readBack": "POST /form/2/{acc}/PG_Delegation_A00/allitems/list?_application_id={app}&page_size=200&page_number={n}"
+ },
+ "count": 1,
+ "rows": [
+  {
+   "seedId": "dlg-01",
+   "source": "delegations",
+   "key": {
+    "Delegation_Title": "dlg-01 · Nadia Khoury → Salma Rashed"
+   },
+   "fields": {
+    "Delegation_Title": "dlg-01 · Nadia Khoury → Salma Rashed",
+    "From_Person": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-nadia"
+     }
+    },
+    "To_Person": {
+     "$ref": {
+      "flow": "PG Person",
+      "seedId": "ps-salma"
+     }
+    },
+    "Kind": "Temporary cover",
+    "Position_Filter": "Sales Unit Head",
+    "Sales_Unit_Filter": {
+     "$ref": {
+      "flow": "PG Sales Unit",
+      "seedId": "su-central"
+     }
+    },
+    "Start_Date": "2026-10-12",
+    "End_Date": "2026-10-22",
+    "Reassign_Open_Tasks": true,
+    "Delegation_Status": "Planned"
+   }
+  }
+ ]
+}

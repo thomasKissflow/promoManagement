@@ -1,0 +1,987 @@
+{
+ "flow": "PG Authority Matrix",
+ "flowId": "PG_Authority_Matrix_A00",
+ "flowIdNote": "expected engine id (slug + _A00); confirm from runs/current/apply-state/id-map.json after the live apply",
+ "family": "form",
+ "flowType": "Form",
+ "position": 37,
+ "wave": 4,
+ "sources": [
+  "authorityRules",
+  "approvalRules"
+ ],
+ "key": [
+  "Rule_Name"
+ ],
+ "dependsOn": [
+  "PG Mechanic",
+  "PG Activity Type"
+ ],
+ "endpoints": {
+  "create": "POST /form/2/{acc}/PG_Authority_Matrix_A00/batch?_application_id={app}",
+  "createBody": "array of rows, each with _is_created:true, at most 50 per call, calls sequential",
+  "readBack": "POST /form/2/{acc}/PG_Authority_Matrix_A00/allitems/list?_application_id={app}&page_size=200&page_number={n}"
+ },
+ "count": 34,
+ "rows": [
+  {
+   "seedId": "auth-1",
+   "source": "authorityRules",
+   "key": {
+    "Rule_Name": "auth-1 · Below AED 150K: funds step only"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Rule_Name": "auth-1 · Below AED 150K: funds step only",
+    "Min_Amount": 0,
+    "Max_Amount": 149999,
+    "Required_Authority_Level": "None",
+    "Required_Authority_Level_Code": 0,
+    "Authority_Step_Required": 0,
+    "Rule_Order": 1,
+    "Rule_Notes": "Seed rule auth-1: steps funds; mechanics any; tiers any.",
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "auth-2#1",
+   "source": "authorityRules",
+   "key": {
+    "Rule_Name": "auth-2 · AED 150K–500K: Head of Sales [key]"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Rule_Name": "auth-2 · AED 150K–500K: Head of Sales [key]",
+    "Min_Amount": 150000,
+    "Max_Amount": 500000,
+    "Account_Tier": "Tier 2",
+    "Required_Authority_Level": "Head of Sales",
+    "Required_Authority_Level_Code": 1,
+    "Authority_Step_Required": 1,
+    "Rule_Order": 2,
+    "Rule_Notes": "Seed rule auth-2: steps funds + authority; mechanics any; tiers key, standard.",
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "auth-2#2",
+   "source": "authorityRules",
+   "key": {
+    "Rule_Name": "auth-2 · AED 150K–500K: Head of Sales [standard]"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Rule_Name": "auth-2 · AED 150K–500K: Head of Sales [standard]",
+    "Min_Amount": 150000,
+    "Max_Amount": 500000,
+    "Account_Tier": "Tier 3",
+    "Required_Authority_Level": "Head of Sales",
+    "Required_Authority_Level_Code": 1,
+    "Authority_Step_Required": 1,
+    "Rule_Order": 2,
+    "Rule_Notes": "Seed rule auth-2: steps funds + authority; mechanics any; tiers key, standard.",
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "auth-3",
+   "source": "authorityRules",
+   "key": {
+    "Rule_Name": "auth-3 · AED 150K–500K at a strategic account: General Manager"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Rule_Name": "auth-3 · AED 150K–500K at a strategic account: General Manager",
+    "Min_Amount": 150000,
+    "Max_Amount": 500000,
+    "Account_Tier": "Tier 1 Key Account",
+    "Required_Authority_Level": "General Manager",
+    "Required_Authority_Level_Code": 2,
+    "Authority_Step_Required": 1,
+    "Rule_Order": 3,
+    "Rule_Notes": "Seed rule auth-3: steps funds + authority; mechanics any; tiers strategic.",
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "auth-4",
+   "source": "authorityRules",
+   "key": {
+    "Rule_Name": "auth-4 · Above AED 500K: General Manager"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Rule_Name": "auth-4 · Above AED 500K: General Manager",
+    "Min_Amount": 500001,
+    "Required_Authority_Level": "General Manager",
+    "Required_Authority_Level_Code": 2,
+    "Authority_Step_Required": 1,
+    "Rule_Order": 4,
+    "Rule_Notes": "Seed rule auth-4: steps funds + authority; mechanics any; tiers any.",
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "auth-5#1",
+   "source": "authorityRules",
+   "key": {
+    "Rule_Name": "auth-5 · Listing fees and loyalty co-op: at least Head of Sales [mech-listing]"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Rule_Name": "auth-5 · Listing fees and loyalty co-op: at least Head of Sales [mech-listing]",
+    "Min_Amount": 0,
+    "Mechanic": {
+     "$ref": {
+      "flow": "PG Mechanic",
+      "seedId": "mech-listing"
+     }
+    },
+    "Required_Authority_Level": "Head of Sales",
+    "Required_Authority_Level_Code": 1,
+    "Authority_Step_Required": 1,
+    "Rule_Order": 5,
+    "Rule_Notes": "Seed rule auth-5: steps funds + authority; mechanics mech-listing, mech-loyalty; tiers any.",
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "auth-5#2",
+   "source": "authorityRules",
+   "key": {
+    "Rule_Name": "auth-5 · Listing fees and loyalty co-op: at least Head of Sales [mech-loyalty]"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Rule_Name": "auth-5 · Listing fees and loyalty co-op: at least Head of Sales [mech-loyalty]",
+    "Min_Amount": 0,
+    "Mechanic": {
+     "$ref": {
+      "flow": "PG Mechanic",
+      "seedId": "mech-loyalty"
+     }
+    },
+    "Required_Authority_Level": "Head of Sales",
+    "Required_Authority_Level_Code": 1,
+    "Authority_Step_Required": 1,
+    "Rule_Order": 5,
+    "Rule_Notes": "Seed rule auth-5: steps funds + authority; mechanics mech-listing, mech-loyalty; tiers any.",
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "rule-ref-act-base",
+   "source": "approvalRules",
+   "key": {
+    "Rule_Name": "rule-ref-act-base · Levels 1–3 run if someone is found"
+   },
+   "constantFields": [
+    "Required_Authority_Level"
+   ],
+   "fields": {
+    "Rule_Name": "rule-ref-act-base · Levels 1–3 run if someone is found",
+    "Min_Amount": 0,
+    "Required_Authority_Level": "None",
+    "Rule_Order": 10,
+    "Rule_Notes": "Reference level logic: no step routes on amount",
+    "Is_Active": true,
+    "Preset": "Reference",
+    "Rule_Process": "Activity",
+    "Cofunding_Min": 0,
+    "Cofunding_Max": 100,
+    "Principal_Workspace": "Any",
+    "L1_Mode": "If found",
+    "L2_Mode": "If found",
+    "L3_Mode": "If found",
+    "L4_Mode": "Off",
+    "Funds_Mode": "Off",
+    "Principal_Mode": "If co-funding and workspace",
+    "Effective_From": "2026-01-01"
+   }
+  },
+  {
+   "seedId": "rule-ref-act-l4",
+   "source": "approvalRules",
+   "key": {
+    "Rule_Name": "rule-ref-act-l4 · Level 4 runs if found, below full principal funding"
+   },
+   "constantFields": [
+    "Required_Authority_Level"
+   ],
+   "fields": {
+    "Rule_Name": "rule-ref-act-l4 · Level 4 runs if found, below full principal funding",
+    "Min_Amount": 0,
+    "Required_Authority_Level": "None",
+    "Rule_Order": 20,
+    "Is_Active": true,
+    "Preset": "Reference",
+    "Rule_Process": "Activity",
+    "Cofunding_Min": 0,
+    "Cofunding_Max": 99.99,
+    "Principal_Workspace": "Any",
+    "L1_Mode": "Off",
+    "L2_Mode": "Off",
+    "L3_Mode": "Off",
+    "L4_Mode": "If found",
+    "Funds_Mode": "Off",
+    "Principal_Mode": "Off",
+    "Effective_From": "2026-01-01"
+   }
+  },
+  {
+   "seedId": "rule-ref-agr",
+   "source": "approvalRules",
+   "key": {
+    "Rule_Name": "rule-ref-agr · Agreement levels 1–2 if found; principal always"
+   },
+   "constantFields": [
+    "Required_Authority_Level"
+   ],
+   "fields": {
+    "Rule_Name": "rule-ref-agr · Agreement levels 1–2 if found; principal always",
+    "Min_Amount": 0,
+    "Required_Authority_Level": "None",
+    "Rule_Order": 30,
+    "Is_Active": true,
+    "Preset": "Reference",
+    "Rule_Process": "Agreement",
+    "Cofunding_Min": 0,
+    "Cofunding_Max": 100,
+    "Principal_Workspace": "Any",
+    "L1_Mode": "If found",
+    "L2_Mode": "If found",
+    "L3_Mode": "Off",
+    "L4_Mode": "Off",
+    "Funds_Mode": "Off",
+    "Principal_Mode": "Always",
+    "Effective_From": "2026-01-01"
+   }
+  },
+  {
+   "seedId": "rule-ref-reap-r12",
+   "source": "approvalRules",
+   "key": {
+    "Rule_Name": "rule-ref-reap-r12 · Re-approval: R1 and R2 when an approver of record exists"
+   },
+   "constantFields": [
+    "Required_Authority_Level"
+   ],
+   "fields": {
+    "Rule_Name": "rule-ref-reap-r12 · Re-approval: R1 and R2 when an approver of record exists",
+    "Min_Amount": 0,
+    "Required_Authority_Level": "None",
+    "Rule_Order": 40,
+    "Is_Active": true,
+    "Preset": "Reference",
+    "Rule_Process": "Re-approval",
+    "Cofunding_Min": 0,
+    "Cofunding_Max": 100,
+    "Principal_Workspace": "Any",
+    "L1_Mode": "If found",
+    "L2_Mode": "If found",
+    "L3_Mode": "Off",
+    "L4_Mode": "Off",
+    "Funds_Mode": "Off",
+    "Principal_Mode": "Off",
+    "Effective_From": "2026-01-01"
+   }
+  },
+  {
+   "seedId": "rule-ref-reap-r3a",
+   "source": "approvalRules",
+   "key": {
+    "Rule_Name": "rule-ref-reap-r3a · Re-approval: R3 below full principal funding"
+   },
+   "constantFields": [
+    "Required_Authority_Level"
+   ],
+   "fields": {
+    "Rule_Name": "rule-ref-reap-r3a · Re-approval: R3 below full principal funding",
+    "Min_Amount": 0,
+    "Required_Authority_Level": "None",
+    "Rule_Order": 50,
+    "Is_Active": true,
+    "Preset": "Reference",
+    "Rule_Process": "Re-approval",
+    "Cofunding_Min": 0,
+    "Cofunding_Max": 99.99,
+    "Principal_Workspace": "Any",
+    "L1_Mode": "Off",
+    "L2_Mode": "Off",
+    "L3_Mode": "If found",
+    "L4_Mode": "Off",
+    "Funds_Mode": "Off",
+    "Principal_Mode": "Off",
+    "Effective_From": "2026-01-01"
+   }
+  },
+  {
+   "seedId": "rule-ref-reap-r3b",
+   "source": "approvalRules",
+   "key": {
+    "Rule_Name": "rule-ref-reap-r3b · Re-approval: R3 at full funding when the principal has no workspace"
+   },
+   "constantFields": [
+    "Required_Authority_Level"
+   ],
+   "fields": {
+    "Rule_Name": "rule-ref-reap-r3b · Re-approval: R3 at full funding when the principal has no workspace",
+    "Min_Amount": 0,
+    "Required_Authority_Level": "None",
+    "Rule_Order": 60,
+    "Is_Active": true,
+    "Preset": "Reference",
+    "Rule_Process": "Re-approval",
+    "Cofunding_Min": 100,
+    "Cofunding_Max": 100,
+    "Principal_Workspace": "No",
+    "L1_Mode": "Off",
+    "L2_Mode": "Off",
+    "L3_Mode": "If found",
+    "L4_Mode": "Off",
+    "Funds_Mode": "Off",
+    "Principal_Mode": "Off",
+    "Effective_From": "2026-01-01"
+   }
+  },
+  {
+   "seedId": "rule-ref-reap-r4",
+   "source": "approvalRules",
+   "key": {
+    "Rule_Name": "rule-ref-reap-r4 · Re-approval: R4 below full principal funding"
+   },
+   "constantFields": [
+    "Required_Authority_Level"
+   ],
+   "fields": {
+    "Rule_Name": "rule-ref-reap-r4 · Re-approval: R4 below full principal funding",
+    "Min_Amount": 0,
+    "Required_Authority_Level": "None",
+    "Rule_Order": 70,
+    "Is_Active": true,
+    "Preset": "Reference",
+    "Rule_Process": "Re-approval",
+    "Cofunding_Min": 0,
+    "Cofunding_Max": 99.99,
+    "Principal_Workspace": "Any",
+    "L1_Mode": "Off",
+    "L2_Mode": "Off",
+    "L3_Mode": "Off",
+    "L4_Mode": "If found",
+    "Funds_Mode": "Off",
+    "Principal_Mode": "Off",
+    "Effective_From": "2026-01-01"
+   }
+  },
+  {
+   "seedId": "rule-ref-retro",
+   "source": "approvalRules",
+   "key": {
+    "Rule_Name": "rule-ref-retro · Retroactive: no approval"
+   },
+   "constantFields": [
+    "Required_Authority_Level"
+   ],
+   "fields": {
+    "Rule_Name": "rule-ref-retro · Retroactive: no approval",
+    "Min_Amount": 0,
+    "Required_Authority_Level": "None",
+    "Rule_Order": 80,
+    "Rule_Notes": "Control gap in the reference process, kept only in this preset and labelled as such",
+    "Is_Active": true,
+    "Preset": "Reference",
+    "Rule_Process": "Retro",
+    "Cofunding_Min": 0,
+    "Cofunding_Max": 100,
+    "Principal_Workspace": "Any",
+    "L1_Mode": "Off",
+    "L2_Mode": "Off",
+    "L3_Mode": "Off",
+    "L4_Mode": "Off",
+    "Funds_Mode": "Off",
+    "Principal_Mode": "Off",
+    "Effective_From": "2026-01-01"
+   }
+  },
+  {
+   "seedId": "rule-gov-act-base",
+   "source": "approvalRules",
+   "key": {
+    "Rule_Name": "rule-gov-act-base · Levels 1–3 required"
+   },
+   "constantFields": [
+    "Required_Authority_Level"
+   ],
+   "fields": {
+    "Rule_Name": "rule-gov-act-base · Levels 1–3 required",
+    "Min_Amount": 0,
+    "Required_Authority_Level": "None",
+    "Rule_Order": 90,
+    "Is_Active": true,
+    "Preset": "Governed",
+    "Rule_Process": "Activity",
+    "Cofunding_Min": 0,
+    "Cofunding_Max": 100,
+    "Principal_Workspace": "Any",
+    "L1_Mode": "Required",
+    "L2_Mode": "Required",
+    "L3_Mode": "Required",
+    "L4_Mode": "Off",
+    "Funds_Mode": "Off",
+    "Principal_Mode": "If co-funding and workspace",
+    "Effective_From": "2026-01-01"
+   }
+  },
+  {
+   "seedId": "rule-gov-act-l4-cofund",
+   "source": "approvalRules",
+   "key": {
+    "Rule_Name": "rule-gov-act-l4-cofund · Level 4 required below full principal funding"
+   },
+   "constantFields": [
+    "Required_Authority_Level"
+   ],
+   "fields": {
+    "Rule_Name": "rule-gov-act-l4-cofund · Level 4 required below full principal funding",
+    "Min_Amount": 0,
+    "Required_Authority_Level": "None",
+    "Rule_Order": 100,
+    "Is_Active": true,
+    "Preset": "Governed",
+    "Rule_Process": "Activity",
+    "Cofunding_Min": 0,
+    "Cofunding_Max": 99.99,
+    "Principal_Workspace": "Any",
+    "L1_Mode": "Off",
+    "L2_Mode": "Off",
+    "L3_Mode": "Off",
+    "L4_Mode": "Required",
+    "Funds_Mode": "Off",
+    "Principal_Mode": "Off",
+    "Effective_From": "2026-01-01"
+   }
+  },
+  {
+   "seedId": "rule-gov-act-l4-amount",
+   "source": "approvalRules",
+   "key": {
+    "Rule_Name": "rule-gov-act-l4-amount · Level 4 required above 500,000"
+   },
+   "constantFields": [
+    "Required_Authority_Level"
+   ],
+   "fields": {
+    "Rule_Name": "rule-gov-act-l4-amount · Level 4 required above 500,000",
+    "Min_Amount": 500000.01,
+    "Required_Authority_Level": "None",
+    "Rule_Order": 110,
+    "Is_Active": true,
+    "Preset": "Governed",
+    "Rule_Process": "Activity",
+    "Cofunding_Min": 0,
+    "Cofunding_Max": 100,
+    "Principal_Workspace": "Any",
+    "L1_Mode": "Off",
+    "L2_Mode": "Off",
+    "L3_Mode": "Off",
+    "L4_Mode": "Required",
+    "Funds_Mode": "Off",
+    "Principal_Mode": "Off",
+    "Effective_From": "2026-01-01"
+   }
+  },
+  {
+   "seedId": "rule-gov-act-funds",
+   "source": "approvalRules",
+   "key": {
+    "Rule_Name": "rule-gov-act-funds · Funds review at 90% envelope use after the plan"
+   },
+   "constantFields": [
+    "Required_Authority_Level"
+   ],
+   "fields": {
+    "Rule_Name": "rule-gov-act-funds · Funds review at 90% envelope use after the plan",
+    "Min_Amount": 0,
+    "Required_Authority_Level": "None",
+    "Rule_Order": 120,
+    "Is_Active": true,
+    "Preset": "Governed",
+    "Rule_Process": "Activity",
+    "Cofunding_Min": 0,
+    "Cofunding_Max": 100,
+    "Principal_Workspace": "Any",
+    "Utilisation_Min": 90,
+    "L1_Mode": "Off",
+    "L2_Mode": "Off",
+    "L3_Mode": "Off",
+    "L4_Mode": "Off",
+    "Funds_Mode": "Required",
+    "Principal_Mode": "Off",
+    "Effective_From": "2026-01-01"
+   }
+  },
+  {
+   "seedId": "rule-gov-agr",
+   "source": "approvalRules",
+   "key": {
+    "Rule_Name": "rule-gov-agr · Agreement levels 1–2 required; principal if workspace"
+   },
+   "constantFields": [
+    "Required_Authority_Level"
+   ],
+   "fields": {
+    "Rule_Name": "rule-gov-agr · Agreement levels 1–2 required; principal if workspace",
+    "Min_Amount": 0,
+    "Required_Authority_Level": "None",
+    "Rule_Order": 130,
+    "Is_Active": true,
+    "Preset": "Governed",
+    "Rule_Process": "Agreement",
+    "Cofunding_Min": 0,
+    "Cofunding_Max": 100,
+    "Principal_Workspace": "Any",
+    "L1_Mode": "Required",
+    "L2_Mode": "Required",
+    "L3_Mode": "Off",
+    "L4_Mode": "Off",
+    "Funds_Mode": "Off",
+    "Principal_Mode": "If workspace",
+    "Effective_From": "2026-01-01"
+   }
+  },
+  {
+   "seedId": "rule-gov-reap-r12",
+   "source": "approvalRules",
+   "key": {
+    "Rule_Name": "rule-gov-reap-r12 · Re-approval: R1 and R2 when an approver of record exists"
+   },
+   "constantFields": [
+    "Required_Authority_Level"
+   ],
+   "fields": {
+    "Rule_Name": "rule-gov-reap-r12 · Re-approval: R1 and R2 when an approver of record exists",
+    "Min_Amount": 0,
+    "Required_Authority_Level": "None",
+    "Rule_Order": 140,
+    "Is_Active": true,
+    "Preset": "Governed",
+    "Rule_Process": "Re-approval",
+    "Cofunding_Min": 0,
+    "Cofunding_Max": 100,
+    "Principal_Workspace": "Any",
+    "L1_Mode": "If found",
+    "L2_Mode": "If found",
+    "L3_Mode": "Off",
+    "L4_Mode": "Off",
+    "Funds_Mode": "Off",
+    "Principal_Mode": "Off",
+    "Effective_From": "2026-01-01"
+   }
+  },
+  {
+   "seedId": "rule-gov-reap-r3a",
+   "source": "approvalRules",
+   "key": {
+    "Rule_Name": "rule-gov-reap-r3a · Re-approval: R3 below full principal funding"
+   },
+   "constantFields": [
+    "Required_Authority_Level"
+   ],
+   "fields": {
+    "Rule_Name": "rule-gov-reap-r3a · Re-approval: R3 below full principal funding",
+    "Min_Amount": 0,
+    "Required_Authority_Level": "None",
+    "Rule_Order": 150,
+    "Is_Active": true,
+    "Preset": "Governed",
+    "Rule_Process": "Re-approval",
+    "Cofunding_Min": 0,
+    "Cofunding_Max": 99.99,
+    "Principal_Workspace": "Any",
+    "L1_Mode": "Off",
+    "L2_Mode": "Off",
+    "L3_Mode": "If found",
+    "L4_Mode": "Off",
+    "Funds_Mode": "Off",
+    "Principal_Mode": "Off",
+    "Effective_From": "2026-01-01"
+   }
+  },
+  {
+   "seedId": "rule-gov-reap-r3b",
+   "source": "approvalRules",
+   "key": {
+    "Rule_Name": "rule-gov-reap-r3b · Re-approval: R3 at full funding when the principal has no workspace"
+   },
+   "constantFields": [
+    "Required_Authority_Level"
+   ],
+   "fields": {
+    "Rule_Name": "rule-gov-reap-r3b · Re-approval: R3 at full funding when the principal has no workspace",
+    "Min_Amount": 0,
+    "Required_Authority_Level": "None",
+    "Rule_Order": 160,
+    "Is_Active": true,
+    "Preset": "Governed",
+    "Rule_Process": "Re-approval",
+    "Cofunding_Min": 100,
+    "Cofunding_Max": 100,
+    "Principal_Workspace": "No",
+    "L1_Mode": "Off",
+    "L2_Mode": "Off",
+    "L3_Mode": "If found",
+    "L4_Mode": "Off",
+    "Funds_Mode": "Off",
+    "Principal_Mode": "Off",
+    "Effective_From": "2026-01-01"
+   }
+  },
+  {
+   "seedId": "rule-gov-reap-r4",
+   "source": "approvalRules",
+   "key": {
+    "Rule_Name": "rule-gov-reap-r4 · Re-approval: R4 below full principal funding"
+   },
+   "constantFields": [
+    "Required_Authority_Level"
+   ],
+   "fields": {
+    "Rule_Name": "rule-gov-reap-r4 · Re-approval: R4 below full principal funding",
+    "Min_Amount": 0,
+    "Required_Authority_Level": "None",
+    "Rule_Order": 170,
+    "Is_Active": true,
+    "Preset": "Governed",
+    "Rule_Process": "Re-approval",
+    "Cofunding_Min": 0,
+    "Cofunding_Max": 99.99,
+    "Principal_Workspace": "Any",
+    "L1_Mode": "Off",
+    "L2_Mode": "Off",
+    "L3_Mode": "Off",
+    "L4_Mode": "If found",
+    "Funds_Mode": "Off",
+    "Principal_Mode": "Off",
+    "Effective_From": "2026-01-01"
+   }
+  },
+  {
+   "seedId": "rule-gov-retro",
+   "source": "approvalRules",
+   "key": {
+    "Rule_Name": "rule-gov-retro · Retroactive: levels 1 and 3 required, capped at the deduction"
+   },
+   "constantFields": [
+    "Required_Authority_Level"
+   ],
+   "fields": {
+    "Rule_Name": "rule-gov-retro · Retroactive: levels 1 and 3 required, capped at the deduction",
+    "Min_Amount": 0,
+    "Required_Authority_Level": "None",
+    "Rule_Order": 180,
+    "Is_Active": true,
+    "Preset": "Governed",
+    "Rule_Process": "Retro",
+    "Cofunding_Min": 0,
+    "Cofunding_Max": 100,
+    "Principal_Workspace": "Any",
+    "L1_Mode": "Required",
+    "L2_Mode": "Off",
+    "L3_Mode": "Required",
+    "L4_Mode": "Off",
+    "Funds_Mode": "Off",
+    "Principal_Mode": "If co-funding and workspace",
+    "Effective_From": "2026-01-01"
+   }
+  },
+  {
+   "seedId": "rule-lean-act-funds",
+   "source": "approvalRules",
+   "key": {
+    "Rule_Name": "rule-lean-act-funds · Funds review always"
+   },
+   "constantFields": [
+    "Required_Authority_Level"
+   ],
+   "fields": {
+    "Rule_Name": "rule-lean-act-funds · Funds review always",
+    "Min_Amount": 0,
+    "Required_Authority_Level": "None",
+    "Rule_Order": 190,
+    "Is_Active": true,
+    "Preset": "Lean",
+    "Rule_Process": "Activity",
+    "Cofunding_Min": 0,
+    "Cofunding_Max": 100,
+    "Principal_Workspace": "Any",
+    "L1_Mode": "Off",
+    "L2_Mode": "Off",
+    "L3_Mode": "Off",
+    "L4_Mode": "Off",
+    "Funds_Mode": "Required",
+    "Principal_Mode": "If co-funding and workspace",
+    "Effective_From": "2026-01-01"
+   }
+  },
+  {
+   "seedId": "rule-lean-act-l2",
+   "source": "approvalRules",
+   "key": {
+    "Rule_Name": "rule-lean-act-l2 · Level 2 between 150,000 and 500,000"
+   },
+   "constantFields": [
+    "Required_Authority_Level"
+   ],
+   "fields": {
+    "Rule_Name": "rule-lean-act-l2 · Level 2 between 150,000 and 500,000",
+    "Min_Amount": 150000,
+    "Max_Amount": 500000,
+    "Required_Authority_Level": "None",
+    "Rule_Order": 200,
+    "Is_Active": true,
+    "Preset": "Lean",
+    "Rule_Process": "Activity",
+    "Cofunding_Min": 0,
+    "Cofunding_Max": 100,
+    "Principal_Workspace": "Any",
+    "L1_Mode": "Off",
+    "L2_Mode": "Required",
+    "L3_Mode": "Off",
+    "L4_Mode": "Off",
+    "Funds_Mode": "Off",
+    "Principal_Mode": "Off",
+    "Effective_From": "2026-01-01"
+   }
+  },
+  {
+   "seedId": "rule-lean-act-l4-amount",
+   "source": "approvalRules",
+   "key": {
+    "Rule_Name": "rule-lean-act-l4-amount · Level 4 above 500,000"
+   },
+   "constantFields": [
+    "Required_Authority_Level"
+   ],
+   "fields": {
+    "Rule_Name": "rule-lean-act-l4-amount · Level 4 above 500,000",
+    "Min_Amount": 500000.01,
+    "Required_Authority_Level": "None",
+    "Rule_Order": 210,
+    "Is_Active": true,
+    "Preset": "Lean",
+    "Rule_Process": "Activity",
+    "Cofunding_Min": 0,
+    "Cofunding_Max": 100,
+    "Principal_Workspace": "Any",
+    "L1_Mode": "Off",
+    "L2_Mode": "Off",
+    "L3_Mode": "Off",
+    "L4_Mode": "Required",
+    "Funds_Mode": "Off",
+    "Principal_Mode": "Off",
+    "Effective_From": "2026-01-01"
+   }
+  },
+  {
+   "seedId": "rule-lean-act-l4-strategic",
+   "source": "approvalRules",
+   "key": {
+    "Rule_Name": "rule-lean-act-l4-strategic · Level 4 for strategic accounts from 150,000"
+   },
+   "constantFields": [
+    "Required_Authority_Level"
+   ],
+   "fields": {
+    "Rule_Name": "rule-lean-act-l4-strategic · Level 4 for strategic accounts from 150,000",
+    "Min_Amount": 150000,
+    "Account_Tier": "Tier 1 Key Account",
+    "Required_Authority_Level": "None",
+    "Rule_Order": 220,
+    "Is_Active": true,
+    "Preset": "Lean",
+    "Rule_Process": "Activity",
+    "Cofunding_Min": 0,
+    "Cofunding_Max": 100,
+    "Principal_Workspace": "Any",
+    "L1_Mode": "Off",
+    "L2_Mode": "Off",
+    "L3_Mode": "Off",
+    "L4_Mode": "Required",
+    "Funds_Mode": "Off",
+    "Principal_Mode": "Off",
+    "Effective_From": "2026-01-01"
+   }
+  },
+  {
+   "seedId": "rule-lean-act-shelf",
+   "source": "approvalRules",
+   "key": {
+    "Rule_Name": "rule-lean-act-shelf · Shelf and category branding needs at least level 2"
+   },
+   "constantFields": [
+    "Required_Authority_Level"
+   ],
+   "fields": {
+    "Rule_Name": "rule-lean-act-shelf · Shelf and category branding needs at least level 2",
+    "Min_Amount": 0,
+    "Required_Authority_Level": "None",
+    "Rule_Order": 230,
+    "Is_Active": true,
+    "Preset": "Lean",
+    "Rule_Process": "Activity",
+    "Cofunding_Min": 0,
+    "Cofunding_Max": 100,
+    "Principal_Workspace": "Any",
+    "Activity_Type": {
+     "$ref": {
+      "flow": "PG Activity Type",
+      "seedId": "at-shelf-branding"
+     }
+    },
+    "L1_Mode": "Off",
+    "L2_Mode": "Required",
+    "L3_Mode": "Off",
+    "L4_Mode": "Off",
+    "Funds_Mode": "Off",
+    "Principal_Mode": "Off",
+    "Effective_From": "2026-01-01"
+   }
+  },
+  {
+   "seedId": "rule-lean-act-loyalty",
+   "source": "approvalRules",
+   "key": {
+    "Rule_Name": "rule-lean-act-loyalty · Loyalty needs at least level 2"
+   },
+   "constantFields": [
+    "Required_Authority_Level"
+   ],
+   "fields": {
+    "Rule_Name": "rule-lean-act-loyalty · Loyalty needs at least level 2",
+    "Min_Amount": 0,
+    "Required_Authority_Level": "None",
+    "Rule_Order": 240,
+    "Is_Active": true,
+    "Preset": "Lean",
+    "Rule_Process": "Activity",
+    "Cofunding_Min": 0,
+    "Cofunding_Max": 100,
+    "Principal_Workspace": "Any",
+    "Activity_Type": {
+     "$ref": {
+      "flow": "PG Activity Type",
+      "seedId": "at-loyalty"
+     }
+    },
+    "L1_Mode": "Off",
+    "L2_Mode": "Required",
+    "L3_Mode": "Off",
+    "L4_Mode": "Off",
+    "Funds_Mode": "Off",
+    "Principal_Mode": "Off",
+    "Effective_From": "2026-01-01"
+   }
+  },
+  {
+   "seedId": "rule-lean-agr",
+   "source": "approvalRules",
+   "key": {
+    "Rule_Name": "rule-lean-agr · Agreement levels 1–2 required"
+   },
+   "constantFields": [
+    "Required_Authority_Level"
+   ],
+   "fields": {
+    "Rule_Name": "rule-lean-agr · Agreement levels 1–2 required",
+    "Min_Amount": 0,
+    "Required_Authority_Level": "None",
+    "Rule_Order": 250,
+    "Is_Active": true,
+    "Preset": "Lean",
+    "Rule_Process": "Agreement",
+    "Cofunding_Min": 0,
+    "Cofunding_Max": 100,
+    "Principal_Workspace": "Any",
+    "L1_Mode": "Required",
+    "L2_Mode": "Required",
+    "L3_Mode": "Off",
+    "L4_Mode": "Off",
+    "Funds_Mode": "Off",
+    "Principal_Mode": "Off",
+    "Effective_From": "2026-01-01"
+   }
+  },
+  {
+   "seedId": "rule-lean-reap",
+   "source": "approvalRules",
+   "key": {
+    "Rule_Name": "rule-lean-reap · Re-approval by the approvers of record"
+   },
+   "constantFields": [
+    "Required_Authority_Level"
+   ],
+   "fields": {
+    "Rule_Name": "rule-lean-reap · Re-approval by the approvers of record",
+    "Min_Amount": 0,
+    "Required_Authority_Level": "None",
+    "Rule_Order": 260,
+    "Is_Active": true,
+    "Preset": "Lean",
+    "Rule_Process": "Re-approval",
+    "Cofunding_Min": 0,
+    "Cofunding_Max": 100,
+    "Principal_Workspace": "Any",
+    "L1_Mode": "If found",
+    "L2_Mode": "If found",
+    "L3_Mode": "If found",
+    "L4_Mode": "If found",
+    "Funds_Mode": "Off",
+    "Principal_Mode": "Off",
+    "Effective_From": "2026-01-01"
+   }
+  },
+  {
+   "seedId": "rule-lean-retro",
+   "source": "approvalRules",
+   "key": {
+    "Rule_Name": "rule-lean-retro · Retroactive: levels 1 and 3 required"
+   },
+   "constantFields": [
+    "Required_Authority_Level"
+   ],
+   "fields": {
+    "Rule_Name": "rule-lean-retro · Retroactive: levels 1 and 3 required",
+    "Min_Amount": 0,
+    "Required_Authority_Level": "None",
+    "Rule_Order": 270,
+    "Is_Active": true,
+    "Preset": "Lean",
+    "Rule_Process": "Retro",
+    "Cofunding_Min": 0,
+    "Cofunding_Max": 100,
+    "Principal_Workspace": "Any",
+    "L1_Mode": "Required",
+    "L2_Mode": "Off",
+    "L3_Mode": "Required",
+    "L4_Mode": "Off",
+    "Funds_Mode": "Off",
+    "Principal_Mode": "If co-funding and workspace",
+    "Effective_From": "2026-01-01"
+   }
+  }
+ ]
+}

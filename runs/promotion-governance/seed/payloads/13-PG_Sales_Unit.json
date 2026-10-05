@@ -1,0 +1,83 @@
+{
+ "flow": "PG Sales Unit",
+ "flowId": "PG_Sales_Unit_A00",
+ "flowIdNote": "expected engine id (slug + _A00); confirm from runs/current/apply-state/id-map.json after the live apply",
+ "family": "form",
+ "flowType": "Form",
+ "position": 13,
+ "wave": null,
+ "sources": [
+  "salesUnits"
+ ],
+ "key": [
+  "Unit_Name"
+ ],
+ "dependsOn": [
+  "PG Legal Entity"
+ ],
+ "endpoints": {
+  "create": "POST /form/2/{acc}/PG_Sales_Unit_A00/batch?_application_id={app}",
+  "createBody": "array of rows, each with _is_created:true, at most 50 per call, calls sequential",
+  "readBack": "POST /form/2/{acc}/PG_Sales_Unit_A00/allitems/list?_application_id={app}&page_size=200&page_number={n}"
+ },
+ "count": 3,
+ "rows": [
+  {
+   "seedId": "su-north",
+   "source": "salesUnits",
+   "key": {
+    "Unit_Name": "su-north · North"
+   },
+   "fields": {
+    "Unit_Name": "su-north · North",
+    "Unit_Code": "SU-N",
+    "Unit_Type": "Region",
+    "Legal_Entity": {
+     "$ref": {
+      "flow": "PG Legal Entity",
+      "seedId": "le-main"
+     }
+    },
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "su-central",
+   "source": "salesUnits",
+   "key": {
+    "Unit_Name": "su-central · Central"
+   },
+   "fields": {
+    "Unit_Name": "su-central · Central",
+    "Unit_Code": "SU-C",
+    "Unit_Type": "Region",
+    "Legal_Entity": {
+     "$ref": {
+      "flow": "PG Legal Entity",
+      "seedId": "le-main"
+     }
+    },
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "su-south",
+   "source": "salesUnits",
+   "key": {
+    "Unit_Name": "su-south · South"
+   },
+   "fields": {
+    "Unit_Name": "su-south · South",
+    "Unit_Code": "SU-S",
+    "Unit_Type": "Region",
+    "Legal_Entity": {
+     "$ref": {
+      "flow": "PG Legal Entity",
+      "seedId": "le-main"
+     }
+    },
+    "Config_Status": "Active"
+   }
+  }
+ ]
+}

@@ -1,0 +1,285 @@
+{
+ "flow": "PG Dispute",
+ "flowId": "PG_Dispute_A00",
+ "flowIdNote": "expected engine id (slug + _A00); confirm from runs/current/apply-state/id-map.json after the live apply",
+ "family": "case",
+ "flowType": "Case",
+ "position": 34,
+ "wave": 10,
+ "sources": [
+  "disputes"
+ ],
+ "key": [
+  "Dispute_Title"
+ ],
+ "dependsOn": [
+  "PG Promotion",
+  "PG Claim",
+  "PG Claim Line",
+  "PG Claim Pack"
+ ],
+ "endpoints": {
+  "create": "POST /case/2/{acc}/PG_Dispute_A00?_application_id={app}",
+  "statuses": "GET /metadata/2/{acc}/case/PG_Dispute_A00_flow_A00/draft (status ids; probe Q7)",
+  "move": "POST /case/2/{acc}/PG_Dispute_A00/{item}/{currentStatusId}/move?_application_id={app} {_status_id}",
+  "readBack": "GET /case/2/{acc}/PG_Dispute_A00/{item}?_application_id={app}"
+ },
+ "count": 5,
+ "rows": [
+  {
+   "seedId": "DSP-2026-024",
+   "source": "disputes",
+   "key": {
+    "Dispute_Title": "DSP-2026-024 · Missing Evidence · AED 8000"
+   },
+   "derivedFields": [
+    "SLA_Days",
+    "Resolution_Outcome"
+   ],
+   "constantFields": [
+    "Escalated"
+   ],
+   "create": {
+    "Dispute_Title": "DSP-2026-024 · Missing Evidence · AED 8000",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0133"
+     }
+    },
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DN-PG-2187"
+     }
+    },
+    "Claim_Line": {
+     "$ref": {
+      "flow": "PG Claim Line",
+      "seedId": "DN-PG-2187-L3"
+     }
+    },
+    "Counterparty": "Retail Partner",
+    "Raised_By": "Distributor",
+    "Dispute_Reason": "Missing Evidence",
+    "Disputed_Amount": 8000,
+    "Recovered_Amount": 8000,
+    "Accepted_Amount": 0,
+    "Written_Off_Amount": 0,
+    "Raised_At": "2026-08-07T06:00:00Z",
+    "SLA_Days": 10,
+    "SLA_Due_Date": "2026-08-17",
+    "Escalated": 0,
+    "Dispute_Owner_Name": "Mariam Saleh",
+    "Counterparty_Response": "Accepted. The display was not built at Al Majaz.",
+    "Responded_At": "2026-08-13T05:20:00Z",
+    "Resolution_Outcome": "Recovered",
+    "Resolved_At": "2026-08-14T09:00:00Z",
+    "Store_Codes": "st-pg-al-majaz",
+    "Thread_JSON": "[{\"at\":\"2026-08-07T10:00:00+04:00\",\"actor\":{\"kind\":\"human\",\"personId\":\"ps-mariam\"},\"body\":\"No display evidence for Palmgate Al Majaz and the planned visit was missed.\",\"evidenceId\":null},{\"at\":\"2026-08-13T09:20:00+04:00\",\"actor\":{\"kind\":\"human\",\"personId\":\"ps-faisal\"},\"body\":\"Accepted. The display was not built at Al Majaz.\",\"evidenceId\":null}]"
+   },
+   "moves": [
+    "With Counterparty",
+    "Responded",
+    "Resolved"
+   ],
+   "targetStatus": "Resolved"
+  },
+  {
+   "seedId": "DSP-2026-027",
+   "source": "disputes",
+   "key": {
+    "Dispute_Title": "DSP-2026-027 · Over-claim vs Plan · AED 2200"
+   },
+   "derivedFields": [
+    "SLA_Days"
+   ],
+   "constantFields": [
+    "Escalated"
+   ],
+   "create": {
+    "Dispute_Title": "DSP-2026-027 · Over-claim vs Plan · AED 2200",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0137"
+     }
+    },
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DN-PG-2263"
+     }
+    },
+    "Claim_Line": {
+     "$ref": {
+      "flow": "PG Claim Line",
+      "seedId": "DN-PG-2263-L1"
+     }
+    },
+    "Counterparty": "Retail Partner",
+    "Raised_By": "Distributor",
+    "Dispute_Reason": "Over-claim vs Plan",
+    "Disputed_Amount": 2200,
+    "Raised_At": "2026-09-10T06:30:00Z",
+    "SLA_Days": 10,
+    "SLA_Due_Date": "2026-09-20",
+    "Escalated": 0,
+    "Dispute_Owner_Name": "Mariam Saleh",
+    "Thread_JSON": "[{\"at\":\"2026-09-10T10:30:00+04:00\",\"actor\":{\"kind\":\"human\",\"personId\":\"ps-mariam\"},\"body\":\"30 sessions claimed; 28 were planned and evidenced.\",\"evidenceId\":null}]"
+   },
+   "moves": [
+    "With Counterparty"
+   ],
+   "targetStatus": "With Counterparty"
+  },
+  {
+   "seedId": "DSP-2026-028",
+   "source": "disputes",
+   "key": {
+    "Dispute_Title": "DSP-2026-028 · Pricing Issue · AED 3400"
+   },
+   "derivedFields": [
+    "SLA_Days",
+    "Resolution_Outcome"
+   ],
+   "constantFields": [
+    "Escalated"
+   ],
+   "create": {
+    "Dispute_Title": "DSP-2026-028 · Pricing Issue · AED 3400",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0135"
+     }
+    },
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DF-CLM-0590"
+     }
+    },
+    "Claim_Line": {
+     "$ref": {
+      "flow": "PG Claim Line",
+      "seedId": "DF-CLM-0590-L2"
+     }
+    },
+    "Counterparty": "Retail Partner",
+    "Raised_By": "Distributor",
+    "Dispute_Reason": "Pricing Issue",
+    "Disputed_Amount": 3400,
+    "Recovered_Amount": 0,
+    "Accepted_Amount": 0,
+    "Written_Off_Amount": 3400,
+    "Raised_At": "2026-08-26T05:00:00Z",
+    "SLA_Days": 10,
+    "SLA_Due_Date": "2026-09-05",
+    "Escalated": 0,
+    "Dispute_Owner_Name": "Mariam Saleh",
+    "Counterparty_Response": "Our loyalty report shows the higher spend. We cannot reissue it.",
+    "Responded_At": "2026-09-02T12:10:00Z",
+    "Resolution_Outcome": "Written Off",
+    "Resolved_At": "2026-09-05T05:45:00Z",
+    "Resolution_Note": "Write-off approved: below the recovery threshold.",
+    "Thread_JSON": "[{\"at\":\"2026-08-26T09:00:00+04:00\",\"actor\":{\"kind\":\"human\",\"personId\":\"ps-mariam\"},\"body\":\"Loyalty co-op claimed on AED 267,200 of member spend; the plan covers AED 240,000.\",\"evidenceId\":null},{\"at\":\"2026-09-02T16:10:00+04:00\",\"actor\":{\"kind\":\"human\",\"personId\":\"ps-ahmed\"},\"body\":\"Our loyalty report shows the higher spend. We cannot reissue it.\",\"evidenceId\":null},{\"at\":\"2026-09-05T09:45:00+04:00\",\"actor\":{\"kind\":\"human\",\"personId\":\"ps-arjun\"},\"body\":\"Write-off approved: below the recovery threshold.\",\"evidenceId\":null}]"
+   },
+   "moves": [
+    "With Counterparty",
+    "Responded",
+    "Written Off"
+   ],
+   "targetStatus": "Written Off"
+  },
+  {
+   "seedId": "DSP-2026-029",
+   "source": "disputes",
+   "key": {
+    "Dispute_Title": "DSP-2026-029 · Missing Evidence · AED 25000"
+   },
+   "derivedFields": [
+    "SLA_Days"
+   ],
+   "constantFields": [
+    "Escalated"
+   ],
+   "create": {
+    "Dispute_Title": "DSP-2026-029 · Missing Evidence · AED 25000",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0135"
+     }
+    },
+    "Claim_Pack": {
+     "$ref": {
+      "flow": "PG Claim Pack",
+      "seedId": "CP-2026-013"
+     }
+    },
+    "Counterparty": "Principal",
+    "Raised_By": "Principal",
+    "Dispute_Reason": "Missing Evidence",
+    "Disputed_Amount": 25000,
+    "Raised_At": "2026-09-16T07:00:00Z",
+    "SLA_Days": 10,
+    "SLA_Due_Date": "2026-09-26",
+    "Escalated": 0,
+    "Dispute_Owner_Name": "Mariam Saleh",
+    "Thread_JSON": "[{\"at\":\"2026-09-16T11:00:00+04:00\",\"actor\":{\"kind\":\"human\",\"personId\":\"ps-lina\"},\"body\":\"Display photos are missing from the pack for two stores.\",\"evidenceId\":null},{\"at\":\"2026-09-18T14:30:00+04:00\",\"actor\":{\"kind\":\"human\",\"personId\":\"ps-mariam\"},\"body\":\"Photos for all five stores attached from the visit log.\",\"evidenceId\":null}]"
+   },
+   "moves": [
+    "With Counterparty",
+    "Responded"
+   ],
+   "targetStatus": "Responded"
+  },
+  {
+   "seedId": "DSP-2026-030",
+   "source": "disputes",
+   "key": {
+    "Dispute_Title": "DSP-2026-030 · Over-claim vs Plan · AED 6000"
+   },
+   "derivedFields": [
+    "SLA_Days"
+   ],
+   "constantFields": [
+    "Escalated"
+   ],
+   "create": {
+    "Dispute_Title": "DSP-2026-030 · Over-claim vs Plan · AED 6000",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0145"
+     }
+    },
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "SQ-DN-3290"
+     }
+    },
+    "Claim_Line": {
+     "$ref": {
+      "flow": "PG Claim Line",
+      "seedId": "SQ-DN-3290-L1"
+     }
+    },
+    "Counterparty": "Retail Partner",
+    "Raised_By": "Distributor",
+    "Dispute_Reason": "Over-claim vs Plan",
+    "Disputed_Amount": 6000,
+    "Raised_At": "2026-09-22T07:30:00Z",
+    "SLA_Days": 10,
+    "SLA_Due_Date": "2026-10-02",
+    "Escalated": 0,
+    "Dispute_Owner_Name": "Mariam Saleh",
+    "Thread_JSON": "[{\"at\":\"2026-09-22T11:30:00+04:00\",\"actor\":{\"kind\":\"human\",\"personId\":\"ps-mariam\"},\"body\":\"2,400 free cases claimed; 2,250 were planned.\",\"evidenceId\":null}]"
+   },
+   "moves": [],
+   "targetStatus": "Raised"
+  }
+ ]
+}

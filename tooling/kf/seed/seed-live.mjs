@@ -12,6 +12,11 @@
 //     --phase <p>        create | walk | verify | all (default all)
 //     --gap <ms>         spacing between request starts (default 3000; the tenant sits behind Cloudflare)
 //     --sample <n>       rows per dataform flow whose field values are read back (default 5; processes: every item)
+//     --update           dataform rows that already exist (ledger or adopted): write the payload fields that are BLANK
+//                        on the live row (fields added to a flow after it was seeded, e.g. the rebase T1.1 master
+//                        fields). A field whose live value differs is left as it is and reported, unless --overwrite
+//                        names it. Never clears a field, never deletes a row.
+//     --overwrite <list> "Flow.Field" entries --update may also change when the live value differs (comma-separated)
 //     --retry-pending    re-create a process item or board card whose create was sent but never confirmed (after
 //                        the runner found no match for it in myitems / the board list)
 //     --ledger <file>    default seed/live-ledger.json    --report <file>  default seed/live-report.json
@@ -52,6 +57,9 @@ const GAP_MS = Number(flag("--gap") || 3000), COOL_MS = 30000, MAX_CHALLENGES = 
 const SAMPLE = Number(flag("--sample") || 5);
 const LIMIT = flag("--limit") ? Number(flag("--limit")) : Infinity;
 const RETRY_PENDING = args.includes("--retry-pending");
+const UPDATE = args.includes("--update");
+const OVERWRITE = new Set((flag("--overwrite") || "").split(",").map((s) => s.trim()).filter(Boolean));
+if (OVERWRITE.size && !UPDATE) { console.error("--overwrite needs --update"); process.exit(2); }
 const LEDGER = resolve(flag("--ledger") || join(SEED, "live-ledger.json"));
 const REPORT = resolve(flag("--report") || join(SEED, "live-report.json"));
 const ID_MAP = join(ROOT, "runs/current/apply-state/id-map.json");
@@ -136,7 +144,7 @@ function keyMatches(key, row, live) {
 }
 
 // ── report ───────────────────────────────────────────────────────────────────────────────────────────────────
-const report = { mode: MODE + (OFFLINE ? " (offline)" : ""), phase: PHASE, startedAt: new Date().toISOString(), app: APP, gap: GAP_MS, only: ONLY, ids: Object.fromEntries(Object.entries(IDS).map(([k, v]) => [k, [...v]])), limit: Number.isFinite(LIMIT) ? LIMIT : null, flows: {}, processes: [], boards: [], errors: [], ok: false };
+const report = { mode: MODE + (OFFLINE ? " (offline)" : ""), phase: PHASE, update: UPDATE, overwrite: [...OVERWRITE], startedAt: new Date().toISOString(), app: APP, gap: GAP_MS, only: ONLY, ids: Object.fromEntries(Object.entries(IDS).map(([k, v]) => [k, [...v]])), limit: Number.isFinite(LIMIT) ? LIMIT : null, flows: {}, processes: [], boards: [], errors: [], ok: false };
 const R = (p) => (report.flows[p.flow] ||= { flowId: serverFlow(p), family: p.family, selected: rowsOf(p).length, inLedgerBefore: Object.values(L(p.flow).rows).filter((x) => x.id).length, adopted: 0, created: 0, skippedDeps: [], failed: [] });
 function saveReport() {
   report.finishedAt = new Date().toISOString();
@@ -240,6 +248,46 @@ async function createForms(p) {
     const e = { batch: i / BATCH + 1, rows: chunk.length, matchedAfterReRead: matched, response: errOf(res) };
     rep.failed.push(e);
     throw new Error(`${p.flow}: batch ${e.batch} answered ${res.status}; ${matched}/${chunk.length} rows found after a re-read — fix the cause, then re-run (the ledger is saved) ${J(e.response)}`);
+  }
+}
+
+// ── Phase A': fill fields on dataform rows that already exist (--update) ─────────────────────────────────────
+// One read of the flow, then per row the payload fields the live row lacks (blank), resolved like a create, sent as
+// POST …/batch [{ _id, …fields }] (the app writer's update route), 50 rows a call. A differing non-blank value is only
+// changed when --overwrite names it; otherwise it is listed under `left`. Re-runs find nothing left to write.
+// blank: nothing, "", [] or an empty reference ({} — how a dataform list returns an unset Reference field)
+const isBlank = (v) => v === undefined || v === null || v === "" || (Array.isArray(v) && v.length === 0) || (typeof v === "object" && !Array.isArray(v) && !v._id && Object.keys(v).length === 0);
+async function updateForms(p) {
+  const rep = R(p), led = L(p.flow), F = serverFlow(p);
+  const have = rowsOf(p).filter((r) => led.rows[r.seedId]?.id);
+  const u = (rep.update = { rows: have.length, toUpdate: 0, updated: 0, fields: {}, left: [], skippedDeps: [] });
+  if (!have.length || OFFLINE) return;
+  const byId = new Map((await readAllForm(F)).map((x) => [x._id, x]));
+  const todo = [];
+  for (const r of have) {
+    const live = byId.get(led.rows[r.seedId].id);
+    if (!live) { u.left.push({ seedId: r.seedId, note: `ledger id ${led.rows[r.seedId].id} not found live` }); continue; }
+    const write = {};
+    for (const [k, v] of Object.entries(r.fields || {})) {
+      if (sameValue(v, live[k])) continue;
+      if (isBlank(live[k]) || OVERWRITE.has(`${p.flow}.${k}`)) write[k] = v;
+      else u.left.push({ seedId: r.seedId, field: k, payload: v?.$ref || v?.$kfId ? `→ ${(v.$ref || v.$kfId).seedId}` : v, live: live[k]?._id ?? live[k] });
+    }
+    if (!Object.keys(write).length) continue;
+    try { todo.push({ r, body: { _id: led.rows[r.seedId].id, ...resolveFields(write) } }); } catch (e) { if (e instanceof Missing) u.skippedDeps.push({ seedId: r.seedId, missing: e.ref }); else throw e; }
+    for (const k of Object.keys(write)) u.fields[k] = (u.fields[k] || 0) + 1;
+  }
+  u.toUpdate = todo.length;
+  if (MODE !== "apply") { say(`${p.flow}: would update ${todo.length} existing row(s) (${J(u.fields)}); ${u.left.length} differing value(s) left; ${u.skippedDeps.length} waiting on dependencies`); return; }
+  for (let i = 0; i < todo.length; i += BATCH) {
+    const chunk = todo.slice(i, i + BATCH);
+    const res = await call("POST", `/form/2/{acc}/${F}/batch${Q}`, chunk.map((x) => x.body));
+    if (res.status === 429 && quota.waits < QUOTA_MAX_WAITS) { quota.waits++; say(`${p.flow}: update batch hit the Kissflow request quota; waiting ${QUOTA_WAIT_MS / 60_000} min, then resending it`); await sleep(QUOTA_WAIT_MS); i -= BATCH; continue; }
+    if (res.status >= 300) { const e = { update: i / BATCH + 1, rows: chunk.length, response: errOf(res) }; rep.failed.push(e); throw new Error(`${p.flow}: update batch ${e.update} answered ${res.status} ${J(e.response)} (an update is safe to re-run)`); }
+    u.updated += chunk.length;
+    chunk.forEach((x) => { led.rows[x.r.seedId].updatedAt = new Date().toISOString(); });
+    saveLedger();
+    say(`${p.flow}: update batch ${i / BATCH + 1}/${Math.ceil(todo.length / BATCH)} → ${chunk.length} row(s)`);
   }
 }
 
@@ -416,8 +464,9 @@ function hiddenAt(flow, stepNames) {
   return new Set(f.fields.filter((x) => steps.every((s) => s.field_permissions?.[x.section] === "Hidden")).map((x) => x.id));
 }
 function sameValue(exp, act) {
-  if (exp && typeof exp === "object" && (exp.$ref || exp.$kfId)) { const id = idOf((exp.$ref || exp.$kfId).flow, (exp.$ref || exp.$kfId).seedId); return (act?._id ?? act) === id; }
+  if (exp && typeof exp === "object" && (exp.$ref || exp.$kfId)) { const id = idOf((exp.$ref || exp.$kfId).flow, (exp.$ref || exp.$kfId).seedId); return id !== undefined && (act?._id ?? act) === id; }
   if (act === undefined || act === null || act === "") return false;
+  if (Array.isArray(exp)) { const a = (Array.isArray(act) ? act : [act]).map((x) => (x && typeof x === "object" ? x.Name ?? x.name ?? x._id : x)).map(String); return a.length === exp.length && exp.every((x) => a.includes(String(x))); }
   if (typeof exp === "number") return Math.abs(Number(act) - exp) < 0.01;
   if (typeof exp === "boolean") return act === exp || String(act) === String(exp);
   if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(exp)) return Date.parse(act) === Date.parse(exp);
@@ -498,7 +547,7 @@ async function main() {
     say(`${MODE}${OFFLINE ? " (offline)" : ""}: ${selected.length} flow(s), ${selected.reduce((a, p) => a + rowsOf(p).length, 0)} row(s) selected; phase ${PHASE}; gap ${GAP_MS} ms`);
     if (PHASE === "create" || PHASE === "all") {
       for (const p of selected) {
-        if (p.family === "form") await createForms(p);
+        if (p.family === "form") { await createForms(p); if (UPDATE) await updateForms(p); }
         else if (p.family === "process") { for (const r of rowsOf(p)) await createProcess(p, r); const rep = R(p); say(`${p.flow}: created ${rep.created}, adopted ${rep.adopted}${rep.wouldCreate ? `, would create ${rep.wouldCreate}` : ""}, waiting ${rep.skippedDeps.length}, failed ${rep.failed.length}`); }
         else { for (const r of rowsOf(p)) await createCard(p, r); const rep = R(p); say(`${p.flow}: created ${rep.created}, adopted ${rep.adopted}${rep.wouldCreate ? `, would create ${rep.wouldCreate}` : ""}, waiting ${rep.skippedDeps.length}`); }
       }
@@ -516,7 +565,7 @@ async function main() {
     const blocked = report.processes.filter((x) => x.walk === "blocked" || x.error);
     const verifyBad = Object.values(report.flows).filter((f) => f.verify && !f.verify.ok);
     report.ok = !Object.values(report.flows).some((f) => f.failed.length) && !blocked.length && !verifyBad.length;
-    report.summary = { flows: Object.keys(report.flows).length, created: sum(Object.values(report.flows).map((f) => f.created)), adopted: sum(Object.values(report.flows).map((f) => f.adopted)), waitingOnDependencies: sum(Object.values(report.flows).map((f) => f.skippedDeps.length)), failed: sum(Object.values(report.flows).map((f) => f.failed.length)), processesAtTarget: report.processes.filter((x) => x.walk === "at target" || x.walk === "complete" || x.walk === "rejected").length, processesBlocked: blocked.length, verifyNotOk: verifyBad.map((f) => f.flowId) };
+    report.summary = { flows: Object.keys(report.flows).length, created: sum(Object.values(report.flows).map((f) => f.created)), adopted: sum(Object.values(report.flows).map((f) => f.adopted)), waitingOnDependencies: sum(Object.values(report.flows).map((f) => f.skippedDeps.length)), updated: sum(Object.values(report.flows).map((f) => f.update?.updated)), updateLeft: sum(Object.values(report.flows).map((f) => f.update?.left.length)), failed: sum(Object.values(report.flows).map((f) => f.failed.length)), processesAtTarget: report.processes.filter((x) => x.walk === "at target" || x.walk === "complete" || x.walk === "rejected").length, processesBlocked: blocked.length, verifyNotOk: verifyBad.map((f) => f.flowId) };
     say(`summary ${J(report.summary)}`);
     code = report.ok ? 0 : 1;
   } catch (e) {

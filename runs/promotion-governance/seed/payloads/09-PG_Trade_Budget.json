@@ -1,0 +1,166 @@
+{
+ "flow": "PG Trade Budget",
+ "flowId": "PG_Trade_Budget_A00",
+ "flowIdNote": "expected engine id (slug + _A00); confirm from runs/current/apply-state/id-map.json after the live apply",
+ "family": "form",
+ "flowType": "Form",
+ "position": 9,
+ "wave": 5,
+ "sources": [
+  "tradeBudgets"
+ ],
+ "key": [
+  "Budget_Title"
+ ],
+ "dependsOn": [
+  "PG Principal",
+  "PG Brand",
+  "PG Category"
+ ],
+ "endpoints": {
+  "create": "POST /form/2/{acc}/PG_Trade_Budget_A00/batch?_application_id={app}",
+  "createBody": "array of rows, each with _is_created:true, at most 50 per call, calls sequential",
+  "readBack": "POST /form/2/{acc}/PG_Trade_Budget_A00/allitems/list?_application_id={app}&page_size=200&page_number={n}"
+ },
+ "count": 6,
+ "rows": [
+  {
+   "seedId": "tb-halden-fy26",
+   "source": "tradeBudgets",
+   "key": {
+    "Budget_Title": "Halden Beverages FY26 trade budget"
+   },
+   "derivedFields": [
+    "Enveloped_Amount"
+   ],
+   "fields": {
+    "Budget_Title": "Halden Beverages FY26 trade budget",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-halden"
+     }
+    },
+    "Fiscal_Year": "FY26",
+    "Budget_Amount": 3600000,
+    "Enveloped_Amount": 1800000,
+    "Budget_Notes": "Seed record tb-halden-fy26."
+   }
+  },
+  {
+   "seedId": "tb-halden-fy27",
+   "source": "tradeBudgets",
+   "key": {
+    "Budget_Title": "Halden Beverages FY27 trade budget"
+   },
+   "derivedFields": [
+    "Enveloped_Amount"
+   ],
+   "fields": {
+    "Budget_Title": "Halden Beverages FY27 trade budget",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-halden"
+     }
+    },
+    "Fiscal_Year": "FY27",
+    "Budget_Amount": 5200000,
+    "Enveloped_Amount": 2400000,
+    "Budget_Notes": "Seed record tb-halden-fy27."
+   }
+  },
+  {
+   "seedId": "tb-orchardline-fy26",
+   "source": "tradeBudgets",
+   "key": {
+    "Budget_Title": "Orchardline Snacks FY26 trade budget"
+   },
+   "derivedFields": [
+    "Enveloped_Amount"
+   ],
+   "fields": {
+    "Budget_Title": "Orchardline Snacks FY26 trade budget",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-orchardline"
+     }
+    },
+    "Fiscal_Year": "FY26",
+    "Budget_Amount": 2400000,
+    "Enveloped_Amount": 1200000,
+    "Budget_Notes": "Seed record tb-orchardline-fy26."
+   }
+  },
+  {
+   "seedId": "tb-orchardline-fy27",
+   "source": "tradeBudgets",
+   "key": {
+    "Budget_Title": "Orchardline Snacks FY27 trade budget"
+   },
+   "derivedFields": [
+    "Enveloped_Amount"
+   ],
+   "fields": {
+    "Budget_Title": "Orchardline Snacks FY27 trade budget",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-orchardline"
+     }
+    },
+    "Fiscal_Year": "FY27",
+    "Budget_Amount": 2800000,
+    "Enveloped_Amount": 1400000,
+    "Budget_Notes": "Seed record tb-orchardline-fy27."
+   }
+  },
+  {
+   "seedId": "tb-verdalia-fy26",
+   "source": "tradeBudgets",
+   "key": {
+    "Budget_Title": "Verdalia Personal Care FY26 trade budget"
+   },
+   "derivedFields": [
+    "Enveloped_Amount"
+   ],
+   "fields": {
+    "Budget_Title": "Verdalia Personal Care FY26 trade budget",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-verdalia"
+     }
+    },
+    "Fiscal_Year": "FY26",
+    "Budget_Amount": 1800000,
+    "Enveloped_Amount": 900000,
+    "Budget_Notes": "Seed record tb-verdalia-fy26."
+   }
+  },
+  {
+   "seedId": "tb-verdalia-fy27",
+   "source": "tradeBudgets",
+   "key": {
+    "Budget_Title": "Verdalia Personal Care FY27 trade budget"
+   },
+   "derivedFields": [
+    "Enveloped_Amount"
+   ],
+   "fields": {
+    "Budget_Title": "Verdalia Personal Care FY27 trade budget",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-verdalia"
+     }
+    },
+    "Fiscal_Year": "FY27",
+    "Budget_Amount": 2000000,
+    "Enveloped_Amount": 1000000,
+    "Budget_Notes": "Seed record tb-verdalia-fy27."
+   }
+  }
+ ]
+}

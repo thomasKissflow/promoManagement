@@ -1,0 +1,160 @@
+{
+ "flow": "PG Dispute Route",
+ "flowId": "PG_Dispute_Route_A00",
+ "flowIdNote": "expected engine id (slug + _A00); confirm from runs/current/apply-state/id-map.json after the live apply",
+ "family": "form",
+ "flowType": "Form",
+ "position": 47,
+ "wave": null,
+ "sources": [
+  "disputeRoutes"
+ ],
+ "key": [
+  "Route_Name"
+ ],
+ "dependsOn": [],
+ "endpoints": {
+  "create": "POST /form/2/{acc}/PG_Dispute_Route_A00/batch?_application_id={app}",
+  "createBody": "array of rows, each with _is_created:true, at most 50 per call, calls sequential",
+  "readBack": "POST /form/2/{acc}/PG_Dispute_Route_A00/allitems/list?_application_id={app}&page_size=200&page_number={n}"
+ },
+ "count": 8,
+ "rows": [
+  {
+   "seedId": "drt-missing-evidence",
+   "source": "disputeRoutes",
+   "key": {
+    "Route_Name": "drt-missing-evidence · Missing Evidence"
+   },
+   "fields": {
+    "Route_Name": "drt-missing-evidence · Missing Evidence",
+    "Reason": "Missing Evidence",
+    "Dispute_Category": "Non-finance",
+    "Counterparty": "Both",
+    "Route_To": "Level 3",
+    "Requires_Extra_Approval": false,
+    "SLA_Days": 10,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "drt-duplicate",
+   "source": "disputeRoutes",
+   "key": {
+    "Route_Name": "drt-duplicate · Duplicate Deduction"
+   },
+   "fields": {
+    "Route_Name": "drt-duplicate · Duplicate Deduction",
+    "Reason": "Duplicate Deduction",
+    "Dispute_Category": "Finance-related",
+    "Counterparty": "Retail Partner",
+    "Route_To": "Finance",
+    "Requires_Extra_Approval": false,
+    "SLA_Days": 10,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "drt-over-claim",
+   "source": "disputeRoutes",
+   "key": {
+    "Route_Name": "drt-over-claim · Over-claim vs Plan"
+   },
+   "fields": {
+    "Route_Name": "drt-over-claim · Over-claim vs Plan",
+    "Reason": "Over-claim vs Plan",
+    "Dispute_Category": "Finance-related",
+    "Counterparty": "Both",
+    "Route_To": "Finance",
+    "Requires_Extra_Approval": true,
+    "SLA_Days": 10,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "drt-rate-mismatch",
+   "source": "disputeRoutes",
+   "key": {
+    "Route_Name": "drt-rate-mismatch · Rate Mismatch"
+   },
+   "fields": {
+    "Route_Name": "drt-rate-mismatch · Rate Mismatch",
+    "Reason": "Rate Mismatch",
+    "Dispute_Category": "Finance-related",
+    "Counterparty": "Both",
+    "Route_To": "Finance",
+    "Requires_Extra_Approval": false,
+    "SLA_Days": 10,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "drt-quantity-mismatch",
+   "source": "disputeRoutes",
+   "key": {
+    "Route_Name": "drt-quantity-mismatch · Quantity Mismatch"
+   },
+   "fields": {
+    "Route_Name": "drt-quantity-mismatch · Quantity Mismatch",
+    "Reason": "Quantity Mismatch",
+    "Dispute_Category": "Finance-related",
+    "Counterparty": "Both",
+    "Route_To": "Finance",
+    "Requires_Extra_Approval": false,
+    "SLA_Days": 10,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "drt-pricing",
+   "source": "disputeRoutes",
+   "key": {
+    "Route_Name": "drt-pricing · Pricing Issue"
+   },
+   "fields": {
+    "Route_Name": "drt-pricing · Pricing Issue",
+    "Reason": "Pricing Issue",
+    "Dispute_Category": "Non-finance",
+    "Counterparty": "Both",
+    "Route_To": "Initiator",
+    "Requires_Extra_Approval": false,
+    "SLA_Days": 10,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "drt-outside-window",
+   "source": "disputeRoutes",
+   "key": {
+    "Route_Name": "drt-outside-window · Outside Window"
+   },
+   "fields": {
+    "Route_Name": "drt-outside-window · Outside Window",
+    "Reason": "Outside Window",
+    "Dispute_Category": "Finance-related",
+    "Counterparty": "Both",
+    "Route_To": "Finance",
+    "Requires_Extra_Approval": false,
+    "SLA_Days": 10,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "drt-other",
+   "source": "disputeRoutes",
+   "key": {
+    "Route_Name": "drt-other · Other"
+   },
+   "fields": {
+    "Route_Name": "drt-other · Other",
+    "Reason": "Other",
+    "Dispute_Category": "Other",
+    "Counterparty": "Both",
+    "Route_To": "Finance",
+    "Requires_Extra_Approval": false,
+    "SLA_Days": 10,
+    "Is_Active": true
+   }
+  }
+ ]
+}

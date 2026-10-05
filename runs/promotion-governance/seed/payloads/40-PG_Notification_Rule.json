@@ -1,0 +1,464 @@
+{
+ "flow": "PG Notification Rule",
+ "flowId": "PG_Notification_Rule_A00",
+ "flowIdNote": "expected engine id (slug + _A00); confirm from runs/current/apply-state/id-map.json after the live apply",
+ "family": "form",
+ "flowType": "Form",
+ "position": 40,
+ "wave": null,
+ "sources": [
+  "notificationRules"
+ ],
+ "key": [
+  "Rule_Code"
+ ],
+ "dependsOn": [],
+ "endpoints": {
+  "create": "POST /form/2/{acc}/PG_Notification_Rule_A00/batch?_application_id={app}",
+  "createBody": "array of rows, each with _is_created:true, at most 50 per call, calls sequential",
+  "readBack": "POST /form/2/{acc}/PG_Notification_Rule_A00/allitems/list?_application_id={app}&page_size=200&page_number={n}"
+ },
+ "count": 22,
+ "rows": [
+  {
+   "seedId": "ntf-01",
+   "source": "notificationRules",
+   "key": {
+    "Rule_Code": "NTF-01"
+   },
+   "fields": {
+    "Rule_Code": "NTF-01",
+    "Event": "Submitted",
+    "Recipients_JSON": "[{\"kind\":\"level_approvers\",\"level\":1}]",
+    "Recipients_Summary": "Level 1 approvers",
+    "Channel": "In-app",
+    "Subject_EN": "{{activity}} is waiting for your approval",
+    "Body_EN": "{{initiator}} submitted {{activity}} ({{amount}}). It is waiting for your approval at level 1.",
+    "Subject_AR": "{{activity}} بانتظار اعتمادك",
+    "Body_AR": "قدّم {{initiator}} النشاط {{activity}} ({{amount}}) وهو بانتظار اعتمادك في المستوى الأول.",
+    "Days_Offset": 0,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "ntf-02",
+   "source": "notificationRules",
+   "key": {
+    "Rule_Code": "NTF-02"
+   },
+   "fields": {
+    "Rule_Code": "NTF-02",
+    "Event": "Level pending",
+    "Recipients_JSON": "[{\"kind\":\"level_approvers\",\"level\":\"current\"}]",
+    "Recipients_Summary": "Current level approvers",
+    "Channel": "In-app",
+    "Subject_EN": "{{activity}}: level {{level}} approval pending",
+    "Body_EN": "Level {{level}} ({{position}}) approval is pending on {{activity}}.",
+    "Subject_AR": "{{activity}}: اعتماد المستوى {{level}} معلّق",
+    "Body_AR": "اعتماد المستوى {{level}} ({{position}}) معلّق على النشاط {{activity}}.",
+    "Days_Offset": 0,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "ntf-03",
+   "source": "notificationRules",
+   "key": {
+    "Rule_Code": "NTF-03"
+   },
+   "fields": {
+    "Rule_Code": "NTF-03",
+    "Event": "Sent back",
+    "Recipients_JSON": "[{\"kind\":\"initiator\"},{\"kind\":\"level_approvers\",\"level\":\"previous\"}]",
+    "Recipients_Summary": "Initiator, Previous level approvers",
+    "Channel": "In-app",
+    "Subject_EN": "{{activity}} was sent back",
+    "Body_EN": "{{actor}} sent {{activity}} back: {{reason}}",
+    "Subject_AR": "أُعيد النشاط {{activity}}",
+    "Body_AR": "أعاد {{actor}} النشاط {{activity}}: {{reason}}",
+    "Days_Offset": 0,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "ntf-04",
+   "source": "notificationRules",
+   "key": {
+    "Rule_Code": "NTF-04"
+   },
+   "fields": {
+    "Rule_Code": "NTF-04",
+    "Event": "Escalated",
+    "Recipients_JSON": "[{\"kind\":\"escalation\"},{\"kind\":\"level_approvers\",\"level\":\"current\"}]",
+    "Recipients_Summary": "Escalation, Current level approvers",
+    "Channel": "In-app",
+    "Subject_EN": "{{activity}} is overdue at level {{level}}",
+    "Body_EN": "Level {{level}} approval on {{activity}} passed its {{days}}-day deadline and was escalated.",
+    "Subject_AR": "النشاط {{activity}} متأخر في المستوى {{level}}",
+    "Body_AR": "تجاوز اعتماد المستوى {{level}} للنشاط {{activity}} مهلته البالغة {{days}} أيام وتم تصعيده.",
+    "Days_Offset": 0,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "ntf-05",
+   "source": "notificationRules",
+   "key": {
+    "Rule_Code": "NTF-05"
+   },
+   "fields": {
+    "Rule_Code": "NTF-05",
+    "Event": "Principal approval needed",
+    "Recipients_JSON": "[{\"kind\":\"principal_contacts\",\"contactRole\":\"trade\"}]",
+    "Recipients_Summary": "Principal trade contacts",
+    "Channel": "Email",
+    "Subject_EN": "Your approval is needed: {{activity}}",
+    "Body_EN": "{{activity}} with {{customer}} needs your approval ({{amount}}, co-funded at {{cofunding}}%).",
+    "Subject_AR": "مطلوب اعتمادكم: {{activity}}",
+    "Body_AR": "النشاط {{activity}} مع {{customer}} بحاجة إلى اعتمادكم ({{amount}} بمساهمة {{cofunding}}٪).",
+    "Days_Offset": 0,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "ntf-06",
+   "source": "notificationRules",
+   "key": {
+    "Rule_Code": "NTF-06"
+   },
+   "fields": {
+    "Rule_Code": "NTF-06",
+    "Event": "Activity approved",
+    "Recipients_JSON": "[{\"kind\":\"approvers_of_record\"},{\"kind\":\"principal_contacts\",\"contactRole\":\"marketing\"},{\"kind\":\"customer_contact\"}]",
+    "Recipients_Summary": "Approvers of record, Principal marketing contacts, Customer contact",
+    "Channel": "Email",
+    "Subject_EN": "{{activity}} approved: agreement issued",
+    "Body_EN": "{{activity}} is approved and its agreement has been issued. It starts on {{startDate}}.",
+    "Subject_AR": "اعتُمد النشاط {{activity}} وصدرت الاتفاقية",
+    "Body_AR": "تم اعتماد النشاط {{activity}} وإصدار اتفاقيته، ويبدأ في {{startDate}}.",
+    "Days_Offset": 0,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "ntf-07",
+   "source": "notificationRules",
+   "key": {
+    "Rule_Code": "NTF-07"
+   },
+   "fields": {
+    "Rule_Code": "NTF-07",
+    "Event": "Cancel requested",
+    "Recipients_JSON": "[{\"kind\":\"approvers_of_record\"}]",
+    "Recipients_Summary": "Approvers of record",
+    "Channel": "In-app",
+    "Subject_EN": "Cancellation requested: {{activity}}",
+    "Body_EN": "{{actor}} asked to cancel {{activity}}: {{reason}}",
+    "Subject_AR": "طلب إلغاء: {{activity}}",
+    "Body_AR": "طلب {{actor}} إلغاء النشاط {{activity}}: {{reason}}",
+    "Days_Offset": 0,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "ntf-08",
+   "source": "notificationRules",
+   "key": {
+    "Rule_Code": "NTF-08"
+   },
+   "fields": {
+    "Rule_Code": "NTF-08",
+    "Event": "Cancellation approved",
+    "Recipients_JSON": "[{\"kind\":\"approvers_of_record\"},{\"kind\":\"principal_contacts\",\"contactRole\":null}]",
+    "Recipients_Summary": "Approvers of record, Principal contacts",
+    "Channel": "In-app",
+    "Subject_EN": "{{activity}} cancelled",
+    "Body_EN": "The cancellation of {{activity}} was approved: {{reason}}",
+    "Subject_AR": "أُلغي النشاط {{activity}}",
+    "Body_AR": "تمت الموافقة على إلغاء النشاط {{activity}}: {{reason}}",
+    "Days_Offset": 0,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "ntf-09",
+   "source": "notificationRules",
+   "key": {
+    "Rule_Code": "NTF-09"
+   },
+   "fields": {
+    "Rule_Code": "NTF-09",
+    "Event": "Cancelled during campaign",
+    "Recipients_JSON": "[{\"kind\":\"customer_contact\"}]",
+    "Recipients_Summary": "Customer contact",
+    "Channel": "Email",
+    "Subject_EN": "{{activity}} has been cancelled",
+    "Body_EN": "We have cancelled {{activity}} during the campaign. Your account team will contact you.",
+    "Subject_AR": "تم إلغاء النشاط {{activity}}",
+    "Body_AR": "قمنا بإلغاء النشاط {{activity}} أثناء الحملة، وسيتواصل معكم فريق حسابكم.",
+    "Days_Offset": 0,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "ntf-10",
+   "source": "notificationRules",
+   "key": {
+    "Rule_Code": "NTF-10"
+   },
+   "fields": {
+    "Rule_Code": "NTF-10",
+    "Event": "Proof due",
+    "Recipients_JSON": "[{\"kind\":\"initiator\"},{\"kind\":\"level_approvers\",\"level\":1}]",
+    "Recipients_Summary": "Initiator, Level 1 approvers",
+    "Channel": "In-app",
+    "Subject_EN": "Proof due for {{activity}}",
+    "Body_EN": "Proof for {{activity}} is due on {{dueDate}}.",
+    "Subject_AR": "موعد تقديم الإثبات للنشاط {{activity}}",
+    "Body_AR": "يستحق تقديم إثبات النشاط {{activity}} في {{dueDate}}.",
+    "Days_Offset": -2,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "ntf-11",
+   "source": "notificationRules",
+   "key": {
+    "Rule_Code": "NTF-11"
+   },
+   "fields": {
+    "Rule_Code": "NTF-11",
+    "Event": "Finance returned",
+    "Recipients_JSON": "[{\"kind\":\"initiator\"}]",
+    "Recipients_Summary": "Initiator",
+    "Channel": "In-app",
+    "Subject_EN": "Finance returned {{activity}}",
+    "Body_EN": "Finance review returned {{activity}}: {{reason}}",
+    "Subject_AR": "أعادت المالية النشاط {{activity}}",
+    "Body_AR": "أعادت المراجعة المالية النشاط {{activity}}: {{reason}}",
+    "Days_Offset": 0,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "ntf-12",
+   "source": "notificationRules",
+   "key": {
+    "Rule_Code": "NTF-12"
+   },
+   "fields": {
+    "Rule_Code": "NTF-12",
+    "Event": "Posted",
+    "Recipients_JSON": "[{\"kind\":\"principal_contacts\",\"contactRole\":\"finance\"}]",
+    "Recipients_Summary": "Principal finance contacts",
+    "Channel": "Email",
+    "Subject_EN": "Proof and notes: {{activity}}",
+    "Body_EN": "{{activity}} is posted. The proof pack and notes are attached for your records.",
+    "Subject_AR": "الإثباتات والملاحظات: {{activity}}",
+    "Body_AR": "تم ترحيل النشاط {{activity}}، ومرفق ملف الإثباتات والملاحظات لسجلاتكم.",
+    "Days_Offset": 0,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "ntf-13",
+   "source": "notificationRules",
+   "key": {
+    "Rule_Code": "NTF-13"
+   },
+   "fields": {
+    "Rule_Code": "NTF-13",
+    "Event": "Principal comment",
+    "Recipients_JSON": "[{\"kind\":\"principal_contacts\",\"contactRole\":null}]",
+    "Recipients_Summary": "Principal contacts",
+    "Channel": "In-app",
+    "Subject_EN": "New comment on {{activity}}",
+    "Body_EN": "{{actor}}: {{comment}}",
+    "Subject_AR": "تعليق جديد على {{activity}}",
+    "Body_AR": "{{actor}}: {{comment}}",
+    "Days_Offset": 0,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "ntf-14",
+   "source": "notificationRules",
+   "key": {
+    "Rule_Code": "NTF-14"
+   },
+   "fields": {
+    "Rule_Code": "NTF-14",
+    "Event": "Principal dispute",
+    "Recipients_JSON": "[{\"kind\":\"route_owner\"}]",
+    "Recipients_Summary": "Route owner",
+    "Channel": "In-app",
+    "Subject_EN": "Principal dispute on {{activity}}",
+    "Body_EN": "{{principal}} disputed {{activity}}: {{reason}}. It is routed to you.",
+    "Subject_AR": "اعتراض من المورّد على {{activity}}",
+    "Body_AR": "اعترض {{principal}} على النشاط {{activity}}: {{reason}}، وتمت إحالته إليك.",
+    "Days_Offset": 0,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "ntf-15",
+   "source": "notificationRules",
+   "key": {
+    "Rule_Code": "NTF-15"
+   },
+   "fields": {
+    "Rule_Code": "NTF-15",
+    "Event": "Deduction to claim",
+    "Recipients_JSON": "[{\"kind\":\"claimers\"}]",
+    "Recipients_Summary": "Claimers",
+    "Channel": "In-app",
+    "Subject_EN": "Deduction to claim: {{deduction}}",
+    "Body_EN": "{{amount}} of deduction {{deduction}} is unmatched. Claim it within {{days}} days.",
+    "Subject_AR": "خصم بحاجة إلى مطالبة: {{deduction}}",
+    "Body_AR": "مبلغ {{amount}} من الخصم {{deduction}} غير مطابق. يرجى المطالبة به خلال {{days}} يومًا.",
+    "Days_Offset": 0,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "ntf-16",
+   "source": "notificationRules",
+   "key": {
+    "Rule_Code": "NTF-16"
+   },
+   "fields": {
+    "Rule_Code": "NTF-16",
+    "Event": "Rebate due",
+    "Recipients_JSON": "[{\"kind\":\"role_queue\",\"role\":\"finance\"},{\"kind\":\"role_queue\",\"role\":\"claims\"}]",
+    "Recipients_Summary": "Finance queue, Claims queue",
+    "Channel": "In-app",
+    "Subject_EN": "Rebate due: {{agreement}}",
+    "Body_EN": "A rebate of {{amount}} is due on {{agreement}} for {{period}}.",
+    "Subject_AR": "خصم مستحق: {{agreement}}",
+    "Body_AR": "يستحق خصم بقيمة {{amount}} على الاتفاقية {{agreement}} عن الفترة {{period}}.",
+    "Days_Offset": 0,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "ntf-17",
+   "source": "notificationRules",
+   "key": {
+    "Rule_Code": "NTF-17"
+   },
+   "fields": {
+    "Rule_Code": "NTF-17",
+    "Event": "Agreement activated",
+    "Recipients_JSON": "[{\"kind\":\"agreement_owner\"},{\"kind\":\"principal_contacts\",\"contactRole\":null},{\"kind\":\"customer_contact\"}]",
+    "Recipients_Summary": "Agreement owner, Principal contacts, Customer contact",
+    "Channel": "Email",
+    "Subject_EN": "Agreement active: {{agreement}}",
+    "Body_EN": "{{agreement}} with {{customer}} is active from {{startDate}}.",
+    "Subject_AR": "الاتفاقية سارية: {{agreement}}",
+    "Body_AR": "الاتفاقية {{agreement}} مع {{customer}} سارية اعتبارًا من {{startDate}}.",
+    "Days_Offset": 0,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "ntf-18",
+   "source": "notificationRules",
+   "key": {
+    "Rule_Code": "NTF-18"
+   },
+   "fields": {
+    "Rule_Code": "NTF-18",
+    "Event": "Draft retired",
+    "Recipients_JSON": "[{\"kind\":\"initiator\"},{\"kind\":\"level_approvers\",\"level\":1}]",
+    "Recipients_Summary": "Initiator, Level 1 approvers",
+    "Channel": "In-app",
+    "Subject_EN": "Draft retired: {{activity}}",
+    "Body_EN": "{{activity}} stayed in draft for {{days}} days and was retired. Nothing was deleted.",
+    "Subject_AR": "تم إيقاف المسودة: {{activity}}",
+    "Body_AR": "بقي النشاط {{activity}} مسودة لمدة {{days}} أيام فتم إيقافه، ولم يُحذف شيء.",
+    "Days_Offset": 0,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "ntf-19",
+   "source": "notificationRules",
+   "key": {
+    "Rule_Code": "NTF-19"
+   },
+   "fields": {
+    "Rule_Code": "NTF-19",
+    "Event": "Bulk import completed",
+    "Recipients_JSON": "[{\"kind\":\"requester\"}]",
+    "Recipients_Summary": "Requester",
+    "Channel": "In-app",
+    "Subject_EN": "Bulk import finished",
+    "Body_EN": "{{count}} activities were created from your file; {{failed}} rows need attention.",
+    "Subject_AR": "اكتمل الاستيراد الجماعي",
+    "Body_AR": "تم إنشاء {{count}} نشاطًا من ملفك، و{{failed}} صفوف بحاجة إلى مراجعة.",
+    "Days_Offset": 0,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "ntf-20",
+   "source": "notificationRules",
+   "key": {
+    "Rule_Code": "NTF-20"
+   },
+   "fields": {
+    "Rule_Code": "NTF-20",
+    "Event": "Delegation changed",
+    "Recipients_JSON": "[{\"kind\":\"delegate\"},{\"kind\":\"absent_person\"},{\"kind\":\"admin\"}]",
+    "Recipients_Summary": "Delegate, Absent person, Admin",
+    "Channel": "In-app",
+    "Subject_EN": "Cover update: {{delegate}} for {{absent}}",
+    "Body_EN": "{{delegate}} covers {{position}} for {{absent}} from {{startDate}} to {{endDate}}. Status: {{state}}.",
+    "Subject_AR": "تحديث التفويض: {{delegate}} بدلًا من {{absent}}",
+    "Body_AR": "يتولى {{delegate}} مهام {{position}} بدلًا من {{absent}} من {{startDate}} إلى {{endDate}}. الحالة: {{state}}.",
+    "Days_Offset": 0,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "ntf-21",
+   "source": "notificationRules",
+   "key": {
+    "Rule_Code": "NTF-21"
+   },
+   "fields": {
+    "Rule_Code": "NTF-21",
+    "Event": "Routing blocked",
+    "Recipients_JSON": "[{\"kind\":\"admin\"},{\"kind\":\"initiator\"}]",
+    "Recipients_Summary": "Admin, Initiator",
+    "Channel": "In-app",
+    "Subject_EN": "Routing blocked: {{activity}}",
+    "Body_EN": "{{activity}} cannot be submitted: {{reason}}",
+    "Subject_AR": "تعذّر التوجيه: {{activity}}",
+    "Body_AR": "لا يمكن تقديم النشاط {{activity}}: {{reason}}",
+    "Days_Offset": 0,
+    "Is_Active": true
+   }
+  },
+  {
+   "seedId": "ntf-22",
+   "source": "notificationRules",
+   "key": {
+    "Rule_Code": "NTF-22"
+   },
+   "fields": {
+    "Rule_Code": "NTF-22",
+    "Event": "Routing tampered",
+    "Recipients_JSON": "[{\"kind\":\"admin\"}]",
+    "Recipients_Summary": "Admin",
+    "Channel": "In-app",
+    "Subject_EN": "Routing check failed: {{activity}}",
+    "Body_EN": "The approvers stored on {{activity}} no longer match its routing record at level {{level}}.",
+    "Subject_AR": "فشل التحقق من التوجيه: {{activity}}",
+    "Body_AR": "لم يعد المعتمدون المسجّلون على النشاط {{activity}} مطابقين لسجل التوجيه في المستوى {{level}}.",
+    "Days_Offset": 0,
+    "Is_Active": true
+   }
+  }
+ ]
+}

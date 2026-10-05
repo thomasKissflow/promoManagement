@@ -1,0 +1,270 @@
+{
+ "flow": "PG Claim Pack",
+ "flowId": "PG_Claim_Pack_A00",
+ "flowIdNote": "expected engine id (slug + _A00); confirm from runs/current/apply-state/id-map.json after the live apply",
+ "family": "process",
+ "flowType": "Process",
+ "position": 30,
+ "wave": 9,
+ "sources": [
+  "claimPacks"
+ ],
+ "key": [
+  "Pack_Reference"
+ ],
+ "dependsOn": [
+  "PG Principal",
+  "PG Promotion"
+ ],
+ "endpoints": {
+  "create": "POST /process/2/{acc}/PG_Claim_Pack_A00?_application_id={app}",
+  "update": "POST /process/2/{acc}/PG_Claim_Pack_A00/{item}/{activityInstance}?_application_id={app}",
+  "submit": "POST /process/2/{acc}/PG_Claim_Pack_A00/{item}/{activityInstance}/submit?_application_id={app}",
+  "next": "GET /process/2/{acc}/PG_Claim_Pack_A00/{item}/{previousActivityInstance}?_application_id={app}&_response_type=full → _current_context[]",
+  "reject": "UNVERIFIED over REST (SDK rejectItem); see SEEDING-PLAN"
+ },
+ "count": 4,
+ "rows": [
+  {
+   "seedId": "CP-2026-011",
+   "source": "claimPacks",
+   "key": {
+    "Pack_Reference": "CP-2026-011"
+   },
+   "derivedFields": [
+    "Evidence_Coverage_Pct",
+    "Confirmed_Amount",
+    "Statement_Amount"
+   ],
+   "target": {
+    "step": "Closed",
+    "action": "stop",
+    "why": "paid"
+   },
+   "start": {
+    "step": "Prepare",
+    "actor": "Claims Analyst",
+    "action": "submit"
+   },
+   "create": {
+    "Pack_Title": "Halden Beverages claim pack CP-2026-011",
+    "Pack_Reference": "CP-2026-011",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-halden"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0131"
+     }
+    },
+    "Pack_Cadence": "Per Promotion",
+    "Pack_Period_From": "2026-07-01",
+    "Pack_Period_To": "2026-07-31",
+    "Pack_Amount": 176600,
+    "Promotion_Count": 1,
+    "Evidence_Coverage_Pct": 100
+   },
+   "steps": [
+    {
+     "step": "Principal Confirmation",
+     "actor": "Principal",
+     "write": {
+      "Principal_Confirmed_On": "2026-08-25",
+      "Confirmed_Amount": 176600
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Statement of Account",
+     "actor": "Claims Analyst",
+     "write": {
+      "Statement_Number": "SOA-2026-011",
+      "Statement_Amount": 176600
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Payment Confirmation",
+     "actor": "Principal",
+     "write": {
+      "Payment_Amount": 176600,
+      "Payment_Date": "2026-09-10",
+      "Payment_Reference": "HB-PAY-88410"
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Closed",
+     "terminal": true
+    }
+   ]
+  },
+  {
+   "seedId": "CP-2026-012",
+   "source": "claimPacks",
+   "key": {
+    "Pack_Reference": "CP-2026-012"
+   },
+   "derivedFields": [
+    "Evidence_Coverage_Pct",
+    "Confirmed_Amount",
+    "Statement_Amount"
+   ],
+   "target": {
+    "step": "Payment Confirmation",
+    "action": "stop",
+    "why": "confirmed, statement issued, awaiting payment"
+   },
+   "start": {
+    "step": "Prepare",
+    "actor": "Claims Analyst",
+    "action": "submit"
+   },
+   "create": {
+    "Pack_Title": "Orchardline Snacks claim pack CP-2026-012",
+    "Pack_Reference": "CP-2026-012",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-orchardline"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0133"
+     }
+    },
+    "Pack_Cadence": "Monthly",
+    "Pack_Period_From": "2026-07-01",
+    "Pack_Period_To": "2026-07-31",
+    "Pack_Amount": 231700,
+    "Promotion_Count": 1,
+    "Evidence_Coverage_Pct": 100
+   },
+   "steps": [
+    {
+     "step": "Principal Confirmation",
+     "actor": "Principal",
+     "write": {
+      "Principal_Confirmed_On": "2026-09-03",
+      "Confirmed_Amount": 231700
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Statement of Account",
+     "actor": "Claims Analyst",
+     "write": {
+      "Statement_Number": "SOA-2026-012",
+      "Statement_Amount": 231700
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Payment Confirmation",
+     "actor": "Principal",
+     "write": {},
+     "action": "stop"
+    }
+   ]
+  },
+  {
+   "seedId": "CP-2026-013",
+   "source": "claimPacks",
+   "key": {
+    "Pack_Reference": "CP-2026-013"
+   },
+   "derivedFields": [
+    "Evidence_Coverage_Pct"
+   ],
+   "target": {
+    "step": "Principal Confirmation",
+    "action": "stop",
+    "why": "the principal disputed it (PG Dispute card); send-back not replayed"
+   },
+   "start": {
+    "step": "Prepare",
+    "actor": "Claims Analyst",
+    "action": "submit"
+   },
+   "create": {
+    "Pack_Title": "Verdalia Personal Care claim pack CP-2026-013",
+    "Pack_Reference": "CP-2026-013",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-verdalia"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0135"
+     }
+    },
+    "Pack_Cadence": "Per Promotion",
+    "Pack_Period_From": "2026-07-01",
+    "Pack_Period_To": "2026-08-15",
+    "Pack_Amount": 104000,
+    "Promotion_Count": 1,
+    "Evidence_Coverage_Pct": 100
+   },
+   "steps": [
+    {
+     "step": "Principal Confirmation",
+     "actor": "Principal",
+     "write": {},
+     "action": "stop"
+    }
+   ]
+  },
+  {
+   "seedId": "CP-2026-014",
+   "source": "claimPacks",
+   "key": {
+    "Pack_Reference": "CP-2026-014"
+   },
+   "derivedFields": [
+    "Evidence_Coverage_Pct"
+   ],
+   "target": {
+    "step": "Prepare",
+    "action": "stop",
+    "why": "draft by the Principal Reporter"
+   },
+   "start": {
+    "step": "Prepare",
+    "actor": "Claims Analyst",
+    "action": "stop"
+   },
+   "create": {
+    "Pack_Title": "Halden Beverages claim pack CP-2026-014",
+    "Pack_Reference": "CP-2026-014",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-halden"
+     }
+    },
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Pack_Cadence": "Per Promotion",
+    "Pack_Period_From": "2026-07-01",
+    "Pack_Period_To": "2026-08-31",
+    "Promotion_Count": 1,
+    "Evidence_Coverage_Pct": 100,
+    "Pack_Summary": "Summer Chill: AED 420,000 planned across price-off and display support in 14 Palmgate stores. Price-off is settled against sell-out. Display proof covers 11 stores; 3 stores are in dispute with the retailer."
+   },
+   "steps": []
+  }
+ ]
+}

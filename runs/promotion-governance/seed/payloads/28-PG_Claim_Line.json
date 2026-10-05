@@ -1,0 +1,1758 @@
+{
+ "flow": "PG Claim Line",
+ "flowId": "PG_Claim_Line_A00",
+ "flowIdNote": "expected engine id (slug + _A00); confirm from runs/current/apply-state/id-map.json after the live apply",
+ "family": "form",
+ "flowType": "Form",
+ "position": 28,
+ "wave": 8,
+ "sources": [
+  "claimLines"
+ ],
+ "key": [
+  "Claim_Line_Title"
+ ],
+ "dependsOn": [
+  "PG Claim",
+  "PG Promotion Line",
+  "PG SKU",
+  "PG Store",
+  "PG Settlement"
+ ],
+ "endpoints": {
+  "create": "POST /form/2/{acc}/PG_Claim_Line_A00/batch?_application_id={app}",
+  "createBody": "array of rows, each with _is_created:true, at most 50 per call, calls sequential",
+  "readBack": "POST /form/2/{acc}/PG_Claim_Line_A00/allitems/list?_application_id={app}&page_size=200&page_number={n}"
+ },
+ "count": 26,
+ "rows": [
+  {
+   "seedId": "DF-CLM-0588-L1",
+   "source": "claimLines",
+   "key": {
+    "Claim_Line_Title": "DF-CLM-0588-L1 · Price-off Spring 500ml ×12"
+   },
+   "derivedFields": [
+    "Expected_Amount",
+    "Match_Confidence",
+    "Plan_Check",
+    "Evidence_Check",
+    "ERP_Check",
+    "Evidence_Stores_Verified",
+    "Evidence_Stores_Required",
+    "Evidence_Blocked_Amount",
+    "Duplicate_Flag",
+    "Claim_Line_Status"
+   ],
+   "fields": {
+    "Claim_Line_Title": "DF-CLM-0588-L1 · Price-off Spring 500ml ×12",
+    "Line_Order": 1,
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DF-CLM-0588"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0131-L1"
+     }
+    },
+    "SKU": {
+     "$ref": {
+      "flow": "PG SKU",
+      "seedId": "sku-hs-500"
+     }
+    },
+    "Claimed_Description": "Price-off Spring 500ml ×12",
+    "Claimed_Mechanic": "Price-off",
+    "Claimed_Quantity": 4672,
+    "Claimed_Amount": 58400,
+    "Expected_Amount": 58400,
+    "Match_Confidence": 1,
+    "Plan_Check": "Pass",
+    "Evidence_Check": "Pass",
+    "ERP_Check": "Pass",
+    "Evidence_Stores_Verified": 0,
+    "Evidence_Stores_Required": 0,
+    "Evidence_Blocked_Amount": 0,
+    "Duplicate_Flag": false,
+    "Claim_Line_Status": "Settled",
+    "Accepted_Amount": 58400,
+    "Disputed_Amount": 0,
+    "Recovered_Amount": 0,
+    "Written_Off_Amount": 0,
+    "Decided_By": "Agent",
+    "Settlement": {
+     "$ref": {
+      "flow": "PG Settlement",
+      "seedId": "STL-2026-0301"
+     }
+    },
+    "Retailer_Line_Reference": "DF-0588-1",
+    "Promotion_Line_Refs": "PRM-2026-0131-L1",
+    "Period_From": "2026-07-01",
+    "Period_To": "2026-07-31"
+   }
+  },
+  {
+   "seedId": "DF-CLM-0588-L2",
+   "source": "claimLines",
+   "key": {
+    "Claim_Line_Title": "DF-CLM-0588-L2 · Price-off Spring 1.5L ×6"
+   },
+   "derivedFields": [
+    "Expected_Amount",
+    "Match_Confidence",
+    "Plan_Check",
+    "Evidence_Check",
+    "ERP_Check",
+    "Evidence_Stores_Verified",
+    "Evidence_Stores_Required",
+    "Evidence_Blocked_Amount",
+    "Duplicate_Flag",
+    "Claim_Line_Status"
+   ],
+   "fields": {
+    "Claim_Line_Title": "DF-CLM-0588-L2 · Price-off Spring 1.5L ×6",
+    "Line_Order": 2,
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DF-CLM-0588"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0131-L2"
+     }
+    },
+    "SKU": {
+     "$ref": {
+      "flow": "PG SKU",
+      "seedId": "sku-hs-15"
+     }
+    },
+    "Claimed_Description": "Price-off Spring 1.5L ×6",
+    "Claimed_Mechanic": "Price-off",
+    "Claimed_Quantity": 5820,
+    "Claimed_Amount": 58200,
+    "Expected_Amount": 58200,
+    "Match_Confidence": 1,
+    "Plan_Check": "Pass",
+    "Evidence_Check": "Pass",
+    "ERP_Check": "Pass",
+    "Evidence_Stores_Verified": 0,
+    "Evidence_Stores_Required": 0,
+    "Evidence_Blocked_Amount": 0,
+    "Duplicate_Flag": false,
+    "Claim_Line_Status": "Settled",
+    "Accepted_Amount": 58200,
+    "Disputed_Amount": 0,
+    "Recovered_Amount": 0,
+    "Written_Off_Amount": 0,
+    "Decided_By": "Agent",
+    "Settlement": {
+     "$ref": {
+      "flow": "PG Settlement",
+      "seedId": "STL-2026-0301"
+     }
+    },
+    "Retailer_Line_Reference": "DF-0588-2",
+    "Promotion_Line_Refs": "PRM-2026-0131-L2",
+    "Period_From": "2026-07-01",
+    "Period_To": "2026-07-31"
+   }
+  },
+  {
+   "seedId": "DF-CLM-0588-L3",
+   "source": "claimLines",
+   "key": {
+    "Claim_Line_Title": "DF-CLM-0588-L3 · End-cap display, 6 stores"
+   },
+   "derivedFields": [
+    "Expected_Amount",
+    "Match_Confidence",
+    "Plan_Check",
+    "Evidence_Check",
+    "ERP_Check",
+    "Evidence_Stores_Verified",
+    "Evidence_Stores_Required",
+    "Evidence_Blocked_Amount",
+    "Duplicate_Flag",
+    "Claim_Line_Status"
+   ],
+   "fields": {
+    "Claim_Line_Title": "DF-CLM-0588-L3 · End-cap display, 6 stores",
+    "Line_Order": 3,
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DF-CLM-0588"
+     }
+    },
+    "Claimed_Description": "End-cap display, 6 stores",
+    "Claimed_Mechanic": "Display support",
+    "Claimed_Quantity": 24,
+    "Claimed_Amount": 60000,
+    "Expected_Amount": 60000,
+    "Match_Confidence": 1,
+    "Plan_Check": "Pass",
+    "Evidence_Check": "Pass",
+    "ERP_Check": "Pass",
+    "Evidence_Stores_Verified": 6,
+    "Evidence_Stores_Required": 6,
+    "Evidence_Blocked_Amount": 0,
+    "Duplicate_Flag": false,
+    "Claim_Line_Status": "Settled",
+    "Accepted_Amount": 60000,
+    "Disputed_Amount": 0,
+    "Recovered_Amount": 0,
+    "Written_Off_Amount": 0,
+    "Decided_By": "Agent",
+    "Settlement": {
+     "$ref": {
+      "flow": "PG Settlement",
+      "seedId": "STL-2026-0301"
+     }
+    },
+    "Retailer_Line_Reference": "DF-0588-3",
+    "Promotion_Line_Refs": "PRM-2026-0131-L3, PRM-2026-0131-L4, PRM-2026-0131-L5, PRM-2026-0131-L6, PRM-2026-0131-L7, PRM-2026-0131-L8",
+    "Store_Codes": "st-df-jumeirah, st-df-karama, st-df-arabian-ranches, st-df-al-warqa, st-df-business-bay, st-df-khalidiyah",
+    "Period_From": "2026-07-01",
+    "Period_To": "2026-07-31"
+   }
+  },
+  {
+   "seedId": "DN-PG-2187-L1",
+   "source": "claimLines",
+   "key": {
+    "Claim_Line_Title": "DN-PG-2187-L1 · Price-off Crisps Sea Salt 150g"
+   },
+   "derivedFields": [
+    "Expected_Amount",
+    "Match_Confidence",
+    "Plan_Check",
+    "Evidence_Check",
+    "ERP_Check",
+    "Evidence_Stores_Verified",
+    "Evidence_Stores_Required",
+    "Evidence_Blocked_Amount",
+    "Duplicate_Flag",
+    "Claim_Line_Status"
+   ],
+   "fields": {
+    "Claim_Line_Title": "DN-PG-2187-L1 · Price-off Crisps Sea Salt 150g",
+    "Line_Order": 1,
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DN-PG-2187"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0133-L1"
+     }
+    },
+    "SKU": {
+     "$ref": {
+      "flow": "PG SKU",
+      "seedId": "sku-oc-ss150"
+     }
+    },
+    "Claimed_Description": "Price-off Crisps Sea Salt 150g",
+    "Claimed_Mechanic": "Price-off",
+    "Claimed_Quantity": 19500,
+    "Claimed_Amount": 58500,
+    "Expected_Amount": 58500,
+    "Match_Confidence": 1,
+    "Plan_Check": "Pass",
+    "Evidence_Check": "Pass",
+    "ERP_Check": "Pass",
+    "Evidence_Stores_Verified": 0,
+    "Evidence_Stores_Required": 0,
+    "Evidence_Blocked_Amount": 0,
+    "Duplicate_Flag": false,
+    "Claim_Line_Status": "Settled",
+    "Accepted_Amount": 58500,
+    "Disputed_Amount": 0,
+    "Recovered_Amount": 0,
+    "Written_Off_Amount": 0,
+    "Decided_By": "Agent",
+    "Settlement": {
+     "$ref": {
+      "flow": "PG Settlement",
+      "seedId": "STL-2026-0302"
+     }
+    },
+    "Retailer_Line_Reference": "PG-PO-7702",
+    "Promotion_Line_Refs": "PRM-2026-0133-L1",
+    "Period_From": "2026-07-01",
+    "Period_To": "2026-07-31"
+   }
+  },
+  {
+   "seedId": "DN-PG-2187-L2",
+   "source": "claimLines",
+   "key": {
+    "Claim_Line_Title": "DN-PG-2187-L2 · Price-off Crisps Chilli Lime 150g"
+   },
+   "derivedFields": [
+    "Expected_Amount",
+    "Match_Confidence",
+    "Plan_Check",
+    "Evidence_Check",
+    "ERP_Check",
+    "Evidence_Stores_Verified",
+    "Evidence_Stores_Required",
+    "Evidence_Blocked_Amount",
+    "Duplicate_Flag",
+    "Claim_Line_Status"
+   ],
+   "fields": {
+    "Claim_Line_Title": "DN-PG-2187-L2 · Price-off Crisps Chilli Lime 150g",
+    "Line_Order": 2,
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DN-PG-2187"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0133-L2"
+     }
+    },
+    "SKU": {
+     "$ref": {
+      "flow": "PG SKU",
+      "seedId": "sku-oc-cl150"
+     }
+    },
+    "Claimed_Description": "Price-off Crisps Chilli Lime 150g",
+    "Claimed_Mechanic": "Price-off",
+    "Claimed_Quantity": 20400,
+    "Claimed_Amount": 61200,
+    "Expected_Amount": 61200,
+    "Match_Confidence": 1,
+    "Plan_Check": "Pass",
+    "Evidence_Check": "Pass",
+    "ERP_Check": "Pass",
+    "Evidence_Stores_Verified": 0,
+    "Evidence_Stores_Required": 0,
+    "Evidence_Blocked_Amount": 0,
+    "Duplicate_Flag": false,
+    "Claim_Line_Status": "Settled",
+    "Accepted_Amount": 61200,
+    "Disputed_Amount": 0,
+    "Recovered_Amount": 0,
+    "Written_Off_Amount": 0,
+    "Decided_By": "Agent",
+    "Settlement": {
+     "$ref": {
+      "flow": "PG Settlement",
+      "seedId": "STL-2026-0302"
+     }
+    },
+    "Retailer_Line_Reference": "PG-PO-7703",
+    "Promotion_Line_Refs": "PRM-2026-0133-L2",
+    "Period_From": "2026-07-01",
+    "Period_To": "2026-07-31"
+   }
+  },
+  {
+   "seedId": "DN-PG-2187-L3",
+   "source": "claimLines",
+   "key": {
+    "Claim_Line_Title": "DN-PG-2187-L3 · Display support, 14 stores"
+   },
+   "derivedFields": [
+    "Expected_Amount",
+    "Match_Confidence",
+    "Plan_Check",
+    "Evidence_Check",
+    "ERP_Check",
+    "Evidence_Stores_Verified",
+    "Evidence_Stores_Required",
+    "Evidence_Blocked_Amount",
+    "Duplicate_Flag",
+    "Claim_Line_Status"
+   ],
+   "fields": {
+    "Claim_Line_Title": "DN-PG-2187-L3 · Display support, 14 stores",
+    "Line_Order": 3,
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DN-PG-2187"
+     }
+    },
+    "Claimed_Description": "Display support, 14 stores",
+    "Claimed_Mechanic": "Display support",
+    "Claimed_Quantity": 56,
+    "Claimed_Amount": 112000,
+    "Expected_Amount": 104000,
+    "Match_Confidence": 0.65,
+    "Plan_Check": "Pass",
+    "Evidence_Check": "Partial",
+    "ERP_Check": "Pass",
+    "Evidence_Stores_Verified": 13,
+    "Evidence_Stores_Required": 14,
+    "Evidence_Blocked_Amount": 8000,
+    "Duplicate_Flag": false,
+    "Claim_Line_Status": "Settled",
+    "Accepted_Amount": 104000,
+    "Disputed_Amount": 0,
+    "Recovered_Amount": 8000,
+    "Written_Off_Amount": 0,
+    "Settlement": {
+     "$ref": {
+      "flow": "PG Settlement",
+      "seedId": "STL-2026-0305"
+     }
+    },
+    "Retailer_Line_Reference": "PG-DS-7704",
+    "Promotion_Line_Refs": "PRM-2026-0133-L3, PRM-2026-0133-L4, PRM-2026-0133-L5, PRM-2026-0133-L6, PRM-2026-0133-L7, PRM-2026-0133-L8, PRM-2026-0133-L9, PRM-2026-0133-L10, PRM-2026-0133-L11, PRM-2026-0133-L12, PRM-2026-0133-L13, PRM-2026-0133-L14, PRM-2026-0133-L15, PRM-2026-0133-L16",
+    "Store_Codes": "st-pg-al-barsha, st-pg-mirdif, st-pg-silicon-oasis, st-pg-motor-city, st-pg-al-qusais, st-pg-deira, st-pg-jvc, st-pg-marina, st-pg-al-nahda, st-pg-al-majaz, st-pg-khalifa-city, st-pg-al-reem, st-pg-al-ain, st-pg-rak",
+    "Period_From": "2026-07-01",
+    "Period_To": "2026-07-31"
+   }
+  },
+  {
+   "seedId": "DN-PG-2187-L4",
+   "source": "claimLines",
+   "key": {
+    "Claim_Line_Title": "DN-PG-2187-L4 · Summer snack flyer"
+   },
+   "derivedFields": [
+    "Expected_Amount",
+    "Match_Confidence",
+    "Plan_Check",
+    "Evidence_Check",
+    "ERP_Check",
+    "Evidence_Stores_Verified",
+    "Evidence_Stores_Required",
+    "Evidence_Blocked_Amount",
+    "Duplicate_Flag",
+    "Claim_Line_Status"
+   ],
+   "fields": {
+    "Claim_Line_Title": "DN-PG-2187-L4 · Summer snack flyer",
+    "Line_Order": 4,
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DN-PG-2187"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0133-L17"
+     }
+    },
+    "Claimed_Description": "Summer snack flyer",
+    "Claimed_Mechanic": "Flyer / leaflet",
+    "Claimed_Quantity": 1,
+    "Claimed_Amount": 8000,
+    "Expected_Amount": 8000,
+    "Match_Confidence": 1,
+    "Plan_Check": "Pass",
+    "Evidence_Check": "Pass",
+    "ERP_Check": "Pass",
+    "Evidence_Stores_Verified": 0,
+    "Evidence_Stores_Required": 0,
+    "Evidence_Blocked_Amount": 0,
+    "Duplicate_Flag": false,
+    "Claim_Line_Status": "Settled",
+    "Accepted_Amount": 8000,
+    "Disputed_Amount": 0,
+    "Recovered_Amount": 0,
+    "Written_Off_Amount": 0,
+    "Decided_By": "Agent",
+    "Settlement": {
+     "$ref": {
+      "flow": "PG Settlement",
+      "seedId": "STL-2026-0302"
+     }
+    },
+    "Retailer_Line_Reference": "PG-FL-7705",
+    "Promotion_Line_Refs": "PRM-2026-0133-L17",
+    "Period_From": "2026-07-01",
+    "Period_To": "2026-07-31"
+   }
+  },
+  {
+   "seedId": "DN-PG-2244-L1",
+   "source": "claimLines",
+   "key": {
+    "Claim_Line_Title": "DN-PG-2244-L1 · Price-off Chill Lemon Mint 1.5L, 1–14 Jul"
+   },
+   "derivedFields": [
+    "Expected_Amount",
+    "Match_Confidence",
+    "Plan_Check",
+    "Evidence_Check",
+    "ERP_Check",
+    "Evidence_Stores_Verified",
+    "Evidence_Stores_Required",
+    "Evidence_Blocked_Amount",
+    "Duplicate_Flag",
+    "Claim_Line_Status"
+   ],
+   "fields": {
+    "Claim_Line_Title": "DN-PG-2244-L1 · Price-off Chill Lemon Mint 1.5L, 1–14 Jul",
+    "Line_Order": 1,
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DN-PG-2244"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0142-L2"
+     }
+    },
+    "SKU": {
+     "$ref": {
+      "flow": "PG SKU",
+      "seedId": "sku-hc-lm15"
+     }
+    },
+    "Claimed_Description": "Price-off Chill Lemon Mint 1.5L, 1–14 Jul",
+    "Claimed_Mechanic": "Price-off",
+    "Claimed_Quantity": 3800,
+    "Claimed_Amount": 22800,
+    "Expected_Amount": 22800,
+    "Match_Confidence": 1,
+    "Plan_Check": "Pass",
+    "Evidence_Check": "Pass",
+    "ERP_Check": "Pass",
+    "Evidence_Stores_Verified": 0,
+    "Evidence_Stores_Required": 0,
+    "Evidence_Blocked_Amount": 0,
+    "Duplicate_Flag": false,
+    "Claim_Line_Status": "Settled",
+    "Accepted_Amount": 22800,
+    "Disputed_Amount": 0,
+    "Recovered_Amount": 0,
+    "Written_Off_Amount": 0,
+    "Decided_By": "Agent",
+    "Settlement": {
+     "$ref": {
+      "flow": "PG Settlement",
+      "seedId": "STL-2026-0306"
+     }
+    },
+    "Retailer_Line_Reference": "PG-PO-7731",
+    "Promotion_Line_Refs": "PRM-2026-0142-L2",
+    "Period_From": "2026-07-01",
+    "Period_To": "2026-07-14"
+   }
+  },
+  {
+   "seedId": "DF-CLM-0590-L1",
+   "source": "claimLines",
+   "key": {
+    "Claim_Line_Title": "DF-CLM-0590-L1 · Price-off Pure Oud Body Wash"
+   },
+   "derivedFields": [
+    "Expected_Amount",
+    "Match_Confidence",
+    "Plan_Check",
+    "Evidence_Check",
+    "ERP_Check",
+    "Evidence_Stores_Verified",
+    "Evidence_Stores_Required",
+    "Evidence_Blocked_Amount",
+    "Duplicate_Flag",
+    "Claim_Line_Status"
+   ],
+   "fields": {
+    "Claim_Line_Title": "DF-CLM-0590-L1 · Price-off Pure Oud Body Wash",
+    "Line_Order": 1,
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DF-CLM-0590"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0135-L1"
+     }
+    },
+    "SKU": {
+     "$ref": {
+      "flow": "PG SKU",
+      "seedId": "sku-vp-oud"
+     }
+    },
+    "Claimed_Description": "Price-off Pure Oud Body Wash",
+    "Claimed_Mechanic": "Price-off",
+    "Claimed_Quantity": 1960,
+    "Claimed_Amount": 49000,
+    "Expected_Amount": 49000,
+    "Match_Confidence": 1,
+    "Plan_Check": "Pass",
+    "Evidence_Check": "Pass",
+    "ERP_Check": "Pass",
+    "Evidence_Stores_Verified": 0,
+    "Evidence_Stores_Required": 0,
+    "Evidence_Blocked_Amount": 0,
+    "Duplicate_Flag": false,
+    "Claim_Line_Status": "Settled",
+    "Accepted_Amount": 49000,
+    "Disputed_Amount": 0,
+    "Recovered_Amount": 0,
+    "Written_Off_Amount": 0,
+    "Settlement": {
+     "$ref": {
+      "flow": "PG Settlement",
+      "seedId": "STL-2026-0309"
+     }
+    },
+    "Retailer_Line_Reference": "DF-0590-1",
+    "Promotion_Line_Refs": "PRM-2026-0135-L1",
+    "Period_From": "2026-07-01",
+    "Period_To": "2026-08-15"
+   }
+  },
+  {
+   "seedId": "DF-CLM-0590-L2",
+   "source": "claimLines",
+   "key": {
+    "Claim_Line_Title": "DF-CLM-0590-L2 · Loyalty co-op on member spend"
+   },
+   "derivedFields": [
+    "Expected_Amount",
+    "Match_Confidence",
+    "Plan_Check",
+    "Evidence_Check",
+    "ERP_Check",
+    "Evidence_Stores_Verified",
+    "Evidence_Stores_Required",
+    "Evidence_Blocked_Amount",
+    "Duplicate_Flag",
+    "Claim_Line_Status"
+   ],
+   "fields": {
+    "Claim_Line_Title": "DF-CLM-0590-L2 · Loyalty co-op on member spend",
+    "Line_Order": 2,
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DF-CLM-0590"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0135-L8"
+     }
+    },
+    "Claimed_Description": "Loyalty co-op on member spend",
+    "Claimed_Mechanic": "Loyalty co-op",
+    "Claimed_Quantity": 267200,
+    "Claimed_Amount": 33400,
+    "Expected_Amount": 30000,
+    "Match_Confidence": 0.8,
+    "Plan_Check": "Pass",
+    "Evidence_Check": "Pass",
+    "ERP_Check": "Pass",
+    "Evidence_Stores_Verified": 0,
+    "Evidence_Stores_Required": 0,
+    "Evidence_Blocked_Amount": 0,
+    "Duplicate_Flag": false,
+    "Claim_Line_Status": "Settled",
+    "Accepted_Amount": 30000,
+    "Disputed_Amount": 0,
+    "Recovered_Amount": 0,
+    "Written_Off_Amount": 3400,
+    "Settlement": {
+     "$ref": {
+      "flow": "PG Settlement",
+      "seedId": "STL-2026-0309"
+     }
+    },
+    "Retailer_Line_Reference": "DF-0590-2",
+    "Promotion_Line_Refs": "PRM-2026-0135-L8",
+    "Period_From": "2026-07-01",
+    "Period_To": "2026-08-15"
+   }
+  },
+  {
+   "seedId": "DF-CLM-0590-L3",
+   "source": "claimLines",
+   "key": {
+    "Claim_Line_Title": "DF-CLM-0590-L3 · Display, 5 stores"
+   },
+   "derivedFields": [
+    "Expected_Amount",
+    "Match_Confidence",
+    "Plan_Check",
+    "Evidence_Check",
+    "ERP_Check",
+    "Evidence_Stores_Verified",
+    "Evidence_Stores_Required",
+    "Evidence_Blocked_Amount",
+    "Duplicate_Flag",
+    "Claim_Line_Status"
+   ],
+   "fields": {
+    "Claim_Line_Title": "DF-CLM-0590-L3 · Display, 5 stores",
+    "Line_Order": 3,
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DF-CLM-0590"
+     }
+    },
+    "Claimed_Description": "Display, 5 stores",
+    "Claimed_Mechanic": "Display support",
+    "Claimed_Quantity": 25,
+    "Claimed_Amount": 25000,
+    "Expected_Amount": 25000,
+    "Match_Confidence": 1,
+    "Plan_Check": "Pass",
+    "Evidence_Check": "Pass",
+    "ERP_Check": "Pass",
+    "Evidence_Stores_Verified": 5,
+    "Evidence_Stores_Required": 5,
+    "Evidence_Blocked_Amount": 0,
+    "Duplicate_Flag": false,
+    "Claim_Line_Status": "Settled",
+    "Accepted_Amount": 25000,
+    "Disputed_Amount": 0,
+    "Recovered_Amount": 0,
+    "Written_Off_Amount": 0,
+    "Settlement": {
+     "$ref": {
+      "flow": "PG Settlement",
+      "seedId": "STL-2026-0309"
+     }
+    },
+    "Retailer_Line_Reference": "DF-0590-3",
+    "Promotion_Line_Refs": "PRM-2026-0135-L3, PRM-2026-0135-L4, PRM-2026-0135-L5, PRM-2026-0135-L6, PRM-2026-0135-L7",
+    "Store_Codes": "st-df-jumeirah, st-df-arabian-ranches, st-df-business-bay, st-df-khalidiyah, st-df-al-khan",
+    "Period_From": "2026-07-01",
+    "Period_To": "2026-08-15"
+   }
+  },
+  {
+   "seedId": "DN-PG-2263-L1",
+   "source": "claimLines",
+   "key": {
+    "Claim_Line_Title": "DN-PG-2263-L1 · Sampling sessions"
+   },
+   "derivedFields": [
+    "Expected_Amount",
+    "Match_Confidence",
+    "Plan_Check",
+    "Evidence_Check",
+    "ERP_Check",
+    "Evidence_Stores_Verified",
+    "Evidence_Stores_Required",
+    "Evidence_Blocked_Amount",
+    "Duplicate_Flag",
+    "Claim_Line_Status"
+   ],
+   "fields": {
+    "Claim_Line_Title": "DN-PG-2263-L1 · Sampling sessions",
+    "Line_Order": 1,
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DN-PG-2263"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0137-L1"
+     }
+    },
+    "Claimed_Description": "Sampling sessions",
+    "Claimed_Mechanic": "Sampling",
+    "Claimed_Quantity": 30,
+    "Claimed_Amount": 33000,
+    "Expected_Amount": 30800,
+    "Match_Confidence": 0.8,
+    "Plan_Check": "Pass",
+    "Evidence_Check": "Pass",
+    "ERP_Check": "Pass",
+    "Evidence_Stores_Verified": 14,
+    "Evidence_Stores_Required": 14,
+    "Evidence_Blocked_Amount": 0,
+    "Duplicate_Flag": false,
+    "Claim_Line_Status": "Disputed",
+    "Accepted_Amount": 30800,
+    "Disputed_Amount": 2200,
+    "Recovered_Amount": 0,
+    "Written_Off_Amount": 0,
+    "Settlement": {
+     "$ref": {
+      "flow": "PG Settlement",
+      "seedId": "STL-2026-0312"
+     }
+    },
+    "Retailer_Line_Reference": "PG-SM-7790",
+    "Promotion_Line_Refs": "PRM-2026-0137-L1",
+    "Period_From": "2026-07-10",
+    "Period_To": "2026-08-10"
+   }
+  },
+  {
+   "seedId": "DN-PG-2263-L2",
+   "source": "claimLines",
+   "key": {
+    "Claim_Line_Title": "DN-PG-2263-L2 · Price-off Bars Oat & Honey"
+   },
+   "derivedFields": [
+    "Expected_Amount",
+    "Match_Confidence",
+    "Plan_Check",
+    "Evidence_Check",
+    "ERP_Check",
+    "Evidence_Stores_Verified",
+    "Evidence_Stores_Required",
+    "Evidence_Blocked_Amount",
+    "Duplicate_Flag",
+    "Claim_Line_Status"
+   ],
+   "fields": {
+    "Claim_Line_Title": "DN-PG-2263-L2 · Price-off Bars Oat & Honey",
+    "Line_Order": 2,
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DN-PG-2263"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0137-L2"
+     }
+    },
+    "SKU": {
+     "$ref": {
+      "flow": "PG SKU",
+      "seedId": "sku-ob-oh"
+     }
+    },
+    "Claimed_Description": "Price-off Bars Oat & Honey",
+    "Claimed_Mechanic": "Price-off",
+    "Claimed_Quantity": 4150,
+    "Claimed_Amount": 37350,
+    "Expected_Amount": 37350,
+    "Match_Confidence": 1,
+    "Plan_Check": "Pass",
+    "Evidence_Check": "Pass",
+    "ERP_Check": "Pass",
+    "Evidence_Stores_Verified": 0,
+    "Evidence_Stores_Required": 0,
+    "Evidence_Blocked_Amount": 0,
+    "Duplicate_Flag": false,
+    "Claim_Line_Status": "Settled",
+    "Accepted_Amount": 37350,
+    "Disputed_Amount": 0,
+    "Recovered_Amount": 0,
+    "Written_Off_Amount": 0,
+    "Decided_By": "Agent",
+    "Settlement": {
+     "$ref": {
+      "flow": "PG Settlement",
+      "seedId": "STL-2026-0311"
+     }
+    },
+    "Retailer_Line_Reference": "PG-PO-7791",
+    "Promotion_Line_Refs": "PRM-2026-0137-L2",
+    "Period_From": "2026-07-10",
+    "Period_To": "2026-08-10"
+   }
+  },
+  {
+   "seedId": "DN-PG-2263-L3",
+   "source": "claimLines",
+   "key": {
+    "Claim_Line_Title": "DN-PG-2263-L3 · Price-off Bars Date & Almond"
+   },
+   "derivedFields": [
+    "Expected_Amount",
+    "Match_Confidence",
+    "Plan_Check",
+    "Evidence_Check",
+    "ERP_Check",
+    "Evidence_Stores_Verified",
+    "Evidence_Stores_Required",
+    "Evidence_Blocked_Amount",
+    "Duplicate_Flag",
+    "Claim_Line_Status"
+   ],
+   "fields": {
+    "Claim_Line_Title": "DN-PG-2263-L3 · Price-off Bars Date & Almond",
+    "Line_Order": 3,
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DN-PG-2263"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0137-L3"
+     }
+    },
+    "SKU": {
+     "$ref": {
+      "flow": "PG SKU",
+      "seedId": "sku-ob-da"
+     }
+    },
+    "Claimed_Description": "Price-off Bars Date & Almond",
+    "Claimed_Mechanic": "Price-off",
+    "Claimed_Quantity": 4600,
+    "Claimed_Amount": 41400,
+    "Expected_Amount": 41400,
+    "Match_Confidence": 1,
+    "Plan_Check": "Pass",
+    "Evidence_Check": "Pass",
+    "ERP_Check": "Pass",
+    "Evidence_Stores_Verified": 0,
+    "Evidence_Stores_Required": 0,
+    "Evidence_Blocked_Amount": 0,
+    "Duplicate_Flag": false,
+    "Claim_Line_Status": "Settled",
+    "Accepted_Amount": 41400,
+    "Disputed_Amount": 0,
+    "Recovered_Amount": 0,
+    "Written_Off_Amount": 0,
+    "Decided_By": "Agent",
+    "Settlement": {
+     "$ref": {
+      "flow": "PG Settlement",
+      "seedId": "STL-2026-0311"
+     }
+    },
+    "Retailer_Line_Reference": "PG-PO-7792",
+    "Promotion_Line_Refs": "PRM-2026-0137-L3",
+    "Period_From": "2026-07-10",
+    "Period_To": "2026-08-10"
+   }
+  },
+  {
+   "seedId": "SQ-DN-3290-L1",
+   "source": "claimLines",
+   "key": {
+    "Claim_Line_Title": "SQ-DN-3290-L1 · Free goods Chill Mango 1L"
+   },
+   "derivedFields": [
+    "Expected_Amount",
+    "Match_Confidence",
+    "Plan_Check",
+    "Evidence_Check",
+    "ERP_Check",
+    "Evidence_Stores_Verified",
+    "Evidence_Stores_Required",
+    "Evidence_Blocked_Amount",
+    "Duplicate_Flag",
+    "Claim_Line_Status"
+   ],
+   "fields": {
+    "Claim_Line_Title": "SQ-DN-3290-L1 · Free goods Chill Mango 1L",
+    "Line_Order": 1,
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "SQ-DN-3290"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0145-L3"
+     }
+    },
+    "SKU": {
+     "$ref": {
+      "flow": "PG SKU",
+      "seedId": "sku-hc-mg1"
+     }
+    },
+    "Claimed_Description": "Free goods Chill Mango 1L",
+    "Claimed_Mechanic": "Free goods (FOC)",
+    "Claimed_Quantity": 2400,
+    "Claimed_Amount": 96000,
+    "Expected_Amount": 90000,
+    "Match_Confidence": 0.8,
+    "Plan_Check": "Pass",
+    "Evidence_Check": "Pass",
+    "ERP_Check": "Pass",
+    "Evidence_Stores_Verified": 0,
+    "Evidence_Stores_Required": 0,
+    "Evidence_Blocked_Amount": 0,
+    "Duplicate_Flag": false,
+    "Claim_Line_Status": "Disputed",
+    "Accepted_Amount": 90000,
+    "Disputed_Amount": 6000,
+    "Recovered_Amount": 0,
+    "Written_Off_Amount": 0,
+    "Settlement": {
+     "$ref": {
+      "flow": "PG Settlement",
+      "seedId": "STL-2026-0314"
+     }
+    },
+    "Retailer_Line_Reference": "SQ-3290-1",
+    "Promotion_Line_Refs": "PRM-2026-0145-L3",
+    "Period_From": "2026-07-15",
+    "Period_To": "2026-08-31"
+   }
+  },
+  {
+   "seedId": "DN-PG-2291-L1",
+   "source": "claimLines",
+   "key": {
+    "Claim_Line_Title": "DN-PG-2291-L1 · Price-off Chill Orange 1.5L"
+   },
+   "derivedFields": [
+    "Expected_Amount",
+    "Match_Confidence",
+    "Plan_Check",
+    "Evidence_Check",
+    "ERP_Check",
+    "Evidence_Stores_Verified",
+    "Evidence_Stores_Required",
+    "Evidence_Blocked_Amount",
+    "Duplicate_Flag",
+    "Claim_Line_Status"
+   ],
+   "fields": {
+    "Claim_Line_Title": "DN-PG-2291-L1 · Price-off Chill Orange 1.5L",
+    "Line_Order": 1,
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DN-PG-2291"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0142-L1"
+     }
+    },
+    "SKU": {
+     "$ref": {
+      "flow": "PG SKU",
+      "seedId": "sku-hc-or15"
+     }
+    },
+    "Claimed_Description": "Price-off Chill Orange 1.5L",
+    "Claimed_Mechanic": "Price-off",
+    "Claimed_Quantity": 14200,
+    "Claimed_Amount": 99400,
+    "Expected_Amount": 99400,
+    "Match_Confidence": 1,
+    "Plan_Check": "Pass",
+    "Evidence_Check": "Pass",
+    "ERP_Check": "Pass",
+    "Evidence_Stores_Verified": 0,
+    "Evidence_Stores_Required": 0,
+    "Evidence_Blocked_Amount": 0,
+    "Duplicate_Flag": false,
+    "Claim_Line_Status": "Settled",
+    "Accepted_Amount": 99400,
+    "Disputed_Amount": 0,
+    "Recovered_Amount": 0,
+    "Written_Off_Amount": 0,
+    "Decided_By": "Agent",
+    "Settlement": {
+     "$ref": {
+      "flow": "PG Settlement",
+      "seedId": "STL-2026-0318"
+     }
+    },
+    "Retailer_Line_Reference": "PG-PO-7810",
+    "Promotion_Line_Refs": "PRM-2026-0142-L1",
+    "Period_From": "2026-07-01",
+    "Period_To": "2026-08-31"
+   }
+  },
+  {
+   "seedId": "DN-PG-2291-L2",
+   "source": "claimLines",
+   "key": {
+    "Claim_Line_Title": "DN-PG-2291-L2 · Price-off Chill Lemon Mint 1.5L, 15 Jul–31 Aug"
+   },
+   "derivedFields": [
+    "Expected_Amount",
+    "Match_Confidence",
+    "Plan_Check",
+    "Evidence_Check",
+    "ERP_Check",
+    "Evidence_Stores_Verified",
+    "Evidence_Stores_Required",
+    "Evidence_Blocked_Amount",
+    "Duplicate_Flag",
+    "Claim_Line_Status"
+   ],
+   "fields": {
+    "Claim_Line_Title": "DN-PG-2291-L2 · Price-off Chill Lemon Mint 1.5L, 15 Jul–31 Aug",
+    "Line_Order": 2,
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DN-PG-2291"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0142-L2"
+     }
+    },
+    "SKU": {
+     "$ref": {
+      "flow": "PG SKU",
+      "seedId": "sku-hc-lm15"
+     }
+    },
+    "Claimed_Description": "Price-off Chill Lemon Mint 1.5L, 15 Jul–31 Aug",
+    "Claimed_Mechanic": "Price-off",
+    "Claimed_Quantity": 13000,
+    "Claimed_Amount": 78000,
+    "Expected_Amount": 78000,
+    "Match_Confidence": 1,
+    "Plan_Check": "Pass",
+    "Evidence_Check": "Pass",
+    "ERP_Check": "Pass",
+    "Evidence_Stores_Verified": 0,
+    "Evidence_Stores_Required": 0,
+    "Evidence_Blocked_Amount": 0,
+    "Duplicate_Flag": false,
+    "Claim_Line_Status": "Settled",
+    "Accepted_Amount": 78000,
+    "Disputed_Amount": 0,
+    "Recovered_Amount": 0,
+    "Written_Off_Amount": 0,
+    "Decided_By": "Agent",
+    "Settlement": {
+     "$ref": {
+      "flow": "PG Settlement",
+      "seedId": "STL-2026-0318"
+     }
+    },
+    "Retailer_Line_Reference": "PG-PO-7811",
+    "Promotion_Line_Refs": "PRM-2026-0142-L2",
+    "Period_From": "2026-07-15",
+    "Period_To": "2026-08-31"
+   }
+  },
+  {
+   "seedId": "DN-PG-2291-L3",
+   "source": "claimLines",
+   "key": {
+    "Claim_Line_Title": "DN-PG-2291-L3 · Price-off Chill Apple 1.5L"
+   },
+   "derivedFields": [
+    "Expected_Amount",
+    "Match_Confidence",
+    "Plan_Check",
+    "Evidence_Check",
+    "ERP_Check",
+    "Evidence_Stores_Verified",
+    "Evidence_Stores_Required",
+    "Evidence_Blocked_Amount",
+    "Duplicate_Flag",
+    "Claim_Line_Status"
+   ],
+   "fields": {
+    "Claim_Line_Title": "DN-PG-2291-L3 · Price-off Chill Apple 1.5L",
+    "Line_Order": 3,
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DN-PG-2291"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0142-L3"
+     }
+    },
+    "SKU": {
+     "$ref": {
+      "flow": "PG SKU",
+      "seedId": "sku-hc-ap15"
+     }
+    },
+    "Claimed_Description": "Price-off Chill Apple 1.5L",
+    "Claimed_Mechanic": "Price-off",
+    "Claimed_Quantity": 12500,
+    "Claimed_Amount": 100000,
+    "Expected_Amount": 100000,
+    "Match_Confidence": 1,
+    "Plan_Check": "Pass",
+    "Evidence_Check": "Pass",
+    "ERP_Check": "Pass",
+    "Evidence_Stores_Verified": 0,
+    "Evidence_Stores_Required": 0,
+    "Evidence_Blocked_Amount": 0,
+    "Duplicate_Flag": false,
+    "Claim_Line_Status": "Settled",
+    "Accepted_Amount": 100000,
+    "Disputed_Amount": 0,
+    "Recovered_Amount": 0,
+    "Written_Off_Amount": 0,
+    "Decided_By": "Agent",
+    "Settlement": {
+     "$ref": {
+      "flow": "PG Settlement",
+      "seedId": "STL-2026-0318"
+     }
+    },
+    "Retailer_Line_Reference": "PG-PO-7812",
+    "Promotion_Line_Refs": "PRM-2026-0142-L3",
+    "Period_From": "2026-07-01",
+    "Period_To": "2026-08-31"
+   }
+  },
+  {
+   "seedId": "DN-PG-2291-L4",
+   "source": "claimLines",
+   "key": {
+    "Claim_Line_Title": "DN-PG-2291-L4 · Display support, gondola ends, 14 stores"
+   },
+   "derivedFields": [
+    "Expected_Amount",
+    "Match_Confidence",
+    "Plan_Check",
+    "Evidence_Check",
+    "ERP_Check",
+    "Evidence_Stores_Verified",
+    "Evidence_Stores_Required",
+    "Evidence_Blocked_Amount",
+    "Duplicate_Flag",
+    "Claim_Line_Status"
+   ],
+   "fields": {
+    "Claim_Line_Title": "DN-PG-2291-L4 · Display support, gondola ends, 14 stores",
+    "Line_Order": 4,
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DN-PG-2291"
+     }
+    },
+    "Claimed_Description": "Display support, gondola ends, 14 stores",
+    "Claimed_Mechanic": "Display support",
+    "Claimed_Quantity": 112,
+    "Claimed_Amount": 168000,
+    "Expected_Amount": 132000,
+    "Match_Confidence": 0.65,
+    "Plan_Check": "Pass",
+    "Evidence_Check": "Partial",
+    "ERP_Check": "Pass",
+    "Evidence_Stores_Verified": 11,
+    "Evidence_Stores_Required": 14,
+    "Evidence_Blocked_Amount": 36000,
+    "Duplicate_Flag": false,
+    "Claim_Line_Status": "Exception",
+    "Accepted_Amount": 0,
+    "Disputed_Amount": 0,
+    "Recovered_Amount": 0,
+    "Written_Off_Amount": 0,
+    "Retailer_Line_Reference": "PG-DS-7813",
+    "Promotion_Line_Refs": "PRM-2026-0142-L4, PRM-2026-0142-L5, PRM-2026-0142-L6, PRM-2026-0142-L7, PRM-2026-0142-L8, PRM-2026-0142-L9, PRM-2026-0142-L10, PRM-2026-0142-L11, PRM-2026-0142-L12, PRM-2026-0142-L13, PRM-2026-0142-L14, PRM-2026-0142-L15, PRM-2026-0142-L16, PRM-2026-0142-L17",
+    "Store_Codes": "st-pg-al-barsha, st-pg-mirdif, st-pg-silicon-oasis, st-pg-motor-city, st-pg-al-qusais, st-pg-deira, st-pg-jvc, st-pg-marina, st-pg-al-nahda, st-pg-al-majaz, st-pg-khalifa-city, st-pg-al-reem, st-pg-al-ain, st-pg-rak",
+    "Period_From": "2026-07-01",
+    "Period_To": "2026-08-31"
+   }
+  },
+  {
+   "seedId": "DN-PG-2291-L5",
+   "source": "claimLines",
+   "key": {
+    "Claim_Line_Title": "DN-PG-2291-L5 · Price-off Chill Lemon Mint 1.5L, 1–14 Jul"
+   },
+   "derivedFields": [
+    "Expected_Amount",
+    "Match_Confidence",
+    "Plan_Check",
+    "Evidence_Check",
+    "ERP_Check",
+    "Evidence_Stores_Verified",
+    "Evidence_Stores_Required",
+    "Evidence_Blocked_Amount",
+    "Duplicate_Flag",
+    "Claim_Line_Status"
+   ],
+   "fields": {
+    "Claim_Line_Title": "DN-PG-2291-L5 · Price-off Chill Lemon Mint 1.5L, 1–14 Jul",
+    "Line_Order": 5,
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DN-PG-2291"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0142-L2"
+     }
+    },
+    "SKU": {
+     "$ref": {
+      "flow": "PG SKU",
+      "seedId": "sku-hc-lm15"
+     }
+    },
+    "Claimed_Description": "Price-off Chill Lemon Mint 1.5L, 1–14 Jul",
+    "Claimed_Mechanic": "Price-off",
+    "Claimed_Quantity": 3800,
+    "Claimed_Amount": 22800,
+    "Expected_Amount": 0,
+    "Match_Confidence": 0.5,
+    "Plan_Check": "Fail",
+    "Evidence_Check": "Pass",
+    "ERP_Check": "Pass",
+    "Evidence_Stores_Verified": 0,
+    "Evidence_Stores_Required": 0,
+    "Evidence_Blocked_Amount": 0,
+    "Duplicate_Flag": true,
+    "Duplicate_Of_Reference": "DN-PG-2244-L1",
+    "Claim_Line_Status": "Exception",
+    "Accepted_Amount": 0,
+    "Disputed_Amount": 0,
+    "Recovered_Amount": 0,
+    "Written_Off_Amount": 0,
+    "Retailer_Line_Reference": "PG-PO-7731",
+    "Promotion_Line_Refs": "PRM-2026-0142-L2",
+    "Period_From": "2026-07-01",
+    "Period_To": "2026-07-14"
+   }
+  },
+  {
+   "seedId": "DF-CLM-0612-L1",
+   "source": "claimLines",
+   "key": {
+    "Claim_Line_Title": "DF-CLM-0612-L1 · Price-off Chill Orange 1.5L"
+   },
+   "derivedFields": [
+    "Expected_Amount",
+    "Match_Confidence",
+    "Plan_Check",
+    "Evidence_Check",
+    "ERP_Check",
+    "Evidence_Stores_Verified",
+    "Evidence_Stores_Required",
+    "Evidence_Blocked_Amount",
+    "Duplicate_Flag",
+    "Claim_Line_Status"
+   ],
+   "fields": {
+    "Claim_Line_Title": "DF-CLM-0612-L1 · Price-off Chill Orange 1.5L",
+    "Line_Order": 1,
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DF-CLM-0612"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0147-L1"
+     }
+    },
+    "SKU": {
+     "$ref": {
+      "flow": "PG SKU",
+      "seedId": "sku-hc-or15"
+     }
+    },
+    "Claimed_Description": "Price-off Chill Orange 1.5L",
+    "Claimed_Mechanic": "Price-off",
+    "Claimed_Quantity": 4025,
+    "Claimed_Amount": 48300,
+    "Expected_Amount": 48300,
+    "Match_Confidence": 1,
+    "Plan_Check": "Pass",
+    "Evidence_Check": "Pass",
+    "ERP_Check": "Pass",
+    "Evidence_Stores_Verified": 0,
+    "Evidence_Stores_Required": 0,
+    "Evidence_Blocked_Amount": 0,
+    "Duplicate_Flag": false,
+    "Claim_Line_Status": "Settled",
+    "Accepted_Amount": 48300,
+    "Disputed_Amount": 0,
+    "Recovered_Amount": 0,
+    "Written_Off_Amount": 0,
+    "Decided_By": "Agent",
+    "Settlement": {
+     "$ref": {
+      "flow": "PG Settlement",
+      "seedId": "STL-2026-0319"
+     }
+    },
+    "Retailer_Line_Reference": "DF-0612-1",
+    "Promotion_Line_Refs": "PRM-2026-0147-L1",
+    "Period_From": "2026-08-17",
+    "Period_To": "2026-09-13"
+   }
+  },
+  {
+   "seedId": "DF-CLM-0613-L1",
+   "source": "claimLines",
+   "key": {
+    "Claim_Line_Title": "DF-CLM-0613-L1 · Price-off Bars Oat & Honey"
+   },
+   "derivedFields": [
+    "Expected_Amount",
+    "Match_Confidence",
+    "Plan_Check",
+    "Evidence_Check",
+    "ERP_Check",
+    "Evidence_Stores_Verified",
+    "Evidence_Stores_Required",
+    "Evidence_Blocked_Amount",
+    "Duplicate_Flag",
+    "Claim_Line_Status"
+   ],
+   "fields": {
+    "Claim_Line_Title": "DF-CLM-0613-L1 · Price-off Bars Oat & Honey",
+    "Line_Order": 1,
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DF-CLM-0613"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0144-L1"
+     }
+    },
+    "SKU": {
+     "$ref": {
+      "flow": "PG SKU",
+      "seedId": "sku-ob-oh"
+     }
+    },
+    "Claimed_Description": "Price-off Bars Oat & Honey",
+    "Claimed_Mechanic": "Price-off",
+    "Claimed_Quantity": 2550,
+    "Claimed_Amount": 30600,
+    "Expected_Amount": 30600,
+    "Match_Confidence": 1,
+    "Plan_Check": "Pass",
+    "Evidence_Check": "Pass",
+    "ERP_Check": "Pass",
+    "Evidence_Stores_Verified": 0,
+    "Evidence_Stores_Required": 0,
+    "Evidence_Blocked_Amount": 0,
+    "Duplicate_Flag": false,
+    "Claim_Line_Status": "Settled",
+    "Accepted_Amount": 30600,
+    "Disputed_Amount": 0,
+    "Recovered_Amount": 0,
+    "Written_Off_Amount": 0,
+    "Decided_By": "Agent",
+    "Settlement": {
+     "$ref": {
+      "flow": "PG Settlement",
+      "seedId": "STL-2026-0320"
+     }
+    },
+    "Retailer_Line_Reference": "DF-0613-1",
+    "Promotion_Line_Refs": "PRM-2026-0144-L1",
+    "Period_From": "2026-08-10",
+    "Period_To": "2026-09-10"
+   }
+  },
+  {
+   "seedId": "SQ-DN-3307-L1",
+   "source": "claimLines",
+   "key": {
+    "Claim_Line_Title": "SQ-DN-3307-L1 · Volume rebate Chill Orange 1.5L"
+   },
+   "derivedFields": [
+    "Expected_Amount",
+    "Match_Confidence",
+    "Plan_Check",
+    "Evidence_Check",
+    "ERP_Check",
+    "Evidence_Stores_Verified",
+    "Evidence_Stores_Required",
+    "Evidence_Blocked_Amount",
+    "Duplicate_Flag",
+    "Claim_Line_Status"
+   ],
+   "fields": {
+    "Claim_Line_Title": "SQ-DN-3307-L1 · Volume rebate Chill Orange 1.5L",
+    "Line_Order": 1,
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "SQ-DN-3307"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0145-L1"
+     }
+    },
+    "SKU": {
+     "$ref": {
+      "flow": "PG SKU",
+      "seedId": "sku-hc-or15"
+     }
+    },
+    "Claimed_Description": "Volume rebate Chill Orange 1.5L",
+    "Claimed_Mechanic": "Volume rebate (QPS)",
+    "Claimed_Quantity": 7000,
+    "Claimed_Amount": 28000,
+    "Expected_Amount": 28000,
+    "Match_Confidence": 1,
+    "Plan_Check": "Pass",
+    "Evidence_Check": "Pass",
+    "ERP_Check": "Pass",
+    "Evidence_Stores_Verified": 0,
+    "Evidence_Stores_Required": 0,
+    "Evidence_Blocked_Amount": 0,
+    "Duplicate_Flag": false,
+    "Claim_Line_Status": "Settled",
+    "Accepted_Amount": 28000,
+    "Disputed_Amount": 0,
+    "Recovered_Amount": 0,
+    "Written_Off_Amount": 0,
+    "Decided_By": "Agent",
+    "Settlement": {
+     "$ref": {
+      "flow": "PG Settlement",
+      "seedId": "STL-2026-0321"
+     }
+    },
+    "Retailer_Line_Reference": "SQ-3307-1",
+    "Promotion_Line_Refs": "PRM-2026-0145-L1",
+    "Period_From": "2026-07-15",
+    "Period_To": "2026-08-31"
+   }
+  },
+  {
+   "seedId": "SQ-DN-3307-L2",
+   "source": "claimLines",
+   "key": {
+    "Claim_Line_Title": "SQ-DN-3307-L2 · Volume rebate Chill Apple 1.5L"
+   },
+   "derivedFields": [
+    "Expected_Amount",
+    "Match_Confidence",
+    "Plan_Check",
+    "Evidence_Check",
+    "ERP_Check",
+    "Evidence_Stores_Verified",
+    "Evidence_Stores_Required",
+    "Evidence_Blocked_Amount",
+    "Duplicate_Flag",
+    "Claim_Line_Status"
+   ],
+   "fields": {
+    "Claim_Line_Title": "SQ-DN-3307-L2 · Volume rebate Chill Apple 1.5L",
+    "Line_Order": 2,
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "SQ-DN-3307"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0145-L2"
+     }
+    },
+    "SKU": {
+     "$ref": {
+      "flow": "PG SKU",
+      "seedId": "sku-hc-ap15"
+     }
+    },
+    "Claimed_Description": "Volume rebate Chill Apple 1.5L",
+    "Claimed_Mechanic": "Volume rebate (QPS)",
+    "Claimed_Quantity": 6600,
+    "Claimed_Amount": 26400,
+    "Expected_Amount": 26400,
+    "Match_Confidence": 1,
+    "Plan_Check": "Pass",
+    "Evidence_Check": "Pass",
+    "ERP_Check": "Pass",
+    "Evidence_Stores_Verified": 0,
+    "Evidence_Stores_Required": 0,
+    "Evidence_Blocked_Amount": 0,
+    "Duplicate_Flag": false,
+    "Claim_Line_Status": "Settled",
+    "Accepted_Amount": 26400,
+    "Disputed_Amount": 0,
+    "Recovered_Amount": 0,
+    "Written_Off_Amount": 0,
+    "Decided_By": "Agent",
+    "Settlement": {
+     "$ref": {
+      "flow": "PG Settlement",
+      "seedId": "STL-2026-0321"
+     }
+    },
+    "Retailer_Line_Reference": "SQ-3307-2",
+    "Promotion_Line_Refs": "PRM-2026-0145-L2",
+    "Period_From": "2026-07-15",
+    "Period_To": "2026-08-31"
+   }
+  },
+  {
+   "seedId": "DF-CLM-0614-L1",
+   "source": "claimLines",
+   "key": {
+    "Claim_Line_Title": "DF-CLM-0614-L1 · Display, 5 stores"
+   },
+   "derivedFields": [
+    "Expected_Amount",
+    "Match_Confidence",
+    "Plan_Check",
+    "Evidence_Check",
+    "ERP_Check",
+    "Evidence_Stores_Verified",
+    "Evidence_Stores_Required",
+    "Evidence_Blocked_Amount",
+    "Duplicate_Flag",
+    "Claim_Line_Status"
+   ],
+   "fields": {
+    "Claim_Line_Title": "DF-CLM-0614-L1 · Display, 5 stores",
+    "Line_Order": 1,
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DF-CLM-0614"
+     }
+    },
+    "Claimed_Description": "Display, 5 stores",
+    "Claimed_Mechanic": "Display support",
+    "Claimed_Quantity": 15,
+    "Claimed_Amount": 34500,
+    "Expected_Amount": 34500,
+    "Match_Confidence": 1,
+    "Plan_Check": "Pass",
+    "Evidence_Check": "Pass",
+    "ERP_Check": "Pass",
+    "Evidence_Stores_Verified": 5,
+    "Evidence_Stores_Required": 5,
+    "Evidence_Blocked_Amount": 0,
+    "Duplicate_Flag": false,
+    "Claim_Line_Status": "Settled",
+    "Accepted_Amount": 34500,
+    "Disputed_Amount": 0,
+    "Recovered_Amount": 0,
+    "Written_Off_Amount": 0,
+    "Decided_By": "Agent",
+    "Settlement": {
+     "$ref": {
+      "flow": "PG Settlement",
+      "seedId": "STL-2026-0322"
+     }
+    },
+    "Retailer_Line_Reference": "DF-0614-1",
+    "Promotion_Line_Refs": "PRM-2026-0144-L4, PRM-2026-0144-L5, PRM-2026-0144-L6, PRM-2026-0144-L7, PRM-2026-0144-L8",
+    "Store_Codes": "st-df-jumeirah, st-df-karama, st-df-business-bay, st-df-al-khan, st-df-khalidiyah",
+    "Period_From": "2026-08-10",
+    "Period_To": "2026-09-10"
+   }
+  },
+  {
+   "seedId": "DF-CLM-0615-L1",
+   "source": "claimLines",
+   "key": {
+    "Claim_Line_Title": "DF-CLM-0615-L1 · Price-off Chill Apple 1.5L"
+   },
+   "derivedFields": [
+    "Expected_Amount",
+    "Match_Confidence",
+    "Plan_Check",
+    "Evidence_Check",
+    "ERP_Check",
+    "Evidence_Stores_Verified",
+    "Evidence_Stores_Required",
+    "Evidence_Blocked_Amount",
+    "Duplicate_Flag",
+    "Claim_Line_Status"
+   ],
+   "fields": {
+    "Claim_Line_Title": "DF-CLM-0615-L1 · Price-off Chill Apple 1.5L",
+    "Line_Order": 1,
+    "Claim": {
+     "$ref": {
+      "flow": "PG Claim",
+      "seedId": "DF-CLM-0615"
+     }
+    },
+    "Promotion_Line": {
+     "$ref": {
+      "flow": "PG Promotion Line",
+      "seedId": "PRM-2026-0147-L2"
+     }
+    },
+    "SKU": {
+     "$ref": {
+      "flow": "PG SKU",
+      "seedId": "sku-hc-ap15"
+     }
+    },
+    "Claimed_Description": "Price-off Chill Apple 1.5L",
+    "Claimed_Mechanic": "Price-off",
+    "Claimed_Quantity": 3400,
+    "Claimed_Amount": 40800,
+    "Expected_Amount": 40800,
+    "Match_Confidence": 1,
+    "Plan_Check": "Pass",
+    "Evidence_Check": "Pass",
+    "ERP_Check": "Pass",
+    "Evidence_Stores_Verified": 0,
+    "Evidence_Stores_Required": 0,
+    "Evidence_Blocked_Amount": 0,
+    "Duplicate_Flag": false,
+    "Claim_Line_Status": "Settled",
+    "Accepted_Amount": 40800,
+    "Disputed_Amount": 0,
+    "Recovered_Amount": 0,
+    "Written_Off_Amount": 0,
+    "Decided_By": "Agent",
+    "Settlement": {
+     "$ref": {
+      "flow": "PG Settlement",
+      "seedId": "STL-2026-0323"
+     }
+    },
+    "Retailer_Line_Reference": "DF-0615-1",
+    "Promotion_Line_Refs": "PRM-2026-0147-L2",
+    "Period_From": "2026-08-17",
+    "Period_To": "2026-09-13"
+   }
+  }
+ ]
+}

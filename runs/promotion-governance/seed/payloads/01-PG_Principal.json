@@ -37,9 +37,15 @@
     "Principal_Code": "pr-halden",
     "Market": "UAE",
     "Trade_Contact_Name": "Daniel Brooks",
-    "Claim_Pack_Cadence": "Per Promotion",
+    "Claim_Pack_Cadence": "Both",
     "Reporting_Expectations": "Claim pack per promotion with store photo evidence",
-    "Is_Active": true
+    "Is_Active": true,
+    "Origin_Country": "GB",
+    "Workspace_Access": true,
+    "Supplier_Account": "SUP-1001",
+    "Fund_Account": "FND-1001",
+    "Tax_Applicable": true,
+    "Checkpoint": "Post-approval"
    }
   },
   {
@@ -61,7 +67,12 @@
     "Trade_Contact_Name": "Claire Whitfield",
     "Claim_Pack_Cadence": "Monthly",
     "Reporting_Expectations": "Monthly claim pack with sell-out uplift",
-    "Is_Active": true
+    "Is_Active": true,
+    "Origin_Country": "AE",
+    "Workspace_Access": true,
+    "Supplier_Account": "SUP-1002",
+    "Tax_Applicable": true,
+    "Checkpoint": "Post-approval"
    }
   },
   {
@@ -83,7 +94,12 @@
     "Trade_Contact_Name": "Lina Farouk",
     "Claim_Pack_Cadence": "Per Promotion",
     "Reporting_Expectations": "Claim pack per promotion",
-    "Is_Active": true
+    "Is_Active": true,
+    "Origin_Country": "AE",
+    "Workspace_Access": true,
+    "Supplier_Account": "SUP-1003",
+    "Tax_Applicable": true,
+    "Checkpoint": "Post-approval"
    }
   }
  ]

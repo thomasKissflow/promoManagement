@@ -1,0 +1,562 @@
+{
+ "flow": "PG Person",
+ "flowId": "PG_Person_A00",
+ "flowIdNote": "expected engine id (slug + _A00); confirm from runs/current/apply-state/id-map.json after the live apply",
+ "family": "form",
+ "flowType": "Form",
+ "position": 15,
+ "wave": 4,
+ "sources": [
+  "people"
+ ],
+ "key": [
+  "Person_Name"
+ ],
+ "dependsOn": [
+  "PG Principal",
+  "PG Retail Partner"
+ ],
+ "endpoints": {
+  "create": "POST /form/2/{acc}/PG_Person_A00/batch?_application_id={app}",
+  "createBody": "array of rows, each with _is_created:true, at most 50 per call, calls sequential",
+  "readBack": "POST /form/2/{acc}/PG_Person_A00/allitems/list?_application_id={app}&page_size=200&page_number={n}"
+ },
+ "count": 25,
+ "rows": [
+  {
+   "seedId": "ps-hessa",
+   "source": "people",
+   "key": {
+    "Person_Name": "Hessa Al Suwaidi"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Person_Name": "Hessa Al Suwaidi",
+    "Persona": "Executive",
+    "Job_Title": "Chief Financial Officer",
+    "Org_Type": "Distributor",
+    "Organisation_Name": "Crescent Bay Distribution",
+    "Is_Active": true,
+    "Person_Status": "Active"
+   }
+  },
+  {
+   "seedId": "ps-mariam",
+   "source": "people",
+   "key": {
+    "Person_Name": "Mariam Saleh"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Person_Name": "Mariam Saleh",
+    "Persona": "Claims Analyst",
+    "Job_Title": "Trade Finance Analyst",
+    "Org_Type": "Distributor",
+    "Organisation_Name": "Crescent Bay Distribution",
+    "Is_Active": true,
+    "Person_Status": "Active"
+   }
+  },
+  {
+   "seedId": "ps-sara",
+   "source": "people",
+   "key": {
+    "Person_Name": "Sara Pinto"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Person_Name": "Sara Pinto",
+    "Persona": "Claims Analyst",
+    "Job_Title": "Claims Analyst",
+    "Org_Type": "Distributor",
+    "Organisation_Name": "Crescent Bay Distribution",
+    "Is_Active": true,
+    "Person_Status": "Active"
+   }
+  },
+  {
+   "seedId": "ps-rania",
+   "source": "people",
+   "key": {
+    "Person_Name": "Rania Aziz"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Person_Name": "Rania Aziz",
+    "Persona": "Trade Marketing",
+    "Job_Title": "Trade Marketing Manager",
+    "Org_Type": "Distributor",
+    "Organisation_Name": "Crescent Bay Distribution",
+    "Is_Active": true,
+    "Person_Status": "Active"
+   }
+  },
+  {
+   "seedId": "ps-omar",
+   "source": "people",
+   "key": {
+    "Person_Name": "Omar Haddad"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Person_Name": "Omar Haddad",
+    "Persona": "Trade Marketing",
+    "Job_Title": "Key Account Manager",
+    "Org_Type": "Distributor",
+    "Organisation_Name": "Crescent Bay Distribution",
+    "Is_Active": true,
+    "Person_Status": "Active"
+   }
+  },
+  {
+   "seedId": "ps-arjun",
+   "source": "people",
+   "key": {
+    "Person_Name": "Arjun Menon"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Person_Name": "Arjun Menon",
+    "Persona": "Commercial Finance",
+    "Job_Title": "Commercial Finance Controller",
+    "Org_Type": "Distributor",
+    "Organisation_Name": "Crescent Bay Distribution",
+    "Is_Active": true,
+    "Person_Status": "Active"
+   }
+  },
+  {
+   "seedId": "ps-tariq",
+   "source": "people",
+   "key": {
+    "Person_Name": "Tariq Al Mansoori"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Person_Name": "Tariq Al Mansoori",
+    "Persona": "Approver",
+    "Job_Title": "General Manager",
+    "Org_Type": "Distributor",
+    "Organisation_Name": "Crescent Bay Distribution",
+    "Authority_Level": "General Manager",
+    "Authority_Level_Code": 2,
+    "Is_Active": true,
+    "Person_Status": "Active"
+   }
+  },
+  {
+   "seedId": "ps-nadia",
+   "source": "people",
+   "key": {
+    "Person_Name": "Nadia Khoury"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Person_Name": "Nadia Khoury",
+    "Persona": "Approver",
+    "Job_Title": "Head of Sales",
+    "Org_Type": "Distributor",
+    "Organisation_Name": "Crescent Bay Distribution",
+    "Authority_Level": "Head of Sales",
+    "Authority_Level_Code": 1,
+    "Is_Active": true,
+    "Person_Status": "Active"
+   }
+  },
+  {
+   "seedId": "ps-joel",
+   "source": "people",
+   "key": {
+    "Person_Name": "Joel Fernandes"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Person_Name": "Joel Fernandes",
+    "Persona": "Field Merchandiser",
+    "Job_Title": "Field Merchandiser",
+    "Org_Type": "Distributor",
+    "Organisation_Name": "Crescent Bay Distribution",
+    "Is_Active": true,
+    "Person_Status": "Active"
+   }
+  },
+  {
+   "seedId": "ps-priya",
+   "source": "people",
+   "key": {
+    "Person_Name": "Priya Nair"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Person_Name": "Priya Nair",
+    "Persona": "Field Merchandiser",
+    "Job_Title": "Field Merchandiser",
+    "Org_Type": "Distributor",
+    "Organisation_Name": "Crescent Bay Distribution",
+    "Is_Active": true,
+    "Person_Status": "Active"
+   }
+  },
+  {
+   "seedId": "ps-imran",
+   "source": "people",
+   "key": {
+    "Person_Name": "Imran Sheikh"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Person_Name": "Imran Sheikh",
+    "Persona": "Field Merchandiser",
+    "Job_Title": "Field Merchandiser",
+    "Org_Type": "Distributor",
+    "Organisation_Name": "Crescent Bay Distribution",
+    "Is_Active": true,
+    "Person_Status": "Active"
+   }
+  },
+  {
+   "seedId": "ps-daniel",
+   "source": "people",
+   "key": {
+    "Person_Name": "Daniel Brooks"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Person_Name": "Daniel Brooks",
+    "Persona": "Principal",
+    "Job_Title": "Regional Trade Lead",
+    "Org_Type": "Principal",
+    "Organisation_Name": "Halden Beverages",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-halden"
+     }
+    },
+    "Is_Active": true,
+    "Person_Status": "Active",
+    "Contact_Role": "Trade"
+   }
+  },
+  {
+   "seedId": "ps-claire",
+   "source": "people",
+   "key": {
+    "Person_Name": "Claire Whitfield"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Person_Name": "Claire Whitfield",
+    "Persona": "Principal",
+    "Job_Title": "Trade Finance Manager",
+    "Org_Type": "Principal",
+    "Organisation_Name": "Orchardline Snacks",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-orchardline"
+     }
+    },
+    "Is_Active": true,
+    "Person_Status": "Active",
+    "Contact_Role": "Finance"
+   }
+  },
+  {
+   "seedId": "ps-lina",
+   "source": "people",
+   "key": {
+    "Person_Name": "Lina Farouk"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Person_Name": "Lina Farouk",
+    "Persona": "Principal",
+    "Job_Title": "Customer Development Lead",
+    "Org_Type": "Principal",
+    "Organisation_Name": "Verdalia Personal Care",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-verdalia"
+     }
+    },
+    "Is_Active": true,
+    "Person_Status": "Active",
+    "Contact_Role": "Marketing"
+   }
+  },
+  {
+   "seedId": "ps-faisal",
+   "source": "people",
+   "key": {
+    "Person_Name": "Faisal Qureshi"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Person_Name": "Faisal Qureshi",
+    "Persona": "Retail Partner",
+    "Job_Title": "Claims Desk Lead",
+    "Org_Type": "Retail Partner",
+    "Organisation_Name": "Palmgate Hypermarkets",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-palmgate"
+     }
+    },
+    "Is_Active": true,
+    "Person_Status": "Active",
+    "Contact_Role": "Claims"
+   }
+  },
+  {
+   "seedId": "ps-ahmed",
+   "source": "people",
+   "key": {
+    "Person_Name": "Ahmed Rahimi"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Person_Name": "Ahmed Rahimi",
+    "Persona": "Retail Partner",
+    "Job_Title": "Commercial Manager",
+    "Org_Type": "Retail Partner",
+    "Organisation_Name": "Dunefresh Supermarkets",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-dunefresh"
+     }
+    },
+    "Is_Active": true,
+    "Person_Status": "Active",
+    "Contact_Role": "Trade"
+   }
+  },
+  {
+   "seedId": "ps-vikram",
+   "source": "people",
+   "key": {
+    "Person_Name": "Vikram Das"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Person_Name": "Vikram Das",
+    "Persona": "Retail Partner",
+    "Job_Title": "Accounts Payable Lead",
+    "Org_Type": "Retail Partner",
+    "Organisation_Name": "Souqline Cash & Carry",
+    "Retail_Partner": {
+     "$ref": {
+      "flow": "PG Retail Partner",
+      "seedId": "rp-souqline"
+     }
+    },
+    "Is_Active": true,
+    "Person_Status": "Active",
+    "Contact_Role": "Finance"
+   }
+  },
+  {
+   "seedId": "ps-leena",
+   "source": "people",
+   "key": {
+    "Person_Name": "Leena Varghese"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Person_Name": "Leena Varghese",
+    "Persona": "Admin",
+    "Job_Title": "Platform Admin",
+    "Org_Type": "Distributor",
+    "Organisation_Name": "Crescent Bay Distribution",
+    "Is_Active": true,
+    "Person_Status": "Active"
+   }
+  },
+  {
+   "seedId": "ps-farah",
+   "source": "people",
+   "key": {
+    "Person_Name": "Farah Mansour"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Person_Name": "Farah Mansour",
+    "Persona": "Approver",
+    "Job_Title": "Key Account Lead",
+    "Org_Type": "Distributor",
+    "Organisation_Name": "Crescent Bay Distribution",
+    "Authority_Level": "None",
+    "Authority_Level_Code": 0,
+    "Is_Active": true,
+    "Person_Status": "Active"
+   }
+  },
+  {
+   "seedId": "ps-yousef",
+   "source": "people",
+   "key": {
+    "Person_Name": "Yousef Karim"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Person_Name": "Yousef Karim",
+    "Persona": "Approver",
+    "Job_Title": "Key Account Lead",
+    "Org_Type": "Distributor",
+    "Organisation_Name": "Crescent Bay Distribution",
+    "Authority_Level": "None",
+    "Authority_Level_Code": 0,
+    "Is_Active": true,
+    "Person_Status": "Active"
+   }
+  },
+  {
+   "seedId": "ps-meera",
+   "source": "people",
+   "key": {
+    "Person_Name": "Meera Iyer"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Person_Name": "Meera Iyer",
+    "Persona": "Approver",
+    "Job_Title": "Key Account Lead",
+    "Org_Type": "Distributor",
+    "Organisation_Name": "Crescent Bay Distribution",
+    "Authority_Level": "None",
+    "Authority_Level_Code": 0,
+    "Is_Active": true,
+    "Person_Status": "Active"
+   }
+  },
+  {
+   "seedId": "ps-khalid",
+   "source": "people",
+   "key": {
+    "Person_Name": "Khalid Nasser"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Person_Name": "Khalid Nasser",
+    "Persona": "Approver",
+    "Job_Title": "Sales Manager",
+    "Org_Type": "Distributor",
+    "Organisation_Name": "Crescent Bay Distribution",
+    "Authority_Level": "None",
+    "Authority_Level_Code": 0,
+    "Is_Active": true,
+    "Person_Status": "Active"
+   }
+  },
+  {
+   "seedId": "ps-grace",
+   "source": "people",
+   "key": {
+    "Person_Name": "Grace Mathew"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Person_Name": "Grace Mathew",
+    "Persona": "Approver",
+    "Job_Title": "Sales Manager",
+    "Org_Type": "Distributor",
+    "Organisation_Name": "Crescent Bay Distribution",
+    "Authority_Level": "None",
+    "Authority_Level_Code": 0,
+    "Is_Active": true,
+    "Person_Status": "Active"
+   }
+  },
+  {
+   "seedId": "ps-salma",
+   "source": "people",
+   "key": {
+    "Person_Name": "Salma Rashed"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Person_Name": "Salma Rashed",
+    "Persona": "Approver",
+    "Job_Title": "Sales Unit Head",
+    "Org_Type": "Distributor",
+    "Organisation_Name": "Crescent Bay Distribution",
+    "Authority_Level": "None",
+    "Authority_Level_Code": 0,
+    "Is_Active": true,
+    "Person_Status": "Active"
+   }
+  },
+  {
+   "seedId": "ps-hamad",
+   "source": "people",
+   "key": {
+    "Person_Name": "Hamad Al Ketbi"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Person_Name": "Hamad Al Ketbi",
+    "Persona": "Approver",
+    "Job_Title": "Sales Unit Head",
+    "Org_Type": "Distributor",
+    "Organisation_Name": "Crescent Bay Distribution",
+    "Authority_Level": "None",
+    "Authority_Level_Code": 0,
+    "Is_Active": true,
+    "Person_Status": "Left"
+   }
+  }
+ ]
+}

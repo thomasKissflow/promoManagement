@@ -1,0 +1,1002 @@
+{
+ "flow": "PG Policy",
+ "flowId": "PG_Policy_A00",
+ "flowIdNote": "expected engine id (slug + _A00); confirm from runs/current/apply-state/id-map.json after the live apply",
+ "family": "form",
+ "flowType": "Form",
+ "position": 5,
+ "wave": 3,
+ "sources": [
+  "policies",
+  "agentPolicies",
+  "policySettings"
+ ],
+ "key": [
+  "Policy_Key"
+ ],
+ "dependsOn": [],
+ "endpoints": {
+  "create": "POST /form/2/{acc}/PG_Policy_A00/batch?_application_id={app}",
+  "createBody": "array of rows, each with _is_created:true, at most 50 per call, calls sequential",
+  "readBack": "POST /form/2/{acc}/PG_Policy_A00/allitems/list?_application_id={app}&page_size=200&page_number={n}"
+ },
+ "count": 54,
+ "rows": [
+  {
+   "seedId": "policy-default#1",
+   "source": "policies",
+   "key": {
+    "Policy_Key": "policy.claimTolerancePct"
+   },
+   "constantFields": [
+    "Is_Enabled"
+   ],
+   "fields": {
+    "Policy_Name": "Claim tolerance",
+    "Policy_Key": "policy.claimTolerancePct",
+    "Policy_Scope": "Claims",
+    "Numeric_Value": 0.02,
+    "Value_Unit": "share (0-1)",
+    "Is_Enabled": true,
+    "Policy_Description": "Claim tolerance. Seed record policy-default."
+   }
+  },
+  {
+   "seedId": "policy-default#2",
+   "source": "policies",
+   "key": {
+    "Policy_Key": "policy.evidenceCoverageThreshold"
+   },
+   "constantFields": [
+    "Is_Enabled"
+   ],
+   "fields": {
+    "Policy_Name": "Evidence coverage threshold",
+    "Policy_Key": "policy.evidenceCoverageThreshold",
+    "Policy_Scope": "Evidence",
+    "Numeric_Value": 0.9,
+    "Value_Unit": "share (0-1)",
+    "Is_Enabled": true,
+    "Policy_Description": "Evidence coverage threshold. Seed record policy-default."
+   }
+  },
+  {
+   "seedId": "policy-default#3",
+   "source": "policies",
+   "key": {
+    "Policy_Key": "policy.straightThroughConfidence"
+   },
+   "constantFields": [
+    "Is_Enabled"
+   ],
+   "fields": {
+    "Policy_Name": "Straight-through minimum confidence",
+    "Policy_Key": "policy.straightThroughConfidence",
+    "Policy_Scope": "Claims",
+    "Numeric_Value": 0.9,
+    "Value_Unit": "share (0-1)",
+    "Is_Enabled": true,
+    "Policy_Description": "Straight-through minimum confidence. Seed record policy-default."
+   }
+  },
+  {
+   "seedId": "policy-default#4",
+   "source": "policies",
+   "key": {
+    "Policy_Key": "policy.straightThroughValueLimit"
+   },
+   "constantFields": [
+    "Is_Enabled"
+   ],
+   "fields": {
+    "Policy_Name": "Straight-through value limit",
+    "Policy_Key": "policy.straightThroughValueLimit",
+    "Policy_Scope": "Claims",
+    "Numeric_Value": 150000,
+    "Value_Unit": "AED",
+    "Is_Enabled": true,
+    "Policy_Description": "Straight-through value limit. Seed record policy-default."
+   }
+  },
+  {
+   "seedId": "policy-default#5",
+   "source": "policies",
+   "key": {
+    "Policy_Key": "policy.intakeConfidenceMin"
+   },
+   "constantFields": [
+    "Is_Enabled"
+   ],
+   "fields": {
+    "Policy_Name": "Claim intake minimum confidence",
+    "Policy_Key": "policy.intakeConfidenceMin",
+    "Policy_Scope": "Claims",
+    "Numeric_Value": 0.85,
+    "Value_Unit": "share (0-1)",
+    "Is_Enabled": true,
+    "Policy_Description": "Claim intake minimum confidence. Seed record policy-default."
+   }
+  },
+  {
+   "seedId": "policy-default#6",
+   "source": "policies",
+   "key": {
+    "Policy_Key": "policy.disputeSlaDays"
+   },
+   "constantFields": [
+    "Is_Enabled"
+   ],
+   "fields": {
+    "Policy_Name": "Dispute SLA",
+    "Policy_Key": "policy.disputeSlaDays",
+    "Policy_Scope": "Disputes",
+    "Numeric_Value": 10,
+    "Value_Unit": "days",
+    "Is_Enabled": true,
+    "Policy_Description": "Dispute SLA. Seed record policy-default."
+   }
+  },
+  {
+   "seedId": "policy-default#7",
+   "source": "policies",
+   "key": {
+    "Policy_Key": "policy.envelopeWarnPct"
+   },
+   "constantFields": [
+    "Is_Enabled"
+   ],
+   "fields": {
+    "Policy_Name": "Envelope warning share",
+    "Policy_Key": "policy.envelopeWarnPct",
+    "Policy_Scope": "Budget",
+    "Numeric_Value": 0.9,
+    "Value_Unit": "share (0-1)",
+    "Is_Enabled": true,
+    "Policy_Description": "Envelope warning share. Seed record policy-default."
+   }
+  },
+  {
+   "seedId": "policy-default#8",
+   "source": "policies",
+   "key": {
+    "Policy_Key": "policy.envelopeHoldPct"
+   },
+   "constantFields": [
+    "Is_Enabled"
+   ],
+   "fields": {
+    "Policy_Name": "Envelope hold share",
+    "Policy_Key": "policy.envelopeHoldPct",
+    "Policy_Scope": "Budget",
+    "Numeric_Value": 1,
+    "Value_Unit": "share (0-1)",
+    "Is_Enabled": true,
+    "Policy_Description": "Envelope hold share. Seed record policy-default."
+   }
+  },
+  {
+   "seedId": "policy-default#9",
+   "source": "policies",
+   "key": {
+    "Policy_Key": "policy.geofenceRadiusM"
+   },
+   "constantFields": [
+    "Is_Enabled"
+   ],
+   "fields": {
+    "Policy_Name": "Geofence radius",
+    "Policy_Key": "policy.geofenceRadiusM",
+    "Policy_Scope": "Evidence",
+    "Numeric_Value": 150,
+    "Value_Unit": "m",
+    "Is_Enabled": true,
+    "Policy_Description": "Geofence radius. Seed record policy-default."
+   }
+  },
+  {
+   "seedId": "policy-default#10",
+   "source": "policies",
+   "key": {
+    "Policy_Key": "policy.readinessReminderHours"
+   },
+   "constantFields": [
+    "Is_Enabled"
+   ],
+   "fields": {
+    "Policy_Name": "Readiness reminder",
+    "Policy_Key": "policy.readinessReminderHours",
+    "Policy_Scope": "Readiness",
+    "Numeric_Value": 1,
+    "Value_Unit": "hours",
+    "Is_Enabled": true,
+    "Policy_Description": "Readiness reminder. Seed record policy-default."
+   }
+  },
+  {
+   "seedId": "policy-default#11",
+   "source": "policies",
+   "key": {
+    "Policy_Key": "policy.evidenceChaseDaysBefore"
+   },
+   "constantFields": [
+    "Is_Enabled"
+   ],
+   "fields": {
+    "Policy_Name": "Evidence chase lead time",
+    "Policy_Key": "policy.evidenceChaseDaysBefore",
+    "Policy_Scope": "Evidence",
+    "Numeric_Value": 5,
+    "Value_Unit": "days",
+    "Is_Enabled": true,
+    "Policy_Description": "Evidence chase lead time. Seed record policy-default."
+   }
+  },
+  {
+   "seedId": "ap-claim-intake",
+   "source": "agentPolicies",
+   "key": {
+    "Policy_Key": "agent.claim_intake.minExtractionConfidence"
+   },
+   "constantFields": [
+    "Policy_Scope"
+   ],
+   "fields": {
+    "Policy_Name": "Claim Intake: minExtractionConfidence",
+    "Policy_Key": "agent.claim_intake.minExtractionConfidence",
+    "Policy_Scope": "Agents",
+    "Agent": "Claim Intake",
+    "Numeric_Value": 0.85,
+    "Value_Unit": "share (0-1)",
+    "Is_Enabled": true,
+    "Honesty_Tag": "AI + rules",
+    "Policy_Description": "Agent console threshold. Seed record ap-claim-intake."
+   }
+  },
+  {
+   "seedId": "ap-exception-worker",
+   "source": "agentPolicies",
+   "key": {
+    "Policy_Key": "agent.exception_worker.widenedTolerancePct"
+   },
+   "constantFields": [
+    "Policy_Scope"
+   ],
+   "fields": {
+    "Policy_Name": "Exception Queue Worker: widenedTolerancePct",
+    "Policy_Key": "agent.exception_worker.widenedTolerancePct",
+    "Policy_Scope": "Agents",
+    "Agent": "Exception Queue Worker",
+    "Numeric_Value": 0.03,
+    "Value_Unit": "share (0-1)",
+    "Is_Enabled": true,
+    "Honesty_Tag": "AI + rules",
+    "Policy_Description": "Agent console threshold. Seed record ap-exception-worker."
+   }
+  },
+  {
+   "seedId": "ap-settler#1",
+   "source": "agentPolicies",
+   "key": {
+    "Policy_Key": "agent.straight_through_settler.minConfidence"
+   },
+   "constantFields": [
+    "Policy_Scope"
+   ],
+   "fields": {
+    "Policy_Name": "Straight-Through Settler: minConfidence",
+    "Policy_Key": "agent.straight_through_settler.minConfidence",
+    "Policy_Scope": "Agents",
+    "Agent": "Straight-Through Settler",
+    "Numeric_Value": 0.9,
+    "Value_Unit": "share (0-1)",
+    "Is_Enabled": true,
+    "Honesty_Tag": "Rules",
+    "Policy_Description": "Agent console threshold. Seed record ap-settler."
+   }
+  },
+  {
+   "seedId": "ap-settler#2",
+   "source": "agentPolicies",
+   "key": {
+    "Policy_Key": "agent.straight_through_settler.valueLimit"
+   },
+   "constantFields": [
+    "Policy_Scope"
+   ],
+   "fields": {
+    "Policy_Name": "Straight-Through Settler: valueLimit",
+    "Policy_Key": "agent.straight_through_settler.valueLimit",
+    "Policy_Scope": "Agents",
+    "Agent": "Straight-Through Settler",
+    "Numeric_Value": 150000,
+    "Value_Unit": "AED",
+    "Is_Enabled": true,
+    "Honesty_Tag": "Rules",
+    "Policy_Description": "Agent console threshold. Seed record ap-settler."
+   }
+  },
+  {
+   "seedId": "ap-principal-reporter",
+   "source": "agentPolicies",
+   "key": {
+    "Policy_Key": "agent.principal_reporter.minEvidenceCoverage"
+   },
+   "constantFields": [
+    "Policy_Scope"
+   ],
+   "fields": {
+    "Policy_Name": "Principal Reporter: minEvidenceCoverage",
+    "Policy_Key": "agent.principal_reporter.minEvidenceCoverage",
+    "Policy_Scope": "Agents",
+    "Agent": "Principal Reporter",
+    "Numeric_Value": 0.9,
+    "Value_Unit": "share (0-1)",
+    "Is_Enabled": true,
+    "Honesty_Tag": "AI + rules",
+    "Policy_Description": "Agent console threshold. Seed record ap-principal-reporter."
+   }
+  },
+  {
+   "seedId": "ap-next-cycle",
+   "source": "agentPolicies",
+   "key": {
+    "Policy_Key": "agent.next_cycle_planner.maxEnvelopeShare"
+   },
+   "constantFields": [
+    "Policy_Scope"
+   ],
+   "fields": {
+    "Policy_Name": "Next-Cycle Planner: maxEnvelopeShare",
+    "Policy_Key": "agent.next_cycle_planner.maxEnvelopeShare",
+    "Policy_Scope": "Agents",
+    "Agent": "Next-Cycle Planner",
+    "Numeric_Value": 0.3,
+    "Value_Unit": "share (0-1)",
+    "Is_Enabled": true,
+    "Honesty_Tag": "AI + rules",
+    "Policy_Description": "Agent console threshold. Seed record ap-next-cycle."
+   }
+  },
+  {
+   "seedId": "ap-budget-guardian#1",
+   "source": "agentPolicies",
+   "key": {
+    "Policy_Key": "agent.budget_guardian.warnPct"
+   },
+   "constantFields": [
+    "Policy_Scope"
+   ],
+   "fields": {
+    "Policy_Name": "Budget Guardian: warnPct",
+    "Policy_Key": "agent.budget_guardian.warnPct",
+    "Policy_Scope": "Agents",
+    "Agent": "Budget Guardian",
+    "Numeric_Value": 0.9,
+    "Value_Unit": "share (0-1)",
+    "Is_Enabled": true,
+    "Honesty_Tag": "AI + rules",
+    "Policy_Description": "Agent console threshold. Seed record ap-budget-guardian."
+   }
+  },
+  {
+   "seedId": "ap-budget-guardian#2",
+   "source": "agentPolicies",
+   "key": {
+    "Policy_Key": "agent.budget_guardian.holdPct"
+   },
+   "constantFields": [
+    "Policy_Scope"
+   ],
+   "fields": {
+    "Policy_Name": "Budget Guardian: holdPct",
+    "Policy_Key": "agent.budget_guardian.holdPct",
+    "Policy_Scope": "Agents",
+    "Agent": "Budget Guardian",
+    "Numeric_Value": 1,
+    "Value_Unit": "share (0-1)",
+    "Is_Enabled": true,
+    "Honesty_Tag": "AI + rules",
+    "Policy_Description": "Agent console threshold. Seed record ap-budget-guardian."
+   }
+  },
+  {
+   "seedId": "ap-budget-guardian#3",
+   "source": "agentPolicies",
+   "key": {
+    "Policy_Key": "agent.budget_guardian.maxLineCutShare"
+   },
+   "constantFields": [
+    "Policy_Scope"
+   ],
+   "fields": {
+    "Policy_Name": "Budget Guardian: maxLineCutShare",
+    "Policy_Key": "agent.budget_guardian.maxLineCutShare",
+    "Policy_Scope": "Agents",
+    "Agent": "Budget Guardian",
+    "Numeric_Value": 0.6,
+    "Value_Unit": "share (0-1)",
+    "Is_Enabled": true,
+    "Honesty_Tag": "AI + rules",
+    "Policy_Description": "Agent console threshold. Seed record ap-budget-guardian."
+   }
+  },
+  {
+   "seedId": "ap-evidence-chaser#1",
+   "source": "agentPolicies",
+   "key": {
+    "Policy_Key": "agent.evidence_chaser.chaseDaysBefore"
+   },
+   "constantFields": [
+    "Policy_Scope"
+   ],
+   "fields": {
+    "Policy_Name": "Evidence Chaser: chaseDaysBefore",
+    "Policy_Key": "agent.evidence_chaser.chaseDaysBefore",
+    "Policy_Scope": "Agents",
+    "Agent": "Evidence Chaser",
+    "Numeric_Value": 5,
+    "Value_Unit": "days",
+    "Is_Enabled": true,
+    "Honesty_Tag": "Rules",
+    "Policy_Description": "Agent console threshold. Seed record ap-evidence-chaser."
+   }
+  },
+  {
+   "seedId": "ap-evidence-chaser#2",
+   "source": "agentPolicies",
+   "key": {
+    "Policy_Key": "agent.evidence_chaser.escalateDaysBefore"
+   },
+   "constantFields": [
+    "Policy_Scope"
+   ],
+   "fields": {
+    "Policy_Name": "Evidence Chaser: escalateDaysBefore",
+    "Policy_Key": "agent.evidence_chaser.escalateDaysBefore",
+    "Policy_Scope": "Agents",
+    "Agent": "Evidence Chaser",
+    "Numeric_Value": 2,
+    "Value_Unit": "days",
+    "Is_Enabled": true,
+    "Honesty_Tag": "Rules",
+    "Policy_Description": "Agent console threshold. Seed record ap-evidence-chaser."
+   }
+  },
+  {
+   "seedId": "ap-deadline-shepherd",
+   "source": "agentPolicies",
+   "key": {
+    "Policy_Key": "agent.deadline_shepherd.reminderHours"
+   },
+   "constantFields": [
+    "Policy_Scope"
+   ],
+   "fields": {
+    "Policy_Name": "Deadline Shepherd: reminderHours",
+    "Policy_Key": "agent.deadline_shepherd.reminderHours",
+    "Policy_Scope": "Agents",
+    "Agent": "Deadline Shepherd",
+    "Numeric_Value": 1,
+    "Value_Unit": "hours",
+    "Is_Enabled": true,
+    "Honesty_Tag": "Rules",
+    "Policy_Description": "Agent console threshold. Seed record ap-deadline-shepherd."
+   }
+  },
+  {
+   "seedId": "pol-routing-preset",
+   "source": "policySettings",
+   "key": {
+    "Policy_Key": "routing.preset"
+   },
+   "fields": {
+    "Policy_Name": "Approval preset",
+    "Policy_Key": "routing.preset",
+    "Value_JSON": "\"governed\"",
+    "Policy_Group": "Routing",
+    "Is_Assumption": false,
+    "Is_Locked": false,
+    "Policy_Description": "Which approval rules apply: Reference, Governed (default), Lean or Custom"
+   }
+  },
+  {
+   "seedId": "pol-sla-approvalDays",
+   "source": "policySettings",
+   "key": {
+    "Policy_Key": "sla.approvalDays"
+   },
+   "fields": {
+    "Policy_Name": "Approval deadline per level",
+    "Policy_Key": "sla.approvalDays",
+    "Value_JSON": "3",
+    "Numeric_Value": 3,
+    "Value_Unit": "days",
+    "Policy_Group": "Timers",
+    "Is_Assumption": true,
+    "Is_Locked": false,
+    "Policy_Description": "After this, the level moves to its overdue twin with the escalation approver"
+   }
+  },
+  {
+   "seedId": "pol-sla-escalateToSecondary",
+   "source": "policySettings",
+   "key": {
+    "Policy_Key": "sla.escalateToSecondary"
+   },
+   "fields": {
+    "Policy_Name": "Escalate overdue approvals",
+    "Policy_Key": "sla.escalateToSecondary",
+    "Value_JSON": "true",
+    "Policy_Group": "Timers",
+    "Is_Assumption": false,
+    "Is_Locked": false,
+    "Policy_Description": "Overdue twins add the escalation approver"
+   }
+  },
+  {
+   "seedId": "pol-proof-graceDays",
+   "source": "policySettings",
+   "key": {
+    "Policy_Key": "proof.graceDays"
+   },
+   "fields": {
+    "Policy_Name": "Proof grace after the end date",
+    "Policy_Key": "proof.graceDays",
+    "Value_JSON": "5",
+    "Numeric_Value": 5,
+    "Value_Unit": "days",
+    "Policy_Group": "Timers",
+    "Is_Assumption": true,
+    "Is_Locked": false,
+    "Policy_Description": "Proof_Due_Date = end date + this"
+   }
+  },
+  {
+   "seedId": "pol-exec-autoConfirmAtStart",
+   "source": "policySettings",
+   "key": {
+    "Policy_Key": "exec.autoConfirmAtStart"
+   },
+   "fields": {
+    "Policy_Name": "Confirm execution at the start date",
+    "Policy_Key": "exec.autoConfirmAtStart",
+    "Value_JSON": "true",
+    "Policy_Group": "Timers",
+    "Is_Assumption": false,
+    "Is_Locked": false,
+    "Policy_Description": "The Deadline Shepherd moves approved activities into execution on their start date"
+   }
+  },
+  {
+   "seedId": "pol-deduction-claimWindowDays",
+   "source": "policySettings",
+   "key": {
+    "Policy_Key": "deduction.claimWindowDays"
+   },
+   "fields": {
+    "Policy_Name": "Deduction claim window",
+    "Policy_Key": "deduction.claimWindowDays",
+    "Value_JSON": "14",
+    "Numeric_Value": 14,
+    "Value_Unit": "days",
+    "Policy_Group": "Timers",
+    "Is_Assumption": true,
+    "Is_Locked": false,
+    "Policy_Description": "Unclaimed deduction remainders are force-submitted after this"
+   }
+  },
+  {
+   "seedId": "pol-deduction-claimerPositions",
+   "source": "policySettings",
+   "key": {
+    "Policy_Key": "deduction.claimerPositions"
+   },
+   "fields": {
+    "Policy_Name": "Who may claim a deduction",
+    "Policy_Key": "deduction.claimerPositions",
+    "Value_JSON": "[\"key_account_lead\",\"sales_manager\",\"sales_unit_head\"]",
+    "Policy_Group": "Routing",
+    "Is_Assumption": false,
+    "Is_Locked": false,
+    "Policy_Description": "Positions of levels 1–3 by default"
+   }
+  },
+  {
+   "seedId": "pol-draft-retireAfterDays",
+   "source": "policySettings",
+   "key": {
+    "Policy_Key": "draft.retireAfterDays"
+   },
+   "fields": {
+    "Policy_Name": "Retire drafts after",
+    "Policy_Key": "draft.retireAfterDays",
+    "Value_JSON": "7",
+    "Numeric_Value": 7,
+    "Value_Unit": "days",
+    "Policy_Group": "Timers",
+    "Is_Assumption": true,
+    "Is_Locked": false,
+    "Policy_Description": "Old drafts are retitled [RETIRED]; nothing is deleted"
+   }
+  },
+  {
+   "seedId": "pol-change-windowDays",
+   "source": "policySettings",
+   "key": {
+    "Policy_Key": "change.windowDays"
+   },
+   "fields": {
+    "Policy_Name": "Change request window",
+    "Policy_Key": "change.windowDays",
+    "Value_JSON": "15",
+    "Numeric_Value": 15,
+    "Value_Unit": "days",
+    "Policy_Group": "Timers",
+    "Is_Assumption": true,
+    "Is_Locked": false,
+    "Policy_Description": "How long before the start date a revision may still be raised"
+   }
+  },
+  {
+   "seedId": "pol-cancel-duringCampaignLevel",
+   "source": "policySettings",
+   "key": {
+    "Policy_Key": "cancel.duringCampaignLevel"
+   },
+   "fields": {
+    "Policy_Name": "Cancellation during the campaign",
+    "Policy_Key": "cancel.duringCampaignLevel",
+    "Value_JSON": "2",
+    "Numeric_Value": 2,
+    "Value_Unit": "level",
+    "Policy_Group": "Cancellation",
+    "Is_Assumption": false,
+    "Is_Locked": false,
+    "Policy_Description": "Approved at this level of record, with the fallback chain"
+   }
+  },
+  {
+   "seedId": "pol-cancel-approverLevel",
+   "source": "policySettings",
+   "key": {
+    "Policy_Key": "cancel.approverLevel"
+   },
+   "fields": {
+    "Policy_Name": "Cancellation approver",
+    "Policy_Key": "cancel.approverLevel",
+    "Value_JSON": "3",
+    "Numeric_Value": 3,
+    "Value_Unit": "level",
+    "Policy_Group": "Cancellation",
+    "Is_Assumption": false,
+    "Is_Locked": false,
+    "Policy_Description": "Level of record that approves a cancellation, with the fallback chain"
+   }
+  },
+  {
+   "seedId": "pol-cancel-allowAfterProof",
+   "source": "policySettings",
+   "key": {
+    "Policy_Key": "cancel.allowAfterProof"
+   },
+   "fields": {
+    "Policy_Name": "Allow cancelling after proof",
+    "Policy_Key": "cancel.allowAfterProof",
+    "Value_JSON": "false",
+    "Policy_Group": "Cancellation",
+    "Is_Assumption": false,
+    "Is_Locked": false,
+    "Policy_Description": "Off: cancel after proof or posting is not allowed (D36)"
+   }
+  },
+  {
+   "seedId": "pol-retro-approvalLevels",
+   "source": "policySettings",
+   "key": {
+    "Policy_Key": "retro.approvalLevels"
+   },
+   "fields": {
+    "Policy_Name": "Retroactive activity levels",
+    "Policy_Key": "retro.approvalLevels",
+    "Value_JSON": "[1,3]",
+    "Value_Unit": "levels",
+    "Policy_Group": "Routing",
+    "Is_Assumption": false,
+    "Is_Locked": false,
+    "Policy_Description": "Fast lane for activities created from deductions (D28)"
+   }
+  },
+  {
+   "seedId": "pol-retro-capPct",
+   "source": "policySettings",
+   "key": {
+    "Policy_Key": "retro.capPct"
+   },
+   "fields": {
+    "Policy_Name": "Retroactive cap",
+    "Policy_Key": "retro.capPct",
+    "Value_JSON": "100",
+    "Numeric_Value": 100,
+    "Value_Unit": "% of the deduction",
+    "Policy_Group": "Routing",
+    "Is_Assumption": false,
+    "Is_Locked": false,
+    "Policy_Description": "A retroactive activity cannot claim more than this share of its deduction"
+   }
+  },
+  {
+   "seedId": "pol-envelope-gate",
+   "source": "policySettings",
+   "key": {
+    "Policy_Key": "envelope.gate"
+   },
+   "fields": {
+    "Policy_Name": "Envelope gate",
+    "Policy_Key": "envelope.gate",
+    "Value_JSON": "\"advisory\"",
+    "Policy_Group": "Finance",
+    "Is_Assumption": false,
+    "Is_Locked": false,
+    "Policy_Description": "Advisory: the envelope bar warns but never blocks submit"
+   }
+  },
+  {
+   "seedId": "pol-fund-moduleEnabled",
+   "source": "policySettings",
+   "key": {
+    "Policy_Key": "fund.moduleEnabled"
+   },
+   "fields": {
+    "Policy_Name": "Principal fund module",
+    "Policy_Key": "fund.moduleEnabled",
+    "Value_JSON": "true",
+    "Policy_Group": "Finance",
+    "Is_Assumption": false,
+    "Is_Locked": false,
+    "Policy_Description": "Off: the posting fund check is NA and recovery always uses a debit note"
+   }
+  },
+  {
+   "seedId": "pol-routing-noMatch",
+   "source": "policySettings",
+   "key": {
+    "Policy_Key": "routing.noMatch"
+   },
+   "fields": {
+    "Policy_Name": "When no approver is found",
+    "Policy_Key": "routing.noMatch",
+    "Value_JSON": "\"block\"",
+    "Policy_Group": "Routing",
+    "Is_Assumption": false,
+    "Is_Locked": false,
+    "Policy_Description": "Block (default), Fallback position, or Skip (Reference preset only, with a warning) (D33)"
+   }
+  },
+  {
+   "seedId": "pol-routing-fallbackPosition",
+   "source": "policySettings",
+   "key": {
+    "Policy_Key": "routing.fallbackPosition"
+   },
+   "fields": {
+    "Policy_Name": "Fallback position",
+    "Policy_Key": "routing.fallbackPosition",
+    "Value_JSON": "\"sales_unit_head\"",
+    "Policy_Group": "Routing",
+    "Is_Assumption": false,
+    "Is_Locked": false,
+    "Policy_Description": "Resolved with the same steps when no approver is found and the mode is Fallback"
+   }
+  },
+  {
+   "seedId": "pol-routing-sod",
+   "source": "policySettings",
+   "key": {
+    "Policy_Key": "routing.sod"
+   },
+   "fields": {
+    "Policy_Name": "Segregation of duties",
+    "Policy_Key": "routing.sod",
+    "Value_JSON": "\"next_candidate\"",
+    "Policy_Group": "Routing",
+    "Is_Assumption": false,
+    "Is_Locked": false,
+    "Policy_Description": "Next candidate: the initiator and anyone holding another level are skipped, by PG Person identity"
+   }
+  },
+  {
+   "seedId": "pol-routing-escalationFallback",
+   "source": "policySettings",
+   "key": {
+    "Policy_Key": "routing.escalationFallback"
+   },
+   "fields": {
+    "Policy_Name": "Escalation fallback",
+    "Policy_Key": "routing.escalationFallback",
+    "Value_JSON": "[\"next_level\",\"fallback_position\",\"admin\"]",
+    "Policy_Group": "Routing",
+    "Is_Assumption": false,
+    "Is_Locked": false,
+    "Policy_Description": "When no escalation row matches: next level's approver, then the fallback position, then the Admin queue"
+   }
+  },
+  {
+   "seedId": "pol-finance-assignment",
+   "source": "policySettings",
+   "key": {
+    "Policy_Key": "finance.assignment"
+   },
+   "fields": {
+    "Policy_Name": "Finance step assignment",
+    "Policy_Key": "finance.assignment",
+    "Value_JSON": "\"role_queue_preferred\"",
+    "Policy_Group": "Finance",
+    "Is_Assumption": false,
+    "Is_Locked": false,
+    "Policy_Description": "Role queue with a directory-preferred reviewer (D36)"
+   }
+  },
+  {
+   "seedId": "pol-settler-mayCompleteFinanceReview",
+   "source": "policySettings",
+   "key": {
+    "Policy_Key": "settler.mayCompleteFinanceReview"
+   },
+   "fields": {
+    "Policy_Name": "Settler may complete finance review",
+    "Policy_Key": "settler.mayCompleteFinanceReview",
+    "Value_JSON": "true",
+    "Policy_Group": "Finance",
+    "Is_Assumption": false,
+    "Is_Locked": false,
+    "Policy_Description": "Within its confidence and value limits (D29)"
+   }
+  },
+  {
+   "seedId": "pol-settler-mayApprovePosting",
+   "source": "policySettings",
+   "key": {
+    "Policy_Key": "settler.mayApprovePosting"
+   },
+   "fields": {
+    "Policy_Name": "Settler may approve posting",
+    "Policy_Key": "settler.mayApprovePosting",
+    "Value_JSON": "false",
+    "Policy_Group": "Finance",
+    "Is_Assumption": false,
+    "Is_Locked": true,
+    "Policy_Description": "Posting approval always stays human (D29)"
+   }
+  },
+  {
+   "seedId": "pol-agreement-endAtFiscalYearEnd",
+   "source": "policySettings",
+   "key": {
+    "Policy_Key": "agreement.endAtFiscalYearEnd"
+   },
+   "fields": {
+    "Policy_Name": "Agreements end at fiscal year end",
+    "Policy_Key": "agreement.endAtFiscalYearEnd",
+    "Value_JSON": "false",
+    "Policy_Group": "Agreements",
+    "Is_Assumption": false,
+    "Is_Locked": false,
+    "Policy_Description": "Off: agreements keep their own end date"
+   }
+  },
+  {
+   "seedId": "pol-agreement-principalApproval",
+   "source": "policySettings",
+   "key": {
+    "Policy_Key": "agreement.principalApproval"
+   },
+   "fields": {
+    "Policy_Name": "Principal approval of agreements",
+    "Policy_Key": "agreement.principalApproval",
+    "Value_JSON": "\"if_workspace\"",
+    "Policy_Group": "Agreements",
+    "Is_Assumption": false,
+    "Is_Locked": false,
+    "Policy_Description": "If the principal has workspace access"
+   }
+  },
+  {
+   "seedId": "pol-rebate-autoCreateLimit",
+   "source": "policySettings",
+   "key": {
+    "Policy_Key": "rebate.autoCreateLimit"
+   },
+   "fields": {
+    "Policy_Name": "Rebate Accruer limit",
+    "Policy_Key": "rebate.autoCreateLimit",
+    "Value_JSON": "150000",
+    "Numeric_Value": 150000,
+    "Value_Unit": "AED",
+    "Policy_Group": "Agreements",
+    "Is_Assumption": false,
+    "Is_Locked": false,
+    "Policy_Description": "Above this the accruer escalates to Commercial Finance"
+   }
+  },
+  {
+   "seedId": "pol-erp-postingDelay",
+   "source": "policySettings",
+   "key": {
+    "Policy_Key": "erp.postingDelay"
+   },
+   "fields": {
+    "Policy_Name": "ERP posting delay",
+    "Policy_Key": "erp.postingDelay",
+    "Value_JSON": "\"next_catch_up\"",
+    "Policy_Group": "Finance",
+    "Is_Assumption": false,
+    "Is_Locked": false,
+    "Policy_Description": "Simulated ERP posts at the next catch-up"
+   }
+  },
+  {
+   "seedId": "pol-erp-statusConvention-activity",
+   "source": "policySettings",
+   "key": {
+    "Policy_Key": "erp.statusConvention.activity"
+   },
+   "fields": {
+    "Policy_Name": "Activity ERP status convention",
+    "Policy_Key": "erp.statusConvention.activity",
+    "Value_JSON": "\"pending\"",
+    "Policy_Group": "Finance",
+    "Is_Assumption": false,
+    "Is_Locked": false,
+    "Policy_Description": "Report the level now pending"
+   }
+  },
+  {
+   "seedId": "pol-erp-statusConvention-agreement",
+   "source": "policySettings",
+   "key": {
+    "Policy_Key": "erp.statusConvention.agreement"
+   },
+   "fields": {
+    "Policy_Name": "Agreement ERP status convention",
+    "Policy_Key": "erp.statusConvention.agreement",
+    "Value_JSON": "\"last_approved\"",
+    "Policy_Group": "Finance",
+    "Is_Assumption": false,
+    "Is_Locked": false,
+    "Policy_Description": "Report the last level approved"
+   }
+  },
+  {
+   "seedId": "pol-notify-customerOnCancelDuringCampaign",
+   "source": "policySettings",
+   "key": {
+    "Policy_Key": "notify.customerOnCancelDuringCampaign"
+   },
+   "fields": {
+    "Policy_Name": "Tell the customer about a cancellation",
+    "Policy_Key": "notify.customerOnCancelDuringCampaign",
+    "Value_JSON": "true",
+    "Policy_Group": "Notifications",
+    "Is_Assumption": false,
+    "Is_Locked": false,
+    "Policy_Description": "When an activity is cancelled during its campaign"
+   }
+  },
+  {
+   "seedId": "pol-bulk-allowStepJump",
+   "source": "policySettings",
+   "key": {
+    "Policy_Key": "bulk.allowStepJump"
+   },
+   "fields": {
+    "Policy_Name": "Bulk step jump",
+    "Policy_Key": "bulk.allowStepJump",
+    "Value_JSON": "false",
+    "Policy_Group": "Imports",
+    "Is_Assumption": false,
+    "Is_Locked": true,
+    "Policy_Description": "Off and not built: no backdoor to move items between steps"
+   }
+  }
+ ]
+}

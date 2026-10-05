@@ -1,0 +1,474 @@
+{
+ "flow": "PG Envelope Request",
+ "flowId": "PG_Envelope_Request_A00",
+ "flowIdNote": "expected engine id (slug + _A00); confirm from runs/current/apply-state/id-map.json after the live apply",
+ "family": "process",
+ "flowType": "Process",
+ "position": 11,
+ "wave": 6,
+ "sources": [
+  "envelopeRequests"
+ ],
+ "key": [
+  "Request_Reference"
+ ],
+ "dependsOn": [
+  "PG Support Envelope"
+ ],
+ "endpoints": {
+  "create": "POST /process/2/{acc}/PG_Envelope_Request_A00?_application_id={app}",
+  "update": "POST /process/2/{acc}/PG_Envelope_Request_A00/{item}/{activityInstance}?_application_id={app}",
+  "submit": "POST /process/2/{acc}/PG_Envelope_Request_A00/{item}/{activityInstance}/submit?_application_id={app}",
+  "next": "GET /process/2/{acc}/PG_Envelope_Request_A00/{item}/{previousActivityInstance}?_application_id={app}&_response_type=full → _current_context[]",
+  "reject": "UNVERIFIED over REST (SDK rejectItem); see SEEDING-PLAN"
+ },
+ "count": 8,
+ "rows": [
+  {
+   "seedId": "ER-2026-004",
+   "source": "envelopeRequests",
+   "key": {
+    "Request_Reference": "ER-2026-004"
+   },
+   "derivedFields": [
+    "Proposed_Cap",
+    "Approved_Amount"
+   ],
+   "target": {
+    "step": "Closed",
+    "action": "stop",
+    "why": "approved and in use (its envelope exists): activation assumed done"
+   },
+   "start": {
+    "step": "Request",
+    "actor": "Commercial Finance",
+    "action": "submit"
+   },
+   "create": {
+    "Request_Title": "Halden FY26 H2 Support",
+    "Request_Reference": "ER-2026-004",
+    "Brand_Codes": "br-halden-chill, br-halden-spring",
+    "Request_Type": "New Envelope",
+    "Support_Envelope": {
+     "$ref": {
+      "flow": "PG Support Envelope",
+      "seedId": "env-hal-fy26h2"
+     }
+    },
+    "Principal_Name": "Halden Beverages",
+    "Requested_Amount": 1800000,
+    "Proposed_Cap": 1800000,
+    "Requested_Period_Start": "2026-07-01",
+    "Requested_Period_End": "2026-12-31",
+    "Justification": "Fund in-store execution and price support for the half, with evidence per store"
+   },
+   "steps": [
+    {
+     "step": "Principal Approval",
+     "actor": "Principal",
+     "write": {
+      "Principal_Decided_On": "2026-04-15",
+      "Approved_Amount": 1800000
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Activation",
+     "actor": "Commercial Finance",
+     "write": {},
+     "action": "submit"
+    },
+    {
+     "step": "Closed",
+     "terminal": true
+    }
+   ]
+  },
+  {
+   "seedId": "ER-2026-005",
+   "source": "envelopeRequests",
+   "key": {
+    "Request_Reference": "ER-2026-005"
+   },
+   "derivedFields": [
+    "Proposed_Cap",
+    "Approved_Amount"
+   ],
+   "target": {
+    "step": "Closed",
+    "action": "stop",
+    "why": "approved and in use (its envelope exists): activation assumed done"
+   },
+   "start": {
+    "step": "Request",
+    "actor": "Commercial Finance",
+    "action": "submit"
+   },
+   "create": {
+    "Request_Title": "Orchardline FY26 H2 Support",
+    "Request_Reference": "ER-2026-005",
+    "Brand_Codes": "br-orchard-crisps, br-orchard-bars",
+    "Request_Type": "New Envelope",
+    "Support_Envelope": {
+     "$ref": {
+      "flow": "PG Support Envelope",
+      "seedId": "env-orc-fy26h2"
+     }
+    },
+    "Principal_Name": "Orchardline Snacks",
+    "Requested_Amount": 1200000,
+    "Proposed_Cap": 1200000,
+    "Requested_Period_Start": "2026-07-01",
+    "Requested_Period_End": "2026-12-31",
+    "Justification": "Fund in-store execution and price support for the half, with evidence per store"
+   },
+   "steps": [
+    {
+     "step": "Principal Approval",
+     "actor": "Principal",
+     "write": {
+      "Principal_Decided_On": "2026-04-16",
+      "Approved_Amount": 1200000
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Activation",
+     "actor": "Commercial Finance",
+     "write": {},
+     "action": "submit"
+    },
+    {
+     "step": "Closed",
+     "terminal": true
+    }
+   ]
+  },
+  {
+   "seedId": "ER-2026-006",
+   "source": "envelopeRequests",
+   "key": {
+    "Request_Reference": "ER-2026-006"
+   },
+   "derivedFields": [
+    "Proposed_Cap",
+    "Approved_Amount"
+   ],
+   "target": {
+    "step": "Closed",
+    "action": "stop",
+    "why": "approved and in use (its envelope exists): activation assumed done"
+   },
+   "start": {
+    "step": "Request",
+    "actor": "Commercial Finance",
+    "action": "submit"
+   },
+   "create": {
+    "Request_Title": "Verdalia FY26 H2 Support",
+    "Request_Reference": "ER-2026-006",
+    "Brand_Codes": "br-verdalia-botanics, br-verdalia-pure",
+    "Request_Type": "New Envelope",
+    "Support_Envelope": {
+     "$ref": {
+      "flow": "PG Support Envelope",
+      "seedId": "env-ver-fy26h2"
+     }
+    },
+    "Principal_Name": "Verdalia Personal Care",
+    "Requested_Amount": 900000,
+    "Proposed_Cap": 900000,
+    "Requested_Period_Start": "2026-07-01",
+    "Requested_Period_End": "2026-12-31",
+    "Justification": "Fund in-store execution and price support for the half, with evidence per store"
+   },
+   "steps": [
+    {
+     "step": "Principal Approval",
+     "actor": "Principal",
+     "write": {
+      "Principal_Decided_On": "2026-04-17",
+      "Approved_Amount": 900000
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Activation",
+     "actor": "Commercial Finance",
+     "write": {},
+     "action": "submit"
+    },
+    {
+     "step": "Closed",
+     "terminal": true
+    }
+   ]
+  },
+  {
+   "seedId": "ER-2026-011",
+   "source": "envelopeRequests",
+   "key": {
+    "Request_Reference": "ER-2026-011"
+   },
+   "derivedFields": [
+    "Proposed_Cap",
+    "Approved_Amount"
+   ],
+   "target": {
+    "step": "Closed",
+    "action": "stop",
+    "why": "approved and in use (its envelope exists): activation assumed done"
+   },
+   "start": {
+    "step": "Request",
+    "actor": "Commercial Finance",
+    "action": "submit"
+   },
+   "create": {
+    "Request_Title": "Halden FY27 H1 Support",
+    "Request_Reference": "ER-2026-011",
+    "Brand_Codes": "br-halden-chill, br-halden-spring",
+    "Request_Type": "New Envelope",
+    "Support_Envelope": {
+     "$ref": {
+      "flow": "PG Support Envelope",
+      "seedId": "env-hal-fy27h1"
+     }
+    },
+    "Principal_Name": "Halden Beverages",
+    "Requested_Amount": 2400000,
+    "Proposed_Cap": 2400000,
+    "Requested_Period_Start": "2027-01-01",
+    "Requested_Period_End": "2027-06-30",
+    "Justification": "Fund in-store execution and price support for the half, with evidence per store"
+   },
+   "steps": [
+    {
+     "step": "Principal Approval",
+     "actor": "Principal",
+     "write": {
+      "Principal_Decided_On": "2026-08-20",
+      "Approved_Amount": 2400000
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Activation",
+     "actor": "Commercial Finance",
+     "write": {},
+     "action": "submit"
+    },
+    {
+     "step": "Closed",
+     "terminal": true
+    }
+   ]
+  },
+  {
+   "seedId": "ER-2026-013",
+   "source": "envelopeRequests",
+   "key": {
+    "Request_Reference": "ER-2026-013"
+   },
+   "derivedFields": [
+    "Proposed_Cap",
+    "Approved_Amount"
+   ],
+   "target": {
+    "step": "Closed",
+    "action": "stop",
+    "why": "approved and in use (its envelope exists): activation assumed done"
+   },
+   "start": {
+    "step": "Request",
+    "actor": "Commercial Finance",
+    "action": "submit"
+   },
+   "create": {
+    "Request_Title": "Orchardline FY27 H1 Support",
+    "Request_Reference": "ER-2026-013",
+    "Brand_Codes": "br-orchard-crisps, br-orchard-bars",
+    "Request_Type": "New Envelope",
+    "Support_Envelope": {
+     "$ref": {
+      "flow": "PG Support Envelope",
+      "seedId": "env-orc-fy27h1"
+     }
+    },
+    "Principal_Name": "Orchardline Snacks",
+    "Requested_Amount": 1400000,
+    "Proposed_Cap": 1400000,
+    "Requested_Period_Start": "2027-01-01",
+    "Requested_Period_End": "2027-06-30",
+    "Justification": "Fund in-store execution and price support for the half, with evidence per store"
+   },
+   "steps": [
+    {
+     "step": "Principal Approval",
+     "actor": "Principal",
+     "write": {
+      "Principal_Decided_On": "2026-09-02",
+      "Approved_Amount": 1400000
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Activation",
+     "actor": "Commercial Finance",
+     "write": {},
+     "action": "submit"
+    },
+    {
+     "step": "Closed",
+     "terminal": true
+    }
+   ]
+  },
+  {
+   "seedId": "ER-2026-014",
+   "source": "envelopeRequests",
+   "key": {
+    "Request_Reference": "ER-2026-014"
+   },
+   "derivedFields": [
+    "Proposed_Cap",
+    "Approved_Amount"
+   ],
+   "target": {
+    "step": "Closed",
+    "action": "stop",
+    "why": "approved and in use (its envelope exists): activation assumed done"
+   },
+   "start": {
+    "step": "Request",
+    "actor": "Commercial Finance",
+    "action": "submit"
+   },
+   "create": {
+    "Request_Title": "Verdalia FY27 H1 Support",
+    "Request_Reference": "ER-2026-014",
+    "Brand_Codes": "br-verdalia-botanics, br-verdalia-pure",
+    "Request_Type": "New Envelope",
+    "Support_Envelope": {
+     "$ref": {
+      "flow": "PG Support Envelope",
+      "seedId": "env-ver-fy27h1"
+     }
+    },
+    "Principal_Name": "Verdalia Personal Care",
+    "Requested_Amount": 1000000,
+    "Proposed_Cap": 1000000,
+    "Requested_Period_Start": "2027-01-01",
+    "Requested_Period_End": "2027-06-30",
+    "Justification": "Fund in-store execution and price support for the half, with evidence per store"
+   },
+   "steps": [
+    {
+     "step": "Principal Approval",
+     "actor": "Principal",
+     "write": {
+      "Principal_Decided_On": "2026-09-08",
+      "Approved_Amount": 1000000
+     },
+     "action": "submit"
+    },
+    {
+     "step": "Activation",
+     "actor": "Commercial Finance",
+     "write": {},
+     "action": "submit"
+    },
+    {
+     "step": "Closed",
+     "terminal": true
+    }
+   ]
+  },
+  {
+   "seedId": "ER-2026-017",
+   "source": "envelopeRequests",
+   "key": {
+    "Request_Reference": "ER-2026-017"
+   },
+   "derivedFields": [
+    "Proposed_Cap"
+   ],
+   "target": {
+    "step": "Principal Approval",
+    "action": "stop",
+    "why": "awaiting the principal"
+   },
+   "start": {
+    "step": "Request",
+    "actor": "Commercial Finance",
+    "action": "submit"
+   },
+   "create": {
+    "Request_Title": "Halden FY27 H2 Support",
+    "Request_Reference": "ER-2026-017",
+    "Brand_Codes": "br-halden-chill, br-halden-spring",
+    "Request_Type": "New Envelope",
+    "Support_Envelope": {
+     "$ref": {
+      "flow": "PG Support Envelope",
+      "seedId": "env-er-2026-017"
+     }
+    },
+    "Principal_Name": "Halden Beverages",
+    "Requested_Amount": 2600000,
+    "Proposed_Cap": 2600000,
+    "Requested_Period_Start": "2027-07-01",
+    "Requested_Period_End": "2027-12-31",
+    "Justification": "Summer and back-to-school support across all three banners"
+   },
+   "steps": [
+    {
+     "step": "Principal Approval",
+     "actor": "Principal",
+     "write": {},
+     "action": "stop"
+    }
+   ]
+  },
+  {
+   "seedId": "ER-2026-018",
+   "source": "envelopeRequests",
+   "key": {
+    "Request_Reference": "ER-2026-018"
+   },
+   "derivedFields": [
+    "Proposed_Cap"
+   ],
+   "target": {
+    "step": "Request",
+    "action": "stop",
+    "why": "draft"
+   },
+   "start": {
+    "step": "Request",
+    "actor": "Commercial Finance",
+    "action": "stop"
+   },
+   "create": {
+    "Request_Title": "Orchardline FY26 H2 top-up",
+    "Request_Reference": "ER-2026-018",
+    "Brand_Codes": "br-orchard-crisps, br-orchard-bars",
+    "Request_Type": "Top-up",
+    "Support_Envelope": {
+     "$ref": {
+      "flow": "PG Support Envelope",
+      "seedId": "env-orc-fy26h2"
+     }
+    },
+    "Principal_Name": "Orchardline Snacks",
+    "Requested_Amount": 150000,
+    "Current_Cap": 1200000,
+    "Proposed_Cap": 1350000,
+    "Requested_Period_Start": "2026-07-01",
+    "Requested_Period_End": "2026-12-31",
+    "Justification": "Winter festival display at Dunefresh"
+   },
+   "steps": []
+  }
+ ]
+}

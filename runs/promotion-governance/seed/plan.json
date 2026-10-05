@@ -7,8 +7,8 @@
  },
  "mode": "dry-run (offline; no Kissflow call was made)",
  "totals": {
-  "flows": 34,
-  "rows": 5599,
+  "flows": 47,
+  "rows": 5833,
   "processItems": 48,
   "boardCards": 5,
   "validationErrors": 0,
@@ -17,57 +17,71 @@
  "order": [
   "1. PG Principal (form, 3)",
   "2. PG Category (form, 9)",
-  "3. PG Retail Partner (form, 3)",
-  "4. PG Mechanic (form, 8)",
-  "5. PG Seasonal Window (form, 14)",
-  "6. PG Policy (form, 23)",
-  "7. PG AI Settings (form, 10)",
-  "8. PG Brand (form, 6)",
-  "9. PG SKU (form, 24)",
-  "10. PG Authority Matrix (form, 7)",
-  "11. PG Person (form, 18)",
-  "12. PG Store (form, 28)",
-  "13. PG Trade Budget (form, 6)",
-  "14. PG Support Envelope (form, 7)",
-  "15. PG ERP Invoice (form, 936)",
-  "16. PG Sell-Out (form, 3744)",
-  "17. PG Envelope Request (process, 8)",
-  "18. PG Promotion (process, 24)",
-  "19. PG Promotion Line (form, 244)",
-  "20. PG Store Readiness (form, 42)",
-  "21. PG Store Visit (form, 86)",
-  "22. PG Evidence (form, 79)",
-  "23. PG Scorecard (form, 5)",
-  "24. PG Claim (process, 12)",
-  "25. PG Claim Document (form, 12)",
-  "26. PG Settlement (form, 14)",
-  "27. PG Claim Line (form, 26)",
-  "28. PG Match Result (form, 26)",
-  "29. PG Claim Pack (process, 4)",
-  "30. PG Agent Run (form, 37)",
-  "31. PG AI Output (form, 7)",
-  "32. PG Claim Pack Line (form, 4)",
-  "33. PG Dispute (case, 5)",
-  "34. PG Activity Log (form, 118)"
+  "3. PG Mechanic (form, 8)",
+  "4. PG Seasonal Window (form, 14)",
+  "5. PG Policy (form, 54)",
+  "6. PG AI Settings (form, 10)",
+  "7. PG Brand (form, 6)",
+  "8. PG SKU (form, 24)",
+  "9. PG Trade Budget (form, 6)",
+  "10. PG Support Envelope (form, 7)",
+  "11. PG Envelope Request (process, 8)",
+  "12. PG Legal Entity (form, 1)",
+  "13. PG Sales Unit (form, 3)",
+  "14. PG Retail Partner (form, 3)",
+  "15. PG Person (form, 25)",
+  "16. PG Store (form, 28)",
+  "17. PG ERP Invoice (form, 936)",
+  "18. PG Sell-Out (form, 3744)",
+  "19. PG Promotion (process, 24)",
+  "20. PG Promotion Line (form, 244)",
+  "21. PG Store Readiness (form, 42)",
+  "22. PG Store Visit (form, 86)",
+  "23. PG Evidence (form, 79)",
+  "24. PG Scorecard (form, 5)",
+  "25. PG Claim (process, 12)",
+  "26. PG Claim Document (form, 12)",
+  "27. PG Settlement (form, 14)",
+  "28. PG Claim Line (form, 26)",
+  "29. PG Match Result (form, 26)",
+  "30. PG Claim Pack (process, 4)",
+  "31. PG Agent Run (form, 37)",
+  "32. PG AI Output (form, 7)",
+  "33. PG Claim Pack Line (form, 4)",
+  "34. PG Dispute (case, 5)",
+  "35. PG Activity Log (form, 118)",
+  "36. PG Activity Type (form, 15)",
+  "37. PG Authority Matrix (form, 34)",
+  "38. PG Approver Directory (form, 21)",
+  "39. PG Delegation (form, 1)",
+  "40. PG Notification Rule (form, 22)",
+  "41. PG Notification Log (form, 0)",
+  "42. PG Stage Map (form, 63)",
+  "43. PG Tax Class (form, 4)",
+  "44. PG GL Account (form, 3)",
+  "45. PG Posting Rule (form, 26)",
+  "46. PG Principal Margin (form, 2)",
+  "47. PG Dispute Route (form, 8)"
  ],
  "counts": {
   "PG Principal": 3,
   "PG Category": 9,
-  "PG Retail Partner": 3,
   "PG Mechanic": 8,
   "PG Seasonal Window": 14,
-  "PG Policy": 23,
+  "PG Policy": 54,
   "PG AI Settings": 10,
   "PG Brand": 6,
   "PG SKU": 24,
-  "PG Authority Matrix": 7,
-  "PG Person": 18,
-  "PG Store": 28,
   "PG Trade Budget": 6,
   "PG Support Envelope": 7,
+  "PG Envelope Request": 8,
+  "PG Legal Entity": 1,
+  "PG Sales Unit": 3,
+  "PG Retail Partner": 3,
+  "PG Person": 25,
+  "PG Store": 28,
   "PG ERP Invoice": 936,
   "PG Sell-Out": 3744,
-  "PG Envelope Request": 8,
   "PG Promotion": 24,
   "PG Promotion Line": 244,
   "PG Store Readiness": 42,
@@ -84,7 +98,19 @@
   "PG AI Output": 7,
   "PG Claim Pack Line": 4,
   "PG Dispute": 5,
-  "PG Activity Log": 118
+  "PG Activity Log": 118,
+  "PG Activity Type": 15,
+  "PG Authority Matrix": 34,
+  "PG Approver Directory": 21,
+  "PG Delegation": 1,
+  "PG Notification Rule": 22,
+  "PG Notification Log": 0,
+  "PG Stage Map": 63,
+  "PG Tax Class": 4,
+  "PG GL Account": 3,
+  "PG Posting Rule": 26,
+  "PG Principal Margin": 2,
+  "PG Dispute Route": 8
  },
  "collections": {
   "principals": {
@@ -120,8 +146,8 @@
   "people": {
    "seeded": true,
    "flow": "PG Person",
-   "records": 18,
-   "rows": 18
+   "records": 25,
+   "rows": 25
   },
   "stores": {
    "seeded": true,
@@ -331,6 +357,96 @@
    "records": 118,
    "rows": 118
   },
+  "legalEntities": {
+   "seeded": true,
+   "flow": "PG Legal Entity",
+   "records": 1,
+   "rows": 1
+  },
+  "salesUnits": {
+   "seeded": true,
+   "flow": "PG Sales Unit",
+   "records": 3,
+   "rows": 3
+  },
+  "activityTypes": {
+   "seeded": true,
+   "flow": "PG Activity Type",
+   "records": 15,
+   "rows": 15
+  },
+  "approvalRules": {
+   "seeded": true,
+   "flow": "PG Authority Matrix",
+   "records": 27,
+   "rows": 27
+  },
+  "approverDirectory": {
+   "seeded": true,
+   "flow": "PG Approver Directory",
+   "records": 21,
+   "rows": 21
+  },
+  "delegations": {
+   "seeded": true,
+   "flow": "PG Delegation",
+   "records": 1,
+   "rows": 1
+  },
+  "notificationRules": {
+   "seeded": true,
+   "flow": "PG Notification Rule",
+   "records": 22,
+   "rows": 22
+  },
+  "notificationLog": {
+   "seeded": true,
+   "flow": "PG Notification Log",
+   "records": 0,
+   "rows": 0
+  },
+  "stageMap": {
+   "seeded": true,
+   "flow": "PG Stage Map",
+   "records": 63,
+   "rows": 63
+  },
+  "taxClasses": {
+   "seeded": true,
+   "flow": "PG Tax Class",
+   "records": 4,
+   "rows": 4
+  },
+  "glAccounts": {
+   "seeded": true,
+   "flow": "PG GL Account",
+   "records": 3,
+   "rows": 3
+  },
+  "postingRules": {
+   "seeded": true,
+   "flow": "PG Posting Rule",
+   "records": 26,
+   "rows": 26
+  },
+  "principalMargins": {
+   "seeded": true,
+   "flow": "PG Principal Margin",
+   "records": 2,
+   "rows": 2
+  },
+  "disputeRoutes": {
+   "seeded": true,
+   "flow": "PG Dispute Route",
+   "records": 8,
+   "rows": 8
+  },
+  "policySettings": {
+   "seeded": true,
+   "flow": "PG Policy",
+   "records": 31,
+   "rows": 31
+  },
   "aiConversations": {
    "seeded": false,
    "reason": "empty in the seed (0 records): copilot sessions are written at runtime by the Custom UI (PG AI Conversation stays empty until then)",
@@ -374,23 +490,6 @@
   },
   {
    "position": 3,
-   "flow": "PG Retail Partner",
-   "flowId": "PG_Retail_Partner_A00",
-   "family": "form",
-   "wave": 3,
-   "rows": 3,
-   "sources": [
-    "retailPartners"
-   ],
-   "file": "03-PG_Retail_Partner.json",
-   "requests": {
-    "preRead": 1,
-    "create": 1,
-    "readBack": 1
-   }
-  },
-  {
-   "position": 4,
    "flow": "PG Mechanic",
    "flowId": "PG_Mechanic_A00",
    "family": "form",
@@ -399,7 +498,7 @@
    "sources": [
     "mechanics"
    ],
-   "file": "04-PG_Mechanic.json",
+   "file": "03-PG_Mechanic.json",
    "requests": {
     "preRead": 1,
     "create": 1,
@@ -407,7 +506,7 @@
    }
   },
   {
-   "position": 5,
+   "position": 4,
    "flow": "PG Seasonal Window",
    "flowId": "PG_Seasonal_Window_A00",
    "family": "form",
@@ -416,33 +515,34 @@
    "sources": [
     "seasonalWindows"
    ],
-   "file": "05-PG_Seasonal_Window.json",
+   "file": "04-PG_Seasonal_Window.json",
    "requests": {
     "preRead": 1,
     "create": 1,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 5,
+   "flow": "PG Policy",
+   "flowId": "PG_Policy_A00",
+   "family": "form",
+   "wave": 3,
+   "rows": 54,
+   "sources": [
+    "policies",
+    "agentPolicies",
+    "policySettings"
+   ],
+   "file": "05-PG_Policy.json",
+   "requests": {
+    "preRead": 1,
+    "create": 2,
     "readBack": 1
    }
   },
   {
    "position": 6,
-   "flow": "PG Policy",
-   "flowId": "PG_Policy_A00",
-   "family": "form",
-   "wave": 3,
-   "rows": 23,
-   "sources": [
-    "policies",
-    "agentPolicies"
-   ],
-   "file": "06-PG_Policy.json",
-   "requests": {
-    "preRead": 1,
-    "create": 1,
-    "readBack": 1
-   }
-  },
-  {
-   "position": 7,
    "flow": "PG AI Settings",
    "flowId": "PG_AI_Settings_A00",
    "family": "form",
@@ -451,7 +551,7 @@
    "sources": [
     "aiSettings"
    ],
-   "file": "07-PG_AI_Settings.json",
+   "file": "06-PG_AI_Settings.json",
    "requests": {
     "preRead": 1,
     "create": 1,
@@ -459,7 +559,7 @@
    }
   },
   {
-   "position": 8,
+   "position": 7,
    "flow": "PG Brand",
    "flowId": "PG_Brand_A00",
    "family": "form",
@@ -468,7 +568,7 @@
    "sources": [
     "brands"
    ],
-   "file": "08-PG_Brand.json",
+   "file": "07-PG_Brand.json",
    "requests": {
     "preRead": 1,
     "create": 1,
@@ -476,7 +576,7 @@
    }
   },
   {
-   "position": 9,
+   "position": 8,
    "flow": "PG SKU",
    "flowId": "PG_SKU_A00",
    "family": "form",
@@ -485,7 +585,7 @@
    "sources": [
     "skus"
    ],
-   "file": "09-PG_SKU.json",
+   "file": "08-PG_SKU.json",
    "requests": {
     "preRead": 1,
     "create": 1,
@@ -493,58 +593,7 @@
    }
   },
   {
-   "position": 10,
-   "flow": "PG Authority Matrix",
-   "flowId": "PG_Authority_Matrix_A00",
-   "family": "form",
-   "wave": 4,
-   "rows": 7,
-   "sources": [
-    "authorityRules"
-   ],
-   "file": "10-PG_Authority_Matrix.json",
-   "requests": {
-    "preRead": 1,
-    "create": 1,
-    "readBack": 1
-   }
-  },
-  {
-   "position": 11,
-   "flow": "PG Person",
-   "flowId": "PG_Person_A00",
-   "family": "form",
-   "wave": 4,
-   "rows": 18,
-   "sources": [
-    "people"
-   ],
-   "file": "11-PG_Person.json",
-   "requests": {
-    "preRead": 1,
-    "create": 1,
-    "readBack": 1
-   }
-  },
-  {
-   "position": 12,
-   "flow": "PG Store",
-   "flowId": "PG_Store_A00",
-   "family": "form",
-   "wave": 4,
-   "rows": 28,
-   "sources": [
-    "stores"
-   ],
-   "file": "12-PG_Store.json",
-   "requests": {
-    "preRead": 1,
-    "create": 1,
-    "readBack": 1
-   }
-  },
-  {
-   "position": 13,
+   "position": 9,
    "flow": "PG Trade Budget",
    "flowId": "PG_Trade_Budget_A00",
    "family": "form",
@@ -553,7 +602,7 @@
    "sources": [
     "tradeBudgets"
    ],
-   "file": "13-PG_Trade_Budget.json",
+   "file": "09-PG_Trade_Budget.json",
    "requests": {
     "preRead": 1,
     "create": 1,
@@ -561,7 +610,7 @@
    }
   },
   {
-   "position": 14,
+   "position": 10,
    "flow": "PG Support Envelope",
    "flowId": "PG_Support_Envelope_A00",
    "family": "form",
@@ -571,7 +620,7 @@
     "supportEnvelopes",
     "requestedEnvelopes"
    ],
-   "file": "14-PG_Support_Envelope.json",
+   "file": "10-PG_Support_Envelope.json",
    "requests": {
     "preRead": 1,
     "create": 1,
@@ -579,41 +628,7 @@
    }
   },
   {
-   "position": 15,
-   "flow": "PG ERP Invoice",
-   "flowId": "PG_ERP_Invoice_A00",
-   "family": "form",
-   "wave": 5,
-   "rows": 936,
-   "sources": [
-    "erpInvoices"
-   ],
-   "file": "15-PG_ERP_Invoice.json",
-   "requests": {
-    "preRead": 5,
-    "create": 19,
-    "readBack": 5
-   }
-  },
-  {
-   "position": 16,
-   "flow": "PG Sell-Out",
-   "flowId": "PG_Sell_Out_A00",
-   "family": "form",
-   "wave": 5,
-   "rows": 3744,
-   "sources": [
-    "sellOut"
-   ],
-   "file": "16-PG_Sell_Out.json",
-   "requests": {
-    "preRead": 19,
-    "create": 75,
-    "readBack": 19
-   }
-  },
-  {
-   "position": 17,
+   "position": 11,
    "flow": "PG Envelope Request",
    "flowId": "PG_Envelope_Request_A00",
    "family": "process",
@@ -622,7 +637,7 @@
    "sources": [
     "envelopeRequests"
    ],
-   "file": "17-PG_Envelope_Request.json",
+   "file": "11-PG_Envelope_Request.json",
    "requests": {
     "preRead": 1,
     "create": 8,
@@ -634,7 +649,126 @@
    }
   },
   {
+   "position": 12,
+   "flow": "PG Legal Entity",
+   "flowId": "PG_Legal_Entity_A00",
+   "family": "form",
+   "wave": null,
+   "rows": 1,
+   "sources": [
+    "legalEntities"
+   ],
+   "file": "12-PG_Legal_Entity.json",
+   "requests": {
+    "preRead": 1,
+    "create": 1,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 13,
+   "flow": "PG Sales Unit",
+   "flowId": "PG_Sales_Unit_A00",
+   "family": "form",
+   "wave": null,
+   "rows": 3,
+   "sources": [
+    "salesUnits"
+   ],
+   "file": "13-PG_Sales_Unit.json",
+   "requests": {
+    "preRead": 1,
+    "create": 1,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 14,
+   "flow": "PG Retail Partner",
+   "flowId": "PG_Retail_Partner_A00",
+   "family": "form",
+   "wave": 3,
+   "rows": 3,
+   "sources": [
+    "retailPartners"
+   ],
+   "file": "14-PG_Retail_Partner.json",
+   "requests": {
+    "preRead": 1,
+    "create": 1,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 15,
+   "flow": "PG Person",
+   "flowId": "PG_Person_A00",
+   "family": "form",
+   "wave": 4,
+   "rows": 25,
+   "sources": [
+    "people"
+   ],
+   "file": "15-PG_Person.json",
+   "requests": {
+    "preRead": 1,
+    "create": 1,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 16,
+   "flow": "PG Store",
+   "flowId": "PG_Store_A00",
+   "family": "form",
+   "wave": 4,
+   "rows": 28,
+   "sources": [
+    "stores"
+   ],
+   "file": "16-PG_Store.json",
+   "requests": {
+    "preRead": 1,
+    "create": 1,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 17,
+   "flow": "PG ERP Invoice",
+   "flowId": "PG_ERP_Invoice_A00",
+   "family": "form",
+   "wave": 5,
+   "rows": 936,
+   "sources": [
+    "erpInvoices"
+   ],
+   "file": "17-PG_ERP_Invoice.json",
+   "requests": {
+    "preRead": 5,
+    "create": 19,
+    "readBack": 5
+   }
+  },
+  {
    "position": 18,
+   "flow": "PG Sell-Out",
+   "flowId": "PG_Sell_Out_A00",
+   "family": "form",
+   "wave": 5,
+   "rows": 3744,
+   "sources": [
+    "sellOut"
+   ],
+   "file": "18-PG_Sell_Out.json",
+   "requests": {
+    "preRead": 19,
+    "create": 75,
+    "readBack": 19
+   }
+  },
+  {
+   "position": 19,
    "flow": "PG Promotion",
    "flowId": "PG_Promotion_A00",
    "family": "process",
@@ -643,7 +777,7 @@
    "sources": [
     "promotions"
    ],
-   "file": "18-PG_Promotion.json",
+   "file": "19-PG_Promotion.json",
    "requests": {
     "preRead": 1,
     "create": 24,
@@ -655,7 +789,7 @@
    }
   },
   {
-   "position": 19,
+   "position": 20,
    "flow": "PG Promotion Line",
    "flowId": "PG_Promotion_Line_A00",
    "family": "form",
@@ -664,7 +798,7 @@
    "sources": [
     "promotionLines"
    ],
-   "file": "19-PG_Promotion_Line.json",
+   "file": "20-PG_Promotion_Line.json",
    "requests": {
     "preRead": 2,
     "create": 5,
@@ -672,7 +806,7 @@
    }
   },
   {
-   "position": 20,
+   "position": 21,
    "flow": "PG Store Readiness",
    "flowId": "PG_Store_Readiness_A00",
    "family": "form",
@@ -681,7 +815,7 @@
    "sources": [
     "storeReadiness"
    ],
-   "file": "20-PG_Store_Readiness.json",
+   "file": "21-PG_Store_Readiness.json",
    "requests": {
     "preRead": 1,
     "create": 1,
@@ -689,7 +823,7 @@
    }
   },
   {
-   "position": 21,
+   "position": 22,
    "flow": "PG Store Visit",
    "flowId": "PG_Store_Visit_A00",
    "family": "form",
@@ -698,24 +832,7 @@
    "sources": [
     "storeVisits"
    ],
-   "file": "21-PG_Store_Visit.json",
-   "requests": {
-    "preRead": 1,
-    "create": 2,
-    "readBack": 1
-   }
-  },
-  {
-   "position": 22,
-   "flow": "PG Evidence",
-   "flowId": "PG_Evidence_A00",
-   "family": "form",
-   "wave": 7,
-   "rows": 79,
-   "sources": [
-    "evidence"
-   ],
-   "file": "22-PG_Evidence.json",
+   "file": "22-PG_Store_Visit.json",
    "requests": {
     "preRead": 1,
     "create": 2,
@@ -724,6 +841,23 @@
   },
   {
    "position": 23,
+   "flow": "PG Evidence",
+   "flowId": "PG_Evidence_A00",
+   "family": "form",
+   "wave": 7,
+   "rows": 79,
+   "sources": [
+    "evidence"
+   ],
+   "file": "23-PG_Evidence.json",
+   "requests": {
+    "preRead": 1,
+    "create": 2,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 24,
    "flow": "PG Scorecard",
    "flowId": "PG_Scorecard_A00",
    "family": "form",
@@ -732,7 +866,7 @@
    "sources": [
     "scorecards"
    ],
-   "file": "23-PG_Scorecard.json",
+   "file": "24-PG_Scorecard.json",
    "requests": {
     "preRead": 1,
     "create": 1,
@@ -740,7 +874,7 @@
    }
   },
   {
-   "position": 24,
+   "position": 25,
    "flow": "PG Claim",
    "flowId": "PG_Claim_A00",
    "family": "process",
@@ -749,7 +883,7 @@
    "sources": [
     "claims"
    ],
-   "file": "24-PG_Claim.json",
+   "file": "25-PG_Claim.json",
    "requests": {
     "preRead": 1,
     "create": 12,
@@ -761,7 +895,7 @@
    }
   },
   {
-   "position": 25,
+   "position": 26,
    "flow": "PG Claim Document",
    "flowId": "PG_Claim_Document_A00",
    "family": "form",
@@ -770,24 +904,7 @@
    "sources": [
     "claimDocuments"
    ],
-   "file": "25-PG_Claim_Document.json",
-   "requests": {
-    "preRead": 1,
-    "create": 1,
-    "readBack": 1
-   }
-  },
-  {
-   "position": 26,
-   "flow": "PG Settlement",
-   "flowId": "PG_Settlement_A00",
-   "family": "form",
-   "wave": 8,
-   "rows": 14,
-   "sources": [
-    "settlements"
-   ],
-   "file": "26-PG_Settlement.json",
+   "file": "26-PG_Claim_Document.json",
    "requests": {
     "preRead": 1,
     "create": 1,
@@ -796,15 +913,15 @@
   },
   {
    "position": 27,
-   "flow": "PG Claim Line",
-   "flowId": "PG_Claim_Line_A00",
+   "flow": "PG Settlement",
+   "flowId": "PG_Settlement_A00",
    "family": "form",
    "wave": 8,
-   "rows": 26,
+   "rows": 14,
    "sources": [
-    "claimLines"
+    "settlements"
    ],
-   "file": "27-PG_Claim_Line.json",
+   "file": "27-PG_Settlement.json",
    "requests": {
     "preRead": 1,
     "create": 1,
@@ -813,15 +930,15 @@
   },
   {
    "position": 28,
-   "flow": "PG Match Result",
-   "flowId": "PG_Match_Result_A00",
+   "flow": "PG Claim Line",
+   "flowId": "PG_Claim_Line_A00",
    "family": "form",
    "wave": 8,
    "rows": 26,
    "sources": [
-    "matchResults"
+    "claimLines"
    ],
-   "file": "28-PG_Match_Result.json",
+   "file": "28-PG_Claim_Line.json",
    "requests": {
     "preRead": 1,
     "create": 1,
@@ -830,6 +947,23 @@
   },
   {
    "position": 29,
+   "flow": "PG Match Result",
+   "flowId": "PG_Match_Result_A00",
+   "family": "form",
+   "wave": 8,
+   "rows": 26,
+   "sources": [
+    "matchResults"
+   ],
+   "file": "29-PG_Match_Result.json",
+   "requests": {
+    "preRead": 1,
+    "create": 1,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 30,
    "flow": "PG Claim Pack",
    "flowId": "PG_Claim_Pack_A00",
    "family": "process",
@@ -838,7 +972,7 @@
    "sources": [
     "claimPacks"
    ],
-   "file": "29-PG_Claim_Pack.json",
+   "file": "30-PG_Claim_Pack.json",
    "requests": {
     "preRead": 1,
     "create": 4,
@@ -850,7 +984,7 @@
    }
   },
   {
-   "position": 30,
+   "position": 31,
    "flow": "PG Agent Run",
    "flowId": "PG_Agent_Run_A00",
    "family": "form",
@@ -859,24 +993,7 @@
    "sources": [
     "agentRuns"
    ],
-   "file": "30-PG_Agent_Run.json",
-   "requests": {
-    "preRead": 1,
-    "create": 1,
-    "readBack": 1
-   }
-  },
-  {
-   "position": 31,
-   "flow": "PG AI Output",
-   "flowId": "PG_AI_Output_A00",
-   "family": "form",
-   "wave": 3,
-   "rows": 7,
-   "sources": [
-    "aiOutputs"
-   ],
-   "file": "31-PG_AI_Output.json",
+   "file": "31-PG_Agent_Run.json",
    "requests": {
     "preRead": 1,
     "create": 1,
@@ -885,15 +1002,15 @@
   },
   {
    "position": 32,
-   "flow": "PG Claim Pack Line",
-   "flowId": "PG_Claim_Pack_Line_A00",
+   "flow": "PG AI Output",
+   "flowId": "PG_AI_Output_A00",
    "family": "form",
-   "wave": 9,
-   "rows": 4,
+   "wave": 3,
+   "rows": 7,
    "sources": [
-    "claimPackLines"
+    "aiOutputs"
    ],
-   "file": "32-PG_Claim_Pack_Line.json",
+   "file": "32-PG_AI_Output.json",
    "requests": {
     "preRead": 1,
     "create": 1,
@@ -902,6 +1019,23 @@
   },
   {
    "position": 33,
+   "flow": "PG Claim Pack Line",
+   "flowId": "PG_Claim_Pack_Line_A00",
+   "family": "form",
+   "wave": 9,
+   "rows": 4,
+   "sources": [
+    "claimPackLines"
+   ],
+   "file": "33-PG_Claim_Pack_Line.json",
+   "requests": {
+    "preRead": 1,
+    "create": 1,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 34,
    "flow": "PG Dispute",
    "flowId": "PG_Dispute_A00",
    "family": "case",
@@ -910,7 +1044,7 @@
    "sources": [
     "disputes"
    ],
-   "file": "33-PG_Dispute.json",
+   "file": "34-PG_Dispute.json",
    "requests": {
     "statusRead": 1,
     "create": 5,
@@ -954,7 +1088,7 @@
    ]
   },
   {
-   "position": 34,
+   "position": 35,
    "flow": "PG Activity Log",
    "flowId": "PG_Activity_Log_A00",
    "family": "form",
@@ -963,10 +1097,215 @@
    "sources": [
     "activity"
    ],
-   "file": "34-PG_Activity_Log.json",
+   "file": "35-PG_Activity_Log.json",
    "requests": {
     "preRead": 1,
     "create": 3,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 36,
+   "flow": "PG Activity Type",
+   "flowId": "PG_Activity_Type_A00",
+   "family": "form",
+   "wave": null,
+   "rows": 15,
+   "sources": [
+    "activityTypes"
+   ],
+   "file": "36-PG_Activity_Type.json",
+   "requests": {
+    "preRead": 1,
+    "create": 1,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 37,
+   "flow": "PG Authority Matrix",
+   "flowId": "PG_Authority_Matrix_A00",
+   "family": "form",
+   "wave": 4,
+   "rows": 34,
+   "sources": [
+    "authorityRules",
+    "approvalRules"
+   ],
+   "file": "37-PG_Authority_Matrix.json",
+   "requests": {
+    "preRead": 1,
+    "create": 1,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 38,
+   "flow": "PG Approver Directory",
+   "flowId": "PG_Approver_Directory_A00",
+   "family": "form",
+   "wave": null,
+   "rows": 21,
+   "sources": [
+    "approverDirectory"
+   ],
+   "file": "38-PG_Approver_Directory.json",
+   "requests": {
+    "preRead": 1,
+    "create": 1,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 39,
+   "flow": "PG Delegation",
+   "flowId": "PG_Delegation_A00",
+   "family": "form",
+   "wave": null,
+   "rows": 1,
+   "sources": [
+    "delegations"
+   ],
+   "file": "39-PG_Delegation.json",
+   "requests": {
+    "preRead": 1,
+    "create": 1,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 40,
+   "flow": "PG Notification Rule",
+   "flowId": "PG_Notification_Rule_A00",
+   "family": "form",
+   "wave": null,
+   "rows": 22,
+   "sources": [
+    "notificationRules"
+   ],
+   "file": "40-PG_Notification_Rule.json",
+   "requests": {
+    "preRead": 1,
+    "create": 1,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 41,
+   "flow": "PG Notification Log",
+   "flowId": "PG_Notification_Log_A00",
+   "family": "form",
+   "wave": null,
+   "rows": 0,
+   "sources": [
+    "notificationLog"
+   ],
+   "file": "41-PG_Notification_Log.json",
+   "requests": {
+    "preRead": 1,
+    "create": 0,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 42,
+   "flow": "PG Stage Map",
+   "flowId": "PG_Stage_Map_A00",
+   "family": "form",
+   "wave": null,
+   "rows": 63,
+   "sources": [
+    "stageMap"
+   ],
+   "file": "42-PG_Stage_Map.json",
+   "requests": {
+    "preRead": 1,
+    "create": 2,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 43,
+   "flow": "PG Tax Class",
+   "flowId": "PG_Tax_Class_A00",
+   "family": "form",
+   "wave": null,
+   "rows": 4,
+   "sources": [
+    "taxClasses"
+   ],
+   "file": "43-PG_Tax_Class.json",
+   "requests": {
+    "preRead": 1,
+    "create": 1,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 44,
+   "flow": "PG GL Account",
+   "flowId": "PG_GL_Account_A00",
+   "family": "form",
+   "wave": null,
+   "rows": 3,
+   "sources": [
+    "glAccounts"
+   ],
+   "file": "44-PG_GL_Account.json",
+   "requests": {
+    "preRead": 1,
+    "create": 1,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 45,
+   "flow": "PG Posting Rule",
+   "flowId": "PG_Posting_Rule_A00",
+   "family": "form",
+   "wave": null,
+   "rows": 26,
+   "sources": [
+    "postingRules"
+   ],
+   "file": "45-PG_Posting_Rule.json",
+   "requests": {
+    "preRead": 1,
+    "create": 1,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 46,
+   "flow": "PG Principal Margin",
+   "flowId": "PG_Principal_Margin_A00",
+   "family": "form",
+   "wave": null,
+   "rows": 2,
+   "sources": [
+    "principalMargins"
+   ],
+   "file": "46-PG_Principal_Margin.json",
+   "requests": {
+    "preRead": 1,
+    "create": 1,
+    "readBack": 1
+   }
+  },
+  {
+   "position": 47,
+   "flow": "PG Dispute Route",
+   "flowId": "PG_Dispute_Route_A00",
+   "family": "form",
+   "wave": null,
+   "rows": 8,
+   "sources": [
+    "disputeRoutes"
+   ],
+   "file": "47-PG_Dispute_Route.json",
+   "requests": {
+    "preRead": 1,
+    "create": 1,
     "readBack": 1
    }
   }
@@ -1983,16 +2322,16 @@
   ]
  },
  "requestEstimate": {
-  "preRead": 56,
-  "create": 182,
+  "preRead": 69,
+  "create": 196,
   "stepGet": 184,
   "stepUpdate": 178,
   "stepSubmit": 224,
   "stepReject": 1,
   "boardStatusRead": 1,
   "boardMove": 9,
-  "readBack": 105,
-  "total": 940,
-  "note": "Sequential calls at --gap 1500 ms ≈ 24 min of pacing. Dataform batches of 50; one GET per process hop (to read _current_context); board status ids read once per board; every flow read back once (dataform pages of 200). Excludes retries and Cloudflare cool-downs."
+  "readBack": 118,
+  "total": 980,
+  "note": "Sequential calls at --gap 1500 ms ≈ 25 min of pacing. Dataform batches of 50; one GET per process hop (to read _current_context); board status ids read once per board; every flow read back once (dataform pages of 200). Excludes retries and Cloudflare cool-downs."
  }
 }

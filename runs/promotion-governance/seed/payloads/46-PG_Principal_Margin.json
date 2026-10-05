@@ -1,0 +1,70 @@
+{
+ "flow": "PG Principal Margin",
+ "flowId": "PG_Principal_Margin_A00",
+ "flowIdNote": "expected engine id (slug + _A00); confirm from runs/current/apply-state/id-map.json after the live apply",
+ "family": "form",
+ "flowType": "Form",
+ "position": 46,
+ "wave": null,
+ "sources": [
+  "principalMargins"
+ ],
+ "key": [
+  "Margin_Label"
+ ],
+ "dependsOn": [
+  "PG Principal",
+  "PG Activity Type"
+ ],
+ "endpoints": {
+  "create": "POST /form/2/{acc}/PG_Principal_Margin_A00/batch?_application_id={app}",
+  "createBody": "array of rows, each with _is_created:true, at most 50 per call, calls sequential",
+  "readBack": "POST /form/2/{acc}/PG_Principal_Margin_A00/allitems/list?_application_id={app}&page_size=200&page_number={n}"
+ },
+ "count": 2,
+ "rows": [
+  {
+   "seedId": "pm-halden-promotion",
+   "source": "principalMargins",
+   "key": {
+    "Margin_Label": "pm-halden-promotion · Halden Beverages · Promotion"
+   },
+   "fields": {
+    "Margin_Label": "pm-halden-promotion · Halden Beverages · Promotion",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-halden"
+     }
+    },
+    "Activity_Class": "Promotion",
+    "Margin_Pct": 5,
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "pm-halden-off-shelf",
+   "source": "principalMargins",
+   "key": {
+    "Margin_Label": "pm-halden-off-shelf · Halden Beverages · Off-shelf displays"
+   },
+   "fields": {
+    "Margin_Label": "pm-halden-off-shelf · Halden Beverages · Off-shelf displays",
+    "Principal": {
+     "$ref": {
+      "flow": "PG Principal",
+      "seedId": "pr-halden"
+     }
+    },
+    "Activity_Type": {
+     "$ref": {
+      "flow": "PG Activity Type",
+      "seedId": "at-off-shelf"
+     }
+    },
+    "Margin_Pct": 10,
+    "Config_Status": "Active"
+   }
+  }
+ ]
+}

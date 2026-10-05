@@ -1,0 +1,227 @@
+{
+ "flow": "PG Scorecard",
+ "flowId": "PG_Scorecard_A00",
+ "flowIdNote": "expected engine id (slug + _A00); confirm from runs/current/apply-state/id-map.json after the live apply",
+ "family": "form",
+ "flowType": "Form",
+ "position": 24,
+ "wave": 7,
+ "sources": [
+  "scorecards"
+ ],
+ "key": [
+  "Scorecard_Title"
+ ],
+ "dependsOn": [
+  "PG Promotion",
+  "PG Mechanic"
+ ],
+ "endpoints": {
+  "create": "POST /form/2/{acc}/PG_Scorecard_A00/batch?_application_id={app}",
+  "createBody": "array of rows, each with _is_created:true, at most 50 per call, calls sequential",
+  "readBack": "POST /form/2/{acc}/PG_Scorecard_A00/allitems/list?_application_id={app}&page_size=200&page_number={n}"
+ },
+ "count": 5,
+ "rows": [
+  {
+   "seedId": "SC-PRM-2026-0131",
+   "source": "scorecards",
+   "key": {
+    "Scorecard_Title": "SC-PRM-2026-0131 · Spring Water Summer Stack"
+   },
+   "derivedFields": [
+    "Actual_Volume",
+    "Baseline_Volume",
+    "Incremental_Volume",
+    "Cannibalisation_Volume",
+    "Post_Promo_Dip_Volume",
+    "Baselined_Uplift_Pct",
+    "Trade_ROI",
+    "Evidence_Coverage_Pct"
+   ],
+   "constantFields": [
+    "Scorecard_Scope"
+   ],
+   "fields": {
+    "Scorecard_Title": "SC-PRM-2026-0131 · Spring Water Summer Stack",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0131"
+     }
+    },
+    "Scorecard_Scope": "Overall",
+    "Planned_Spend": 180000,
+    "Actual_Volume": 10492,
+    "Baseline_Volume": 8013.55,
+    "Incremental_Volume": 2478.45,
+    "Cannibalisation_Volume": 111.62,
+    "Post_Promo_Dip_Volume": 116.69,
+    "Baselined_Uplift_Pct": 30.93,
+    "Trade_ROI": -0.8408,
+    "Evidence_Coverage_Pct": 66.67,
+    "Reviewed_On": "2026-09-02"
+   }
+  },
+  {
+   "seedId": "SC-PRM-2026-0133",
+   "source": "scorecards",
+   "key": {
+    "Scorecard_Title": "SC-PRM-2026-0133 · Crisps Summer Snack Pack"
+   },
+   "derivedFields": [
+    "Actual_Volume",
+    "Baseline_Volume",
+    "Incremental_Volume",
+    "Cannibalisation_Volume",
+    "Post_Promo_Dip_Volume",
+    "Baselined_Uplift_Pct",
+    "Trade_ROI",
+    "Evidence_Coverage_Pct"
+   ],
+   "constantFields": [
+    "Scorecard_Scope"
+   ],
+   "fields": {
+    "Scorecard_Title": "SC-PRM-2026-0133 · Crisps Summer Snack Pack",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0133"
+     }
+    },
+    "Scorecard_Scope": "Overall",
+    "Planned_Spend": 240000,
+    "Actual_Volume": 39900,
+    "Baseline_Volume": 29277.44,
+    "Incremental_Volume": 10622.56,
+    "Cannibalisation_Volume": 250.21,
+    "Post_Promo_Dip_Volume": 509.54,
+    "Baselined_Uplift_Pct": 36.28,
+    "Trade_ROI": -0.6548,
+    "Evidence_Coverage_Pct": 92.86,
+    "Reviewed_On": "2026-08-22"
+   }
+  },
+  {
+   "seedId": "SC-PRM-2026-0135",
+   "source": "scorecards",
+   "key": {
+    "Scorecard_Title": "SC-PRM-2026-0135 · Summer Body Care"
+   },
+   "derivedFields": [
+    "Actual_Volume",
+    "Baseline_Volume",
+    "Incremental_Volume",
+    "Cannibalisation_Volume",
+    "Post_Promo_Dip_Volume",
+    "Baselined_Uplift_Pct",
+    "Trade_ROI",
+    "Evidence_Coverage_Pct"
+   ],
+   "constantFields": [
+    "Scorecard_Scope"
+   ],
+   "fields": {
+    "Scorecard_Title": "SC-PRM-2026-0135 · Summer Body Care",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0135"
+     }
+    },
+    "Scorecard_Scope": "Overall",
+    "Planned_Spend": 150000,
+    "Actual_Volume": 3600,
+    "Baseline_Volume": 2667.43,
+    "Incremental_Volume": 932.57,
+    "Cannibalisation_Volume": 43.29,
+    "Post_Promo_Dip_Volume": 54.75,
+    "Baselined_Uplift_Pct": 34.96,
+    "Trade_ROI": -0.7033,
+    "Evidence_Coverage_Pct": 55.56,
+    "Reviewed_On": "2026-09-06"
+   }
+  },
+  {
+   "seedId": "SC-PRM-2026-0137",
+   "source": "scorecards",
+   "key": {
+    "Scorecard_Title": "SC-PRM-2026-0137 · Summer Bars Sampling"
+   },
+   "derivedFields": [
+    "Actual_Volume",
+    "Baseline_Volume",
+    "Incremental_Volume",
+    "Cannibalisation_Volume",
+    "Post_Promo_Dip_Volume",
+    "Baselined_Uplift_Pct",
+    "Trade_ROI",
+    "Evidence_Coverage_Pct"
+   ],
+   "constantFields": [
+    "Scorecard_Scope"
+   ],
+   "fields": {
+    "Scorecard_Title": "SC-PRM-2026-0137 · Summer Bars Sampling",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0137"
+     }
+    },
+    "Scorecard_Scope": "Overall",
+    "Planned_Spend": 110000,
+    "Actual_Volume": 8750,
+    "Baseline_Volume": 6751.76,
+    "Incremental_Volume": 1998.24,
+    "Cannibalisation_Volume": 82.32,
+    "Post_Promo_Dip_Volume": 112.6,
+    "Baselined_Uplift_Pct": 29.6,
+    "Trade_ROI": -0.6231,
+    "Evidence_Coverage_Pct": 100
+   }
+  },
+  {
+   "seedId": "SC-PRM-2026-0142",
+   "source": "scorecards",
+   "key": {
+    "Scorecard_Title": "SC-PRM-2026-0142 · Summer Chill"
+   },
+   "derivedFields": [
+    "Actual_Volume",
+    "Baseline_Volume",
+    "Incremental_Volume",
+    "Cannibalisation_Volume",
+    "Post_Promo_Dip_Volume",
+    "Baselined_Uplift_Pct",
+    "Trade_ROI",
+    "Evidence_Coverage_Pct"
+   ],
+   "constantFields": [
+    "Scorecard_Scope"
+   ],
+   "fields": {
+    "Scorecard_Title": "SC-PRM-2026-0142 · Summer Chill",
+    "Promotion": {
+     "$ref": {
+      "flow": "PG Promotion",
+      "seedId": "PRM-2026-0142"
+     }
+    },
+    "Scorecard_Scope": "Overall",
+    "Planned_Spend": 420000,
+    "Actual_Volume": 43500,
+    "Baseline_Volume": 32477.47,
+    "Incremental_Volume": 11022.53,
+    "Cannibalisation_Volume": 2551.27,
+    "Post_Promo_Dip_Volume": 860.3,
+    "Baselined_Uplift_Pct": 33.94,
+    "Trade_ROI": -0.7265,
+    "Evidence_Coverage_Pct": 78.57,
+    "AI_Verdict_Narrative": "Provisional: the lift was real but uneven. Display stores beat price-off-only stores, the 1L range lost some volume to the promoted 1.5L range, and sales dipped for two weeks afterwards. Continue display at hypermarkets, reduce the price-off depth, start a bundle mechanic.",
+    "AI_Model": "gemini-3.8-flash"
+   }
+  }
+ ]
+}

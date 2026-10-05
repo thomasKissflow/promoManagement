@@ -757,6 +757,30 @@
    "field": "id",
    "read": true,
    "note": "kept in Setting_Notes"
+  },
+  {
+   "collection": "approverDirectory",
+   "field": "id",
+   "read": true,
+   "note": "derives from Directory_Key (CONFIG_ID_FROM_KEY.approverDirectory)"
+  },
+  {
+   "collection": "notificationRules",
+   "field": "id",
+   "read": true,
+   "note": "derives from Rule_Code (CONFIG_ID_FROM_KEY.notificationRules)"
+  },
+  {
+   "collection": "stageMap",
+   "field": "id",
+   "read": true,
+   "note": "derives from Stage_Code (CONFIG_ID_FROM_KEY.stageMap)"
+  },
+  {
+   "collection": "policySettings",
+   "field": "id",
+   "read": true,
+   "note": "derives from Policy_Key (CONFIG_ID_FROM_KEY.policySettings)"
   }
  ],
  "irFieldsNotMapped": [
@@ -794,7 +818,9 @@
    "unmappedRequired": [],
    "unmapped": [
     "Product_Range:Text",
-    "Pack_Size:Text"
+    "Pack_Size:Text",
+    "Is_Delisted:Boolean",
+    "Tax_Class:Text"
    ]
   },
   {
@@ -807,7 +833,9 @@
     "Claims_Contact_Email:Email",
     "Request_Over_Approval_Pct:Number",
     "Dispute_Rate_Pct:Number",
-    "Terms_Template:Textarea"
+    "Terms_Template:Textarea",
+    "Account_Level:Select",
+    "Parent_Chain:Reference"
    ]
   },
   {
@@ -845,14 +873,14 @@
   {
    "flow": "PG Authority Matrix",
    "seeded": true,
-   "rows": 7,
+   "rows": 34,
    "unmappedRequired": [],
    "unmapped": []
   },
   {
    "flow": "PG Policy",
    "seeded": true,
-   "rows": 23,
+   "rows": 54,
    "unmappedRequired": [],
    "unmapped": [
     "Text_Value:Text",
@@ -862,11 +890,10 @@
   {
    "flow": "PG Person",
    "seeded": true,
-   "rows": 18,
+   "rows": 25,
    "unmappedRequired": [],
    "unmapped": [
     "Person_Email:Email",
-    "Kissflow_User_Id:Text",
     "Phone:Text",
     "Preferred_Language:Select"
    ]
@@ -1265,6 +1292,97 @@
     "Last_Self_Test_At:DateTime",
     "Self_Test_Result:Select"
    ]
+  },
+  {
+   "flow": "PG Legal Entity",
+   "seeded": true,
+   "rows": 1,
+   "unmappedRequired": [],
+   "unmapped": []
+  },
+  {
+   "flow": "PG Sales Unit",
+   "seeded": true,
+   "rows": 3,
+   "unmappedRequired": [],
+   "unmapped": []
+  },
+  {
+   "flow": "PG Activity Type",
+   "seeded": true,
+   "rows": 15,
+   "unmappedRequired": [],
+   "unmapped": []
+  },
+  {
+   "flow": "PG Approver Directory",
+   "seeded": true,
+   "rows": 21,
+   "unmappedRequired": [],
+   "unmapped": []
+  },
+  {
+   "flow": "PG Delegation",
+   "seeded": true,
+   "rows": 1,
+   "unmappedRequired": [],
+   "unmapped": []
+  },
+  {
+   "flow": "PG Notification Rule",
+   "seeded": true,
+   "rows": 22,
+   "unmappedRequired": [],
+   "unmapped": []
+  },
+  {
+   "flow": "PG Notification Log",
+   "seeded": true,
+   "rows": 0,
+   "unmappedRequired": [],
+   "unmapped": []
+  },
+  {
+   "flow": "PG Stage Map",
+   "seeded": true,
+   "rows": 63,
+   "unmappedRequired": [],
+   "unmapped": []
+  },
+  {
+   "flow": "PG Tax Class",
+   "seeded": true,
+   "rows": 4,
+   "unmappedRequired": [],
+   "unmapped": []
+  },
+  {
+   "flow": "PG GL Account",
+   "seeded": true,
+   "rows": 3,
+   "unmappedRequired": [],
+   "unmapped": []
+  },
+  {
+   "flow": "PG Posting Rule",
+   "seeded": true,
+   "rows": 26,
+   "unmappedRequired": [],
+   "unmapped": []
+  },
+  {
+   "flow": "PG Principal Margin",
+   "seeded": true,
+   "rows": 2,
+   "unmappedRequired": [],
+   "unmapped": []
+  },
+  {
+   "flow": "PG Dispute Route",
+   "seeded": true,
+   "rows": 8,
+   "unmappedRequired": [],
+   "unmapped": []
   }
  ],
  "conventions": "tooling/kf/seed/mapping.mjs header"

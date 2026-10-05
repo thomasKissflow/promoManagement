@@ -34,6 +34,8 @@ export const date = (get) => ({ t: "date", get: at(get) });
 export const dt = (get) => ({ t: "dt", get: at(get) });
 export const bool = (get) => ({ t: "bool", get: at(get) });
 export const list = (listName, get, map, opt = {}) => ({ t: "list", list: listName, get: at(get), map, ...opt });
+// a Multiselect: an array of seed keys → the list items (Kissflow takes a string array); empty is blank (CONFIG-FLOWS.md)
+export const multi = (listName, get, map) => ({ t: "multi", list: listName, get: at(get), map });
 export const ref = (flow, get) => ({ t: "ref", flow, get: at(get) }); // get → the target's seed id
 export const kfid = (flow, get) => ({ t: "kfid", flow, get: at(get) }); // get → the target's seed id
 export const constant = (spec, value, why) => ({ ...spec, get: () => value, constant: why });
@@ -94,7 +96,56 @@ export const V = {
   runOutcome: { done: "Done", escalated: "Escalated", skipped: "Skipped" },
   trigger: { event: "Event", clock: "Clock", manual: "Run Now" },
   aiFeature: { claim_extraction_note: "F7 Claim Document Reader", match_explanation: "F8 Match Explanation", dispute_letter: "F9 Dispute Letter", approval_brief: "F4 Approval Brief", funds_risk_note: "F2 Funds Risk", forecast_narrative: "F1 Forecast", review_verdict: "F10 Review Verdict", next_cycle_rationale: "Agent Narrative", claim_pack_narrative: "Agent Narrative", photo_check_note: "F6 Shelf Photo Check", terms_text: "F5 Trade Terms", reallocation_note: "Agent Narrative" },
-  packLineStatus: { draft: "Included", submitted: "Included", confirmed: "Confirmed", paid: "Confirmed", disputed: "Disputed", withdrawn: "Excluded" }
+  packLineStatus: { draft: "Included", submitted: "Included", confirmed: "Confirmed", paid: "Confirmed", disputed: "Disputed", withdrawn: "Excluded" },
+  // Rebase T1.5: the principal's own claim pack cadence (PG Pack Cadence + "Both", T1.1) and every configuration value
+  // set, key → T1.1 list item. Copied exactly from the app's CONFIG_LABELS (app/src/domain/types/config.ts), which
+  // app/src/services/kissflow/vocab.ts serves as V.config; a change must be made in both (build-payloads checks every
+  // value against the IR list, and kf:check --replay reads the payloads back through the app's inverse map).
+  packCadence: { per_activity: "Per Promotion", monthly: "Monthly", both: "Both" },
+  config: {
+    configStatus: { active: "Active", retired: "Retired" },
+    unitType: { region: "Region", branch: "Branch", channel: "Channel" },
+    customerGroup: { modern_trade: "Modern Trade / Key Account", traditional_trade: "Traditional Trade", food_service: "Food Service", e_commerce: "E-Commerce" },
+    outletClass: { hypermarket: "Hypermarket", supermarket: "Supermarket", convenience: "Convenience", wholesale: "Wholesale" },
+    engagement: { portal: "Portal", offline: "Offline" },
+    checkpoint: { pre_plan: "Pre-plan", post_approval: "Post-approval", both: "Both" },
+    activityClass: { promotion: "Promotion", returns: "Returns" },
+    postingClass: { discount: "Discount", service: "Service" },
+    proofRule: { document: "Document", photo: "Photo", sell_out: "Sell-out", invoice: "Invoice" },
+    optionalStep: { customer_acceptance: "Customer acceptance", readiness: "Readiness", review: "Review" },
+    preset: { reference: "Reference", governed: "Governed", lean: "Lean", custom: "Custom" },
+    ruleProcess: { activity: "Activity", agreement: "Agreement", reapproval: "Re-approval", retro: "Retro" },
+    levelMode: { required: "Required", if_found: "If found", off: "Off" },
+    fundsMode: { required: "Required", off: "Off" },
+    principalMode: { if_cofunding_and_workspace: "If co-funding and workspace", if_workspace: "If workspace", always: "Always", off: "Off" },
+    workspace: { any: "Any", yes: "Yes", no: "No" },
+    position: { key_account_lead: "Key Account Lead", sales_manager: "Sales Manager", sales_unit_head: "Sales Unit Head", commercial_director: "Commercial Director", finance_reviewer: "Finance Reviewer", posting_approver: "Posting Approver", finance_controller: "Finance Controller" },
+    directoryScope: { all: "All", activity: "Activity", agreement: "Agreement", deduction: "Deduction" },
+    directoryRoleType: { primary: "Primary", escalation: "Escalation" },
+    directorySource: { manual: "Manual", import: "Import", reference_migration: "Reference migration" },
+    delegationKind: { cover: "Temporary cover", handover: "Handover" },
+    delegationStatus: { planned: "Planned", active: "Active", ended: "Ended", cancelled: "Cancelled" },
+    stageProcess: { activity: "Activity", agreement: "Agreement", rebate_settlement: "Rebate settlement", change_request: "Change request", deduction: "Deduction" },
+    spineStage: { request: "Request", routing: "Role assignment", approval: "Approval", principal: "Principal", approved: "Approved", execution: "Execution", finance: "Finance review", posting: "Posting", principal_acceptance: "Principal acceptance", review: "Review", completed: "Completed", cancelled: "Cancelled" },
+    cancelPhase: { pre_approval: "Pre-approval", post_approval: "Post-approval" },
+    openClosed: { open: "Open", closed: "Closed", cancelled: "Cancelled" },
+    taxKind: { standard: "Standard", zero: "Zero-rated", exempt: "Exempt", out_of_scope: "Out of scope" },
+    glComponent: { distributor_share: "Distributor share", margin_adjustment: "Margin adjustment", fund_draw: "Fund draw" },
+    postingRuleKind: { recovery: "Recovery", principal_tax: "Principal tax", customer_document: "Customer document" },
+    principalOrigin: { local: "Local", foreign: "Foreign" },
+    fundCheck: { na: "NA", yes: "Yes", no: "No" },
+    recoveryMethod: { debit_note: "Debit note", fund_draw: "Fund draw" },
+    notificationEvent: { submitted: "Submitted", level_pending: "Level pending", sent_back: "Sent back", escalated: "Escalated", principal_approval_needed: "Principal approval needed", activity_approved: "Activity approved", cancel_requested: "Cancel requested", cancellation_approved: "Cancellation approved", cancelled_during_campaign: "Cancelled during campaign", proof_due: "Proof due", finance_returned: "Finance returned", posted: "Posted", principal_comment: "Principal comment", principal_dispute: "Principal dispute", deduction_to_claim: "Deduction to claim", rebate_due: "Rebate due", agreement_activated: "Agreement activated", draft_retired: "Draft retired", bulk_import_completed: "Bulk import completed", delegation_changed: "Delegation changed", routing_blocked: "Routing blocked", routing_tampered: "Routing tampered" },
+    notificationChannel: { in_app: "In-app", email: "Email" },
+    notificationStatus: { queued: "Queued", sent: "Sent", read: "Read" },
+    disputeReason: { missing_evidence: "Missing Evidence", duplicate: "Duplicate Deduction", over_claim: "Over-claim vs Plan", rate_mismatch: "Rate Mismatch", quantity_mismatch: "Quantity Mismatch", price_mismatch: "Pricing Issue", outside_window: "Outside Window", not_in_plan: "Other" },
+    disputeCategory: { finance: "Finance-related", non_finance: "Non-finance", other: "Other" },
+    counterparty: { principal: "Principal", customer: "Retail Partner", both: "Both" },
+    routeTo: { finance: "Finance", initiator: "Initiator", level_3: "Level 3" },
+    personStatus: { active: "Active", inactive: "Inactive", left: "Left" },
+    contactRole: { trade: "Trade", marketing: "Marketing", finance: "Finance", claims: "Claims" },
+    policyGroup: { routing: "Routing", timers: "Timers", cancellation: "Cancellation", finance: "Finance", agreements: "Agreements", notifications: "Notifications", imports: "Imports" }
+  }
 };
 
 // RecordRef kinds → the IR flow that holds them (PG Record Type item, host flow for the soft key, host seed id).
@@ -138,6 +189,17 @@ const reached = (p, stage) => STAGE_ORDER.indexOf(p.stage) >= STAGE_ORDER.indexO
 const ymd = (iso) => (iso ? iso.slice(0, 10) : undefined);
 // the latest field update on a visit that raised an exception (StoreVisit.updates, 2E / Act 9)
 const lastIssue = (v) => [...(v.updates ?? [])].reverse().find((u) => u.issue)?.issue;
+// configuration helpers (the app's forward.ts `titled` / recipientLabel, verbatim)
+const C = V.config;
+const titled = (get) => (r, c) => `${r.id} · ${at(get)(r, c) ?? ""}`; // "<seed id> · <name>": the title carries the id first
+function recipientLabel(x) {
+  switch (x.kind) {
+    case "level_approvers": return typeof x.level === "number" ? `Level ${x.level} approvers` : `${x.level === "current" ? "Current" : "Previous"} level approvers`;
+    case "principal_contacts": return x.contactRole ? `Principal ${x.contactRole} contacts` : "Principal contacts";
+    case "role_queue": return `${x.role === "finance" ? "Finance" : "Claims"} queue`;
+    default: return String(x.kind).replace(/_/g, " ").replace(/^./, (ch) => ch.toUpperCase());
+  }
+}
 // GATE-13: a New Envelope request with no envelope yet gets a Requested PG Support Envelope row (requestedEnvelopes)
 function isRequestedNewEnvelope(r) { return r.kind === "new" && !r.envelopeId && (r.status === "pending" || r.status === "draft"); }
 function requestedEnvelopeId(r) { return `env-${r.id.toLowerCase()}`; } // decideRequest's id for the approved envelope
@@ -234,9 +296,17 @@ export const COLLECTIONS = {
       Principal_Code: text("id"),
       Market: text("market"),
       Trade_Contact_Name: text((r, c) => c.get("people", r.contactId)?.name),
-      Claim_Pack_Cadence: derived(list("PG Pack Cadence", (r, c) => c.all("supportEnvelopes").find((e) => e.principalId === r.id)?.reportingCadence, V.cadence), "the principal's envelopes' reportingCadence (all envelopes of a principal agree)"),
+      // the principal's own cadence once it has one (rebase §3.7, + Both); before that, its envelopes' (all agree)
+      Claim_Pack_Cadence: derived(list("PG Pack Cadence", (r, c) => (r.claimPackCadence !== undefined ? V.packCadence[r.claimPackCadence] : V.cadence[c.all("supportEnvelopes").find((e) => e.principalId === r.id)?.reportingCadence])), "the principal's claimPackCadence, else its envelopes' reportingCadence"),
       Reporting_Expectations: text("reportingExpectation"),
-      Is_Active: constant(bool(), true, "the seed has no inactive masters")
+      Is_Active: constant(bool(), true, "the seed has no inactive masters"),
+      // rebase T1.1 principal fields (posting, workspace, checkpoint)
+      Origin_Country: text("originCountry"),
+      Workspace_Access: bool("workspaceAccess"),
+      Supplier_Account: text("supplierAccount"),
+      Fund_Account: text("fundAccount"),
+      Tax_Applicable: bool("taxApplicable"),
+      Checkpoint: list("PG Principal Checkpoint", "checkpoint", V.config.checkpoint)
     }
   },
   categories: {
@@ -256,7 +326,9 @@ export const COLLECTIONS = {
       Brand_Code: text("id"),
       Principal: ref("PG Principal", "principalId"),
       Category: ref("PG Category", "categoryId"),
-      Is_Active: constant(bool(), true, "the seed has no inactive masters")
+      Is_Active: constant(bool(), true, "the seed has no inactive masters"),
+      Is_Delisted: bool("delisted"),
+      Tax_Class: text("taxClass")
     }
   },
   skus: {
@@ -271,7 +343,8 @@ export const COLLECTIONS = {
       Units_Per_Case: num("unitsPerCase"),
       Unit_Cost: aed("unitCost"),
       List_Price: aed("listPrice"),
-      Is_Active: constant(bool(), true, "the seed has no inactive masters")
+      Is_Active: constant(bool(), true, "the seed has no inactive masters"),
+      Tax_Class_By_Country: text((r) => (r.taxClassByCountry ? JSON.stringify(r.taxClassByCountry) : undefined)) // {"AE":"standard"} as JSON text
     },
     unmapped: { id: "business key is SKU_Code (the seed code); the seed id is internal only" }
   },
@@ -286,7 +359,16 @@ export const COLLECTIONS = {
       Claims_Contact_Name: text((r, c) => c.get("people", r.contactId)?.name),
       Store_Count: derived(num((r, c) => c.all("stores").filter((s) => s.partnerId === r.id).length), "count of the partner's seed stores"),
       Is_Active: constant(bool(), true, "the seed has no inactive masters"),
-      Retail_Group: text("group") // GATE-23
+      Retail_Group: text("group"), // GATE-23; the native column is hidden since T1.1 (P8), the field is still written
+      // Customer Account fields (rebase T1.1)
+      Legal_Entity: ref("PG Legal Entity", "legalEntityId"),
+      Sales_Unit: ref("PG Sales Unit", "salesUnitId"),
+      Customer_Group: list("PG Customer Group", "customerGroup", V.config.customerGroup),
+      Outlet_Class: list("PG Outlet Class", "outletClass", V.config.outletClass),
+      Chain_Code: text("chainCode"),
+      Settlement_Account: text("settlementAccount"),
+      Origin_Country: text("originCountry"),
+      Engagement_Mode: list("PG Engagement Mode", "engagement", V.config.engagement)
     }
   },
   people: {
@@ -301,7 +383,10 @@ export const COLLECTIONS = {
       Retail_Partner: ref("PG Retail Partner", (r) => (r.orgKind === "retail" ? r.orgId : undefined)),
       Authority_Level: list("PG Authority Level", (r) => (r.role === "approver" ? r.approverLevel : undefined), V.authorityLevel),
       Authority_Level_Code: num((r) => (r.role === "approver" ? r.approverLevel : undefined)),
-      Is_Active: constant(bool(), true, "the seed has no inactive people")
+      Is_Active: constant(bool(), true, "the seed has no inactive people"),
+      Person_Status: list("PG Person Status", "status", V.config.personStatus),
+      Contact_Role: list("PG Contact Role", "contactRole", V.config.contactRole),
+      Kissflow_User_Id: text("kissflowUserId")
     },
     unmapped: { id: "PG Person has no code field; the business key is Person_Name (unique, fictional); Kissflow_User_Id / Person_Email are filled when real test users exist" }
   },
@@ -1035,6 +1120,134 @@ export const COLLECTIONS = {
       Reason: text("note")
     },
     unmapped: { id: "kept in Log_Title" }
+  },
+  // ── the configuration layer (rebase T1.5; flows from T1.1, runs/promotion-governance/CONFIG-FLOWS.md) ─────────
+  // The same map as the app's writer (app/src/services/kissflow/forward.ts, "the configuration layer"), field for field,
+  // so a seeded row reads back through inverse.ts exactly as the app writes one. Titles lead with the seed id
+  // ("le-main · …", the record-flow convention) except where a code is the key and the id derives from it (directory
+  // key, rule code, stage code, policy key: CONFIG_ID_FROM_KEY in app/src/domain/types/config.ts).
+  legalEntities: {
+    flow: "PG Legal Entity", key: ["Entity_Name"],
+    fields: { Entity_Name: text(titled("name")), Entity_Code: text("code"), Country: text("country"), Currency_Code: text("currency"), Default_Tax_Class: text("defaultTaxClass"), Config_Status: list("PG Config Status", "status", C.configStatus) }
+  },
+  salesUnits: {
+    flow: "PG Sales Unit", key: ["Unit_Name"],
+    fields: { Unit_Name: text(titled("name")), Unit_Code: text("code"), Unit_Type: list("PG Unit Type", "unitType", C.unitType), Legal_Entity: ref("PG Legal Entity", "legalEntityId"), Config_Status: list("PG Config Status", "status", C.configStatus) }
+  },
+  activityTypes: {
+    flow: "PG Activity Type", key: ["Type_Name"],
+    fields: {
+      Type_Name: text(titled("name")), Type_Code: text("code"), Activity_Class: list("PG Activity Class", "activityClass", C.activityClass), Posting_Class: list("PG Posting Class", "postingClass", C.postingClass),
+      Proof_Rule: list("PG Proof Rule", "proofRule", C.proofRule), Optional_Steps: multi("PG Optional Step", "optionalSteps", C.optionalStep), Config_Status: list("PG Config Status", "status", C.configStatus), Type_Notes: text("notes")
+    }
+  },
+  // Approval rules share PG Authority Matrix with the legacy authority rules: a rule row is one with a Preset. The live
+  // flow keeps Rule_Name, Min_Amount and the hidden Required_Authority_Level required: no floor is written as 0 (read
+  // back as none) and the hidden level is always None.
+  approvalRules: {
+    flow: "PG Authority Matrix", key: ["Rule_Name"],
+    fields: {
+      Rule_Name: text(titled("name")), Min_Amount: aed((r) => r.amountMin ?? 0), Max_Amount: aed("amountMax"), Account_Tier: list("PG Account Tier", "accountTier", V.accountTier),
+      Required_Authority_Level: constant(list("PG Authority Level"), "None", "hidden since T1.1 (P8) and still required on the live field"), Rule_Order: num("order"), Rule_Notes: text("notes"),
+      Is_Active: bool((r) => r.status === "active"), Preset: list("PG Approval Preset", "preset", C.preset), Rule_Process: list("PG Rule Process", "process", C.ruleProcess),
+      Cofunding_Min: num("cofundingMin"), Cofunding_Max: num("cofundingMax"), Principal_Workspace: list("PG Workspace Condition", "principalWorkspace", C.workspace), Utilisation_Min: num("utilisationMin"),
+      Activity_Type: ref("PG Activity Type", "activityTypeId"), Customer_Group: list("PG Customer Group", "customerGroup", C.customerGroup),
+      L1_Mode: list("PG Level Mode", (r) => r.levelModes[0], C.levelMode), L2_Mode: list("PG Level Mode", (r) => r.levelModes[1], C.levelMode), L3_Mode: list("PG Level Mode", (r) => r.levelModes[2], C.levelMode),
+      L4_Mode: list("PG Level Mode", (r) => r.levelModes[3], C.levelMode), Funds_Mode: list("PG Funds Mode", "fundsMode", C.fundsMode), Principal_Mode: list("PG Principal Mode", "principalMode", C.principalMode),
+      Effective_From: date("effectiveFrom"), Effective_To: date("effectiveTo")
+    }
+  },
+  approverDirectory: {
+    flow: "PG Approver Directory", key: ["Directory_Key"],
+    fields: {
+      Directory_Key: text("key"), Process_Scope: list("PG Directory Scope", "processScope", C.directoryScope), Position: list("PG Position", "position", C.position), Role_Type: list("PG Directory Role Type", "roleType", C.directoryRoleType),
+      Person: ref("PG Person", "personId"), Legal_Entity: ref("PG Legal Entity", "legalEntityId"), Sales_Unit: ref("PG Sales Unit", "salesUnitId"), Principal: ref("PG Principal", "principalId"),
+      Customer_Group: list("PG Customer Group", "customerGroup", C.customerGroup), Outlet_Class: list("PG Outlet Class", "outletClass", C.outletClass), Customer_Chain: text("customerChain"),
+      Customer_Account: ref("PG Retail Partner", "customerAccountId"), Priority_Rank: num("priority"), Effective_From: date("effectiveFrom"), Effective_To: date("effectiveTo"),
+      Config_Status: list("PG Config Status", "status", C.configStatus), Source: list("PG Directory Source", "source", C.directorySource), Notes: text("notes")
+    },
+    unmapped: { id: "derives from Directory_Key (CONFIG_ID_FROM_KEY.approverDirectory)" }
+  },
+  delegations: {
+    flow: "PG Delegation", key: ["Delegation_Title"],
+    fields: {
+      Delegation_Title: text(titled((r, c) => `${c.get("people", r.fromPersonId)?.name ?? r.fromPersonId} → ${c.get("people", r.toPersonId)?.name ?? r.toPersonId}`)), From_Person: ref("PG Person", "fromPersonId"),
+      To_Person: ref("PG Person", "toPersonId"), Kind: list("PG Delegation Kind", "kind", C.delegationKind), Position_Filter: list("PG Position", "position", C.position), Sales_Unit_Filter: ref("PG Sales Unit", "salesUnitId"),
+      Start_Date: date("startDate"), End_Date: date("endDate"), Reassign_Open_Tasks: bool("reassignOpenTasks"), Delegation_Status: list("PG Delegation Status", "status", C.delegationStatus),
+      Applied_On: date("appliedOn"), Reverted_On: date("revertedOn"), Log_JSON: text((r) => (r.log.length > 0 ? JSON.stringify(r.log) : undefined))
+    }
+  },
+  notificationRules: {
+    flow: "PG Notification Rule", key: ["Rule_Code"],
+    fields: {
+      Rule_Code: text("code"), Event: list("PG Notification Event", "event", C.notificationEvent), Recipients_JSON: text((r) => JSON.stringify(r.recipients)), Recipients_Summary: text((r) => r.recipients.map(recipientLabel).join(", ")),
+      Channel: list("PG Notification Channel", "channel", C.notificationChannel), Subject_EN: text("subjectEn"), Body_EN: text("bodyEn"), Subject_AR: text("subjectAr"), Body_AR: text("bodyAr"), Days_Offset: num("daysOffset"), Is_Active: bool("active")
+    },
+    unmapped: { id: "derives from Rule_Code (CONFIG_ID_FROM_KEY.notificationRules)" }
+  },
+  notificationLog: {
+    flow: "PG Notification Log", key: ["Log_Subject"],
+    fields: {
+      Log_Subject: text(titled("subject")), Notification_Rule: ref("PG Notification Rule", "ruleId"), Event: list("PG Notification Event", "event", C.notificationEvent), Recipient_Person: ref("PG Person", "recipientPersonId"),
+      Recipient_Label: text("recipientLabel"), Channel: list("PG Notification Channel", "channel", C.notificationChannel), Body: text("body"), Record_Flow: text((r) => r.record.flow), Record_Id: text((r) => r.record.id), Sent_At: dt("at"),
+      Delivery_Status: list("PG Notification Status", "status", C.notificationStatus)
+    }
+  },
+  stageMap: {
+    flow: "PG Stage Map", key: ["Stage_Code"],
+    fields: {
+      Stage_Code: text("stageCode"), Stage_Process: list("PG Stage Process", "process", C.stageProcess), Native_Step_Id: text("nativeStepId"), Native_Step_Name: text("nativeStepName"), Stage_Label: text("label"),
+      Spine_Stage: list("PG Spine Stage", "spineStage", C.spineStage), Approval_Level: num("approvalLevel"), Position: list("PG Position", "position", C.position), Overdue_Twin_Of: text("overdueTwinOf"), ERP_Status: text("erpStatus"),
+      ERP_SendBack_Status: text("erpSendBackStatus"), ERP_Cancel_Status: text("erpCancelStatus"), Cancel_Phase: list("PG Cancel Phase", "cancelPhase", C.cancelPhase), Open_Closed: list("PG Open Closed", "openClosed", C.openClosed),
+      Sort_Order: num("sortOrder"), Config_Status: list("PG Config Status", "status", C.configStatus)
+    },
+    unmapped: { id: "derives from Stage_Code (CONFIG_ID_FROM_KEY.stageMap)" }
+  },
+  taxClasses: {
+    flow: "PG Tax Class", key: ["Tax_Class_Name"],
+    fields: { Tax_Class_Name: text(titled("name")), Class_Code: text("classCode"), Country: text("country"), Tax_Kind: list("PG Tax Kind", "kind", C.taxKind), Rate_Pct: num("ratePct"), Tax_Code: text("taxCode"), Config_Status: list("PG Config Status", "status", C.configStatus) }
+  },
+  glAccounts: {
+    flow: "PG GL Account", key: ["GL_Name"],
+    fields: {
+      GL_Name: text(titled("name")), Component: list("PG GL Component", "component", C.glComponent), Account_No: text("account"), Document_Type: text("documentType"), Posting_Key: text("postingKey"), Tax_Code: text("taxCode"),
+      Config_Status: list("PG Config Status", "status", C.configStatus)
+    }
+  },
+  postingRules: {
+    flow: "PG Posting Rule", key: ["Rule_Label"],
+    fields: {
+      Rule_Label: text(titled((r) => [C.postingRuleKind[r.kind], r.principalOrigin && C.principalOrigin[r.principalOrigin], r.postingClass && C.postingClass[r.postingClass], r.fundCheck && `fund ${C.fundCheck[r.fundCheck]}`, r.entityCountry ?? r.customerCountry].filter(Boolean).join(" · "))),
+      Rule_Kind: list("PG Posting Rule Kind", "kind", C.postingRuleKind), Principal_Origin: list("PG Principal Origin", "principalOrigin", C.principalOrigin), Posting_Class: list("PG Posting Class", "postingClass", C.postingClass),
+      Fund_Check: list("PG Fund Check", "fundCheck", C.fundCheck), Entity_Country: text("entityCountry"), Customer_Country: text("customerCountry"), Recovery_Method: list("PG Recovery Method", "method", C.recoveryMethod),
+      Document_Type: text("documentType"), Posting_Key: text("postingKey"), Debit_Note_Required: bool("debitNoteRequired"), Tax_Code: text("taxCode"), Tax_Calculated: bool("taxCalculated"),
+      Config_Status: list("PG Config Status", "status", C.configStatus), Rule_Notes: text("notes")
+    }
+  },
+  principalMargins: {
+    flow: "PG Principal Margin", key: ["Margin_Label"],
+    fields: {
+      Margin_Label: text(titled((r, c) => `${c.get("principals", r.principalId)?.name ?? r.principalId} · ${r.activityTypeId ? (c.get("activityTypes", r.activityTypeId)?.name ?? r.activityTypeId) : C.activityClass[r.activityClass]}`)),
+      Principal: ref("PG Principal", "principalId"), Activity_Class: list("PG Activity Class", "activityClass", C.activityClass), Activity_Type: ref("PG Activity Type", "activityTypeId"), Margin_Pct: num("marginPct"),
+      Config_Status: list("PG Config Status", "status", C.configStatus)
+    }
+  },
+  disputeRoutes: {
+    flow: "PG Dispute Route", key: ["Route_Name"],
+    fields: {
+      Route_Name: text(titled("label")), Reason: list("PG Dispute Reason", "reason", C.disputeReason), Dispute_Category: list("PG Dispute Category", "category", C.disputeCategory), Counterparty: list("PG Counterparty", "counterparty", C.counterparty),
+      Route_To: list("PG Dispute Route Target", "routeTo", C.routeTo), Requires_Extra_Approval: bool("requiresExtraApproval"), SLA_Days: num("slaDays"), Is_Active: bool("active")
+    }
+  },
+  // Policy keys share PG Policy with the tolerance and agent rows; the value is JSON (its type varies by key), with the
+  // number copied to Numeric_Value for Kissflow's own views.
+  policySettings: {
+    flow: "PG Policy", key: ["Policy_Key"],
+    fields: {
+      Policy_Name: text("label"), Policy_Key: text("key"), Value_JSON: text((r) => JSON.stringify(r.value)), Numeric_Value: num((r) => (typeof r.value === "number" ? r.value : undefined)), Value_Unit: text("unit"),
+      Policy_Group: list("PG Policy Group", "group", C.policyGroup), Is_Assumption: bool("assumption"), Is_Locked: bool("locked"), Policy_Description: text("note")
+    },
+    unmapped: { id: "derives from Policy_Key (CONFIG_ID_FROM_KEY.policySettings)" }
   },
   aiConversations: { notSeeded: "empty in the seed (0 records): copilot sessions are written at runtime by the Custom UI (PG AI Conversation stays empty until then)" }
 };

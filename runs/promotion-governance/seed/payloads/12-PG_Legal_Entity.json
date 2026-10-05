@@ -1,0 +1,39 @@
+{
+ "flow": "PG Legal Entity",
+ "flowId": "PG_Legal_Entity_A00",
+ "flowIdNote": "expected engine id (slug + _A00); confirm from runs/current/apply-state/id-map.json after the live apply",
+ "family": "form",
+ "flowType": "Form",
+ "position": 12,
+ "wave": null,
+ "sources": [
+  "legalEntities"
+ ],
+ "key": [
+  "Entity_Name"
+ ],
+ "dependsOn": [],
+ "endpoints": {
+  "create": "POST /form/2/{acc}/PG_Legal_Entity_A00/batch?_application_id={app}",
+  "createBody": "array of rows, each with _is_created:true, at most 50 per call, calls sequential",
+  "readBack": "POST /form/2/{acc}/PG_Legal_Entity_A00/allitems/list?_application_id={app}&page_size=200&page_number={n}"
+ },
+ "count": 1,
+ "rows": [
+  {
+   "seedId": "le-main",
+   "source": "legalEntities",
+   "key": {
+    "Entity_Name": "le-main · Crescent Bay Distribution"
+   },
+   "fields": {
+    "Entity_Name": "le-main · Crescent Bay Distribution",
+    "Entity_Code": "LE-01",
+    "Country": "AE",
+    "Currency_Code": "AED",
+    "Default_Tax_Class": "standard",
+    "Config_Status": "Active"
+   }
+  }
+ ]
+}

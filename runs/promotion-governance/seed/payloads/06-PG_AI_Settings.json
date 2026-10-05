@@ -1,0 +1,154 @@
+{
+ "flow": "PG AI Settings",
+ "flowId": "PG_AI_Settings_A00",
+ "flowIdNote": "expected engine id (slug + _A00); confirm from runs/current/apply-state/id-map.json after the live apply",
+ "family": "form",
+ "flowType": "Form",
+ "position": 6,
+ "wave": 3,
+ "sources": [
+  "aiSettings"
+ ],
+ "key": [
+  "Setting_Key"
+ ],
+ "dependsOn": [],
+ "endpoints": {
+  "create": "POST /form/2/{acc}/PG_AI_Settings_A00/batch?_application_id={app}",
+  "createBody": "array of rows, each with _is_created:true, at most 50 per call, calls sequential",
+  "readBack": "POST /form/2/{acc}/PG_AI_Settings_A00/allitems/list?_application_id={app}&page_size=200&page_number={n}"
+ },
+ "count": 10,
+ "rows": [
+  {
+   "seedId": "ai-settings#1",
+   "source": "aiSettings",
+   "key": {
+    "Setting_Key": "model"
+   },
+   "fields": {
+    "Setting_Name": "Model",
+    "Setting_Key": "model",
+    "Setting_Value": "gemini-3.8-flash",
+    "Setting_Notes": "Seed record ai-settings."
+   }
+  },
+  {
+   "seedId": "ai-settings#2",
+   "source": "aiSettings",
+   "key": {
+    "Setting_Key": "live_model"
+   },
+   "fields": {
+    "Setting_Name": "Live (voice) model",
+    "Setting_Key": "live_model",
+    "Setting_Value": "gemini-3.8-live",
+    "Setting_Notes": "Seed record ai-settings."
+   }
+  },
+  {
+   "seedId": "ai-settings#3",
+   "source": "aiSettings",
+   "key": {
+    "Setting_Key": "key_status"
+   },
+   "fields": {
+    "Setting_Name": "Gemini key status",
+    "Setting_Key": "key_status",
+    "Setting_Value": "not_configured",
+    "Setting_Notes": "Seed record ai-settings."
+   }
+  },
+  {
+   "seedId": "ai-settings#4",
+   "source": "aiSettings",
+   "key": {
+    "Setting_Key": "daily_call_cap"
+   },
+   "fields": {
+    "Setting_Name": "Daily call cap",
+    "Setting_Key": "daily_call_cap",
+    "Numeric_Value": 400,
+    "Setting_Notes": "Seed record ai-settings."
+   }
+  },
+  {
+   "seedId": "ai-settings#5",
+   "source": "aiSettings",
+   "key": {
+    "Setting_Key": "feature.forecast"
+   },
+   "fields": {
+    "Setting_Name": "Feature: forecast",
+    "Setting_Key": "feature.forecast",
+    "Is_Enabled": true,
+    "Setting_Notes": "Seed record ai-settings."
+   }
+  },
+  {
+   "seedId": "ai-settings#6",
+   "source": "aiSettings",
+   "key": {
+    "Setting_Key": "feature.photoCheck"
+   },
+   "fields": {
+    "Setting_Name": "Feature: photoCheck",
+    "Setting_Key": "feature.photoCheck",
+    "Is_Enabled": true,
+    "Setting_Notes": "Seed record ai-settings."
+   }
+  },
+  {
+   "seedId": "ai-settings#7",
+   "source": "aiSettings",
+   "key": {
+    "Setting_Key": "feature.claimReader"
+   },
+   "fields": {
+    "Setting_Name": "Feature: claimReader",
+    "Setting_Key": "feature.claimReader",
+    "Is_Enabled": true,
+    "Setting_Notes": "Seed record ai-settings."
+   }
+  },
+  {
+   "seedId": "ai-settings#8",
+   "source": "aiSettings",
+   "key": {
+    "Setting_Key": "feature.disputeDrafter"
+   },
+   "fields": {
+    "Setting_Name": "Feature: disputeDrafter",
+    "Setting_Key": "feature.disputeDrafter",
+    "Is_Enabled": true,
+    "Setting_Notes": "Seed record ai-settings."
+   }
+  },
+  {
+   "seedId": "ai-settings#9",
+   "source": "aiSettings",
+   "key": {
+    "Setting_Key": "feature.copilot"
+   },
+   "fields": {
+    "Setting_Name": "Feature: copilot",
+    "Setting_Key": "feature.copilot",
+    "Is_Enabled": true,
+    "Setting_Notes": "Seed record ai-settings."
+   }
+  },
+  {
+   "seedId": "ai-settings#10",
+   "source": "aiSettings",
+   "key": {
+    "Setting_Key": "feature.voice"
+   },
+   "fields": {
+    "Setting_Name": "Feature: voice",
+    "Setting_Key": "feature.voice",
+    "Is_Enabled": true,
+    "Setting_Notes": "Seed record ai-settings."
+   }
+  }
+ ]
+}

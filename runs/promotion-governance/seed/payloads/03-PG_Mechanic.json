@@ -1,0 +1,184 @@
+{
+ "flow": "PG Mechanic",
+ "flowId": "PG_Mechanic_A00",
+ "flowIdNote": "expected engine id (slug + _A00); confirm from runs/current/apply-state/id-map.json after the live apply",
+ "family": "form",
+ "flowType": "Form",
+ "position": 3,
+ "wave": 3,
+ "sources": [
+  "mechanics"
+ ],
+ "key": [
+  "Mechanic_Code"
+ ],
+ "dependsOn": [],
+ "endpoints": {
+  "create": "POST /form/2/{acc}/PG_Mechanic_A00/batch?_application_id={app}",
+  "createBody": "array of rows, each with _is_created:true, at most 50 per call, calls sequential",
+  "readBack": "POST /form/2/{acc}/PG_Mechanic_A00/allitems/list?_application_id={app}&page_size=200&page_number={n}"
+ },
+ "count": 8,
+ "rows": [
+  {
+   "seedId": "mech-price-off",
+   "source": "mechanics",
+   "key": {
+    "Mechanic_Code": "mech-price-off"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Mechanic_Name": "Price-off",
+    "Mechanic_Code": "mech-price-off",
+    "Claim_Calc_Rule": "Units x Discount per Unit",
+    "Claim_Calc_Description": "Cases sold in the claim period × agreed discount per case (qty unit: cases; proof: sell_out)",
+    "Tolerance_Pct": 2,
+    "Requires_Photo_Evidence": false,
+    "Is_Active": true,
+    "Short_Name": "Price-off"
+   }
+  },
+  {
+   "seedId": "mech-foc",
+   "source": "mechanics",
+   "key": {
+    "Mechanic_Code": "mech-foc"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Mechanic_Name": "Free goods (FOC)",
+    "Mechanic_Code": "mech-foc",
+    "Claim_Calc_Rule": "Free Units x Unit Cost",
+    "Claim_Calc_Description": "Free cases given × unit cost per case (qty unit: free cases; proof: erp_invoice)",
+    "Tolerance_Pct": 2,
+    "Requires_Photo_Evidence": false,
+    "Is_Active": true,
+    "Short_Name": "Free goods"
+   }
+  },
+  {
+   "seedId": "mech-qps",
+   "source": "mechanics",
+   "key": {
+    "Mechanic_Code": "mech-qps"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Mechanic_Name": "Volume rebate (QPS)",
+    "Mechanic_Code": "mech-qps",
+    "Claim_Calc_Rule": "Units above Threshold x Rate",
+    "Claim_Calc_Description": "Cases bought above the agreed threshold × rebate per case (qty unit: cases; proof: erp_invoice)",
+    "Tolerance_Pct": 2,
+    "Requires_Photo_Evidence": false,
+    "Is_Active": true,
+    "Short_Name": "Volume rebate"
+   }
+  },
+  {
+   "seedId": "mech-display",
+   "source": "mechanics",
+   "key": {
+    "Mechanic_Code": "mech-display"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Mechanic_Name": "Display support",
+    "Mechanic_Code": "mech-display",
+    "Claim_Calc_Rule": "Fee x Stores x Weeks",
+    "Claim_Calc_Description": "Display fee per store-week × verified stores × weeks (qty unit: store-weeks; proof: photo)",
+    "Tolerance_Pct": 0,
+    "Requires_Photo_Evidence": true,
+    "Is_Active": true,
+    "Short_Name": "Display"
+   }
+  },
+  {
+   "seedId": "mech-listing",
+   "source": "mechanics",
+   "key": {
+    "Mechanic_Code": "mech-listing"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Mechanic_Name": "Listing fee",
+    "Mechanic_Code": "mech-listing",
+    "Claim_Calc_Rule": "Fixed Fee per SKU per Store",
+    "Claim_Calc_Description": "Fixed fee per SKU per store listed (qty unit: SKU-stores; proof: photo)",
+    "Tolerance_Pct": 0,
+    "Requires_Photo_Evidence": true,
+    "Is_Active": true,
+    "Short_Name": "Listing"
+   }
+  },
+  {
+   "seedId": "mech-flyer",
+   "source": "mechanics",
+   "key": {
+    "Mechanic_Code": "mech-flyer"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Mechanic_Name": "Flyer / leaflet",
+    "Mechanic_Code": "mech-flyer",
+    "Claim_Calc_Rule": "Fixed Fee",
+    "Claim_Calc_Description": "Fixed fee per flyer insertion (qty unit: insertions; proof: document)",
+    "Tolerance_Pct": 0,
+    "Requires_Photo_Evidence": false,
+    "Is_Active": true,
+    "Short_Name": "Flyer"
+   }
+  },
+  {
+   "seedId": "mech-sampling",
+   "source": "mechanics",
+   "key": {
+    "Mechanic_Code": "mech-sampling"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Mechanic_Name": "Sampling",
+    "Mechanic_Code": "mech-sampling",
+    "Claim_Calc_Rule": "Sessions x Cost",
+    "Claim_Calc_Description": "Sampling sessions held × cost per session (qty unit: sessions; proof: photo)",
+    "Tolerance_Pct": 5,
+    "Requires_Photo_Evidence": true,
+    "Is_Active": true,
+    "Short_Name": "Sampling"
+   }
+  },
+  {
+   "seedId": "mech-loyalty",
+   "source": "mechanics",
+   "key": {
+    "Mechanic_Code": "mech-loyalty"
+   },
+   "constantFields": [
+    "Is_Active"
+   ],
+   "fields": {
+    "Mechanic_Name": "Loyalty co-op",
+    "Mechanic_Code": "mech-loyalty",
+    "Claim_Calc_Rule": "Spend x Co-op Rate",
+    "Claim_Calc_Description": "Loyalty member spend on promoted SKUs × co-op rate (qty unit: AED of member spend; proof: document)",
+    "Tolerance_Pct": 3,
+    "Requires_Photo_Evidence": false,
+    "Is_Active": true,
+    "Short_Name": "Loyalty"
+   }
+  }
+ ]
+}

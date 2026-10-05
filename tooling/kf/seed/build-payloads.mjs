@@ -68,7 +68,7 @@ const ctx = {
 // ── evaluate the map ────────────────────────────────────────────────────────────────────────────────────────
 const TYPE_OK = {
   text: ["Text", "Textarea", "Email"], num: ["Number", "Currency"], pct: ["Number"], date: ["Date"], dt: ["DateTime"],
-  bool: ["Boolean", "Checkbox"], list: ["Select"], ref: ["Reference"], kfid: ["Text", "Textarea"]
+  bool: ["Boolean", "Checkbox"], list: ["Select"], multi: ["Multiselect"], ref: ["Reference"], kfid: ["Text", "Textarea"]
 };
 const flows = new Map(); // flow name → { name, sources, key, rows, spec }
 const collectionPlan = {};
@@ -87,7 +87,7 @@ for (const [coll, spec] of Object.entries(M.COLLECTIONS)) {
     if (!f) { issue("error", "field.unknown", where, `field id ${fid} does not exist on ${spec.flow}`); continue; }
     if (!TYPE_OK[fs.t]?.includes(f.type)) issue("error", "field.type", where, `transform "${fs.t}" is not compatible with IR type ${f.type}`);
     if (f.formula || ["SequenceNumber", "Attachment", "Image"].includes(f.type)) issue("error", "field.readonly", where, `${fid} is ${f.formula ? "a formula" : f.type}: never written`);
-    if (fs.t === "list" && f.referredList !== fs.list) issue("error", "field.type", where, `mapped to list "${fs.list}" but the IR field uses "${f.referredList}"`);
+    if ((fs.t === "list" || fs.t === "multi") && f.referredList !== fs.list) issue("error", "field.type", where, `mapped to list "${fs.list}" but the IR field uses "${f.referredList}"`);
     if (fs.t === "ref" && f.ref !== fs.flow) issue("error", "field.type", where, `mapped to reference flow "${fs.flow}" but the IR field references "${f.ref}"`);
   }
   let entry = flows.get(spec.flow);
@@ -134,6 +134,18 @@ function transform(fs, raw, x, where) {
       if (v === undefined) { issue("error", "list.nomap", where, `seed value "${raw}" has no item in ${fs.list}`, { seedValue: raw, list: fs.list }); return undefined; }
       if (!LISTS.get(fs.list)?.has(v)) { issue("error", "list.value", where, `"${v}" is not an item of ${fs.list}`, { value: v, list: fs.list }); return undefined; }
       return v;
+    }
+    case "multi": { // an array of seed keys → list items; an empty array is blank
+      if (raw === null || raw === undefined) return undefined;
+      if (!Array.isArray(raw)) { issue("error", "list.nomap", where, `Multiselect seed value is not an array: ${JSON.stringify(raw)}`, { list: fs.list }); return undefined; }
+      const out = [];
+      for (const k of raw) {
+        const v = fs.map ? fs.map[k] : k;
+        if (v === undefined) { issue("error", "list.nomap", where, `seed value "${k}" has no item in ${fs.list}`, { seedValue: k, list: fs.list }); continue; }
+        if (!LISTS.get(fs.list)?.has(v)) { issue("error", "list.value", where, `"${v}" is not an item of ${fs.list}`, { value: v, list: fs.list }); continue; }
+        out.push(v);
+      }
+      return out.length ? out : undefined;
     }
     case "ref": {
       if (raw === null || raw === undefined) return undefined;
@@ -309,6 +321,7 @@ function rangeOf(fid) {
   if (/^Latitude$/.test(fid)) return [22, 27, "UAE latitude"];
   if (/^Longitude$/.test(fid)) return [51, 57, "UAE longitude"];
   if (/Confidence|^Confidence_Score$/.test(fid)) return [0, 1, "confidence 0..1"];
+  if (/^Days_Offset$/.test(fid)) return [-365, 365, "signed day offset (a reminder before the date is negative)"];
   if (/Uplift|ROI|Variance|Delta/.test(fid)) return [-1000, 1000, "signed ratio / percentage"];
   if (/_Pct$/.test(fid)) return [0, 100, "percentage points"];
   if (/^Authority_Required$|Authority_Step_Required|^Escalated$/.test(fid)) return [0, 1, "0/1 routing flag"];

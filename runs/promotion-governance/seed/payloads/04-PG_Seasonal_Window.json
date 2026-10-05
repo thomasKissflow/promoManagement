@@ -1,0 +1,290 @@
+{
+ "flow": "PG Seasonal Window",
+ "flowId": "PG_Seasonal_Window_A00",
+ "flowIdNote": "expected engine id (slug + _A00); confirm from runs/current/apply-state/id-map.json after the live apply",
+ "family": "form",
+ "flowType": "Form",
+ "position": 4,
+ "wave": 3,
+ "sources": [
+  "seasonalWindows"
+ ],
+ "key": [
+  "Window_Code"
+ ],
+ "dependsOn": [],
+ "endpoints": {
+  "create": "POST /form/2/{acc}/PG_Seasonal_Window_A00/batch?_application_id={app}",
+  "createBody": "array of rows, each with _is_created:true, at most 50 per call, calls sequential",
+  "readBack": "POST /form/2/{acc}/PG_Seasonal_Window_A00/allitems/list?_application_id={app}&page_size=200&page_number={n}"
+ },
+ "count": 14,
+ "rows": [
+  {
+   "seedId": "sw-bts-2025",
+   "source": "seasonalWindows",
+   "key": {
+    "Window_Code": "sw-bts-2025"
+   },
+   "constantFields": [
+    "Date_Source"
+   ],
+   "fields": {
+    "Window_Name": "Back to school 2025",
+    "Window_Code": "sw-bts-2025",
+    "Window_Start": "2025-08-18",
+    "Window_End": "2025-09-14",
+    "Window_Year": 2025,
+    "Date_Source": "Manual",
+    "Dates_Estimated": false
+   }
+  },
+  {
+   "seedId": "sw-national-day-2025",
+   "source": "seasonalWindows",
+   "key": {
+    "Window_Code": "sw-national-day-2025"
+   },
+   "constantFields": [
+    "Date_Source"
+   ],
+   "fields": {
+    "Window_Name": "UAE National Day 2025",
+    "Window_Code": "sw-national-day-2025",
+    "Window_Start": "2025-12-02",
+    "Window_End": "2025-12-03",
+    "Window_Year": 2025,
+    "Date_Source": "Manual",
+    "Dates_Estimated": false
+   }
+  },
+  {
+   "seedId": "sw-festival-2025",
+   "source": "seasonalWindows",
+   "key": {
+    "Window_Code": "sw-festival-2025"
+   },
+   "constantFields": [
+    "Date_Source"
+   ],
+   "fields": {
+    "Window_Name": "Winter shopping festival 2025",
+    "Window_Code": "sw-festival-2025",
+    "Window_Start": "2025-12-15",
+    "Window_End": "2026-01-29",
+    "Window_Year": 2025,
+    "Date_Source": "Manual",
+    "Dates_Estimated": true
+   }
+  },
+  {
+   "seedId": "sw-ramadan-2026",
+   "source": "seasonalWindows",
+   "key": {
+    "Window_Code": "sw-ramadan-2026"
+   },
+   "constantFields": [
+    "Date_Source"
+   ],
+   "fields": {
+    "Window_Name": "Ramadan 2026",
+    "Window_Code": "sw-ramadan-2026",
+    "Window_Start": "2026-02-18",
+    "Window_End": "2026-03-19",
+    "Window_Year": 2026,
+    "Date_Source": "Manual",
+    "Dates_Estimated": true
+   }
+  },
+  {
+   "seedId": "sw-eid-fitr-2026",
+   "source": "seasonalWindows",
+   "key": {
+    "Window_Code": "sw-eid-fitr-2026"
+   },
+   "constantFields": [
+    "Date_Source"
+   ],
+   "fields": {
+    "Window_Name": "Eid al-Fitr 2026",
+    "Window_Code": "sw-eid-fitr-2026",
+    "Window_Start": "2026-03-20",
+    "Window_End": "2026-03-22",
+    "Window_Year": 2026,
+    "Date_Source": "Manual",
+    "Dates_Estimated": true
+   }
+  },
+  {
+   "seedId": "sw-eid-adha-2026",
+   "source": "seasonalWindows",
+   "key": {
+    "Window_Code": "sw-eid-adha-2026"
+   },
+   "constantFields": [
+    "Date_Source"
+   ],
+   "fields": {
+    "Window_Name": "Eid al-Adha 2026",
+    "Window_Code": "sw-eid-adha-2026",
+    "Window_Start": "2026-05-26",
+    "Window_End": "2026-05-29",
+    "Window_Year": 2026,
+    "Date_Source": "Manual",
+    "Dates_Estimated": true
+   }
+  },
+  {
+   "seedId": "sw-summer-2026",
+   "source": "seasonalWindows",
+   "key": {
+    "Window_Code": "sw-summer-2026"
+   },
+   "constantFields": [
+    "Date_Source"
+   ],
+   "fields": {
+    "Window_Name": "Summer 2026",
+    "Window_Code": "sw-summer-2026",
+    "Window_Start": "2026-07-01",
+    "Window_End": "2026-08-31",
+    "Window_Year": 2026,
+    "Date_Source": "Manual",
+    "Dates_Estimated": false
+   }
+  },
+  {
+   "seedId": "sw-bts-2026",
+   "source": "seasonalWindows",
+   "key": {
+    "Window_Code": "sw-bts-2026"
+   },
+   "constantFields": [
+    "Date_Source"
+   ],
+   "fields": {
+    "Window_Name": "Back to school 2026",
+    "Window_Code": "sw-bts-2026",
+    "Window_Start": "2026-08-17",
+    "Window_End": "2026-09-13",
+    "Window_Year": 2026,
+    "Date_Source": "Manual",
+    "Dates_Estimated": false
+   }
+  },
+  {
+   "seedId": "sw-national-day-2026",
+   "source": "seasonalWindows",
+   "key": {
+    "Window_Code": "sw-national-day-2026"
+   },
+   "constantFields": [
+    "Date_Source"
+   ],
+   "fields": {
+    "Window_Name": "UAE National Day 2026",
+    "Window_Code": "sw-national-day-2026",
+    "Window_Start": "2026-12-02",
+    "Window_End": "2026-12-03",
+    "Window_Year": 2026,
+    "Date_Source": "Manual",
+    "Dates_Estimated": false
+   }
+  },
+  {
+   "seedId": "sw-festival-2026",
+   "source": "seasonalWindows",
+   "key": {
+    "Window_Code": "sw-festival-2026"
+   },
+   "constantFields": [
+    "Date_Source"
+   ],
+   "fields": {
+    "Window_Name": "Winter shopping festival 2026",
+    "Window_Code": "sw-festival-2026",
+    "Window_Start": "2026-12-15",
+    "Window_End": "2027-01-29",
+    "Window_Year": 2026,
+    "Date_Source": "Manual",
+    "Dates_Estimated": true
+   }
+  },
+  {
+   "seedId": "sw-ramadan-2027",
+   "source": "seasonalWindows",
+   "key": {
+    "Window_Code": "sw-ramadan-2027"
+   },
+   "constantFields": [
+    "Date_Source"
+   ],
+   "fields": {
+    "Window_Name": "Ramadan 2027 (approx.)",
+    "Window_Code": "sw-ramadan-2027",
+    "Window_Start": "2027-02-08",
+    "Window_End": "2027-03-09",
+    "Window_Year": 2027,
+    "Date_Source": "Manual",
+    "Dates_Estimated": true
+   }
+  },
+  {
+   "seedId": "sw-eid-fitr-2027",
+   "source": "seasonalWindows",
+   "key": {
+    "Window_Code": "sw-eid-fitr-2027"
+   },
+   "constantFields": [
+    "Date_Source"
+   ],
+   "fields": {
+    "Window_Name": "Eid al-Fitr 2027 (approx.)",
+    "Window_Code": "sw-eid-fitr-2027",
+    "Window_Start": "2027-03-10",
+    "Window_End": "2027-03-12",
+    "Window_Year": 2027,
+    "Date_Source": "Manual",
+    "Dates_Estimated": true
+   }
+  },
+  {
+   "seedId": "sw-summer-2027",
+   "source": "seasonalWindows",
+   "key": {
+    "Window_Code": "sw-summer-2027"
+   },
+   "constantFields": [
+    "Date_Source"
+   ],
+   "fields": {
+    "Window_Name": "Summer 2027",
+    "Window_Code": "sw-summer-2027",
+    "Window_Start": "2027-07-01",
+    "Window_End": "2027-08-31",
+    "Window_Year": 2027,
+    "Date_Source": "Manual",
+    "Dates_Estimated": false
+   }
+  },
+  {
+   "seedId": "sw-bts-2027",
+   "source": "seasonalWindows",
+   "key": {
+    "Window_Code": "sw-bts-2027"
+   },
+   "constantFields": [
+    "Date_Source"
+   ],
+   "fields": {
+    "Window_Name": "Back to school 2027",
+    "Window_Code": "sw-bts-2027",
+    "Window_Start": "2027-08-16",
+    "Window_End": "2027-09-12",
+    "Window_Year": 2027,
+    "Date_Source": "Manual",
+    "Dates_Estimated": false
+   }
+  }
+ ]
+}

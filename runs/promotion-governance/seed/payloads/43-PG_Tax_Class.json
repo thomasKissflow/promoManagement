@@ -1,0 +1,88 @@
+{
+ "flow": "PG Tax Class",
+ "flowId": "PG_Tax_Class_A00",
+ "flowIdNote": "expected engine id (slug + _A00); confirm from runs/current/apply-state/id-map.json after the live apply",
+ "family": "form",
+ "flowType": "Form",
+ "position": 43,
+ "wave": null,
+ "sources": [
+  "taxClasses"
+ ],
+ "key": [
+  "Tax_Class_Name"
+ ],
+ "dependsOn": [],
+ "endpoints": {
+  "create": "POST /form/2/{acc}/PG_Tax_Class_A00/batch?_application_id={app}",
+  "createBody": "array of rows, each with _is_created:true, at most 50 per call, calls sequential",
+  "readBack": "POST /form/2/{acc}/PG_Tax_Class_A00/allitems/list?_application_id={app}&page_size=200&page_number={n}"
+ },
+ "count": 4,
+ "rows": [
+  {
+   "seedId": "tx-ae-standard",
+   "source": "taxClasses",
+   "key": {
+    "Tax_Class_Name": "tx-ae-standard · Standard rate"
+   },
+   "fields": {
+    "Tax_Class_Name": "tx-ae-standard · Standard rate",
+    "Class_Code": "standard",
+    "Country": "AE",
+    "Tax_Kind": "Standard",
+    "Rate_Pct": 5,
+    "Tax_Code": "TX-STD",
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "tx-ae-zero",
+   "source": "taxClasses",
+   "key": {
+    "Tax_Class_Name": "tx-ae-zero · Zero-rated"
+   },
+   "fields": {
+    "Tax_Class_Name": "tx-ae-zero · Zero-rated",
+    "Class_Code": "zero",
+    "Country": "AE",
+    "Tax_Kind": "Zero-rated",
+    "Rate_Pct": 0,
+    "Tax_Code": "TX-ZERO",
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "tx-ae-exempt",
+   "source": "taxClasses",
+   "key": {
+    "Tax_Class_Name": "tx-ae-exempt · Exempt"
+   },
+   "fields": {
+    "Tax_Class_Name": "tx-ae-exempt · Exempt",
+    "Class_Code": "exempt",
+    "Country": "AE",
+    "Tax_Kind": "Exempt",
+    "Rate_Pct": 0,
+    "Tax_Code": "TX-EXEMPT",
+    "Config_Status": "Active"
+   }
+  },
+  {
+   "seedId": "tx-ae-out-of-scope",
+   "source": "taxClasses",
+   "key": {
+    "Tax_Class_Name": "tx-ae-out-of-scope · Out of scope"
+   },
+   "fields": {
+    "Tax_Class_Name": "tx-ae-out-of-scope · Out of scope",
+    "Class_Code": "out_of_scope",
+    "Country": "AE",
+    "Tax_Kind": "Out of scope",
+    "Rate_Pct": 0,
+    "Tax_Code": "TX-NONE",
+    "Config_Status": "Active"
+   }
+  }
+ ]
+}
