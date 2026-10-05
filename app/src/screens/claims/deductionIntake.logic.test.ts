@@ -17,7 +17,8 @@ describe("deduction intake from every channel (D36, D65)", () => {
       ["Statement deduction", "SQ-ST-3320", 18_000, false, false], ["Portal claim", "PC-PG-3001", 51_800, false, false], ["Email (simulated)", "DF-CLM-0640", 48_300, true, false],
       ["WhatsApp (simulated)", "SQ-DN-3330", 9_600, true, false], ["Manual", "PG-MAN-0007", 33_600, false, false]
     ]);
-    expect(o.map((x) => x.reader)).toEqual(["Claim Intake (AI + rules) reads it", "Claim Intake (AI + rules) reads it in your session", "Claim Intake (AI + rules) reads it", "Claim Intake (AI + rules) reads it", "You type it in: no AI reads it"]);
+    const sim = "Simulated read: the sample's lines are filled in (no model call) and Claim Intake's rules check them";
+    expect(o.map((x) => x.reader)).toEqual([sim, `${sim}, in your session`, sim, sim, "You type it in: no AI reads it"]);
     expect(o[1].uploadedBy).toBe("Faisal Qureshi");
   });
   it("keeps the portal claim exactly the one seed slice S3 describes (PC-PG-3001, AED 51,800, Back to School Hair Care)", () => {
@@ -25,7 +26,9 @@ describe("deduction intake from every channel (D36, D65)", () => {
     const input = intakeInputOf(INTAKE_SAMPLES[1], "ps-mariam");
     const { id: _i, claimId: _c, lineNo: _n, promotionId: _p, acceptedAmount: _a, disputedAmount: _d, recoveredAmount: _r, writtenOffAmount: _wo, match, ...line } = seeded.lines[0];
     expect(input.lines).toEqual([{ ...line, brandId: match?.brandId }]);
-    expect([input.documentNumber, input.statementAmount, input.partnerId, input.principalId, input.uploadedBy, input.intakeConfidence]).toEqual([seeded.claim.id, 51_800, seeded.claim.partnerId, seeded.claim.principalId, { kind: "human", personId: "ps-faisal" }, 0.97]);
+    expect([input.documentNumber, input.statementAmount, input.partnerId, input.principalId, input.uploadedBy, input.intakeConfidence]).toEqual([seeded.claim.id, 51_800, seeded.claim.partnerId, seeded.claim.principalId, { kind: "human", personId: "ps-faisal" }, null]);
+    // No model reads the sample: no AI source and no invented confidence (ui-3, F7).
+    expect(input.intakeSource).toBe("manual");
   });
   it("reads each into a deduction at Intake, and the matching engine finds what each sample says it will", async () => {
     const s = svc();

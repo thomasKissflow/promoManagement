@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { TradeActivity } from "@/domain/types";
 import { act2, freshServices, mariam, SC } from "../shared/flows.testkit";
-import { editsFrom, formOf, proofDue, proofList, proofRecordView, recheckWith } from "./proof.logic";
+import { armReturnGate, editsFrom, formOf, proofDue, proofList, proofRecordView, recheckWith } from "./proof.logic";
 
 const ME = "ps-rania";
 const AT = "2026-09-24T09:00:00+04:00";
@@ -92,5 +92,17 @@ describe("the initiator's rework arms", () => {
     expect(held.issues[0]).toMatch(/AED 1,000 claimed has no proof attached\.$/);
     const ok = recheckWith(w, w.promotions.find((p) => p.id === p0.id) as TradeActivity, "ACT.FIN_PROOF", [{ ...edits[0], proofRef: "photo-al-barsha.jpg" }]);
     expect(ok.ready).toBe(true);
+  });
+});
+
+describe("armReturnGate (ui-7): the arm returns only on a re-check that ran and passed", () => {
+  const ran = (decisions: Array<{ arm: string; ready: boolean; issues: string[] }>) => ({ report: { status: "ran" as const, summary: "Checked 1 line." }, decisions });
+  it("passes on a ready decision for this arm", () => {
+    expect(armReturnGate(ran([{ arm: "ACT.FIN_PROOF", ready: true, issues: [] }]), "ACT.FIN_PROOF", "Proof rework")).toEqual({ ok: true });
+  });
+  it("holds on a failing decision, on no decision, and on a stopped run", () => {
+    expect(armReturnGate(ran([{ arm: "ACT.FIN_PROOF", ready: false, issues: ["DSP-2026-031 is still open."] }]), "ACT.FIN_PROOF", "Proof rework")).toEqual({ ok: false, issues: ["DSP-2026-031 is still open."] });
+    expect(armReturnGate(ran([]), "ACT.FIN_PROOF", "Proof rework")).toEqual({ ok: false, issues: ["The Exception Queue Worker gave no decision on the Proof rework: it stays open."] });
+    expect(armReturnGate({ report: { status: "failed", summary: "Stopped: network" }, decisions: [] }, "ACT.FIN_MD", "Master data")).toEqual({ ok: false, issues: ["Stopped: network"] });
   });
 });

@@ -1,6 +1,7 @@
-// "Read a new deduction" (rebase T3.4, design v2 §2.7 Intake, D36): one waiting document per channel. Claim Intake (AI +
-// rules) reads a statement, the Retail Partner's portal claim (in the analyst's session), an email or a WhatsApp message
-// (both simulated); a paper claim is typed by hand and carries no AI label (F7). Each lands at Intake; matching is next.
+// "Read a new deduction" (rebase T3.4, design v2 §2.7 Intake, D36): one waiting document per channel. No model reads these
+// fictional samples, so a statement, the Retail Partner's portal claim (in the analyst's session), an email or a WhatsApp
+// message is a simulated read (the lines filled in, Claim Intake's rules check them), labelled so; a paper claim is typed
+// by hand (F7). Each lands at Intake; matching is next.
 import { useId, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { FileInput } from "lucide-react";
@@ -67,7 +68,7 @@ export function DeductionIntake() {
             </p>
             <p className="text-muted">{o.sample.expect} Fictional sample document.</p>
             <p className="flex flex-wrap items-center gap-2 text-xs text-muted">
-              {o.sample.channel === "manual" ? <StatusChip>Typed by hand</StatusChip> : <AgentChip name="Claim Intake" kind="ai+rules" />}
+              {o.sample.channel === "manual" ? <StatusChip>Typed by hand</StatusChip> : <><StatusChip>Simulated read</StatusChip><AgentChip name="Claim Intake" kind="rules" /></>}
               {o.reader}
             </p>
           </div>
@@ -77,7 +78,7 @@ export function DeductionIntake() {
               <span className="text-sm text-muted">Read already</span>
             ) : (
               <Button variant="primary" icon={<FileInput aria-hidden />} loading={read.pending || typed.pending} onClick={go}>
-                {o.sample.channel === "manual" ? `Record ${o.sample.documentNumber} by hand` : `Read ${o.sample.documentNumber} with Claim Intake`}
+                {o.sample.channel === "manual" ? `Record ${o.sample.documentNumber} by hand` : `Read ${o.sample.documentNumber} (simulated)`}
               </Button>
             )}
           </div>

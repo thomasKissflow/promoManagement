@@ -102,6 +102,9 @@ describe("the reader and the hand-off, said honestly", () => {
     expect([readByLabel({ intakeSource: "manual", intakeConfidence: null }), readByLabel({ intakeSource: "kissflow_native", intakeConfidence: 0.9 }), readByLabel({ intakeSource: "ai", intakeConfidence: null })]).toEqual([
       { label: "Typed by hand", ai: false }, { label: "Read by Kissflow's own document reader (rules)", ai: false }, { label: "Read by Claim Intake (AI + rules)", ai: true }
     ]);
+    // A sample deduction read in the demo (no model call) says so and carries no AI chip (ui-3).
+    expect(readByLabel({ intakeSource: "manual", intakeConfidence: null, deduction: { channel: "portal_claim" } })).toEqual({ label: "Simulated read: the sample's lines filled in, no model call", ai: false });
+    expect(readByLabel({ intakeSource: "manual", intakeConfidence: null, deduction: { channel: "manual" } })).toEqual({ label: "Typed by hand", ai: false });
   });
   it("is M2 when the analyst holds nobody's session for the step (a separate Kissflow user), M1 when she holds the step", () => {
     const sc = w.promotions.find((p) => p.id === "PRM-2026-0142") as TradeActivity;

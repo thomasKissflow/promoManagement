@@ -278,3 +278,18 @@ export function editsFrom(lines: readonly ProofLineView[], forms: Readonly<Recor
   }
   return { edits, errors };
 }
+
+/**
+ * The return of a proof or master data arm (D85, fix-1 ui-7): only a re-check that ran and passed on this arm lets the
+ * initiator return it. A stopped run, or no decision on the arm, keeps it open with the reason said.
+ */
+export function armReturnGate(
+  r: { report: { status: "ran" | "off" | "failed"; summary: string }; decisions: ReadonlyArray<{ arm: string; ready: boolean; issues: string[] }> },
+  arm: string,
+  label: string
+): { ok: true } | { ok: false; issues: string[] } {
+  const d = r.decisions.find((x) => x.arm === arm);
+  if (r.report.status !== "ran") return { ok: false, issues: [r.report.summary] };
+  if (d === undefined) return { ok: false, issues: [`The Exception Queue Worker gave no decision on the ${label}: it stays open.`] };
+  return d.ready ? { ok: true } : { ok: false, issues: d.issues };
+}

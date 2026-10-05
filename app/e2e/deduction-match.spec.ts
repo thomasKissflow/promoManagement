@@ -27,8 +27,9 @@ test("the portal claim PC-PG-3001 (AED 51,800): read by Claim Intake, matched at
   await intake.getByText("Portal claim", { exact: true }).click();
   const waiting = intake.getByRole("region", { name: "Waiting: PC-PG-3001" });
   await expect(waiting).toContainText("Uploaded on the Palmgate portal at 08:40 by Faisal Qureshi");
-  await expect(waiting).toContainText("Claim Intake (AI + rules) reads it in your session");
-  await intake.getByRole("button", { name: "Read PC-PG-3001 with Claim Intake" }).click();
+  // No model reads the sample (F7): it is a simulated read, labelled so, with Claim Intake's rules checking it.
+  await expect(waiting).toContainText("Simulated read: the sample's lines are filled in (no model call) and Claim Intake's rules check them, in your session");
+  await intake.getByRole("button", { name: "Read PC-PG-3001 (simulated)" }).click();
   await expect(intake.getByRole("region", { name: "Deduction read" })).toContainText("Read PC-PG-3001 into 1 line (AED 51,800): it waits at Intake for matching.");
   await intake.getByRole("link", { name: "Open PC-PG-3001 to match it" }).click();
 
@@ -37,7 +38,8 @@ test("the portal claim PC-PG-3001 (AED 51,800): read by Claim Intake, matched at
   await expect(deduction.getByRole("list", { name: "Deduction steps" })).toContainText("Intake: current step");
   await expect(deduction).toContainText("Portal claim");
   await expect(deduction).toContainText("uploaded by Faisal Qureshi");
-  await expect(deduction).toContainText("Read by Claim Intake (AI + rules) · 97% at intake");
+  await expect(deduction).toContainText("Simulated read: the sample's lines filled in, no model call");
+  await expect(deduction).not.toContainText("% at intake");
   await expect(deduction.getByRole("region", { name: "Match", exact: true })).toContainText("AED 51,800 matched, AED 0 duplicate, AED 0 unmatched: Matched.");
   await expect(deduction.getByRole("region", { name: "Link to the activity" })).toContainText("Match the lines first: matching proposes the activity.");
   await openRow(page.getByRole("button", { name: /PC-PG-3001-L1/ }));
@@ -83,10 +85,11 @@ test("a duplicate email claim and an unmatched WhatsApp debit note close with di
   const intake = page.getByRole("region", { name: "Read a new deduction" });
   // DF-CLM-0640 (email, simulated): the same line as DF-CLM-0612 last night.
   await intake.getByText("Email (simulated)", { exact: true }).click();
-  await intake.getByRole("button", { name: "Read DF-CLM-0640 with Claim Intake" }).click();
+  await intake.getByRole("button", { name: "Read DF-CLM-0640 (simulated)" }).click();
   await intake.getByRole("link", { name: "Open DF-CLM-0640 to match it" }).click();
   const deduction = page.getByRole("region", { name: "Deduction", exact: true });
-  await expect(deduction.getByText("Simulated")).toBeVisible();
+  await expect(deduction.getByText("Simulated", { exact: true })).toBeVisible();
+  await expect(deduction).toContainText("Simulated read: the sample's lines filled in, no model call");
   await openRow(page.getByRole("button", { name: /DF-CLM-0640-L1/ }));
   await expect(page.getByText("Duplicate of DF-CLM-0612-L1 (DF-0612-1): the same invoice no., SKU, quantity 4,025, amount and period on DF-CLM-0612.").first()).toBeVisible();
   await deduction.getByRole("button", { name: /^Record the match/ }).click();
@@ -101,7 +104,7 @@ test("a duplicate email claim and an unmatched WhatsApp debit note close with di
   // SQ-DN-3330 (WhatsApp, simulated): a June period, before any activity of the account ran: Unmatched.
   await page.goto("/?as=claims#/claims/inbox");
   await intake.getByText("WhatsApp (simulated)", { exact: true }).click();
-  await intake.getByRole("button", { name: "Read SQ-DN-3330 with Claim Intake" }).click();
+  await intake.getByRole("button", { name: "Read SQ-DN-3330 (simulated)" }).click();
   await intake.getByRole("link", { name: "Open SQ-DN-3330 to match it" }).click();
   await expect(deduction.getByRole("region", { name: "Match", exact: true })).toContainText("AED 0 matched, AED 0 duplicate, AED 9,600 unmatched: Unmatched.");
   await openRow(page.getByRole("button", { name: /SQ-DN-3330-L1/ }));

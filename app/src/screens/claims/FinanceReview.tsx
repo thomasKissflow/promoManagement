@@ -23,6 +23,7 @@ import { StatusChip } from "@/ui/StatusChip";
 import { AgentChip, RulesChip } from "@/ui/signature/Chips";
 import { confidenceTone } from "@/ui/signature/geometry";
 import { ActingAsNote, ActivitySpine } from "../shared/ActivityParts";
+import { agentFailure, agentOutcome, OUTCOME_CLASS, type AgentOutcome } from "../shared/agentOutcome.logic";
 import { Loaded } from "../shared/Loaded";
 import { recordHref } from "../shared/links";
 import { DocumentsList } from "../shared/PostingParts";
@@ -106,6 +107,9 @@ function LinkRow({ item, onLinked }: { item: LinkItem; onLinked: (text: string) 
       </span>
       {note !== null ? (
         <p className="text-xs text-proof">{note}</p>
+      ) : item.mode === "pending" ? (
+        // An M2 request is on record: the holder's next action applies it, so no second request is offered (D30).
+        <p className="text-xs text-muted">{item.note ?? "The link is recorded; the assignee's next action applies it."}</p>
       ) : (
         <div className="flex flex-wrap items-center gap-2">
           <Button
@@ -125,6 +129,7 @@ function LinkRow({ item, onLinked }: { item: LinkItem; onLinked: (text: string) 
           >
             Link {item.deductionId} to {item.activityId}
           </Button>
+          <span className="text-xs text-muted">A link now is {item.modeNote}</span>
           <SavedNote saved={null} error={write.error} />
         </div>
       )}
@@ -311,7 +316,7 @@ function DecisionPanel({ s, onDone }: { s: FinanceSelection; onDone: (text: stri
 
 function SettlerPanel({ s }: { s: FinanceSelection }) {
   const runtime = useAgentRuntime();
-  const [summary, setSummary] = useState<string | null>(null);
+  const [summary, setSummary] = useState<AgentOutcome | null>(null);
   const [busy, setBusy] = useState(false);
   const v = s.settler;
   return (
@@ -334,7 +339,8 @@ function SettlerPanel({ s }: { s: FinanceSelection }) {
               setBusy(true);
               void runtime
                 .settlerOn(s.activity.id)
-                .then((r) => setSummary(r.summary))
+                .then((r) => setSummary(agentOutcome(r)))
+                .catch((e: unknown) => setSummary(agentFailure(e)))
                 .finally(() => setBusy(false));
             }}
           >
@@ -342,7 +348,7 @@ function SettlerPanel({ s }: { s: FinanceSelection }) {
           </Button>
         </div>
       )}
-      {summary !== null && <p className="text-sm text-proof">{summary}</p>}
+      {summary !== null && <p className={`text-sm ${OUTCOME_CLASS[summary.tone]}`}>{summary.text}</p>}
     </div>
   );
 }

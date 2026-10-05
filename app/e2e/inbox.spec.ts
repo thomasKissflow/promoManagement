@@ -33,7 +33,7 @@ test("a statement deduction is read by Claim Intake into a deduction at Intake, 
   await page.goto("/?as=claims#/claims/inbox");
   const intake = page.getByRole("region", { name: "Read a new deduction" });
   await expect(intake.getByRole("region", { name: "Waiting: SQ-ST-3320" })).toContainText("Souqline Cash & Carry");
-  await intake.getByRole("button", { name: "Read SQ-ST-3320 with Claim Intake" }).click();
+  await intake.getByRole("button", { name: "Read SQ-ST-3320 (simulated)" }).click();
   await expect(intake.getByRole("region", { name: "Deduction read" })).toContainText("Read SQ-ST-3320 into 1 line (AED 18,000): it waits at Intake for matching.");
   await page.getByRole("button", { name: /^Intake/ }).click();
   await expect(page.getByRole("row", { name: "Open SQ-ST-3320 from Souqline Cash & Carry" })).toContainText("Not matched yet");

@@ -220,8 +220,12 @@ function gateStores(w: ClaimSlice, promotionId: string | null, m: LineMatch): Ga
   });
 }
 
-/** F7, said honestly: AI only where the model read the document. */
-export function readByLabel(c: Pick<Claim, "intakeSource" | "intakeConfidence">): { label: string; ai: boolean } {
+/**
+ * F7, said honestly: AI only where the model read the document. A deduction from a channel other than "by hand" with
+ * no reader source is a sample read in the demo (its lines filled in, no model call): it says so.
+ */
+export function readByLabel(c: Pick<Claim, "intakeSource" | "intakeConfidence"> & { deduction?: Pick<NonNullable<Claim["deduction"]>, "channel"> }): { label: string; ai: boolean } {
+  if (c.intakeSource === "manual" && c.deduction !== undefined && c.deduction.channel !== "manual") return { label: "Simulated read: the sample's lines filled in, no model call", ai: false };
   if (c.intakeSource === "manual") return { label: "Typed by hand", ai: false };
   if (c.intakeSource === "kissflow_native") return { label: "Read by Kissflow's own document reader (rules)", ai: false };
   return { label: c.intakeConfidence === null ? "Read by Claim Intake (AI + rules)" : `Read by Claim Intake (AI + rules) · ${Math.round(c.intakeConfidence * 100)}% at intake`, ai: true };

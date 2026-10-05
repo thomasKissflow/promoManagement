@@ -27,7 +27,7 @@ import { ProofDisputeList } from "../shared/ProofDisputes";
 import { SavedNote } from "../shared/SavedNote";
 import { ScreenHeader } from "../shared/ScreenHeader";
 import { useWrite } from "../shared/useWrite";
-import { editsFrom, formOf, PROOF_RECORD_KEYS, proofRecordView, recheckWith, type ArmTask, type LineForm, type ProofLineView, type ProofRecordSlice, type ProofRecordView } from "./proof.logic";
+import { armReturnGate, editsFrom, formOf, PROOF_RECORD_KEYS, proofRecordView, recheckWith, type ArmTask, type LineForm, type ProofLineView, type ProofRecordSlice, type ProofRecordView } from "./proof.logic";
 
 const ME = ROLE_PERSON.trade;
 const INIT = ["ACT.P_DISPUTE_INIT"] as const;
@@ -112,9 +112,9 @@ function ArmPanel({ a, v, edits, w, onDone }: { a: ArmTask; v: ProofRecordView; 
     setBusy(true);
     try {
       const r = await runtime.recheck(p.id, a.code === "ACT.FIN_PROOF" ? edits.edits : []);
-      const d = r.decisions.find((x) => x.arm === a.code);
-      if (d !== undefined && !d.ready) {
-        setIssues(d.issues);
+      const gate = armReturnGate(r, a.code, a.label);
+      if (!gate.ok) {
+        setIssues(gate.issues);
         return;
       }
       setIssues(null);

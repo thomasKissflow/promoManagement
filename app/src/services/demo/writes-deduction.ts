@@ -218,7 +218,8 @@ export function deductionWrites(s: WriteStore): DeductionWrites {
         w.claims.push(claim);
         w.claimLines.push(...lines);
         const via = input.channel === "portal_claim" ? `, uploaded by ${actorName(w, up)} on the portal` : "";
-        log(w, now, by, "deduction.received", { kind: "claim", id }, `Read ${id} (${DEDUCTION_LABELS.channel[input.channel]}${via}) into ${lines.length} lines for ${formatAed(claim.documentTotal)}: ${READ_BY[input.intakeSource]}${input.intakeConfidence === null ? "" : `, confidence ${input.intakeConfidence.toFixed(2)}`}`);
+        const readBy = input.intakeSource === "manual" && input.channel !== "manual" ? "a simulated read of the sample document (no model call)" : READ_BY[input.intakeSource];
+        log(w, now, by, "deduction.received", { kind: "claim", id }, `Read ${id} (${DEDUCTION_LABELS.channel[input.channel]}${via}) into ${lines.length} lines for ${formatAed(claim.documentTotal)}: ${readBy}${input.intakeConfidence === null ? "" : `, confidence ${input.intakeConfidence.toFixed(2)}`}`);
         return copyOf(claim);
       }),
 

@@ -97,6 +97,19 @@ describe("the decision · four outcomes, five values, the branches and the comme
     expect(s?.lastDecision).toEqual({ outcomes: "Insufficient proof + Send to posting", comments: "Motor City has no photo yet." });
   });
 
+  it("says M1 or M2 before the link (ui-8): M1 in the one-account demo, M2 once the analyst has her own user; a recorded M2 request is marked pending", async () => {
+    const w = freshServices().debugWorld();
+    expect(linkItems(w).find((l) => l.deductionId === "DF-CLM-0613")?.modeNote).toBe("M1 · applied now because you are also the current assignee (one-account demo, D30).");
+    const { demoFactory } = await import("@/services/factories");
+    const svc = demoFactory().makeWith((x) => {
+      for (const p of x.people) if (p.id === "ps-mariam") p.kissflowUserId = "UsMariamOwn";
+    });
+    const before = linkItems(svc.debugWorld()).find((l) => l.deductionId === "DF-CLM-0613");
+    expect(before?.modeNote).toMatch(/^M2 · recorded for Omar Haddad/);
+    await svc.claims.linkDeduction("DF-CLM-0613", { by: mariam, activityId: "PRM-2026-0144" });
+    expect(linkItems(svc.debugWorld()).find((l) => l.deductionId === "DF-CLM-0613")).toMatchObject({ mode: "pending", note: expect.stringMatching(/\(M2, D30\)/) });
+  });
+
   it("marks re-approval arms in the rework (0145 has no level 1 of record: the master data arm is the initiator's)", async () => {
     const svc = freshServices();
     await svc.tradeActivities.financeDecide("PRM-2026-0145", { by: mariam, decision: ["master_data_correction", "cofunding_change"], comments: "Co-funding should be 50%" });

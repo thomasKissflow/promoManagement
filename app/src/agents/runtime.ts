@@ -740,7 +740,9 @@ export async function readDeduction(input: DeductionIntakeInput, services: Servi
     const claim = await services.claims.intakeDeduction(input, agentActor("claim_intake"));
     await refresh(r);
     const lineIds = r.w.claimLines.filter((l) => l.claimId === claim.id).map((l) => l.id);
-    const channel = claim.deduction === undefined ? input.channel : input.channel === "portal_claim" ? "portal claim" : input.channel === "statement" ? "statement deduction" : `${input.channel}, simulated`;
+    // Said honestly (F7): a sample read with no model call is a simulated read; email and WhatsApp inboxes are simulated too.
+    const base = input.channel === "portal_claim" ? "portal claim" : input.channel === "statement" ? "statement deduction" : input.channel;
+    const channel = [base, ...(input.channel === "email" || input.channel === "whatsapp" ? ["simulated inbox"] : []), ...(input.intakeSource === "ai" ? [] : ["simulated read"])].join(", ");
     await log(r, { agent: "claim_intake", move: "deduction_intake", decision: d, document: input.documentName, channel, partnerId: claim.partnerId, claimId: claim.id, lineIds });
     const summary = d.action === "create" ? `Read ${claim.id} into ${plural(lineIds.length, "line", "lines")} (${formatAed(input.statementAmount)}): it waits at Intake for matching.` : `Read ${claim.id} and escalated it to the Claims Analyst: ${d.reasons.join(" ")}`;
     return { report: { agent: "claim_intake", status: "ran", checked: 1, logged: r.logged, summary, error: null }, claimId: claim.id };

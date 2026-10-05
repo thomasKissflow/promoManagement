@@ -13,6 +13,7 @@ import {
 } from "@/domain/types";
 import { formatAed } from "@/lib/format";
 import { actingAs, spineOf, stageLabel, type ActingAs, type SpineStep } from "../shared/activity.logic";
+import { linkModeFor } from "./claimRecord.logic";
 import { nextRoundPreview, POSTING_DOC_KEYS, type RoundPreviewView } from "../shared/postingDocs.logic";
 
 export const FINANCE_REVIEW_KEYS = [
@@ -79,6 +80,8 @@ export interface LinkItem {
   /** Proposed by the Exception Queue Worker, or recorded by an analyst who does not hold the step (M2, D30). */
   mode: "proposed" | "pending";
   note: string | null;
+  /** What a link now would do, said before the click (D30, D89): M1 applied now, or M2 recorded for the holder. */
+  modeNote: string;
 }
 
 export interface FinanceQueue {
@@ -118,7 +121,7 @@ export function linkItems(w: FinanceReviewSlice, activityId?: Id): LinkItem[] {
     if (a === undefined || !isTradeActivity(a) || !LINKABLE.includes(a.tradeActivity.stageCode)) continue;
     out.push({
       deductionId: c.id, channel: DEDUCTION_LABELS.channel[d.channel], statementAmount: d.statementAmount, matchedAmount: d.matchedAmount, activityId: a.id, activityName: a.name, activityStage: stageLabel(w, a.tradeActivity.stageCode),
-      mode: d.pendingLink !== null && d.pendingLink !== undefined ? "pending" : "proposed", note: d.matchNote ?? null
+      mode: d.pendingLink !== null && d.pendingLink !== undefined ? "pending" : "proposed", note: d.matchNote ?? null, modeNote: linkModeFor(a, w).note
     });
   }
   return out.sort((a, b) => b.statementAmount - a.statementAmount || a.deductionId.localeCompare(b.deductionId));

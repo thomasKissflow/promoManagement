@@ -31,21 +31,22 @@ const sample = (channel: string) => {
 };
 
 describe("Claim Intake reads deductions (rebase T3.4b)", () => {
-  it("reads the Retail Partner's portal claim in the analyst's session into a deduction at Intake, logged as AI + rules with its undo", async () => {
+  it("reads the Retail Partner's portal claim in the analyst's session into a deduction at Intake, logged as a simulated read (no model call) with its undo", async () => {
     const { svc, clock } = make();
     const r = await readDeduction(intakeInputOf(sample("portal_claim"), "ps-mariam"), svc, clock);
     expect([r.report.status, r.claimId, r.report.summary]).toEqual(["ran", "PC-PG-3001", "Read PC-PG-3001 into 1 line (AED 51,800): it waits at Intake for matching."]);
     const c = svc.debugWorld().claims.find((x) => x.id === "PC-PG-3001");
     expect(c?.deduction).toMatchObject({ stageCode: "DED.INTAKE", channel: "portal_claim", claimDocument: { uploadedBy: { kind: "human", personId: "ps-faisal" } } });
     const run = r.report.logged[0];
-    expect(run).toMatchObject({ agent: "claim_intake", outcome: "done", confidence: 0.97, undo: { kind: "void_claim", target: { kind: "claim", id: "PC-PG-3001" } }, idempotencyKey: "claim_intake:PC-PG-3001" });
-    expect(run.actions).toEqual(["Read 1 line from PC-PG-3001.pdf (portal claim)", "Created the deduction at Intake", "Handed it to matching (rules, on its record)"]);
+    expect(run).toMatchObject({ agent: "claim_intake", outcome: "done", confidence: null, undo: { kind: "void_claim", target: { kind: "claim", id: "PC-PG-3001" } }, idempotencyKey: "claim_intake:PC-PG-3001" });
+    expect(run.actions).toEqual(["Read 1 line from PC-PG-3001.pdf (portal claim, simulated read)", "Created the deduction at Intake", "Handed it to matching (rules, on its record)"]);
+    expect(c).toMatchObject({ intakeSource: "manual", intakeConfidence: null });
     intact(svc);
   });
   it("reads an email and a WhatsApp message (simulated) and a statement; switched off, the document waits and nothing is created", async () => {
     const { svc, clock } = make();
     for (const ch of ["statement", "email", "whatsapp"]) expect((await readDeduction(intakeInputOf(sample(ch), "ps-mariam"), svc, clock)).report.status).toBe("ran");
-    expect(svc.debugWorld().agentRuns.filter((x) => x.agent === "claim_intake" && x.inputs.channel !== undefined).map((x) => x.inputs.channel)).toEqual(["statement deduction", "email, simulated", "whatsapp, simulated"]);
+    expect(svc.debugWorld().agentRuns.filter((x) => x.agent === "claim_intake" && x.inputs.channel !== undefined).map((x) => x.inputs.channel)).toEqual(["statement deduction, simulated read", "email, simulated inbox, simulated read", "whatsapp, simulated inbox, simulated read"]);
     const policy = (await svc.agents.policies()).find((x) => x.agent === "claim_intake");
     if (policy !== undefined) await svc.agents.updatePolicy(policy.id, { byPersonId: "ps-leena", enabled: false });
     const off = await readDeduction(intakeInputOf(sample("portal_claim"), "ps-mariam"), svc, clock);

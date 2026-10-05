@@ -18,6 +18,7 @@ import { Panel } from "@/ui/Panel";
 import { PageSkeleton } from "@/ui/Skeleton";
 import { StatusChip } from "@/ui/StatusChip";
 import { AgentChip } from "@/ui/signature/Chips";
+import { agentFailure, agentOutcome, OUTCOME_CLASS, type AgentOutcome } from "../shared/agentOutcome.logic";
 import { Loaded } from "../shared/Loaded";
 import { PARK_TONE, SIMULATED_ERP } from "../shared/postingDocs.logic";
 import { SavedNote } from "../shared/SavedNote";
@@ -32,6 +33,8 @@ function AwaitingRow({ a, onDone }: { a: AwaitingErp; onDone: (text: string) => 
   const complete = useWrite((s, _: void) => s.tradeActivities.completeErp(a.activityId, { by: { kind: "human", personId: ME } }));
   const runtime = useAgentRuntime();
   const [note, setNote] = useState<string | null>(null);
+  // A Settler run that completed nothing (switched off, stopped, or nothing came back) says so and keeps the buttons.
+  const [watch, setWatch] = useState<AgentOutcome | null>(null);
   const [busy, setBusy] = useState(false);
   return (
     <li className="space-y-2 px-4 py-3 text-sm" aria-label={`Awaiting ERP references: ${a.activityName}`}>
@@ -66,18 +69,23 @@ function AwaitingRow({ a, onDone }: { a: AwaitingErp; onDone: (text: string) => 
             loading={busy}
             onClick={() => {
               setBusy(true);
+              setWatch(null);
               void runtime
                 .settlerOn(a.activityId)
                 .then((r) => {
-                  setNote(r.summary);
-                  onDone(`${a.activityName}: ${r.summary}`);
+                  const o = agentOutcome(r);
+                  if (!o.done) return setWatch(o);
+                  setNote(o.text);
+                  onDone(`${a.activityName}: ${o.text}`);
                 })
+                .catch((e: unknown) => setWatch(agentFailure(e)))
                 .finally(() => setBusy(false));
             }}
           >
             Run the Settler's watch now
           </Button>
           <SavedNote saved={null} error={complete.error} />
+          {watch !== null && <p className={`basis-full text-sm ${OUTCOME_CLASS[watch.tone]}`}>{watch.text}</p>}
         </div>
       )}
     </li>

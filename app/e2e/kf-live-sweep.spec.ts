@@ -46,7 +46,7 @@ const RECORDS: Array<{ role: string; page: string; id: string; expect: RegExp }>
 /** The story numbers the demo guide quotes, per page (the same on demo and Kissflow data, at the design instant). */
 const STORY: Record<string, string[]> = {
   "1280/executive/cockpit": ["4.2 days", "96.9%", "AED 19.6K", "AED 58.8K still at risk", "75%", "AED 58,800 at risk", "cleared 9 lines for posting (AED 486K)", "2 sent to the exception queue"],
-  "1280/claims/inbox/DN-PG-2291": ["AED 468,200", "AED 277,400 settled", "AED 36,000", "AED 22,800", "Draft dispute · AED 58,800"],
+  "1280/claims/inbox/DN-PG-2291": ["AED 468,200", "Cleared 3 lines for posting · AED 277,400", "AED 36,000", "AED 22,800", "Draft dispute · AED 58,800"],
   "1280/trade/new/PRM-2027-0007?step=budget": ["97%", "AED 40,000"],
   "1280/finance/approvals/PRM-2027-0007": ["51/100", "Medium", "18% above what was approved"],
   "1280/trade/reviews/PRM-2026-0142": ["+33.94%", "7,610.96", "21.35", "15.97", "−72.7%"]
