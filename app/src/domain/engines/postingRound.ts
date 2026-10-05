@@ -248,9 +248,19 @@ export function postedRoundFigures(w: PostedWorld, claimPackId: Id, minEvidenceC
   for (const s of sets) {
     for (const a of s.allocations) {
       const line = w.claimLines.find((l) => l.id === a.lineId);
-      if (line === undefined) continue;
-      byMech.set(line.mechanicId, round((byMech.get(line.mechanicId) ?? 0) + a.amount, 2));
-      covered += Math.min(a.amount, matchClaimLine(w, line.id).gate.provenAmount);
+      if (line !== undefined) {
+        byMech.set(line.mechanicId, round((byMech.get(line.mechanicId) ?? 0) + a.amount, 2));
+        covered += Math.min(a.amount, matchClaimLine(w, line.id).gate.provenAmount);
+        continue;
+      }
+      // A round claimed through execution (D79) allocates by activity line: its mechanic is the line's, and it is proven
+      // when the line's proof is attached or verified (the proof gate passed at submit).
+      const own = w.promotionLines.find((l) => l.id === a.lineId && l.promotionId === s.postingSet.activityId);
+      if (own === undefined) continue;
+      byMech.set(own.mechanicId, round((byMech.get(own.mechanicId) ?? 0) + a.amount, 2));
+      const c = own.tradeLine?.claim;
+      const proven = c !== undefined && c.proofStatus !== "rejected" && (c.proofStatus === "submitted" || c.proofStatus === "verified" || (c.proofRef ?? "") !== "");
+      if (proven) covered += a.amount;
     }
   }
   const amount = round(sum(sets.map((s) => s.postingSet.totalGross)), 2);

@@ -42,6 +42,10 @@ test("keyboard: arrow keys move between tabs; a claim opens from the ledger", as
 test("the brand owner sees its own promotions, without the internal approval panels", async ({ page }) => {
   await page.goto("/?as=principal#/principal/promotions/PRM-2026-0142");
   await expect(page.getByRole("tab", { name: "Approvals" })).toHaveCount(0);
+  // The posting rounds show the principal only its own documents (the distributor's share and margin stay internal).
+  await page.getByRole("tab", { name: "Claims" }).click();
+  await expect(page.getByText("Customer credit note").first()).toBeVisible();
+  await expect(page.getByText(/Distributor share|Margin adjustment|SIM-DS-|SIM-MA-/)).toHaveCount(0);
   await page.goto("/?as=principal#/principal/promotions/PRM-2026-0133");
   await expect(page.getByText("Promotion PRM-2026-0133 was not found")).toBeVisible();
 });

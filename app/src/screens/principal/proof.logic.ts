@@ -91,11 +91,14 @@ function item(w: ProofSlice, p: TradeActivity): ProofQueueItem {
   };
 }
 
+/** The documents of a round the principal sees: the credit note's total and its own recovery document (P_ACCEPT hides the distributor's share and margin). */
+export const PRINCIPAL_VISIBLE_DOCUMENTS: ReadonlySet<string> = new Set(["customer_credit_note", "principal_debit_note", "principal_fund_draw"]);
+
 /** The principal's own documents a posted round carries (its recovery document) and the credit note's total. */
 function principalDocuments(sets: readonly PostedSet[]): PrincipalDocument[] {
   return sets.flatMap((s) =>
     s.postingSet.lines
-      .filter((l) => l.document === "customer_credit_note" || l.document === "principal_debit_note" || l.document === "principal_fund_draw")
+      .filter((l) => PRINCIPAL_VISIBLE_DOCUMENTS.has(l.document))
       .map((l) => ({ setId: s.id, round: roundLabel(s.postingSet), label: POSTING_LABELS.document[l.document], amount: l.amountGross, erpDocNo: l.erpDocNo, preRebase: s.postingSet.preRebase }))
   );
 }

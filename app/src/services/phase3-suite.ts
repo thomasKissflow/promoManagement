@@ -211,6 +211,21 @@ export function phase3Contract(f: ServicesFactory): void {
       expect(set).toMatchObject({ claimId: null, amount: 10_500, allocations: [{ lineId: line?.id, amount: 10_500 }], postingSet: { activityId: id, round: 1, attempt: 1, parkStatus: "parked", totalGross: 10_500 } });
     });
 
+    it("a pack over a round claimed through execution counts it: the mechanic from the activity line, proven by its attached proof (logic-07)", async () => {
+      const svc = f.make();
+      const id = "PRM-2026-0149";
+      const w = svc.debugWorld();
+      const verified = w.evidence.filter((e) => e.promotionId === id && e.verdicts.every((v) => v.state === "pass") && e.geofence === "inside").map((e) => e.storeId);
+      const line = w.promotionLines.find((l) => l.promotionId === id && l.storeId !== null && verified.includes(l.storeId));
+      await svc.tradeActivities.submitProof(id, { byPersonId: "ps-rania", submit: true, lines: [{ lineId: line?.id ?? "", claimAmountGross: 10_500, customerInvoiceNo: "PG-INV-9002", proofRef: "PG-PHOTO.jpg" }] });
+      await svc.tradeActivities.financeDecide(id, { by: mariam, decision: ["send_to_posting"] });
+      await svc.tradeActivities.approvePosting(id, { by: arjun });
+      const p = (await svc.promotions.get(id)) as TradeActivity;
+      const pack = await svc.claimPacks.draft({ principalId: p.principalId, promotionIds: [id], cadence: "per_promotion", periodStart: p.start, periodEnd: p.end, narrativeId: null }, { kind: "agent", agent: "principal_reporter" });
+      const fig = postedRoundFigures(svc.debugWorld(), pack.id);
+      expect([fig.amount, fig.byMechanic, fig.evidenceCoverage, fig.meetsCoveragePolicy]).toEqual([10_500, [{ mechanicId: "mech-display", amount: 10_500 }], 1, true]);
+    });
+
     it("deduction intake: a portal claim needs the Retail Partner's own upload; a deduction needs a customer or settlement account; matching classifies (D58)", async () => {
       const svc = f.make();
       const base = {

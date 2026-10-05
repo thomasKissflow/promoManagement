@@ -64,5 +64,11 @@ describe("promotion360View after the posting (Acts 3–4 on the new spine)", () 
     expect(v?.ledger.retailer.settled).toBe(444_200);
     expect(v?.acceptance).toMatchObject({ required: true, text: expect.stringMatching(/^Accepted by Halden Beverages/) });
     expect(v?.spine?.steps.find((s) => s.key === "principal_acceptance")).toMatchObject({ state: "done", flag: "ok" });
+    // The principal sees what Proof acceptance shows: the credit note and its fund draw, never the distributor's share or margin (ui-2).
+    const asPrincipal = promotion360View(svc.debugWorld(), "PRM-2026-0142", DEMO_DESIGN_NOW, "principal");
+    const r2 = asPrincipal?.rounds.find((r) => r.round === 2 && r.state === "posted");
+    expect(r2?.documents).toEqual(["Customer credit note", "Fund draw"]);
+    expect(r2?.erpNumbers ?? "").not.toMatch(/SIM-DS|SIM-MA/);
+    expect(asPrincipal?.rounds.flatMap((r) => r.documents).some((d) => d === "Distributor share" || d === "Margin adjustment")).toBe(false);
   });
 });

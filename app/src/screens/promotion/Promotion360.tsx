@@ -352,7 +352,7 @@ export default function Promotion360({ id }: { id: string }) {
   const { role } = useSession();
   const view = useMemo(() => {
     if (slice.data === undefined) return undefined;
-    const v = promotion360View(slice.data, id, asOf);
+    const v = promotion360View(slice.data, id, asOf, role);
     // The session scope: a brand owner sees only the promotions it funds, a retailer only its own.
     const scope = scopeFor(role, slice.data.people);
     const outside = v !== null && ((scope.principalId !== undefined && v.promotion.principalId !== scope.principalId) || (scope.partnerId !== undefined && v.promotion.partnerId !== scope.partnerId));

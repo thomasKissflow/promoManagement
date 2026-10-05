@@ -12,6 +12,7 @@ import { roundState } from "../claims/claimRecord.logic";
 import { livePackFor } from "../packs/claimPack.logic";
 import { spineOf, type SpineStep } from "../shared/activity.logic";
 import { personName } from "../shared/people";
+import { PRINCIPAL_VISIBLE_DOCUMENTS } from "../principal/proof.logic";
 
 export const PROMOTION_KEYS = [
   "promotions", "promotionLines", "mechanics", "skus", "categories", "stores", "supportEnvelopes", "claims", "claimLines", "settlements", "evidence", "storeVisits",
@@ -112,7 +113,11 @@ export function tabsFor(role: string): TabKey[] {
 
 const sum = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);
 
-export function promotion360View(w: PromotionSlice, id: string, asOf: string): Promotion360View | null {
+/**
+ * `viewerRole` "principal": the posting rounds show only the documents the principal sees on Proof acceptance (the
+ * credit note and its own recovery document, with their ERP numbers); the distributor's share and margin stay internal.
+ */
+export function promotion360View(w: PromotionSlice, id: string, asOf: string, viewerRole?: string): Promotion360View | null {
   const p = w.promotions.find((x) => x.id === id);
   if (p === undefined) return null;
   const lines = w.promotionLines.filter((l) => l.promotionId === id);
@@ -142,9 +147,12 @@ export function promotion360View(w: PromotionSlice, id: string, asOf: string): P
     .map((s) => {
       const ps = s.postingSet as NonNullable<typeof s.postingSet>;
       const state = roundState(s);
+      const shown = viewerRole === "principal" ? ps.lines.filter((l) => PRINCIPAL_VISIBLE_DOCUMENTS.has(l.document)) : ps.lines;
+      const principalNumbers = shown.map((l) => l.erpDocNo).filter((x): x is string => x !== null && x !== "").join(" · ");
+      const erpNumbers = state === "reversed" ? null : viewerRole === "principal" ? principalNumbers || null : ps.erpDocNumbers;
       return {
         id: s.id, round: ps.round, attempt: ps.attempt, state, label: state === "posted" ? "Posted (Simulated ERP)" : state === "parked" ? "Parked (Simulated ERP)" : state === "reversed" ? "Reversed before posting" : "Settled before the rebase",
-        preRebase: ps.preRebase, gross: ps.totalGross, documents: ps.lines.map((l) => POSTING_LABELS.document[l.document]), erpNumbers: state === "reversed" ? null : ps.erpDocNumbers, reversalReason: ps.reversalReason, at: ps.postedAt ?? ps.reversedAt ?? ps.parkedAt ?? s.approvedAt
+        preRebase: ps.preRebase, gross: ps.totalGross, documents: shown.map((l) => POSTING_LABELS.document[l.document]), erpNumbers, reversalReason: ps.reversalReason, at: ps.postedAt ?? ps.reversedAt ?? ps.parkedAt ?? s.approvedAt
       };
     })
     .sort((a, b) => a.round - b.round || a.attempt - b.attempt);
