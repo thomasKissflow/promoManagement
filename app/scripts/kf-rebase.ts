@@ -10,13 +10,31 @@
 //                                                     retired item's other children to the new activity)
 //   npm run kf:rebase -- seed-s2 --apply --fake       the same writes against the simulated Kissflow (same graph, same
 //                                                     step rights), seeded with the legacy items: a rehearsal, no network
+//
+// Rebase T3.3 / T3.5 (design v2 §10.3, D53, checklist §2.6):
+//   npm run kf:rebase -- retire-claims [--apply]     reject every OPEN legacy PG Claim item "[RETIRED] rebase phase 3"
+//                                                     (on the legacy claim graph, before the PG Deduction graph is
+//                                                     published; completed legacy items stay Completed and are left out
+//                                                     on read once a deduction with the same id exists)
+//   npm run kf:rebase -- seed-s3 [--apply] [--only DN-PG-2291,…] [--gap 2000]
+//                                                     slice S3 through the writer: the 12 deductions created with their
+//                                                     business ids and walked to their stage codes (claim lines and
+//                                                     documents updated in place), the 14 settlements made posting sets
+//                                                     with their PG Posting Line rows, the dispute routes, then the
+//                                                     activities (PRM-2026-0145 to finance review) and their line claims;
+//                                                     history a later step writes waits in the writer's SOFT set (D64)
+//   npm run kf:rebase -- seed-s3 --apply --fake       the same against the simulated Kissflow seeded with the S2 live
+//                                                     state (open legacy claims already retired), run twice: the second
+//                                                     run must write nothing
 // Nothing is ever deleted. Requests are spaced (default 2000 ms; the tenant sits behind Cloudflare).
 import { createServer as createNetServer } from "node:net";
 import path from "node:path";
 import { createServer } from "vite";
 import type { Promotion, PromotionLine, World } from "../src/domain/types";
 import { legacyStageStatus } from "../src/domain/engines/stageCompat";
-import { buildSeedWorld } from "../src/seed/world";
+import { buildS2World, buildSeedWorld } from "../src/seed/world";
+import { integrityErrors } from "../src/seed/integrity";
+import type { FakeKissflow } from "../src/services/kissflow/fakeTransport";
 import { createFakeKissflow } from "../src/services/kissflow/fakeTransport";
 import { FLOWS } from "../src/services/kissflow/flows";
 import { hydrate, noSeriesCache } from "../src/services/kissflow/hydrate";
@@ -34,6 +52,7 @@ const GAP = Math.max(1500, Number(flag("--gap") ?? 2000));
 const FAKE = args.includes("--fake");
 const ONLY = flag("--only")?.split(",").map((s) => s.trim()).filter(Boolean);
 const NOTE = "[RETIRED] rebase phase 2";
+const NOTE3 = "[RETIRED] rebase phase 3";
 const P = FLOWS.promotion.id;
 type Row = Record<string, unknown>;
 const rowsOf = (b: unknown): Row[] => (Array.isArray(b) ? b : ((b as { Data?: Row[]; data?: Row[] })?.Data ?? (b as { data?: Row[] })?.data ?? [])) as Row[];
@@ -67,10 +86,10 @@ function paced(t: KfTransport, gapMs: number): KfTransport {
   };
 }
 
-async function listView(t: KfTransport, view: string): Promise<Row[]> {
+async function listView(t: KfTransport, view: string, flowId = P): Promise<Row[]> {
   const out: Row[] = [];
   for (let page = 1; page <= 10; page += 1) {
-    const rs = rowsOf(await t.api("POST", `/process/2/{acc}/${P}/myitems/${view}?apply_preference=false&page_size=200&page_number=${page}`, {}));
+    const rs = rowsOf(await t.api("POST", `/process/2/{acc}/${flowId}/myitems/${view}?apply_preference=false&page_size=200&page_number=${page}`, {}));
     out.push(...rs);
     if (rs.length < 200) break;
   }
@@ -172,6 +191,136 @@ async function seedS2(t: KfTransport): Promise<void> {
   if (failed.length) throw new Error(`${failed.length} of ${targets.length} refused:\n  ${failed.join("\n  ")}`);
 }
 
+// ── Phase 3 (T3.3 / T3.5) ─────────────────────────────────────────────────────────────────────────────────────────
+const CL = FLOWS.claim.id;
+/** A legacy PG Claim item: no PG Deduction fields (rebase T3.1 Statement section). */
+const isLegacyClaim = (it: Row) => !it.Intake_Channel && !it.Statement_Reference;
+
+/**
+ * D53 retire procedure, step 2: reject every OPEN legacy claim item with "[RETIRED] rebase phase 3" on the legacy claim
+ * graph (where Reject is shown), before apply-rebase-t35 replaces the graph. Completed items cannot be rejected and stay
+ * Completed; the reader leaves them out once seed-s3 creates the deduction with the same business id.
+ */
+async function retireClaims(t: KfTransport): Promise<void> {
+  const open = (await listView(t, "inprogress", CL)).filter(isLegacyClaim);
+  say(`legacy claim items in progress: ${open.length}`);
+  for (const it of open) {
+    const detail = (await t.api("GET", `/process/2/{acc}/admin/${CL}/${String(it._id)}`)) as Row;
+    const aiids = aiidsOf({ ...detail, _activity_instance_id: undefined });
+    const step = (Array.isArray(detail._current_context) ? (detail._current_context as Row[])[0]?._context_current_step : undefined) ?? detail._current_step;
+    say(`  ${APPLY ? "reject" : "would reject"} ${String(it._id)} ${String(it.Claim_Reference ?? "")} at ${String(step ?? "?")} with "${NOTE3}"`);
+    if (!APPLY) continue;
+    if (aiids.length === 0) throw new Error(`${String(it._id)}: no activity instance to reject`);
+    await t.api("POST", `/process/2/{acc}/${CL}/${String(it._id)}/${aiids[0]}/reject`, { Note: NOTE3 });
+  }
+  if (APPLY) {
+    const left = (await listView(t, "inprogress", CL)).filter(isLegacyClaim);
+    say(`legacy claim items still in progress after retire-claims: ${left.length}`);
+    if (left.length) throw new Error(`${left.length} legacy claim item(s) still in progress`);
+  }
+}
+
+/** Writes one step of the slice through the writer and reports it (or, in a dry run, says what it would do). */
+async function step(t: KfTransport, ids: KfIdMap, label: string, before: World, after: World, touched: Parameters<typeof persistChange>[3]): Promise<number> {
+  const t0 = Date.now();
+  const rep = await persistChange({ transport: t, ids, offsetMs: 0 }, before, after, touched);
+  const writes = rep.steps.length;
+  say(`  ${label}: ${rep.calls} calls in ${((Date.now() - t0) / 1000).toFixed(0)} s; ${rep.steps.slice(0, 3).join(" | ")}${rep.steps.length > 3 ? ` (+${rep.steps.length - 3})` : ""}${rep.waiting.length ? `; waiting (D64 SOFT): ${rep.waiting.slice(0, 6).join(", ")}${rep.waiting.length > 6 ? ` (+${rep.waiting.length - 6})` : ""}` : ""}`);
+  return writes;
+}
+
+/**
+ * Seed slice S3 live (checklist §2.6), idempotent. The deductions first (new items with the legacy business ids,
+ * walked to their stage codes), so the posting sets, disputes and the activity's Deduction reference resolve to them.
+ * Records are replaced one at a time by their S3 version; only S3's own fields are carried onto what Kissflow holds for
+ * settlements, claim lines and disputes, so a second run finds nothing to write. Returns the number of writes made.
+ */
+async function seedS3(t: KfTransport): Promise<number> {
+  const s2 = buildS2World();
+  const seed = buildSeedWorld();
+  const skuCode = new Map(seed.skus.map((s) => [s.id, s.code] as const));
+  const coded = <T extends { skuId: string | null }>(x: T): T => ({ ...x, skuId: x.skuId === null ? null : (skuCode.get(x.skuId) ?? x.skuId) });
+  const h = await hydrate(t, { offsetMs: 0, cache: noSeriesCache, keepRetiredLegacyClaims: true });
+  say(`live hydrated in ${(h.ms / 1000).toFixed(1)} s: ${h.world.claims.length} claims (${h.world.claims.filter((c) => c.deduction).length} deductions), ${h.world.settlements.length} settlements (${h.world.settlements.filter((s) => s.postingSet).length} posting sets); warnings ${h.warnings.length}`);
+  const ids: KfIdMap = h.ids;
+  let before: World = structuredClone(h.world);
+  let writes = 0;
+  const want = (id: string) => !ONLY || ONLY.includes(id);
+
+  // 1. The deductions (D53): created as new items with the legacy business ids; lines and documents updated in place.
+  const deductions = seed.claims.filter((c) => c.deduction !== undefined && want(c.id));
+  say(`S3 deductions: ${deductions.length}`);
+  for (const c of deductions) {
+    const d = c.deduction as NonNullable<typeof c.deduction>;
+    if (before.claims.find((x) => x.id === c.id)?.deduction !== undefined) { say(`  ${c.id}: already a deduction live, skipped`); continue; }
+    const lines = seed.claimLines.filter((l) => l.claimId === c.id);
+    if (!APPLY) { say(`  would create deduction ${c.id} (${d.channel}) and walk it to ${d.stageCode}; update ${lines.length} line(s) and its claim document in place`); continue; }
+    before = { ...before, claims: before.claims.filter((x) => x.id !== c.id) };
+    ids.byBusinessId.claim.delete(c.id);
+    const after: World = {
+      ...before,
+      claims: [...before.claims, structuredClone(c)],
+      claimLines: [...before.claimLines.filter((l) => !lines.some((x) => x.id === l.id)), ...lines.map((l) => {
+        const live = before.claimLines.find((x) => x.id === l.id);
+        return coded(live === undefined ? structuredClone(l) : { ...live, match: structuredClone(l.match), promotionLineIds: [...l.promotionLineIds], promotionId: l.promotionId });
+      })]
+    };
+    writes += await step(t, ids, `${c.id} → ${d.stageCode}`, before, after, ["claims", "claimLines"]);
+    before = after;
+  }
+
+  // 2. The settlements as posting sets (D54, D67): S3's posting set on each row, its documents as PG Posting Line rows.
+  const sets = seed.settlements.filter((s) => s.postingSet !== undefined && want(s.postingSet.activityId));
+  const missing = sets.filter((s) => !before.settlements.some((x) => x.id === s.id)).map((s) => s.id);
+  if (missing.length) throw new Error(`settlements not in Kissflow: ${missing.join(", ")}`);
+  const changedSets = sets.filter((s) => JSON.stringify(before.settlements.find((x) => x.id === s.id)?.postingSet) !== JSON.stringify(s.postingSet));
+  say(`S3 posting sets: ${sets.length} (${changedSets.length} to write)`);
+  if (APPLY && changedSets.length > 0) {
+    const after: World = { ...before, settlements: before.settlements.map((x) => { const s = changedSets.find((y) => y.id === x.id); return s === undefined ? x : { ...x, postingSet: structuredClone(s.postingSet) }; }) };
+    writes += await step(t, ids, "posting sets", before, after, ["settlements"]);
+    before = after;
+  } else for (const s of changedSets) say(`  would write ${s.id}: ${s.postingSet?.activityId} R${s.postingSet?.round} A${s.postingSet?.attempt} ${s.postingSet?.parkStatus}, ${s.postingSet?.lines.length} posting line(s)`);
+
+  // 3. The dispute routes (D59) on the existing cards.
+  const routed = seed.disputes.filter((d) => d.route !== undefined && JSON.stringify(before.disputes.find((x) => x.id === d.id)?.route) !== JSON.stringify(d.route));
+  say(`S3 dispute routes: ${routed.length} to write`);
+  if (APPLY && routed.length > 0) {
+    const after: World = { ...before, disputes: before.disputes.map((x) => { const d = routed.find((y) => y.id === x.id); return d === undefined ? x : { ...x, route: structuredClone(d.route) }; }) };
+    writes += await step(t, ids, "dispute routes", before, after, ["disputes"]);
+    before = after;
+  } else for (const d of routed) say(`  would route ${d.id} → ${d.route?.routeTo} (${d.route?.ownerNote})`);
+
+  // 4. The activities S3 changed (PRM-2026-0145 to finance review) and the line claims S3 added.
+  const s2Of = new Map(s2.promotions.map((p) => [p.id, JSON.stringify(p)] as const));
+  const s2Lines = new Map(s2.promotionLines.map((l) => [l.id, JSON.stringify(l)] as const));
+  const acts = seed.promotions.filter((p) => p.tradeActivity !== undefined && want(p.id) && (s2Of.get(p.id) !== JSON.stringify(p) || seed.promotionLines.some((l) => l.promotionId === p.id && s2Lines.get(l.id) !== JSON.stringify(l))));
+  say(`S3 activities to update: ${acts.length}${acts.length ? ` (${acts.map((p) => `${p.id} ${p.tradeActivity?.stageCode}`).join(", ")})` : ""}`);
+  for (const p of acts) {
+    const live = before.promotions.find((x) => x.id === p.id);
+    if (live === undefined) throw new Error(`${p.id} is not a trade activity live: seed-s2 first`);
+    const lines = seed.promotionLines.filter((l) => l.promotionId === p.id).map(coded);
+    const after: World = { ...before, promotions: before.promotions.map((x) => (x.id === p.id ? structuredClone(p) : x)), promotionLines: before.promotionLines.map((l) => lines.find((x) => x.id === l.id) ?? l) };
+    if (!APPLY) { say(`  would update ${p.id} (${live.tradeActivity?.stageCode} → ${p.tradeActivity?.stageCode}) and its line claims`); continue; }
+    writes += await step(t, ids, `${p.id} → ${p.tradeActivity?.stageCode}`, before, after, ["promotions", "promotionLines"]);
+    before = after;
+  }
+  return writes;
+}
+
+/**
+ * The simulated Kissflow as the live app will stand before seed-s3: slice S2 (the trade activities, the legacy claims,
+ * settlements and disputes) on the published graphs, the open legacy claims already rejected "[RETIRED] rebase phase 3"
+ * (retire-claims runs on the legacy claim graph, before the PG Deduction graph replaces it).
+ */
+function fakeLiveS2(): FakeKissflow {
+  const fake = createFakeKissflow({ d22Applied: true });
+  fake.seedWorld(buildS2World());
+  const snap = fake.snapshot();
+  for (const it of snap.items) if (it.flow === "claim" && it.status === "InProgress") Object.assign(it, { status: "Rejected", notes: [{ Note: NOTE3, Type: "reject" }] });
+  fake.restore(snap);
+  return fake;
+}
+
 // The simulated Kissflow as the live app stands before seed-s2: the legacy items (no trade activity) and their lines.
 function fakeLive(): KfTransport {
   const fake = createFakeKissflow({ d22Applied: true });
@@ -181,14 +330,41 @@ function fakeLive(): KfTransport {
 }
 
 async function main(): Promise<number> {
-  if (!["plan", "retire", "seed-s2"].includes(CMD)) {
-    console.error("usage: npm run kf:rebase -- plan | retire [--apply] | seed-s2 [--apply] [--only PRM-…] [--gap ms]");
+  if (!["plan", "retire", "seed-s2", "retire-claims", "seed-s3"].includes(CMD)) {
+    console.error("usage: npm run kf:rebase -- plan | retire [--apply] | seed-s2 [--apply] [--only PRM-…] | retire-claims [--apply] | seed-s3 [--apply] [--only …] [--gap ms] [--fake]");
     return 2;
   }
   if (FAKE) {
-    if (CMD !== "seed-s2") { console.error("--fake rehearses seed-s2 only"); return 2; }
-    say(`seed-s2 ${APPLY ? "(APPLY)" : "(dry run)"} against the simulated Kissflow`);
-    try { await seedS2(fakeLive()); return 0; } catch (e) { console.error(`FAILED: ${e instanceof Error ? e.message : String(e)}`); return 1; }
+    if (CMD === "seed-s2") {
+      say(`seed-s2 ${APPLY ? "(APPLY)" : "(dry run)"} against the simulated Kissflow`);
+      try { await seedS2(fakeLive()); return 0; } catch (e) { console.error(`FAILED: ${e instanceof Error ? e.message : String(e)}`); return 1; }
+    }
+    if (CMD === "seed-s3") {
+      say(`seed-s3 ${APPLY ? "(APPLY)" : "(dry run)"} against the simulated Kissflow (S2 live state, open legacy claims retired)`);
+      try {
+        const fake = fakeLiveS2();
+        const first = await seedS3(fake);
+        if (!APPLY) return 0;
+        const calls = fake.calls.length;
+        say("second run (idempotency):");
+        const second = await seedS3(fake);
+        const wrote = fake.calls.slice(calls).filter((c) => c.method !== "GET" && !/\/allitems\/list|\/myitems\//.test(c.path)).length;
+        const h = await hydrate(fake, { offsetMs: 0, cache: noSeriesCache });
+        const integrity = integrityErrors(h.world);
+        const sc = h.world.claims.find((c) => c.id === "DN-PG-2291");
+        const fin = h.world.promotions.find((p) => p.id === "PRM-2026-0145")?.tradeActivity;
+        say(`first run: ${first} write step(s); second run: ${second} write step(s), ${wrote} write call(s)`);
+        say(`read back: ${h.world.claims.filter((c) => c.deduction).length} deductions, ${h.world.settlements.filter((s) => s.postingSet).length} posting sets, ${h.world.disputes.filter((d) => d.route).length} routed disputes; DN-PG-2291 at ${sc?.deduction?.stageCode} (${sc?.deduction?.matchedAmount} matched, ${sc?.deduction?.duplicateAmount} duplicate); PRM-2026-0145 at ${fin?.stageCode} (Deduction ${fin?.deduction.deductionId}, Cofunding_Initial ${fin?.cofundingInitial}); integrity ${integrity.length}${integrity.length ? `: ${integrity.slice(0, 3).join("; ")}` : ""}; warnings ${h.warnings.length}`);
+        if (second > 0 || wrote > 0) throw new Error("the second run wrote to Kissflow: seed-s3 is not idempotent");
+        if (integrity.length > 0) throw new Error("the read-back world breaks integrity");
+        return 0;
+      } catch (e) {
+        console.error(`FAILED: ${e instanceof Error ? e.message : String(e)}`);
+        return 1;
+      }
+    }
+    console.error("--fake rehearses seed-s2 and seed-s3 (retire-claims runs on the legacy claim graph, which the simulated Kissflow no longer has)");
+    return 2;
   }
   const port = await freePort();
   process.env.KF_PROXY_WRITES = APPLY ? "1" : "";
@@ -199,6 +375,8 @@ async function main(): Promise<number> {
     say(`${CMD} ${APPLY ? "(APPLY)" : "(dry run)"} through ${t.status().label}`);
     if (CMD === "retire" || CMD === "plan") await retire(t);
     if (CMD === "seed-s2" || CMD === "plan") await seedS2(t);
+    if (CMD === "retire-claims" || CMD === "plan") await retireClaims(t);
+    if (CMD === "seed-s3" || CMD === "plan") await seedS3(t);
     return 0;
   } catch (e) {
     console.error(`FAILED: ${e instanceof Error ? e.message : String(e)}`);

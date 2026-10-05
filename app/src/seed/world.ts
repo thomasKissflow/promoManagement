@@ -30,6 +30,11 @@ const SEED_WORLD: World = (() => {
   return w;
 })();
 
+/** Slice S2 as it stands live before Phase 3 (kf:rebase seed-s3 --fake seeds the simulated Kissflow with it). */
+export function buildS2World(): World {
+  return structuredClone(S2_WORLD);
+}
+
 /** The deterministic seed world, authored around DEMO_DESIGN_NOW (not yet shifted to today). */
 export function buildSeedWorld(): World {
   return structuredClone(SEED_WORLD);

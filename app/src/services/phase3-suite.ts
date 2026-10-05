@@ -238,6 +238,14 @@ export function phase3Contract(f: ServicesFactory): void {
       expect(posted.map((n) => n.recipientPersonId)).toEqual(["ps-claire"]);
     });
 
+    it("notices (rules 10–15): a comment for the principal at finance review reaches the principal's contacts; a finance return reaches the initiator", async () => {
+      const svc = f.make();
+      await svc.tradeActivities.financeDecide("PRM-2026-0145", { by: mariam, decision: ["master_data_correction"], comments: "The sales unit is wrong", commentsForPrincipal: "Your claim pack follows once the sales unit is fixed" });
+      const log = svc.debugWorld().notificationLog.filter((n) => n.record.id === "PRM-2026-0145");
+      expect(log.filter((n) => n.event === "principal_comment").map((n) => n.recipientPersonId)).toEqual(["ps-daniel"]);
+      expect(log.filter((n) => n.event === "finance_returned").map((n) => n.recipientPersonId)).toEqual(["ps-omar"]);
+    });
+
     it("M2: an analyst who does not hold the activity's step records the link; the assignee's next action applies it (D30)", async () => {
       const svc = f.makeWith((w) => {
         for (const p of w.people) if (p.id === "ps-mariam") p.kissflowUserId = "UsMariamOwn";

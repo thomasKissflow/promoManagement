@@ -857,7 +857,8 @@ const MAP: Partial<Record<CollectionKey | "requestedEnvelopes" | "claimDocuments
       Store_Codes: text((r) => r.storeIds.join(", ")), Thread_JSON: text((r) => JSON.stringify(r.thread)),
       // Routing (D59, T3.1): the route by reason, its owner and SLA; the Claims Analyst stays the coordinator.
       Route: ref("disputeRoute", (r) => r.route?.routeId), Route_To: list((r) => r.route?.routeTo, C.routeTo), Requires_Extra_Approval: list((r) => (r.route ? (r.route.requiresExtraApproval ? "Yes" : "No") : undefined)),
-      Dispute_Owner: users((r) => r.route?.ownerIds), Dispute_Category: list((r) => r.route?.category, C.disputeCategory), Owner_Person_Ids: text((r) => (r.route?.ownerIds.length ? r.route.ownerIds.join(", ") : undefined)),
+      // Kissflow users only (PG Person.Kissflow_User_Id); Owner_Person_Ids names every owner, with or without a user.
+      Dispute_Owner: users((r, c) => r.route?.ownerIds.filter((pid: string) => c.get("people", pid)?.kissflowUserId)), Dispute_Category: list((r) => r.route?.category, C.disputeCategory), Owner_Person_Ids: text((r) => (r.route?.ownerIds.length ? r.route.ownerIds.join(", ") : undefined)),
       Owner_Role: text((r) => (r.route?.ownerRole ? (V.persona as Rec)[r.route.ownerRole] ?? r.route.ownerRole : undefined)), Owner_Note: text((r) => r.route?.ownerNote)
     }
   },

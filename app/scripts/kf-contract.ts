@@ -6,7 +6,7 @@
 //   npm run kf:contract -- --d22-pending       the same rehearsal as the live app is today (D22 not yet published)
 //   npm run kf:contract -- --apply [--gap ms]  LIVE: starts its own Vite dev server on a free port with
 //                                              KF_PROXY_WRITES=1, runs through the /kf-proxy middleware (the keys stay
-//                                              in that server), paces calls (default 400 ms apart) and stops the server.
+//                                              in that server), paces calls (default 2000 ms apart, at least 1500) and stops the server.
 //
 // Writes a JSON report to test-results/kf-contract-report.json. Exit code 1 when any write failed.
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -24,7 +24,7 @@ import { connectProxy } from "../src/services/kissflow/transport-proxy";
 const APP_DIR = path.resolve(__dirname, "..");
 const args = process.argv.slice(2);
 const APPLY = args.includes("--apply");
-const GAP = Number(args[args.indexOf("--gap") + 1]) || 400;
+const GAP = Math.max(1500, Number(args[args.indexOf("--gap") + 1]) || 2000);
 
 function freePort(): Promise<number> {
   return new Promise((resolve, reject) => {
