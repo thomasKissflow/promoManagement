@@ -78,7 +78,7 @@ describe("guided demo navigation", () => {
     expect(targetPath(step("side-data").target)).toBe("/dev/data");
   });
   it("says who the presenter becomes and where they land", () => {
-    expect(landsOn(step("act-2").target)).toEqual({ who: "Claims Analyst · Mariam Saleh", where: "Inbox · DN-PG-2291" });
+    expect(landsOn(step("act-2").target)).toEqual({ who: "Claims Analyst · Mariam Saleh", where: "Deductions · DN-PG-2291" });
     expect(landsOn(step("act-8-terms").target)).toEqual({ who: "Trade Marketing · Rania Aziz", where: "Promotions · PRM-2027-0007 · Terms tab" });
     expect(landsOn(step("act-9-joel").target)).toEqual({ who: "Field Merchandiser · Joel Fernandes", where: "Today" });
     expect(landsOn(step("side-data").target)).toEqual({ who: "Presenter", where: "Demo data" });

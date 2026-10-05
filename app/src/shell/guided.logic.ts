@@ -37,7 +37,7 @@ export function targetPath(t: GuidedTarget): string {
   return t.query === undefined ? path : `${path}?${t.query}`;
 }
 
-/** Who the presenter becomes and where they land: "Claims Analyst · Mariam Saleh" and "Inbox · DN-PG-2291". */
+/** Who the presenter becomes and where they land: "Claims Analyst · Mariam Saleh" and "Deductions · DN-PG-2291". */
 export function landsOn(t: GuidedTarget): { who: string; where: string } {
   if (t.kind === "dev") return { who: "Presenter", where: t.label };
   const role = ROLES[t.role];

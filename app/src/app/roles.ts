@@ -51,7 +51,7 @@ export const ROLES: Record<RoleKey, RoleMeta> = {
     nav: [
       p("desk", "Desk", ListChecks, "queue", "story"),
       p("finance-review", "Finance review", ClipboardCheck, "queue", "story"),
-      p("inbox", "Inbox", Inbox, "queue", "story"),
+      p("inbox", "Deductions", Inbox, "queue", "story"),
       p("disputes", "Disputes", Gavel, "board", "story"),
       p("claim-packs", "Claim packs", Package, "queue", "depth"),
       p("settlements", "Settlements", Receipt, "directory", "depth")

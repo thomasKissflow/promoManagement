@@ -111,7 +111,7 @@ export function ClaimDocument({ v, role = "claims" }: { v: ClaimRecordView; role
         <dl className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-sm">
           <dt className="text-muted">Document number</dt>
           <dd className="font-mono text-xs leading-5">{c.id}</dd>
-          <dt className="text-muted">Retailer</dt>
+          <dt className="text-muted">Customer</dt>
           <dd>{v.partnerName}</dd>
           <dt className="text-muted">Received</dt>
           <dd className="tabular-nums">{formatDateTime(c.receivedAt)}</dd>
@@ -120,7 +120,7 @@ export function ClaimDocument({ v, role = "claims" }: { v: ClaimRecordView; role
             {CLAIM_FORMAT_LABEL[c.format]} · {LANGUAGE[c.language]}
           </dd>
           <dt className="text-muted">Channel</dt>
-          <dd>{CHANNEL[c.channel]}</dd>
+          <dd>{v.deduction !== null ? `${v.deduction.channel}${v.deduction.uploadedBy !== null ? `, uploaded by ${v.deduction.uploadedBy}` : ""}` : CHANNEL[c.channel]}</dd>
           <dt className="text-muted">Document total</dt>
           <dd className="font-medium tabular-nums">{formatAed(c.documentTotal)}</dd>
         </dl>

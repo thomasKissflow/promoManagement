@@ -21,14 +21,15 @@ import { DisputeComposer } from "./DisputeComposer";
 import { draftDispute, type DisputeDraft } from "./dispute.logic";
 import { EvidenceGatePanel } from "./EvidenceGatePanel";
 import { MatchRows } from "./MatchRows";
-import { SettlementsPanel } from "./SettlementsPanel";
+import { DeductionPanel } from "./DeductionPanel";
+import { PostingRoundsPanel } from "./PostingRoundsPanel";
 
 const STATUS = { open: { label: "Open", tone: "attention" }, closed: { label: "Closed", tone: "proof" }, void: { label: "Void", tone: "neutral" } } as const;
+const STAGE_TONE = { "DED.INTAKE": "attention", "DED.MATCH": "primary", "DED.UNIT_CLAIM": "primary", "DED.CLASSIFY": "primary", "DED.CLOSE": "primary", "DED.WRITEOFF": "attention", "DED.DONE": "proof" } as const;
 
 function Body({ v, w }: { v: ClaimRecordView; w: ClaimSlice }) {
   const { role } = useSession();
   const asOf = useAsOf();
-  const people = w.people;
   const [open, setOpen] = useState<DisputeDraft | null>(null);
   const [prefill, setPrefill] = useState<string[] | undefined>(undefined);
   const [params, setParams] = useSearchParams();
@@ -61,7 +62,12 @@ function Body({ v, w }: { v: ClaimRecordView; w: ClaimSlice }) {
         }
         chips={
           <>
-            <StatusChip tone={STATUS[v.claim.status].tone}>{STATUS[v.claim.status].label}</StatusChip>
+            {v.deduction === null || v.claim.status === "void" ? (
+              <StatusChip tone={STATUS[v.claim.status].tone}>{v.deduction === null ? `${STATUS[v.claim.status].label} · from before the rebase` : STATUS[v.claim.status].label}</StatusChip>
+            ) : (
+              <StatusChip tone={STAGE_TONE[v.deduction.stageCode]}>{v.deduction.stageLabel}</StatusChip>
+            )}
+            {v.deduction?.classification !== null && v.deduction?.classification !== undefined && <StatusChip>{v.deduction.classification}</StatusChip>}
             {role !== "claims" && <StatusChip>View only</StatusChip>}
           </>
         }
@@ -76,7 +82,7 @@ function Body({ v, w }: { v: ClaimRecordView; w: ClaimSlice }) {
           <>
             Received {formatDateTime(v.claim.receivedAt)} · {v.lines.length} lines ·{" "}
             {v.promotion === null ? (
-              "promotion not identified"
+              "activity not matched yet"
             ) : promoHref !== null ? (
               <Link to={promoHref} className="text-primary hover:underline">
                 {v.promotion.name}
@@ -91,7 +97,7 @@ function Body({ v, w }: { v: ClaimRecordView; w: ClaimSlice }) {
         label="Claim position"
         stats={[
           { label: "Claimed", value: formatAed(v.totals.claimed) },
-          { label: "Accepted", value: formatAed(v.totals.accepted), note: `${formatAed(v.totals.settled)} settled` },
+          { label: "Accepted", value: formatAed(v.totals.accepted), note: `${formatAed(v.totals.settled)} posted` },
           { label: "Disputed", value: formatAed(v.totals.disputed), note: "Open with the retailer" },
           { label: "Recovered", value: formatAed(v.totals.recovered), note: `${formatAed(v.totals.writtenOff)} written off` },
           { label: "Undecided", value: formatAed(v.totals.undecided), note: v.totals.undecided > 0 ? "Awaiting a decision" : "Every line decided" }
@@ -104,8 +110,9 @@ function Body({ v, w }: { v: ClaimRecordView; w: ClaimSlice }) {
       )}
       <div className="grid items-start gap-6 xl:grid-cols-12">
         <div className="min-w-0 space-y-6 xl:col-span-4">
+          <DeductionPanel v={v} role={role} />
           <ClaimDocument v={v} role={role} />
-          <SettlementsPanel v={v} role={role} people={people} />
+          <PostingRoundsPanel v={v} role={role} />
         </div>
         <div className="min-w-0 space-y-6 xl:col-span-8">
           <MatchRows
@@ -120,7 +127,7 @@ function Body({ v, w }: { v: ClaimRecordView; w: ClaimSlice }) {
             }
           />
           {photoLines.map((l) => (
-            <EvidenceGatePanel key={l.line.id} line={l} people={people} />
+            <EvidenceGatePanel key={l.line.id} line={l} people={w.people} />
           ))}
         </div>
       </div>
@@ -128,7 +135,7 @@ function Body({ v, w }: { v: ClaimRecordView; w: ClaimSlice }) {
   );
 }
 
-/** Reconcile (the claim record): document left, match rows right, the evidence gate and the settlements (Act 2). */
+/** The deduction record (Act 2): the deduction and its document left with the posting rounds, match evidence and the evidence gate right. */
 export default function ClaimRecord({ id }: { id: string }) {
   const slice = useWorldSlice(CLAIM_KEYS);
   const view = useMemo(() => (slice.data === undefined ? undefined : { v: claimRecordView(slice.data, id), w: slice.data }), [slice.data, id]);
@@ -140,11 +147,11 @@ export default function ClaimRecord({ id }: { id: string }) {
           <div className="p-6">
             <EmptyState
               icon={<FileSearch />}
-              title={`Claim ${id} was not found`}
-              body="It may have a different document number. The inbox lists every document the agents read."
+              title={`Deduction ${id} was not found`}
+              body="It may have a different document number. Deductions lists every one."
               action={
                 <Link to={pagePath(role, role === "claims" ? "inbox" : "money-trail")} className="text-primary underline">
-                  {role === "claims" ? "Back to the inbox" : "Back to Money trail"}
+                  {role === "claims" ? "Back to Deductions" : "Back to Money trail"}
                 </Link>
               }
             />

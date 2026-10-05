@@ -22,7 +22,8 @@ import { STATUS_LABEL } from "../trade/calendar.logic";
 
 export const COPILOT_KEYS = [
   "promotions", "promotionLines", "mechanics", "evidence", "sellOut", "erpInvoices", "claims", "claimLines", "policies", "settlements", "creditNotes", "disputes",
-  "matchResults", "scorecards", "skus", "categories", "supportEnvelopes", "principals", "retailPartners", "agentRuns", "aiOutputs", "stores", "storeVisits", "people"
+  "matchResults", "scorecards", "skus", "categories", "supportEnvelopes", "principals", "retailPartners", "agentRuns", "aiOutputs", "stores", "storeVisits", "people",
+  "stageMap", "disputeRoutes", "brands"
 ] as const;
 export type CopilotSlice = Pick<World, (typeof COPILOT_KEYS)[number]>;
 
