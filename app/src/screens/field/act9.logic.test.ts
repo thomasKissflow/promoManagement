@@ -67,11 +67,13 @@ describe("Act 9 presenter fast-forward: into Ramadan with simulated field activi
     expect(plan.filter((s) => s.kind === "schedule")).toHaveLength(14);
     d.set(TARGET);
     const result = await runSimulation(d.svc, p, plan);
-    expect(result).toEqual({ visitsPlanned: 14, visitsCompleted: 12, photos: 12, advanced: true });
+    // Into execution through the activity's own step (readiness, for Faisal, the step's holder of record), never a legacy advance.
+    expect(result).toEqual({ visitsPlanned: 14, visitsCompleted: 12, photos: 12, advanced: true, moves: ["Readiness confirmed for Faisal Qureshi on the start date (presenter fast-forward)"] });
     const w = d.svc.debugWorld();
     expect(integrityErrors(w)).toEqual([]);
     const rh = w.promotions.find((x) => x.id === RH);
-    expect(rh?.stage).toBe("execute");
+    expect(rh?.tradeActivity?.stageCode).toBe("ACT.EXEC");
+    expect(w.activity.slice(before.activity.length).filter((a) => a.action === "promotion.advanced")).toEqual([]);
     const photos = w.evidence.filter((e) => e.promotionId === RH);
     expect(photos.every((e) => isVerified(e) && isSimulatedEvidence(e) && e.geofence === "inside" && rh !== undefined && isUsablePhoto(e, rh))).toBe(true);
     expect(photos.every((e) => e.capturedAt < TARGET && e.capturedAt >= "2027-02-08T00:00:00+04:00")).toBe(true);

@@ -214,9 +214,35 @@ function ReviewClose({ promotionId }: { promotionId: string }) {
           </div>
         </>
       ) : (
-        <p className="text-muted">{r.note}</p>
+        <>
+          <p className="text-muted">{r.note}</p>
+          {r.fastForward !== null && <AcceptFastForward promotionId={promotionId} ff={r.fastForward} />}
+        </>
       )}
     </section>
+  );
+}
+
+const FAST_FORWARD_NOTE = "Recorded by the presenter on stage (fast-forward: Act 4 was skipped).";
+
+/** D61: Act 4 skipped. A real acceptance recorded for the principal of record, by the presenter, and labelled so (D47). */
+function AcceptFastForward({ promotionId, ff }: { promotionId: string; ff: NonNullable<ReturnType<typeof reviewCloseView>>["fastForward"] & object }) {
+  const write = useWrite((s, by: string) => s.tradeActivities.principalAccept(promotionId, { byPersonId: by, comment: FAST_FORWARD_NOTE }));
+  return (
+    <div className="space-y-1.5 rounded-control border border-dashed border-primary/40 bg-primary-soft/40 p-3">
+      <p className="flex flex-wrap items-center gap-2">
+        <StatusChip tone="primary">Presenter only</StatusChip>
+        <span>
+          Recorded for {ff.personName}, the principal of record at {ff.principalName}: a real acceptance, made by the presenter on stage, with that note on the activity log.
+        </span>
+      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button size="sm" loading={write.pending} disabled={write.saved !== null} onClick={() => void write.run(ff.personId).catch(() => undefined)}>
+          {ff.label}
+        </Button>
+        <SavedNote saved={write.saved} error={write.error} />
+      </div>
+    </div>
   );
 }
 

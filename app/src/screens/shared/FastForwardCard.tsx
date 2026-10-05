@@ -9,7 +9,7 @@ import { useWorldSlice } from "@/services/hooks";
 import { useDemoClock, useServices } from "@/services/provider";
 import { Button } from "@/ui/Button";
 import { StatusChip } from "@/ui/StatusChip";
-import { act9State, fastForwardIntoAct9, SIMULATED_LABEL, type SimResult } from "./fieldActivity.logic";
+import { act9State, fastForwardIntoAct9, SIMULATED_LABEL, startMovesText, type SimResult } from "./fieldActivity.logic";
 
 const SIM_KEYS = ["promotions", "stores", "storeVisits", "evidence", "people", "skus", "policies"] as const;
 
@@ -58,7 +58,7 @@ function Card({ className }: { className?: string }) {
         </StatusChip>
         <span className="min-w-48 flex-1">
           {result !== null
-            ? `Simulated field activity written: ${result.photos} verified shelf photos, ${result.visitsPlanned} visits planned.`
+            ? `${startMovesText(result.moves)}Simulated field activity written: ${result.photos} verified shelf photos, ${result.visitsPlanned} visits planned.`
             : `In the window of ${state.promotion.name}, with simulated field activity at 12 of the 14 stores.`}
         </span>
         <Button size="sm" variant="ghost" icon={<History />} onClick={() => clock.reset()}>

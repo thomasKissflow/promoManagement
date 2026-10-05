@@ -5,12 +5,14 @@
 // whether it is overdue. In the proof and master data arms the Exception Queue Worker's re-check decides when the arm
 // may return; in the finance return arm the levels of record that will re-approve are shown first. Pure view model.
 import {
-  activityLineAnomalies, activityProofGate, isTradeActivity, lineClaimCap, lineProofRule, proofRefRequired, projectLineClaims, reapprovalFlags, reapprovalSteps, reworkRecheck, settingValue,
+  activityLineAnomalies, activityProofGate, capturedInWindow, isTradeActivity, lineClaimCap, lineProofRule, proofRefRequired, projectLineClaims, reapprovalFlags, reapprovalSteps, reworkRecheck, settingValue,
   type LineCap, type LineClaimEdit, type LineProofRule, type ProofGateResult, type ReapprovalStep, type ReworkArm, type ReworkRecheckDecision, type ReworkWorld
 } from "@/domain/engines";
 import { ACTIVITY_LABELS, type ActivityLineClaim, type ActivityStageCode, type AgentPolicy, type Id, type TradeActivity, type World } from "@/domain/types";
+import { formatDateTime } from "@/lib/format";
 import { addDays } from "@/lib/time";
 import { actingAs, actingAtStage, spineOf, stageLabel, type ActingAs, type SpineStep } from "../shared/activity.logic";
+import { isSimulatedEvidence, isUsablePhoto } from "../shared/fieldActivity.logic";
 
 export const PROOF_RECORD_KEYS = [
   "promotions", "promotionLines", "mechanics", "evidence", "sellOut", "erpInvoices", "claims", "claimLines", "policies", "skus", "brands", "disputes", "storeVisits", "activityTypes", "stores",
@@ -106,6 +108,18 @@ export interface ProofLineView {
   /** The gate's issues on this line as it stands. */
   issues: string[];
   anomalies: string[];
+  /**
+   * Act 9: the proof captured at the shelf, on the line it proves. For a photo-rule line at one store, the verified
+   * photos at that store inside the window (M9: a pending, failed or out-of-geofence photo is not proof); null otherwise.
+   */
+  shelf: ShelfProof | null;
+}
+
+export interface ShelfProof {
+  verified: number;
+  latest: { at: string; byName: string; simulated: boolean } | null;
+  /** "1 verified shelf photo · latest 4 Mar 2027, 10:40 by Joel Fernandes", or "No verified shelf photo yet". */
+  text: string;
 }
 
 export interface ArmTask {
@@ -127,6 +141,8 @@ export interface ProofRecordView {
   due: ProofDue | null;
   typeProof: string;
   lines: ProofLineView[];
+  /** Photo-rule lines with a verified shelf photo, of all photo-rule lines at a store (Act 9's proof on the line). */
+  shelfCoverage: { proven: number; of: number } | null;
   gate: ProofGateResult;
   acting: ActingAs | null;
   arms: ArmTask[];
@@ -146,6 +162,30 @@ export function withEdits<W extends Pick<World, "promotionLines">>(w: W, edits: 
 /** The Exception Queue Worker's re-check of an arm, on the lines as they would stand after the edits. */
 export function recheckWith(w: ProofRecordSlice, p: TradeActivity, arm: ReworkArm, edits: readonly LineClaimEdit[]): ReworkRecheckDecision {
   return reworkRecheck(withEdits(w, edits) as ReworkWorld, p, arm, exceptionPolicy(w));
+}
+
+/**
+ * The shelf photos at one store for the activity, inside its window: the verified ones are proof; a photo the check did
+ * not pass (an old price tag, a missing SKU, still pending) is said with what it found, so the line shows why it is not proven.
+ */
+export function shelfProof(w: Pick<World, "evidence" | "people">, p: TradeActivity, storeId: Id): ShelfProof {
+  const inWindow = w.evidence.filter((e) => e.promotionId === p.id && e.storeId === storeId && capturedInWindow(e.capturedAt, p)).sort((a, b) => b.capturedAt.localeCompare(a.capturedAt));
+  const photos = inWindow.filter((e) => isUsablePhoto(e, p));
+  const nameOf = (id: Id) => w.people.find((x) => x.id === id)?.name ?? id;
+  const last = photos[0];
+  const latest = last === undefined ? null : { at: last.capturedAt, byName: nameOf(last.capturedBy.personId), simulated: isSimulatedEvidence(last) };
+  const unproven = inWindow.find((e) => !isUsablePhoto(e, p));
+  const why =
+    unproven === undefined
+      ? ""
+      : ` · ${formatDateTime(unproven.capturedAt)} by ${nameOf(unproven.capturedBy.personId)}: ${
+          unproven.source === "pending" ? "check pending" : unproven.geofence === "outside" ? "outside the geofence" : unproven.verdicts.filter((v) => v.state !== "pass").map((v) => v.label).join(", ") || "not verified"
+        }`;
+  const text =
+    latest === null
+      ? `No verified shelf photo yet${why}`
+      : `${photos.length} verified shelf ${photos.length === 1 ? "photo" : "photos"} · latest ${formatDateTime(latest.at)} by ${latest.byName}${latest.simulated ? " (simulated field activity)" : ""}`;
+  return { verified: photos.length, latest, text };
 }
 
 export function proofRecordView(w: ProofRecordSlice, id: Id, sessionPersonId: Id, asOf: string): ProofRecordView | null {
@@ -171,9 +211,11 @@ export function proofRecordView(w: ProofRecordSlice, id: Id, sessionPersonId: Id
         lineId: l.id, item: store?.name ?? sku?.name ?? tl.description ?? l.note ?? l.id, mechanic: m?.shortName ?? l.mechanicId, lineType: ACTIVITY_LABELS.lineType[tl.lineType], rule, ruleLabel: RULE_LABEL[rule],
         refRequired: proofRefRequired(rule, typeProof), cap: lineClaimCap(tl.amountInclTax, evidence, ta.isSellOut), amountInclTax: tl.amountInclTax, ratePct: tl.taxRatePct, claim: tl.claim,
         proofStatus: ACTIVITY_LABELS.proofStatus[tl.claim.proofStatus ?? "none"], issues: gate.lines.find((g) => g.activityLineId === l.id)?.issues ?? [],
-        anomalies: anomalies.filter((a) => a.activityLineId === l.id).map((a) => a.message)
+        anomalies: anomalies.filter((a) => a.activityLineId === l.id).map((a) => a.message),
+        shelf: rule === "photo" && l.storeId !== null ? shelfProof(w, p, l.storeId) : null
       };
     });
+  const photoLines = lines.filter((l) => l.shelf !== null);
   const arms = armsOf(p)
     .filter((a) => INITIATOR_ARMS.includes(a))
     .map((code): ArmTask => ({
@@ -196,6 +238,7 @@ export function proofRecordView(w: ProofRecordSlice, id: Id, sessionPersonId: Id
     due: atExecution ? proofDue(p, w, asOf) : null,
     typeProof: `${type?.name ?? ta.activityTypeName}: ${RULE_LABEL[typeProof].toLowerCase()}`,
     lines,
+    shelfCoverage: photoLines.length === 0 ? null : { proven: photoLines.filter((l) => (l.shelf?.verified ?? 0) > 0).length, of: photoLines.length },
     gate,
     acting: atExecution ? actingAs(p, w, sessionPersonId) : null,
     arms,

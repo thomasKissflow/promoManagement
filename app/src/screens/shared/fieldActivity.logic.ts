@@ -1,8 +1,8 @@
 // Act 9's presenter fast-forward (STORYLINE time model, "always a visible demo control"): it moves the demo clock into
 // Ramadan Hydration 2027's window and writes, through the services, the field activity that would have happened by
 // then. Every record it writes says "Simulated field activity". The 2F guided-demo panel reads this module.
-import { capturedInWindow, geofenceCheck, isVerified, type LatLng } from "@/domain/engines";
-import type { Actor, Evidence, EvidenceVerdict, Id, Promotion, Store, StoreVisit, World } from "@/domain/types";
+import { activityGroup, capturedInWindow, geofenceCheck, isTradeActivity, isVerified, stageAssigneesAt, type LatLng } from "@/domain/engines";
+import type { ActivityStageCode, Actor, Evidence, EvidenceVerdict, Id, Promotion, Store, StoreVisit, World } from "@/domain/types";
 import { hashString } from "@/lib/rng";
 import { addDays, dubaiDayIndex, shiftIso, toDubaiIso } from "@/lib/time";
 import { readCollection } from "@/services/collections";
@@ -53,7 +53,9 @@ export type SimWorld = Pick<World, "promotions" | "stores" | "storeVisits" | "ev
 export function act9State(w: SimWorld, asOf: string): Act9State {
   const p = w.promotions.find((x) => x.id === ACT9_PROMOTION_ID);
   if (p === undefined) return { kind: "missing" };
-  if (p.status !== "approved") return { kind: "not_approved", promotion: p };
+  // On the activity spine: from Approved on (scheduled or in market). Before approval, cancelled or past execution, nothing moves.
+  const group = activityGroup(p);
+  if (group !== "scheduled" && group !== "in_market") return group === "in_progress" || group === "at_approval" || group === "off" ? { kind: "not_approved", promotion: p } : { kind: "ended", promotion: p };
   const target = act9Target(p);
   if (asOf >= addDays(p.end, 1)) return { kind: "ended", promotion: p };
   const steps = simulationPlan(w, p, target).length;
@@ -62,8 +64,18 @@ export function act9State(w: SimWorld, asOf: string): Act9State {
 }
 
 // ── The simulation plan ──────────────────────────────────────────────────────
+/** The steps between approval and execution the fast-forward walks on the start date, in graph order (D61/D47 pattern). */
+export const START_STAGES: readonly ActivityStageCode[] = ["ACT.APPROVED", "ACT.ACCEPT", "ACT.READY"];
+
+/** Who decides each step on the start date: the step's holder of record (the presenter acts for them, recorded and labelled). */
+export interface StartHolder {
+  personId: Id;
+  name: string;
+}
+
 export type SimStep =
-  | { kind: "advance"; promotionId: Id }
+  /** Into execution on the start date through the activity's own steps (never a legacy advance, rebase T3.4-09). */
+  | { kind: "start"; promotionId: Id; from: ActivityStageCode; holders: Partial<Record<ActivityStageCode, StartHolder>> }
   | { kind: "schedule"; storeId: Id; input: VisitInput }
   /** visitId null: the visit this run scheduled for the store a step earlier. */
   | { kind: "complete"; storeId: Id; visitId: Id | null; byPersonId: Id; visitedAt: string; checklist: StoreVisit["checklist"] }
@@ -118,7 +130,14 @@ export function simulationPlan(w: SimWorld, p: Promotion, target: string): SimSt
   const radius = w.policies[0]?.geofenceRadiusM ?? 150;
   const skus = rangeSize(w, p.brandId);
   const hue = brandHue(w, p.brandId);
-  if (p.stage === "publish" || p.stage === "readiness") steps.push({ kind: "advance", promotionId: p.id });
+  if (isTradeActivity(p) && START_STAGES.includes(p.tradeActivity.stageCode)) {
+    const holders: Partial<Record<ActivityStageCode, StartHolder>> = {};
+    for (const code of START_STAGES) {
+      const id = stageAssigneesAt(p, code, w).personIds[0] ?? (code === "ACT.ACCEPT" ? null : p.ownerId);
+      if (id !== null) holders[code] = { personId: id, name: w.people.find((x) => x.id === id)?.name ?? id };
+    }
+    steps.push({ kind: "start", promotionId: p.id, from: p.tradeActivity.stageCode, holders });
+  }
   p.storeIds.forEach((storeId, i) => {
     const store = w.stores.find((s) => s.id === storeId);
     if (store === undefined) return;
@@ -177,22 +196,54 @@ export interface SimResult {
   visitsPlanned: number;
   visitsCompleted: number;
   photos: number;
+  /** Moved into execution on the start date. */
   advanced: boolean;
+  /** The recorded moves into execution, as the screen says them, e.g. "Readiness confirmed for Rania Aziz on the start date". */
+  moves: string[];
+}
+
+/** The recorded moves into execution on the start date, as one sentence ending in a space; empty when none ran. */
+export function startMovesText(moves: readonly string[]): string {
+  return moves.length === 0 ? "" : `Into execution on the activity's own steps: ${moves.join("; ")}. `;
+}
+
+/** One recorded move on the start date, for the step's holder of record; null when the step has no holder to act for. */
+async function startMove(s: Pick<Services, "tradeActivities">, id: Id, code: ActivityStageCode, holder: StartHolder | undefined): Promise<{ code: ActivityStageCode; text: string } | null> {
+  if (holder === undefined) return null;
+  const by = { byPersonId: holder.personId };
+  if (code === "ACT.APPROVED") {
+    // The Deadline Shepherd's start-date confirmation, as it runs at the start date (design v2 §2.4).
+    const moved = await s.tradeActivities.confirm(id, { ...by, agent: "deadline_shepherd" });
+    return { code: moved.tradeActivity.stageCode, text: `Start date confirmed by the Deadline Shepherd for ${holder.name}` };
+  }
+  if (code === "ACT.ACCEPT") {
+    const moved = await s.tradeActivities.accept(id, by);
+    return { code: moved.tradeActivity.stageCode, text: `Customer acceptance recorded for ${holder.name} (presenter fast-forward)` };
+  }
+  const moved = await s.tradeActivities.confirmReady(id, by);
+  return { code: moved.tradeActivity.stageCode, text: `Readiness confirmed for ${holder.name} on the start date (presenter fast-forward)` };
 }
 
 /**
  * Writes the plan through the services, one write at a time (writes are sequential, spec §6). Visits are planned by the
  * promotion's owner; the merchandisers complete them and capture the photos. Every write is integrity-checked.
  */
-export async function runSimulation(s: Pick<Services, "execution" | "promotions">, p: Pick<Promotion, "id" | "ownerId">, steps: readonly SimStep[], onStep?: (done: number, total: number) => void): Promise<SimResult> {
+export async function runSimulation(s: Pick<Services, "execution" | "tradeActivities">, p: Pick<Promotion, "id" | "ownerId">, steps: readonly SimStep[], onStep?: (done: number, total: number) => void): Promise<SimResult> {
   const owner: Actor = { kind: "human", personId: p.ownerId };
   const created = new Map<Id, Id>();
-  const result: SimResult = { visitsPlanned: 0, visitsCompleted: 0, photos: 0, advanced: false };
+  const result: SimResult = { visitsPlanned: 0, visitsCompleted: 0, photos: 0, advanced: false, moves: [] };
   const visitOf = (step: { storeId: Id; visitId: Id | null }): Id => step.visitId ?? created.get(step.storeId) ?? "";
   for (const [i, step] of steps.entries()) {
-    if (step.kind === "advance") {
-      await s.promotions.advance(step.promotionId, "execute", owner);
-      result.advanced = true;
+    if (step.kind === "start") {
+      // Walk Approved → customer acceptance → readiness → execution, one recorded move per step, for its holder of record.
+      let code: ActivityStageCode = step.from;
+      for (let guard = 0; code !== null && START_STAGES.includes(code) && guard < START_STAGES.length; guard += 1) {
+        const m: { code: ActivityStageCode; text: string } | null = await startMove(s, step.promotionId, code, step.holders[code]);
+        if (m === null) break;
+        result.moves.push(m.text);
+        code = m.code;
+      }
+      result.advanced = code === "ACT.EXEC" || code === "ACT.EXEC_LATE";
     } else if (step.kind === "schedule") {
       const v = await s.execution.scheduleVisit(step.input, owner);
       created.set(step.storeId, v.id);

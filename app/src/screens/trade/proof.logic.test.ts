@@ -22,6 +22,16 @@ describe("proofRecordView · execution and proof per line", () => {
     expect(v?.acting).toMatchObject({ personId: "ps-rania", self: true, holds: "Initiator and level 1 of record" });
   });
 
+  it("Act 9: the proof captured at the shelf lands on the activity line it proves (verified, at the store, inside the window)", () => {
+    const w = freshServices().debugWorld();
+    const v = proofRecordView(w, "PRM-2026-0149", ME, AT);
+    const photoLines = v?.lines.filter((l) => l.shelf !== null) ?? [];
+    expect(v?.shelfCoverage).toEqual({ proven: 12, of: 14 });
+    expect(photoLines.filter((l) => (l.shelf?.verified ?? 0) > 0)).toHaveLength(12);
+    for (const l of photoLines) expect(l.shelf?.text).toMatch(l.shelf?.verified === 0 ? /^No verified shelf photo yet( · .+: .+)?$/ : /^\d+ verified shelf photos? · latest .+ by .+/);
+    expect(v?.lines.filter((l) => l.rule !== "photo").every((l) => l.shelf === null)).toBe(true);
+  });
+
   it("lists what is with the initiator: in execution with the proof due first, deduction-claimed ones said so", () => {
     const items = proofList(freshServices().debugWorld(), AT);
     expect(items.length).toBeGreaterThanOrEqual(6);

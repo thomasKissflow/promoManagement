@@ -76,6 +76,12 @@ function LineRow({ l, form, editable, onChange }: { l: ProofLineView; form: Line
       <p className="text-xs text-muted tabular-nums">
         {l.claim.claimAmountGross === null ? "Not claimed yet" : `Base ${money(l.claim.claimBase)} + ${l.ratePct}% tax ${money(l.claim.claimTax)} = ${money(l.claim.claimAmountGross)}`} · amount incl. tax planned {formatAed(l.amountInclTax, { fils: true })}
       </p>
+      {l.shelf !== null && (
+        <p aria-label={`Proof at the shelf for ${l.item}`} className={cn("flex flex-wrap items-center gap-1.5 text-xs", l.shelf.verified > 0 ? "text-proof" : "text-muted")}>
+          <StatusChip tone={l.shelf.verified > 0 ? "proof" : "neutral"}>{l.shelf.verified > 0 ? "Proof at the shelf" : "No shelf proof yet"}</StatusChip>
+          <span>{l.shelf.text}</span>
+        </p>
+      )}
       {[...l.issues, ...l.anomalies].length > 0 && (
         <ul className="space-y-0.5 text-xs text-attention-ink">
           {[...l.issues, ...l.anomalies].map((x) => (
@@ -249,6 +255,14 @@ function Body({ v, w }: { v: ProofRecordView; w: ProofRecordSlice }) {
         </section>
       )}
       <Panel title="Claim and proof per line" bodyClassName="p-0" actions={<RulesChip label="Proof gate by rules" />}>
+        {v.shelfCoverage !== null && (
+          <p aria-label="Shelf proof on the lines" className="border-b border-border px-4 py-2 text-sm">
+            <span className="font-medium">
+              Verified shelf photos on {v.shelfCoverage.proven} of {v.shelfCoverage.of} photo lines
+            </span>
+            <span className="text-muted"> · a photo counts once it is verified, at the store and inside the window</span>
+          </p>
+        )}
         {v.lines.length === 0 ? (
           <p className="p-4 text-sm text-muted">No activity line on this record.</p>
         ) : (
