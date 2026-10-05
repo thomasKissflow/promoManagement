@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ACTIVITY_STAGE_CODES } from "@/domain/types";
 import { buildSeedWorld } from "@/seed/world";
-import { activityGroup, isApprovedOrLater, isInMarket, isPastExecution, spineView, stageGroupOf } from "./index";
+import { activityGroup, isApprovedOrLater, isInMarket, isPastExecution, stageGroupOf } from "./index";
 
 const w = buildSeedWorld();
 const find = (id: string) => {
@@ -23,16 +23,5 @@ describe("stage predicates (D62): where an activity stands, from its stage code"
     expect(w.promotions.filter(isInMarket).map((p) => p.id).sort()).toEqual(["PRM-2026-0142", "PRM-2026-0144", "PRM-2026-0147", "PRM-2026-0149", "PRM-2026-0150", "PRM-2026-0151"]);
     expect([isApprovedOrLater(find("PRM-2026-0161")), isApprovedOrLater(find("PRM-2026-0163")), isApprovedOrLater(find("PRM-2026-0168"))]).toEqual([true, false, false]);
     expect([isPastExecution(find("PRM-2026-0145")), isPastExecution(find("PRM-2026-0142"))]).toEqual([true, false]);
-  });
-  it("draws the spine from PG Stage Map: Summer Chill at Execution, 0145 at Finance review, a cancelled item marks only Cancelled", () => {
-    const sc = spineView("ACT.EXEC", w.stageMap);
-    expect(sc.current).toBe("execution");
-    expect(sc.stageLabel).toBe("In execution");
-    expect(sc.steps.map((s) => s.label)).toEqual(["Request", "Approval", "Principal", "Approved", "Execution", "Finance review", "Posting", "Principal acceptance", "Review", "Completed"]);
-    expect(sc.steps.filter((s) => s.state === "done").map((s) => s.key)).toEqual(["request", "approval", "principal", "approved"]);
-    expect(spineView("ACT.EXEC_LATE", w.stageMap).stageLabel).toBe("Proof overdue");
-    expect(spineView("ACT.FIN_PROOF", w.stageMap).current).toBe("finance");
-    const cancelled = spineView("ACT.CANCELLED", w.stageMap);
-    expect(cancelled.steps.filter((s) => s.state !== "next").map((s) => [s.key, s.state])).toEqual([["cancelled", "current"]]);
   });
 });

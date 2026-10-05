@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { AgentPolicy } from "@/domain/types";
 import { buildSeedWorld } from "@/seed/world";
-import { claimIntakeDecision } from "./claimIntake";
+import { claimIntakeDecision, deductionIntakeDecision } from "./claimIntake";
 
 const w = buildSeedWorld();
 const policy = (patch: Partial<AgentPolicy> = {}): AgentPolicy => {
@@ -34,5 +34,23 @@ describe("claimIntakeDecision", () => {
     const base = { intakeConfidence: null, promotionId: "PRM-2026-0142", documentTotal: 100, lineAmounts: [100] };
     expect(claimIntakeDecision({ ...base, policy: policy() }).action).toBe("create");
     expect(claimIntakeDecision({ ...base, policy: policy({ enabled: false }) }).outcome).toBe("skipped");
+  });
+});
+
+describe("deductionIntakeDecision (rebase T3.4)", () => {
+  const sc = w.claims.find((c) => c.id === "DN-PG-2291");
+  const amounts = w.claimLines.filter((l) => l.claimId === "DN-PG-2291").map((l) => l.claimedAmount);
+  it("creates DN-PG-2291 alone: 0.94 at intake, five lines that add up to 468,200, Palmgate's account known; matching is next", () => {
+    const d = deductionIntakeDecision({ intakeConfidence: sc?.intakeConfidence ?? null, documentTotal: 468_200, lineAmounts: amounts, hasAccount: true, policy: policy() });
+    expect(d).toMatchObject({ action: "create", outcome: "done", totalsDifference: 0, confidence: 0.94 });
+    expect(d.reasons).toEqual(["Read 5 lines; the totals agree. Matching is next."]);
+  });
+  it("escalates with every reason, and an unidentified activity is not one of them (matching finds it)", () => {
+    const d = deductionIntakeDecision({ intakeConfidence: 0.7, documentTotal: 468_000, lineAmounts: amounts, hasAccount: false, policy: policy() });
+    expect(d.action).toBe("escalate");
+    expect(d.reasons).toEqual(["No customer account or settlement account could be read.", "Extraction confidence 0.70 is below 0.85.", "The lines add up to AED 468,200; the document says AED 468,000."]);
+  });
+  it("leaves the document waiting when switched off", () => {
+    expect(deductionIntakeDecision({ intakeConfidence: 0.99, documentTotal: 1, lineAmounts: [1], hasAccount: true, policy: { ...policy(), enabled: false } }).action).toBe("skip");
   });
 });

@@ -67,7 +67,8 @@ describe("the runtime on the seed world as it stands", () => {
       ["claim_intake", "ran", 0],
       ["straight_through_settler", "ran", 0],
       ["exception_worker", "ran", 0],
-      ["principal_reporter", "ran", 4],
+      // Ended activities with a posted round and no pack: 0137 and 0145 (rebase T3.4b, posted posting sets).
+      ["principal_reporter", "ran", 2],
       ["next_cycle_planner", "ran", 3],
       ["budget_guardian", "ran", 1],
       ["evidence_chaser", "ran", 1],
@@ -238,18 +239,19 @@ describe("Claim Intake (AI + rules): the event path", () => {
 });
 
 describe("Principal Reporter (AI + rules): drafts, never submits", () => {
-  it("drafts a pack for each ended promotion with settled spend and no pack; Undo discards it and the next run drafts again", async () => {
+  // Rebase T3.4b: candidates are ended activities with a posted round (posting sets, D54), not legacy settlements. 0144 and
+  // 0147's overnight sets were reversed before posting (S3), so they wait for their own posting round; 0137 and 0145 have
+  // pre-rebase rounds posted and no pack.
+  it("drafts a pack for each ended activity with a posted round and no pack; Undo discards it and the next run drafts again", async () => {
     const { svc, clock } = make();
     const r = await runAgent("principal_reporter", svc, clock);
-    expect(r.summary).toBe("Checked 4 ended promotions: drafted 4 claim packs. 4 runs logged.");
+    expect(r.summary).toBe("Checked 2 ended activities with a posted round: drafted 2 claim packs. 2 runs logged.");
     const packs = svc.debugWorld().claimPacks.filter((p) => r.logged.some((x) => x.undo?.target.id === p.id));
     expect(packs.map((p) => [p.promotionIds[0], p.status, p.amount, p.draftedBy.kind])).toEqual([
       ["PRM-2026-0137", "draft", null, "agent"],
-      ["PRM-2026-0145", "draft", null, "agent"],
-      ["PRM-2026-0144", "draft", null, "agent"],
-      ["PRM-2026-0147", "draft", null, "agent"]
+      ["PRM-2026-0145", "draft", null, "agent"]
     ]);
-    expect(r.logged[0]).toMatchObject({ outcome: "done", escalatedTo: "claims", confidence: null, note: "Summer Bars Sampling has ended with AED 109,550 settled. Evidence covers 100% of the settled spend, inside the 90% policy." });
+    expect(r.logged[0]).toMatchObject({ outcome: "done", escalatedTo: "claims", confidence: null, note: "Summer Bars Sampling has ended with AED 109,550 posted in 2 rounds. Evidence covers 100% of the posted spend, inside the 90% policy." });
     expect(r.logged[0].actions).toContain("Narrative: written by the model when the pack is opened");
     await svc.agents.undo(r.logged[0].id, { byPersonId: "ps-mariam" });
     expect(svc.debugWorld().claimPacks.find((p) => p.id === r.logged[0].undo?.target.id)?.status).toBe("withdrawn");
@@ -331,7 +333,7 @@ describe("Evidence Chaser (Rules): nudges and re-plans through the services", ()
   it("plans a revisit where a visit left no usable photo, names stores, and leaves stores it already nudged this morning", async () => {
     const { svc, clock } = make();
     const r = await runAgent("evidence_chaser", svc, clock);
-    expect(r.summary).toBe("Checked 2 promotions in market: planned 1 visit. 1 run logged.");
+    expect(r.summary).toBe("Checked 2 activities in market: planned 1 visit. 1 run logged.");
     const [run] = r.logged;
     expect(run).toMatchObject({ agent: "evidence_chaser", outcome: "done", confidence: null, undo: null, note: "Palmgate Deira: The visit is done but its photo is not proof yet." });
     expect(run.actions).toEqual(["Planned a visit to Palmgate Deira for Joel Fernandes: the visit is done but its photo is not proof yet."]);

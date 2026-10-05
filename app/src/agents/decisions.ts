@@ -1,7 +1,7 @@
 // The rules halves of the two drafting agents that have no 2C engine function: the Principal Reporter (G4) and the
 // Next-Cycle Planner (G5). Both always draft and never submit; their AI half (the narrative, the rationale) is a preview
 // until Phase 7. Pure: the world and the policy in, a decision out (the runtime applies it through the services).
-import { claimPackFigures, POLICY_DEFAULTS, policyValue, SWITCHED_OFF, upliftReview, YEAR_OFFSET_DAYS, type ClaimPackWorld, type DecisionBase, type UpliftWorld } from "@/domain/engines";
+import { isRetiredActivity, isTradeActivity, POLICY_DEFAULTS, policyValue, postedRoundFigures, postedSets, SWITCHED_OFF, upliftReview, YEAR_OFFSET_DAYS, type DecisionBase, type PostedWorld, type UpliftWorld } from "@/domain/engines";
 import { AGENTS, type AgentPolicy, type ClaimPack, type Id, type Promotion, type SupportEnvelope, type World } from "@/domain/types";
 import { formatAed, formatPct } from "@/lib/format";
 import { addDays } from "@/lib/time";
@@ -9,26 +9,27 @@ import type { LineInput } from "@/services/contracts";
 
 // ── Principal Reporter ───────────────────────────────────────────────────────────
 
-export type ReporterWorld = ClaimPackWorld & Pick<World, "supportEnvelopes">;
+export type ReporterWorld = PostedWorld & Pick<World, "supportEnvelopes">;
 
 export interface ReporterDecision extends DecisionBase {
   promotionId: Id;
   action: "draft" | "skip";
-  /** Settled spend on the promotion's live claims, computed now (the pack amount is fixed only at submission). */
+  /** Posted rounds on the activity, computed now (D54: the pack sums posted posting sets; fixed only at submission). */
   amount: number;
   evidenceCoverage: number;
   meetsCoveragePolicy: boolean;
   cadence: ClaimPack["cadence"];
 }
 
-/** A promotion is ready for its claim pack once its window has ended, something is settled on it and no pack holds it yet (a withdrawn one does not count). */
-export function reporterCandidates(w: Pick<World, "promotions" | "claimPacks" | "claims" | "claimLines" | "settlements">, asOf: string): Promotion[] {
+/**
+ * A trade activity is ready for its claim pack once its window has ended, a round of it is posted (a posting set Posted
+ * in the Simulated ERP, D54) and no pack holds it yet (a withdrawn one does not count). Stage codes and posting sets,
+ * not the legacy status or settlement rows (D62).
+ */
+export function reporterCandidates(w: Pick<World, "promotions" | "claimPacks" | "settlements">, asOf: string): Promotion[] {
   const packed = new Set(w.claimPacks.filter((p) => p.status !== "withdrawn").flatMap((p) => p.promotionIds));
-  const live = new Set(w.claims.filter((c) => c.status !== "void").map((c) => c.id));
-  const settledLines = new Set(w.settlements.filter((s) => s.status !== "reversed").flatMap((s) => s.allocations.map((a) => a.lineId)));
-  const settledPromotions = new Set(w.claimLines.filter((l) => live.has(l.claimId) && settledLines.has(l.id) && l.promotionId !== null).map((l) => l.promotionId as Id));
   return w.promotions
-    .filter((p) => (p.status === "approved" || p.status === "closed") && addDays(p.end, 1) <= asOf && !packed.has(p.id) && settledPromotions.has(p.id))
+    .filter((p) => isTradeActivity(p) && !isRetiredActivity(p) && p.tradeActivity.stageCode !== "ACT.CANCELLED" && addDays(p.end, 1) <= asOf && !packed.has(p.id) && postedSets(w.settlements, [p.id]).length > 0)
     .sort((a, b) => a.end.localeCompare(b.end) || a.id.localeCompare(b.id));
 }
 
@@ -39,17 +40,17 @@ export function principalReporterDecision(w: ReporterWorld, promotionId: Id, pol
   const cadence = w.supportEnvelopes.find((e) => e.id === p.envelopeId)?.reportingCadence ?? "per_promotion";
   // The figures of the pack this would be: the claim-pack engine reads the pack's promotions and period.
   const probe: ClaimPack = { id: "__reporter_probe__", principalId: p.principalId, promotionIds: [p.id], cadence, periodStart: p.start, periodEnd: p.end, amount: null, status: "draft", draftedBy: { kind: "agent", agent: "principal_reporter" }, draftedAt: p.end, submittedAt: null, confirmedAt: null, confirmedById: null, statementNo: null, narrativeId: null };
-  const f = claimPackFigures({ ...w, claimPacks: [...w.claimPacks, probe] }, probe.id, min);
+  const f = postedRoundFigures({ ...w, claimPacks: [...w.claimPacks, probe] }, probe.id, min);
   const base = { promotionId, amount: f.amount, evidenceCoverage: f.evidenceCoverage, meetsCoveragePolicy: f.meetsCoveragePolicy, cadence, policyApplied: { minEvidenceCoverage: min } };
   if (!policy.enabled) return { ...base, outcome: "skipped", action: "skip", reasons: [SWITCHED_OFF], escalatedTo: null };
-  if (f.amount <= 0) return { ...base, outcome: "skipped", action: "skip", reasons: [`Nothing is settled on ${p.name} yet.`], escalatedTo: null };
-  const coverage = `Evidence covers ${formatPct(f.evidenceCoverage)} of the settled spend`;
+  if (f.amount <= 0) return { ...base, outcome: "skipped", action: "skip", reasons: [`Nothing is posted on ${p.name} yet.`], escalatedTo: null };
+  const coverage = `Evidence covers ${formatPct(f.evidenceCoverage)} of the posted spend`;
   return {
     ...base,
     outcome: "done",
     action: "draft",
     reasons: [
-      `${p.name} has ended with ${formatAed(f.amount, { fils: true })} settled.`,
+      `${p.name} has ended with ${formatAed(f.amount, { fils: true })} posted in ${f.rounds.length} ${f.rounds.length === 1 ? "round" : "rounds"}.`,
       f.meetsCoveragePolicy ? `${coverage}, inside the ${formatPct(min)} policy.` : `${coverage}, below the ${formatPct(min)} policy: the Claims Analyst adds proof before submitting.`
     ],
     // A draft always goes to the Claims Analyst to submit (AI-CATALOGUE G4).

@@ -5,7 +5,8 @@ import type { AgentKey, Id } from "@/domain/types";
 import type { LineClaimEdit, ReworkRecheckDecision } from "@/domain/engines";
 import { useClock } from "@/services/clock-context";
 import { useServices } from "@/services/provider";
-import { recheckRework, runAgent, runCatchUp, runDueAgents, runSettlerOn, type AgentRunReport } from "./runtime";
+import type { DeductionIntakeInput } from "@/services/contracts";
+import { readDeduction, recheckRework, runAgent, runCatchUp, runDueAgents, runSettlerOn, type AgentRunReport } from "./runtime";
 
 export interface AgentRuntime {
   /** "Run now" for one agent. */
@@ -18,6 +19,8 @@ export interface AgentRuntime {
   settlerOn(activityId: Id): Promise<AgentRunReport>;
   /** The Exception Queue Worker's re-check of an activity's open proof or master data arm, logged as its run. */
   recheck(activityId: Id, edits?: readonly LineClaimEdit[]): Promise<{ report: AgentRunReport; decisions: ReworkRecheckDecision[] }>;
+  /** Claim Intake reads a deduction from its channel (the portal claim in the analyst's session, D36). */
+  readDeduction(input: DeductionIntakeInput): Promise<{ report: AgentRunReport; claimId: Id | null }>;
 }
 
 export function useAgentRuntime(): AgentRuntime {
@@ -30,7 +33,8 @@ export function useAgentRuntime(): AgentRuntime {
       runAll: () => runDueAgents(services, c),
       catchUp: (opts) => runCatchUp(services, c, opts),
       settlerOn: (id) => runSettlerOn(id, services, c),
-      recheck: (id, edits) => recheckRework(id, services, c, edits)
+      recheck: (id, edits) => recheckRework(id, services, c, edits),
+      readDeduction: (input) => readDeduction(input, services, c)
     };
   }, [services, clock]);
 }

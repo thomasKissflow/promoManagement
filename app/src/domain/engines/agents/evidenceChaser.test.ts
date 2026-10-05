@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { AgentPolicy, Promotion, World } from "@/domain/types";
+import type { AgentPolicy, Promotion, TradeActivity, World } from "@/domain/types";
 import { buildSeedWorld } from "@/seed/world";
-import { evidenceChaser } from "./evidenceChaser";
+import { evidenceChaser, proofDueFacts, proofDueNudge, proofOverdueMove } from "./evidenceChaser";
 
 const DAWN = "2026-09-24T06:00:00+04:00";
 const policy = (w: World, patch: Partial<AgentPolicy> = {}): AgentPolicy => {
@@ -77,5 +77,29 @@ describe("evidenceChaser boundaries", () => {
     for (const m of w.mechanics) if (m.id === "mech-display") m.id = "mech-gondola";
     for (const l of w.promotionLines) if (l.mechanicId === "mech-display") l.mechanicId = "mech-gondola";
     expect(evidenceChaser(promo(w, "PRM-2026-0149"), w, DAWN, policy(w)).stores.map((s) => [s.storeId, s.action])).toEqual([["st-pg-mirdif", "nudge"]]);
+  });
+});
+
+describe("proof due: the Chaser's nudge at zero lead time and the Shepherd's move (rebase T3.4)", () => {
+  const w = buildSeedWorld();
+  const act = (id: string) => promo(w, id) as TradeActivity;
+  const shepherd = w.agentPolicies.find((x) => x.agent === "deadline_shepherd") as AgentPolicy;
+  it("reads Proof_Due_Date as end + 5 grace days: Summer Chill was due 5 Sep, Back to School Hair Care is due 4 Oct", () => {
+    expect(proofDueFacts(act("PRM-2026-0142"), w.promotionLines, 5, true)).toMatchObject({ due: "2026-09-05T00:00:00+04:00", claimedByDeduction: true });
+    expect(proofDueFacts(act("PRM-2026-0142"), w.promotionLines, 5, false).linesWithoutProof).toHaveLength(17);
+    expect(proofDueFacts(act("PRM-2026-0149"), w.promotionLines, 5, false).due).toBe("2026-10-04T00:00:00+04:00");
+  });
+  it("never nudges before the due date, and leaves an activity whose claim arrives by a deduction alone", () => {
+    const hair = proofDueNudge(act("PRM-2026-0149"), proofDueFacts(act("PRM-2026-0149"), w.promotionLines, 5, false), DAWN, policy(w));
+    expect(hair).toMatchObject({ action: "none", daysLeft: 10, reasons: ["Proof is due in 10 days: no nudge before the due date."] });
+    expect(proofDueNudge(act("PRM-2026-0142"), proofDueFacts(act("PRM-2026-0142"), w.promotionLines, 5, true), DAWN, policy(w)).reasons).toEqual(["Its claim arrives by a deduction."]);
+    expect(proofOverdueMove(act("PRM-2026-0142"), proofDueFacts(act("PRM-2026-0142"), w.promotionLines, 5, true), DAWN, shepherd).action).toBe("none");
+  });
+  it("on the due date nudges the initiator; once it has passed the Shepherd moves the activity to Proof overdue", () => {
+    const f = proofDueFacts(act("PRM-2026-0149"), w.promotionLines, 5, false);
+    expect(proofDueNudge(act("PRM-2026-0149"), f, "2026-10-04T06:00:00+04:00", policy(w))).toMatchObject({ action: "nudge", daysLeft: 0, reasons: ["Proof was due today (2026-10-04): 16 lines have no proof."] });
+    expect(proofDueNudge(act("PRM-2026-0149"), f, "2026-10-03T23:00:00+04:00", policy(w)).action).toBe("none");
+    expect(proofOverdueMove(act("PRM-2026-0149"), f, "2026-10-03T23:00:00+04:00", shepherd).action).toBe("none");
+    expect(proofOverdueMove(act("PRM-2026-0149"), f, "2026-10-04T06:00:00+04:00", shepherd)).toMatchObject({ action: "move", reasons: ["Proof was due 2026-10-04 and 16 lines have none: moved to Proof overdue."] });
   });
 });

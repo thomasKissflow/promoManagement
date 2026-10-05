@@ -2,7 +2,8 @@
 // record the services log (carry from 2C task 9). Reasons become the note, what the runtime did becomes the actions,
 // confidence is stored as the code computed it at the time of the run, and every reason names stores, never slugs.
 import type {
-  ApprovalSlaDecision, ChaseAction, ChaserDecision, ExceptionDecision, GuardianDecision, IntakeDecision, ReworkRecheckDecision, SettlerDecision, SettlerFinanceVerdict, ShepherdDecision, StartConfirmDecision
+  ApprovalSlaDecision, ChaseAction, ChaserDecision, ExceptionDecision, GuardianDecision, IntakeDecision, ProofDueDecision, ProofOverdueDecision, ReworkRecheckDecision, SettlerDecision, SettlerFinanceVerdict, ShepherdDecision,
+  StartConfirmDecision
 } from "@/domain/engines";
 import type { AgentKey, AgentRun, Id, RecordRef } from "@/domain/types";
 import { formatAed } from "@/lib/format";
@@ -62,9 +63,15 @@ export type AgentDecisionInput =
 export type Phase3AgentInput =
   | { agent: "straight_through_settler"; move: "finance_review"; activityId: Id; verdict: SettlerFinanceVerdict; amount: number; stage: string; policyApplied: Record<string, number | boolean>; asPerson: string }
   | { agent: "straight_through_settler"; move: "erp_watch"; activityId: Id; erpNumbers: string; stage: string }
-  | { agent: "exception_worker"; move: "rework_recheck"; decision: ReworkRecheckDecision };
+  | { agent: "exception_worker"; move: "rework_recheck"; decision: ReworkRecheckDecision }
+  /** Claim Intake reads a deduction from its channel (T3.4b, D36): created at Intake, matching is next. */
+  | { agent: "claim_intake"; move: "deduction_intake"; decision: IntakeDecision; document: string; channel: string; partnerId: Id; claimId: Id | null; lineIds: Id[] }
+  /** The Evidence Chaser's nudge on Proof_Due_Date (zero lead time): the initiator, through the proof_due notice rule. */
+  | { agent: "evidence_chaser"; move: "proof_due"; decision: ProofDueDecision; notified: number }
+  /** The Deadline Shepherd's move EXEC → EXEC_LATE once Proof_Due_Date has passed (refused: the session could not move it). */
+  | { agent: "deadline_shepherd"; move: "proof_overdue"; decision: ProofOverdueDecision; stage: string; refused?: string };
 
-const PHASE3_MOVES = new Set(["finance_review", "erp_watch", "rework_recheck"]);
+const PHASE3_MOVES = new Set(["finance_review", "erp_watch", "rework_recheck", "deduction_intake", "proof_due", "proof_overdue"]);
 const isPhase3 = (i: AgentDecisionInput): i is Phase3AgentInput => "move" in i && PHASE3_MOVES.has(i.move);
 
 /** The Agent Run for a Phase 3 move (idempotent on the activity, the move and what it decided). */
@@ -118,6 +125,54 @@ export function phase3Run(input: Phase3AgentInput, ctx: RunContext): NewAgentRun
           : [`Re-checked the ${arm} on ${name(d.activityId)}: ${plural(d.issues.length, "thing is", "things are")} still open`, "Kept it with the initiator"],
         recordsTouched: [ref("promotion", d.activityId)],
         idempotencyKey: `exception_worker:${d.activityId}:${d.arm}:${d.ready ? "ready" : fingerprint(d.issues)}`
+      };
+    }
+    case "deduction_intake": {
+      const i = input.decision;
+      const read = `Read ${plural(input.lineIds.length, "line", "lines")} from ${input.document} (${input.channel})`;
+      return {
+        ...common,
+        agent: "claim_intake",
+        policyApplied: i.policyApplied,
+        outcome: i.outcome,
+        escalatedTo: i.escalatedTo,
+        note: nameRecords(i.reasons.join(" "), ctx.names),
+        confidence: i.confidence,
+        inputs: { document: input.document, channel: input.channel, partnerId: input.partnerId, lines: input.lineIds.length },
+        actions: i.action === "create" ? [read, "Created the deduction at Intake", "Handed it to matching (rules, on its record)"] : i.action === "escalate" ? [read, "Created the deduction at Intake", "Escalated the reasons to the Claims Analyst"] : ["Left the document in its channel for the Claims Analyst"],
+        recordsTouched: input.claimId === null ? [] : [ref("claim", input.claimId), ...input.lineIds.map((id) => ref("claimLine", id))],
+        undo: input.claimId === null ? null : { kind: "void_claim", target: ref("claim", input.claimId) },
+        idempotencyKey: `claim_intake:${input.claimId ?? input.document}`
+      };
+    }
+    case "proof_due": {
+      const d = input.decision;
+      return {
+        ...common,
+        agent: "evidence_chaser",
+        policyApplied: d.policyApplied,
+        outcome: d.outcome,
+        escalatedTo: d.escalatedTo,
+        note: d.reasons.join(" "),
+        inputs: { activityId: d.activityId, due: d.due, daysLeft: d.daysLeft },
+        actions: [`Nudged the initiator of ${name(d.activityId)}: proof due ${d.due.slice(0, 10)} (${plural(input.notified, "notice", "notices")}, in-app and simulated email)`, "The move to Proof overdue is the Deadline Shepherd's"],
+        recordsTouched: [ref("promotion", d.activityId)],
+        idempotencyKey: `evidence_chaser:${d.activityId}:proof_due:${d.due.slice(0, 10)}`
+      };
+    }
+    case "proof_overdue": {
+      const d = input.decision;
+      return {
+        ...common,
+        agent: "deadline_shepherd",
+        policyApplied: d.policyApplied,
+        outcome: input.refused === undefined ? d.outcome : "escalated",
+        escalatedTo: input.refused === undefined ? d.escalatedTo : "trade",
+        note: input.refused === undefined ? d.reasons.join(" ") : `Could not move ${name(d.activityId)}: ${input.refused}`,
+        inputs: { activityId: d.activityId, due: d.due },
+        actions: input.refused === undefined ? [`Moved ${name(d.activityId)} to Proof overdue: now at ${input.stage}`, "The claim cap still applies"] : [`Left ${name(d.activityId)} at ${input.stage}`],
+        recordsTouched: [ref("promotion", d.activityId)],
+        idempotencyKey: `deadline_shepherd:${d.activityId}:proof_overdue${input.refused === undefined ? "" : ":refused"}`
       };
     }
   }

@@ -48,11 +48,13 @@ describe("toAgentRun", () => {
     });
   });
   it("Principal Reporter: a drafted pack for the Claims Analyst, a discard-draft undo, the narrative as a preview", () => {
-    const decision = principalReporterDecision(w, "PRM-2026-0144", policy("principal_reporter"));
-    const run = toAgentRun({ agent: "principal_reporter", decision, promotionName: "Bars Back to School", principalId: "pr-orchardline", claimPackId: "CP-2026-015" }, ctx);
-    expect(run).toMatchObject({ outcome: "done", escalatedTo: "claims", confidence: null, undo: { kind: "discard_draft", target: { kind: "claimPack", id: "CP-2026-015" } }, idempotencyKey: "principal_reporter:PRM-2026-0144:CP-2026-015" });
-    expect(run.actions).toEqual(["Built spend by mechanic", "Collected the evidence gallery", "Drafted claim pack CP-2026-015 for Bars Back to School", "Narrative: written by the model when the pack is opened"]);
-    expect(run.note).toBe("Bars Back to School has ended with AED 65,100 settled. Evidence covers 100% of the settled spend, inside the 90% policy.");
+    // Rebase T3.4b: the Reporter reads posted rounds (D54). 0144's overnight set was reversed before posting, so 0137 (two posted pre-rebase rounds) is the example.
+    const decision = principalReporterDecision(w, "PRM-2026-0137", policy("principal_reporter"));
+    const run = toAgentRun({ agent: "principal_reporter", decision, promotionName: "Summer Bars Sampling", principalId: "pr-orchardline", claimPackId: "CP-2026-015" }, ctx);
+    expect(run).toMatchObject({ outcome: "done", escalatedTo: "claims", confidence: null, undo: { kind: "discard_draft", target: { kind: "claimPack", id: "CP-2026-015" } }, idempotencyKey: "principal_reporter:PRM-2026-0137:CP-2026-015" });
+    expect(run.actions).toEqual(["Built spend by mechanic", "Collected the evidence gallery", "Drafted claim pack CP-2026-015 for Summer Bars Sampling", "Narrative: written by the model when the pack is opened"]);
+    expect(run.note).toBe("Summer Bars Sampling has ended with AED 109,550 posted in 2 rounds. Evidence covers 100% of the posted spend, inside the 90% policy.");
+    expect(principalReporterDecision(w, "PRM-2026-0144", policy("principal_reporter"))).toMatchObject({ action: "skip", reasons: ["Nothing is posted on Bars Back to School yet."] });
   });
   it("Next-Cycle Planner: an escalation to Trade Marketing when no envelope covers next year, keyed on the review", () => {
     const decision = nextCyclePlannerDecision(w, "SC-PRM-2026-0133", policy("next_cycle_planner"));

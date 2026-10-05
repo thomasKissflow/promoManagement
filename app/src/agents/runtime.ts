@@ -7,6 +7,7 @@
 // line to the Settler in the same run (I-2), so the value limit, the confidence floor and the evidence gate stay in one
 // place. The AI agents draft (a claim pack, a promotion) and never submit; their AI text is written live when the record is opened (Phase 7).
 import {
+  deductionIntakeDecision, isInMarket, proofDueFacts, proofDueNudge, proofOverdueMove, settingValue,
   activityNotices, budgetGuardian, capturedInWindow, reworkRecheck, settlerFinanceVerdict, openRoundLines, projectLineClaims, RECHECKED_ARMS, type LineClaimEdit, type ReworkArm, type ReworkRecheckDecision, claimIntakeDecision, deadlineShepherd, isTradeActivity, shepherdApprovalSla, shepherdStartConfirm, stageAssignees, defaultAgentPolicy, envelopeWithPlan, evidenceChaser, exceptionQueue, exceptionRecheck, isVerified,
   lineAnomalies, matchClaimLine, POLICY_DEFAULTS, reallocationCandidates, settleOrEscalate, thresholdsFromPolicy, undecidedAmount, type SettlerDecision
 } from "@/domain/engines";
@@ -14,7 +15,7 @@ import { AGENTS, type Actor, type AgentKey, type AgentPolicy, type AgentRun, typ
 import { formatAed } from "@/lib/format";
 import { addDays, shiftIso, toDubaiIso } from "@/lib/time";
 import { readCollection } from "@/services/collections";
-import { ServiceError, type IngestInput, type Services } from "@/services/contracts";
+import { ServiceError, type DeductionIntakeInput, type IngestInput, type Services } from "@/services/contracts";
 import { nextCyclePlannerDecision, plannerCandidates, principalReporterDecision, reporterCandidates } from "./decisions";
 import { guardianFingerprint, toAgentRun, type AgentDecisionInput, type ChaserStoreResult } from "./toAgentRun";
 
@@ -412,7 +413,8 @@ export function replanSlot(asOf: string, p: Pick<Promotion, "end">): string | nu
 async function chaserSweep(r: Run): Promise<void> {
   const policy = policyFor(r.w, "evidence_chaser");
   const today = r.asOf.slice(0, 10);
-  const promotions = r.w.promotions.filter((p) => p.status === "approved");
+  // In market on the spine: execution, or execution with the proof overdue (stage codes, D62).
+  const promotions = r.w.promotions.filter(isInMarket);
   for (const p of promotions) {
     // M9: only a usable photo is proof (verified, inside the window).
     const evidence = r.w.evidence.filter((e) => e.promotionId === p.id && isVerified(e) && capturedInWindow(e.capturedAt, p));
@@ -466,6 +468,31 @@ async function chaserSweep(r: Run): Promise<void> {
     const { isNew } = await log(r, { agent: "evidence_chaser", decision: d, applied });
     if (isNew && applied.some((a) => a.result === "escalated")) bump(r, "escalated");
   }
+  await proofDueSweep(r, policy);
+}
+
+/** Activities a deduction claims for (linked, requested or proposed): their claim arrives by deduction, not by proof (decision 28). */
+function claimedByDeduction(w: Pick<World, "claims">): Set<Id> {
+  return new Set(w.claims.filter((c) => c.status !== "void" && c.deduction !== undefined).flatMap((c) => [...(c.deduction?.linkedActivityIds ?? []), c.deduction?.pendingLink?.activityId ?? "", c.deduction?.proposedActivityId ?? ""]).filter((x) => x !== ""));
+}
+
+/**
+ * The Chaser on Proof_Due_Date (zero lead time, checklist T3.4-08): an activity still at execution with lines that have no
+ * proof once its due date has come gets one nudge to its initiator (the proof_due notice rule). Nothing before the date.
+ */
+async function proofDueSweep(r: Run, policy: AgentPolicy): Promise<void> {
+  const grace = settingValue(r.w.policySettings, "proof.graceDays");
+  const byDeduction = claimedByDeduction(r.w);
+  for (const p of r.w.promotions.filter(isInMarket)) {
+    const d = proofDueNudge(p, proofDueFacts(p, r.w.promotionLines, grace, byDeduction.has(p.id)), r.asOf, policy);
+    if (d.action !== "nudge" || r.known.has(`evidence_chaser:${p.id}:proof_due:${d.due.slice(0, 10)}`)) continue;
+    r.checked += 1;
+    const entries = activityNotices(r.w, "proof_due", { ...p, tradeActivity: { ...p.tradeActivity, proofDueAt: d.due } }, { at: r.asOf, actorName: AGENTS.evidence_chaser.name, days: 0 });
+    if (entries.length > 0) await r.s.config.logNotifications(entries, agentActor("evidence_chaser"));
+    await refresh(r);
+    const { isNew } = await log(r, { agent: "evidence_chaser", move: "proof_due", decision: d, notified: entries.length });
+    if (isNew) bump(r, "proofNudged");
+  }
 }
 
 async function shepherdSweep(r: Run): Promise<void> {
@@ -482,6 +509,27 @@ async function shepherdSweep(r: Run): Promise<void> {
   }
   await approvalSlaSweep(r, policy);
   await startConfirmSweep(r, policy);
+  await proofOverdueSweep(r, policy);
+}
+
+/** The move EXEC → EXEC_LATE once Proof_Due_Date has passed with proof missing (design §2.4; the Chaser nudged on the date). */
+async function proofOverdueSweep(r: Run, policy: AgentPolicy): Promise<void> {
+  const grace = settingValue(r.w.policySettings, "proof.graceDays");
+  const byDeduction = claimedByDeduction(r.w);
+  for (const p of r.w.promotions.filter(isInMarket)) {
+    const d = proofOverdueMove(p, proofDueFacts(p, r.w.promotionLines, grace, byDeduction.has(p.id)), r.asOf, policy);
+    if (d.action !== "move") continue;
+    r.checked += 1;
+    try {
+      const moved = await r.s.tradeActivities.markProofOverdue(p.id, { by: agentActor("deadline_shepherd") });
+      await refresh(r);
+      const { isNew } = await log(r, { agent: "deadline_shepherd", move: "proof_overdue", decision: d, stage: stageName(r, moved.tradeActivity.stageCode) });
+      if (isNew) bump(r, "proofOverdue");
+    } catch (e) {
+      if (!(e instanceof ServiceError)) throw e;
+      await log(r, { agent: "deadline_shepherd", move: "proof_overdue", decision: d, stage: stageName(r, p.tradeActivity.stageCode), refused: e.message });
+    }
+  }
 }
 
 const stageName = (r: Run, code: string) => r.w.stageMap.find((x) => x.stageCode === code)?.label ?? code;
@@ -560,10 +608,10 @@ const CHECKED_NOUN: Record<AgentKey, [string, string]> = {
   claim_intake: ["document", "documents"],
   straight_through_settler: ["undecided line", "undecided lines"],
   exception_worker: ["line in the exception queue", "lines in the exception queue"],
-  principal_reporter: ["ended promotion", "ended promotions"],
+  principal_reporter: ["ended activity with a posted round", "ended activities with a posted round"],
   next_cycle_planner: ["closed review", "closed reviews"],
   budget_guardian: ["plan in progress", "plans in progress"],
-  evidence_chaser: ["promotion in market", "promotions in market"],
+  evidence_chaser: ["activity in market", "activities in market"],
   deadline_shepherd: ["deadline", "deadlines"]
 };
 
@@ -589,6 +637,8 @@ function summarise(r: Run): string {
   if (n.slaMoved) did.push(`moved ${plural(n.slaMoved, "overdue approval", "overdue approvals")} into the overdue step`);
   if (n.slaSoft) did.push(`notified the escalation on ${plural(n.slaSoft, "overdue approval", "overdue approvals")}`);
   if (n.confirmed) did.push(`confirmed ${plural(n.confirmed, "activity", "activities")} at the start date`);
+  if (n.proofNudged) did.push(`nudged the initiator on ${plural(n.proofNudged, "proof due date", "proof due dates")}`);
+  if (n.proofOverdue) did.push(`moved ${plural(n.proofOverdue, "activity", "activities")} to Proof overdue`);
   if (n.escalated) did.push(`escalated ${n.escalated}`);
   const checked = `Checked ${plural(r.checked, one, many)}`;
   const already = n.alreadyEscalated ? `; ${plural(n.alreadyEscalated, "is", "are")} already with the Claims Analyst` : "";
@@ -682,6 +732,32 @@ export async function intakeDocument(input: IngestInput, services: Services, clo
     return [intake, await runAgent("straight_through_settler", services, clock, { kind: "event", event: "line.matched" }), await runAgent("exception_worker", services, clock, { kind: "event", event: "line.failed_match" })];
   } catch (e) {
     return [report(r, "failed", e instanceof Error ? e.message : String(e))];
+  }
+}
+
+/**
+ * Claim Intake reads a deduction (rebase T3.4, design v2 §2.7 Intake, D36): from a statement, the Retail Partner's portal
+ * claim (its own upload, read here in the analyst's session), email or WhatsApp (simulated). The rule decides create or
+ * escalate (the deduction is created at Intake either way; escalate names the reasons for the Claims Analyst); matching
+ * is the next step, on the deduction's record. Switched off, the document waits and nothing is created. A document typed
+ * by hand is the analyst's own intake, not Claim Intake's.
+ */
+export async function readDeduction(input: DeductionIntakeInput, services: Services, clock: AgentClock): Promise<{ report: AgentRunReport; claimId: Id | null }> {
+  const r = await start(services, "claim_intake", clock, { kind: "event", event: "document.received" });
+  const policy = policyFor(r.w, "claim_intake");
+  if (!policy.enabled) return { report: { agent: "claim_intake", status: "off", checked: 1, logged: [], summary: `${AGENTS.claim_intake.name} is switched off: ${input.documentName} waits in its channel for the Claims Analyst.`, error: null }, claimId: null };
+  r.checked = 1;
+  try {
+    const d = deductionIntakeDecision({ intakeConfidence: input.intakeConfidence, documentTotal: input.statementAmount, lineAmounts: input.lines.map((l) => l.claimedAmount), hasAccount: (input.partnerId ?? input.settlementAccount ?? null) !== null, policy });
+    const claim = await services.claims.intakeDeduction(input, agentActor("claim_intake"));
+    await refresh(r);
+    const lineIds = r.w.claimLines.filter((l) => l.claimId === claim.id).map((l) => l.id);
+    const channel = claim.deduction === undefined ? input.channel : input.channel === "portal_claim" ? "portal claim" : input.channel === "statement" ? "statement deduction" : `${input.channel}, simulated`;
+    await log(r, { agent: "claim_intake", move: "deduction_intake", decision: d, document: input.documentName, channel, partnerId: claim.partnerId, claimId: claim.id, lineIds });
+    const summary = d.action === "create" ? `Read ${claim.id} into ${plural(lineIds.length, "line", "lines")} (${formatAed(input.statementAmount)}): it waits at Intake for matching.` : `Read ${claim.id} and escalated it to the Claims Analyst: ${d.reasons.join(" ")}`;
+    return { report: { agent: "claim_intake", status: "ran", checked: 1, logged: r.logged, summary, error: null }, claimId: claim.id };
+  } catch (e) {
+    return { report: report(r, "failed", e instanceof Error ? e.message : String(e)), claimId: null };
   }
 }
 

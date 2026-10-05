@@ -90,7 +90,9 @@ export function linkRefusal(a: TradeActivity): string | null {
   const code = a.tradeActivity.stageCode;
   if (LINKABLE_STAGES.includes(code)) return null;
   if (PAST_FINANCE.includes(code)) return "activity past finance review";
-  return code === "ACT.CANCELLED" ? "activity cancelled" : "activity not yet approved";
+  if (code === "ACT.CANCELLED" || code === "ACT.CXL_FIN" || code === "ACT.CXL_L3") return "activity cancelled";
+  // Customer acceptance and readiness come after approval but before the activity runs: not yet in market.
+  return code === "ACT.ACCEPT" || code === "ACT.READY" ? "activity not in market yet" : "activity not yet approved";
 }
 
 /** The execution claim (header claim source Execution) on one of the lines that already carries this invoice no. */

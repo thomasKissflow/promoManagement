@@ -1,8 +1,8 @@
 // Stage-code predicates (rebase D62, checklist §5): every screen the Phase 3 claims area rebuilds reads where a trade
 // activity stands from its stage code and PG Stage Map, never from the legacy stage and status the compatibility map
-// projects. The spine itself (request → completed) comes from the stage map rows' `spineStage`; the predicates below are
-// the few groupings the money screens ask for. Pure.
-import { SPINE_STAGES, type ActivityStageCode, type Promotion, type SpineStage, type StageMapRow, type TradeActivity } from "@/domain/types";
+// projects. The spine itself (request → completed) comes from the stage map rows' `spineStage` (screens/shared spineOf);
+// the predicates below are the few groupings the money screens ask for. Pure.
+import type { ActivityStageCode, Promotion, TradeActivity } from "@/domain/types";
 import { isRetiredActivity, isTradeActivity } from "./activity";
 
 /** The groupings the screens use (checklist §5 replacement column). */
@@ -47,26 +47,4 @@ export function isApprovedOrLater(p: Promotion): p is TradeActivity {
 export function isPastExecution(p: Promotion): p is TradeActivity {
   const g = activityGroup(p);
   return g === "finance" || g === "posting" || g === "principal_acceptance" || g === "review" || g === "closed";
-}
-
-/** The spine as the stage map draws it: every spine stage but the routing marker, cancelled only when the activity is. */
-export interface SpineView {
-  steps: Array<{ key: SpineStage; label: string; state: "done" | "current" | "next" }>;
-  current: SpineStage;
-  /** The current stage code's business label from PG Stage Map (e.g. "Proof overdue"). */
-  stageLabel: string;
-}
-
-export function spineView(code: ActivityStageCode, stageMap: readonly Pick<StageMapRow, "stageCode" | "spineStage" | "label">[]): SpineView {
-  const row = stageMap.find((r) => r.stageCode === code);
-  const current: SpineStage = row?.spineStage ?? "request";
-  const keys = SPINE_STAGES.map((s) => s.key).filter((k) => k !== "routing" && (k !== "cancelled" || current === "cancelled"));
-  const at = keys.indexOf(current);
-  // A cancelled activity does not say how far it got on the spine: only the cancelled step is marked.
-  const cancelled = current === "cancelled";
-  return {
-    steps: keys.map((k, i) => ({ key: k, label: SPINE_STAGES.find((s) => s.key === k)?.label ?? k, state: i === at ? "current" : i < at && !cancelled ? "done" : "next" })),
-    current,
-    stageLabel: row?.label ?? code
-  };
 }
