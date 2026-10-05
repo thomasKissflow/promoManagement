@@ -5,7 +5,7 @@
 // marker, the spine from PG Stage Map and the in-app notices from the log. Everything is computed by the engines; no
 // screen guesses a person or a stage.
 import {
-  activityRoutingItem, approvalLevels, envelopeWithPlan, isTradeActivity, routingInputsFor, settingValue, levelOfStage, levelStage, positionLabel, routeActivity, approvalSla, stageAssignees, type LevelRouting, type ActivityRoutingOutcome
+  activityRoutingItem, approvalLevels, envelopeWithPlan, isTradeActivity, routingInputsFor, settingValue, levelOfStage, levelStage, positionLabel, routeActivity, approvalSla, stageAssignees, stageAssigneesAt, type LevelRouting, type ActivityRoutingOutcome
 } from "@/domain/engines";
 import {
   APPROVAL_LEVELS, LEVEL_STAGE_CODES, SPINE_STAGES, type ActivityStageCode, type ApprovalLevel, type Id, type NotificationLogEntry, type Promotion, type RoleKey, type SpineStage, type TradeActivity, type World
@@ -63,6 +63,18 @@ export function actingAs(p: TradeActivity, w: Pick<World, "people">, sessionPers
   if (a.personIds.includes(sessionPersonId) && (prefer === undefined || prefer === null || prefer === sessionPersonId)) return { personId: sessionPersonId, name: nameOf(w, sessionPersonId), self: true, holds: a.label, note: null };
   const id = prefer !== undefined && prefer !== null && a.personIds.includes(prefer) ? prefer : (a.personIds[0] as Id);
   return { personId: id, name: nameOf(w, id), self: id === sessionPersonId, holds: a.label, note: id === sessionPersonId ? null : DEMO_COLLAPSE_NOTE };
+}
+
+/**
+ * The same for one step of the activity that may not be its stage code: an arm of the finance rework (several steps are
+ * open at once, each with its own holder), so the screen acts as that arm's holder.
+ */
+export function actingAtStage(p: TradeActivity, code: ActivityStageCode, w: Pick<World, "people">, sessionPersonId: Id): ActingAs | null {
+  const a = stageAssigneesAt(p, code, w);
+  if (a.personIds.length === 0) return null;
+  if (a.personIds.includes(sessionPersonId)) return { personId: sessionPersonId, name: nameOf(w, sessionPersonId), self: true, holds: a.label, note: null };
+  const id = a.personIds[0] as Id;
+  return { personId: id, name: nameOf(w, id), self: false, holds: a.label, note: DEMO_COLLAPSE_NOTE };
 }
 
 // ── The approval route ───────────────────────────────────────────────────────────────────────────────────────────

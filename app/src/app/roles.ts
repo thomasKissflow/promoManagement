@@ -50,6 +50,7 @@ export const ROLES: Record<RoleKey, RoleMeta> = {
     key: "claims", label: "Claims Analyst", person: "Mariam Saleh", title: "Trade Finance Analyst", org: DISTRIBUTOR, side: "internal", device: "desktop", landing: "desk",
     nav: [
       p("desk", "Desk", ListChecks, "queue", "story"),
+      p("finance-review", "Finance review", ClipboardCheck, "queue", "story"),
       p("inbox", "Inbox", Inbox, "queue", "story"),
       p("disputes", "Disputes", Gavel, "board", "story"),
       p("claim-packs", "Claim packs", Package, "queue", "depth"),
@@ -74,6 +75,8 @@ export const ROLES: Record<RoleKey, RoleMeta> = {
     nav: [
       p("funds", "Funds control", Wallet, "command", "story"),
       p("approvals", "Approvals", ClipboardCheck, "queue", "story"),
+      p("posting", "Posting approval", Stamp, "queue", "story"),
+      p("erp", "ERP monitor", Plug, "operations", "depth"),
       p("envelopes", "Envelopes", Landmark, "directory", "depth"),
       p("budgets", "Budgets", CircleDollarSign, "analytics", "extra")
     ]
@@ -82,6 +85,7 @@ export const ROLES: Record<RoleKey, RoleMeta> = {
     key: "approver", label: "Approver", person: "Tariq Al Mansoori", title: "General Manager", org: DISTRIBUTOR, side: "internal", device: "desktop", landing: "decisions",
     nav: [
       p("decisions", "Decisions", Stamp, "queue", "story"),
+      p("proof-disputes", "Proof disputes", Gavel, "queue", "depth"),
       p("history", "History", History, "directory", "depth"),
       p("portfolio", "Portfolio", CalendarRange, "calendar", "extra")
     ]
@@ -101,6 +105,7 @@ export const ROLES: Record<RoleKey, RoleMeta> = {
     nav: [
       p("overview", "Overview", HandCoins, "command", "story"),
       p("approvals", "Approvals", Stamp, "queue", "story"),
+      p("proof", "Proof acceptance", ClipboardCheck, "queue", "story"),
       p("envelope-requests", "Envelope requests", Landmark, "queue", "depth"),
       p("promotions", "Promotions", CalendarRange, "calendar", "depth"),
       p("claim-packs", "Claim packs", Package, "queue", "story"),

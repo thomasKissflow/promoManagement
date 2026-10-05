@@ -7,7 +7,7 @@
 // line to the Settler in the same run (I-2), so the value limit, the confidence floor and the evidence gate stay in one
 // place. The AI agents draft (a claim pack, a promotion) and never submit; their AI text is written live when the record is opened (Phase 7).
 import {
-  activityNotices, budgetGuardian, capturedInWindow, reworkRecheck, settlerFinanceVerdict, openRoundLines, RECHECKED_ARMS, type ReworkArm, type ReworkRecheckDecision, claimIntakeDecision, deadlineShepherd, isTradeActivity, shepherdApprovalSla, shepherdStartConfirm, stageAssignees, defaultAgentPolicy, envelopeWithPlan, evidenceChaser, exceptionQueue, exceptionRecheck, isVerified,
+  activityNotices, budgetGuardian, capturedInWindow, reworkRecheck, settlerFinanceVerdict, openRoundLines, projectLineClaims, RECHECKED_ARMS, type LineClaimEdit, type ReworkArm, type ReworkRecheckDecision, claimIntakeDecision, deadlineShepherd, isTradeActivity, shepherdApprovalSla, shepherdStartConfirm, stageAssignees, defaultAgentPolicy, envelopeWithPlan, evidenceChaser, exceptionQueue, exceptionRecheck, isVerified,
   lineAnomalies, matchClaimLine, POLICY_DEFAULTS, reallocationCandidates, settleOrEscalate, thresholdsFromPolicy, undecidedAmount, type SettlerDecision
 } from "@/domain/engines";
 import { AGENTS, type Actor, type AgentKey, type AgentPolicy, type AgentRun, type ClaimLine, type Id, type Promotion, type TradeActivity, type World } from "@/domain/types";
@@ -641,8 +641,10 @@ export async function runSettlerOn(activityId: Id, services: Services, clock: Ag
  * The Exception Queue Worker's re-check of one activity's open proof or master data arm, logged as its run. The screen
  * returns the arm only when the re-check passes (design §9.4: "re-checks before returning items").
  */
-export async function recheckRework(activityId: Id, services: Services, clock: AgentClock): Promise<{ report: AgentRunReport; decisions: ReworkRecheckDecision[] }> {
+export async function recheckRework(activityId: Id, services: Services, clock: AgentClock, edits: readonly LineClaimEdit[] = []): Promise<{ report: AgentRunReport; decisions: ReworkRecheckDecision[] }> {
   const r = await start(services, "exception_worker", clock, { kind: "event", event: "rework.return_requested" });
+  // Line claims the initiator is about to re-attach with the return are re-checked as they will stand.
+  if (edits.length > 0) r.w = { ...r.w, promotionLines: projectLineClaims(r.w.promotionLines, edits) };
   try {
     const decisions = await reworkRecheckSweep(r, activityId);
     return { report: report(r, "ran"), decisions };

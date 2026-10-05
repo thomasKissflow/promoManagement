@@ -22,6 +22,7 @@ import { Loaded } from "../shared/Loaded";
 import { ProofMark } from "../shared/ProofMark";
 import { ScreenHeader } from "../shared/ScreenHeader";
 import { StatStrip } from "../shared/StatStrip";
+import { ProofQueue } from "./ProofQueue";
 import { EXECUTION_KEYS, executionView, storeMapPoints, storesByCity, type ExecutionPromotion, type StoreCell, type StoreState } from "./execution.logic";
 
 const STATE: Record<StoreState, { label: string; tone: Tone }> = {
@@ -274,6 +275,7 @@ export default function Execution() {
             ) : (
               v.promotions.map((m) => <PromotionBlock key={m.promotion.id} m={m} people={people} />)
             )}
+            <ProofQueue />
           </div>
         )}
       </Loaded>

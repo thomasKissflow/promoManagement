@@ -15,7 +15,8 @@ import { Loaded } from "../shared/Loaded";
 import { recordHref } from "../shared/links";
 import { ScreenHeader } from "../shared/ScreenHeader";
 import { StatStrip } from "../shared/StatStrip";
-import { MONEY_TRAIL_KEYS, moneyTrailHeadline, moneyTrailView, type MoneyTrailClaimRow, type MoneyTrailView } from "./moneyTrail.logic";
+import { PARK_TONE, SIMULATED_ERP } from "../shared/postingDocs.logic";
+import { MONEY_TRAIL_KEYS, moneyTrailHeadline, moneyTrailView, postingTrail, type MoneyTrailClaimRow, type MoneyTrailView, type PostingTrail } from "./moneyTrail.logic";
 
 const claimLink = (id: string) => recordHref("executive", "claim", id) ?? pagePath("executive", "money-trail");
 const STATUS_TONE = { open: "attention", closed: "proof", void: "neutral" } as const;
@@ -65,11 +66,52 @@ function ClaimsTable({ v }: { v: MoneyTrailView }) {
   );
 }
 
+function Postings({ t }: { t: PostingTrail }) {
+  if (t.rounds.length === 0) return <p className="p-4 text-sm text-muted">No posting round yet.</p>;
+  return (
+    <div>
+      <p className="border-b border-border px-4 py-2 text-sm">
+        <span className="font-medium">{formatAed(t.posted, { fils: true })} posted</span>
+        <span className="text-muted">
+          {" "}
+          over {t.activities} activities · {formatAed(t.parked, { fils: true })} parked · {formatAed(t.reversed, { fils: true })} reversed before posting (nothing posted) · {SIMULATED_ERP}
+        </span>
+      </p>
+      <ul aria-label="Posting rounds" className="divide-y divide-border">
+        {t.rounds.map((r) => (
+          <li key={r.setId} className="space-y-1 px-4 py-2.5 text-sm">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+              <span className="min-w-0">
+                <span className="font-medium">{r.activityName}</span>
+                <span className="text-muted"> · {r.round}</span> <span className="font-mono text-xs text-muted">{r.setId}</span>
+              </span>
+              <span className="flex flex-wrap items-center gap-1.5">
+                {r.preRebase && <StatusChip>Pre-rebase</StatusChip>}
+                <StatusChip tone={PARK_TONE[r.status]}>{r.statusLabel}</StatusChip>
+                <span className="whitespace-nowrap font-medium tabular-nums">{formatAed(r.gross, { fils: true })}</span>
+              </span>
+            </div>
+            <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted tabular-nums">
+              {r.documents.map((d) => (
+                <span key={d.label}>
+                  {d.label} {formatAed(d.amount, { fils: true })}
+                </span>
+              ))}
+            </p>
+            {r.note !== null && <p className="text-xs text-muted">{r.note}</p>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /** Executive · Money trail (analytics, depth): where the trade money went, committed to settled, computed by rules. */
 export default function MoneyTrail() {
   const dataSource = useDataSourceLabel();
   const slice = useWorldSlice(MONEY_TRAIL_KEYS);
   const view = useMemo(() => (slice.data === undefined ? undefined : moneyTrailView(slice.data)), [slice.data]);
+  const trail = useMemo(() => (slice.data === undefined ? undefined : postingTrail(slice.data)), [slice.data]);
   const state = { ...slice, data: view };
   return (
     <div className="space-y-6 p-4 sm:p-6">
@@ -94,6 +136,11 @@ export default function MoneyTrail() {
       <Panel title="Committed to settled" actions={<RulesChip label="Envelope and claim engines" />}>
         <Loaded slice={state} label="The money trail" skeleton={<Skeleton className="h-40 w-full" />}>
           {(v) => <Funnel v={v} />}
+        </Loaded>
+      </Panel>
+      <Panel title="Postings by round" bodyClassName="p-0" actions={<StatusChip>{SIMULATED_ERP}</StatusChip>}>
+        <Loaded slice={{ ...slice, data: trail }} label="Postings" skeleton={<Skeleton className="m-4 h-40" />}>
+          {(t) => <Postings t={t} />}
         </Loaded>
       </Panel>
       <Panel title="Claims" bodyClassName="p-0" actions={<Scale aria-hidden className="size-4 text-muted" />}>

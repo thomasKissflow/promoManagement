@@ -17,6 +17,7 @@ export * from "./deductionMatch";
 export * from "./financeReview";
 export * from "./principalAcceptance";
 export * from "./financeDesk";
+export * from "./activityProof";
 export * from "./configChecks";
 export * from "./claimCalc";
 export * from "./mechanics";

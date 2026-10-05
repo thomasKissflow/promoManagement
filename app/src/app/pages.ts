@@ -14,6 +14,9 @@ const RetailTerms = lazy(() => import("@/screens/retail/Terms"));
 const RetailReadiness = lazy(() => import("@/screens/retail/Readiness"));
 const FieldCapture = lazy(() => import("@/screens/field/Capture"));
 const Settlements = lazy(() => import("@/screens/settlements/Settlements"));
+const FinanceReview = lazy(() => import("@/screens/claims/FinanceReview"));
+const PostingApproval = lazy(() => import("@/screens/finance/PostingApproval"));
+const PrincipalProof = lazy(() => import("@/screens/principal/Proof"));
 
 export const PAGES: Record<string, LazyExoticComponent<ComponentType>> = {
   "executive/cockpit": lazy(() => import("@/screens/executive/Cockpit")),
@@ -23,6 +26,11 @@ export const PAGES: Record<string, LazyExoticComponent<ComponentType>> = {
   "executive/agents": lazy(() => import("@/screens/executive/Agents")),
   "claims/desk": lazy(() => import("@/screens/claims/Desk")),
   "claims/inbox": lazy(() => import("@/screens/claims/Inbox")),
+  "claims/finance-review": FinanceReview,
+  "finance/posting": PostingApproval,
+  "finance/erp": lazy(() => import("@/screens/finance/ErpMonitor")),
+  "approver/proof-disputes": lazy(() => import("@/screens/approver/ProofDisputes")),
+  "principal/proof": PrincipalProof,
   "claims/disputes": lazy(() => import("@/screens/claims/DisputesBoard")),
   "retail/desk": lazy(() => import("@/screens/retail/RetailDesk")),
   "retail/disputes": lazy(() => import("@/screens/retail/RetailDisputes")),
@@ -82,6 +90,10 @@ const CreditNoteRecord = lazy(() => import("@/screens/settlements/CreditNoteReco
 
 export const RECORD_PAGES: Record<string, LazyExoticComponent<ComponentType<{ id: string }>>> = {
   "claims/inbox": ClaimRecord,
+  "claims/finance-review": FinanceReview,
+  "finance/posting": PostingApproval,
+  "principal/proof": PrincipalProof,
+  "trade/execution": lazy(() => import("@/screens/trade/ProofRecord")),
   "executive/money-trail": ClaimRecord,
   "claims/disputes": lazy(() => import("@/screens/claims/DisputeRecord")),
   "retail/disputes": lazy(() => import("@/screens/retail/RetailDisputeRecord")),

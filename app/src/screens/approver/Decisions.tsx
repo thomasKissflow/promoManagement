@@ -38,6 +38,8 @@ import { useWrite } from "../shared/useWrite";
 import { formatCases, signedPct } from "../trade/reviews.logic";
 import type { BriefSection } from "./decisions.logic";
 import { changeLine, coauthorPatch, coauthorSummary, levelDecisionsView, type CoauthorEdits, type CoauthorLine, type LevelDecisionsView, type LevelSelection } from "./levels.logic";
+import { reapprovalQueue, reapprovalSelection, type ReapprovalItem, type ReapprovalSelection } from "./reapproval.logic";
+import { ReapprovalDecision, ReapprovalQueue } from "./Reapprovals";
 
 const ME = ROLE_PERSON.approver;
 const decisionLink = (id: string) => recordHref("approver", "decision", id) ?? pagePath("approver", "decisions");
@@ -397,7 +399,7 @@ function useLevelWrite() {
   );
 }
 
-function Detail({ v, decided, onDecided, prefer, onPrefer }: { v: LevelDecisionsView; decided: { id: string; label: string } | null; onDecided: (id: string, label: string) => void; prefer: string | null; onPrefer: (id: string) => void }) {
+function Detail({ v, decided, onDecided, prefer, onPrefer, reapproval }: { v: LevelDecisionsView; decided: { id: string; label: string } | null; onDecided: (id: string, label: string) => void; prefer: string | null; onPrefer: (id: string) => void; reapproval: ReapprovalSelection | null }) {
   const s = v.selected;
   const write = useLevelWrite();
   const deciderId = useId();
@@ -435,7 +437,9 @@ function Detail({ v, decided, onDecided, prefer, onPrefer }: { v: LevelDecisions
       {s.coauthor && allowed && <Coauthor key={p.id} s={s} />}
       <Panel title="Your decision">
         <div className="space-y-4">
-          {s.notAtLevel !== null ? (
+          {s.notAtLevel !== null && reapproval !== null ? (
+            <ReapprovalDecision key={reapproval.stage} r={reapproval} done={decided?.id === p.id && decided.label.startsWith(`Level ${reapproval.level} re-approved`) ? decided.label : null} onDone={(label) => onDecided(p.id, label)} />
+          ) : s.notAtLevel !== null ? (
             decided?.id === p.id ? (
               <section aria-label="Decision recorded" className="space-y-2 rounded-panel border border-proof/25 bg-proof-soft p-3 text-sm">
                 <p className="font-medium">{decidedText(s, decided.label)}</p>
@@ -529,6 +533,8 @@ export default function Decisions({ id }: { id?: string }) {
   const [decided, setDecided] = useState<{ id: string; label: string } | null>(null);
   const target = id ?? pinned ?? undefined;
   const view = useMemo(() => (slice.data === undefined ? undefined : levelDecisionsView(slice.data, target, ME, asOf, prefer)), [slice.data, target, asOf, prefer]);
+  const reapprovals = useMemo<ReapprovalItem[]>(() => (slice.data === undefined ? [] : reapprovalQueue(slice.data)), [slice.data]);
+  const reapproval = useMemo(() => (slice.data === undefined || view?.selectedId === null || view?.selectedId === undefined ? null : reapprovalSelection(slice.data, view.selectedId, ME)), [slice.data, view?.selectedId]);
   return (
     <Loaded slice={{ ...slice, data: view }} label="Decisions" skeleton={<PageSkeleton />}>
       {(v) => (
@@ -554,12 +560,14 @@ export default function Decisions({ id }: { id?: string }) {
             ]}
           />
           <div className="grid items-start gap-6 xl:grid-cols-12">
-            <div className="min-w-0 xl:sticky xl:top-6 xl:col-span-4">
+            <div className="min-w-0 space-y-6 xl:sticky xl:top-6 xl:col-span-4">
               <Queue v={v} />
+              <ReapprovalQueue items={reapprovals} selectedId={v.selectedId} />
             </div>
             <div className="min-w-0 xl:col-span-8">
               <Detail
                 v={v}
+                reapproval={reapproval}
                 decided={decided}
                 prefer={prefer}
                 onPrefer={(x) => setPrefer(x)}

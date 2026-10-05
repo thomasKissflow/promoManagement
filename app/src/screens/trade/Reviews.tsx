@@ -1,13 +1,14 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, ChartNoAxesCombined, FileSearch } from "lucide-react";
+import { ArrowRight, ChartNoAxesCombined, CircleCheck, FileSearch } from "lucide-react";
 import { useLiveAi } from "@/ai/useLiveAi";
-import { actorFor } from "@/app/identity";
+import { actorFor, ROLE_PERSON } from "@/app/identity";
 import { pagePath } from "@/app/roles";
 import { AGENTS } from "@/domain/types";
 import { formatAed, formatDate, formatPct, relativeTime } from "@/lib/format";
 import { useAsOf, useNow } from "@/services/clock-context";
 import { useWorldSlice } from "@/services/hooks";
+import { Button } from "@/ui/Button";
 import { ButtonLink } from "@/ui/ButtonLink";
 import { BaselineChart } from "@/ui/charts/BaselineChart";
 import { BarList } from "@/ui/charts/BarList";
@@ -19,12 +20,16 @@ import { Panel } from "@/ui/Panel";
 import { PageSkeleton } from "@/ui/Skeleton";
 import { StatusChip } from "@/ui/StatusChip";
 import { AgentChip, RulesChip } from "@/ui/signature/Chips";
+import { ActingAsNote } from "../shared/ActivityParts";
 import { reviewVerdictSpec } from "../shared/aiFacts.logic";
 import { LiveAiCard } from "../shared/LiveAiCard";
 import { Loaded } from "../shared/Loaded";
 import { recordHref } from "../shared/links";
 import { ScreenHeader } from "../shared/ScreenHeader";
+import { SavedNote } from "../shared/SavedNote";
 import { StatStrip } from "../shared/StatStrip";
+import { useWrite } from "../shared/useWrite";
+import { REVIEW_CLOSE_KEYS, reviewCloseView } from "./reviewClose.logic";
 import { defaultReviewId, formatCases, REVIEW_KEYS, reviewView, SCORECARD_LABEL, signedPct, type ReviewView } from "./reviews.logic";
 
 const TONE = { base: "base", incremental: "up", cannibalised: "down", dip: "down", net: "total" } as const;
@@ -183,6 +188,38 @@ function Others({ v }: { v: ReviewView }) {
   );
 }
 
+/** Close review on the spine (D61): enabled only at ACT.REVIEW, as the initiator; before it, says why. */
+function ReviewClose({ promotionId }: { promotionId: string }) {
+  const slice = useWorldSlice(REVIEW_CLOSE_KEYS);
+  const r = useMemo(() => (slice.data === undefined ? null : reviewCloseView(slice.data, promotionId, ROLE_PERSON.trade)), [slice.data, promotionId]);
+  const write = useWrite((s, by: string) => s.tradeActivities.closeReview(promotionId, { byPersonId: by }));
+  const [done, setDone] = useState<string | null>(null);
+  if (r === null) return null;
+  return (
+    <section aria-label="Review on the activity spine" className="space-y-2 rounded-panel border border-border p-4 text-sm">
+      <p className="flex flex-wrap items-center gap-2">
+        <span className="font-medium">Review on the activity spine</span>
+        <StatusChip tone="primary">{r.stageLabel}</StatusChip>
+      </p>
+      {done !== null ? (
+        <p className="text-proof">{done}</p>
+      ) : r.canClose ? (
+        <>
+          <ActingAsNote acting={r.acting} />
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="primary" icon={<CircleCheck aria-hidden />} disabled={r.acting === null} loading={write.pending} onClick={() => r.acting !== null && void write.run(r.acting.personId).then(() => setDone(`Review closed: the activity is completed${r.nextCycleId !== null ? `; next cycle drafted as ${r.nextCycleId}` : ""}.`)).catch(() => undefined)}>
+              Close review
+            </Button>
+            <SavedNote saved={write.saved} error={write.error} />
+          </div>
+        </>
+      ) : (
+        <p className="text-muted">{r.note}</p>
+      )}
+    </section>
+  );
+}
+
 /** F10: the model's verdict ("was the lift real?", stop / start / continue) from the uplift engine's figures (Phase 7). */
 function Verdict({ v }: { v: ReviewView }) {
   const spec = reviewVerdictSpec(v);
@@ -248,6 +285,7 @@ function Body({ v }: { v: ReviewView }) {
           { label: "Net incremental", value: <>{v.figures.net}{unit}</>, note: `${v.figures.netPct} over the baseline` }
         ]}
       />
+      <ReviewClose promotionId={p.id} />
       <div className="grid items-start gap-6 xl:grid-cols-12">
         <div className="min-w-0 space-y-6 xl:col-span-7">
           <Panel title="Baseline vs actual, weekly" actions={<RulesChip label="Uplift engine" />}>

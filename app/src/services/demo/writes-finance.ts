@@ -8,10 +8,10 @@
 // activity entry is appended (BR14). A refusal changes nothing. Posting approval stays human (D29); every ERP number is
 // simulated and says so; the Settler clears for posting, it never posts (D55).
 import {
-  acceptanceAtErp, activityNotices, agentMayActAt, AGENT_AT_POSTING_APPROVAL, checkFinanceDecision, claimTotals, cofundingInitialOnEntry, disputeRouteFor, enterStage, executionStatus,
+  acceptanceAtErp, activityNotices, activityProofGate, agentMayActAt, AGENT_AT_POSTING_APPROVAL, checkFinanceDecision, claimTotals, cofundingInitialOnEntry, disputeRouteFor, enterStage,
   financeCommentsRequired, financeRouting, fundPosition, lineClaimFrom, matchClaimLine, nextPostingRound, openRoundLines, parkDecision, postDecision, postingSetFrom, previewRound,
-  principalDisputePlan, proofGate, reapprovalFlags, reapprovalSteps, reverseDecision, settlerMayCompleteFinanceReview, stageAfterAcceptance, stageAfterDisputeStep, stageAfterErp,
-  stageAssigneesAt, verifyApproval, type NoticeContext, type ProofGateLine
+  principalDisputePlan, reapprovalFlags, reapprovalSteps, reverseDecision, settlerMayCompleteFinanceReview, stageAfterAcceptance, stageAfterDisputeStep, stageAfterErp,
+  stageAssigneesAt, verifyApproval, type NoticeContext
 } from "@/domain/engines";
 import { policyValue, POLICY_DEFAULTS } from "@/domain/engines/agents/policy";
 import { settingValue } from "@/domain/engines/settings";
@@ -120,25 +120,8 @@ export function tradeActivityFinanceWrites(s: WriteStore): FinanceWrites {
     f.claimTax = totals.gross > 0 ? totals.tax : null;
     return totals;
   };
-  /** The proof gate on the activity's lines (photo coverage, sell-out, invoices, document references, the D56 cap). */
-  const gateOf = (w: World, p: TradeActivity) => {
-    const type = w.activityTypes.find((t) => t.id === p.tradeActivity.activityTypeId);
-    const verified = new Set(executionStatus(p, w.evidence, w.storeVisits).verifiedStoreIds);
-    const inWindow = (d: string) => d >= p.start.slice(0, 10) && d <= p.end.slice(0, 10);
-    const lines: ProofGateLine[] = w.promotionLines
-      .filter((l) => l.promotionId === p.id && l.tradeLine !== undefined)
-      .map((l) => {
-        const tl = l.tradeLine as NonNullable<typeof l.tradeLine>;
-        const evidence = w.mechanics.find((m) => m.id === l.mechanicId)?.claimRule.evidence ?? "document";
-        const sold = l.skuId === null ? 0 : w.sellOut.filter((x) => x.skuId === l.skuId && x.partnerId === p.partnerId && inWindow(x.weekStart.slice(0, 10))).reduce((a, x) => a + x.units, 0);
-        const invoiced = l.skuId === null ? 0 : w.erpInvoices.filter((i) => i.partnerId === p.partnerId && inWindow(i.invoiceDate.slice(0, 10))).flatMap((i) => i.lines).filter((x) => x.skuId === l.skuId).reduce((a, x) => a + x.qty, 0);
-        return {
-          activityLineId: l.id, lineType: tl.lineType, mechanicEvidence: evidence, storeId: l.storeId, amountInclTax: tl.amountInclTax, claim: tl.claim,
-          photoVerified: l.storeId === null ? verified.size > 0 : verified.has(l.storeId), soldQty: sold, invoicedQty: invoiced
-        };
-      });
-    return proofGate({ typeProof: type?.proofRule ?? "document", isSellOut: p.tradeActivity.isSellOut, start: p.start, today: s.nowIso(), lines });
-  };
+  /** The proof gate on the activity's lines (photo coverage, sell-out, invoices, document references, the D56 cap): the engine the screen reads too. */
+  const gateOf = (w: World, p: TradeActivity) => activityProofGate(p, w, s.nowIso());
   /** Entering finance review: the co-funding is snapshotted on the first entry only. */
   const enterFinance = (w: World, p: TradeActivity) => {
     const ta = p.tradeActivity;
