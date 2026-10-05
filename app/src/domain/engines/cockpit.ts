@@ -6,6 +6,7 @@ import { settleOrEscalate } from "./agents/settler";
 import { lineAnomalies } from "./anomalies";
 import { daysBetween, round, sum, undecidedAmount } from "./common";
 import { matchClaimLine, type LineMatch, type MatchWorld } from "./matching";
+import { hasApproval } from "./stagePredicates";
 
 export type CockpitWorld = MatchWorld & Pick<World, "settlements" | "disputes" | "scorecards" | "skus">;
 
@@ -182,7 +183,7 @@ export interface ReviewedBeforeNext {
   due: Array<{ promotionId: Id; nextId: Id; nextApprovedAt: string; reviewedAt: string | null; inTime: boolean }>;
 }
 
-const finalApprovalAt = (p: Promotion): string | null => (p.status === "approved" || p.status === "closed" ? ([...p.approvals].map((a) => a.at).sort().at(-1) ?? null) : null);
+const finalApprovalAt = (p: Promotion): string | null => (hasApproval(p) ? ([...p.approvals].map((a) => a.at).sort().at(-1) ?? null) : null);
 
 /**
  * BR11 as a metric: for each promotion that has ended, its next cycle is the first later proposal for the same retail
@@ -190,7 +191,7 @@ const finalApprovalAt = (p: Promotion): string | null => (p.status === "approved
  * scorecard was finalised no later than that approval.
  */
 export function reviewedBeforeNext(w: Pick<World, "promotions" | "scorecards">, asOf: string): ReviewedBeforeNext {
-  const ended = w.promotions.filter((p) => (p.status === "approved" || p.status === "closed") && daysBetween(p.end, asOf) >= 1);
+  const ended = w.promotions.filter((p) => hasApproval(p) && daysBetween(p.end, asOf) >= 1);
   const due: ReviewedBeforeNext["due"] = [];
   for (const p of ended) {
     const next = w.promotions

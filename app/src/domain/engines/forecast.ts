@@ -3,6 +3,7 @@
 import type { Id } from "@/domain/types";
 import { addDays } from "@/lib/time";
 import { round, sum, weekInWindow, weekStartsIn } from "./common";
+import { hasApproval } from "./stagePredicates";
 import { sellOutCoverage, upliftReview, type UpliftReview, type UpliftWorld } from "./uplift";
 
 export type ForecastWorld = UpliftWorld;
@@ -64,7 +65,7 @@ export function reviewablePromotionIds(w: ForecastWorld, asOf: string): Id[] {
   const weeksBy = new Map<Id, Set<string>>();
   for (const r of w.sellOut) weeksBy.set(r.partnerId, (weeksBy.get(r.partnerId) ?? new Set<string>()).add(r.weekStart));
   return w.promotions
-    .filter((p) => (p.status === "approved" || p.status === "closed") && addDays(p.end, 1) <= asOf && w.promotionLines.some((l) => l.promotionId === p.id && l.skuId !== null))
+    .filter((p) => hasApproval(p) && addDays(p.end, 1) <= asOf && w.promotionLines.some((l) => l.promotionId === p.id && l.skuId !== null))
     .filter((p) => sellOutCoverage(weeksBy.get(p.partnerId) ?? new Set<string>(), p.start, p.end).complete)
     .map((p) => p.id);
 }
@@ -126,7 +127,7 @@ export function forecastPromotion(w: ForecastWorld, promotionId: Id, opts: { asO
   const lyEnd = addDays(p.end, -YEAR_OFFSET_DAYS);
   const lyWeeks = weeks.filter((wk) => weekInWindow(wk, lyStart, lyEnd) && wk < opts.asOf);
   // Clean run-rate: every week before asOf in which none of these SKUs was on promotion at this partner.
-  const promoted = w.promotions.filter((x) => x.id !== p.id && x.partnerId === p.partnerId && (x.status === "approved" || x.status === "closed") && w.promotionLines.some((l) => l.promotionId === x.id && l.skuId !== null && skuIds.includes(l.skuId)));
+  const promoted = w.promotions.filter((x) => x.id !== p.id && x.partnerId === p.partnerId && hasApproval(x) && w.promotionLines.some((l) => l.promotionId === x.id && l.skuId !== null && skuIds.includes(l.skuId)));
   const recentWeeks = weeks.filter((wk) => wk < opts.asOf && !promoted.some((x) => weekInWindow(wk, x.start, x.end)));
   const perWeek = (ws: string[]) => (ws.length === 0 ? 0 : sum(rows.filter((r) => ws.includes(r.weekStart)).map((r) => r.units)) / ws.length);
   const baselineSource: Forecast["baselineSource"] = lyWeeks.length >= MIN_HISTORY_WEEKS ? "last_year" : "recent";

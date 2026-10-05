@@ -1,13 +1,14 @@
 // Envelope maths (BR1, BR2). Committed, claimed, settled and available are never stored; they are derived here.
-import { COMMITTING_STATUSES, type EnvelopeTone, type Id, type Policy, type Promotion, type SupportEnvelope, type World } from "@/domain/types";
+import type { EnvelopeTone, Id, Policy, Promotion, SupportEnvelope, World } from "@/domain/types";
 import { round, sum } from "./common";
+import { isCommitted, isInPlanning } from "./stagePredicates";
 
 export type EnvelopeWorld = Pick<World, "promotions" | "claims" | "claimLines" | "settlements">;
 
 export interface EnvelopePosition {
   envelopeId: Id;
   cap: number;
-  /** BR2: plannedSpend of approved + pending promotions (COMMITTING_STATUSES, closed ones keep consuming). */
+  /** BR2: plannedSpend of activities from funds review to completed (isCommitted, by stage code; completed ones keep consuming). */
   committed: number;
   /** Claimed by retail partners on those promotions, net of amounts the partner conceded (recovered). Void claims excluded. */
   claimed: number;
@@ -44,11 +45,12 @@ export function envelopeTone(usedShare: number, t: EnvelopeThresholds = DEFAULT_
   return "normal";
 }
 
-export const isCommitting = (p: Pick<Promotion, "status">): boolean => COMMITTING_STATUSES.includes(p.status);
+/** BR2 on the activity spine (D62/D95): from funds review to completed, never cancelled or retired. */
+export const isCommitting = (p: Promotion): boolean => isCommitted(p);
 
 /** What a promotion would add to its envelope if it were submitted now: 0 when it already commits or can no longer commit. */
-export function previewAmount(p: Pick<Promotion, "status" | "plannedSpend">): number {
-  return p.status === "draft" || p.status === "sent_back" ? p.plannedSpend : 0;
+export function previewAmount(p: Promotion): number {
+  return isInPlanning(p) ? p.plannedSpend : 0;
 }
 
 export function envelopePosition(env: SupportEnvelope, w: EnvelopeWorld, opts: { preview?: number; thresholds?: EnvelopeThresholds } = {}): EnvelopePosition {

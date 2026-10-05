@@ -5,6 +5,7 @@ import { findDuplicateOf } from "./anomalies";
 import { calculateClaim, planTotals, type ClaimCalcResult } from "./claimCalc";
 import { CHECK_SCORE, n, periodsOverlap, round, sum, weekInWindow } from "./common";
 import { DEFAULT_EVIDENCE_COVERAGE_THRESHOLD, evidenceGate, verifiedStoreIds, type EvidenceGateResult } from "./evidenceGate";
+import { hasApproval } from "./stagePredicates";
 
 export type MatchWorld = Pick<World, "promotions" | "promotionLines" | "mechanics" | "evidence" | "sellOut" | "erpInvoices" | "claims" | "claimLines" | "policies">;
 
@@ -86,7 +87,7 @@ export function matchClaimLine(w: MatchWorld, lineId: Id, policy?: Policy): Line
 
   // Plan check: an approved plan line covers it, inside the window, not already claimed.
   const dup = findDuplicateOf(w, line);
-  const planned = promo !== undefined && (promo.status === "approved" || promo.status === "closed") && planLines.length > 0 && planLines.every((l) => l.promotionId === promo.id && l.mechanicId === line.mechanicId);
+  const planned = promo !== undefined && hasApproval(promo) && planLines.length > 0 && planLines.every((l) => l.promotionId === promo.id && l.mechanicId === line.mechanicId);
   const inPeriod = promo !== undefined && line.periodStart >= promo.start && line.periodEnd <= promo.end;
   const plan: CheckState = planned && dup === null ? (inPeriod ? "pass" : "warn") : "fail";
   if (dup !== null) reasons.push(`Plan: duplicate of ${dup.id}, already claimed on ${dup.claimId}.`);

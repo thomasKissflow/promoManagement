@@ -2,6 +2,7 @@
 import type { Id, World } from "@/domain/types";
 import { clamp, pct, round, sum } from "./common";
 import { envelopeWithPlan, type EnvelopeThresholds, type EnvelopeWorld } from "./envelope";
+import { hasApproval } from "./stagePredicates";
 
 export type FundsRiskWorld = EnvelopeWorld & Pick<World, "supportEnvelopes" | "disputes">;
 
@@ -49,7 +50,7 @@ export function fundsRiskScore(i: FundsRiskInput): FundsRisk {
 
 /** Σ requested vs Σ approved over a partner's approved and closed promotions (the Act 7 "18% above approved"). */
 export function requestHistory(w: Pick<World, "promotions">, partnerId: Id, excludeId?: Id): { requested: number; approved: number; ratio: number; promotionIds: Id[] } {
-  const decided = w.promotions.filter((p) => p.partnerId === partnerId && p.id !== excludeId && (p.status === "approved" || p.status === "closed") && p.requestedSpend !== null);
+  const decided = w.promotions.filter((p) => p.partnerId === partnerId && p.id !== excludeId && hasApproval(p) && p.requestedSpend !== null);
   const requested = sum(decided.map((p) => p.requestedSpend ?? 0));
   const approved = sum(decided.map((p) => p.plannedSpend));
   return { requested, approved, ratio: approved > 0 ? requested / approved : 1, promotionIds: decided.map((p) => p.id) };

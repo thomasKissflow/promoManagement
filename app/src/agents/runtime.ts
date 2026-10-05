@@ -7,7 +7,7 @@
 // line to the Settler in the same run (I-2), so the value limit, the confidence floor and the evidence gate stay in one
 // place. The AI agents draft (a claim pack, a promotion) and never submit; their AI text is written live when the record is opened (Phase 7).
 import {
-  deductionIntakeDecision, isInMarket, proofDueFacts, proofDueNudge, proofOverdueMove, settingValue,
+  deductionIntakeDecision, isInMarket, isInPlanning, proofDueFacts, proofDueNudge, proofOverdueMove, settingValue,
   activityNotices, budgetGuardian, capturedInWindow, reworkRecheck, settlerFinanceVerdict, openRoundLines, projectLineClaims, RECHECKED_ARMS, type LineClaimEdit, type ReworkArm, type ReworkRecheckDecision, claimIntakeDecision, deadlineShepherd, isTradeActivity, shepherdApprovalSla, shepherdStartConfirm, stageAssignees, defaultAgentPolicy, envelopeWithPlan, evidenceChaser, exceptionQueue, exceptionRecheck, isVerified,
   lineAnomalies, matchClaimLine, POLICY_DEFAULTS, reallocationCandidates, settleOrEscalate, thresholdsFromPolicy, undecidedAmount, type SettlerDecision
 } from "@/domain/engines";
@@ -366,7 +366,7 @@ async function guardianSweep(r: Run): Promise<void> {
   // M3: the envelope thresholds have one source, the Policy record; the Guardian's warn and hold shares are read from it.
   const thresholds = r.w.policies[0] === undefined ? undefined : thresholdsFromPolicy(r.w.policies[0]);
   const policy: AgentPolicy = thresholds === undefined ? stored : { ...stored, values: { ...stored.values, warnPct: thresholds.warnPct, holdPct: thresholds.holdPct } };
-  const drafts = r.w.promotions.filter((p) => p.status === "draft" || p.status === "sent_back");
+  const drafts = r.w.promotions.filter(isInPlanning);
   r.checked += drafts.length;
   for (const p of drafts) {
     const position = envelopeWithPlan(p, r.w.supportEnvelopes, r.w, thresholds);

@@ -3,6 +3,7 @@ import type { Id, World } from "@/domain/types";
 import { n } from "./common";
 import { isFreeGoodsMechanic, isSkuMechanic, isStoreTargetedMechanic, mechanicIdsWhere } from "./mechanics";
 import type { LevelRouting } from "./routing";
+import { hasApproval } from "./stagePredicates";
 
 export type BounceWorld = Pick<World, "promotions" | "promotionLines" | "skus" | "mechanics">;
 
@@ -76,7 +77,7 @@ export function predictBounce(w: BounceWorld, promotionId: Id): BounceReport {
   const storesWithoutTargets = [...new Set(lines.filter((l) => targeted.has(l.mechanicId) && l.storeId !== null && l.targetQty === null).map((l) => l.storeId as Id))];
   for (const s of storesWithoutTargets) flags.push({ code: "store_without_target", severity: "blocking", message: "This store has no sell-out target.", refs: [s] });
 
-  const peersOf = (sameOwner: boolean) => w.promotions.filter((x) => x.id !== p.id && x.partnerId === p.partnerId && (!sameOwner || x.principalId === p.principalId) && (x.status === "approved" || x.status === "closed"));
+  const peersOf = (sameOwner: boolean) => w.promotions.filter((x) => x.id !== p.id && x.partnerId === p.partnerId && (!sameOwner || x.principalId === p.principalId) && hasApproval(x));
   const peers = peersOf(true).length >= MIN_PEERS ? peersOf(true) : peersOf(false);
   if (peers.length >= MIN_PEERS) {
     const med = median(peers.map((x) => x.plannedSpend));

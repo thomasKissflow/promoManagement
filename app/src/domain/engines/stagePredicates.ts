@@ -1,6 +1,6 @@
 // Stage-code predicates (rebase D62, checklist §5): every screen the Phase 3 claims area rebuilds reads where a trade
-// activity stands from its stage code and PG Stage Map, never from the legacy stage and status the compatibility map
-// projects. The spine itself (request → completed) comes from the stage map rows' `spineStage` (screens/shared spineOf);
+// activity stands from its stage code and PG Stage Map, never from the legacy stage and status (services/legacyStage.ts
+// keeps that pair as a projection for the legacy write paths and Kissflow only, D95). The spine itself (request → completed) comes from the stage map rows' `spineStage` (screens/shared spineOf);
 // the predicates below are the few groupings the money screens ask for. Pure.
 import type { ActivityStageCode, Promotion, TradeActivity } from "@/domain/types";
 import { isRetiredActivity, isTradeActivity } from "./activity";
@@ -47,4 +47,77 @@ export function isApprovedOrLater(p: Promotion): p is TradeActivity {
 export function isPastExecution(p: Promotion): p is TradeActivity {
   const g = activityGroup(p);
   return g === "finance" || g === "posting" || g === "principal_acceptance" || g === "review" || g === "closed";
+}
+
+// ── The plan's standing (rebase T3.4c, D62 as amended by D95) ───────────────────────────────────────────────────
+// The planning screens (board, workspace, approvals, funds, calendar, copilot) used to read the legacy status the
+// retired compatibility map projected. They now read this: the standing a stage code gives, and nothing stored beside it.
+// A record off the spine (a retired legacy row, or a record with no trade-activity fields) reads "retired".
+
+export type PlanStanding = "draft" | "sent_back" | "pending_funds" | "pending_authority" | "approved" | "closed" | "cancelled" | "retired";
+
+export const PLAN_STANDING_LABEL: Record<PlanStanding, string> = {
+  draft: "Draft", sent_back: "Sent back", pending_funds: "Awaiting funds", pending_authority: "Awaiting authority", approved: "Approved", closed: "Closed", cancelled: "Cancelled", retired: "Retired"
+};
+
+const DRAFTING: readonly ActivityStageCode[] = ["ACT.REQ", "ACT.ROUTE", "ACT.UPLOAD", "ACT.PRE"];
+const AUTHORITY: readonly ActivityStageCode[] = ["ACT.L1", "ACT.L1_OD", "ACT.L2", "ACT.L2_OD", "ACT.L3", "ACT.L3_OD", "ACT.L4", "ACT.L4_OD", "ACT.PRINCIPAL"];
+
+/** Where the plan stands, from its stage code (and the send-back count for a request that came back). */
+export function planStanding(p: Promotion): PlanStanding {
+  if (!isTradeActivity(p) || isRetiredActivity(p)) return "retired";
+  const ta = p.tradeActivity;
+  const code = ta.stageCode;
+  if (DRAFTING.includes(code)) return ta.sendBackCount > 0 ? "sent_back" : "draft";
+  if (code === "ACT.PRINCIPAL_RET") return "sent_back";
+  if (code === "ACT.FUNDS") return "pending_funds";
+  if (AUTHORITY.includes(code)) return "pending_authority";
+  if (code === "ACT.DONE") return "closed";
+  if (code === "ACT.CANCELLED") return "cancelled";
+  return "approved";
+}
+
+/** With the initiator, before (or back before) submission: drafting, sent back or returned by the principal. */
+export const isInPlanning = (p: Promotion): boolean => {
+  const s = planStanding(p);
+  return s === "draft" || s === "sent_back";
+};
+
+/** The approval step it waits on: funds review, or authority (a level or the principal); null when it waits on none. */
+export function pendingStep(p: Promotion): "funds" | "authority" | null {
+  const s = planStanding(p);
+  return s === "pending_funds" ? "funds" : s === "pending_authority" ? "authority" : null;
+}
+
+/** Holds envelope money (BR2): from funds review to completed, never cancelled or retired. */
+export const isCommitted = (p: Promotion): boolean => {
+  const s = planStanding(p);
+  return s === "pending_funds" || s === "pending_authority" || s === "approved" || s === "closed";
+};
+
+/** Approved and not cancelled: from ACT.APPROVED to completed, including a cancellation still in approval. */
+export const hasApproval = (p: Promotion): boolean => {
+  const s = planStanding(p);
+  return s === "approved" || s === "closed";
+};
+
+/** Completed (ACT.DONE). */
+export const isCompleted = (p: Promotion): boolean => planStanding(p) === "closed";
+
+/** On the spine: not cancelled and not a retired legacy row (the calendar, the pipeline and the summary leave the rest out). */
+export const isOnSpine = (p: Promotion): boolean => {
+  const s = planStanding(p);
+  return s !== "cancelled" && s !== "retired";
+};
+
+/** The five calendar phases (dataviz: at most five hues), by stage group. */
+export type CalendarPhase = "planning" | "approval" | "scheduled" | "in_market" | "after";
+
+export function calendarPhase(p: Promotion): CalendarPhase {
+  const g = activityGroup(p);
+  if (g === "in_progress") return "planning";
+  if (g === "at_approval") return "approval";
+  if (g === "scheduled") return "scheduled";
+  if (g === "in_market") return "in_market";
+  return "after";
 }

@@ -20,11 +20,18 @@ describe("envelopeTone", () => {
 });
 
 describe("envelopePosition", () => {
-  it("commits approved, pending and closed promotions, never drafts, sent-back or rejected ones (BR2)", () => {
-    expect(["approved", "pending_funds", "pending_authority", "closed"].map((status) => isCommitting({ status: status as never }))).toEqual([true, true, true, true]);
-    expect(["draft", "sent_back", "rejected", "withdrawn"].map((status) => isCommitting({ status: status as never }))).toEqual([false, false, false, false]);
-    expect(previewAmount({ status: "draft", plannedSpend: 610_000 })).toBe(610_000);
-    expect(previewAmount({ status: "approved", plannedSpend: 420_000 })).toBe(0);
+  it("commits from funds review to completed by stage code, never drafts, sent-back, cancelled or retired ones (BR2, D62)", () => {
+    const w = buildSeedWorld();
+    const at = (id: string) => {
+      const p = w.promotions.find((x) => x.id === id);
+      if (p === undefined) throw new Error(id);
+      return p;
+    };
+    // ACT.EXEC, ACT.FUNDS, ACT.L2, ACT.DONE commit; ACT.REQ, a sent-back ACT.REQ, ACT.PRINCIPAL_RET and ACT.CANCELLED do not.
+    expect(["PRM-2026-0142", "PRM-2026-0163", "PRM-2026-0157", "PRM-2026-0131"].map((id) => isCommitting(at(id)))).toEqual([true, true, true, true]);
+    expect(["PRM-2027-0007", "PRM-2026-0156", "PRM-2026-0172", "PRM-2026-0168"].map((id) => isCommitting(at(id)))).toEqual([false, false, false, false]);
+    expect(previewAmount(at("PRM-2027-0007"))).toBe(at("PRM-2027-0007").plannedSpend);
+    expect(previewAmount(at("PRM-2026-0142"))).toBe(0);
   });
   it("derives Halden FY26 H2 from the seed: committed 1,220,000, claimed 907,100, settled 710,300", () => {
     const w = buildSeedWorld();

@@ -4,6 +4,7 @@ import type { Id, SellOutWeek, World } from "@/domain/types";
 import { addDays } from "@/lib/time";
 import { round, sum, weekInWindow, weekStartsIn } from "./common";
 import { isPriceOffMechanic, mechanicIdsWhere } from "./mechanics";
+import { isOnSpine, planStanding } from "./stagePredicates";
 
 export type UpliftWorld = Pick<World, "sellOut" | "skus" | "categories" | "promotions" | "promotionLines" | "mechanics">;
 
@@ -100,7 +101,7 @@ function unitsBy(rows: readonly SellOutWeek[], skuId: Id, weeks: readonly string
 
 /** SKUs promoted by any promotion of this partner whose window overlaps [from, to]. */
 function promotedAt(w: UpliftWorld, partnerId: Id, from: string, to: string): Set<Id> {
-  const promos = w.promotions.filter((p) => p.partnerId === partnerId && p.start <= to && from <= p.end && p.status !== "draft" && p.status !== "rejected" && p.status !== "withdrawn");
+  const promos = w.promotions.filter((p) => p.partnerId === partnerId && p.start <= to && from <= p.end && isOnSpine(p) && planStanding(p) !== "draft");
   const ids = new Set(promos.map((p) => p.id));
   return new Set(w.promotionLines.filter((l) => ids.has(l.promotionId) && l.skuId !== null).map((l) => l.skuId as Id));
 }
