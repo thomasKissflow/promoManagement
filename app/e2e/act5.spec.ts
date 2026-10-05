@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { atDesignInstant, expectFits, trackErrors } from "./helpers";
+import { act2OnTheSpine, replyAsRetailer, settleAsAnalyst } from "./story";
 
 test.beforeEach(async ({ page }) => atDesignInstant(page));
 
@@ -30,6 +31,8 @@ test("Act 5 · Trade Marketing opens the workspace, reads Summer Chill's review 
   const verdict = page.getByRole("region", { name: /AI \+ rules: Review verdict/ });
   await expect(verdict).toContainText("AI not used: AI calls are stubbed in this test run");
   await expect(verdict).toContainText("the lift was real but uneven");
+  // On the activity spine (D61): Summer Chill is still in execution on the seed, so Close review says why it waits.
+  await expect(page.getByRole("region", { name: "Review on the activity spine" })).toContainText("In execution: the review is closed after posting and principal acceptance.");
 
   // The rail's Reviews page lands on the same review.
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Reviews" }).click();
@@ -41,6 +44,36 @@ test("Act 5 · Trade Marketing opens the workspace, reads Summer Chill's review 
   await expect(page).toHaveURL(/#\/trade\/new\/PRM-2027-0007$/);
   await expect(page.getByRole("heading", { level: 2, name: /Ramadan Hydration 2027 · PRM-2027-0007/ })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Builder steps" }).getByRole("link", { name: /^Activity/ })).toHaveAttribute("aria-current", "step");
+  expect(errors).toEqual([]);
+});
+
+// Act 5 after Acts 2 and 3 with the optional Act 4 skipped (D61): Summer Chill waits at principal acceptance, the review
+// content is there, and the presenter records Halden's acceptance (fast-forward, recorded) before closing the review,
+// which completes the activity and keeps the next-cycle draft.
+test("Act 5 · Act 4 skipped: Accept as Halden (fast-forward, recorded), then Close review completes Summer Chill (posted AED 444,200)", async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors = trackErrors(page);
+  await act2OnTheSpine(page);
+  await replyAsRetailer(page);
+  await settleAsAnalyst(page);
+  await page.goto("/?as=trade#/trade/reviews/PRM-2026-0142");
+  await expect(page.getByRole("region", { name: "Uplift figures" })).toContainText("7,610.96");
+  const spine = page.getByRole("region", { name: "Review on the activity spine" });
+  await expect(spine).toContainText("Principal acceptance: Close review is enabled once the activity reaches Review (after the principal accepts).");
+  await expect(spine).toContainText("Recorded for Daniel Brooks, the principal of record at Halden Beverages: a real acceptance, made by the presenter on stage");
+  await expect(spine.getByRole("button", { name: "Close review" })).toHaveCount(0);
+  await spine.getByRole("button", { name: "Accept as Halden (fast-forward, recorded)" }).click();
+  await spine.getByRole("button", { name: "Close review" }).click();
+  await expect(spine).toContainText("Review closed: the activity is completed");
+  await page.reload();
+  await expect(page.getByRole("region", { name: "Review on the activity spine" })).toContainText(/Review closed on .+ by Rania Aziz: the activity is completed\./);
+  await expect(page.getByRole("link", { name: "Open next-cycle draft" })).toBeVisible();
+  // The principal's view: accepted, with the presenter's note on record, and the posted rounds behind it.
+  await page.goto("/?as=principal#/principal/proof");
+  const accepted = page.getByRole("list").filter({ hasText: "Summer Chill" }).first();
+  await expect(accepted).toContainText("AED 444,200");
+  await expect(accepted).toContainText("Completed");
+  expect(await expectFits(page)).toEqual({ overflowing: [], mainOverflows: false });
   expect(errors).toEqual([]);
 });
 

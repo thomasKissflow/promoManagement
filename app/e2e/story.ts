@@ -53,12 +53,23 @@ export async function recordAct2Match(page: Page): Promise<void> {
 
 /** Act 2, after the dispute: link DN-PG-2291 to Summer Chill (M1), close the remainder, Insufficient proof + Send to posting. On the record. */
 export async function linkCloseAndDecideAct2(page: Page): Promise<void> {
+  await linkAndCloseAct2(page);
+  await page.getByRole("region", { name: "Deduction", exact: true }).getByRole("link", { name: "Open Summer Chill at finance review" }).click();
+  await decideAct2AtFinance(page, { navigate: false });
+}
+
+/** Act 2: link DN-PG-2291 to Summer Chill (M1, D30) and close the remainder (already disputed). On the record. */
+export async function linkAndCloseAct2(page: Page): Promise<void> {
   const deduction = page.getByRole("region", { name: "Deduction", exact: true });
   await deduction.getByRole("button", { name: "Link DN-PG-2291 to Summer Chill" }).click();
   await expect(deduction.getByRole("region", { name: "Link recorded" })).toContainText("DN-PG-2291 → PRM-2026-0142: M1 · Link applied now because you are also the current assignee (one-account demo, D30).");
   await deduction.getByRole("button", { name: "Close with a dispute · AED 22,800" }).click();
   await expect(deduction).toContainText("Closed DN-PG-2291: the remainder was already disputed.");
-  await deduction.getByRole("link", { name: "Open Summer Chill at finance review" }).click();
+}
+
+/** Act 2 at finance review: the Settler stays outside its limits (3 stores held), so Mariam records Insufficient proof + Send to posting. */
+export async function decideAct2AtFinance(page: Page, { navigate = true }: From = {}): Promise<void> {
+  if (navigate) await page.goto("/?as=claims#/claims/finance-review/PRM-2026-0142");
   const fr = page.getByRole("region", { name: "Finance review: Summer Chill" });
   await fr.getByRole("checkbox", { name: "Insufficient proof" }).check();
   await fr.getByLabel(/Finance comments/).fill("Motor City has no photo yet; the rest is cleared.");
@@ -79,36 +90,60 @@ export async function resolveAsAnalyst(page: Page, { navigate = true }: From = {
 }
 
 /**
- * Act 3 to posting on the new spine (rebase T3.4b): Mariam resolves both disputes; the proof rework closes once the
+ * Act 3 to posting on the new spine (rebase T3.4b/c): Mariam resolves both disputes; the proof rework closes once the
  * Exception Queue Worker's re-check passes (decided in the initiator's session, labelled); Round 2 parks at 421,400 and
  * Arjun approves the posting with its four documents (a person, D29); the Settler's watch completes ERP posting on the
  * next catch-up (Simulated ERP). Ends on the deduction record. Starts on DSP-2026-031.
  */
 export async function settleAsAnalyst(page: Page, { navigate = true }: From = {}): Promise<void> {
   await resolveAsAnalyst(page, { navigate });
-  await page.goto("/?as=trade#/trade/execution/PRM-2026-0142");
+  await closeProofRework(page);
+  await approvePostingAsFinance(page);
+  await completeErpOnCatchUp(page);
+  await page.goto("/?as=claims#/claims/inbox/DN-PG-2291");
+}
+
+/** Act 3: the Worker's re-check passes and Rania returns Summer Chill to finance review; the round parks for posting. */
+export async function closeProofRework(page: Page, { navigate = true }: From = {}): Promise<void> {
+  if (navigate) await page.goto("/?as=trade#/trade/execution/PRM-2026-0142");
   const arm = page.getByRole("region", { name: "Proof rework", exact: true });
   await expect(arm.getByRole("region", { name: "Exception Queue Worker re-check: Proof rework" })).toContainText("Re-check passes");
   await arm.getByRole("button", { name: "Return to finance review" }).click();
   await expect(page.getByRole("region", { name: "Saved" })).toContainText("Proof rework closed · now at Posting approval");
-  await page.goto("/?as=finance#/finance/posting/PRM-2026-0142");
+}
+
+/** Act 3: Arjun approves Round 2's posting, four documents, AED 421,400; the Simulated ERP posts it. */
+export async function approvePostingAsFinance(page: Page, { navigate = true }: From = {}): Promise<void> {
+  if (navigate) await page.goto("/?as=finance#/finance/posting/PRM-2026-0142");
   const post = page.getByRole("region", { name: "Posting approval: Summer Chill" });
   await expect(post.getByRole("list", { name: "Documents to post" }).getByRole("listitem")).toHaveCount(4);
   await post.getByRole("button", { name: "Approve posting · AED 421,400" }).click();
   await expect(post.getByRole("region", { name: "Decision recorded" })).toContainText("Posted to the Simulated ERP · now at ERP posting");
-  await page.goto("/?as=finance#/finance/erp");
+}
+
+/** Act 3: the ERP references return on the next catch-up; the Settler's watch completes ERP posting (Simulated ERP). */
+export async function completeErpOnCatchUp(page: Page, { navigate = true }: From = {}): Promise<void> {
+  if (navigate) await page.goto("/?as=finance#/finance/erp");
   await page.getByRole("listitem", { name: "Awaiting ERP references: Summer Chill" }).getByRole("button", { name: "Run the Settler's watch now" }).click();
   await expect(page.getByRole("region", { name: "ERP update" })).toContainText("completed ERP posting on 1 activity (Simulated ERP)");
-  await page.goto("/?as=claims#/claims/inbox/DN-PG-2291");
 }
 
 /** Act 4, Daniel: Halden accepts Summer Chill's proof at principal acceptance (the pack follows). */
-export async function acceptProofAsPrincipal(page: Page): Promise<void> {
-  await page.goto("/?as=principal#/principal/proof");
+export async function acceptProofAsPrincipal(page: Page, { navigate = true }: From = {}): Promise<void> {
+  if (navigate) await page.goto("/?as=principal#/principal/proof/PRM-2026-0142");
   const proof = page.getByRole("region", { name: "Proof acceptance: Summer Chill" });
   await expect(proof.getByText("posted AED 444,200", { exact: false })).toBeVisible();
   await proof.getByRole("button", { name: "Accept the proof" }).click();
   await expect(proof.getByRole("region", { name: "Decision recorded" })).toContainText("Accepted · now at Review");
+}
+
+/** Act 9, on Ramadan's Execution & proof record: Joel's Al Barsha photo is on its line (old price tag), 12 of 14 photo lines proven. */
+export async function expectProofOnTheLine(page: Page): Promise<void> {
+  await expect(page.getByRole("heading", { level: 2, name: /Execution and proof: Ramadan Hydration 2027/ })).toBeVisible();
+  await expect(page.getByLabel("Shelf proof on the lines")).toContainText("Verified shelf photos on 12 of 14 photo lines");
+  await expect(page.getByLabel("Proof at the shelf for Palmgate Al Barsha")).toContainText("No verified shelf photo yet · 4 Mar 2027, 10:40 by Joel Fernandes: Old price tag");
+  await expect(page.getByLabel("Proof at the shelf for Palmgate Deira")).toContainText("1 verified shelf photo · latest 4 Mar 2027, 08:50 by Joel Fernandes (simulated field activity)");
+  await expect(page.getByLabel("Proof at the shelf for Palmgate Mirdif")).toContainText("No verified shelf photo yet");
 }
 
 /** Act 6, the short way: Rania fixes the two targets on the builder's review step (the save re-tags L1), then submits Ramadan. */

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { atDesignInstant, expectFits, trackErrors } from "./helpers";
-import { acceptRamadanTerms, approveRamadan, submitRamadan } from "./story";
+import { acceptRamadanTerms, approveRamadan, expectProofOnTheLine, submitRamadan } from "./story";
 
 test.beforeEach(async ({ page }) => atDesignInstant(page));
 
@@ -25,6 +25,9 @@ test("Act 9 · fast-forward into Ramadan, Joel captures Al Barsha on his phone, 
   const presenter = page.getByRole("region", { name: "Presenter: demo clock" });
   await expect(presenter).toContainText("Palmgate Al Barsha stays as today's visit; Palmgate Mirdif has no visit yet.");
   await presenter.getByRole("button", { name: "Fast-forward to 4 Mar 2027" }).click();
+  // Into execution on the activity's own steps (rebase T3.4-09): readiness confirmed on the start date for its holder of
+  // record, labelled, never a legacy advance; then the simulated field activity.
+  await expect(presenter).toContainText("Into execution on the activity's own steps: Readiness confirmed for Faisal Qureshi on the start date (presenter fast-forward).");
   await expect(presenter).toContainText("Simulated field activity written: 12 verified shelf photos, 14 visits planned.");
   await expect(page.getByRole("status", { name: "Demo clock" })).toHaveText("Demo clock: fast-forwarded to 4 Mar 2027");
 
@@ -122,7 +125,14 @@ test("Act 9 · fast-forward into Ramadan, Joel captures Al Barsha on his phone, 
   await expect(rh.getByRole("region", { name: "Dubai: 6 of 8 verified" })).toContainText("Al Barsha");
   await expect(page.getByRole("status", { name: "Demo clock" })).toHaveText("Demo clock: fast-forwarded to 4 Mar 2027");
   expect({ at: "execution", ...(await expectFits(page)) }).toEqual({ at: "execution", overflowing: [], mainOverflows: false });
+  // The proof lands on the activity line in Execution & proof (design v2 §8.2 Act 9): Ramadan is in execution on the spine.
+  await page.goto("/?as=trade#/trade/execution/PRM-2027-0007");
+  await expectProofOnTheLine(page);
+  await expect(page.locator("main")).toContainText("Execution: current stage");
+  expect({ at: "proof-record", ...(await expectFits(page)) }).toEqual({ at: "proof-record", overflowing: [], mainOverflows: false });
   await page.setViewportSize({ width: 390, height: 844 });
+  await expectProofOnTheLine(page);
+  expect({ at: "proof-record-390", ...(await expectFits(page)) }).toEqual({ at: "proof-record-390", overflowing: [], mainOverflows: false });
   await page.goto("/?as=trade#/trade/execution");
   await expect(rh.getByTestId("live-status")).toHaveText(SENTENCE);
   expect({ at: "execution-390", ...(await expectFits(page)) }).toEqual({ at: "execution-390", overflowing: [], mainOverflows: false });
@@ -137,7 +147,7 @@ test("Act 9 · fast-forward into Ramadan, Joel captures Al Barsha on his phone, 
   // Fix 1 regression: panels keyed off real time, not the fast-forwarded clock, must not go blank after Act 9.
   const overnight = page.getByRole("region", { name: "Overnight agent work" });
   await expect(overnight).toContainText("Claim Intake read 6 deductions");
-  await expect(overnight).toContainText("Straight-Through Settler settled 9 lines (AED 486K)");
+  await expect(overnight).toContainText("Straight-Through Settler cleared 9 lines for posting (AED 486K)");
   const overClaimed = page.getByRole("region", { name: "Over-claimed by retailer, last 90 days" });
   await expect(overClaimed).not.toContainText("No over-claims in the last 90 days");
   await expect(overClaimed).toContainText("Palmgate Hypermarkets");

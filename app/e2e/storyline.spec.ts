@@ -3,7 +3,8 @@ import { formatAed } from "../src/lib/format";
 import { goTo, guideBar, guideDock, guidePanel, showAllSteps } from "./guided";
 import { atDesignInstant, expectFits, trackErrors } from "./helpers";
 import {
-  acceptProofAsPrincipal, acceptTermsAsRetailer, approveAsPrincipal, approveFundsStep, approveLevels, linkCloseAndDecideAct2, raiseAct2Disputes, recordAct2Match, replyAsRetailer, sendRamadanTerms, settleAsAnalyst, submitRamadan
+  acceptProofAsPrincipal, acceptTermsAsRetailer, approveAsPrincipal, approveFundsStep, approveLevels, approvePostingAsFinance, closeProofRework, completeErpOnCatchUp, decideAct2AtFinance, linkAndCloseAct2,
+  expectProofOnTheLine, raiseAct2Disputes, recordAct2Match, replyAsRetailer, resolveAsAnalyst, sendRamadanTerms, submitRamadan
 } from "./story";
 
 test.beforeEach(async ({ page }) => atDesignInstant(page));
@@ -23,14 +24,14 @@ test("the storyline: Acts 1 to 9 and the Close, in order, from the guided demo",
   await expect(page).toHaveURL(/#\/executive\/cockpit$/);
   // G opens the full guide docked beside the page; below 1600px each Go folds it into the bar under the page.
   await page.keyboard.press("g");
-  await expect(guideDock(page)).toContainText("Step 1 of 17");
+  await expect(guideDock(page)).toContainText("Step 1 of 23");
   const bar = guideBar(page);
 
   // Act 1 · Where's the money? Hessa's cockpit, the overnight agents, the drill to Palmgate's deduction.
   await goTo(page, "Act 1 · Where's the money?", /#\/executive\/cockpit$/);
   const metrics = page.getByRole("region", { name: "Pilot metrics" });
   for (const label of ["Claim validation cycle", "Spend with evidence", "Caught before payment", "Reviewed before next cycle"]) await expect(metrics.getByText(label, { exact: true })).toBeVisible();
-  await expect(page.getByText("Claim Intake read 6 deductions · Straight-Through Settler settled 9 lines (AED 486K) · 2 sent to the exception queue")).toBeVisible();
+  await expect(page.getByText("Claim Intake read 6 deductions · Straight-Through Settler cleared 9 lines for posting (AED 486K) · 2 sent to the exception queue")).toBeVisible();
   const caught = metrics.getByText("Caught before payment", { exact: true }).locator("xpath=..");
   const caughtBefore = await caught.innerText();
   const overClaims = page.getByRole("list", { name: "Over-claimed by retailer, last 90 days" });
@@ -41,10 +42,10 @@ test("the storyline: Acts 1 to 9 and the Close, in order, from the guided demo",
 
   // Act 2 · Prove this deduction is wrong (reached with Next): 277,400 cleared for posting, 36,000 gated, 22,800 duplicate,
   // the match recorded, the dispute sent, the link (M1) to finance review: Insufficient proof + Send to posting (rebase T3.4b).
-  await expect(bar).toContainText("Step 1 of 17 · Executive · Hessa Al Suwaidi · Cockpit");
-  await bar.getByRole("button", { name: "Next: Act 2 · Prove this deduction is wrong" }).click();
+  await expect(bar).toContainText("Step 1 of 23 · Executive · Hessa Al Suwaidi · Cockpit");
+  await bar.getByRole("button", { name: "Next: Act 2 · Mariam's deduction" }).click();
   await expect(page).toHaveURL(/#\/claims\/inbox\/DN-PG-2291$/);
-  await expect(bar).toContainText("Step 2 of 17 · Claims Analyst · Mariam Saleh · Deductions · DN-PG-2291");
+  await expect(bar).toContainText("Step 2 of 23 · Claims Analyst · Mariam Saleh · Deductions · DN-PG-2291");
   await expect(page.getByRole("region", { name: "AI: What the reader found" })).toContainText("AED 468,200");
   await expect(page.getByRole("region", { name: "Posting rounds and credit notes" })).toContainText("Cleared 3 lines for posting · AED 277,400");
   const gate = page.getByRole("region", { name: "Evidence gate · line 4" });
@@ -55,7 +56,12 @@ test("the storyline: Acts 1 to 9 and the Close, in order, from the guided demo",
   await recordAct2Match(page);
   await raiseAct2Disputes(page, { navigate: false });
   await expect(page.getByRole("region", { name: "Claim position" }).getByText("AED 58,800", { exact: true })).toBeVisible();
-  await linkCloseAndDecideAct2(page);
+  await linkAndCloseAct2(page);
+  // Act 2 · Finance review (Go): outside the Settler's limits (3 stores held), Insufficient proof + Send to posting.
+  await goTo(page, "Act 2 · Finance review", /#\/claims\/finance-review\/PRM-2026-0142$/);
+  await expect(bar).toContainText("Step 3 of 23 · Claims Analyst · Mariam Saleh · Finance review · PRM-2026-0142");
+  expect(await expectFits(page)).toEqual(FITS);
+  await decideAct2AtFinance(page, { navigate: false });
 
   // Act 3 · Settle it without a fight: Faisal replies with the evidence attached, Mariam resolves; 46,800 recovered, 12,000
   // accepted; the proof rework closes and Arjun posts Round 2 at 421,400 (Simulated ERP).
@@ -65,23 +71,37 @@ test("the storyline: Acts 1 to 9 and the Close, in order, from the guided demo",
   await awaiting.getByRole("link", { name: /DSP-2026-031/ }).click();
   await expect(page.getByRole("region", { name: "Crescent Bay's evidence" })).toContainText("Planned visit on");
   await replyAsRetailer(page, { navigate: false });
-  await goTo(page, "Act 3 · Mariam settles", /#\/claims\/disputes\/DSP-2026-031$/);
+  await goTo(page, "Act 3 · Mariam resolves", /#\/claims\/disputes\/DSP-2026-031$/);
   await expect(page.getByRole("region", { name: "Check the partner's photo" })).toContainText("AI not used: no AI reading was stored with this photo");
-  await settleAsAnalyst(page, { navigate: false });
+  await resolveAsAnalyst(page, { navigate: false });
+  await expect(page.getByRole("region", { name: "Outcome" })).toContainText("Recovered AED 22,800");
+  // The proof rework closes once the Worker's re-check passes (the initiator's slot, labelled).
+  await goTo(page, "Act 3 · The proof rework closes", /#\/trade\/execution\/PRM-2026-0142$/);
+  await expect(bar).toContainText("Presenter note: The presenter holds the initiator's slot: the return is recorded for Rania Aziz, and the screen says so.");
+  await closeProofRework(page, { navigate: false });
+  // Posting approval: Round 2 as four documents, approved by a person (D29), posted to the Simulated ERP.
+  await goTo(page, "Act 3 · Arjun approves the posting", /#\/finance\/posting\/PRM-2026-0142$/);
+  expect(await expectFits(page)).toEqual(FITS);
+  await approvePostingAsFinance(page, { navigate: false });
+  // ERP on the next catch-up: the Settler's watch completes ERP posting.
+  await goTo(page, "Act 3 · ERP on the next catch-up", /#\/finance\/erp$/);
+  await completeErpOnCatchUp(page, { navigate: false });
+  await page.goto("/?as=claims#/claims/inbox/DN-PG-2291");
   await expect(page.getByRole("region", { name: "Claim position" })).toContainText("AED 46,800");
   const round2 = page.getByRole("region", { name: "Posting rounds and credit notes" }).getByRole("listitem").filter({ hasText: "Round 2 · attempt 2" });
   await expect(round2).toContainText("AED 421,400");
   await expect(round2).toContainText("Posted (Simulated ERP)");
 
-  // Act 4 · Show me what my support bought: the Principal Reporter's pack, submitted; Daniel confirms and pays.
+  // Act 4 · Show me what my support bought: Daniel accepts the proof at principal acceptance, the Principal Reporter's pack
+  // from the posted rounds (444,200) is submitted, and Daniel confirms and pays.
+  await goTo(page, "Act 4 · Daniel accepts the proof", /#\/principal\/proof\/PRM-2026-0142$/);
+  await acceptProofAsPrincipal(page, { navigate: false });
   await goTo(page, "Act 4 · The claim pack", /#\/claims\/claim-packs\/CP-2026-014$/);
   await expect(page.getByRole("region", { name: "Pack figures" })).toContainText(PACK);
   await expect(page.getByRole("region", { name: "Pack figures" })).toContainText("100%");
   await page.getByRole("button", { name: `Submit to Halden Beverages · ${PACK}` }).click();
   await expect(page.getByText("Amount fixed at submission")).toBeVisible();
   await goTo(page, "Act 4 · Daniel confirms", /#\/principal\/overview$/);
-  await acceptProofAsPrincipal(page);
-  await page.goto("/?as=principal#/principal/overview");
   await page.getByRole("region", { name: "Claim packs awaiting your confirmation" }).getByRole("link", { name: /Summer Chill/ }).click();
   await page.getByRole("button", { name: `Confirm ${PACK}` }).click();
   await expect(page.getByRole("region", { name: "Statement of account" })).toContainText("SOA-2026-014");
@@ -95,6 +115,11 @@ test("the storyline: Acts 1 to 9 and the Close, in order, from the guided demo",
   const figures = page.getByRole("region", { name: "Uplift figures" });
   for (const literal of ["+33.94%", "2,551.27", "860.3", "7,610.96"]) await expect(figures).toContainText(literal);
   await expect(page.getByText("Display returned 21.35 incremental cases per AED 1,000; price-off 15.97.")).toBeVisible();
+  // The review closes on the activity spine (D61): Summer Chill reached Review after Halden's acceptance.
+  const spine = page.getByRole("region", { name: "Review on the activity spine" });
+  await expect(spine).toContainText("Review");
+  await spine.getByRole("button", { name: "Close review" }).click();
+  await expect(spine).toContainText("Review closed: the activity is completed");
   await expect(page.getByRole("link", { name: "Open next-cycle draft" })).toBeVisible();
   expect(await expectFits(page)).toEqual(FITS);
 
@@ -185,9 +210,15 @@ test("the storyline: Acts 1 to 9 and the Close, in order, from the guided demo",
   await expect(page.getByRole("article", { name: "Execution: Ramadan Hydration 2027" }).getByTestId("live-status")).toHaveText(SENTENCE);
   expect(await expectFits(page)).toEqual(FITS);
 
+  // Act 9 · Proof on the activity line (Next): Joel's photo counts on Ramadan's display line in Execution & proof.
+  await bar.getByRole("button", { name: "Next: Act 9 · Proof on the activity line" }).click();
+  await expect(page).toHaveURL(/#\/trade\/execution\/PRM-2027-0007$/);
+  await expectProofOnTheLine(page);
+  expect(await expectFits(page)).toEqual(FITS);
+
   // Close · back to the cockpit: the numbers moved, and Ramadan is committed inside its envelope at 97%.
   await goTo(page, "Close · Back to the cockpit", /#\/executive\/cockpit$/);
-  await expect(bar).toContainText("Step 17 of 17");
+  await expect(bar).toContainText("Step 23 of 23");
   await showAllSteps(page);
   await expect(guidePanel(page)).toContainText("Shows: The loop closed: Summer Chill's proof and lessons became Ramadan's plan.");
   await expect(page.getByRole("region", { name: "Halden Beverages" })).toContainText("97% of AED 2.4M");

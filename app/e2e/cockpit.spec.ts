@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { atDesignInstant, expectFits, trackErrors } from "./helpers";
 
-const OVERNIGHT = "Claim Intake read 6 deductions · Straight-Through Settler settled 9 lines (AED 486K) · 2 sent to the exception queue";
+const OVERNIGHT = "Claim Intake read 6 deductions · Straight-Through Settler cleared 9 lines for posting (AED 486K) · 2 sent to the exception queue";
 
 test.beforeEach(async ({ page }) => atDesignInstant(page));
 
