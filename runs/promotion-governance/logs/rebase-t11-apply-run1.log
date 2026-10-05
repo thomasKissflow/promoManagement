@@ -1,0 +1,59 @@
+08:46:50 IR gates: 0 problem(s); 13 new flow(s); 43 new field(s) on 7 flow(s); 5 P8 hide(s); 86 new grant(s); lists 41 new, 4 extended
+08:46:50 rebuild: 7 live flow(s) change (PG_Principal_A00, PG_Brand_A00, PG_SKU_A00, PG_Retail_Partner_A00, PG_Authority_Matrix_A00, PG_Policy_A00, PG_Person_A00); 0 already applied
+08:46:50   PG_Principal_A00         +15 {"Column":6,"Row":3,"Field":6}; Model PG_Principal_A00: Model::Field+6 | Column Column_9olbky: Column::Row+3 | Row Row_9ok3fl: Row::Column+1
+08:46:50   PG_Brand_A00             +5 {"Column":2,"Row":1,"Field":2}; Model PG_Brand_A00: Model::Field+2 | Column Column_ym5m87: Column::Row+1 | Row Row_ym4e2r: Row::Column+1
+08:46:50   PG_SKU_A00               +8 {"Row":2,"Column":3,"Field":3}; Model PG_SKU_A00: Model::Field+3 | Column Column_1rly6sz: Column::Row+2
+08:46:50   PG_Retail_Partner_A00    +28 {"Row":5,"Column":10,"QueryDefinition":3,"Field":10}; Model PG_Retail_Partner_A00: Model::Field+10 | Column Column_4uibp8: Column::Row+5 | Column Column_1t5xwou: IsHidden=true
+08:46:50   PG_Authority_Matrix_A00  +41 {"Column":16,"Row":8,"Field":16,"QueryDefinition":1}; Model PG_Authority_Matrix_A00: Model::Field+16 | Column Column_d1gb8d: Column::Row+8 | Column Column_1o1jnbe: IsHidden=true | Column Column_1s348c2: IsHidden=true | Column Column_1z0t99o: IsHidden=true | Row Row_d1f331: Row::Column+1
+08:46:50   PG_Policy_A00            +11 {"Row":3,"Column":4,"Field":4}; Model PG_Policy_A00: Model::Field+4 | Column Column_1rh8ur4: Column::Row+3
+08:46:50   PG_Person_A00            +5 {"Row":1,"Column":2,"Field":2}; Model PG_Person_A00: Model::Field+2 | Column Column_uhr55j: Column::Row+1 | Column Column_1swis3w: IsHidden=true
+08:46:50 subset: 13 new flow(s) over 31 list(s); blobs equal to the full build: yes
+08:47:48 pre-flight: 13 new flow name(s) free, 0 already ours; 41 new list name(s) free or ours
+08:47:59 list PG Pack Cadence (PG_Pack_Cadence_A00): written
+08:48:11 list PG Claim Calc Rule (PG_Claim_Calc_Rule_A00): written
+08:48:23 list PG Counterparty (PG_Counterparty_A00): written
+08:48:35 list PG Record Type (PG_Record_Type_A00): written
+08:48:51 list PG Config Status (PG_Config_Status_A00): written
+08:49:05 list PG Unit Type (PG_Unit_Type_A00): written
+08:49:20 list PG Customer Group (PG_Customer_Group_A00): written
+08:49:35 list PG Outlet Class (PG_Outlet_Class_A00): written
+08:49:50 list PG Account Level (PG_Account_Level_A00): written
+08:50:05 list PG Engagement Mode (PG_Engagement_Mode_A00): written
+08:50:21 list PG Principal Checkpoint (PG_Principal_Checkpoint_A00): written
+08:50:36 list PG Activity Class (PG_Activity_Class_A00): written
+08:50:50 list PG Posting Class (PG_Posting_Class_A00): written
+08:51:05 list PG Proof Rule (PG_Proof_Rule_A00): written
+08:51:21 list PG Optional Step (PG_Optional_Step_A00): written
+08:51:35 list PG Approval Preset (PG_Approval_Preset_A00): written
+08:51:50 list PG Rule Process (PG_Rule_Process_A00): written
+08:52:06 list PG Level Mode (PG_Level_Mode_A00): written
+08:52:21 list PG Funds Mode (PG_Funds_Mode_A00): written
+08:52:36 list PG Principal Mode (PG_Principal_Mode_A00): written
+08:52:51 list PG Workspace Condition (PG_Workspace_Condition_A00): written
+08:53:06 list PG Position (PG_Position_A00): written
+08:53:21 list PG Directory Scope (PG_Directory_Scope_A00): written
+08:53:36 list PG Directory Role Type (PG_Directory_Role_Type_A00): written
+08:53:51 list PG Directory Source (PG_Directory_Source_A00): written
+08:54:06 list PG Delegation Kind (PG_Delegation_Kind_A00): written
+08:54:21 list PG Delegation Status (PG_Delegation_Status_A00): written
+08:54:36 list PG Stage Process (PG_Stage_Process_A00): written
+08:54:51 list PG Spine Stage (PG_Spine_Stage_A00): written
+08:55:06 list PG Cancel Phase (PG_Cancel_Phase_A00): written
+08:55:21 list PG Open Closed (PG_Open_Closed_A00): written
+08:55:36 list PG Tax Kind (PG_Tax_Kind_A00): written
+08:55:51 list PG GL Component (PG_GL_Component_A00): written
+08:56:06 list PG Posting Rule Kind (PG_Posting_Rule_Kind_A00): written
+08:56:21 list PG Principal Origin (PG_Principal_Origin_A00): written
+08:56:36 list PG Fund Check (PG_Fund_Check_A00): written
+08:56:51 list PG Recovery Method (PG_Recovery_Method_A00): written
+08:57:06 list PG Notification Event (PG_Notification_Event_A00): written
+08:57:21 list PG Notification Channel (PG_Notification_Channel_A00): written
+08:57:36 list PG Notification Status (PG_Notification_Status_A00): written
+08:57:51 list PG Dispute Category (PG_Dispute_Category_A00): written
+08:58:06 list PG Dispute Route Target (PG_Dispute_Route_Target_A00): written
+08:58:21 list PG Person Status (PG_Person_Status_A00): written
+08:58:36 list PG Contact Role (PG_Contact_Role_A00): written
+08:58:51 list PG Policy Group (PG_Policy_Group_A00): written
+08:58:51 engine: created 0, published 0, skipped 0, errors n/a, blocked 0
+FAILED: engine apply failed: [{"level":"error","code":"WORKFLOW_MISSED","msg":"the domain talks about approvals (flow 'PG Sales Unit', flow 'PG Approver Directory', flow 'PG Stage Map', flow 'PG Dispute Route') but no flow is a Process with steps — work that moves BETWEEN ROLES must be a Process; a Case only tracks statuses someone sets on their own record","where":"workflow"}]
+EXIT 1

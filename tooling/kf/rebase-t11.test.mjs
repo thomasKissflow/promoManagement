@@ -85,3 +85,21 @@ test("apply-ir's draft fix re-homes NOT / ISBLANK function nodes (rebase probes 
   assert.equal(blob.n2.Category, "UserList");
   assert.deepEqual(fixDraftNodes(blob), { comparisons: 0, functions: 0 });
 });
+
+test("merge3 is idempotent: a re-run over an applied draft (object arrays such as LookupField included) changes nothing", async () => {
+  if (!process.argv.includes("--offline")) process.argv.push("--offline"); // import the runner without network setup
+  const R = await import("./apply-rebase-t11.mjs");
+  const base = JSON.parse(execFileSync("git", ["show", "491a9fb:runs/promotion-governance/app-spec.json"], { cwd: ROOT, maxBuffer: 1 << 26 }).toString());
+  const next = spec();
+  for (const [id, hides] of [["PG_Retail_Partner_A00", ["Retail_Group"]], ["PG_Authority_Matrix_A00", ["Mechanic", "Required_Authority_Level", "Required_Authority_Level_Code"]], ["PG_Principal_A00", []]]) {
+    const oldB = R.artifactsOf(base).find((a) => a.id === id).blob, newB = structuredClone(R.artifactsOf(next).find((a) => a.id === id).blob);
+    const cols = R.applyHides(newB, hides);
+    const diff = R.entityDiff(oldB, newB, new Set(cols.map((c) => `${c}.IsHidden`)));
+    assert.deepEqual(diff.refused, []);
+    const first = R.merge3(diff, newB, structuredClone(oldB));
+    assert.deepEqual([first.conflicts, first.dangling], [[], []]);
+    const again = R.merge3(diff, newB, structuredClone(first.merged));
+    assert.deepEqual(again.merged, first.merged, `${id}: second merge changed the draft`);
+    for (const c of cols) assert.equal(first.merged[c].IsHidden, true);
+  }
+});

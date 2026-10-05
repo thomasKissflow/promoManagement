@@ -42,6 +42,7 @@ L.push("- An off-list Select or Multiselect value is accepted with 200 and **sil
 L.push("- Multiselect values are string arrays. References are written as `{ \"_id\": \"<row id>\" }`.");
 L.push("- `Config_Status` (Active / Retired) is how a row is retired: never delete. Flows that already had `Is_Active` keep it as their status.");
 L.push("- The built-in Admin role writes every configuration flow natively; internal roles read; Principal and Retail Partner read Activity Type, Stage Map and Dispute Route only; every role writes its own Notification Log rows.");
+L.push("- PG Authority Matrix keeps its live required fields `Rule_Name`, `Min_Amount` (write 0 for no floor) and the hidden `Required_Authority_Level` (write any list item, e.g. `None`); `Min_Amount` / `Max_Amount` are the rule's amount band.");
 L.push("- Multi-valued app fields are stored as JSON text: `Recipients_JSON` (NotificationRecipient[]), `Log_JSON` (delegation log), `Value_JSON` (policy value), `Tax_Class_By_Country` (`{\"AE\":\"standard\"}`).");
 L.push("");
 L.push("## New flows (13 dataforms)");

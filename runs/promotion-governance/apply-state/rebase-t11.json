@@ -1,0 +1,2493 @@
+{
+ "at": "2026-10-05T09:18:11.978Z",
+ "app": "Promotion_Management_POC_A00",
+ "ir": "runs/promotion-governance/app-spec.json",
+ "newFlows": {
+  "PG Legal Entity": {
+   "id": "PG_Legal_Entity_A00",
+   "status": "Live",
+   "fields": [
+    {
+     "id": "Entity_Name",
+     "type": "Text",
+     "name": "Entity Name",
+     "required": true,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Entity_Code",
+     "type": "Text",
+     "name": "Entity Code",
+     "required": true,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Country",
+     "type": "Text",
+     "name": "Country",
+     "required": true,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Currency_Code",
+     "type": "Text",
+     "name": "Currency Code",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Default_Tax_Class",
+     "type": "Text",
+     "name": "Default Tax Class",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Config_Status",
+     "type": "Select",
+     "name": "Config Status",
+     "required": false,
+     "list": "PG_Config_Status_A00",
+     "ref": null,
+     "hidden": false
+    }
+   ]
+  },
+  "PG Sales Unit": {
+   "id": "PG_Sales_Unit_A00",
+   "status": "Live",
+   "fields": [
+    {
+     "id": "Unit_Name",
+     "type": "Text",
+     "name": "Unit Name",
+     "required": true,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Unit_Code",
+     "type": "Text",
+     "name": "Unit Code",
+     "required": true,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Unit_Type",
+     "type": "Select",
+     "name": "Unit Type",
+     "required": false,
+     "list": "PG_Unit_Type_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Legal_Entity",
+     "type": "Reference",
+     "name": "Legal Entity",
+     "required": false,
+     "list": null,
+     "ref": "PG_Legal_Entity_A00",
+     "hidden": false
+    },
+    {
+     "id": "Config_Status",
+     "type": "Select",
+     "name": "Config Status",
+     "required": false,
+     "list": "PG_Config_Status_A00",
+     "ref": null,
+     "hidden": false
+    }
+   ]
+  },
+  "PG Activity Type": {
+   "id": "PG_Activity_Type_A00",
+   "status": "Live",
+   "fields": [
+    {
+     "id": "Type_Name",
+     "type": "Text",
+     "name": "Type Name",
+     "required": true,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Type_Code",
+     "type": "Text",
+     "name": "Type Code",
+     "required": true,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Activity_Class",
+     "type": "Select",
+     "name": "Activity Class",
+     "required": false,
+     "list": "PG_Activity_Class_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Posting_Class",
+     "type": "Select",
+     "name": "Posting Class",
+     "required": false,
+     "list": "PG_Posting_Class_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Proof_Rule",
+     "type": "Select",
+     "name": "Proof Rule",
+     "required": false,
+     "list": "PG_Proof_Rule_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Optional_Steps",
+     "type": "Multiselect",
+     "name": "Optional Steps",
+     "required": false,
+     "list": "PG_Optional_Step_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Config_Status",
+     "type": "Select",
+     "name": "Config Status",
+     "required": false,
+     "list": "PG_Config_Status_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Type_Notes",
+     "type": "Textarea",
+     "name": "Type Notes",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    }
+   ]
+  },
+  "PG Approver Directory": {
+   "id": "PG_Approver_Directory_A00",
+   "status": "Live",
+   "fields": [
+    {
+     "id": "Directory_Key",
+     "type": "Text",
+     "name": "Directory Key",
+     "required": true,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Process_Scope",
+     "type": "Select",
+     "name": "Process Scope",
+     "required": false,
+     "list": "PG_Directory_Scope_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Position",
+     "type": "Select",
+     "name": "Position",
+     "required": true,
+     "list": "PG_Position_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Role_Type",
+     "type": "Select",
+     "name": "Role Type",
+     "required": false,
+     "list": "PG_Directory_Role_Type_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Person",
+     "type": "Reference",
+     "name": "Person",
+     "required": true,
+     "list": null,
+     "ref": "PG_Person_A00",
+     "hidden": false
+    },
+    {
+     "id": "Legal_Entity",
+     "type": "Reference",
+     "name": "Legal Entity",
+     "required": false,
+     "list": null,
+     "ref": "PG_Legal_Entity_A00",
+     "hidden": false
+    },
+    {
+     "id": "Sales_Unit",
+     "type": "Reference",
+     "name": "Sales Unit",
+     "required": false,
+     "list": null,
+     "ref": "PG_Sales_Unit_A00",
+     "hidden": false
+    },
+    {
+     "id": "Principal",
+     "type": "Reference",
+     "name": "Principal",
+     "required": false,
+     "list": null,
+     "ref": "PG_Principal_A00",
+     "hidden": false
+    },
+    {
+     "id": "Customer_Group",
+     "type": "Select",
+     "name": "Customer Group",
+     "required": false,
+     "list": "PG_Customer_Group_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Outlet_Class",
+     "type": "Select",
+     "name": "Outlet Class",
+     "required": false,
+     "list": "PG_Outlet_Class_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Customer_Chain",
+     "type": "Text",
+     "name": "Customer Chain",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Customer_Account",
+     "type": "Reference",
+     "name": "Customer Account",
+     "required": false,
+     "list": null,
+     "ref": "PG_Retail_Partner_A00",
+     "hidden": false
+    },
+    {
+     "id": "Priority_Rank",
+     "type": "Number",
+     "name": "Priority Rank",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Effective_From",
+     "type": "Date",
+     "name": "Effective From",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Effective_To",
+     "type": "Date",
+     "name": "Effective To",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Config_Status",
+     "type": "Select",
+     "name": "Config Status",
+     "required": false,
+     "list": "PG_Config_Status_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Source",
+     "type": "Select",
+     "name": "Source",
+     "required": false,
+     "list": "PG_Directory_Source_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Notes",
+     "type": "Textarea",
+     "name": "Notes",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    }
+   ]
+  },
+  "PG Delegation": {
+   "id": "PG_Delegation_A00",
+   "status": "Live",
+   "fields": [
+    {
+     "id": "Delegation_Title",
+     "type": "Text",
+     "name": "Delegation Title",
+     "required": true,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "From_Person",
+     "type": "Reference",
+     "name": "From Person",
+     "required": true,
+     "list": null,
+     "ref": "PG_Person_A00",
+     "hidden": false
+    },
+    {
+     "id": "To_Person",
+     "type": "Reference",
+     "name": "To Person",
+     "required": true,
+     "list": null,
+     "ref": "PG_Person_A00",
+     "hidden": false
+    },
+    {
+     "id": "Kind",
+     "type": "Select",
+     "name": "Kind",
+     "required": false,
+     "list": "PG_Delegation_Kind_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Position_Filter",
+     "type": "Select",
+     "name": "Position Filter",
+     "required": false,
+     "list": "PG_Position_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Sales_Unit_Filter",
+     "type": "Reference",
+     "name": "Sales Unit Filter",
+     "required": false,
+     "list": null,
+     "ref": "PG_Sales_Unit_A00",
+     "hidden": false
+    },
+    {
+     "id": "Start_Date",
+     "type": "Date",
+     "name": "Start Date",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "End_Date",
+     "type": "Date",
+     "name": "End Date",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Reassign_Open_Tasks",
+     "type": "Boolean",
+     "name": "Reassign Open Tasks",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Delegation_Status",
+     "type": "Select",
+     "name": "Delegation Status",
+     "required": false,
+     "list": "PG_Delegation_Status_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Applied_On",
+     "type": "Date",
+     "name": "Applied On",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Reverted_On",
+     "type": "Date",
+     "name": "Reverted On",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Log_JSON",
+     "type": "Textarea",
+     "name": "Log JSON",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    }
+   ]
+  },
+  "PG Notification Rule": {
+   "id": "PG_Notification_Rule_A00",
+   "status": "Live",
+   "fields": [
+    {
+     "id": "Rule_Code",
+     "type": "Text",
+     "name": "Rule Code",
+     "required": true,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Event",
+     "type": "Select",
+     "name": "Event",
+     "required": false,
+     "list": "PG_Notification_Event_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Recipients_JSON",
+     "type": "Textarea",
+     "name": "Recipients JSON",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Recipients_Summary",
+     "type": "Text",
+     "name": "Recipients Summary",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Channel",
+     "type": "Select",
+     "name": "Channel",
+     "required": false,
+     "list": "PG_Notification_Channel_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Subject_EN",
+     "type": "Text",
+     "name": "Subject EN",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Body_EN",
+     "type": "Textarea",
+     "name": "Body EN",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Subject_AR",
+     "type": "Text",
+     "name": "Subject AR",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Body_AR",
+     "type": "Textarea",
+     "name": "Body AR",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Days_Offset",
+     "type": "Number",
+     "name": "Days Offset",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Is_Active",
+     "type": "Boolean",
+     "name": "Is Active",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    }
+   ]
+  },
+  "PG Notification Log": {
+   "id": "PG_Notification_Log_A00",
+   "status": "Live",
+   "fields": [
+    {
+     "id": "Log_Subject",
+     "type": "Text",
+     "name": "Log Subject",
+     "required": true,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Notification_Rule",
+     "type": "Reference",
+     "name": "Notification Rule",
+     "required": false,
+     "list": null,
+     "ref": "PG_Notification_Rule_A00",
+     "hidden": false
+    },
+    {
+     "id": "Event",
+     "type": "Select",
+     "name": "Event",
+     "required": false,
+     "list": "PG_Notification_Event_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Recipient_Person",
+     "type": "Reference",
+     "name": "Recipient Person",
+     "required": false,
+     "list": null,
+     "ref": "PG_Person_A00",
+     "hidden": false
+    },
+    {
+     "id": "Recipient_Label",
+     "type": "Text",
+     "name": "Recipient Label",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Channel",
+     "type": "Select",
+     "name": "Channel",
+     "required": false,
+     "list": "PG_Notification_Channel_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Body",
+     "type": "Textarea",
+     "name": "Body",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Record_Flow",
+     "type": "Text",
+     "name": "Record Flow",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Record_Id",
+     "type": "Text",
+     "name": "Record Id",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Sent_At",
+     "type": "DateTime",
+     "name": "Sent At",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Delivery_Status",
+     "type": "Select",
+     "name": "Delivery Status",
+     "required": false,
+     "list": "PG_Notification_Status_A00",
+     "ref": null,
+     "hidden": false
+    }
+   ]
+  },
+  "PG Stage Map": {
+   "id": "PG_Stage_Map_A00",
+   "status": "Live",
+   "fields": [
+    {
+     "id": "Stage_Code",
+     "type": "Text",
+     "name": "Stage Code",
+     "required": true,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Stage_Process",
+     "type": "Select",
+     "name": "Stage Process",
+     "required": false,
+     "list": "PG_Stage_Process_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Native_Step_Id",
+     "type": "Text",
+     "name": "Native Step Id",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Native_Step_Name",
+     "type": "Text",
+     "name": "Native Step Name",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Stage_Label",
+     "type": "Text",
+     "name": "Stage Label",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Spine_Stage",
+     "type": "Select",
+     "name": "Spine Stage",
+     "required": false,
+     "list": "PG_Spine_Stage_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Approval_Level",
+     "type": "Number",
+     "name": "Approval Level",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Position",
+     "type": "Select",
+     "name": "Position",
+     "required": false,
+     "list": "PG_Position_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Overdue_Twin_Of",
+     "type": "Text",
+     "name": "Overdue Twin Of",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "ERP_Status",
+     "type": "Text",
+     "name": "ERP Status",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "ERP_SendBack_Status",
+     "type": "Text",
+     "name": "ERP SendBack Status",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "ERP_Cancel_Status",
+     "type": "Text",
+     "name": "ERP Cancel Status",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Cancel_Phase",
+     "type": "Select",
+     "name": "Cancel Phase",
+     "required": false,
+     "list": "PG_Cancel_Phase_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Open_Closed",
+     "type": "Select",
+     "name": "Open Closed",
+     "required": false,
+     "list": "PG_Open_Closed_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Sort_Order",
+     "type": "Number",
+     "name": "Sort Order",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Config_Status",
+     "type": "Select",
+     "name": "Config Status",
+     "required": false,
+     "list": "PG_Config_Status_A00",
+     "ref": null,
+     "hidden": false
+    }
+   ]
+  },
+  "PG Tax Class": {
+   "id": "PG_Tax_Class_A00",
+   "status": "Live",
+   "fields": [
+    {
+     "id": "Tax_Class_Name",
+     "type": "Text",
+     "name": "Tax Class Name",
+     "required": true,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Class_Code",
+     "type": "Text",
+     "name": "Class Code",
+     "required": true,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Country",
+     "type": "Text",
+     "name": "Country",
+     "required": true,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Tax_Kind",
+     "type": "Select",
+     "name": "Tax Kind",
+     "required": false,
+     "list": "PG_Tax_Kind_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Rate_Pct",
+     "type": "Number",
+     "name": "Rate Pct",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Tax_Code",
+     "type": "Text",
+     "name": "Tax Code",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Config_Status",
+     "type": "Select",
+     "name": "Config Status",
+     "required": false,
+     "list": "PG_Config_Status_A00",
+     "ref": null,
+     "hidden": false
+    }
+   ]
+  },
+  "PG GL Account": {
+   "id": "PG_GL_Account_A00",
+   "status": "Live",
+   "fields": [
+    {
+     "id": "GL_Name",
+     "type": "Text",
+     "name": "GL Name",
+     "required": true,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Component",
+     "type": "Select",
+     "name": "Component",
+     "required": false,
+     "list": "PG_GL_Component_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Account_No",
+     "type": "Text",
+     "name": "Account No",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Document_Type",
+     "type": "Text",
+     "name": "Document Type",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Posting_Key",
+     "type": "Text",
+     "name": "Posting Key",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Tax_Code",
+     "type": "Text",
+     "name": "Tax Code",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Config_Status",
+     "type": "Select",
+     "name": "Config Status",
+     "required": false,
+     "list": "PG_Config_Status_A00",
+     "ref": null,
+     "hidden": false
+    }
+   ]
+  },
+  "PG Posting Rule": {
+   "id": "PG_Posting_Rule_A00",
+   "status": "Live",
+   "fields": [
+    {
+     "id": "Rule_Label",
+     "type": "Text",
+     "name": "Rule Label",
+     "required": true,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Rule_Kind",
+     "type": "Select",
+     "name": "Rule Kind",
+     "required": true,
+     "list": "PG_Posting_Rule_Kind_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Principal_Origin",
+     "type": "Select",
+     "name": "Principal Origin",
+     "required": false,
+     "list": "PG_Principal_Origin_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Posting_Class",
+     "type": "Select",
+     "name": "Posting Class",
+     "required": false,
+     "list": "PG_Posting_Class_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Fund_Check",
+     "type": "Select",
+     "name": "Fund Check",
+     "required": false,
+     "list": "PG_Fund_Check_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Entity_Country",
+     "type": "Text",
+     "name": "Entity Country",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Customer_Country",
+     "type": "Text",
+     "name": "Customer Country",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Recovery_Method",
+     "type": "Select",
+     "name": "Recovery Method",
+     "required": false,
+     "list": "PG_Recovery_Method_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Document_Type",
+     "type": "Text",
+     "name": "Document Type",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Posting_Key",
+     "type": "Text",
+     "name": "Posting Key",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Debit_Note_Required",
+     "type": "Boolean",
+     "name": "Debit Note Required",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Tax_Code",
+     "type": "Text",
+     "name": "Tax Code",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Tax_Calculated",
+     "type": "Boolean",
+     "name": "Tax Calculated",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Config_Status",
+     "type": "Select",
+     "name": "Config Status",
+     "required": false,
+     "list": "PG_Config_Status_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Rule_Notes",
+     "type": "Textarea",
+     "name": "Rule Notes",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    }
+   ]
+  },
+  "PG Principal Margin": {
+   "id": "PG_Principal_Margin_A00",
+   "status": "Live",
+   "fields": [
+    {
+     "id": "Margin_Label",
+     "type": "Text",
+     "name": "Margin Label",
+     "required": true,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Principal",
+     "type": "Reference",
+     "name": "Principal",
+     "required": true,
+     "list": null,
+     "ref": "PG_Principal_A00",
+     "hidden": false
+    },
+    {
+     "id": "Activity_Class",
+     "type": "Select",
+     "name": "Activity Class",
+     "required": false,
+     "list": "PG_Activity_Class_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Activity_Type",
+     "type": "Reference",
+     "name": "Activity Type",
+     "required": false,
+     "list": null,
+     "ref": "PG_Activity_Type_A00",
+     "hidden": false
+    },
+    {
+     "id": "Margin_Pct",
+     "type": "Number",
+     "name": "Margin Pct",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Config_Status",
+     "type": "Select",
+     "name": "Config Status",
+     "required": false,
+     "list": "PG_Config_Status_A00",
+     "ref": null,
+     "hidden": false
+    }
+   ]
+  },
+  "PG Dispute Route": {
+   "id": "PG_Dispute_Route_A00",
+   "status": "Live",
+   "fields": [
+    {
+     "id": "Route_Name",
+     "type": "Text",
+     "name": "Route Name",
+     "required": true,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Reason",
+     "type": "Select",
+     "name": "Reason",
+     "required": true,
+     "list": "PG_Dispute_Reason_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Dispute_Category",
+     "type": "Select",
+     "name": "Dispute Category",
+     "required": false,
+     "list": "PG_Dispute_Category_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Counterparty",
+     "type": "Select",
+     "name": "Counterparty",
+     "required": false,
+     "list": "PG_Counterparty_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Route_To",
+     "type": "Select",
+     "name": "Route To",
+     "required": false,
+     "list": "PG_Dispute_Route_Target_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Requires_Extra_Approval",
+     "type": "Boolean",
+     "name": "Requires Extra Approval",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "SLA_Days",
+     "type": "Number",
+     "name": "SLA Days",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Is_Active",
+     "type": "Boolean",
+     "name": "Is Active",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    }
+   ]
+  }
+ },
+ "changedFlows": {
+  "PG_Principal_A00": {
+   "newFields": [
+    "Origin_Country",
+    "Workspace_Access",
+    "Supplier_Account",
+    "Fund_Account",
+    "Tax_Applicable",
+    "Checkpoint"
+   ],
+   "hidden": [],
+   "fields": [
+    {
+     "id": "Principal_Name",
+     "type": "Text",
+     "name": "Principal Name",
+     "required": true,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Principal_Code",
+     "type": "Text",
+     "name": "Principal Code",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Market",
+     "type": "Text",
+     "name": "Market",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Trade_Contact_Name",
+     "type": "Text",
+     "name": "Trade Contact Name",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Trade_Contact_Email",
+     "type": "Email",
+     "name": "Trade Contact Email",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Finance_Contact_Email",
+     "type": "Email",
+     "name": "Finance Contact Email",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Claim_Pack_Cadence",
+     "type": "Select",
+     "name": "Claim Pack Cadence",
+     "required": false,
+     "list": "PG_Pack_Cadence_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Preferred_Language",
+     "type": "Select",
+     "name": "Preferred Language",
+     "required": false,
+     "list": "PG_Language_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Reporting_Expectations",
+     "type": "Textarea",
+     "name": "Reporting Expectations",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Is_Active",
+     "type": "Boolean",
+     "name": "Is Active",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Origin_Country",
+     "type": "Text",
+     "name": "Origin Country",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Workspace_Access",
+     "type": "Boolean",
+     "name": "Workspace Access",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Supplier_Account",
+     "type": "Text",
+     "name": "Supplier Account",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Fund_Account",
+     "type": "Text",
+     "name": "Fund Account",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Tax_Applicable",
+     "type": "Boolean",
+     "name": "Tax Applicable",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Checkpoint",
+     "type": "Select",
+     "name": "Checkpoint",
+     "required": false,
+     "list": "PG_Principal_Checkpoint_A00",
+     "ref": null,
+     "hidden": false
+    }
+   ]
+  },
+  "PG_Brand_A00": {
+   "newFields": [
+    "Is_Delisted",
+    "Tax_Class"
+   ],
+   "hidden": [],
+   "fields": [
+    {
+     "id": "Brand_Name",
+     "type": "Text",
+     "name": "Brand Name",
+     "required": true,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Brand_Code",
+     "type": "Text",
+     "name": "Brand Code",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Principal",
+     "type": "Reference",
+     "name": "Principal",
+     "required": true,
+     "list": null,
+     "ref": "PG_Principal_A00",
+     "hidden": false
+    },
+    {
+     "id": "Category",
+     "type": "Reference",
+     "name": "Category",
+     "required": false,
+     "list": null,
+     "ref": "PG_Category_A00",
+     "hidden": false
+    },
+    {
+     "id": "Is_Active",
+     "type": "Boolean",
+     "name": "Is Active",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Is_Delisted",
+     "type": "Boolean",
+     "name": "Is Delisted",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Tax_Class",
+     "type": "Text",
+     "name": "Tax Class",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    }
+   ]
+  },
+  "PG_SKU_A00": {
+   "newFields": [
+    "Is_Delisted",
+    "Tax_Class",
+    "Tax_Class_By_Country"
+   ],
+   "hidden": [],
+   "fields": [
+    {
+     "id": "SKU_Name",
+     "type": "Text",
+     "name": "SKU Name",
+     "required": true,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "SKU_Code",
+     "type": "Text",
+     "name": "SKU Code",
+     "required": true,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Barcode",
+     "type": "Text",
+     "name": "Barcode",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Brand",
+     "type": "Reference",
+     "name": "Brand",
+     "required": true,
+     "list": null,
+     "ref": "PG_Brand_A00",
+     "hidden": false
+    },
+    {
+     "id": "Category",
+     "type": "Reference",
+     "name": "Category",
+     "required": true,
+     "list": null,
+     "ref": "PG_Category_A00",
+     "hidden": false
+    },
+    {
+     "id": "Product_Range",
+     "type": "Text",
+     "name": "Product Range",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Pack_Size",
+     "type": "Text",
+     "name": "Pack Size",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "UOM",
+     "type": "Select",
+     "name": "UOM",
+     "required": false,
+     "list": "PG_UOM_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Units_Per_Case",
+     "type": "Number",
+     "name": "Units Per Case",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Unit_Cost",
+     "type": "Number",
+     "name": "Unit Cost",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "List_Price",
+     "type": "Number",
+     "name": "List Price",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Is_Active",
+     "type": "Boolean",
+     "name": "Is Active",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Is_Delisted",
+     "type": "Boolean",
+     "name": "Is Delisted",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Tax_Class",
+     "type": "Text",
+     "name": "Tax Class",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Tax_Class_By_Country",
+     "type": "Text",
+     "name": "Tax Class By Country",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    }
+   ]
+  },
+  "PG_Retail_Partner_A00": {
+   "newFields": [
+    "Legal_Entity",
+    "Sales_Unit",
+    "Customer_Group",
+    "Outlet_Class",
+    "Account_Level",
+    "Parent_Chain",
+    "Chain_Code",
+    "Settlement_Account",
+    "Origin_Country",
+    "Engagement_Mode"
+   ],
+   "hidden": [
+    "Retail_Group"
+   ],
+   "fields": [
+    {
+     "id": "Retail_Partner_Name",
+     "type": "Text",
+     "name": "Retail Partner Name",
+     "required": true,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Partner_Code",
+     "type": "Text",
+     "name": "Partner Code",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Banner_Format",
+     "type": "Select",
+     "name": "Banner Format",
+     "required": false,
+     "list": "PG_Store_Channel_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Account_Tier",
+     "type": "Select",
+     "name": "Account Tier",
+     "required": true,
+     "list": "PG_Account_Tier_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Claim_Format",
+     "type": "Select",
+     "name": "Claim Format",
+     "required": false,
+     "list": "PG_Claim_Format_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Preferred_Language",
+     "type": "Select",
+     "name": "Preferred Language",
+     "required": false,
+     "list": "PG_Language_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Claims_Contact_Name",
+     "type": "Text",
+     "name": "Claims Contact Name",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Claims_Contact_Email",
+     "type": "Email",
+     "name": "Claims Contact Email",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Store_Count",
+     "type": "Number",
+     "name": "Store Count",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Request_Over_Approval_Pct",
+     "type": "Number",
+     "name": "Request Over-Approval Pct",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Dispute_Rate_Pct",
+     "type": "Number",
+     "name": "Dispute Rate Pct",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Terms_Template",
+     "type": "Textarea",
+     "name": "Terms Template",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Is_Active",
+     "type": "Boolean",
+     "name": "Is Active",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Retail_Group",
+     "type": "Text",
+     "name": "Retail Group",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": true
+    },
+    {
+     "id": "Legal_Entity",
+     "type": "Reference",
+     "name": "Legal Entity",
+     "required": false,
+     "list": null,
+     "ref": "PG_Legal_Entity_A00",
+     "hidden": false
+    },
+    {
+     "id": "Sales_Unit",
+     "type": "Reference",
+     "name": "Sales Unit",
+     "required": false,
+     "list": null,
+     "ref": "PG_Sales_Unit_A00",
+     "hidden": false
+    },
+    {
+     "id": "Customer_Group",
+     "type": "Select",
+     "name": "Customer Group",
+     "required": false,
+     "list": "PG_Customer_Group_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Outlet_Class",
+     "type": "Select",
+     "name": "Outlet Class",
+     "required": false,
+     "list": "PG_Outlet_Class_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Account_Level",
+     "type": "Select",
+     "name": "Account Level",
+     "required": false,
+     "list": "PG_Account_Level_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Parent_Chain",
+     "type": "Reference",
+     "name": "Parent Chain",
+     "required": false,
+     "list": null,
+     "ref": "PG_Retail_Partner_A00",
+     "hidden": false
+    },
+    {
+     "id": "Chain_Code",
+     "type": "Text",
+     "name": "Chain Code",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Settlement_Account",
+     "type": "Text",
+     "name": "Settlement Account",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Origin_Country",
+     "type": "Text",
+     "name": "Origin Country",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Engagement_Mode",
+     "type": "Select",
+     "name": "Engagement Mode",
+     "required": false,
+     "list": "PG_Engagement_Mode_A00",
+     "ref": null,
+     "hidden": false
+    }
+   ]
+  },
+  "PG_Authority_Matrix_A00": {
+   "newFields": [
+    "Preset",
+    "Rule_Process",
+    "Cofunding_Min",
+    "Cofunding_Max",
+    "Principal_Workspace",
+    "Utilisation_Min",
+    "Activity_Type",
+    "Customer_Group",
+    "L1_Mode",
+    "L2_Mode",
+    "L3_Mode",
+    "L4_Mode",
+    "Funds_Mode",
+    "Principal_Mode",
+    "Effective_From",
+    "Effective_To"
+   ],
+   "hidden": [
+    "Mechanic",
+    "Required_Authority_Level",
+    "Required_Authority_Level_Code"
+   ],
+   "fields": [
+    {
+     "id": "Rule_Name",
+     "type": "Text",
+     "name": "Rule Name",
+     "required": true,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Min_Amount",
+     "type": "Number",
+     "name": "Min Amount",
+     "required": true,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Max_Amount",
+     "type": "Number",
+     "name": "Max Amount",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Mechanic",
+     "type": "Reference",
+     "name": "Mechanic",
+     "required": false,
+     "list": null,
+     "ref": "PG_Mechanic_A00",
+     "hidden": true
+    },
+    {
+     "id": "Account_Tier",
+     "type": "Select",
+     "name": "Account Tier",
+     "required": false,
+     "list": "PG_Account_Tier_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Required_Authority_Level",
+     "type": "Select",
+     "name": "Required Authority Level",
+     "required": true,
+     "list": "PG_Authority_Level_A00",
+     "ref": null,
+     "hidden": true
+    },
+    {
+     "id": "Required_Authority_Level_Code",
+     "type": "Number",
+     "name": "Required Authority Level Code",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": true
+    },
+    {
+     "id": "Authority_Step_Required",
+     "type": "Number",
+     "name": "Authority Step Required",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Rule_Order",
+     "type": "Number",
+     "name": "Rule Order",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Rule_Notes",
+     "type": "Textarea",
+     "name": "Rule Notes",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Is_Active",
+     "type": "Boolean",
+     "name": "Is Active",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Preset",
+     "type": "Select",
+     "name": "Preset",
+     "required": false,
+     "list": "PG_Approval_Preset_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Rule_Process",
+     "type": "Select",
+     "name": "Rule Process",
+     "required": false,
+     "list": "PG_Rule_Process_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Cofunding_Min",
+     "type": "Number",
+     "name": "Cofunding Min",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Cofunding_Max",
+     "type": "Number",
+     "name": "Cofunding Max",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Principal_Workspace",
+     "type": "Select",
+     "name": "Principal Workspace",
+     "required": false,
+     "list": "PG_Workspace_Condition_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Utilisation_Min",
+     "type": "Number",
+     "name": "Utilisation Min",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Activity_Type",
+     "type": "Reference",
+     "name": "Activity Type",
+     "required": false,
+     "list": null,
+     "ref": "PG_Activity_Type_A00",
+     "hidden": false
+    },
+    {
+     "id": "Customer_Group",
+     "type": "Select",
+     "name": "Customer Group",
+     "required": false,
+     "list": "PG_Customer_Group_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "L1_Mode",
+     "type": "Select",
+     "name": "L1 Mode",
+     "required": false,
+     "list": "PG_Level_Mode_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "L2_Mode",
+     "type": "Select",
+     "name": "L2 Mode",
+     "required": false,
+     "list": "PG_Level_Mode_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "L3_Mode",
+     "type": "Select",
+     "name": "L3 Mode",
+     "required": false,
+     "list": "PG_Level_Mode_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "L4_Mode",
+     "type": "Select",
+     "name": "L4 Mode",
+     "required": false,
+     "list": "PG_Level_Mode_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Funds_Mode",
+     "type": "Select",
+     "name": "Funds Mode",
+     "required": false,
+     "list": "PG_Funds_Mode_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Principal_Mode",
+     "type": "Select",
+     "name": "Principal Mode",
+     "required": false,
+     "list": "PG_Principal_Mode_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Effective_From",
+     "type": "Date",
+     "name": "Effective From",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Effective_To",
+     "type": "Date",
+     "name": "Effective To",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    }
+   ]
+  },
+  "PG_Policy_A00": {
+   "newFields": [
+    "Value_JSON",
+    "Policy_Group",
+    "Is_Assumption",
+    "Is_Locked"
+   ],
+   "hidden": [],
+   "fields": [
+    {
+     "id": "Policy_Name",
+     "type": "Text",
+     "name": "Policy Name",
+     "required": true,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Policy_Key",
+     "type": "Text",
+     "name": "Policy Key",
+     "required": true,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Policy_Scope",
+     "type": "Select",
+     "name": "Policy Scope",
+     "required": false,
+     "list": "PG_Policy_Scope_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Agent",
+     "type": "Select",
+     "name": "Agent",
+     "required": false,
+     "list": "PG_Agent_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Numeric_Value",
+     "type": "Number",
+     "name": "Numeric Value",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Text_Value",
+     "type": "Text",
+     "name": "Text Value",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Value_Unit",
+     "type": "Text",
+     "name": "Value Unit",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Is_Enabled",
+     "type": "Boolean",
+     "name": "Is Enabled",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Honesty_Tag",
+     "type": "Select",
+     "name": "Honesty Tag",
+     "required": false,
+     "list": "PG_AI_Tag_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Policy_Description",
+     "type": "Textarea",
+     "name": "Policy Description",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Last_Changed_At",
+     "type": "DateTime",
+     "name": "Last Changed At",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Value_JSON",
+     "type": "Textarea",
+     "name": "Value JSON",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Policy_Group",
+     "type": "Select",
+     "name": "Policy Group",
+     "required": false,
+     "list": "PG_Policy_Group_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Is_Assumption",
+     "type": "Boolean",
+     "name": "Is Assumption",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Is_Locked",
+     "type": "Boolean",
+     "name": "Is Locked",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    }
+   ]
+  },
+  "PG_Person_A00": {
+   "newFields": [
+    "Person_Status",
+    "Contact_Role"
+   ],
+   "hidden": [
+    "Authority_Level"
+   ],
+   "fields": [
+    {
+     "id": "Person_Name",
+     "type": "Text",
+     "name": "Person Name",
+     "required": true,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Person_Email",
+     "type": "Email",
+     "name": "Person Email",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Persona",
+     "type": "Select",
+     "name": "Persona",
+     "required": true,
+     "list": "PG_Persona_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Job_Title",
+     "type": "Text",
+     "name": "Job Title",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Org_Type",
+     "type": "Select",
+     "name": "Org Type",
+     "required": false,
+     "list": "PG_Org_Type_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Organisation_Name",
+     "type": "Text",
+     "name": "Organisation Name",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Principal",
+     "type": "Reference",
+     "name": "Principal",
+     "required": false,
+     "list": null,
+     "ref": "PG_Principal_A00",
+     "hidden": false
+    },
+    {
+     "id": "Retail_Partner",
+     "type": "Reference",
+     "name": "Retail Partner",
+     "required": false,
+     "list": null,
+     "ref": "PG_Retail_Partner_A00",
+     "hidden": false
+    },
+    {
+     "id": "Authority_Level",
+     "type": "Select",
+     "name": "Authority Level",
+     "required": false,
+     "list": "PG_Authority_Level_A00",
+     "ref": null,
+     "hidden": true
+    },
+    {
+     "id": "Authority_Level_Code",
+     "type": "Number",
+     "name": "Authority Level Code",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Kissflow_User_Id",
+     "type": "Text",
+     "name": "Kissflow User Id",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Phone",
+     "type": "Text",
+     "name": "Phone",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Preferred_Language",
+     "type": "Select",
+     "name": "Preferred Language",
+     "required": false,
+     "list": "PG_Language_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Is_Active",
+     "type": "Boolean",
+     "name": "Is Active",
+     "required": false,
+     "list": null,
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Person_Status",
+     "type": "Select",
+     "name": "Person Status",
+     "required": false,
+     "list": "PG_Person_Status_A00",
+     "ref": null,
+     "hidden": false
+    },
+    {
+     "id": "Contact_Role",
+     "type": "Select",
+     "name": "Contact Role",
+     "required": false,
+     "list": "PG_Contact_Role_A00",
+     "ref": null,
+     "hidden": false
+    }
+   ]
+  }
+ },
+ "lists": {
+  "PG Pack Cadence": "PG_Pack_Cadence_A00",
+  "PG Claim Calc Rule": "PG_Claim_Calc_Rule_A00",
+  "PG Counterparty": "PG_Counterparty_A00",
+  "PG Record Type": "PG_Record_Type_A00",
+  "PG Config Status": "PG_Config_Status_A00",
+  "PG Unit Type": "PG_Unit_Type_A00",
+  "PG Customer Group": "PG_Customer_Group_A00",
+  "PG Outlet Class": "PG_Outlet_Class_A00",
+  "PG Account Level": "PG_Account_Level_A00",
+  "PG Engagement Mode": "PG_Engagement_Mode_A00",
+  "PG Principal Checkpoint": "PG_Principal_Checkpoint_A00",
+  "PG Activity Class": "PG_Activity_Class_A00",
+  "PG Posting Class": "PG_Posting_Class_A00",
+  "PG Proof Rule": "PG_Proof_Rule_A00",
+  "PG Optional Step": "PG_Optional_Step_A00",
+  "PG Approval Preset": "PG_Approval_Preset_A00",
+  "PG Rule Process": "PG_Rule_Process_A00",
+  "PG Level Mode": "PG_Level_Mode_A00",
+  "PG Funds Mode": "PG_Funds_Mode_A00",
+  "PG Principal Mode": "PG_Principal_Mode_A00",
+  "PG Workspace Condition": "PG_Workspace_Condition_A00",
+  "PG Position": "PG_Position_A00",
+  "PG Directory Scope": "PG_Directory_Scope_A00",
+  "PG Directory Role Type": "PG_Directory_Role_Type_A00",
+  "PG Directory Source": "PG_Directory_Source_A00",
+  "PG Delegation Kind": "PG_Delegation_Kind_A00",
+  "PG Delegation Status": "PG_Delegation_Status_A00",
+  "PG Stage Process": "PG_Stage_Process_A00",
+  "PG Spine Stage": "PG_Spine_Stage_A00",
+  "PG Cancel Phase": "PG_Cancel_Phase_A00",
+  "PG Open Closed": "PG_Open_Closed_A00",
+  "PG Tax Kind": "PG_Tax_Kind_A00",
+  "PG GL Component": "PG_GL_Component_A00",
+  "PG Posting Rule Kind": "PG_Posting_Rule_Kind_A00",
+  "PG Principal Origin": "PG_Principal_Origin_A00",
+  "PG Fund Check": "PG_Fund_Check_A00",
+  "PG Recovery Method": "PG_Recovery_Method_A00",
+  "PG Notification Event": "PG_Notification_Event_A00",
+  "PG Notification Channel": "PG_Notification_Channel_A00",
+  "PG Notification Status": "PG_Notification_Status_A00",
+  "PG Dispute Category": "PG_Dispute_Category_A00",
+  "PG Dispute Route Target": "PG_Dispute_Route_Target_A00",
+  "PG Person Status": "PG_Person_Status_A00",
+  "PG Contact Role": "PG_Contact_Role_A00",
+  "PG Policy Group": "PG_Policy_Group_A00"
+ }
+}

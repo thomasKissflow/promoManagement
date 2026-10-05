@@ -36,6 +36,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const { normalizeIR, buildApp } = await import(join(ROOT, "engine", "builders.mjs"));
 const { checkHygiene } = await import(join(ROOT, "engine", "validators.mjs"));
 const { flowGrant } = await import(join(ROOT, "engine", "client.mjs"));
+const { validateIR } = await import(join(ROOT, "engine", "ir.mjs"));
+// the subset holds only dataforms that reference live flows by id: the engine's whole-app heuristics do not apply
+const SUBSET_IGNORE = ["NO_WORKFLOW", "REF_TARGET_MISSING", "WORKFLOW_MISSED"];
 
 const EXPECTED_APP = "Promotion_Management_POC_A00";
 const args = process.argv.slice(2);
@@ -187,20 +190,22 @@ function entityDiff(oldB, newB, allowScalar = new Set()) {
 }
 
 // 3-way merge onto the LIVE draft: add new entities, append new ids to live arrays, apply the allowed scalar sets
+// array union by VALUE: LookupField entries are objects, so includes() never matched them and a re-run duplicated them
+const union = (live = [], add = []) => { const seen = new Set(live.map((x) => J(x))); return [...live, ...add.filter((x) => !seen.has(J(x)))]; };
 function merge3(diff, newB, live) {
   const out = structuredClone(live), conflicts = [];
   for (const id of diff.added) {
     if (!(id in out)) { out[id] = structuredClone(newB[id]); continue; }
     const l = out[id];
     for (const [k, v] of Object.entries(newB[id])) {
-      if (Array.isArray(v)) l[k] = [...(l[k] || []), ...v.filter((x) => !(l[k] || []).includes(x))];
+      if (Array.isArray(v)) l[k] = union(l[k], v);
       else if (!eq(l[k], v)) conflicts.push(`${id}.${k}: live ${J(l[k])} vs new ${J(v)}`);
     }
   }
   for (const c of diff.changed) {
     const l = out[c.id];
     if (!l) { conflicts.push(`${c.id}: missing on the live draft`); continue; }
-    for (const { key, add } of c.keys) l[key] = [...(l[key] || []), ...add.filter((x) => !(l[key] || []).includes(x))];
+    for (const { key, add } of c.keys) l[key] = union(l[key], add);
     for (const { key, value } of c.sets) l[key] = value;
   }
   const dangling = [];
@@ -346,6 +351,8 @@ async function main() {
       const hy = checkHygiene(remap(full.blob, genToServer)).filter((i) => i.level === "error");
       if (hy.length) subMismatch.push(`${gen}: hygiene ${J(hy.slice(0, 2))}`);
     }
+    const subV = validateIR(normalizeIR({ ...structuredClone(sub), app: { ...(sub.app || {}), id: EXPECTED_APP } })).issues.filter((i) => i.level === "error" && !SUBSET_IGNORE.includes(i.code));
+    for (const i of subV) subMismatch.push(`validateIR ${i.code}: ${i.msg}`);
     report.steps.subset = { flows: sub.forms.length, lists: sub.lists.length, mismatch: subMismatch };
     say(`subset: ${sub.forms.length} new flow(s) over ${sub.lists.length} list(s); blobs equal to the full build: ${subMismatch.length ? "NO " + subMismatch.join(", ") : "yes"}`);
     if (subMismatch.length) throw new Error(`subset build differs: ${subMismatch.join(", ")}`);
@@ -416,7 +423,7 @@ async function main() {
       copyFileSync(idMapFile, join(bk, `t11-id-map-${stamp}.json`)); copyFileSync(manifestFile, join(bk, `t11-apply-state-${stamp}.json`));
       const before = { ids: readIdMap(), manifest: readManifest() };
       const listIds = new Set(Object.values(readIdMap().genToServer));
-      const res = await applyInto(subsetIR(next, genToServer), { stateDir: STATE, allowRolePut: false, skipListItems: listIds, ignore: ["NO_WORKFLOW", "REF_TARGET_MISSING"] });
+      const res = await applyInto(subsetIR(next, genToServer), { stateDir: STATE, allowRolePut: false, skipListItems: listIds, ignore: SUBSET_IGNORE });
       // keep every prior id / hash (the engine rewrites both files); then re-pretty-print them
       const ids = readIdMap(), man = readManifest();
       ids.genToServer = { ...before.ids.genToServer, ...ids.genToServer }; ids.app = before.ids.app;
@@ -544,4 +551,5 @@ async function main() {
   } finally { save(); }
   return report.ok ? 0 : 1;
 }
-process.exit(await main().catch((e) => { console.error(`FAILED: ${e.stack || e}`); return 1; }));
+export { irGates, applyHides, entityDiff, merge3, subsetIR, artifactsOf, remap, blobHash, slugId };
+if (process.argv[1] === fileURLToPath(import.meta.url)) process.exit(await main().catch((e) => { console.error(`FAILED: ${e.stack || e}`); return 1; }));

@@ -1,0 +1,146 @@
+08:59:17 IR gates: 0 problem(s); 13 new flow(s); 43 new field(s) on 7 flow(s); 5 P8 hide(s); 86 new grant(s); lists 41 new, 4 extended
+08:59:17 rebuild: 7 live flow(s) change (PG_Principal_A00, PG_Brand_A00, PG_SKU_A00, PG_Retail_Partner_A00, PG_Authority_Matrix_A00, PG_Policy_A00, PG_Person_A00); 0 already applied
+08:59:17   PG_Principal_A00         +15 {"Column":6,"Row":3,"Field":6}; Model PG_Principal_A00: Model::Field+6 | Column Column_9olbky: Column::Row+3 | Row Row_9ok3fl: Row::Column+1
+08:59:17   PG_Brand_A00             +5 {"Column":2,"Row":1,"Field":2}; Model PG_Brand_A00: Model::Field+2 | Column Column_ym5m87: Column::Row+1 | Row Row_ym4e2r: Row::Column+1
+08:59:17   PG_SKU_A00               +8 {"Row":2,"Column":3,"Field":3}; Model PG_SKU_A00: Model::Field+3 | Column Column_1rly6sz: Column::Row+2
+08:59:17   PG_Retail_Partner_A00    +28 {"Row":5,"Column":10,"QueryDefinition":3,"Field":10}; Model PG_Retail_Partner_A00: Model::Field+10 | Column Column_4uibp8: Column::Row+5 | Column Column_1t5xwou: IsHidden=true
+08:59:17   PG_Authority_Matrix_A00  +41 {"Column":16,"Row":8,"Field":16,"QueryDefinition":1}; Model PG_Authority_Matrix_A00: Model::Field+16 | Column Column_d1gb8d: Column::Row+8 | Column Column_1o1jnbe: IsHidden=true | Column Column_1s348c2: IsHidden=true | Column Column_1z0t99o: IsHidden=true | Row Row_d1f331: Row::Column+1
+08:59:17   PG_Policy_A00            +11 {"Row":3,"Column":4,"Field":4}; Model PG_Policy_A00: Model::Field+4 | Column Column_1rh8ur4: Column::Row+3
+08:59:17   PG_Person_A00            +5 {"Row":1,"Column":2,"Field":2}; Model PG_Person_A00: Model::Field+2 | Column Column_uhr55j: Column::Row+1 | Column Column_1swis3w: IsHidden=true
+08:59:17 subset: 13 new flow(s) over 31 list(s); blobs equal to the full build: yes
+09:00:16 pre-flight: 13 new flow name(s) free, 0 already ours; 41 new list name(s) free or ours
+09:00:20 list PG Pack Cadence (PG_Pack_Cadence_A00): already
+09:00:27 list PG Claim Calc Rule (PG_Claim_Calc_Rule_A00): already
+09:00:32 list PG Counterparty (PG_Counterparty_A00): already
+09:00:39 list PG Record Type (PG_Record_Type_A00): already
+09:00:44 list PG Config Status (PG_Config_Status_A00): already
+09:00:50 list PG Unit Type (PG_Unit_Type_A00): already
+09:00:56 list PG Customer Group (PG_Customer_Group_A00): already
+09:01:02 list PG Outlet Class (PG_Outlet_Class_A00): already
+09:01:08 list PG Account Level (PG_Account_Level_A00): already
+09:01:14 list PG Engagement Mode (PG_Engagement_Mode_A00): already
+09:01:20 list PG Principal Checkpoint (PG_Principal_Checkpoint_A00): already
+09:01:26 list PG Activity Class (PG_Activity_Class_A00): already
+09:01:32 list PG Posting Class (PG_Posting_Class_A00): already
+09:01:38 list PG Proof Rule (PG_Proof_Rule_A00): already
+09:01:44 list PG Optional Step (PG_Optional_Step_A00): already
+09:01:50 list PG Approval Preset (PG_Approval_Preset_A00): already
+09:01:57 list PG Rule Process (PG_Rule_Process_A00): already
+09:02:02 list PG Level Mode (PG_Level_Mode_A00): already
+09:02:08 list PG Funds Mode (PG_Funds_Mode_A00): already
+09:02:14 list PG Principal Mode (PG_Principal_Mode_A00): already
+09:02:20 list PG Workspace Condition (PG_Workspace_Condition_A00): already
+09:02:26 list PG Position (PG_Position_A00): already
+09:02:32 list PG Directory Scope (PG_Directory_Scope_A00): already
+09:02:38 list PG Directory Role Type (PG_Directory_Role_Type_A00): already
+09:02:44 list PG Directory Source (PG_Directory_Source_A00): already
+09:02:50 list PG Delegation Kind (PG_Delegation_Kind_A00): already
+09:02:56 list PG Delegation Status (PG_Delegation_Status_A00): already
+09:03:02 list PG Stage Process (PG_Stage_Process_A00): already
+09:03:08 list PG Spine Stage (PG_Spine_Stage_A00): already
+09:03:14 list PG Cancel Phase (PG_Cancel_Phase_A00): already
+09:03:20 list PG Open Closed (PG_Open_Closed_A00): already
+09:03:26 list PG Tax Kind (PG_Tax_Kind_A00): already
+09:03:32 list PG GL Component (PG_GL_Component_A00): already
+09:03:38 list PG Posting Rule Kind (PG_Posting_Rule_Kind_A00): already
+09:03:44 list PG Principal Origin (PG_Principal_Origin_A00): already
+09:03:50 list PG Fund Check (PG_Fund_Check_A00): already
+09:03:56 list PG Recovery Method (PG_Recovery_Method_A00): already
+09:04:02 list PG Notification Event (PG_Notification_Event_A00): already
+09:04:08 list PG Notification Channel (PG_Notification_Channel_A00): already
+09:04:14 list PG Notification Status (PG_Notification_Status_A00): already
+09:04:20 list PG Dispute Category (PG_Dispute_Category_A00): already
+09:04:26 list PG Dispute Route Target (PG_Dispute_Route_Target_A00): already
+09:04:32 list PG Person Status (PG_Person_Status_A00): already
+09:04:38 list PG Contact Role (PG_Contact_Role_A00): already
+09:04:44 list PG Policy Group (PG_Policy_Group_A00): already
+09:04:44   incremental: 37 flow(s) in checkpoint — unchanged ones will be skipped (KF_FORCE_REPUBLISH=1 to force)
+09:04:44   reuse app Promotion_Management_POC_A00
+09:04:50   roles: developer UsATUIj4RC2p added to 0/0 role(s)
+09:04:54   reuse: 150 flow ids from map (skip create for those; new/recreated artifacts in this IR still get created)
+09:04:57   shell form PG_Legal_Entity_A00 → PG_Legal_Entity_A00
+09:04:59   shell form PG_Sales_Unit_A00 → PG_Sales_Unit_A00
+09:05:02   shell form PG_Activity_Type_A00 → PG_Activity_Type_A00
+09:05:05   shell form PG_Approver_Directory_A00 → PG_Approver_Directory_A00
+09:05:09   shell form PG_Delegation_A00 → PG_Delegation_A00
+09:05:11   shell form PG_Notification_Rule_A00 → PG_Notification_Rule_A00
+09:05:14   shell form PG_Notification_Log_A00 → PG_Notification_Log_A00
+09:05:18   shell form PG_Stage_Map_A00 → PG_Stage_Map_A00
+09:05:21   shell form PG_Tax_Class_A00 → PG_Tax_Class_A00
+09:05:23   shell form PG_GL_Account_A00 → PG_GL_Account_A00
+09:05:26   shell form PG_Posting_Rule_A00 → PG_Posting_Rule_A00
+09:05:29   shell form PG_Principal_Margin_A00 → PG_Principal_Margin_A00
+09:05:33   shell form PG_Dispute_Route_A00 → PG_Dispute_Route_A00
+09:05:33   list-items PG_Dispute_Reason_A00 → 208 (8)
+09:05:33   list-items PG_Counterparty_A00 → 208 (3)
+09:05:33   list-items PG_Config_Status_A00 → 208 (2)
+09:05:33   list-items PG_Unit_Type_A00 → 208 (3)
+09:05:33   list-items PG_Customer_Group_A00 → 208 (4)
+09:05:33   list-items PG_Outlet_Class_A00 → 208 (4)
+09:05:33   list-items PG_Activity_Class_A00 → 208 (2)
+09:05:33   list-items PG_Posting_Class_A00 → 208 (2)
+09:05:33   list-items PG_Proof_Rule_A00 → 208 (4)
+09:05:33   list-items PG_Optional_Step_A00 → 208 (3)
+09:05:33   list-items PG_Position_A00 → 208 (7)
+09:05:33   list-items PG_Directory_Scope_A00 → 208 (4)
+09:05:33   list-items PG_Directory_Role_Type_A00 → 208 (2)
+09:05:33   list-items PG_Directory_Source_A00 → 208 (3)
+09:05:33   list-items PG_Delegation_Kind_A00 → 208 (2)
+09:05:33   list-items PG_Delegation_Status_A00 → 208 (4)
+09:05:33   list-items PG_Stage_Process_A00 → 208 (5)
+09:05:33   list-items PG_Spine_Stage_A00 → 208 (12)
+09:05:33   list-items PG_Cancel_Phase_A00 → 208 (2)
+09:05:33   list-items PG_Open_Closed_A00 → 208 (3)
+09:05:33   list-items PG_Tax_Kind_A00 → 208 (4)
+09:05:33   list-items PG_GL_Component_A00 → 208 (3)
+09:05:33   list-items PG_Posting_Rule_Kind_A00 → 208 (3)
+09:05:33   list-items PG_Principal_Origin_A00 → 208 (2)
+09:05:33   list-items PG_Fund_Check_A00 → 208 (3)
+09:05:33   list-items PG_Recovery_Method_A00 → 208 (2)
+09:05:33   list-items PG_Notification_Event_A00 → 208 (22)
+09:05:33   list-items PG_Notification_Channel_A00 → 208 (2)
+09:05:33   list-items PG_Notification_Status_A00 → 208 (3)
+09:05:33   list-items PG_Dispute_Category_A00 → 208 (3)
+09:05:33   list-items PG_Dispute_Route_Target_A00 → 208 (3)
+09:06:00   body PG_Legal_Entity_A00 → draft 200, publish 200
+09:06:03   body PG_Sales_Unit_A00 → draft 200, publish 200
+09:06:06   body PG_Activity_Type_A00 → draft 200, publish 200
+09:06:09   body PG_Approver_Directory_A00 → draft 200, publish 200
+09:06:36   body PG_Delegation_A00 → draft 200, publish 200
+09:06:39   body PG_Notification_Rule_A00 → draft 200, publish 200
+09:06:42   body PG_Notification_Log_A00 → draft 200, publish 200
+09:06:45   body PG_Stage_Map_A00 → draft 200, publish 200
+09:07:12   body PG_Tax_Class_A00 → draft 200, publish 200
+09:07:15   body PG_GL_Account_A00 → draft 200, publish 200
+09:07:18   body PG_Posting_Rule_A00 → draft 200, publish 200
+09:07:22   body PG_Principal_Margin_A00 → draft 200, publish 200
+09:07:30   body PG_Dispute_Route_A00 → draft 200, publish 200
+09:07:33 engine: created 13, published 13, skipped 0, errors 0, blocked 31
+09:07:41 flow PG_Legal_Entity_A00: Live, 6 fields in draft, 6/6 resolved
+09:07:50 flow PG_Sales_Unit_A00: Live, 5 fields in draft, 5/5 resolved
+09:07:59 flow PG_Activity_Type_A00: Live, 8 fields in draft, 8/8 resolved
+09:08:08 flow PG_Approver_Directory_A00: Live, 18 fields in draft, 18/18 resolved
+09:08:17 flow PG_Delegation_A00: Live, 13 fields in draft, 13/13 resolved
+09:08:26 flow PG_Notification_Rule_A00: Live, 11 fields in draft, 11/11 resolved
+09:08:35 flow PG_Notification_Log_A00: Live, 11 fields in draft, 11/11 resolved
+09:08:44 flow PG_Stage_Map_A00: Live, 16 fields in draft, 16/16 resolved
+09:08:53 flow PG_Tax_Class_A00: Live, 7 fields in draft, 7/7 resolved
+09:09:02 flow PG_GL_Account_A00: Live, 7 fields in draft, 7/7 resolved
+09:09:11 flow PG_Posting_Rule_A00: Live, 15 fields in draft, 15/15 resolved
+09:09:20 flow PG_Principal_Margin_A00: Live, 6 fields in draft, 6/6 resolved
+09:09:29 flow PG_Dispute_Route_A00: Live, 8 fields in draft, 8/8 resolved
+09:09:44 flow PG_Principal_A00: draft 200, publish 200, new fields 6/6 in model, 6 resolved, hidden 0/0
+09:09:59 flow PG_Brand_A00: draft 200, publish 200, new fields 2/2 in model, 2 resolved, hidden 0/0
+09:10:14 flow PG_SKU_A00: draft 200, publish 200, new fields 3/3 in model, 3 resolved, hidden 0/0
+09:10:30 flow PG_Retail_Partner_A00: draft 200, publish 200, new fields 10/10 in model, 10 resolved, hidden 1/1
+09:10:44 flow PG_Authority_Matrix_A00: draft 200, publish 200, new fields 16/16 in model, 16 resolved, hidden 3/3
+09:10:59 flow PG_Policy_A00: draft 200, publish 200, new fields 4/4 in model, 4 resolved, hidden 0/0
+09:11:14 flow PG_Person_A00: draft 200, publish 200, new fields 2/2 in model, 2 resolved, hidden 1/1
+09:11:56 grants: 86 planned; 86 missing, 0 wrong before
+09:13:15 grant 20/86 Retail Partner -> PG Activity Type: member 200
+09:14:38 grant 40/86 Commercial Finance -> PG Notification Log: member 200
+09:15:50 grant 60/86 Executive -> PG Tax Class: member 200
+09:17:15 grant 80/86 Commercial Finance -> PG Dispute Route: member 200
+09:18:11 grant audit: 86/86 as planned; 0 unexpected
+09:18:11 applied OK — 379 request(s), 0 held 429(s)
+EXIT 0

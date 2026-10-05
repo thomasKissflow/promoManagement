@@ -158,20 +158,22 @@ function entityDiff(oldB, newB) {
 }
 
 // 3-way merge onto the LIVE draft: add new entities, append the new ids to live arrays, keep every live-only key
+// array union by VALUE: LookupField entries are objects, so includes() never matched them and a re-run duplicated them
+const union = (live = [], add = []) => { const seen = new Set(live.map((x) => J(x))); return [...live, ...add.filter((x) => !seen.has(J(x)))]; };
 function merge3(diff, newB, live) {
   const out = structuredClone(live), conflicts = [];
   for (const id of diff.added) {
     if (!(id in out)) { out[id] = structuredClone(newB[id]); continue; }
     const l = out[id]; // re-run: already there (fixStepPerms may have added back-refs) — union arrays, check scalars
     for (const [k, v] of Object.entries(newB[id])) {
-      if (Array.isArray(v)) l[k] = [...(l[k] || []), ...v.filter((x) => !(l[k] || []).includes(x))];
+      if (Array.isArray(v)) l[k] = union(l[k], v);
       else if (!eq(l[k], v)) conflicts.push(`${id}.${k}: live ${J(l[k])} vs new ${J(v)}`);
     }
   }
   for (const c of diff.changed) {
     const l = out[c.id];
     if (!l) { conflicts.push(`${c.id}: missing on the live draft`); continue; }
-    for (const { key, add } of c.keys) l[key] = [...(l[key] || []), ...add.filter((x) => !(l[key] || []).includes(x))];
+    for (const { key, add } of c.keys) l[key] = union(l[key], add);
   }
   // every id appended to an array must exist in the merged blob
   const dangling = [];
