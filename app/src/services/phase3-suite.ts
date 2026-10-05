@@ -189,6 +189,20 @@ export function phase3Contract(f: ServicesFactory): void {
       expect(late.debugWorld().notificationLog.some((n) => n.event === "proof_due" && n.record.id === id)).toBe(true);
     });
 
+    it("a round claimed through execution only: the proof gate passes on a verified store, finance review sends it to posting, the set settles the activity line (no deduction, D79)", async () => {
+      const svc = f.make();
+      const id = "PRM-2026-0149";
+      const w = svc.debugWorld();
+      const verified = w.evidence.filter((e) => e.promotionId === id && e.verdicts.every((v) => v.state === "pass") && e.geofence === "inside").map((e) => e.storeId);
+      const line = w.promotionLines.find((l) => l.promotionId === id && l.storeId !== null && verified.includes(l.storeId));
+      expect(line, "a display line on a verified store").toBeDefined();
+      const sent = await svc.tradeActivities.submitProof(id, { byPersonId: "ps-rania", submit: true, lines: [{ lineId: line?.id ?? "", claimAmountGross: 10_500, customerInvoiceNo: "PG-INV-9002", proofRef: "PG-PHOTO.jpg" }] });
+      expect(ta(sent)).toMatchObject({ stageCode: "ACT.FIN", cofundingInitial: 50, deduction: { claimSource: "execution" } });
+      const parked = await svc.tradeActivities.financeDecide(id, { by: mariam, decision: ["send_to_posting"] });
+      const set = svc.debugWorld().settlements.find((s) => s.id === ta(parked).finance.postingSetId);
+      expect(set).toMatchObject({ claimId: null, amount: 10_500, allocations: [{ lineId: line?.id, amount: 10_500 }], postingSet: { activityId: id, round: 1, attempt: 1, parkStatus: "parked", totalGross: 10_500 } });
+    });
+
     it("deduction intake: a portal claim needs the Retail Partner's own upload; a deduction needs a customer or settlement account; matching classifies (D58)", async () => {
       const svc = f.make();
       const base = {
