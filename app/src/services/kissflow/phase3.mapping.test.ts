@@ -34,6 +34,11 @@ describe("Phase 3 fields through the Kissflow mapping (T3.3-01)", () => {
     expect([...new Set(off)]).toEqual([]);
   });
 
+  it("never writes the Phase 4 claim-loop fields (checklist §4): no forward map carries Claim_Route, Claimers or Force_Submitted, so no Phase 3 write can", () => {
+    const keys = new Set(forwardWorld(buildSeedWorld()).flatMap((row) => Object.keys(row.fields)));
+    expect(["Claim_Route", "Claimers", "Force_Submitted"].filter((k) => keys.has(k))).toEqual([]);
+  });
+
   it("reads the deductions back: stage from the step, channel, statement, match amounts, classification, link and close", async () => {
     const { seed, read } = await roundTrip();
     const pick = (w: World, id: string) => {

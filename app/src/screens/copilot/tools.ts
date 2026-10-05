@@ -99,7 +99,7 @@ export const TOOL_DECLARATIONS = [
   },
   {
     name: "exception_queue",
-    description: "Claim lines awaiting a decision that the Straight-Through Settler would not settle, ranked by value at risk, with the reasons code found."
+    description: "Claim lines awaiting a decision that the Straight-Through Settler would not clear for posting, ranked by value at risk, with the reasons code found."
   },
   {
     name: "promotion_summary",

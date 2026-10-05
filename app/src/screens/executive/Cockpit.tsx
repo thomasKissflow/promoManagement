@@ -55,7 +55,7 @@ function Overnight({ v }: { v: CockpitView }) {
           </li>
         ))}
       </ol>
-      {o.runs.length > shown.length && <p className="text-xs text-muted">{o.runs.length - shown.length} more runs since 18:00 yesterday. Each is an Agent Run record with its reason and policy; the Settler's settlements can be reversed from the claim.</p>}
+      {o.runs.length > shown.length && <p className="text-xs text-muted">{o.runs.length - shown.length} more runs since 18:00 yesterday. Each is an Agent Run record with its reason and policy; the lines the Settler cleared for posting can be reopened from its run until finance review uses them.</p>}
     </div>
   );
 }
