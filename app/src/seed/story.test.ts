@@ -26,13 +26,14 @@ describe("story invariants", () => {
     expect(w.matchResults.find((m) => m.duplicateOfLineId === "DN-PG-2244-L1")?.claimLineId).toBe("DN-PG-2291-L5");
     expect(lines.find((l) => l.id === "DN-PG-2291-L5")?.claimedAmount).toBe(22_800);
   });
-  it("Act 1: overnight, Claim Intake read 6 deductions; the Settler settled 9 lines (AED 486K); 2 went to the exception queue", () => {
+  it("Act 1: overnight, Claim Intake read 6 deductions; the Settler cleared 9 lines for posting (AED 486K); 2 went to the exception queue", () => {
     const runs = w.agentRuns.filter((r) => overnight(r.at));
     expect(runs.filter((r) => r.agent === "claim_intake")).toHaveLength(6);
     const settler = runs.filter((r) => r.agent === "straight_through_settler");
     expect(sum(settler.map((r) => r.recordsTouched.filter((t) => t.kind === "claimLine").length))).toBe(9);
-    const settledIds = new Set(settler.flatMap((r) => r.recordsTouched.filter((t) => t.kind === "settlement").map((t) => t.id)));
-    expect(sum(w.settlements.filter((s) => settledIds.has(s.id)).map((s) => s.amount))).toBe(486_000);
+    // D55: the Settler's line decisions of record (Decided_By = the agent), cleared for posting, not settled.
+    const cleared = w.claimLines.filter((l) => l.match?.decidedBy?.kind === "agent" && overnight(l.match.decidedAt ?? ""));
+    expect([cleared.length, sum(cleared.map((l) => l.acceptedAmount))]).toEqual([9, 486_000]);
     expect(runs.filter((r) => r.agent === "exception_worker" && r.outcome === "escalated")).toHaveLength(2);
   });
   it("Thread 2: Ramadan Hydration 2027 is the Next-Cycle Planner's draft, ~610,000, taking Halden FY27 H1 to 97%", () => {

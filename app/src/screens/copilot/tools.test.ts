@@ -93,7 +93,7 @@ describe("copilot tools on the seed: the same figures the engines compute", () =
   it("agent runs: overnight tells Act 1's sentence; a role outside the distributor is refused", () => {
     const r = runTool("agent_runs", { window: "overnight" }, w, ctx());
     const night = overnightWork(w, NOW);
-    expect(r.summary[0]).toBe("Claim Intake read 6 deductions · Straight-Through Settler settled 9 lines (AED 486K) · 2 sent to the exception queue.");
+    expect(r.summary[0]).toBe("Claim Intake read 6 deductions · Straight-Through Settler cleared 9 lines for posting (AED 486K) · 2 sent to the exception queue.");
     expect(r.data.runs).toBe(night.runs.length);
     expect(sumBars(r.chart?.data)).toBe(night.runs.length);
     const settler = runTool("agent_runs", { window: "overnight", agent: "straight-through settler" }, w, ctx());

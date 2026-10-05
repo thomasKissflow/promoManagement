@@ -62,7 +62,7 @@ function Overnight({ v }: { v: CockpitView }) {
 
 function Exceptions({ v }: { v: CockpitView }) {
   if (v.exceptions.length === 0) {
-    return <EmptyState icon={<CircleCheck />} title="No exceptions" body={`The agents cleared ${v.overnight.settledLines} lines overnight. Nothing is waiting on a decision.`} />;
+    return <EmptyState icon={<CircleCheck />} title="No exceptions" body={`The Settler cleared ${v.overnight.clearedLines} lines for posting overnight. Nothing is waiting on a decision.`} />;
   }
   return (
     <div className="space-y-2">

@@ -58,7 +58,7 @@ function Queue({ v }: { v: DeskView }) {
   if (v.exceptions.length === 0) {
     return (
       <div className="p-4">
-        <EmptyState icon={<CircleCheck />} title="No exceptions" body={`The agents cleared ${v.overnight.settledLines} lines overnight. Every matched line is decided or disputed.`} />
+        <EmptyState icon={<CircleCheck />} title="No exceptions" body={`The Settler cleared ${v.overnight.clearedLines} lines for posting overnight. Every matched line is decided or disputed.`} />
       </div>
     );
   }

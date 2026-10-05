@@ -24,7 +24,7 @@ describe("cockpitView", () => {
     expect(reviewed.value).toBe(share === null ? "Nothing due" : formatPct(share));
   });
   it("tells Act 1's overnight agent story word for word", () => {
-    expect(v.overnight.sentence).toBe("Claim Intake read 6 deductions · Straight-Through Settler settled 9 lines (AED 486K) · 2 sent to the exception queue");
+    expect(v.overnight.sentence).toBe("Claim Intake read 6 deductions · Straight-Through Settler cleared 9 lines for posting (AED 486K) · 2 sent to the exception queue");
   });
   it("answers 'which retailer over-claimed most' with Palmgate, drilling to the Summer Chill deduction", () => {
     const engine = overClaimsByPartner(w, { from: toDubaiIso(Date.parse(NOW) - 90 * DAY_MS), to: NOW });
@@ -70,8 +70,8 @@ describe("cockpitView, the presenter's fast-forward (Act 9, M9/D70)", () => {
   const v = cockpitView(w, FAST_FORWARDED, NOW);
 
   it("keeps overnight agent work on real time: still 6 deductions, 9 lines, AED 486,000 and 2 exceptions", () => {
-    expect(v.overnight.sentence).toBe("Claim Intake read 6 deductions · Straight-Through Settler settled 9 lines (AED 486K) · 2 sent to the exception queue");
-    expect([v.overnight.intakeClaims, v.overnight.settledLines, v.overnight.settledAmount, v.overnight.escalated]).toEqual([6, 9, 486_000, 2]);
+    expect(v.overnight.sentence).toBe("Claim Intake read 6 deductions · Straight-Through Settler cleared 9 lines for posting (AED 486K) · 2 sent to the exception queue");
+    expect([v.overnight.intakeClaims, v.overnight.clearedLines, v.overnight.clearedAmount, v.overnight.escalated]).toEqual([6, 9, 486_000, 2]);
   });
   it("keeps the 90-day over-claims on real time: still Palmgate 69,000, Souqline 6,000 and Dunefresh 3,400", () => {
     expect(v.overClaims.map((o) => [o.name, o.amount])).toEqual([

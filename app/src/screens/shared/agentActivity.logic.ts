@@ -13,32 +13,37 @@ export interface OvernightWork {
   /** Runs in the window, newest first. */
   runs: AgentRun[];
   intakeClaims: number;
-  settledLines: number;
-  settledAmount: number;
-  reversedSettlements: number;
+  /** Deduction lines the Straight-Through Settler cleared for posting in the window (its line decisions of record, D55). */
+  clearedLines: number;
+  clearedAmount: number;
   escalated: number;
-  /** e.g. "Claim Intake read 6 deductions · Straight-Through Settler settled 9 lines (AED 486K) · 2 sent to the exception queue". */
+  /** e.g. "Claim Intake read 6 deductions · Straight-Through Settler cleared 9 lines for posting (AED 486K) · 2 sent to the exception queue". */
   sentence: string;
 }
 
 const plural = (k: number, one: string, many: string) => `${k} ${k === 1 ? one : many}`;
 
-export function overnightWork(w: Pick<World, "agentRuns" | "settlements">, asOf: string): OvernightWork {
+/**
+ * The overnight strip (Act 1). The Settler's share comes from the line decisions it recorded overnight (PG Claim Line
+ * Decided_By = the agent, D55): it clears lines for posting; posting itself is a person's step (D29), so the copy never
+ * says "settled" or "posted". A decision undone since then (no longer the Settler's) drops out.
+ */
+export function overnightWork(w: Pick<World, "agentRuns" | "claimLines" | "claims">, asOf: string): OvernightWork {
   const since = overnightSince(asOf);
   const runs = w.agentRuns.filter((r) => r.at >= since && r.at <= asOf).sort((a, b) => b.at.localeCompare(a.at) || b.id.localeCompare(a.id));
   const intake = runs.filter((r) => r.agent === "claim_intake" && r.outcome === "done");
-  const settlerIds = new Set(runs.filter((r) => r.agent === "straight_through_settler" && r.outcome === "done").flatMap((r) => r.recordsTouched.filter((t) => t.kind === "settlement").map((t) => t.id)));
-  const touched = w.settlements.filter((s) => settlerIds.has(s.id));
-  const live = touched.filter((s) => s.status !== "reversed");
-  const settledLines = live.reduce((a, s) => a + s.allocations.length, 0);
-  const settledAmount = live.reduce((a, s) => a + s.amount, 0);
+  const live = new Set(w.claims.filter((c) => c.status !== "void").map((c) => c.id));
+  const cleared = w.claimLines.filter((l) => {
+    const by = l.match?.decidedBy;
+    const at = l.match?.decidedAt ?? null;
+    return live.has(l.claimId) && by?.kind === "agent" && by.agent === "straight_through_settler" && at !== null && at >= since && at <= asOf && l.acceptedAmount > 0;
+  });
+  const clearedAmount = Math.round(cleared.reduce((a, l) => a + l.acceptedAmount, 0) * 100) / 100;
   const escalated = runs.filter((r) => r.agent === "exception_worker" && r.outcome === "escalated").length;
-  const reversedSettlements = touched.length - live.length;
   const parts = [
     `${AGENTS.claim_intake.name} read ${plural(intake.length, "deduction", "deductions")}`,
-    `${AGENTS.straight_through_settler.name} settled ${plural(settledLines, "line", "lines")} (${formatAed(settledAmount, { compact: true })})`,
+    `${AGENTS.straight_through_settler.name} cleared ${plural(cleared.length, "line", "lines")} for posting (${formatAed(clearedAmount, { compact: true })})`,
     `${escalated} sent to the exception queue`
   ];
-  if (reversedSettlements > 0) parts.push(`${plural(reversedSettlements, "settlement", "settlements")} reversed`);
-  return { since, runs, intakeClaims: intake.length, settledLines, settledAmount, reversedSettlements, escalated, sentence: parts.join(" · ") };
+  return { since, runs, intakeClaims: intake.length, clearedLines: cleared.length, clearedAmount, escalated, sentence: parts.join(" · ") };
 }
