@@ -72,7 +72,12 @@ export const RECONSTRUCTED: readonly string[] = [
   "promotions.tradeActivity.levels approvers: a User that is one person's Kissflow user is that person; the shared demo user stands for the persons of record without one (D30); approvedById / approvedAt: the activity.l<n>_approved row since the routing, else the stamp fields",
   "promotions.tradeActivity.stageEnteredAt: the latest activity row that moved the item; principalDecision.byId / at: the activity.principal_* row, else the principal's contact and the routing time",
   "promotions.tradeActivity.customerChain: the account's chain code; cofundingInitial, revisionScope, the Phase 3 finance and Phase 4 cancellation groups beyond the flags: blank",
-  "promotionLines.tradeLine.lineStatus / changeRequestId / claim: active, none, empty (Phase 3 and 4 write them)"
+  "promotionLines.tradeLine.lineStatus / changeRequestId: active, none (Phase 4 writes them); claim.proofAt / invoiceDate: blank (not stored)",
+  "claims.deduction (rebase T3.3): stageEnteredAt from the latest deduction.* activity row; channelNote blank (the channel note is the claim format); claimDocument.uploadedBy from the deduction.received row, else Claim Intake; linkedActivityIds: the one Promotion of an Applied link; proposedActivityId only while Proposed; the M2 request from Link_Status Proposed with \"(M2\" in Match_Note; legacy status: closed once every line is decided with nothing disputed (D74)",
+  "claims: a legacy claim rejected \"[RETIRED] …\" is left out with its children; a legacy claim a deduction with the same id replaced is left out and its children alias to the deduction (D53)",
+  "settlements.postingSet (rebase T3.3): reversed from Park_Status; postedById from Posted_By_Person, else the posting.approved row; creditNotes.status void when the settlement reads Reversed",
+  "promotions.tradeActivity.finance.openArms: the arm steps in _current_context; acceptance.decidedById / decidedAt: the activity.principal_* row; reviewClosedAt: the activity.review_closed row",
+  "disputes.route.reason: the route row's reason; a dispute owner without a Kissflow user is read from Owner_Person_Ids"
 ];
 
 /** Read for a required effective-from left blank in Kissflow: in effect from the start. */
