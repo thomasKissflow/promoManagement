@@ -1664,7 +1664,9 @@
         "Partner Upload",
         "Email (simulated)",
         "WhatsApp (simulated)",
-        "Manual"
+        "Manual",
+        "Statement",
+        "Portal claim"
       ]
     },
     {
@@ -1755,7 +1757,8 @@
       "items": [
         "Straight-Through",
         "Analyst Approved",
-        "Dispute Resolution"
+        "Dispute Resolution",
+        "Posting approval"
       ]
     },
     {
@@ -2378,6 +2381,74 @@
         "Attached",
         "Accepted",
         "Insufficient"
+      ]
+    },
+    {
+      "name": "PG Deduction Classification",
+      "items": [
+        "Matched",
+        "Partially matched",
+        "Unmatched",
+        "Partially claimed",
+        "Unclaimed"
+      ]
+    },
+    {
+      "name": "PG Close Outcome",
+      "items": [
+        "Dispute",
+        "Charge-back",
+        "Write-off"
+      ]
+    },
+    {
+      "name": "PG Claim Route",
+      "items": [
+        "Sales unit",
+        "Close"
+      ]
+    },
+    {
+      "name": "PG Link Status",
+      "items": [
+        "Proposed",
+        "Applied",
+        "Blocked"
+      ]
+    },
+    {
+      "name": "PG Match Status",
+      "items": [
+        "Matched",
+        "Duplicate",
+        "Unmatched"
+      ]
+    },
+    {
+      "name": "PG Posting Source",
+      "items": [
+        "Activity",
+        "Rebate settlement"
+      ]
+    },
+    {
+      "name": "PG Park Status",
+      "items": [
+        "Not parked",
+        "Parked",
+        "Posted",
+        "Reversed",
+        "Failed"
+      ]
+    },
+    {
+      "name": "PG Posting Document",
+      "items": [
+        "Customer credit note",
+        "Principal debit note",
+        "Fund draw",
+        "Distributor share",
+        "Margin adjustment"
       ]
     }
   ],
@@ -8385,7 +8456,7 @@
     {
       "name": "PG Claim",
       "flowType": "Process",
-      "description": "Downstream deduction or claim from a retail partner: intake, line-by-line validation, conditional write-off approval, settlement.",
+      "description": "Customer deduction (display name PG Deduction; id kept): intake by channel, matching to activity lines, classification, close of the remainder with a dispute; sales-unit claiming and write-off exist for Phase 4. Stage codes \u2194 steps: runs/promotion-governance/PHASE3-FLOWS.md.",
       "from_entity": [
         "ent-deduction-claim"
       ],
@@ -8416,7 +8487,6 @@
           "id": "Promotion",
           "name": "Promotion",
           "type": "Reference",
-          "required": true,
           "section": "Intake",
           "ref": "PG Promotion",
           "lookup": [
@@ -8436,7 +8506,6 @@
           "id": "Retail_Partner",
           "name": "Retail Partner",
           "type": "Reference",
-          "required": true,
           "section": "Intake",
           "ref": "PG Retail Partner",
           "lookup": [
@@ -8599,74 +8668,310 @@
           "name": "Settlement Note",
           "type": "Textarea",
           "section": "Settlement"
+        },
+        {
+          "id": "Intake_Channel",
+          "name": "Intake Channel",
+          "type": "Select",
+          "section": "Statement",
+          "referredList": "PG Intake Channel"
+        },
+        {
+          "id": "Settlement_Account",
+          "name": "Settlement Account",
+          "type": "Text",
+          "section": "Statement"
+        },
+        {
+          "id": "Statement_Reference",
+          "name": "Statement Reference",
+          "type": "Text",
+          "section": "Statement"
+        },
+        {
+          "id": "Statement_Amount",
+          "name": "Statement Amount",
+          "type": "Number",
+          "section": "Statement"
+        },
+        {
+          "id": "Statement_Date",
+          "name": "Statement Date",
+          "type": "Date",
+          "section": "Statement"
+        },
+        {
+          "id": "Deduction_Description",
+          "name": "Deduction Description",
+          "type": "Textarea",
+          "section": "Statement"
+        },
+        {
+          "id": "Principal",
+          "name": "Principal",
+          "type": "Reference",
+          "section": "Statement",
+          "ref": "PG Principal",
+          "lookup": [
+            {
+              "name": "Principal Name",
+              "id": "Principal_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Claim_Document",
+          "name": "Claim Document",
+          "type": "Reference",
+          "section": "Statement",
+          "ref": "PG Claim Document",
+          "lookup": [
+            {
+              "name": "Document Title",
+              "id": "Document_Title",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Supporting_Document_Ref",
+          "name": "Supporting Document Ref",
+          "type": "Text",
+          "section": "Statement"
+        },
+        {
+          "id": "Matched_Amount",
+          "name": "Matched Amount",
+          "type": "Number",
+          "section": "Matching"
+        },
+        {
+          "id": "Unmatched_Amount",
+          "name": "Unmatched Amount",
+          "type": "Number",
+          "section": "Matching"
+        },
+        {
+          "id": "Classification",
+          "name": "Classification",
+          "type": "Select",
+          "section": "Matching",
+          "referredList": "PG Deduction Classification"
+        },
+        {
+          "id": "Link_Status",
+          "name": "Link Status",
+          "type": "Select",
+          "section": "Matching",
+          "referredList": "PG Link Status"
+        },
+        {
+          "id": "Linked_At",
+          "name": "Linked At",
+          "type": "DateTime",
+          "section": "Matching"
+        },
+        {
+          "id": "Linked_By_Name",
+          "name": "Linked By Name",
+          "type": "Text",
+          "section": "Matching"
+        },
+        {
+          "id": "Match_Note",
+          "name": "Match Note",
+          "type": "Textarea",
+          "section": "Matching"
+        },
+        {
+          "id": "Suspected_Sales_Units",
+          "name": "Suspected Sales Units",
+          "type": "Textarea",
+          "section": "Sales Unit Claim"
+        },
+        {
+          "id": "Claim_Route",
+          "name": "Claim Route",
+          "type": "Select",
+          "section": "Sales Unit Claim",
+          "referredList": "PG Claim Route"
+        },
+        {
+          "id": "Claimers",
+          "name": "Claimers",
+          "type": "MultiUser",
+          "section": "Sales Unit Claim"
+        },
+        {
+          "id": "Claimed_Amount",
+          "name": "Claimed Amount",
+          "type": "Number",
+          "section": "Sales Unit Claim"
+        },
+        {
+          "id": "Force_Submitted",
+          "name": "Force Submitted",
+          "type": "Select",
+          "section": "Sales Unit Claim",
+          "referredList": "PG Yes No"
+        },
+        {
+          "id": "Close_Outcome",
+          "name": "Close Outcome",
+          "type": "Multiselect",
+          "section": "Close",
+          "referredList": "PG Close Outcome"
+        },
+        {
+          "id": "Close_Note",
+          "name": "Close Note",
+          "type": "Textarea",
+          "section": "Close"
+        },
+        {
+          "id": "Closed_At",
+          "name": "Closed At",
+          "type": "DateTime",
+          "section": "Close"
         }
       ],
       "workflow": {
         "steps": [
           {
+            "stage_code": "DED.INTAKE",
             "name": "Intake",
             "actor": "Claims Analyst",
             "decision": [
               "Submit"
             ],
+            "note": "StartEvent. Statement deduction (the analyst uploads a statement), Portal claim (the Retail Partner uploads a PG Claim Document; Claim Intake creates the deduction in the analyst's session, M1), Email or WhatsApp (simulated), Manual. The UI gate requires Retail_Partner (customer account) or Settlement_Account. Claim lines are PG Claim Line rows (dataform).",
             "field_permissions": {
               "Intake": "Editable",
               "Validation": "ReadOnly",
               "Write-off Decision": "ReadOnly",
-              "Settlement": "ReadOnly"
-            },
-            "note": "StartEvent; Claim Intake agent creates + submits in the analyst's session. Retail Partner never initiates (uploads PG Claim Document)."
+              "Settlement": "ReadOnly",
+              "Statement": "Editable",
+              "Matching": "ReadOnly",
+              "Sales Unit Claim": "ReadOnly",
+              "Close": "ReadOnly"
+            }
           },
           {
-            "name": "Validation",
+            "send_back_to": "Hidden",
+            "withdraw_hidden": true,
+            "stage_code": "DED.MATCH",
+            "name": "Matching",
             "actor": "Claims Analyst",
             "decision": [
-              "Complete validation"
+              "Submit"
             ],
+            "note": "Lines matched to activity lines (account, stage, period, brand, invoice no., amount; checklist \u00a73.1): Match_Status Matched / Duplicate / Unmatched on PG Claim Line. Writes Matched_Amount, Duplicate_Amount, Unmatched_Amount and Classification (DED.CLASSIFY, computed: Matched / Partially matched / Unmatched in Phase 3). The link to an activity (Promotion, Link_Status, Linked_At) is recorded here; the activity's own move to finance review happens on PG Trade Activity (M1 in the one-account demo, M2 contract otherwise, D30). Phase 4 writes Claim_Route / Claimers here; Phase 3 never does.",
             "field_permissions": {
               "Intake": "ReadOnly",
               "Validation": "Editable",
               "Write-off Decision": "ReadOnly",
               "Settlement": "ReadOnly",
-              "Write-off Amount": "Editable"
-            },
-            "note": "Per-line accept/dispute/write-off on PG Claim Line; disputes open PG Dispute cards. UI writes Write-off Amount (0 when none) before submit."
+              "Statement": "ReadOnly",
+              "Matching": "Editable",
+              "Sales Unit Claim": "ReadOnly",
+              "Close": "ReadOnly",
+              "Promotion": "Editable",
+              "Suspected Sales Units": "Editable",
+              "Claim Route": "Editable",
+              "Claimers": "Editable"
+            }
           },
           {
-            "name": "Write-off Approval",
-            "actor": "Commercial Finance",
-            "condition": "Write_off_Amount > 0",
-            "decision": [
-              "Approve",
-              "Send back"
+            "send_back_to": "Hidden",
+            "withdraw_hidden": true,
+            "stage_code": "DED.UNIT_CLAIM",
+            "name": "Sales unit review and claim",
+            "assignee_fields": [
+              "Claimers"
             ],
-            "field_permissions": {
-              "Intake": "ReadOnly",
-              "Validation": "ReadOnly",
-              "Write-off Decision": "Editable",
-              "Settlement": "ReadOnly"
-            },
-            "note": "BR8 second key (controller answer #5: Commercial Finance)."
-          },
-          {
-            "name": "Settlement",
-            "actor": "Claims Analyst",
             "decision": [
-              "Settled"
+              "Claim"
             ],
+            "condition": "AND(Unmatched_Amount > 0, AND(Claim_Route = \"Sales unit\", NOT(ISBLANK(Claimers))))",
+            "note": "Phase 4, unused in Phase 3: only Phase 4 services write Claim_Route = \"Sales unit\" (D58), so a remainder goes straight to Close. Claimers (MultiUser) are the directory persons covering the suspected sales units. No native SLA: the Deadline Shepherd force-submits after deduction.claimWindowDays (Force_Submitted = Yes). The partial-claim loop (design \u00a72.7 step 3) is a Phase 4 goto, added then (D70).",
             "field_permissions": {
               "Intake": "ReadOnly",
               "Validation": "ReadOnly",
               "Write-off Decision": "ReadOnly",
-              "Settlement": "Editable"
-            },
-            "note": "Completes when every line is final; credit notes in PG Settlement."
+              "Settlement": "ReadOnly",
+              "Statement": "ReadOnly",
+              "Matching": "ReadOnly",
+              "Sales Unit Claim": "Editable",
+              "Close": "ReadOnly",
+              "Matched Amount": "Editable",
+              "Unmatched Amount": "Editable",
+              "Classification": "Editable",
+              "Promotion": "Editable",
+              "Link Status": "Editable",
+              "Linked At": "Editable",
+              "Linked By Name": "Editable"
+            }
           },
           {
-            "name": "Closed"
+            "send_back_to": "Hidden",
+            "withdraw_hidden": true,
+            "stage_code": "DED.CLOSE",
+            "name": "Close",
+            "actor": "Claims Analyst",
+            "decision": [
+              "Close"
+            ],
+            "condition": "OR(Unmatched_Amount > 0, Duplicate_Amount > 0)",
+            "note": "Runs when an unmatched remainder or a duplicate exists. Each remainder line gets an outcome; Phase 3 uses Dispute only (opens a PG Dispute card with the letter); Charge-back and Write-off are Phase 4 list values.",
+            "field_permissions": {
+              "Intake": "ReadOnly",
+              "Validation": "ReadOnly",
+              "Write-off Decision": "ReadOnly",
+              "Settlement": "Editable",
+              "Statement": "ReadOnly",
+              "Matching": "ReadOnly",
+              "Sales Unit Claim": "ReadOnly",
+              "Close": "Editable",
+              "Classification": "Editable",
+              "Disputed Amount": "Editable",
+              "Write off Amount": "Editable"
+            }
+          },
+          {
+            "send_back_to": [
+              "Close"
+            ],
+            "withdraw_hidden": true,
+            "stage_code": "DED.WRITEOFF",
+            "name": "Write-off approval",
+            "actor": "Commercial Finance",
+            "decision": [
+              "Approve",
+              "Send back"
+            ],
+            "condition": "HAS(Close_Outcome, \"Write-off\")",
+            "note": "Phase 4 outcome, unused in Phase 3 (no Phase 3 service writes Write-off into Close_Outcome). Second key (BR8): Commercial Finance; Send back returns to Close.",
+            "field_permissions": {
+              "Intake": "ReadOnly",
+              "Validation": "ReadOnly",
+              "Write-off Decision": "Editable",
+              "Settlement": "ReadOnly",
+              "Statement": "ReadOnly",
+              "Matching": "ReadOnly",
+              "Sales Unit Claim": "ReadOnly",
+              "Close": "ReadOnly"
+            }
+          },
+          {
+            "stage_code": "DED.DONE",
+            "name": "Completed",
+            "note": "EndEvent. Linked activities already carry the deduction data (Deduction, Statement_Reference, Statement_Amount, Deduction_Claim_Amount)."
           }
-        ]
-      }
+        ],
+        "gotos": []
+      },
+      "displayName": "PG Deduction"
     },
     {
       "name": "PG Claim Line",
@@ -8931,6 +9236,35 @@
           "id": "Period_To",
           "name": "Period To",
           "type": "Date"
+        },
+        {
+          "id": "Match_Status",
+          "name": "Match Status",
+          "type": "Select",
+          "referredList": "PG Match Status"
+        },
+        {
+          "id": "Match_Reason",
+          "name": "Match Reason",
+          "type": "Text"
+        },
+        {
+          "id": "Duplicate_Of_Line",
+          "name": "Duplicate Of Line",
+          "type": "Text"
+        },
+        {
+          "id": "Brand",
+          "name": "Brand",
+          "type": "Reference",
+          "ref": "PG Brand",
+          "lookup": [
+            {
+              "name": "Brand Name",
+              "id": "Brand_Name",
+              "type": "Text"
+            }
+          ]
         }
       ]
     },
@@ -9066,7 +9400,7 @@
     {
       "name": "PG Settlement",
       "flowType": "Form",
-      "description": "Credit note / settlement document for one or more claim lines, settled by agent or analyst, with simulated ERP posting status.",
+      "description": "Posting set (display name PG Posting Set; id kept): one per settled activity round (or rebate settlement, Phase 5), with park and post status, totals and the idempotency key; documents in PG Posting Line. Simulated ERP. The credit-note sequence is kept.",
       "from_entity": [
         "ent-settlement"
       ],
@@ -9094,7 +9428,6 @@
           "id": "Claim",
           "name": "Claim",
           "type": "Reference",
-          "required": true,
           "ref": "PG Claim",
           "lookup": [
             {
@@ -9198,6 +9531,217 @@
           "id": "Allocations_JSON",
           "name": "Allocations JSON",
           "type": "Textarea"
+        },
+        {
+          "id": "Source",
+          "name": "Source",
+          "type": "Select",
+          "referredList": "PG Posting Source"
+        },
+        {
+          "id": "Activity",
+          "name": "Activity",
+          "type": "Reference",
+          "ref": "PG Promotion",
+          "lookup": [
+            {
+              "name": "Promotion Title",
+              "id": "Promotion_Title",
+              "type": "Text"
+            },
+            {
+              "name": "Promotion Reference",
+              "id": "Promotion_Reference",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Round",
+          "name": "Round",
+          "type": "Number"
+        },
+        {
+          "id": "Attempt",
+          "name": "Attempt",
+          "type": "Number"
+        },
+        {
+          "id": "Legal_Entity",
+          "name": "Legal Entity",
+          "type": "Reference",
+          "ref": "PG Legal Entity",
+          "lookup": [
+            {
+              "name": "Entity Name",
+              "id": "Entity_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Currency",
+          "name": "Currency",
+          "type": "Text"
+        },
+        {
+          "id": "Total_Gross",
+          "name": "Total Gross",
+          "type": "Number"
+        },
+        {
+          "id": "Total_Base",
+          "name": "Total Base",
+          "type": "Number"
+        },
+        {
+          "id": "Total_Tax",
+          "name": "Total Tax",
+          "type": "Number"
+        },
+        {
+          "id": "Recovery_Method",
+          "name": "Recovery Method",
+          "type": "Select",
+          "referredList": "PG Recovery Method"
+        },
+        {
+          "id": "Fund_Check",
+          "name": "Fund Check",
+          "type": "Select",
+          "referredList": "PG Fund Check"
+        },
+        {
+          "id": "Park_Status",
+          "name": "Park Status",
+          "type": "Select",
+          "referredList": "PG Park Status"
+        },
+        {
+          "id": "Parked_At",
+          "name": "Parked At",
+          "type": "DateTime"
+        },
+        {
+          "id": "ERP_Doc_Numbers",
+          "name": "ERP Doc Numbers",
+          "type": "Text"
+        },
+        {
+          "id": "Pre_Rebase",
+          "name": "Pre Rebase",
+          "type": "Select",
+          "referredList": "PG Yes No"
+        }
+      ],
+      "displayName": "PG Posting Set"
+    },
+    {
+      "name": "PG Posting Line",
+      "flowType": "Form",
+      "description": "One posting document of a posting set (PG Settlement, display name PG Posting Set): customer credit note, principal debit note or fund draw, distributor share, margin adjustment. Simulated ERP.",
+      "from_entity": [],
+      "rationale": "Rebase T3.1 (design v2 \u00a72.1 row 9, \u00a72.10): the 4-document posting split as one row per document; a dataform because process child tables fail over the API (D15).",
+      "fields": [
+        {
+          "id": "Posting_Line_Title",
+          "name": "Posting Line Title",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Posting_Set",
+          "name": "Posting Set",
+          "type": "Reference",
+          "ref": "PG Settlement",
+          "lookup": [
+            {
+              "name": "Settlement Title",
+              "id": "Settlement_Title",
+              "type": "Text"
+            },
+            {
+              "name": "Credit Note Reference",
+              "id": "Credit_Note_Reference",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Line_Order",
+          "name": "Line Order",
+          "type": "Number"
+        },
+        {
+          "id": "Document",
+          "name": "Document",
+          "type": "Select",
+          "referredList": "PG Posting Document"
+        },
+        {
+          "id": "Doc_Type",
+          "name": "Doc Type",
+          "type": "Text"
+        },
+        {
+          "id": "Posting_Key",
+          "name": "Posting Key",
+          "type": "Text"
+        },
+        {
+          "id": "Tax_Code",
+          "name": "Tax Code",
+          "type": "Text"
+        },
+        {
+          "id": "Tax_Calculated",
+          "name": "Tax Calculated",
+          "type": "Select",
+          "referredList": "PG Yes No"
+        },
+        {
+          "id": "Account",
+          "name": "Account",
+          "type": "Text"
+        },
+        {
+          "id": "Amount_Base",
+          "name": "Amount Base",
+          "type": "Number"
+        },
+        {
+          "id": "Tax_Amount",
+          "name": "Tax Amount",
+          "type": "Number"
+        },
+        {
+          "id": "Amount_Gross",
+          "name": "Amount Gross",
+          "type": "Number"
+        },
+        {
+          "id": "Activity_Line",
+          "name": "Activity Line",
+          "type": "Reference",
+          "ref": "PG Promotion Line",
+          "lookup": [
+            {
+              "name": "Line Title",
+              "id": "Line_Title",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "ERP_Doc_No",
+          "name": "ERP Doc No",
+          "type": "Text"
+        },
+        {
+          "id": "Posting_Status",
+          "name": "Posting Status",
+          "type": "Select",
+          "referredList": "PG Park Status"
         }
       ]
     },
@@ -9760,6 +10304,42 @@
           "id": "Thread_JSON",
           "name": "Thread JSON",
           "type": "Textarea"
+        },
+        {
+          "id": "Route",
+          "name": "Route",
+          "type": "Reference",
+          "ref": "PG Dispute Route",
+          "lookup": [
+            {
+              "name": "Route Name",
+              "id": "Route_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Route_To",
+          "name": "Route To",
+          "type": "Select",
+          "referredList": "PG Dispute Route Target"
+        },
+        {
+          "id": "Requires_Extra_Approval",
+          "name": "Requires Extra Approval",
+          "type": "Select",
+          "referredList": "PG Yes No"
+        },
+        {
+          "id": "Dispute_Owner",
+          "name": "Dispute Owner",
+          "type": "MultiUser"
+        },
+        {
+          "id": "Dispute_Category",
+          "name": "Dispute Category",
+          "type": "Select",
+          "referredList": "PG Dispute Category"
         }
       ],
       "statuses": [
@@ -12479,8 +13059,9 @@
     {
       "role": "Claims Analyst",
       "model": "PG Promotion Line",
-      "level": "ReadOnly",
-      "scope": "all"
+      "level": "Editable",
+      "scope": "all",
+      "intent": "T3.1: the deduction link and finance review write line claims on PG Activity Line (D66)"
     },
     {
       "role": "Executive",
@@ -12719,8 +13300,9 @@
     {
       "role": "Commercial Finance",
       "model": "PG Settlement",
-      "level": "ReadOnly",
-      "scope": "all"
+      "level": "Editable",
+      "scope": "all",
+      "intent": "T3.1: posting approval parks and posts the posting set (D66)"
     },
     {
       "role": "Trade Marketing",
@@ -13725,6 +14307,55 @@
       "level": "ReadOnly",
       "scope": "all",
       "intent": "T1.1: labels and routes shown on external screens"
+    },
+    {
+      "role": "Principal",
+      "model": "PG Settlement",
+      "level": "ReadOnly",
+      "scope": "my",
+      "intent": "T3.1: principal read on postings (design \u00a79.1; UI filters to the user's own principal) (D66)"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Posting Line",
+      "level": "Editable",
+      "scope": "all",
+      "intent": "T3.1: finance review writes the posting split (D66)"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Posting Line",
+      "level": "Editable",
+      "scope": "all",
+      "intent": "T3.1: posting approval posts the documents (D66)"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG Posting Line",
+      "level": "ReadOnly",
+      "scope": "my-team",
+      "intent": "T3.1: Money trail (D66)"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Posting Line",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T3.1: Money trail (D66)"
+    },
+    {
+      "role": "Principal",
+      "model": "PG Posting Line",
+      "level": "ReadOnly",
+      "scope": "my",
+      "intent": "T3.1: principal read on postings; UI filters (D66)"
+    },
+    {
+      "role": "Retail Partner",
+      "model": "PG Posting Line",
+      "level": "ReadOnly",
+      "scope": "my",
+      "intent": "T3.1: the customer's own credit notes; UI filters (D66)"
     }
   ],
   "pages": [],
@@ -16815,6 +17446,13 @@
       "contract": "runs/promotion-governance/TRADE-ACTIVITY.md",
       "ir": "tooling/kf/rebase-t21-ir.mjs",
       "plan": "tooling/kf/apply-rebase-t21.mjs (offline + read-only dry run; publish is T2.5 after the retire procedure)"
+    },
+    "rebase_t31": {
+      "date": "2026-10-05",
+      "summary": "PG Claim \u2192 PG Deduction (display name; id kept; deduction graph replaces the legacy claim graph through the retire procedure, D53); PG Claim Line / PG Settlement (\u2192 PG Posting Set) / PG Dispute fields appended; new PG Posting Line; 8 lists + 2 appends; D66 grants. PG Trade Activity untouched (T3.1-02 audit: no permission missing).",
+      "contract": "runs/promotion-governance/PHASE3-FLOWS.md",
+      "ir": "tooling/kf/rebase-t31-ir.mjs",
+      "plan": "tooling/kf/apply-rebase-t35.mjs (offline plan + read-only dry run; --apply is the controller's T3.5 step after the legacy claims are retired)"
     }
   },
   "workflow_meta": {
@@ -16863,7 +17501,11 @@
         "Intake",
         "Validation",
         "Write-off Decision",
-        "Settlement"
+        "Settlement",
+        "Statement",
+        "Matching",
+        "Sales Unit Claim",
+        "Close"
       ],
       "PG Claim Pack": [
         "Pack",
@@ -16953,9 +17595,9 @@
       },
       {
         "flow": "PG Claim",
-        "step": "Write-off Approval",
-        "condition": "Write_off_Amount > 0",
-        "why": "'>' routes only with the apply-ir.mjs comparison-Category fix (Q6); fallback: a Write-off Required 0/1 helper with '='"
+        "step": "(all PG Deduction steps)",
+        "condition": "see runs/promotion-governance/PHASE3-FLOWS.md",
+        "why": "rebase T3.1: binary AND/OR, NOT(ISBLANK()) on the Claimers field assignee, HAS() on Close_Outcome; applied with the workflow-ext function-category fix"
       }
     ],
     "slas": [
@@ -17400,7 +18042,7 @@
         "Commercial Finance": "ReadOnly",
         "Approver": "Editable (T2.1: the L1 approver is a co-author and edits activity lines (design \u00a72.4 ACT.L1))",
         "Field Merchandiser": "ReadOnly",
-        "Claims Analyst": "ReadOnly",
+        "Claims Analyst": "Editable (T3.1: D66)",
         "Executive": "ReadOnly",
         "Principal": "ReadOnly",
         "Retail Partner": "ReadOnly"
@@ -17467,10 +18109,11 @@
       "PG Settlement": {
         "flowType": "Form",
         "Claims Analyst": "Editable",
-        "Commercial Finance": "ReadOnly",
+        "Commercial Finance": "Editable (T3.1: D66)",
         "Trade Marketing": "ReadOnly",
         "Executive": "ReadOnly",
-        "Retail Partner": "ReadOnly"
+        "Retail Partner": "ReadOnly",
+        "Principal": "ReadOnly (T3.1: D66)"
       },
       "PG Claim Pack": {
         "flowType": "Process",
@@ -17692,6 +18335,15 @@
         "Executive": "ReadOnly",
         "Principal": "ReadOnly",
         "Retail Partner": "ReadOnly"
+      },
+      "PG Posting Line": {
+        "flowType": "Form",
+        "Claims Analyst": "Editable (T3.1: D66)",
+        "Commercial Finance": "Editable (T3.1: D66)",
+        "Trade Marketing": "ReadOnly (T3.1: D66)",
+        "Executive": "ReadOnly (T3.1: D66)",
+        "Principal": "ReadOnly (T3.1: D66)",
+        "Retail Partner": "ReadOnly (T3.1: D66)"
       }
     },
     "initiators": {

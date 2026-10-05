@@ -9,6 +9,10 @@
 //   node tooling/kf/apply-rebase-t21.mjs             DEFAULT dry run: the offline plan, then read-only GETs only
 //   options  --base-ref <git ref>   the IR that is live (default 1da05b4: T1.1, applied live in 9854b91)
 //            --gap <ms>             request spacing for every request of the process (default 2000, never < 1500)
+//            --next-ref <git ref>   read the IR from git instead of the working file (T2.1 is applied: since rebase T3.1
+//                                   the working file also changes PG Claim / PG Settlement / PG Dispute and grants)
+//            --manifest-at <ref>    read apply-state.json from git (T2.5 rewrote the manifest after publishing; the T2.1
+//                                   base proof holds against the manifest as committed before it, 713645f)
 //   --apply is refused here: there is no write path in T2.1.
 //
 // Gates (offline; any failure exits 1):
@@ -45,6 +49,7 @@ const BASE_REF = flag("--base-ref") || "1da05b4";
 // apply-state.json's hash for PG Promotion is the engine build of 8ded71d^: D22 (8ded71d) turned two step permissions
 // from Mandatory to Editable live with a permission patch, not through the engine, so the manifest was not rewritten
 const MANIFEST_REF = flag("--manifest-ref") || "8ded71d^";
+const NEXT_REF = flag("--next-ref"), MANIFEST_AT = flag("--manifest-at");
 const GAP_MS = Math.max(1500, Number(flag("--gap") || 2000));
 const IR_PATH = resolve(join(ROOT, "runs/promotion-governance/app-spec.json"));
 const STATE = resolve(join(ROOT, "runs/promotion-governance/apply-state"));
@@ -389,12 +394,12 @@ async function main() {
   if (args.includes("--apply")) { console.error("T2.1 has no write path: publishing the PG Trade Activity graph is T2.5, after the retire procedure (design v2 §10.3)."); return 2; }
   const report = { mode: OFFLINE ? "offline" : "dry-run (read-only GETs)", startedAt: new Date().toISOString(), app: T21.APP_ID, baseRef: BASE_REF, gap: GAP_MS, ok: false, problems: [] };
   try {
-    const next = JSON.parse(readFileSync(IR_PATH, "utf8"));
+    const next = NEXT_REF ? JSON.parse(execFileSync("git", ["show", `${NEXT_REF}:runs/promotion-governance/app-spec.json`], { cwd: ROOT, maxBuffer: 64 << 20 }).toString()) : JSON.parse(readFileSync(IR_PATH, "utf8"));
     const base = JSON.parse(execFileSync("git", ["show", `${BASE_REF}:runs/promotion-governance/app-spec.json`], { cwd: ROOT, maxBuffer: 64 << 20 }).toString());
     const pending = T21.patchSpec(structuredClone(next));
     if (pending.length) throw new Error(`app-spec.json is not fully patched (${pending.length} change(s) pending): run node tooling/kf/rebase-t21-ir.mjs --write`);
     const idMap = JSON.parse(readFileSync(join(STATE, "id-map.json"), "utf8"));
-    const manifest = JSON.parse(readFileSync(join(STATE, "apply-state.json"), "utf8"));
+    const manifest = MANIFEST_AT ? JSON.parse(execFileSync("git", ["show", `${MANIFEST_AT}:runs/promotion-governance/apply-state/apply-state.json`], { cwd: ROOT }).toString()) : JSON.parse(readFileSync(join(STATE, "apply-state.json"), "utf8"));
     const manifestIr = JSON.parse(execFileSync("git", ["show", `${MANIFEST_REF}:runs/promotion-governance/app-spec.json`], { cwd: ROOT, maxBuffer: 64 << 20 }).toString());
     const plan = offlinePlan({ base, next, idMap, manifest, manifestIr });
     plan.base = base; plan.next = next;

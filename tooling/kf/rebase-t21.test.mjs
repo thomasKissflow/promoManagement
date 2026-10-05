@@ -113,7 +113,10 @@ test("the workflow-ext pass and apply-ir's draft transform are idempotent and ke
 });
 
 test("the T2.1 runner's offline plan passes (IR gates, other flows unchanged, base = apply-state, graph, line append-only, replace plan)", () => {
-  const out = execFileSync("node", [join(HERE, "apply-rebase-t21.mjs"), "--offline"], { cwd: ROOT, encoding: "utf8" });
+  // pinned to the T2.1 IR as applied by T2.5 (46b3bdc) and the manifest as committed before T2.5 rewrote it (713645f):
+  // since rebase T3.1 the working app-spec.json also changes PG Claim, PG Settlement, PG Dispute and grants, which the
+  // T2.1 gates refuse by design
+  const out = execFileSync("node", [join(HERE, "apply-rebase-t21.mjs"), "--offline", "--next-ref", "46b3bdc", "--manifest-at", "713645f"], { cwd: ROOT, encoding: "utf8" });
   assert.match(out, /IR gates: 0 problem\(s\); validateIR 0 error\(s\)/);
   assert.match(out, /other flows unchanged: yes; base = apply-state: PG_Promotion_A00 yes .*PG_Promotion_Line_A00 yes/);
   assert.match(out, /checks: 0 problem\(s\)/);
