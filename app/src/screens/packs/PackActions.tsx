@@ -21,7 +21,7 @@ function Submit({ v }: { v: PackView }) {
   return (
     <div className="space-y-2">
       <p className="text-sm">
-        Submitting fixes the amount at <span className="font-medium tabular-nums">{formatAed(v.live.amount)}</span>, the settled spend computed now, and sends the pack to {v.principalName}.
+        Submitting fixes the amount at <span className="font-medium tabular-nums">{formatAed(v.live.amount)}</span>, the posted spend computed now, and sends the pack to {v.principalName}.
       </p>
       {v.openLineDisputes.length > 0 && <p className="text-sm text-attention-ink">{v.openLineDisputes.length} disputes on these promotions are still open; their lines are not in the amount.</p>}
       {v.submit.reason !== null && <p className="text-sm text-critical-ink">{v.submit.reason}</p>}

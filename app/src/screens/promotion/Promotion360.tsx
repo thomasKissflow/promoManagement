@@ -18,10 +18,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/Tabs";
 import { AiCard } from "@/ui/signature/AiCard";
 import { AgentChip, RulesChip } from "@/ui/signature/Chips";
 import { EnvelopeBar } from "@/ui/signature/EnvelopeBar";
-import { LifecycleStrip } from "@/ui/signature/LifecycleStrip";
 import { PACK_STATUS_LABEL } from "../packs/claimPack.logic";
 import { EvidenceCard } from "../shared/EvidenceCard";
-import { promotionStatusLabel } from "../shared/labels";
 import { readinessWindow, type ReadinessWindow } from "../shared/readiness.logic";
 import { ShepherdCard } from "../shared/ShepherdCard";
 import { termsDocument, termsStep, type TermsDocument, type TermsStep } from "../shared/terms.logic";
@@ -31,6 +29,7 @@ import { ProofMark } from "../shared/ProofMark";
 import { ScreenHeader } from "../shared/ScreenHeader";
 import { StatStrip } from "../shared/StatStrip";
 import { ActivityStatus } from "./ActivityStatus";
+import { SpineStrip } from "./SpineStrip";
 import { PROMOTION_KEYS, promotion360View, tabsFor, type Promotion360View, type TabKey } from "./promotion360.logic";
 import { TermsPanel } from "./TermsPanel";
 
@@ -77,7 +76,7 @@ function Ledger({ v }: { v: Promotion360View }) {
             {row("In dispute", r.disputed)}
             {row("Recovered", r.recovered)}
             {row("Written off", r.writtenOff)}
-            {row("Settled", r.settled)}
+            {row("Posted", r.settled)}
           </dl>
         </section>
         <section aria-label={`Brand owner side: ${v.principalName}`} className="rounded-panel border border-border p-3">
@@ -95,18 +94,54 @@ function Ledger({ v }: { v: Promotion360View }) {
         <span className="text-muted">Both sides reconcile to the same store evidence.</span>
       </div>
       <Claims v={v} />
+      <Rounds v={v} />
+      {v.acceptance !== null && (
+        <p className="text-sm">
+          <span className="text-muted">Principal acceptance:</span> {v.acceptance.text}
+        </p>
+      )}
     </div>
+  );
+}
+
+function Rounds({ v }: { v: Promotion360View }) {
+  if (v.rounds.length === 0) return <p className="text-sm text-muted">No posting round yet: a round parks when finance review sends it to posting.</p>;
+  return (
+    <section aria-label="Posting rounds" className="space-y-2">
+      <h3 className="text-sm font-semibold">Posting rounds</h3>
+      <ul className="divide-y divide-border rounded-panel border border-border text-sm">
+        {v.rounds.map((r) => (
+          <li key={r.id} className="space-y-0.5 px-3 py-2">
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="font-mono text-xs">{r.id}</span>
+              <span className="text-muted">
+                Round {r.round}
+                {r.attempt > 1 ? ` · attempt ${r.attempt}` : ""}
+              </span>
+              <StatusChip tone={r.state === "posted" ? "proof" : r.state === "parked" ? "attention" : r.state === "reversed" ? "critical" : "neutral"}>{r.label}</StatusChip>
+              {r.preRebase && <StatusChip>Pre-rebase</StatusChip>}
+              <span className="ms-auto whitespace-nowrap font-medium tabular-nums">{formatAed(r.gross)}</span>
+            </span>
+            <span className="block text-xs text-muted">
+              {r.documents.join(", ")}
+              {r.erpNumbers !== null && ` · Simulated ERP: ${r.erpNumbers}`}
+              {r.reversalReason !== null && ` · ${r.reversalReason}`}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
 function Claims({ v }: { v: Promotion360View }) {
   const { role } = useSession();
-  if (v.claims.length === 0) return <p className="text-sm text-muted">No claims against this promotion yet.</p>;
+  if (v.claims.length === 0) return <p className="text-sm text-muted">No deduction feeds this activity yet.</p>;
   return (
-    <section aria-label="Claims on this promotion" className="space-y-2">
-      <h3 className="text-sm font-semibold">Claims on this promotion</h3>
+    <section aria-label="Deductions on this activity" className="space-y-2">
+      <h3 className="text-sm font-semibold">Deductions on this activity</h3>
       <ul className="divide-y divide-border rounded-panel border border-border text-sm">
-        {v.claims.map(({ claim: c, settled, disputed }) => {
+        {v.claims.map(({ claim: c, settled, disputed, stageLabel, linked }) => {
           const href = recordHref(role, "claim", c.id);
           return (
             <li key={c.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2">
@@ -118,8 +153,10 @@ function Claims({ v }: { v: Promotion360View }) {
                 <span className="font-mono text-xs">{c.id}</span>
               )}
               <span className="text-muted">received {formatDate(c.receivedAt)}</span>
+              <StatusChip>{stageLabel}</StatusChip>
+              {!linked && <StatusChip tone="attention">Matched, not linked yet</StatusChip>}
               <span className="ms-auto whitespace-nowrap tabular-nums">
-                {formatAed(c.documentTotal)} · {formatAed(settled)} settled{disputed > 0 ? ` · ${formatAed(disputed)} in dispute` : ""}
+                {formatAed(c.documentTotal)} · {formatAed(settled)} posted{disputed > 0 ? ` · ${formatAed(disputed)} in dispute` : ""}
               </span>
             </li>
           );
@@ -150,11 +187,11 @@ function Body({ v, people, x }: { v: Promotion360View; people: Parameters<typeof
             {p.name} · <span className="font-mono text-base">{p.id}</span>
           </>
         }
-        chips={<StatusChip tone={p.status === "approved" || p.status === "closed" ? "proof" : "attention"}>{promotionStatusLabel(p)}</StatusChip>}
+        chips={<StatusChip tone={v.spine === null ? "neutral" : "primary"}>{v.spine === null ? "From before the rebase" : v.spine.stageLabel}</StatusChip>}
         meta={`${v.brandName} × ${v.partnerName} · ${formatDate(p.start)} to ${formatDate(p.end)} · owner ${v.ownerName}`}
       />
       <div className="rounded-panel border border-border p-4">
-        <LifecycleStrip current={v.stage.current} flags={v.stage.flags} />
+        {v.spine === null ? <p className="text-sm text-muted">A record from before the rebase: it has no stage on the activity spine.</p> : <SpineStrip steps={v.spine.steps} />}
       </div>
       <StatStrip
         label="Promotion figures"

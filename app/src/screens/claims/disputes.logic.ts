@@ -1,4 +1,5 @@
-// The Disputes board (a Kissflow Board in Phase 6): five columns, SLA clocks computed now, value per column.
+// The Disputes board (a Kissflow Board in Phase 6): five columns, SLA clocks computed now, value per column, and each
+// card's route from PG Dispute Route (rebase T3.4, D59): who owns it and the SLA it runs on (the Claims Analyst resolves).
 import { DISPUTE_STATUSES, type Dispute, type DisputeStatus, type World } from "@/domain/types";
 import { DISPUTE_STATUS_LABEL } from "../shared/labels";
 import { slaClock, type SlaClock } from "../shared/sla";
@@ -14,6 +15,17 @@ export interface BoardCard {
   subject: string;
   /** Open disputes only. */
   clock: SlaClock | null;
+  /** The route's owner and SLA (D59), e.g. "Finance · The Commercial Finance queue · 10-day SLA"; null for an unrouted card. */
+  route: string | null;
+}
+
+const ROUTE_TO = { finance: "Finance", initiator: "Initiator", level_3: "Level 3" } as const;
+
+/** The route on a card, said plainly: where it goes, who owns it, its SLA. */
+export function routeText(d: Dispute): string | null {
+  const r = d.route;
+  if (r === undefined) return null;
+  return `${ROUTE_TO[r.routeTo]}${r.requiresExtraApproval ? " + extra approval" : ""} · ${r.ownerNote.replace(/\.$/, "")} · ${r.slaDays}-day SLA`;
 }
 
 export interface BoardColumn {
@@ -31,7 +43,7 @@ export function disputeBoard(w: BoardSlice, asOf: string): BoardColumn[] {
     const cards = w.disputes
       .filter((d) => d.status === status)
       .sort((a, b) => (open ? a.slaDueAt.localeCompare(b.slaDueAt) : (b.resolvedAt ?? "").localeCompare(a.resolvedAt ?? "")) || a.id.localeCompare(b.id))
-      .map((d) => ({ dispute: d, party: party(d), subject: d.claimLineId ?? d.claimPackId ?? "", clock: open ? slaClock(d.slaDueAt, asOf) : null }));
+      .map((d) => ({ dispute: d, party: party(d), subject: d.claimLineId ?? d.claimPackId ?? "", clock: open ? slaClock(d.slaDueAt, asOf) : null, route: routeText(d) }));
     return { status, label: DISPUTE_STATUS_LABEL[status], total: cards.reduce((a, c) => a + c.dispute.amount, 0), cards };
   });
 }

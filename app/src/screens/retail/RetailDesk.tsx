@@ -88,7 +88,7 @@ function Claims({ v }: { v: RetailDeskView }) {
           <span className="text-end">
             <span className="block whitespace-nowrap font-medium tabular-nums">{formatAed(c.claim.documentTotal)}</span>
             <span className="block text-xs text-muted">
-              {c.disputed > 0 ? `${formatAed(c.disputed)} in dispute` : c.undecided > 0 ? `${formatAed(c.undecided)} under review` : c.claim.status === "closed" ? `${formatAed(c.settled)} settled` : `${formatAed(c.settled)} settled so far`}
+              {c.disputed > 0 ? `${formatAed(c.disputed)} in dispute` : c.undecided > 0 ? `${formatAed(c.undecided)} under review` : c.closed ? `${formatAed(c.settled)} credited` : `${formatAed(c.settled)} credited so far`}
             </span>
           </span>
         </li>
@@ -113,10 +113,10 @@ export default function RetailDesk() {
             label="Your figures"
             stats={[
               { label: "Awaiting your reply", value: String(v.awaiting.length), note: formatAed(v.awaiting.reduce((a, d) => a + d.dispute.amount, 0)), to: pagePath("retail", "disputes") },
-              { label: "Settled with you", value: formatAed(v.settledTotal, { compact: true }), note: `${v.creditNotes} credit notes issued` },
+              { label: "Credited to you", value: formatAed(v.settledTotal, { compact: true }), note: `${v.creditNotes} credit notes posted` },
               { label: "Terms to accept", value: String(v.termsToAccept.length), to: pagePath("retail", "terms") },
               { label: "Store quantities to confirm", value: String(v.readiness.reduce((a, r) => a + r.stores, 0)), to: pagePath("retail", "readiness") },
-              { label: "Open claims", value: String(v.claims.filter((c) => c.claim.status === "open").length), to: pagePath("retail", "claims") }
+              { label: "Claims being checked", value: String(v.claims.filter((c) => !c.closed).length), to: pagePath("retail", "claims") }
             ]}
           />
         )}

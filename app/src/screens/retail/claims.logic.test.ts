@@ -29,14 +29,14 @@ describe("retailClaimRows", () => {
     }
   });
 
-  it("links a credit note only for a claim with a live, issued settlement", () => {
-    const withNote = rows.find((r) => r.creditNoteId !== null);
-    expect(withNote).toBeDefined();
-    const cn = w.creditNotes.find((c) => c.id === withNote?.creditNoteId);
-    expect(cn?.partnerId).toBe("rp-palmgate");
-    expect(cn?.status).toBe("issued");
-    const withoutSettlement = rows.find((r) => !w.settlements.some((s) => s.claimId === r.claim.id && s.status !== "reversed"));
-    expect(withoutSettlement?.creditNoteId ?? null).toBeNull();
+  it("links the customer credit note only once a round carrying the lines has posted (rebase T3.4b, posting sets)", () => {
+    const aug = rows.find((r) => r.claim.id === "DN-PG-2244");
+    const stl = w.settlements.find((s) => s.id === "STL-2026-0306");
+    expect(aug).toMatchObject({ statusLabel: "Closed", closed: true, posted: 22_800, creditNoteOpens: true, promotionName: "Summer Chill" });
+    expect(aug?.creditNoteId).toBe(stl?.postingSet?.lines.find((x) => x.document === "customer_credit_note")?.erpDocNo ?? stl?.creditNoteId);
+    expect(w.creditNotes.find((c) => c.id === aug?.creditNoteId)).toMatchObject({ partnerId: "rp-palmgate", status: "issued" });
+    // DN-PG-2291's only round (STL-2026-0318) was reversed before posting: nothing is credited yet.
+    expect(rows.find((r) => r.claim.id === "DN-PG-2291")).toMatchObject({ statusLabel: "Being checked", closed: false, posted: 0, creditNoteId: null, channelLabel: "Statement deduction", portal: false });
   });
 
   it("never sees another retailer's claims", () => {

@@ -54,6 +54,7 @@ function Card({ card }: { card: BoardCard }) {
         </span>
         <span className="block font-medium">{card.party}</span>
         <span className="block truncate font-mono text-xs text-muted">{card.subject}</span>
+        {card.route !== null && <span className="block text-xs text-muted">Route: {card.route}</span>}
       </Link>
       <div className="flex flex-wrap gap-1">
         <StatusChip>{DISPUTE_REASON_LABEL[d.reason]}</StatusChip>

@@ -108,8 +108,8 @@ function Body({ v, people }: { v: PackView; people: Parameters<typeof EvidenceCa
       <StatStrip
         label="Pack figures"
         stats={[
-          { label: "Claimed from the brand owner", value: formatAed(v.amount), note: v.amountIsLive ? "Settled spend, computed now" : v.conceded > 0 ? `${formatAed(v.conceded)} conceded; ${formatAed(v.amountDue)} due` : "Fixed at submission" },
-          { label: "Settled spend with evidence", value: formatPct(v.live.evidenceCoverage), note: `Policy: at least ${formatPct(v.minCoverage)}` },
+          { label: "Claimed from the brand owner", value: formatAed(v.amount), note: v.amountIsLive ? `Posted rounds, computed now (${v.live.rounds.length})` : v.conceded > 0 ? `${formatAed(v.conceded)} conceded; ${formatAed(v.amountDue)} due` : "Fixed at submission" },
+          { label: "Posted spend with evidence", value: formatPct(v.live.evidenceCoverage), note: `Policy: at least ${formatPct(v.minCoverage)}` },
           { label: "Stores proven by photo", value: `${v.evidence.verified} of ${v.evidence.total}` },
           { label: "Sell-out uplift", value: firstUplift === undefined ? "Not reviewed yet" : `+${formatPct(firstUplift.upliftPct, 1)}`, note: firstUplift === undefined ? undefined : "Over the seasonal baseline" },
           { label: "Mechanics", value: String(v.byMechanic.length) }
@@ -117,8 +117,25 @@ function Body({ v, people }: { v: PackView; people: Parameters<typeof EvidenceCa
       />
       <div className="grid items-start gap-6 xl:grid-cols-12">
         <div className="min-w-0 space-y-6 xl:col-span-7">
-          <Panel title="Spend by mechanic" actions={<RulesChip label="Claim-pack engine" />}>
-            {v.byMechanic.length === 0 ? <p className="text-sm text-muted">Nothing is settled on these promotions yet.</p> : <BarList label="Settled spend by mechanic" data={v.byMechanic.map((m) => ({ key: m.mechanicId, label: m.name, value: m.amount, display: formatAed(m.amount) }))} />}
+          <Panel title="Spend by mechanic" actions={<RulesChip label="Posted rounds" />}>
+            {v.byMechanic.length === 0 ? <p className="text-sm text-muted">Nothing is posted on these activities yet.</p> : <BarList label="Posted spend by mechanic" data={v.byMechanic.map((m) => ({ key: m.mechanicId, label: m.name, value: m.amount, display: formatAed(m.amount) }))} />}
+          </Panel>
+          <Panel title="Posted rounds">
+            {v.live.rounds.length === 0 ? (
+              <p className="text-sm text-muted">No round of these activities is posted yet: a round posts at posting approval (Simulated ERP).</p>
+            ) : (
+              <ul aria-label="Posted rounds in this pack" className="divide-y divide-border text-sm">
+                {v.live.rounds.map((r) => (
+                  <li key={r.postingSetId} className="flex flex-wrap items-baseline justify-between gap-2 py-1.5">
+                    <span className="min-w-0">
+                      <span className="font-mono text-xs">{r.postingSetId}</span> · {v.promotions.find((p) => p.id === r.activityId)?.name ?? r.activityId} · Round {r.round}
+                      {r.preRebase && <StatusChip className="ms-1.5">Pre-rebase</StatusChip>}
+                    </span>
+                    <span className="font-medium tabular-nums">{formatAed(r.gross)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </Panel>
           <Panel title="Evidence by store">
             <div className="space-y-3">

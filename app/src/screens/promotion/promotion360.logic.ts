@@ -1,18 +1,22 @@
-// Promotion 360: one promotion's whole record. Envelope position, execution status, evidence, the two-sided
-// ledger and the uplift review are computed by the 2C engines now; approvals, terms, the review verdict and the
-// activity log are stored records.
-import { capturedInWindow, envelopeWithPlan, executionStatus, isVerified, readinessPosition, reviewablePromotionIds, upliftReview, type EnvelopePosition, type ExecutionStatus, type ReadinessPosition, type UpliftReview } from "@/domain/engines";
-import type { ActivityEntry, AiOutput, ApprovalEntry, Claim, ClaimPack, Evidence, Promotion, PromotionLine, Scorecard, StageKey, StoreReadiness, TradeTerms, World } from "@/domain/types";
+// Activity 360: one trade activity's whole record on the new spine (rebase T3.4, design v2 §5). Where it stands comes
+// from its stage code and PG Stage Map (the spine, D62); the deductions that feed it (linked, or with lines matched to
+// its lines), its posting rounds (posting sets: posted, parked, reversed before posting; Simulated ERP) and principal
+// acceptance are read as records; envelope position, execution status, evidence, the two-sided ledger and the uplift
+// review are computed by the 2C engines now; approvals, terms, the review verdict and the activity log are stored.
+import { capturedInWindow, envelopeWithPlan, executionStatus, isTradeActivity, isVerified, readinessPosition, reviewablePromotionIds, upliftReview, type EnvelopePosition, type ExecutionStatus, type ReadinessPosition, type UpliftReview } from "@/domain/engines";
+import { CONFIG_LABELS, DEDUCTION_LABELS, POSTING_LABELS, type ActivityEntry, type AiOutput, type ApprovalEntry, type Claim, type ClaimPack, type DisputeRouteReason, type Evidence, type Promotion, type PromotionLine, type Scorecard, type SpineStage, type StoreReadiness, type TradeTerms, type World } from "@/domain/types";
 import type { StageFlag } from "@/ui/signature/geometry";
 import { formatAed } from "@/lib/format";
 import { OPEN_DISPUTE } from "../claims/desk.logic";
+import { roundState } from "../claims/claimRecord.logic";
 import { livePackFor } from "../packs/claimPack.logic";
+import { spineOf, type SpineStep } from "../shared/activity.logic";
 import { personName } from "../shared/people";
 
 export const PROMOTION_KEYS = [
   "promotions", "promotionLines", "mechanics", "skus", "categories", "stores", "supportEnvelopes", "claims", "claimLines", "settlements", "evidence", "storeVisits",
   "storeReadiness", "tradeTerms", "people", "retailPartners", "principals", "brands", "claimPacks", "paymentConfirmations", "disputes", "activity", "aiOutputs",
-  "scorecards", "sellOut", "agentPolicies", "stageMap"
+  "scorecards", "sellOut", "agentPolicies", "stageMap", "creditNotes"
 ] as const;
 export type PromotionSlice = Pick<World, (typeof PROMOTION_KEYS)[number]>;
 
@@ -41,6 +45,27 @@ function decisionsOfRecord(w: Pick<World, "people" | "stageMap">, p: Promotion):
   return [...legacy, ...levels].sort((a, b) => a.at.localeCompare(b.at));
 }
 
+/** A spine stage with what the records say about it (a warning, a note). */
+export interface SpineStageView extends SpineStep {
+  flag?: StageFlag;
+  note?: string;
+}
+
+/** One posting round of the activity (PG Posting Set, D54). */
+export interface RoundRow {
+  id: string;
+  round: number;
+  attempt: number;
+  state: "posted" | "parked" | "reversed" | "legacy";
+  label: string;
+  preRebase: boolean;
+  gross: number;
+  documents: string[];
+  erpNumbers: string | null;
+  reversalReason: string | null;
+  at: string;
+}
+
 export interface Promotion360View {
   promotion: Promotion;
   partnerName: string;
@@ -48,7 +73,8 @@ export interface Promotion360View {
   brandName: string;
   ownerName: string;
   envelopeName: string;
-  stage: { current: StageKey; flags: Partial<Record<StageKey, { flag: StageFlag; note?: string }>> };
+  /** The spine from PG Stage Map, null for a record from before the rebase (no stage code). */
+  spine: { steps: SpineStageView[]; stageLabel: string; stageCode: string } | null;
   lines: Array<{ line: PromotionLine; mechanicName: string; item: string }>;
   mix: Array<{ mechanicId: string; name: string; spend: number }>;
   budget: EnvelopePosition;
@@ -61,8 +87,12 @@ export interface Promotion360View {
   ledger: Ledger;
   /** The promotion's one live claim pack (draft, submitted or disputed), if any. */
   livePack: ClaimPack | null;
-  /** The retailer's claims on this promotion, newest first. */
-  claims: Array<{ claim: Claim; settled: number; disputed: number }>;
+  /** The deductions that feed the activity (linked, or matched to its lines), newest first; settled = carried by posted rounds. */
+  claims: Array<{ claim: Claim; settled: number; disputed: number; stageLabel: string; linked: boolean }>;
+  /** Its posting rounds, oldest first. */
+  rounds: RoundRow[];
+  /** Principal acceptance (P_ACCEPT), when the activity has reached it or it is required. */
+  acceptance: { required: boolean; text: string } | null;
   review: UpliftReview | null;
   scorecard: Scorecard | null;
   verdict: AiOutput | null;
@@ -92,28 +122,65 @@ export function promotion360View(w: PromotionSlice, id: string, asOf: string): P
   const execution = executionStatus(p, w.evidence, w.storeVisits);
   const terms = w.tradeTerms.find((t) => t.promotionId === id) ?? null;
   const readiness = w.storeReadiness.filter((r) => r.promotionId === id).map((r) => ({ record: r, storeName: storeName(r.storeId), position: readinessPosition(r) }));
-  const claims = w.claims.filter((c) => c.promotionId === id && c.status !== "void");
+  // The deductions that feed it: linked (D63), or with a line matched to one of its lines (the truth on PG Claim Line).
+  const ownLines = new Set(lines.map((l) => l.id));
+  const feeds = (c: Claim) =>
+    c.deduction?.linkedActivityIds.includes(id) === true || w.claimLines.some((l) => l.claimId === c.id && l.promotionLineIds.some((x) => ownLines.has(x)) && (l.match === undefined || l.match.matchStatus !== "unmatched")) || (c.deduction === undefined && c.promotionId === id);
+  const claims = w.claims.filter((c) => c.status !== "void" && feeds(c));
   const claimLines = w.claimLines.filter((l) => claims.some((c) => c.id === l.claimId));
   const lineIds = new Set(claimLines.map((l) => l.id));
-  const settled = sum(w.settlements.filter((s) => s.status !== "reversed").flatMap((s) => s.allocations).filter((a) => lineIds.has(a.lineId)).map((a) => a.amount));
+  const postedSets = w.settlements.filter((s) => roundState(s) === "posted" || roundState(s) === "legacy");
+  const postedOn = (ids: ReadonlySet<string>) => sum(postedSets.flatMap((s) => s.allocations).filter((a) => ids.has(a.lineId)).map((a) => a.amount));
+  const settled = postedOn(lineIds);
   const packs = w.claimPacks.filter((c) => c.promotionIds.includes(id) && c.amount !== null && c.status !== "withdrawn");
   const scorecard = w.scorecards.find((s) => s.promotionId === id) ?? null;
   const held = sum(w.disputes.filter((d) => d.claimLineId !== null && lineIds.has(d.claimLineId) && OPEN_DISPUTE.has(d.status)).map((d) => d.amount));
   const photoScope = p.storeIds.length;
 
-  const flags: Promotion360View["stage"]["flags"] = {};
-  if (p.approvals.length > 0 || p.status === "approved" || p.status === "closed") flags.budget = { flag: budget.tone === "critical" ? "blocked" : budget.tone === "attention" ? "warn" : "ok", note: `${Math.round(budget.utilisationWithPreview * 100)}% of the envelope` };
-  if (terms !== null) flags.publish = { flag: terms.status === "accepted" ? "ok" : "warn", note: terms.status === "accepted" ? "Terms accepted" : "Terms not yet accepted" };
-  if (readiness.length > 0) {
+  const rounds: RoundRow[] = w.settlements
+    .filter((s) => s.postingSet?.activityId === id)
+    .map((s) => {
+      const ps = s.postingSet as NonNullable<typeof s.postingSet>;
+      const state = roundState(s);
+      return {
+        id: s.id, round: ps.round, attempt: ps.attempt, state, label: state === "posted" ? "Posted (Simulated ERP)" : state === "parked" ? "Parked (Simulated ERP)" : state === "reversed" ? "Reversed before posting" : "Settled before the rebase",
+        preRebase: ps.preRebase, gross: ps.totalGross, documents: ps.lines.map((l) => POSTING_LABELS.document[l.document]), erpNumbers: state === "reversed" ? null : ps.erpDocNumbers, reversalReason: ps.reversalReason, at: ps.postedAt ?? ps.reversedAt ?? ps.parkedAt ?? s.approvedAt
+      };
+    })
+    .sort((a, b) => a.round - b.round || a.attempt - b.attempt);
+  const ta = p.tradeActivity;
+  const acc = ta?.acceptance;
+  const acceptance =
+    acc === undefined || (!acc.required && acc.outcome === null)
+      ? null
+      : {
+          required: acc.required,
+          text: acc.outcome === "accepted" ? `Accepted by ${w.principals.find((x) => x.id === p.principalId)?.name ?? "the principal"}${acc.decidedAt !== null ? ` on ${acc.decidedAt.slice(0, 10)}` : ""}`
+            : acc.outcome === "disputed" ? `Disputed (${CONFIG_LABELS.disputeReason[acc.disputeReason as DisputeRouteReason] ?? acc.disputeReason ?? "no reason"})${acc.disputeResponse !== null ? `: ${acc.disputeResponse}` : ""}`
+              : "Required: the principal accepts the proof after ERP posting"
+        };
+
+  // Flags on the spine, from the records (D62: where it stands is the stage code; what the records say rides on it).
+  const flags: Partial<Record<SpineStage, { flag: StageFlag; note?: string }>> = {};
+  const levelsDone = ta?.levels.some((l) => l.approvedAt !== null) === true || p.approvals.length > 0;
+  if (levelsDone) flags.approval = { flag: budget.tone === "critical" ? "blocked" : budget.tone === "attention" ? "warn" : "ok", note: `${Math.round(budget.utilisationWithPreview * 100)}% of the envelope` };
+  if (terms !== null) flags.approved = { flag: terms.status === "accepted" ? "ok" : "warn", note: terms.status === "accepted" ? "Terms accepted" : "Terms not yet accepted" };
+  if (readiness.length > 0 && flags.approved === undefined) {
     const short = readiness.filter((r) => r.position.stockShortfall > 0 || (r.position.receiptVariance ?? 0) < 0).length;
-    flags.readiness = { flag: short > 0 ? "warn" : "ok", note: short > 0 ? `${short} stores short` : "Stock confirmed" };
+    flags.approved = { flag: short > 0 ? "warn" : "ok", note: short > 0 ? `${short} stores short` : "Stock confirmed" };
   }
-  if (execution.verifiedStoreIds.length > 0 || ["execute", "claim", "settle", "review", "closed"].includes(p.stage)) flags.execute = { flag: execution.verifiedStoreIds.length === photoScope ? "ok" : "warn", note: `Evidence ${execution.verifiedStoreIds.length}/${photoScope}` };
-  if (claims.length > 0) flags.claim = { flag: held > 0 ? "warn" : "ok", note: held > 0 ? `${formatAed(held)} in dispute` : "No open disputes" };
+  if (execution.verifiedStoreIds.length > 0) flags.execution = { flag: execution.verifiedStoreIds.length === photoScope ? "ok" : "warn", note: `Evidence ${execution.verifiedStoreIds.length}/${photoScope}` };
+  if (claims.length > 0) flags.finance = { flag: held > 0 ? "warn" : "ok", note: held > 0 ? `${formatAed(held)} in dispute` : "No open disputes" };
+  if (rounds.length > 0) {
+    const posted = rounds.filter((r) => r.state === "posted");
+    flags.posting = { flag: rounds.some((r) => r.state === "parked") ? "warn" : "ok", note: `${posted.length} of ${rounds.length} rounds posted` };
+  }
+  if (acceptance !== null) flags.principal_acceptance = { flag: acc?.outcome === "disputed" ? "warn" : "ok", note: acceptance.text };
   if (scorecard !== null) flags.review = { flag: scorecard.status === "final" ? "ok" : "warn", note: scorecard.status === "final" ? "Review final" : "Review in draft" };
+  const spine = isTradeActivity(p) ? { steps: spineOf(p, w).map((st) => ({ ...st, ...(flags[st.key] ?? {}) })), stageLabel: w.stageMap.find((r) => r.stageCode === p.tradeActivity.stageCode)?.label ?? p.tradeActivity.stageCode, stageCode: p.tradeActivity.stageCode } : null;
 
   const mix = [...new Set(lines.map((l) => l.mechanicId))].map((mid) => ({ mechanicId: mid, name: mechanicName(mid), spend: sum(lines.filter((l) => l.mechanicId === mid).map((l) => l.plannedSpend)) })).sort((a, b) => b.spend - a.spend);
-  const relatedRefs = new Set([id, ...claims.map((c) => c.id), ...claimLines.map((l) => l.id), ...w.disputes.filter((d) => d.claimLineId !== null && lineIds.has(d.claimLineId)).map((d) => d.id), ...w.settlements.filter((s) => claims.some((c) => c.id === s.claimId)).map((s) => s.id), ...packs.map((c) => c.id)]);
+  const relatedRefs = new Set([id, ...claims.map((c) => c.id), ...claimLines.map((l) => l.id), ...w.disputes.filter((d) => d.claimLineId !== null && lineIds.has(d.claimLineId)).map((d) => d.id), ...rounds.map((r) => r.id), ...packs.map((c) => c.id)]);
   return {
     promotion: p,
     partnerName: w.retailPartners.find((r) => r.id === p.partnerId)?.name ?? p.partnerId,
@@ -121,7 +188,7 @@ export function promotion360View(w: PromotionSlice, id: string, asOf: string): P
     brandName: w.brands.find((b) => b.id === p.brandId)?.name ?? p.brandId,
     ownerName: personName(w.people, p.ownerId),
     envelopeName: w.supportEnvelopes.find((e) => e.id === p.envelopeId)?.name ?? p.envelopeId,
-    stage: { current: p.stage === "closed" ? "review" : p.stage, flags },
+    spine,
     lines: lines.map((l) => ({ line: l, mechanicName: mechanicName(l.mechanicId), item: l.skuId !== null ? (w.skus.find((s) => s.id === l.skuId)?.name ?? l.skuId) : l.storeId !== null ? storeName(l.storeId) : (l.note ?? "Partner-wide") })),
     mix,
     budget,
@@ -144,8 +211,10 @@ export function promotion360View(w: PromotionSlice, id: string, asOf: string): P
       .sort((a, b) => b.receivedAt.localeCompare(a.receivedAt))
       .map((c) => {
         const ids = new Set(claimLines.filter((l) => l.claimId === c.id).map((l) => l.id));
-        return { claim: c, settled: sum(w.settlements.filter((s) => s.status !== "reversed").flatMap((s) => s.allocations).filter((a) => ids.has(a.lineId)).map((a) => a.amount)), disputed: sum(claimLines.filter((l) => l.claimId === c.id).map((l) => l.disputedAmount)) };
+        return { claim: c, settled: postedOn(ids), disputed: sum(claimLines.filter((l) => l.claimId === c.id).map((l) => l.disputedAmount)), stageLabel: c.deduction === undefined ? "From before the rebase" : DEDUCTION_LABELS.stage[c.deduction.stageCode], linked: c.deduction === undefined || c.deduction.linkedActivityIds.includes(id) };
       }),
+    rounds,
+    acceptance,
     review: reviewablePromotionIds(w, asOf).includes(id) ? upliftReview(w, id) : null,
     scorecard,
     verdict: w.aiOutputs.find((o) => o.id === scorecard?.verdictId) ?? null,

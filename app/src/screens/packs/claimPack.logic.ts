@@ -1,6 +1,8 @@
-// The claim pack to a brand owner (Act 4): its live figure, spend by mechanic and evidence from the 2C claim-pack
-// engine; sell-out uplift from the uplift engine; the Principal Reporter's narrative as a stored record.
-import { capturedInWindow, claimPackFigures, isPhotoMechanic, isVerified, reviewablePromotionIds, upliftReview, type ClaimPackFigures } from "@/domain/engines";
+// The claim pack to a brand owner (Act 4): on the new spine its live figure is the sum of the activities' posted rounds
+// (posting sets Posted in the Simulated ERP, D54, T3.2-10: Summer Chill 22,800 + 421,400 = 444,200 after Act 3), with
+// spend by mechanic and evidence over what posted; sell-out uplift from the uplift engine; the Principal Reporter's
+// narrative as a stored record.
+import { capturedInWindow, isPhotoMechanic, isVerified, postedRoundFigures, reviewablePromotionIds, upliftReview, type PostedRoundFigures } from "@/domain/engines";
 import type { AiOutput, ClaimPack, Dispute, Evidence, PaymentConfirmation, Promotion, World } from "@/domain/types";
 import { formatAed, formatPct } from "@/lib/format";
 import type { SummaryScope } from "@/services/contracts";
@@ -30,8 +32,8 @@ export interface PackView {
   pack: ClaimPack;
   principalName: string;
   promotions: Promotion[];
-  /** Computed now by the claim-pack engine; fixed on the pack at submission. */
-  live: ClaimPackFigures;
+  /** Computed now from the posted rounds; fixed on the pack at submission. */
+  live: PostedRoundFigures;
   amount: number;
   amountIsLive: boolean;
   byMechanic: Array<{ mechanicId: string; name: string; amount: number }>;
@@ -40,7 +42,7 @@ export interface PackView {
   uplift: Array<{ promotionId: string; name: string; upliftPct: number; netIncrementalUnits: number; baselineUnits: number }>;
   narrative: AiOutput | null;
   payment: PaymentConfirmation | null;
-  /** Open disputes on the pack's promotions' claim lines: the pack amount only counts settled lines. */
+  /** Open disputes on the pack's activities' deduction lines: the pack amount only counts posted rounds. */
   openLineDisputes: Dispute[];
   packDisputes: Dispute[];
   /** The brand owner's dispute on the pack still open, if any (the Claims Analyst resolves it here). */
@@ -62,7 +64,7 @@ export function packView(w: PackSlice, id: string, asOf: string): PackView | nul
   const pack = w.claimPacks.find((p) => p.id === id);
   if (pack === undefined) return null;
   const minCoverage = w.agentPolicies.find((p) => p.agent === "principal_reporter")?.values.minEvidenceCoverage ?? 0.9;
-  const live = claimPackFigures(w, id, minCoverage);
+  const live = postedRoundFigures(w, id, minCoverage);
   const promotions = w.promotions.filter((p) => pack.promotionIds.includes(p.id));
   // Verified = the gate's rule: a photo that passes every check, inside the promotion window (2C evidenceGate.verifiedStoreIds).
   const verified = promotions.flatMap((p) => w.evidence.filter((e) => e.promotionId === p.id && capturedInWindow(e.capturedAt, p) && isVerified(e)));
@@ -75,7 +77,7 @@ export function packView(w: PackSlice, id: string, asOf: string): PackView | nul
   const packDisputes = w.disputes.filter((d) => d.claimPackId === id);
   const conceded = packDisputes.reduce((a, d) => a + (d.outcome === null ? 0 : d.outcome.writtenOff + d.outcome.recovered), 0);
   const amount = pack.amount ?? live.amount;
-  const reason = !draft ? null : live.amount <= 0 ? "Nothing is settled on these promotions yet." : !live.meetsCoveragePolicy ? `Evidence covers ${Math.round(live.evidenceCoverage * 100)}% of the settled spend; the policy needs ${Math.round(minCoverage * 100)}%.` : null;
+  const reason = !draft ? null : live.amount <= 0 ? "Nothing is posted on these activities yet." : !live.meetsCoveragePolicy ? `Evidence covers ${Math.round(live.evidenceCoverage * 100)}% of the posted spend; the policy needs ${Math.round(minCoverage * 100)}%.` : null;
   return {
     pack,
     principalName: w.principals.find((p) => p.id === pack.principalId)?.name ?? pack.principalId,
@@ -125,7 +127,7 @@ export function packRows(w: PackSlice, scope: SummaryScope): PackRow[] {
     .filter((p) => scope.principalId === undefined || visibleToPrincipal(p, scope.principalId))
     .sort((a, b) => order[a.status] - order[b.status] || b.draftedAt.localeCompare(a.draftedAt))
     .map((p) => {
-      const f = claimPackFigures(w, p.id);
+      const f = postedRoundFigures(w, p.id);
       return { pack: p, principalName: w.principals.find((x) => x.id === p.principalId)?.name ?? p.principalId, promotionNames: w.promotions.filter((x) => p.promotionIds.includes(x.id)).map((x) => x.name), amount: p.amount ?? f.amount, amountIsLive: p.amount === null, evidenceCoverage: f.evidenceCoverage };
     });
 }
@@ -142,22 +144,22 @@ export interface PackResolveProposal {
 
 /**
  * What the evidence supports for the brand owner's open dispute on the pack (rules, computed now): for missing evidence,
- * the share of the pack's settled spend without proof is conceded (at most the disputed amount) and the rest upheld;
- * for any other reason the pack amount stands, because it is the settled spend the claim-pack engine fixed at submission.
+ * the share of the pack's posted spend without proof is conceded (at most the disputed amount) and the rest upheld;
+ * for any other reason the pack amount stands, because it is the posted spend fixed at submission.
  */
 export function packResolveProposal(v: PackView): PackResolveProposal | null {
   const d = v.openPackDispute;
   if (d === null) return null;
   if (d.reason === "missing_evidence") {
     const conceded = toFils(Math.min(d.amount, Math.max(0, v.amount * (1 - v.live.evidenceCoverage))));
-    const coverage = `Evidence covers ${formatPct(v.live.evidenceCoverage)} of the settled spend now`;
+    const coverage = `Evidence covers ${formatPct(v.live.evidenceCoverage)} of the posted spend now`;
     return {
       upheld: toFils(d.amount - conceded),
       conceded,
       basis: conceded === 0 ? `${coverage}, so the disputed ${formatAed(d.amount, { fils: true })} is upheld.` : `${coverage}, so the ${formatAed(conceded, { fils: true })} without proof is conceded and the rest upheld.`
     };
   }
-  return { upheld: d.amount, conceded: 0, basis: "The pack amount is the settled spend fixed at submission; nothing on record changes it." };
+  return { upheld: d.amount, conceded: 0, basis: "The pack amount is the posted spend fixed at submission; nothing on record changes it." };
 }
 
 /**
@@ -170,5 +172,5 @@ export function illustrativeNarrative(v: PackView): string {
   const across = mechanics.length === 0 ? "" : ` across ${mechanics.length === 1 ? mechanics[0] : `${mechanics.slice(0, -1).join(", ")} and ${mechanics[mechanics.length - 1]}`}`;
   const photos = v.evidence.total > 0 ? ` Shelf photos prove ${v.evidence.verified} of ${v.evidence.total} stores.` : "";
   const uplift = v.uplift[0] === undefined ? "" : ` Sell-out rose ${formatPct(v.uplift[0].upliftPct, 1)} over the seasonal baseline.`;
-  return `${names}: ${formatAed(v.amount)} ${v.amountIsLive ? "settled so far" : "claimed"}${across}. Evidence covers ${formatPct(v.live.evidenceCoverage)} of the settled spend.${photos}${uplift}`;
+  return `${names}: ${formatAed(v.amount)} ${v.amountIsLive ? "posted so far" : "claimed"}${across}. Evidence covers ${formatPct(v.live.evidenceCoverage)} of the posted spend.${photos}${uplift}`;
 }

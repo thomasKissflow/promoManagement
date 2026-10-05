@@ -27,8 +27,10 @@ export interface RetailDeskView {
   termsToAccept: Array<{ id: string; promotionName: string }>;
   /** Open readiness windows with stores still to confirm; the countdown and reminder are the Deadline Shepherd's (Rules). */
   readiness: Array<{ promotionId: string; promotionName: string; stores: number; countdown: Countdown; phase: WindowPhase }>;
-  claims: Array<{ claim: Claim; settled: number; disputed: number; undecided: number }>;
+  /** Settled = carried by posted rounds (posting sets Posted in the Simulated ERP); closed = the deduction is closed. */
+  claims: Array<{ claim: Claim; settled: number; disputed: number; undecided: number; closed: boolean }>;
   settledTotal: number;
+  /** Customer credit notes of the posted rounds carrying the partner's lines. */
   creditNotes: number;
 }
 
@@ -44,7 +46,10 @@ export function retailDeskView(w: RetailSlice, asOf: string, partnerId: string):
   const promos = w.promotions.filter((p) => p.partnerId === partnerId);
   const name = (id: string) => promos.find((p) => p.id === id)?.name ?? id;
   const claims = w.claims.filter((c) => c.partnerId === partnerId && c.status !== "void").sort((a, b) => b.receivedAt.localeCompare(a.receivedAt));
-  const live = w.settlements.filter((s) => s.status !== "reversed" && claims.some((c) => c.id === s.claimId));
+  const lineClaim = new Map(w.claimLines.filter((l) => claims.some((c) => c.id === l.claimId)).map((l) => [l.id, l.claimId] as const));
+  // Posted rounds carrying the partner's lines (rebase T3.4b): a set parked or reversed before posting credits nothing.
+  const posted = w.settlements.filter((s) => s.postingSet?.parkStatus === "posted" && s.allocations.some((a) => lineClaim.has(a.lineId)));
+  const postedOn = (claimId: string) => posted.reduce((a, s) => a + s.allocations.filter((x) => lineClaim.get(x.lineId) === claimId).reduce((b, x) => b + x.amount, 0), 0);
   return {
     partnerName: w.retailPartners.find((p) => p.id === partnerId)?.name ?? partnerId,
     disputes,
@@ -58,9 +63,9 @@ export function retailDeskView(w: RetailSlice, asOf: string, partnerId: string):
       .map((x) => ({ promotionId: x.promotionId, promotionName: x.promotionName, stores: x.unconfirmed, countdown: x.countdown, phase: x.phase })),
     claims: claims.slice(0, 6).map((c) => {
       const lines = w.claimLines.filter((l) => l.claimId === c.id);
-      return { claim: c, settled: live.filter((s) => s.claimId === c.id).reduce((a, s) => a + s.amount, 0), disputed: lines.reduce((a, l) => a + l.disputedAmount, 0), undecided: lines.reduce((a, l) => a + undecidedAmount(l), 0) };
+      return { claim: c, settled: postedOn(c.id), disputed: lines.reduce((a, l) => a + l.disputedAmount, 0), undecided: lines.reduce((a, l) => a + undecidedAmount(l), 0), closed: c.deduction === undefined ? c.status === "closed" : c.deduction.stageCode === "DED.DONE" };
     }),
-    settledTotal: live.reduce((a, s) => a + s.amount, 0),
-    creditNotes: w.creditNotes.filter((cn) => cn.partnerId === partnerId && cn.status === "issued").length
+    settledTotal: posted.reduce((a, s) => a + s.allocations.filter((x) => lineClaim.has(x.lineId)).reduce((b, x) => b + x.amount, 0), 0),
+    creditNotes: posted.length
   };
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { claimPackFigures, upliftReview } from "@/domain/engines";
+import { postedRoundFigures, upliftReview } from "@/domain/engines";
 import { memoryStore } from "@/lib/storage";
 import { DEMO_DESIGN_NOW } from "@/seed/constants";
 import { buildSeedWorld } from "@/seed/world";
@@ -13,12 +13,18 @@ import { integrityErrors } from "@/seed/integrity";
 const mariam = { kind: "human" as const, personId: "ps-mariam" };
 const faisal = { kind: "human" as const, personId: "ps-faisal" };
 
-/** Acts 2 and 3 on the demo services, through the same functions the screens call. */
+/**
+ * Acts 2 and 3 on the demo services, through the same functions the screens call, on the new spine (rebase T3.4b): the
+ * dispute, the link (M1) and Insufficient proof + Send to posting; Faisal's reply and the resolution; the proof arm closes,
+ * Round 2 parks at 421,400 and Arjun posts it (Simulated ERP).
+ */
 async function afterAct3() {
   const svc = createDemoServices({ clock: { now: () => Date.parse(DEMO_DESIGN_NOW), worldOffsetMs: 0 }, storage: memoryStore() });
   const draft = draftDispute(svc.debugWorld(), "DN-PG-2291", DEMO_DESIGN_NOW, { name: "Mariam Saleh", title: "Trade Finance Analyst" });
   if (draft === null) throw new Error("nothing to dispute");
   await sendDispute(svc, draft, draft.items, draft.letter, mariam);
+  await svc.claims.linkDeduction("DN-PG-2291", { by: mariam, activityId: "PRM-2026-0142" });
+  await svc.tradeActivities.financeDecide("PRM-2026-0142", { by: mariam, decision: ["insufficient_proof", "send_to_posting"], comments: "Motor City has no photo yet; the rest is cleared." });
   const gate = disputeView(svc.debugWorld(), "DSP-2026-031", DEMO_DESIGN_NOW);
   const dup = disputeView(svc.debugWorld(), "DSP-2026-032", DEMO_DESIGN_NOW);
   if (gate === null || dup === null) throw new Error("disputes missing");
@@ -29,35 +35,39 @@ async function afterAct3() {
   await svc.execution.overrideVerdict(photo.id, { byPersonId: "ps-mariam", check: "display", state: "pass", note: "Display visible on the partner's photo" });
   await svc.disputes.resolve("DSP-2026-031", { byPersonId: "ps-mariam", recovered: 24_000, accepted: 12_000, writtenOff: 0 });
   await svc.disputes.resolve("DSP-2026-032", { byPersonId: "ps-mariam", recovered: 22_800, accepted: 0, writtenOff: 0 });
-  await svc.settlements.approve({ claimId: "DN-PG-2291", allocations: [{ lineId: "DN-PG-2291-L4", amount: 144_000 }], by: mariam });
+  await svc.tradeActivities.reworkProof("PRM-2026-0142", { byPersonId: "ps-rania", note: "Motor City photo attached" });
+  await svc.tradeActivities.approvePosting("PRM-2026-0142", { by: { kind: "human", personId: "ps-arjun" } });
   return svc;
 }
 
 describe("packView", () => {
-  it("shows the Summer Chill draft's live figure from the engine, with the Principal Reporter's narrative as a stored record", () => {
+  it("shows the Summer Chill draft's live figure from its posted rounds (Round 1, pre-rebase, 22,800), with the Principal Reporter's narrative as a stored record", () => {
     const w = buildSeedWorld();
     const v = packView(w, "CP-2026-014", DEMO_DESIGN_NOW);
     expect(v).not.toBeNull();
-    expect([v?.amount, v?.amountIsLive]).toEqual([claimPackFigures(w, "CP-2026-014", 0.9).amount, true]);
+    expect([v?.amount, v?.amountIsLive]).toEqual([postedRoundFigures(w, "CP-2026-014", 0.9).amount, true]);
+    expect(v?.amount).toBe(22_800);
+    expect(v?.live.rounds).toEqual([{ postingSetId: "STL-2026-0306", activityId: "PRM-2026-0142", round: 1, gross: 22_800, preRebase: true }]);
     expect(v?.narrative?.id).toBe("AI-CPN-CP-2026-014");
     expect(v?.uplift.map((u) => [u.promotionId, u.upliftPct])).toEqual([["PRM-2026-0142", upliftReview(w, "PRM-2026-0142").upliftPct]]);
     expect(v?.evidence).toMatchObject({ verified: 11, total: 14 });
     expect(v?.slaDays).toBe(w.policies[0].disputeSlaDays);
   });
-  it("after Acts 2 and 3: the settled story amounts, 100% of settled spend evidenced, ready to submit", async () => {
+  it("after Acts 2 and 3: the posted rounds give the claim pack AED 444,200 (N8), 100% of posted spend evidenced, ready to submit", async () => {
     const svc = await afterAct3();
     const w = svc.debugWorld();
     const v = packView(w, "CP-2026-014", DEMO_DESIGN_NOW);
-    // Price-off 277,400 (Act 2) + the August deduction 22,800; display 132,000 proven + 12,000 accepted on new evidence (Act 3).
-    expect(v?.amount).toBe(claimPackFigures(w, "CP-2026-014", 0.9).amount);
-    expect(v?.amount).toBe(277_400 + 22_800 + 132_000 + 12_000);
+    // Round 1 (pre-rebase) 22,800 + Round 2 421,400: price-off 277,400 + the August 22,800; display 132,000 proven + 12,000 accepted.
+    expect(v?.amount).toBe(postedRoundFigures(w, "CP-2026-014", 0.9).amount);
+    expect(v?.amount).toBe(444_200);
+    expect(v?.live.rounds.map((r) => [r.round, r.gross, r.preRebase])).toEqual([[1, 22_800, true], [2, 421_400, false]]);
     expect([v?.live.evidenceCoverage, v?.submit.allowed, v?.openLineDisputes]).toEqual([1, true, []]);
     expect(v?.byMechanic.map((m) => [m.name, m.amount])).toEqual([["Price-off", 277_400 + 22_800], ["Display support", 132_000 + 12_000]]);
     expect(v?.evidence).toMatchObject({ verified: 12, total: 14 });
   });
   it("fixes the amount at submission and lists packs for each side", async () => {
     const svc = await afterAct3();
-    const amount = claimPackFigures(svc.debugWorld(), "CP-2026-014", 0.9).amount;
+    const amount = postedRoundFigures(svc.debugWorld(), "CP-2026-014", 0.9).amount;
     await svc.claimPacks.submit("CP-2026-014", { byPersonId: "ps-mariam", amount });
     const w = svc.debugWorld();
     expect(packView(w, "CP-2026-014", DEMO_DESIGN_NOW)).toMatchObject({ amount, amountIsLive: false, submit: { allowed: false } });
@@ -91,7 +101,7 @@ describe("claim-pack dispute resolution (2D carry)", () => {
     if (v === null) throw new Error("seed");
     expect([v.pack.status, v.openPackDispute?.id, v.conceded, v.amountDue]).toEqual(["disputed", "DSP-2026-029", 0, v.amount]);
     const proposal = packResolveProposal(v);
-    expect(proposal).toEqual({ upheld: 25_000, conceded: 0, basis: `Evidence covers ${Math.round(v.live.evidenceCoverage * 100)}% of the settled spend now, so the disputed AED 25,000 is upheld.` });
+    expect(proposal).toEqual({ upheld: 25_000, conceded: 0, basis: `Evidence covers ${Math.round(v.live.evidenceCoverage * 100)}% of the posted spend now, so the disputed AED 25,000 is upheld.` });
     // The analyst concedes 5,000 of it after all: upheld is "accepted", conceded is "written off".
     await svc.disputes.resolve("DSP-2026-029", { byPersonId: "ps-mariam", recovered: 0, accepted: 20_000, writtenOff: 5_000, note: proposal?.basis });
     const after = packView(svc.debugWorld(), "CP-2026-013", DEMO_DESIGN_NOW);
@@ -114,6 +124,6 @@ describe("claim-pack dispute resolution (2D carry)", () => {
   it("writes an illustrative narrative from the computed figures only", () => {
     const v = packView(buildSeedWorld(), "CP-2026-011", DEMO_DESIGN_NOW);
     if (v === null) throw new Error("seed");
-    expect(illustrativeNarrative(v)).toMatch(/^Spring Water Summer Stack: AED [\d,]+ claimed across .+\. Evidence covers \d+% of the settled spend\./);
+    expect(illustrativeNarrative(v)).toMatch(/^Spring Water Summer Stack: AED [\d,]+ claimed across .+\. Evidence covers \d+% of the posted spend\./);
   });
 });

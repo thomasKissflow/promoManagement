@@ -19,16 +19,9 @@ import { principalPromotionsView, PRINCIPAL_PROMOTIONS_KEYS, type PrincipalPromo
 
 const promotionLink = (id: string) => recordHref("principal", "promotion", id) ?? pagePath("principal", "promotions");
 
-const STATUS_TONE: Record<string, "neutral" | "attention" | "proof" | "critical"> = {
-  draft: "neutral",
-  "sent back": "attention",
-  "pending funds": "attention",
-  "pending authority": "attention",
-  approved: "proof",
-  scheduled: "proof",
-  rejected: "critical",
-  withdrawn: "neutral",
-  closed: "neutral"
+/** Tone by where the activity stands on the spine (stage-code groups, D62). */
+const GROUP_TONE: Record<PrincipalPromotionRow["group"], "neutral" | "attention" | "proof" | "primary"> = {
+  in_progress: "neutral", at_approval: "attention", scheduled: "proof", in_market: "proof", finance: "primary", posting: "primary", principal_acceptance: "attention", review: "neutral", closed: "neutral", off: "neutral"
 };
 
 const columns: Column<PrincipalPromotionRow>[] = [
@@ -55,7 +48,7 @@ const columns: Column<PrincipalPromotionRow>[] = [
       </span>
     )
   },
-  { key: "status", header: "Status", cell: (r) => <StatusChip tone={STATUS_TONE[r.statusLabel.toLowerCase()] ?? "neutral"}>{r.statusLabel}</StatusChip> },
+  { key: "status", header: "Status", cell: (r) => <StatusChip tone={GROUP_TONE[r.group]}>{r.statusLabel}</StatusChip> },
   { key: "budget", header: "Budget", align: "end", cell: (r) => <span className="whitespace-nowrap font-medium tabular-nums">{formatAed(r.promotion.plannedSpend, { compact: true })}</span> }
 ];
 

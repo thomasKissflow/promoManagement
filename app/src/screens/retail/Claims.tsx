@@ -25,15 +25,18 @@ const columns: Column<RetailClaimRow>[] = [
     cell: (r) => (
       <span className="block min-w-0">
         <span className="block truncate font-mono text-xs">{r.claim.id}</span>
-        <span className="block truncate text-xs text-muted">{formatDate(r.claim.receivedAt)}</span>
+        <span className="block truncate text-xs text-muted">
+          {formatDate(r.claim.receivedAt)}
+          {r.channelLabel !== "" && ` · ${r.portal ? "Portal claim (you uploaded it)" : r.channelLabel}`}
+        </span>
       </span>
     )
   },
-  { key: "promotion", header: "Promotion", hideOnMobile: true, cell: (r) => (r.promotionName === null ? <span className="text-muted">Not linked to a promotion</span> : r.promotionName) },
+  { key: "promotion", header: "Activity", hideOnMobile: true, cell: (r) => (r.promotionName === null ? <span className="text-muted">Not matched yet</span> : r.promotionName) },
   { key: "claimed", header: "Claimed", align: "end", cell: (r) => <span className="whitespace-nowrap font-medium tabular-nums">{formatAed(r.claimed, { compact: true })}</span> },
   { key: "validated", header: "Validated", align: "end", hideOnMobile: true, cell: (r) => <span className="whitespace-nowrap tabular-nums">{formatAed(r.validated, { compact: true })}</span> },
   { key: "disputed", header: "Disputed", align: "end", cell: (r) => <span className="whitespace-nowrap tabular-nums">{r.disputed > 0 ? formatAed(r.disputed, { compact: true }) : "—"}</span> },
-  { key: "status", header: "Status", cell: (r) => <StatusChip tone={r.claim.status === "closed" ? "proof" : r.disputed > 0 ? "attention" : "neutral"}>{r.statusLabel}</StatusChip> },
+  { key: "status", header: "Status", cell: (r) => <StatusChip tone={r.closed ? "proof" : r.disputed > 0 ? "attention" : "neutral"}>{r.statusLabel}</StatusChip> },
   {
     key: "creditNote",
     header: "Credit note",
@@ -41,6 +44,8 @@ const columns: Column<RetailClaimRow>[] = [
     cell: (r) =>
       r.creditNoteId === null ? (
         <span className="text-muted">—</span>
+      ) : !r.creditNoteOpens ? (
+        <span className="font-mono text-xs">{r.creditNoteId}</span>
       ) : (
         <Link to={creditNoteLink(r.creditNoteId)} onClick={(e) => e.stopPropagation()} className="font-mono text-xs text-primary hover:underline">
           {r.creditNoteId}
@@ -49,7 +54,7 @@ const columns: Column<RetailClaimRow>[] = [
   }
 ];
 
-/** The retail partner's own claims (Palmgate's scope, depth): reference, promotion, validated and disputed amounts. */
+/** The retail partner's own deductions (Palmgate's scope, depth): reference and channel, activity, validated and disputed, where it stands, the credit note once posted. */
 export default function Claims() {
   const slice = useWorldSlice(RETAIL_CLAIMS_KEYS);
   const { role } = useSession();
@@ -57,17 +62,17 @@ export default function Claims() {
   const state = { ...slice, data: rows };
   return (
     <div className="space-y-6 p-4 sm:p-6">
-      <ScreenHeader title="Your claims" meta={rows === undefined ? "Loading" : `${rows.length} claims and debit notes you submitted`} />
+      <ScreenHeader title="Your claims" meta={rows === undefined ? "Loading" : `${rows.length} claims and debit notes you submitted, portal claims included`} />
       <Loaded slice={state} label="Your figures" skeleton={<Skeleton className="h-16 w-full" />}>
         {(v) => (
           <StatStrip
             label="Your figures"
             stats={[
               { label: "Claims", value: String(v.length) },
-              { label: "Open", value: String(v.filter((r) => r.claim.status === "open").length) },
+              { label: "Being checked", value: String(v.filter((r) => !r.closed).length) },
               { label: "Claimed", value: formatAed(v.reduce((a, r) => a + r.claimed, 0), { compact: true }) },
               { label: "Validated", value: formatAed(v.reduce((a, r) => a + r.validated, 0), { compact: true }) },
-              { label: "In dispute", value: formatAed(v.reduce((a, r) => a + r.disputed, 0), { compact: true }) }
+              { label: "In dispute", value: formatAed(v.reduce((a, r) => a + r.disputed, 0), { compact: true }), note: `${formatAed(v.reduce((a, r) => a + r.posted, 0), { compact: true })} credited (posted)` }
             ]}
           />
         )}

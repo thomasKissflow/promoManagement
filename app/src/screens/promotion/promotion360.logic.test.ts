@@ -6,6 +6,7 @@ import { promotion360View, tabsFor } from "./promotion360.logic";
 
 describe("promotion360View", () => {
   const w = buildSeedWorld();
+  const r0docs = () => w.settlements.find((s) => s.id === "STL-2026-0306")?.postingSet?.lines.length;
   const v = promotion360View(w, "PRM-2026-0142", DEMO_DESIGN_NOW);
   if (v === null) throw new Error("Summer Chill missing");
 
@@ -18,15 +19,25 @@ describe("promotion360View", () => {
     expect(v.budget).toEqual(envelopeWithPlan(v.promotion, w.supportEnvelopes, w));
     expect(v.execution).toEqual(executionStatus(v.promotion, w.evidence, w.storeVisits));
     expect(v.review?.upliftPct).toBe(upliftReview(w, "PRM-2026-0142").upliftPct);
-    expect(v.stage.current).toBe("claim");
-    expect(v.stage.flags.execute).toMatchObject({ flag: "warn", note: "Evidence 11/14" });
   });
-  it("puts both sides of the money in one ledger: 468,200 + 22,800 deducted by Palmgate, nothing claimed from Halden yet", () => {
+  it("draws the spine from PG Stage Map (D62): Summer Chill in execution, the evidence warning on Execution, the dispute-free deductions on Finance review", () => {
+    expect([v.spine?.stageCode, v.spine?.stageLabel]).toEqual(["ACT.EXEC", "In execution"]);
+    expect(v.spine?.steps.map((s) => [s.label, s.state])).toEqual([
+      ["Request", "done"], ["Approval", "done"], ["Principal", "done"], ["Approved", "done"], ["Execution", "current"], ["Finance review", "future"], ["Posting", "future"], ["Principal acceptance", "future"], ["Review", "future"], ["Completed", "future"]
+    ]);
+    expect(v.spine?.steps.find((s) => s.key === "execution")).toMatchObject({ flag: "warn", note: "Evidence 11/14" });
+    expect(v.spine?.steps.find((s) => s.key === "finance")).toMatchObject({ flag: "ok", note: "No open disputes" });
+    expect(v.spine?.steps.find((s) => s.key === "posting")).toMatchObject({ flag: "ok", note: "1 of 2 rounds posted" });
+  });
+  it("puts both sides of the money in one ledger: 468,200 + 22,800 deducted by Palmgate, 22,800 posted (Round 1), nothing claimed from Halden yet", () => {
     expect(v.ledger.retailer.deducted).toBe(468_200 + 22_800);
-    expect(v.ledger.retailer.settled).toBe(277_400 + 22_800);
+    // Only posted rounds credit (D54): Round 1 (pre-rebase) 22,800; the overnight 277,400 was reversed before posting.
+    expect(v.ledger.retailer.settled).toBe(22_800);
     expect(v.ledger.principal).toEqual({ claimed: 0, confirmed: 0, paid: 0 });
     expect(v.livePack).toMatchObject({ id: "CP-2026-014", status: "draft" });
-    expect(v.claims.map((c) => c.claim.id)).toEqual(["DN-PG-2291", "DN-PG-2244"]);
+    expect(v.claims.map((c) => [c.claim.id, c.stageLabel, c.linked, c.settled])).toEqual([["DN-PG-2291", "Matching", false, 0], ["DN-PG-2244", "Closed", true, 22_800]]);
+    expect(v.rounds.map((r) => [r.id, r.round, r.attempt, r.state, r.gross, r.preRebase, r.documents.length])).toEqual([["STL-2026-0306", 1, 1, "posted", 22_800, true, r0docs()], ["STL-2026-0318", 2, 1, "reversed", 277_400, true, 4]]);
+    expect(v.acceptance).toBeNull();
     expect(v.verdict?.id).toBe("AI-RV-SC-PRM-2026-0142");
     expect(v.activity.length).toBeGreaterThan(3);
   });
@@ -36,5 +47,22 @@ describe("promotion360View", () => {
     expect(tabsFor("trade")[0]).toBe("plan");
     expect([...tabsFor("trade")].sort()).toEqual([...tabsFor("claims")].sort());
     expect(promotion360View(w, "PRM-0000-0000", DEMO_DESIGN_NOW)).toBeNull();
+  });
+});
+
+describe("promotion360View after the posting (Acts 3–4 on the new spine)", () => {
+  it("reads Round 2 posted at 421,400 with its four documents, and the principal's acceptance", async () => {
+    const { freshServices, toPrincipalAcceptance } = await import("../shared/flows.testkit");
+    const svc = freshServices();
+    await toPrincipalAcceptance(svc);
+    await svc.tradeActivities.principalAccept("PRM-2026-0142", { byPersonId: "ps-daniel", comment: null });
+    const v = promotion360View(svc.debugWorld(), "PRM-2026-0142", DEMO_DESIGN_NOW);
+    expect(v?.spine?.stageLabel).toBe("Review");
+    expect(v?.rounds.filter((r) => r.state === "posted").map((r) => [r.round, r.gross, r.documents])).toEqual([
+      [1, 22_800, expect.any(Array)], [2, 421_400, ["Customer credit note", "Fund draw", "Distributor share", "Margin adjustment"]]
+    ]);
+    expect(v?.ledger.retailer.settled).toBe(444_200);
+    expect(v?.acceptance).toMatchObject({ required: true, text: expect.stringMatching(/^Accepted by Halden Beverages/) });
+    expect(v?.spine?.steps.find((s) => s.key === "principal_acceptance")).toMatchObject({ state: "done", flag: "ok" });
   });
 });

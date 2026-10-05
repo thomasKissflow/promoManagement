@@ -29,11 +29,14 @@ describe("principalPromotionsView", () => {
     expect(v.totalBudget).toBeCloseTo(mine.reduce((a, p) => a + p.plannedSpend, 0), 6);
   });
 
-  it("counts in-market and upcoming among Halden's own approved promotions only", () => {
-    const mine = w.promotions.filter((p) => p.principalId === "pr-halden" && p.status === "approved");
-    expect(v.inMarket).toBe(mine.filter((p) => p.start <= NOW && NOW < addDays(p.end, 1)).length);
-    expect(v.upcoming).toBe(mine.filter((p) => p.start > NOW).length);
+  it("counts in market (execution, window open) and upcoming (approved to on hold, not started) by stage code (D62)", () => {
+    const mine = w.promotions.filter((p) => p.principalId === "pr-halden");
+    const code = (p: (typeof mine)[number]) => p.tradeActivity?.stageCode ?? "";
+    expect(v.inMarket).toBe(mine.filter((p) => ["ACT.EXEC", "ACT.EXEC_LATE"].includes(code(p)) && p.start <= NOW && NOW < addDays(p.end, 1)).length);
+    expect(v.upcoming).toBe(mine.filter((p) => ["ACT.APPROVED", "ACT.ACCEPT", "ACT.READY", "ACT.HOLD"].includes(code(p)) && p.start > NOW).length);
     expect(v.upcoming).toBeGreaterThan(0);
+    expect(v.rows.find((r) => r.promotion.id === "PRM-2026-0142")).toMatchObject({ statusLabel: "In execution", group: "in_market" });
+    expect(v.rows.find((r) => r.promotion.id === "PRM-2026-0145")).toMatchObject({ statusLabel: "Finance review", group: "finance" });
   });
 
   it("never sees another principal's promotions", () => {

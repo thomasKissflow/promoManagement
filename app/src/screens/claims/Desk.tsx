@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, CircleCheck } from "lucide-react";
-import { pagePath } from "@/app/roles";
+import { pagePath, recordPath } from "@/app/roles";
 import { AGENTS } from "@/domain/types";
 import { formatAed, formatPct, relativeTime } from "@/lib/format";
 import { useAsOf, useNow, useRealAsOf } from "@/services/clock-context";
@@ -21,6 +21,36 @@ import { StatStrip } from "../shared/StatStrip";
 import { DISPUTE_STATUS_LABEL } from "../shared/labels";
 import { DESK_KEYS, deskView, type DeskException, type DeskView } from "./desk.logic";
 
+function FinanceQueue({ v }: { v: DeskView }) {
+  if (v.financeQueue.length === 0) return <EmptyState title="Nothing at finance review" body="An activity arrives here when a deduction links to it or its proof is submitted." />;
+  return (
+    <ul className="divide-y divide-border">
+      {v.financeQueue.map((f) => (
+        <li key={f.id}>
+          <Link to={recordPath("claims", "finance-review", f.id)} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-2.5 hover:bg-surface">
+            <span className="min-w-0">
+              <span className="block truncate font-medium">{f.name}</span>
+              <span className="block truncate text-xs text-muted">
+                <span className="font-mono">{f.id}</span> · {f.partnerName}
+              </span>
+            </span>
+            <span className="flex flex-col items-end gap-1">
+              <span className="whitespace-nowrap font-medium tabular-nums">{formatAed(f.claimed)}</span>
+              <span className="flex flex-wrap justify-end gap-1">
+                {f.steps.map((x) => (
+                  <StatusChip key={x} tone="primary">
+                    {x}
+                  </StatusChip>
+                ))}
+              </span>
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 const claimTo = (claimId: string) => recordHref("claims", "claim", claimId) ?? pagePath("claims", "inbox");
 
 function Queue({ v }: { v: DeskView }) {
@@ -28,7 +58,7 @@ function Queue({ v }: { v: DeskView }) {
   if (v.exceptions.length === 0) {
     return (
       <div className="p-4">
-        <EmptyState icon={<CircleCheck />} title="No exceptions" body={`The agents cleared ${v.overnight.settledLines} lines overnight. Every line is decided, disputed or settled.`} />
+        <EmptyState icon={<CircleCheck />} title="No exceptions" body={`The agents cleared ${v.overnight.settledLines} lines overnight. Every matched line is decided or disputed.`} />
       </div>
     );
   }
@@ -145,11 +175,11 @@ export default function Desk() {
           <StatStrip
             label="Desk figures"
             stats={[
-              { label: "Open claim value", value: formatAed(v.openClaimValue), note: `${v.openClaims} ${v.openClaims === 1 ? "claim" : "claims"} awaiting a decision`, to: pagePath("claims", "inbox") },
+              { label: "Deductions to work", value: formatAed(v.openDeductions.amount), note: `${v.openDeductions.count} at intake or matching`, to: pagePath("claims", "inbox") },
+              { label: "At finance review", value: String(v.financeQueue.length), note: v.financeQueue.length === 1 ? "activity" : "activities", to: pagePath("claims", "finance-review") },
               { label: "Average validation cycle", value: v.cycleDays === null ? "None decided" : `${v.cycleDays.toFixed(1)} days`, note: "Receipt to last line decision", to: pagePath("claims", "inbox") },
-              { label: "Straight-through rate", value: v.straightThrough === null ? "Nothing settled" : formatPct(v.straightThrough), note: "Of settled value, by the Settler", to: pagePath("claims", "settlements") },
-              { label: "Open disputed value", value: formatAed(v.openDisputedValue), note: `${v.openDisputes} open disputes`, to: pagePath("claims", "disputes") },
-              { label: "SLAs at risk", value: String(v.slaAtRisk), note: `${v.slaPast} past due`, to: pagePath("claims", "disputes") }
+              { label: "Cleared for posting", value: v.clearedBySettler === null ? "Nothing decided" : formatPct(v.clearedBySettler), note: "Of accepted value, by the Settler", to: pagePath("claims", "inbox") },
+              { label: "Open disputed value", value: formatAed(v.openDisputedValue), note: `${v.openDisputes} open · ${v.slaAtRisk} SLAs at risk, ${v.slaPast} past due`, to: pagePath("claims", "disputes") }
             ]}
           />
         )}
@@ -160,12 +190,17 @@ export default function Desk() {
             {(v) => <Queue v={v} />}
           </Loaded>
         </Panel>
-        <Panel title="Open disputes by reply due" className="xl:col-span-8 xl:row-start-2" bodyClassName="p-0">
+        <Panel title="At finance review" className="xl:col-span-8 xl:row-start-2" bodyClassName="p-0">
+          <Loaded slice={state} label="At finance review" skeleton={<Skeleton className="m-4 h-24" />}>
+            {(v) => <FinanceQueue v={v} />}
+          </Loaded>
+        </Panel>
+        <Panel title="Open disputes by reply due" className="xl:col-span-8 xl:row-start-3" bodyClassName="p-0">
           <Loaded slice={state} label="Open disputes" skeleton={<Skeleton className="m-4 h-32" />}>
             {(v) => <DisputesBySla v={v} />}
           </Loaded>
         </Panel>
-        <Panel title="Agent work since 18:00 yesterday" className="xl:col-span-4 xl:row-span-2 xl:row-start-1">
+        <Panel title="Agent work since 18:00 yesterday" className="xl:col-span-4 xl:row-span-3 xl:row-start-1">
           <Loaded slice={state} label="Agent work" skeleton={<Skeleton className="h-40 w-full" />}>
             {(v) => <AgentWork v={v} />}
           </Loaded>
