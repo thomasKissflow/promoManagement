@@ -6,14 +6,15 @@ import type { CollectionKey, World } from "@/domain/types";
 import { toDubaiIso } from "@/lib/time";
 import { integrityErrors } from "@/seed/integrity";
 import { ServiceError, type Services, type ServicesListener } from "../contracts";
-import type { WriteStore } from "../demo/store";
+import { keepStagesInStep, type WriteStore } from "../demo/store";
 import { activityWrites, agentWrites, learningWrites } from "../demo/writes-agents";
 import { configWrites } from "../demo/writes-config";
 import { mastersWrites } from "../demo/writes-masters";
 import { executionWrites } from "../demo/writes-field";
 import { claimPackWrites, claimWrites, disputeWrites, settlementWrites } from "../demo/writes-money";
+import { tradeActivityWrites } from "../demo/writes-activity";
 import { envelopeWrites, promotionWrites } from "../demo/writes-plan";
-import { activityReads, agentReads, claimPackReads, claimReads, configReads, disputeReads, envelopeReads, executionReads, learningReads, mastersReads, performanceReads, promotionReads, settlementReads } from "../reads";
+import { activityReads, agentReads, claimPackReads, claimReads, configReads, disputeReads, envelopeReads, executionReads, learningReads, mastersReads, performanceReads, promotionReads, settlementReads, tradeActivityReads } from "../reads";
 import { summarize } from "../summary";
 import { hydrate, type Hydrated, type HydrateProgress } from "./hydrate";
 import type { KfTransport } from "./transport";
@@ -22,11 +23,12 @@ import { persistChange, type PersistReport } from "./writer";
 export type { Hydrated, HydrateProgress } from "./hydrate";
 export type { KfTransport, TransportStatus } from "./transport";
 
-/** Every write in the contract, by API (50): each is saved to Kissflow by writer.ts. */
+/** Every write in the contract, by API (64): each is saved to Kissflow by writer.ts. */
 export const WRITE_METHODS = {
   masters: ["update"],
   envelopes: ["createRequest", "submitRequest", "decideRequest"],
   promotions: ["createDraft", "updateDraft", "submit", "setHold", "approveFunds", "approveAuthority", "sendBack", "reject", "advance"],
+  tradeActivities: ["create", "update", "submit", "approve", "sendBack", "escalate", "principalDecide", "confirm", "hold", "resume", "accept", "confirmReady", "withdraw", "retire"],
   execution: ["generateTerms", "sendTerms", "acceptTerms", "confirmReadiness", "recordReceipt", "scheduleVisit", "recordVisit", "logUpdate", "nudgeVisit", "addEvidence", "overrideVerdict"],
   claims: ["ingestDocument", "recordMatch", "decideLine"],
   disputes: ["move", "respond", "attachLetter", "resolve"],
@@ -96,6 +98,7 @@ export function createKissflowServices(opts: {
         const draft = { ...before } as World;
         for (const k of touched) (draft as unknown as Record<string, unknown>)[k] = structuredClone(before[k]);
         const result = fn(draft); // the shared rules: a refusal throws here and nothing is sent
+        if (touched.includes("promotions")) keepStagesInStep(draft, nowIso());
         // The integrity check on the would-be world. While seeding is partial Kissflow may already hold a broken
         // record (hydrated.integrity): only a problem this write would add refuses it.
         const draftErrors = integrityErrors(draft);
@@ -106,7 +109,7 @@ export function createKissflowServices(opts: {
         writes.push(log);
         if (writes.length > 30) writes.shift();
         try {
-          log.report = await persistChange({ transport: opts.transport, ids: hydrated.ids, offsetMs: hydrated.offsetMs }, before, draft, touched);
+          log.report = await persistChange({ transport: opts.transport, ids: hydrated.ids, offsetMs: hydrated.offsetMs, sessionUserId: opts.transport.status().user?.id ?? null }, before, draft, touched);
           log.ok = true;
         } catch (e) {
           log.error = e instanceof Error ? e.message : String(e);
@@ -146,6 +149,7 @@ export function createKissflowServices(opts: {
     masters: { ...mastersReads(store), ...mastersWrites(store) },
     envelopes: { ...envelopeReads(store), ...envelopeWrites(store) },
     promotions: { ...promotionReads(store), ...promotionWrites(store) },
+    tradeActivities: { ...tradeActivityReads(store), ...tradeActivityWrites(store) },
     execution: { ...executionReads(store), ...executionWrites(store) },
     performance: performanceReads(store),
     claims: { ...claimReads(store), ...claimWrites(store) },

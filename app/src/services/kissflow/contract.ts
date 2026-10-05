@@ -8,8 +8,8 @@
 // config.setPolicy re-saves a configuration policy key with its own value; their activity rows are the real rows a run
 // adds. Everything else lives on records created by the run (configuration: a [TEST] legal entity, saved, edited,
 // retired and brought back, and a [TEST] notice in the outbox).
-import { authorityForPromotion } from "@/domain/engines";
-import type { Actor, Promotion, World } from "@/domain/types";
+import { authorityForPromotion, levelOfStage, stageAssignees, verifyApproval } from "@/domain/engines";
+import type { ActivityStageCode, Actor, Promotion, TradeActivity, World } from "@/domain/types";
 import { addDays } from "@/lib/time";
 import { FLOWS, type FlowKey } from "./flows";
 import { hydrate, noSeriesCache } from "./hydrate";
@@ -62,10 +62,44 @@ function planFor(c: Ctx, name: string, needAuthority: boolean) {
     const probe = { plannedSpend: q * 10, mechanicIds: ["mech-price-off"], partnerId: partner.id } as Pick<Promotion, "plannedSpend" | "mechanicIds" | "partnerId">;
     if ((authorityForPromotion(probe, w).authorityRequired === 1) === needAuthority) break;
   }
+  // The legacy storyline advances P1 to review: on the trade-activity graph the Review step runs only for a type that has it.
+  const type = w.activityTypes.find((t) => t.status === "active" && t.optionalSteps.includes("review"));
   return {
     name: `[TEST] ${name} ${c.stamp}`, brandId, partnerId: partner.id, envelopeId: env.id, ownerId: person(w, "trade"), start, end, seasonalWindowId: null, objective: "[TEST] kf:contract run",
-    successMetric: "[TEST]", lines: lines(qty)
+    successMetric: "[TEST]", lines: lines(qty), ...(type !== undefined ? { activity: { activityTypeId: type.id } } : {})
   };
+}
+
+/**
+ * The [TEST] trade activity's plan: the same envelope and brand as the promotion plan, a customer account that engages
+ * through the portal when there is one, an activity type that runs readiness and review, and principal co-funding
+ * below 100% (the principal step), so one activity walks every Phase 2 stage.
+ */
+function activityPlanFor(c: Ctx, name: string) {
+  const base = planFor(c, name, false);
+  const partner = c.w.retailPartners.find((r) => r.engagement === "portal" && r.legalEntityId !== undefined) ?? c.w.retailPartners.find((r) => r.id === base.partnerId);
+  const type = c.w.activityTypes.find((t) => t.status === "active" && t.optionalSteps.includes("readiness") && t.optionalSteps.includes("review")) ?? c.w.activityTypes.find((t) => t.status === "active");
+  return { ...base, partnerId: partner?.id ?? base.partnerId, activity: { activityTypeId: type?.id, cofundingPct: 60, principalReference: `[TEST]-REF-${c.stamp}`, supportingDocumentRef: "[TEST] plan.pdf" } };
+}
+
+const codeOf = async (c: Ctx, id: string): Promise<ActivityStageCode | undefined> => (await c.svc.tradeActivities.get(id))?.tradeActivity.stageCode;
+const isApproval = (code: ActivityStageCode | undefined) => code === "ACT.FUNDS" || code === "ACT.PRE" || (code !== undefined && levelOfStage(code) !== null);
+
+/** Approves a [TEST] activity until it leaves funds review, the pre-agreement and the levels; each time by someone who may. */
+async function approveThrough(c: Ctx, id: string): Promise<string[]> {
+  const done: string[] = [];
+  for (let guard = 0; guard < 12; guard++) {
+    const p = (await c.svc.tradeActivities.get(id)) as TradeActivity;
+    const code = p.tradeActivity.stageCode;
+    if (!isApproval(code)) return done;
+    const w = c.svc.debugWorld();
+    const people = stageAssignees(p, w).personIds;
+    const who = levelOfStage(code) !== null ? people.find((x) => verifyApproval(p, w, x).allowed) : people.find((x) => x !== p.ownerId);
+    if (who === undefined) throw new Error(`nobody may approve ${id} at ${code}`);
+    await c.svc.tradeActivities.approve(id, { byPersonId: who, note: "[TEST] approved by the contract run" });
+    done.push(code);
+  }
+  throw new Error(`${id} did not leave the approval steps`);
 }
 
 export const CONTRACT_STEPS: Step[] = [
@@ -119,6 +153,113 @@ export const CONTRACT_STEPS: Step[] = [
     await c.svc.promotions.submit(c.v.p3 as string, human(person(c.w, "trade")));
     await c.svc.promotions.reject(c.v.p3 as string, { byPersonId: person(c.w, "finance"), note: "[TEST] rejected by the contract run" });
   } },
+  // ── trade activities (rebase T2.3): A1 walks the Phase 2 graph; A2 is submitted and withdrawn; A3 stays a draft and is retired
+  { write: "tradeActivities.create", needs: [], async run(c) {
+    const owner = human(person(c.w, "trade"));
+    const a1 = await c.svc.tradeActivities.create(activityPlanFor(c, "Contract activity"), owner);
+    const a2 = await c.svc.tradeActivities.create(activityPlanFor(c, "Contract activity to withdraw"), owner);
+    const a3 = await c.svc.tradeActivities.create(activityPlanFor(c, "Contract draft to retire"), owner);
+    Object.assign(c.v, { a1: a1.id, a2: a2.id, a3: a3.id });
+    c.items.push({ flow: "promotion", key: a1.id }, { flow: "promotion", key: a2.id }, { flow: "promotion", key: a3.id });
+    return `${a1.id}, ${a2.id}, ${a3.id}`;
+  } },
+  { write: "tradeActivities.update", needs: ["a1"], async run(c) { await c.svc.tradeActivities.update(c.v.a1 as string, { objective: "[TEST] kf:contract run, edited" }, { byPersonId: person(c.w, "trade") }); } },
+  { write: "tradeActivities.submit", needs: ["a1"], async run(c) {
+    const p = await c.svc.tradeActivities.submit(c.v.a1 as string, { byPersonId: person(c.w, "trade") });
+    c.v.a1submitted = "1";
+    return `routed: ${p.tradeActivity.routing?.explanation || "no level runs"}; now at ${p.tradeActivity.stageCode}`;
+  } },
+  // P10 on the live graph: at the first approval step the header is read-only. The services refuse first (nothing
+  // sent); then the raw assignee route is tried and must answer 400 050313 naming the field, landing nothing.
+  { write: "tradeActivities.approve (P10 step permissions)", needs: ["a1submitted"], async run(c) {
+    const id = c.v.a1 as string;
+    let code = await codeOf(c, id);
+    if (code === "ACT.L1" || code === "ACT.L1_OD") {
+      // Level 1 co-authors the header: its approver of record approves, and the check runs at level 2 (Remarks only).
+      const at1 = (await c.svc.tradeActivities.get(id)) as TradeActivity;
+      const w = c.svc.debugWorld();
+      const approver = stageAssignees(at1, w).personIds.find((x) => verifyApproval(at1, w, x).allowed);
+      if (approver !== undefined) await c.svc.tradeActivities.approve(id, { byPersonId: approver, note: "[TEST] approved by the contract run" });
+      code = await codeOf(c, id);
+    }
+    if (!isApproval(code) || code === "ACT.L1" || code === "ACT.L1_OD") return `skipped: ${id} is at ${code ?? "?"}, where no read-only approval step can be tried`;
+    const p = (await c.svc.tradeActivities.get(id)) as TradeActivity;
+    const holder = stageAssignees(p, c.svc.debugWorld()).personIds[0] ?? person(c.w, "finance");
+    const refused = await c.svc.tradeActivities.update(id, { objective: "[TEST] P10" }, { byPersonId: holder }).then(() => false, () => true);
+    if (!refused) throw new Error(`the services let ${holder} edit the header at ${code}`);
+    const ids = c.svc.connection().hydrated.ids;
+    const itemId = ids.byBusinessId.promotion.get(id) as string;
+    const aiid = ids.activityInstance.get(itemId) as string;
+    const answer = await c.svc.connection().transport.api("POST", `/process/2/{acc}/${FLOWS.promotion.id}/${itemId}/${aiid}`, { Objective: "[TEST] P10 write outside the step's rights" }).then(() => "accepted", (e: unknown) => (e instanceof Error ? e.message : String(e)));
+    if (!/050313|PermissionDeniedToUpdate/.test(answer) || !/Objective/.test(answer)) throw new Error(`Kissflow did not refuse Objective at ${code}: ${answer}`);
+    return `refused at ${code}: ${answer.slice(0, 120)}`;
+  } },
+  { write: "tradeActivities.sendBack", needs: ["a1submitted"], async run(c) {
+    const id = c.v.a1 as string;
+    const p = (await c.svc.tradeActivities.get(id)) as TradeActivity;
+    const code = p.tradeActivity.stageCode;
+    if (!isApproval(code)) return `skipped: ${id} is at ${code}`;
+    const holder = stageAssignees(p, c.svc.debugWorld()).personIds.find((x) => x !== p.ownerId) ?? "";
+    await c.svc.tradeActivities.sendBack(id, { byPersonId: holder, note: "[TEST] sent back by the contract run", to: "ACT.REQ" });
+    await c.svc.tradeActivities.submit(id, { byPersonId: person(c.w, "trade") });
+    return `sent back from ${code} to Request and resubmitted`;
+  } },
+  { write: "tradeActivities.escalate", needs: ["a1submitted"], async run(c) {
+    const id = c.v.a1 as string;
+    for (let guard = 0; guard < 4 && ((await codeOf(c, id)) === "ACT.FUNDS" || (await codeOf(c, id)) === "ACT.PRE"); guard++) {
+      const p = (await c.svc.tradeActivities.get(id)) as TradeActivity;
+      await c.svc.tradeActivities.approve(id, { byPersonId: stageAssignees(p, c.svc.debugWorld()).personIds.find((x) => x !== p.ownerId) ?? "", note: "[TEST] approved by the contract run" });
+    }
+    const code = await codeOf(c, id);
+    if (code === undefined || levelOfStage(code) === null || levelOfStage(code)?.overdue === true) return `skipped: ${id} is not at a level (${code ?? "?"})`;
+    // The level was just entered: the Deadline Shepherd would wait for the deadline; an administrator escalates early.
+    const p = await c.svc.tradeActivities.escalate(id, { by: human(person(c.w, "admin")), early: true });
+    return `moved to ${p.tradeActivity.stageCode}`;
+  } },
+  { write: "tradeActivities.approve", needs: ["a1submitted"], async run(c) {
+    const passed = await approveThrough(c, c.v.a1 as string);
+    c.v.a1approved = "1";
+    return `approved ${passed.join(", ") || "nothing (no approval step ran)"}; now at ${(await codeOf(c, c.v.a1 as string)) ?? "?"}`;
+  } },
+  { write: "tradeActivities.principalDecide", needs: ["a1approved"], async run(c) {
+    const id = c.v.a1 as string;
+    const p = (await c.svc.tradeActivities.get(id)) as TradeActivity;
+    if (p.tradeActivity.stageCode !== "ACT.PRINCIPAL") return `skipped: the principal step does not run for ${id} (${p.tradeActivity.stageCode})`;
+    const contact = stageAssignees(p, c.svc.debugWorld()).personIds[0] ?? "";
+    // The return loop: disputed, resubmitted, the levels again, then approved.
+    await c.svc.tradeActivities.principalDecide(id, { byPersonId: contact, decision: "dispute", reason: "[TEST] returned by the contract run" });
+    await c.svc.tradeActivities.submit(id, { byPersonId: person(c.w, "trade") });
+    await approveThrough(c, id);
+    await c.svc.tradeActivities.principalDecide(id, { byPersonId: contact, decision: "approve" });
+    return `returned, resubmitted, approved; now at ${(await codeOf(c, id)) ?? "?"}`;
+  } },
+  { write: "tradeActivities.hold", needs: ["a1approved"], async run(c) {
+    if ((await codeOf(c, c.v.a1 as string)) !== "ACT.APPROVED") return `skipped: ${c.v.a1 as string} is not at Approved`;
+    await c.svc.tradeActivities.hold(c.v.a1 as string, { byPersonId: person(c.w, "trade"), reason: "[TEST] held by the contract run" });
+    c.v.a1held = "1";
+  } },
+  { write: "tradeActivities.resume", needs: ["a1held"], async run(c) { await c.svc.tradeActivities.resume(c.v.a1 as string, { byPersonId: person(c.w, "trade") }); } },
+  { write: "tradeActivities.confirm", needs: ["a1approved"], async run(c) {
+    if ((await codeOf(c, c.v.a1 as string)) !== "ACT.APPROVED") return `skipped: ${c.v.a1 as string} is not at Approved`;
+    const p = await c.svc.tradeActivities.confirm(c.v.a1 as string, { byPersonId: person(c.w, "trade") });
+    return `agreement issued; now at ${p.tradeActivity.stageCode}`;
+  } },
+  { write: "tradeActivities.accept", needs: ["a1approved"], async run(c) {
+    const p = (await c.svc.tradeActivities.get(c.v.a1 as string)) as TradeActivity;
+    if (p.tradeActivity.stageCode !== "ACT.ACCEPT") return `skipped: customer acceptance does not run for ${p.id} (${p.tradeActivity.stageCode})`;
+    const contact = stageAssignees(p, c.svc.debugWorld()).personIds[0] ?? "";
+    return `now at ${(await c.svc.tradeActivities.accept(p.id, { byPersonId: contact })).tradeActivity.stageCode}`;
+  } },
+  { write: "tradeActivities.confirmReady", needs: ["a1approved"], async run(c) {
+    const p = (await c.svc.tradeActivities.get(c.v.a1 as string)) as TradeActivity;
+    if (p.tradeActivity.stageCode !== "ACT.READY") return `skipped: readiness does not run for ${p.id} (${p.tradeActivity.stageCode})`;
+    return `now at ${(await c.svc.tradeActivities.confirmReady(p.id, { byPersonId: p.ownerId })).tradeActivity.stageCode}`;
+  } },
+  { write: "tradeActivities.withdraw", needs: ["a2"], async run(c) {
+    await c.svc.tradeActivities.submit(c.v.a2 as string, { byPersonId: person(c.w, "trade") });
+    await c.svc.tradeActivities.withdraw(c.v.a2 as string, { byPersonId: person(c.w, "trade"), note: "[TEST] withdrawn by the contract run" });
+  } },
+  { write: "tradeActivities.retire", needs: ["a3"], async run(c) { await c.svc.tradeActivities.retire(c.v.a3 as string, { byPersonId: person(c.w, "trade"), note: "[TEST] retired by the contract run" }); } },
   // ── execution on P1
   { write: "execution.generateTerms", needs: ["approved"], async run(c) { c.v.tt = (await c.svc.execution.generateTerms(c.v.p1 as string, human(person(c.w, "trade")))).id; } },
   { write: "execution.sendTerms", needs: ["tt"], async run(c) { await c.svc.execution.sendTerms(c.v.tt as string, human(person(c.w, "trade"))); } },
@@ -327,15 +468,16 @@ export async function runContract(transport: KfTransport, opts: { offsetMs: numb
         if (status === "draft") rejected.push(`${FLOWS[it.flow].name} ${it.key}: left as a [TEST] draft (Kissflow ends a draft only by deleting it)`);
         continue;
       }
-      await transport.api("POST", `/process/2/{acc}/${FLOWS[it.flow].id}/${itemId}/${open}/reject`, { Note: "[TEST] kf:contract clean-up" });
-      rejected.push(`${FLOWS[it.flow].name} ${it.key}`);
+      const how = it.flow === "promotion" ? await endActivity(transport, itemId, open) : null;
+      if (how === null) await transport.api("POST", `/process/2/{acc}/${FLOWS[it.flow].id}/${itemId}/${open}/reject`, { Note: "[TEST] kf:contract clean-up" });
+      rejected.push(`${FLOWS[it.flow].name} ${it.key}${how === null ? "" : ` (${how})`}`);
     } catch (e) {
       rejected.push(`${FLOWS[it.flow].name} ${it.key}: not rejected (${e instanceof Error ? e.message : String(e)})`);
     }
   }
   // The app's own read must not see the run.
   const fresh = await hydrate(transport, { offsetMs: opts.offsetMs, cache: noSeriesCache });
-  const ours = new Set([c.v.p1, c.v.p2, c.v.p3, c.v.claim, c.v.pack, c.v.er, c.v.dsp, c.v.sc].filter((x): x is string => x !== undefined));
+  const ours = new Set([c.v.p1, c.v.p2, c.v.p3, c.v.a1, c.v.a2, c.v.a3, c.v.claim, c.v.pack, c.v.er, c.v.dsp, c.v.sc].filter((x): x is string => x !== undefined));
   const leaked = [
     ...fresh.world.promotions.filter((p) => ours.has(p.id)).map((p) => p.id),
     ...fresh.world.claims.filter((x) => ours.has(x.id)).map((x) => x.id),
@@ -348,6 +490,43 @@ export async function runContract(transport: KfTransport, opts: { offsetMs: numb
     ...fresh.world.notificationLog.filter((x) => x.subject.includes("[TEST]")).map((x) => x.id)
   ];
   return { results, rejected, calls, leakedIntoWorld: leaked };
+}
+
+/**
+ * Ends an open [TEST] trade activity, never deleting it (P7: Reject is shown only at Cancelled). Before approval the
+ * initiator withdraws it; after approval the cancellation branch runs: the flag, the approver and the final actor are
+ * written where the step allows (the creator stands in for them, as in the one-account demo), the item is submitted
+ * through the cancellation approval to Cancelled and rejected there with the note. Returns how it ended, or null when the
+ * item is not on the trade-activity graph (a plain reject then).
+ */
+async function endActivity(transport: KfTransport, itemId: string, aiid: string): Promise<string | null> {
+  const P = FLOWS.promotion.id;
+  const read = async (via: string) => (await transport.api("GET", `/process/2/{acc}/${P}/${itemId}/${via}?_response_type=full`)) as Record<string, unknown> & { _current_step?: string; _current_context?: Array<{ _context_activity_instance_id?: string; _context_current_step?: string }> };
+  const item = await read(aiid);
+  if (item.Stage_Code === undefined && item.Activity_Type === undefined) return null;
+  const step = item._current_context?.[0]?._context_current_step ?? item._current_step ?? "";
+  try {
+    await transport.api("POST", `/process/2/{acc}/${P}/${itemId}/withdraw`, { Note: "[TEST] kf:contract clean-up" });
+    return `withdrawn at ${step}`;
+  } catch {
+    // Withdraw is hidden from Approved on: the cancellation branch.
+  }
+  const creator = (item._created_by as { _id?: string } | undefined)?._id;
+  if (creator === undefined) throw new Error("the item names no creator to stand in for the cancellation approver");
+  await transport.api("POST", `/process/2/{acc}/${P}/${itemId}/${aiid}`, { Activity_Cancelled: "Yes", Cancellation_Reason: "[TEST] kf:contract clean-up", Agreement_Issued: "Yes", Cancel_Approver: [{ _id: creator }], Cancel_Final_Actor: { _id: creator } });
+  let via = aiid;
+  for (let guard = 0; guard < 4; guard++) {
+    const now = await read(via);
+    const ctx = now._current_context?.[0];
+    if (ctx?._context_activity_instance_id === undefined) break;
+    via = ctx._context_activity_instance_id;
+    if (ctx._context_current_step === "Cancelled") {
+      await transport.api("POST", `/process/2/{acc}/${P}/${itemId}/${via}/reject`, { Note: "[TEST] kf:contract clean-up" });
+      return `cancelled from ${step} and rejected at Cancelled`;
+    }
+    await transport.api("POST", `/process/2/{acc}/${P}/${itemId}/${via}/submit`, {});
+  }
+  throw new Error(`the cancellation branch did not reach Cancelled from ${step}`);
 }
 
 /** Every services write the run covers (the promotions.advance step appears twice: into execution, and to closed). */

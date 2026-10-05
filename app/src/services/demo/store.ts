@@ -3,6 +3,7 @@
 // saved state), and shiftWorld re-dates a saved snapshot onto today's calendar on load. Only the collections a
 // write has touched are saved (the "dirty" set) and laid over a fresh seed on load, so the snapshot stays small
 // and the large static series (sell-out, ERP invoices) are never saved.
+import { syncLegacyStage } from "@/domain/engines";
 import { COLLECTION_KEYS, type CollectionKey, type World } from "@/domain/types";
 import type { KeyValueStore } from "@/lib/storage";
 import { toDubaiIso } from "@/lib/time";
@@ -13,6 +14,15 @@ import { buildSeedWorld } from "@/seed/world";
 import { ServiceError, type ServicesListener, type Unsubscribe } from "../contracts";
 
 export const SNAPSHOT_KEY = "pg.demo.snapshot";
+
+/**
+ * After every write that touched promotions, on both stores: a legacy write that moved a trade activity's legacy stage
+ * or status (submit, the funds and authority steps, send-back, reject, advance, terms acceptance, an agent's undo) also
+ * moves its stage code, so the Kissflow writer walks the native graph to the matching step (engines/activityFlow.ts).
+ */
+export function keepStagesInStep(w: World, nowIso: string): void {
+  for (const p of w.promotions) syncLegacyStage(p, nowIso);
+}
 const KNOWN = new Set<string>(COLLECTION_KEYS);
 
 interface Snapshot {
@@ -101,6 +111,7 @@ export function createDemoStore(opts: { storage: KeyValueStore; offsetMs: number
       const backup = touched.map((k) => [k, structuredClone(world[k])] as const);
       try {
         const result = fn(world);
+        if (touched.includes("promotions")) keepStagesInStep(world, toDubaiIso(opts.now()));
         const broken = integrityErrors(world);
         if (broken.length > 0) throw new ServiceError("invalid_input", `This change was not saved: ${broken[0]}.`);
         touched.forEach((k) => dirty.add(k));

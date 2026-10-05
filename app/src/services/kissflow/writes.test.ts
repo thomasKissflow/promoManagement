@@ -41,7 +41,7 @@ describe("Kissflow writes: dates", () => {
     const start = shiftIso(T("2027-03-10"), offset), end = shiftIso(T("2027-03-20"), offset);
     const p = await svc.promotions.createDraft({ name: "Eid Juice Stack", brandId: "br-halden-chill", partnerId: "rp-dunefresh", envelopeId: "env-hal-fy27h1", ownerId: "ps-omar", start, end, seasonalWindowId: null, objective: "Eid baskets", successMetric: "Incremental cases", lines: [{ mechanicId: "mech-price-off", skuId: "sku-hc-or15", storeId: null, plannedQty: 5_000, unitRate: 7, targetQty: null, note: null }] }, rania);
     expect(p.start).toBe(T("2027-03-13"));
-    expect(fake.item("promotion", p.id)).toMatchObject({ Start_Date: "2027-03-10", End_Date: "2027-03-20", _current_step: "Proposal" });
+    expect(fake.item("promotion", p.id)).toMatchObject({ Start_Date: "2027-03-10", End_Date: "2027-03-20", _current_step: "Request" });
     const log = fake.rows("activityLog").at(-1);
     expect(log?.Occurred_At).toBe("2026-09-24T05:00:00Z");
     await svc.promotions.setHold(p.id, { hold: true, reason: "Above the hold share.", by: { kind: "agent", agent: "budget_guardian" } });
@@ -52,35 +52,44 @@ describe("Kissflow writes: dates", () => {
 });
 
 describe("Kissflow writes: process walks", () => {
-  it("walks Act 7 through both agreement arms, Build, Funds and the conditional Authority step, one submit per step", async () => {
+  // Rebase T2.3: PG Promotion is PG Trade Activity on the T2.1 graph. The legacy writes still work on it: their stage code
+  // follows the legacy stage (activityFlow.syncLegacyStage) and the writer walks the native steps to it.
+  it("walks Act 7's legacy path on the trade-activity graph: Request, Funds review, the level the Lean routing names, Approved", async () => {
     const { svc, fake } = setup({ d22Applied: true });
     const from = fake.calls.length;
-    await svc.promotions.updateDraft("PRM-2027-0007", { partnerCommitment: "14 gondola ends", agreeProposal: true }, rania);
-    expect(fake.item("promotion", "PRM-2027-0007")).toMatchObject({ _current_step: "Build", Principal_Agreed_On: "2026-09-24", Retail_Partner_Agreed_On: "2026-09-24", Agreed_Slots: "14 gondola ends" });
+    // The legacy three-party agreement lives in the optional principal pre-agreement step now: at Request it waits.
+    const r = await svc.promotions.updateDraft("PRM-2027-0007", { partnerCommitment: "14 gondola ends", agreeProposal: true }, rania);
+    expect(r.stage).toBe("budget");
+    expect(fake.item("promotion", "PRM-2027-0007")).toMatchObject({ _status: "Draft", _current_step: "Request" });
+    expect(fake.item("promotion", "PRM-2027-0007")?.Principal_Agreed_On).toBeUndefined();
     await svc.promotions.submit("PRM-2027-0007", rania);
+    expect(fake.item("promotion", "PRM-2027-0007")).toMatchObject({ _current_step: "Funds review", Funds_Review_Required: "Yes", Stage_Code: "ACT.FUNDS", Level_4_Approver: [{ _id: "UsFakeApiUser" }] });
     await svc.promotions.approveFunds("PRM-2027-0007", { byPersonId: "ps-arjun", note: "Within envelope after reallocation", next: "authority" });
-    expect(fake.item("promotion", "PRM-2027-0007")).toMatchObject({ _current_step: "Authority Approval", Authority_Required: 1, Funds_Decision_Note: "Within envelope after reallocation" });
+    expect(fake.item("promotion", "PRM-2027-0007")).toMatchObject({ _current_step: "Approval level 4", Funds_Decision_Note: "Within envelope after reallocation" });
     await svc.promotions.approveAuthority("PRM-2027-0007", { byPersonId: "ps-tariq", note: "Approve with note" });
-    expect(steps(fake, from)).toEqual(["submit", "submit", "submit", "submit", "submit", "submit"]);
-    expect(fake.item("promotion", "PRM-2027-0007")).toMatchObject({ _current_step: "Publish Terms", Authority_Decision_Note: "Approve with note", Authority_Approved_On: "2026-09-24" });
+    // Request, Funds review, Approval level 4, the principal's step (the legacy path has no principal decision, so the return is skipped).
+    expect(steps(fake, from)).toEqual(["submit", "submit", "submit", "submit"]);
+    expect(fake.item("promotion", "PRM-2027-0007")).toMatchObject({ _current_step: "Approved" });
     // The world a fresh read builds from Kissflow agrees with the screen's.
     const reread = await hydrate(fake, { offsetMs: 0, cache: noSeriesCache });
     const local = svc.debugWorld().promotions.find((p) => p.id === "PRM-2027-0007");
-    expect(reread.world.promotions.find((p) => p.id === "PRM-2027-0007")).toMatchObject({ stage: local?.stage, status: local?.status, partnerCommitment: "14 gondola ends", proposalAgreedAt: T("2026-09-24"), plannedSpend: local?.plannedSpend });
+    expect(reread.world.promotions.find((p) => p.id === "PRM-2027-0007")).toMatchObject({ stage: local?.stage, status: local?.status, plannedSpend: local?.plannedSpend, tradeActivity: { stageCode: "ACT.APPROVED", levels: local?.tradeActivity?.levels.map((l) => ({ approverIds: l.approverIds })) } });
     expect(reread.integrity).toEqual([]);
   });
 
-  it("lets Kissflow skip the Authority step when the matrix needs none, rejects with the note, and sends back to Build", async () => {
+  it("walks a legacy funds approval through the levels to Approved, withdraws a legacy reject (Reject is hidden on business steps), and sends back to Request", async () => {
     const { svc, fake } = setup({ d22Applied: true });
     await svc.promotions.approveFunds("PRM-2026-0163", { byPersonId: "ps-arjun", next: "none" });
-    expect(fake.item("promotion", "PRM-2026-0163")).toMatchObject({ _current_step: "Publish Terms" });
+    expect(fake.item("promotion", "PRM-2026-0163")).toMatchObject({ _current_step: "Approved" });
+    const from = fake.calls.length;
     await svc.promotions.reject("PRM-2026-0166", { byPersonId: "ps-tariq", note: "Overlaps the Ramadan plan" });
-    expect(fake.item("promotion", "PRM-2026-0166")).toMatchObject({ _status: "Rejected", Authority_Decision_Note: "Overlaps the Ramadan plan" });
+    expect(steps(fake, from)).toEqual(["withdraw"]);
+    expect(fake.item("promotion", "PRM-2026-0166")).toMatchObject({ _status: "Withdrawn", _note: [{ Note: "Overlaps the Ramadan plan", Type: "withdraw" }] });
     await svc.promotions.sendBack("PRM-2026-0170", { byPersonId: "ps-arjun", note: "Trim the flyer" });
-    expect(fake.item("promotion", "PRM-2026-0170")).toMatchObject({ _current_step: "Build", Funds_Decision_Note: "Trim the flyer" });
+    expect(fake.item("promotion", "PRM-2026-0170")).toMatchObject({ _current_step: "Request", Funds_Decision_Note: "Trim the flyer" });
     const reread = await hydrate(fake, { offsetMs: 0, cache: noSeriesCache });
-    expect(reread.world.promotions.filter((p) => ["PRM-2026-0163", "PRM-2026-0166", "PRM-2026-0170"].includes(p.id)).map((p) => [p.id, p.stage, p.status])).toEqual([
-      ["PRM-2026-0163", "publish", "approved"], ["PRM-2026-0166", "approve", "rejected"], ["PRM-2026-0170", "build", "sent_back"]
+    expect(reread.world.promotions.filter((p) => ["PRM-2026-0163", "PRM-2026-0166", "PRM-2026-0170"].includes(p.id)).map((p) => [p.id, p.stage, p.status, p.tradeActivity?.stageCode])).toEqual([
+      ["PRM-2026-0163", "publish", "approved", "ACT.APPROVED"], ["PRM-2026-0166", "approve", "rejected", "ACT.CANCELLED"], ["PRM-2026-0170", "build", "sent_back", "ACT.REQ"]
     ]);
   });
 
@@ -108,9 +117,9 @@ describe("Kissflow writes: the live contract run of 25 Sep", () => {
     await svc.promotions.sendBack("PRM-2026-0170", { byPersonId: "ps-arjun", note: "Trim the flyer" });
     await svc.promotions.submit("PRM-2026-0170", rania);
     const itemId = fake.idMap().byBusinessId.promotion.get("PRM-2026-0170") as string;
-    // Through the Funds Approval instance the item was at, now finished: the instance's own status, the item's real step.
-    expect(await fake.api("GET", `/process/2/{acc}/PG_Promotion_A00/${itemId}/${funds}?_response_type=full`)).toMatchObject({ _status: "Completed", _current_step: "Funds Approval" });
-    expect(fake.item("promotion", "PRM-2026-0170")).toMatchObject({ _status: "InProgress", _current_step: "Funds Approval" });
+    // Through the Funds review instance the item was at, now finished: the instance's own status, the item's real step.
+    expect(await fake.api("GET", `/process/2/{acc}/PG_Promotion_A00/${itemId}/${funds}?_response_type=full`)).toMatchObject({ _status: "Completed", _current_step: "Funds review" });
+    expect(fake.item("promotion", "PRM-2026-0170")).toMatchObject({ _status: "InProgress", _current_step: "Funds review" });
   });
 
   it("promotions.sendBack: sends back through the step's send-back path ({ Note, _id }); a step name answers 500, as live", async () => {
@@ -121,25 +130,30 @@ describe("Kissflow writes: the live contract run of 25 Sep", () => {
     expect(calls).toContain("GET sendback/path");
     const sent = fake.calls.slice(from).find((c) => c.method === "POST" && c.path.endsWith("/sendback"));
     expect(sent?.body).toMatchObject({ Note: "Trim the flyer", _id: expect.stringMatching(/^Ai/) });
-    expect(fake.item("promotion", "PRM-2026-0170")).toMatchObject({ _status: "InProgress", _current_step: "Build", _note: [{ Note: "Trim the flyer", Type: "sendback" }] });
+    expect(fake.item("promotion", "PRM-2026-0170")).toMatchObject({ _status: "InProgress", _current_step: "Request", _note: [{ Note: "Trim the flyer", Type: "sendback" }] });
     // The body the first live run sent: the simulated Kissflow answers it as the tenant did.
     const itemId = fake.idMap().byBusinessId.promotion.get("PRM-2026-0163") as string;
     const aiid = fake.idMap().activityInstance.get(itemId) as string;
-    await expect(fake.api("POST", `/process/2/{acc}/PG_Promotion_A00/${itemId}/${aiid}/sendback`, { Comment: "x", Step: "Build" })).rejects.toThrow(/500 process processError/);
-    // Resubmitting walks Build again, back to Funds Approval.
+    await expect(fake.api("POST", `/process/2/{acc}/PG_Promotion_A00/${itemId}/${aiid}/sendback`, { Comment: "x", Step: "Request" })).rejects.toThrow(/500 process processError/);
+    // Resubmitting walks Request again, back to Funds review.
     await svc.promotions.submit("PRM-2026-0170", rania);
-    expect(fake.item("promotion", "PRM-2026-0170")).toMatchObject({ _current_step: "Funds Approval" });
+    expect(fake.item("promotion", "PRM-2026-0170")).toMatchObject({ _current_step: "Funds review" });
   });
 
-  it("promotions.reject: a fresh draft is walked Proposal → both arms → Build → Funds Approval in one submit, then rejected with its { Note }", async () => {
+  it("promotions.reject on the trade-activity graph: a fresh draft is submitted to Funds review in one submit, then withdrawn with its { Note } (Reject is hidden there, P7)", async () => {
     const { svc, fake } = setup({ d22Applied: true });
     const p = await svc.promotions.createDraft(eid, rania);
     const from = fake.calls.length;
     await svc.promotions.submit(p.id, rania);
-    expect(steps(fake, from)).toEqual(["submit", "submit", "submit", "submit"]);
-    expect(fake.item("promotion", p.id)).toMatchObject({ _status: "InProgress", _current_step: "Funds Approval" });
+    expect(steps(fake, from)).toEqual(["submit"]);
+    expect(fake.item("promotion", p.id)).toMatchObject({ _status: "InProgress", _current_step: "Funds review" });
+    const itemId = fake.idMap().byBusinessId.promotion.get(p.id) as string;
+    const aiid = fake.idMap().activityInstance.get(itemId) as string;
+    await expect(fake.api("POST", `/process/2/{acc}/PG_Promotion_A00/${itemId}/${aiid}/reject`, { Note: "x" })).rejects.toThrow(/400 KISSFLOW_ERROR_050312 .*restricted at this step/);
     await svc.promotions.reject(p.id, { byPersonId: "ps-arjun", note: "Outside the Eid window" });
-    expect(fake.item("promotion", p.id)).toMatchObject({ _status: "Rejected", _note: [{ Note: "Outside the Eid window", Type: "reject" }] });
+    expect(fake.item("promotion", p.id)).toMatchObject({ _status: "Withdrawn", _note: [{ Note: "Outside the Eid window", Type: "withdraw" }] });
+    const reread = await hydrate(fake, { offsetMs: 0, cache: noSeriesCache });
+    expect(reread.world.promotions.find((x) => x.id === p.id)).toMatchObject({ status: "rejected", tradeActivity: { stageCode: "ACT.CANCELLED" } });
   });
 
   it("disputes.resolve / a write-off: the claim is walked through the conditional Write-off Approval step to Closed", async () => {
@@ -164,19 +178,20 @@ describe("Kissflow writes: the live contract run of 25 Sep", () => {
     expect(fake.item("claimPack", pack.id)).toMatchObject({ _status: "Completed" });
   });
 
-  it("agents.undo of a discarded draft: Kissflow refuses to reject a draft, so it is submitted and withdrawn, never deleted", async () => {
+  it("agents.undo of a discarded draft: Kissflow cannot reject or withdraw a never-submitted draft, so it is re-titled [RETIRED] where it stands, never deleted", async () => {
     const { svc, fake } = setup({ d22Applied: true });
     const itemId = fake.idMap().byBusinessId.promotion.get("PRM-2027-0007") as string;
     const aiid = fake.idMap().activityInstance.get(itemId) as string;
-    expect(fake.item("promotion", "PRM-2027-0007")).toMatchObject({ _status: "Draft", _current_step: "Proposal" });
+    expect(fake.item("promotion", "PRM-2027-0007")).toMatchObject({ _status: "Draft", _current_step: "Request" });
     await expect(fake.api("POST", `/process/2/{acc}/PG_Promotion_A00/${itemId}/${aiid}/reject`, { Note: "x" })).rejects.toThrow(/400 KISSFLOW_ERROR_050202 .*permission to submit this item anymore/);
     const from = fake.calls.length;
     await svc.agents.undo("AR-NCP-PRM-2026-0142", { byPersonId: "ps-rania" });
-    expect(steps(fake, from)).toEqual(["submit", "withdraw"]);
+    // Submitting it would walk an unrouted draft past every level to Approved, where Withdraw is hidden: it stays a draft.
+    expect(steps(fake, from)).toEqual([]);
     expect(fake.calls.slice(from).some((c) => (c.method as string) === "DELETE")).toBe(false);
-    expect(fake.item("promotion", "PRM-2027-0007")).toMatchObject({ _status: "Withdrawn", _note: [{ Note: "Withdrawn: the draft was discarded.", Type: "withdraw" }] });
+    expect(fake.item("promotion", "PRM-2027-0007")).toMatchObject({ _status: "Draft", _current_step: "Request", Promotion_Title: "[RETIRED] Ramadan Hydration 2027" });
     const reread = await hydrate(fake, { offsetMs: 0, cache: noSeriesCache });
-    expect(reread.world.promotions.find((p) => p.id === "PRM-2027-0007")?.status).toBe("withdrawn");
+    expect(reread.world.promotions.find((p) => p.id === "PRM-2027-0007")).toMatchObject({ name: "Ramadan Hydration 2027", status: "withdrawn", tradeActivity: { stageCode: "ACT.CANCELLED" } });
   });
 });
 

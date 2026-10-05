@@ -1,6 +1,7 @@
 // Demo writes for envelopes and promotions. Rules that need maths (authority routing, envelope headroom) are
 // decided by the 2C engines and passed in; these writes only enforce state transitions and plain data rules.
-import type { Actor, ApprovalEntry, Promotion, PromotionLine, PromotionStage, World } from "@/domain/types";
+import { buildTradeActivity, buildTradeLine, envelopeWithPlan, routeActivity, stageAfter, withLineTotals, withRouting, enterStage } from "@/domain/engines";
+import type { Actor, ApprovalEntry, Promotion, PromotionLine, PromotionStage, TradeActivity, World } from "@/domain/types";
 import { formatAed } from "@/lib/format";
 import type { DraftInput, EnvelopesApi, LineInput, PromotionsApi } from "../contracts";
 import { copyOf, human, invalid, log, must, mustIso, nextNumber, refuse } from "./support";
@@ -12,7 +13,7 @@ const AFTER_APPROVAL: PromotionStage[] = ["publish", "readiness", "execute", "cl
  * Lines are replaced wholesale. Each is built from the LineInput fields only, so an id, promotionId or stale
  * plannedSpend a caller passes (e.g. a line read back from lines()) never survives; ids restart at L1.
  */
-function buildLines(promotionId: string, lines: LineInput[]): PromotionLine[] {
+export function buildLines(promotionId: string, lines: LineInput[]): PromotionLine[] {
   if (lines.length === 0) invalid("A promotion needs at least one line.");
   return lines.map((l, i) => {
     if (!(l.plannedQty >= 0) || !(l.unitRate >= 0)) invalid("Line quantities and rates must be zero or more.");
@@ -21,14 +22,62 @@ function buildLines(promotionId: string, lines: LineInput[]): PromotionLine[] {
   });
 }
 
-function applyLines(w: World, p: Promotion, lines: PromotionLine[]): void {
-  w.promotionLines = [...w.promotionLines.filter((l) => l.promotionId !== p.id), ...lines];
-  p.plannedSpend = lines.reduce((a, l) => a + l.plannedSpend, 0);
-  p.mechanicIds = [...new Set(lines.map((l) => l.mechanicId))];
+export function applyLines(w: World, p: Promotion, lines: PromotionLine[]): void {
+  // A trade activity's lines carry the PG Activity Line fields (brand, lump-sum or quantity, tax), and its header the tax totals.
+  const entityId = p.tradeActivity?.legalEntityId ?? w.retailPartners.find((r) => r.id === p.partnerId)?.legalEntityId ?? w.legalEntities[0]?.id ?? "";
+  const built = p.tradeActivity === undefined ? lines : lines.map((l) => ({ ...l, tradeLine: buildTradeLine(l, p, w, entityId) }));
+  w.promotionLines = [...w.promotionLines.filter((l) => l.promotionId !== p.id), ...built];
+  p.plannedSpend = built.reduce((a, l) => a + l.plannedSpend, 0);
+  p.mechanicIds = [...new Set(built.map((l) => l.mechanicId))];
+  if (p.tradeActivity !== undefined) p.tradeActivity = withLineTotals(p.tradeActivity, p.plannedSpend, built);
+}
+
+/** Envelope use after this plan (%), the routing input the approval rules read (Funds review at 90% under Governed). */
+export function utilisationPct(w: World, p: Promotion): number | null {
+  try {
+    return envelopeWithPlan(p, w.supportEnvelopes, w).utilisationWithPreview * 100;
+  } catch {
+    return null;
+  }
+}
+
+/** A new draft: the legacy promotion and, since the rebase, its trade-activity fields at ACT.REQ (shared with tradeActivities.create). */
+export function createDraftIn(w: World, input: DraftInput, now: string): TradeActivity {
+  const brand = must(w.brands.find((b) => b.id === input.brandId), `Brand ${input.brandId}`);
+  must(w.retailPartners.find((r) => r.id === input.partnerId), `Retail partner ${input.partnerId}`);
+  mustIso(input.start, "start date");
+  mustIso(input.end, "end date");
+  if (input.end < input.start) invalid("The window ends before it starts.");
+  checkEnvelope(w, input.envelopeId, brand.id, input.start, input.end);
+  const o = input.activity ?? {};
+  if (o.cofundingPct !== undefined && o.cofundingPct !== null && !(o.cofundingPct >= 0 && o.cofundingPct <= 100)) invalid("Co-funding is a share between 0 and 100.");
+  if (o.activityTypeId !== undefined) {
+    const t = must(w.activityTypes.find((x) => x.id === o.activityTypeId), `Activity type ${o.activityTypeId}`);
+    if (t.status !== "active") invalid(`The activity type ${t.name} is retired.`);
+  }
+  const id = nextNumber(w.promotions.map((p) => p.id), `PRM-${input.start.slice(0, 4)}-`);
+  const p: Promotion = {
+    id, name: input.name, principalId: brand.principalId, brandId: brand.id, partnerId: input.partnerId, envelopeId: input.envelopeId, ownerId: input.ownerId,
+    seasonalWindowId: input.seasonalWindowId, start: input.start, end: input.end, stage: "proposal", status: "draft", origin: input.origin ?? "manual",
+    sourceRecommendationId: input.sourceRecommendationId ?? null, objective: input.objective, successMetric: input.successMetric, partnerCommitment: null,
+    proposalAgreedAt: null, storeIds: input.storeIds ?? w.stores.filter((st) => st.partnerId === input.partnerId).map((st) => st.id), mechanicIds: [],
+    plannedSpend: 0, requestedSpend: null, submittedAt: null, approvals: [], revision: 0, createdAt: now
+  };
+  w.promotions.push(p);
+  const lines = buildLines(id, input.lines);
+  const entityId = o.legalEntityId ?? w.retailPartners.find((r) => r.id === p.partnerId)?.legalEntityId ?? w.legalEntities[0]?.id ?? "";
+  const withLines = lines.map((l) => ({ ...l, tradeLine: buildTradeLine(l, p, w, entityId) }));
+  try {
+    p.tradeActivity = buildTradeActivity(p, withLines, w, o, now);
+  } catch (e) {
+    invalid(e instanceof Error ? e.message : String(e));
+  }
+  applyLines(w, p, lines);
+  return p as TradeActivity;
 }
 
 /** BR1: an approved envelope must cover the brand and the whole window. */
-function checkEnvelope(w: World, envelopeId: string, brandId: string, start: string, end: string): void {
+export function checkEnvelope(w: World, envelopeId: string, brandId: string, start: string, end: string): void {
   const env = must(w.supportEnvelopes.find((e) => e.id === envelopeId), `Envelope ${envelopeId}`);
   if (env.status !== "approved" || !env.brandIds.includes(brandId) || start < env.periodStart || end > env.periodEnd) invalid(`${env.name} does not cover this brand and window.`);
 }
@@ -99,25 +148,10 @@ export function promotionWrites(s: WriteStore): Omit<PromotionsApi, "list" | "ge
   return {
     createDraft: async (input: DraftInput, by: Actor) =>
       s.write(["promotions", "promotionLines"], (w) => {
-        const brand = must(w.brands.find((b) => b.id === input.brandId), `Brand ${input.brandId}`);
-        must(w.retailPartners.find((r) => r.id === input.partnerId), `Retail partner ${input.partnerId}`);
-        mustIso(input.start, "start date");
-        mustIso(input.end, "end date");
-        if (input.end < input.start) invalid("The window ends before it starts.");
-        checkEnvelope(w, input.envelopeId, brand.id, input.start, input.end);
-        const id = nextNumber(w.promotions.map((p) => p.id), `PRM-${input.start.slice(0, 4)}-`);
         const now = s.nowIso();
-        const p: Promotion = {
-          id, name: input.name, principalId: brand.principalId, brandId: brand.id, partnerId: input.partnerId, envelopeId: input.envelopeId, ownerId: input.ownerId,
-          seasonalWindowId: input.seasonalWindowId, start: input.start, end: input.end, stage: "proposal", status: "draft", origin: input.origin ?? "manual",
-          sourceRecommendationId: input.sourceRecommendationId ?? null, objective: input.objective, successMetric: input.successMetric, partnerCommitment: null,
-          proposalAgreedAt: null, storeIds: input.storeIds ?? w.stores.filter((st) => st.partnerId === input.partnerId).map((st) => st.id), mechanicIds: [],
-          plannedSpend: 0, requestedSpend: null, submittedAt: null, approvals: [], revision: 0, createdAt: now
-        };
-        w.promotions.push(p);
-        applyLines(w, p, buildLines(id, input.lines));
-        log(w, now, by, "promotion.created", { kind: "promotion", id }, `Created ${p.name} at ${formatAed(p.plannedSpend)}`);
-        return copyOf(p);
+        const p = createDraftIn(w, input, now);
+        log(w, now, by, "promotion.created", { kind: "promotion", id: p.id }, `Created ${p.name} at ${formatAed(p.plannedSpend)}`);
+        return copyOf(p as Promotion);
       }),
     updateDraft: async (id, patch, by) =>
       s.write(["promotions", "promotionLines"], (w) => {
@@ -145,12 +179,41 @@ export function promotionWrites(s: WriteStore): Omit<PromotionsApi, "list" | "ge
         if (p.status !== "draft" && p.status !== "sent_back") refuse(`${p.name} has already been submitted.`);
         if (p.hold) refuse(`${p.name} is held by the Budget Guardian: ${p.hold.reason} Release the hold before submitting.`);
         if (!(p.plannedSpend > 0)) invalid("Add at least one line with spend before submitting.");
+        const now = s.nowIso();
+        if (p.tradeActivity !== undefined) {
+          // A trade activity routes at submit (the approver fields and Routing_JSON). This legacy path routes it under
+          // the Lean preset, which is the legacy process (funds review always, then the amount tier), so the legacy
+          // funds and authority steps keep their meaning; the rebuilt screens submit through tradeActivities.submit
+          // under the active preset. After a principal return the graph runs the full chain again from level 1.
+          const ta = p as TradeActivity;
+          const code = ta.tradeActivity.stageCode;
+          if (code !== "ACT.REQ" && code !== "ACT.UPLOAD" && code !== "ACT.PRINCIPAL_RET") refuse(`${p.name} has already been submitted.`);
+          const trigger = code === "ACT.PRINCIPAL_RET" ? "principal_return" : p.status === "sent_back" ? "resubmit" : "submit";
+          const outcome = routeActivity(ta, w, now, { trigger, utilisationPct: utilisationPct(w, p), preset: "lean" });
+          if (outcome.blocked) refuse(`${p.name} cannot be routed: ${outcome.blockReasons.join(" ")}`);
+          ta.tradeActivity = withRouting(ta.tradeActivity, outcome);
+          if (trigger === "principal_return") {
+            const routing = ta.tradeActivity.routing;
+            if (routing !== null) routing.principalStep = true;
+            if (p.status === "sent_back") p.revision += 1;
+            p.requestedSpend = p.requestedSpend ?? p.plannedSpend;
+            p.submittedAt = now;
+            enterStage(ta, stageAfter(ta, "ACT.PRINCIPAL_RET") ?? "ACT.L1", now);
+            log(w, now, by, "promotion.submitted", { kind: "promotion", id }, `Resubmitted ${p.name} after the principal's return at ${formatAed(p.plannedSpend)}`);
+            return copyOf(p);
+          }
+          // The legacy process always has the funds step.
+          const routing = ta.tradeActivity.routing;
+          if (routing !== null) routing.fundsReview = true;
+          ta.tradeActivity.stageCode = "ACT.FUNDS";
+          ta.tradeActivity.stageEnteredAt = now;
+        }
         if (p.status === "sent_back") p.revision += 1;
         p.status = "pending_funds";
         p.stage = "approve";
         p.requestedSpend = p.requestedSpend ?? p.plannedSpend;
-        p.submittedAt = s.nowIso();
-        log(w, s.nowIso(), by, "promotion.submitted", { kind: "promotion", id }, `Submitted ${p.name} for funds approval at ${formatAed(p.plannedSpend)}`);
+        p.submittedAt = now;
+        log(w, now, by, "promotion.submitted", { kind: "promotion", id }, `Submitted ${p.name} for funds approval at ${formatAed(p.plannedSpend)}`);
         return copyOf(p);
       }),
     setHold: async (id, input) =>
@@ -185,7 +248,10 @@ export function promotionWrites(s: WriteStore): Omit<PromotionsApi, "list" | "ge
     sendBack: async (id, input) =>
       s.write(["promotions"], (w) => {
         if (input.note.trim() === "") invalid("Say what needs to change.");
-        const step = pendingStep(find(w, id));
+        const p = find(w, id);
+        const step = pendingStep(p);
+        // A trade activity counts its send-backs (Send_Back_Count): a resubmit then reads as a revision.
+        if (p.tradeActivity !== undefined) p.tradeActivity.sendBackCount += 1;
         return approval(w, id, { step, decision: "sent_back", byId: input.byPersonId, note: input.note }, { status: "sent_back", stage: "build" }, "promotion.sent_back", `Sent back at the ${step} step`);
       }),
     reject: async (id, input) =>

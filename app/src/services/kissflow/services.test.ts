@@ -98,7 +98,7 @@ describe("the Kissflow services", () => {
 
   it("cover every method of the contract: each is a read or a listed write", () => {
     const demo = createDemoServices({ clock: { now: () => Date.parse(DEMO_DESIGN_NOW), worldOffsetMs: 0 }, storage: memoryStore() }) as unknown as Record<string, unknown>;
-    const reads = new Set(["principals", "brands", "categories", "skus", "retailPartners", "stores", "mechanics", "seasonalWindows", "authorityRules", "policy", "people", "person", "list", "get", "budgets", "requests", "lines", "terms", "readiness", "visits", "evidence", "sellOut", "erpInvoices", "matchResults", "creditNotes", "payments", "scorecards", "recommendations", "aiOutputs", "runs", "policies"]);
+    const reads = new Set(["principals", "brands", "categories", "skus", "retailPartners", "stores", "mechanics", "seasonalWindows", "authorityRules", "policy", "people", "person", "list", "get", "budgets", "requests", "lines", "terms", "readiness", "visits", "evidence", "sellOut", "erpInvoices", "matchResults", "creditNotes", "payments", "scorecards", "recommendations", "aiOutputs", "runs", "policies", "myTasks"]);
     const unlisted: string[] = [];
     for (const api of Object.keys(WRITE_METHODS)) {
       const listed = new Set<string>(WRITE_METHODS[api as keyof typeof WRITE_METHODS]);

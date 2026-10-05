@@ -3,13 +3,14 @@ import type { World } from "@/domain/types";
 import { browserStore, type KeyValueStore } from "@/lib/storage";
 import type { Services } from "../contracts";
 import { summarize } from "../summary";
-import { activityReads, agentReads, claimPackReads, claimReads, configReads, disputeReads, envelopeReads, executionReads, learningReads, mastersReads, performanceReads, promotionReads, settlementReads } from "../reads";
+import { activityReads, agentReads, claimPackReads, claimReads, configReads, disputeReads, envelopeReads, executionReads, learningReads, mastersReads, performanceReads, promotionReads, settlementReads, tradeActivityReads } from "../reads";
 import { createDemoStore } from "./store";
 import { activityWrites, agentWrites, learningWrites } from "./writes-agents";
 import { configWrites } from "./writes-config";
 import { mastersWrites } from "./writes-masters";
 import { executionWrites } from "./writes-field";
 import { claimPackWrites, claimWrites, disputeWrites, settlementWrites } from "./writes-money";
+import { tradeActivityWrites } from "./writes-activity";
 import { envelopeWrites, promotionWrites } from "./writes-plan";
 
 /** The two things the demo services need from the demo clock. */
@@ -30,6 +31,7 @@ export function createDemoServices(opts: { clock: ServicesClock; storage?: KeyVa
     masters: { ...mastersReads(store), ...mastersWrites(store) },
     envelopes: { ...envelopeReads(store), ...envelopeWrites(store) },
     promotions: { ...promotionReads(store), ...promotionWrites(store) },
+    tradeActivities: { ...tradeActivityReads(store), ...tradeActivityWrites(store) },
     execution: { ...executionReads(store), ...executionWrites(store) },
     performance: performanceReads(store),
     claims: { ...claimReads(store), ...claimWrites(store) },

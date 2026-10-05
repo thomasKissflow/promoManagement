@@ -1,8 +1,9 @@
 // The read half of the services, over any in-memory World: the demo store and the Kissflow services (hydrated from
 // Kissflow) both serve their reads from here. Every result is a deep copy, so callers (and the query cache) can never
 // mutate the world by accident.
-import type { ConfigCollectionKey, ConfigRow, ConfigWorld, RecordRef, World } from "@/domain/types";
-import type { ActivityApi, AgentsApi, ConfigApi, ClaimPacksApi, ClaimsApi, DisputesApi, EnvelopesApi, ExecutionApi, LearningApi, MastersApi, PerformanceApi, PromotionsApi, SettlementsApi } from "./contracts";
+import { myActivityTasks, stageAssignees } from "@/domain/engines/activityFlow";
+import type { ConfigCollectionKey, ConfigRow, ConfigWorld, RecordRef, TradeActivity, World } from "@/domain/types";
+import type { ActivityApi, AgentsApi, ConfigApi, ClaimPacksApi, ClaimsApi, DisputesApi, EnvelopesApi, ExecutionApi, LearningApi, MastersApi, PerformanceApi, PromotionsApi, SettlementsApi, TradeActivitiesApi } from "./contracts";
 import { ServiceError } from "./contracts";
 
 /** The one thing the reads need: the live world (never mutated here). */
@@ -64,6 +65,24 @@ export function promotionReads(s: WorldReader): Pick<PromotionsApi, "list" | "ge
       copy(w().promotions.filter((p) => oneOf(p.id, f.ids) && oneOf(p.stage, f.stage) && oneOf(p.status, f.status) && eq(p.principalId, f.principalId) && eq(p.partnerId, f.partnerId) && eq(p.envelopeId, f.envelopeId) && eq(p.ownerId, f.ownerId))),
     get: (id) => copy(w().promotions.find((p) => p.id === id) ?? null),
     lines: (promotionId) => copy(w().promotionLines.filter((l) => l.promotionId === promotionId))
+  };
+}
+
+/** Trade activities (rebase Phase 2): the promotions that carry trade-activity fields, and "my tasks" by the assignee fields. */
+export function tradeActivityReads(s: WorldReader): Pick<TradeActivitiesApi, "list" | "get" | "myTasks"> {
+  const w = () => s.world();
+  const all = () => w().promotions.filter((p): p is TradeActivity => p.tradeActivity !== undefined);
+  return {
+    list: (f = {}) =>
+      copy(
+        all().filter(
+          (p) =>
+            oneOf(p.id, f.ids) && oneOf(p.tradeActivity.stageCode, f.stageCodes) && eq(p.principalId, f.principalId) && eq(p.partnerId, f.partnerId) && eq(p.ownerId, f.ownerId) &&
+            (f.assigneeId === undefined || stageAssignees(p, w()).personIds.includes(f.assigneeId))
+        )
+      ),
+    get: (id) => copy(all().find((p) => p.id === id) ?? null),
+    myTasks: (personId) => copy(myActivityTasks(w(), personId))
   };
 }
 

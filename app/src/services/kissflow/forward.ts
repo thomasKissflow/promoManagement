@@ -13,13 +13,25 @@
 import { authorityForPromotion, claimPackFigures, envelopePosition, executionStatus, matchClaimLine, thresholdsFromPolicy, upliftReview } from "@/domain/engines";
 import type { CollectionKey, World } from "@/domain/types";
 import { shiftWorld } from "@/seed/shift";
+import { stepByCode } from "./blueprint";
 import { FLOWS, type FlowKey } from "./flows";
+import { ACTIVITY_LABELS } from "@/domain/types";
 import { DISTRIBUTOR_NAME, V } from "./vocab";
 
 type Rec = any;
 
 /** A value on its way to Kissflow. References stay symbolic (flow + business key) until the writer resolves them. */
-export type KfValue = string | number | boolean | string[] | { $ref: { flow: FlowKey; key: string } } | { $kfId: { flow: FlowKey; key: string } };
+export type KfValue = string | number | boolean | string[] | { $ref: { flow: FlowKey; key: string } } | { $kfId: { flow: FlowKey; key: string } } | KfUsers;
+/**
+ * A User or MultiUser value (the trade activity's approver fields): PG Person ids, resolved to Kissflow users by the
+ * writer (the person's Kissflow_User_Id, else the session user, else the item's creator: in the one-account demo every
+ * cast member is the presenter, D30). `single` is a User field ({ _id }); otherwise a MultiUser field ([{ _id }]).
+ */
+export interface KfUsers {
+  $users: string[];
+  single: boolean;
+}
+export const isKfUsers = (v: unknown): v is KfUsers => v !== null && typeof v === "object" && "$users" in v;
 
 export interface FwdRow {
   flow: FlowKey;
@@ -100,7 +112,8 @@ export function designView(world: World, offsetMs: number): View {
 const CANONICAL = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+04:00$/;
 type Get = (r: Rec, c: View) => unknown;
 interface Spec {
-  t: "text" | "num" | "pct" | "date" | "dt" | "bool" | "list" | "multi" | "ref" | "kfid";
+  t: "text" | "num" | "pct" | "date" | "dt" | "bool" | "list" | "multi" | "ref" | "kfid" | "users";
+  single?: boolean;
   get: Get;
   aed?: boolean;
   map?: Record<string, string>;
@@ -121,6 +134,8 @@ const multi = (g: string | Get, map: Record<string, string>): Spec => ({ t: "mul
 const ref = (flow: FlowKey, g: string | Get): Spec => ({ t: "ref", flow, get: at(g) });
 const kfid = (flow: FlowKey, g: string | Get): Spec => ({ t: "kfid", flow, get: at(g) });
 const constant = (s: Spec, value: unknown): Spec => ({ ...s, get: () => value });
+/** PG Person ids → a User (single) or MultiUser field. */
+const users = (g: string | Get, single = false): Spec => ({ t: "users", get: at(g), single });
 const derived = (s: Spec): Spec => ({ ...s, derived: true });
 
 /** Canonical Dubai ISO → UTC "YYYY-MM-DDTHH:mm:ssZ" (Kissflow refuses milliseconds). */
@@ -156,6 +171,10 @@ function transform(s: Spec, v: unknown, c: View): KfValue | undefined {
       if (!Array.isArray(v)) return undefined;
       const out = v.map((x) => s.map?.[String(x)]).filter((x): x is string => x !== undefined);
       return out.length === 0 ? undefined : out;
+    }
+    case "users": {
+      const ids = (Array.isArray(v) ? v : [v]).filter((x): x is string => typeof x === "string" && x !== "");
+      return ids.length === 0 ? undefined : { $users: [...new Set(ids)], single: s.single === true };
     }
     case "ref":
     case "kfid": {
@@ -304,6 +323,74 @@ const POLICY_KEYS: Record<string, { name: string; scope: string; unit: string }>
 };
 const AGENT_TAG: Record<string, string> = { claim_intake: "AI + rules", exception_worker: "AI + rules", straight_through_settler: "Rules", principal_reporter: "AI + rules", next_cycle_planner: "AI + rules", budget_guardian: "AI + rules", evidence_chaser: "Rules", deadline_shepherd: "Rules" };
 const PACK_LINE_STATUS: Record<string, string> = { draft: "Included", submitted: "Included", confirmed: "Confirmed", paid: "Confirmed", disputed: "Disputed", withdrawn: "Excluded" };
+
+// ── the trade activity (rebase T2.1 fields; runs/promotion-governance/TRADE-ACTIVITY.md) ──────────────────────────
+const AL = ACTIVITY_LABELS;
+/** A trade-activity value, or nothing on a record without trade-activity fields. */
+const ta = (fn: (t: Rec, r: Rec, c: View) => unknown): Get => (r, c) => (r.tradeActivity ? fn(r.tradeActivity, r, c) : undefined);
+const tl = (fn: (t: Rec, r: Rec, c: View) => unknown): Get => (r, c) => (r.tradeLine ? fn(r.tradeLine, r, c) : undefined);
+/** PG Yes No. */
+const yn = (g: Get): Spec => ({ t: "list", get: (r, c) => { const v = g(r, c); return v === undefined || v === null ? undefined : v === true ? "Yes" : "No"; } });
+const yesOnly = (g: Get): Spec => ({ t: "list", get: (r, c) => (g(r, c) === true ? "Yes" : undefined) });
+/** Stage codes past finance review: an item there went to posting (the compatibility walk writes Send to posting there). */
+const PAST_FINANCE = new Set(["ACT.POST_APPR", "ACT.ERP", "ACT.P_ACCEPT", "ACT.P_DISPUTE", "ACT.P_DISPUTE_INIT", "ACT.P_DISPUTE_L3", "ACT.P_DISPUTE_EXTRA", "ACT.REVIEW", "ACT.DONE"]);
+const FINANCE_DECISION: Record<string, string> = { send_to_posting: "Send to posting", insufficient_proof: "Insufficient proof", master_data_correction: "Master data correction", claim_or_cofunding_change: "Claim change" };
+const PRINCIPAL_CHECKPOINT: Record<string, string> = { pre_plan: "Pre-plan", post_approval: "Post-approval", both: "Both" };
+const ENGAGEMENT: Record<string, string> = { portal: "Portal", notify_only: "Offline" };
+const PRINCIPAL_DECISION: Record<string, string> = { approved: "Approve", disputed: "Dispute" };
+/** Routing_JSON: what the hash covers (the snapshot) plus the facts re-verification replays and the per-level notes. */
+export const routingJson = (r: Rec): string | undefined =>
+  r.routing ? JSON.stringify({ snapshot: r.routing.snapshot, inputs: r.routing.inputs, routedAt: r.routing.routedAt, trigger: r.routing.trigger, levelNotes: r.routing.levelNotes }) : undefined;
+/** A never-submitted draft cannot be withdrawn or rejected in Kissflow: retiring it re-titles it "[RETIRED] …" (design §2.4 draft retire). */
+export const isRetiredDraft = (r: Rec): boolean => r.tradeActivity !== undefined && r.tradeActivity.stageCode === "ACT.CANCELLED" && r.submittedAt === null && (r.status === "withdrawn" || r.status === "rejected");
+const level = (n: number) => ({
+  [`Level_${n}_Approver`]: users(ta((t) => t.levels[n - 1]?.approverIds)),
+  [`Level_${n}_Escalation`]: users(ta((t) => t.levels[n - 1]?.escalationIds)),
+  // The stamps and the SLA flag are written at the level's own step (a resubmit cannot clear them before): they wait.
+  [`Level_${n}_Approved_By`]: derived(users(ta((t) => t.levels[n - 1]?.approvedById), true)),
+  [`Level_${n}_Approved_On`]: derived(date(ta((t) => t.levels[n - 1]?.approvedAt))),
+  [`SLA_Breached_L${n}`]: derived(yn(ta((t) => (t.routing ? t.levels[n - 1]?.slaBreached === true : undefined))))
+});
+const TRADE_ACTIVITY_FIELDS: Record<string, Spec> = {
+  // Scope
+  Legal_Entity: ref("legalEntity", ta((t) => t.legalEntityId)), Sales_Unit: ref("salesUnit", ta((t) => t.salesUnitId)), Account_Level: list(ta((t) => t.accountLevel), AL.accountLevel),
+  Customer_Group: list(ta((t) => t.customerGroup), C.customerGroup), Outlet_Class: list(ta((t) => t.outletClass), C.outletClass), Settlement_Account: text(ta((t) => t.settlementAccount)), Currency_Code: text(ta((t) => t.currency)),
+  // Classification
+  Activity_Type: ref("activityType", ta((t) => t.activityTypeId)), Activity_Class: text(ta((t) => (C.activityClass as Rec)[t.activityClass])), Activity_Type_Name: text(ta((t) => t.activityTypeName)),
+  Posting_Class: list(ta((t) => t.postingClass), C.postingClass),
+  // Commercial terms
+  Planned_Tax: aed(ta((t) => t.plannedTax)), Planned_Spend_Incl_Tax: aed(ta((t) => t.plannedSpendInclTax)), Principal_Cofunding_Pct: num(ta((t) => t.cofundingPct)), Principal_Reference: text(ta((t) => t.principalReference)),
+  Is_Sell_Out: bool(ta((t) => (t.isSellOut ? true : undefined))), Supporting_Document_Ref: text(ta((t) => t.supportingDocumentRef)), Bulk_Batch: text(ta((t) => t.bulkBatch)), Bulk_Sequence: num(ta((t) => t.bulkSequence)),
+  // Checkpoints (routing writes the funds and principal flags)
+  Principal_Checkpoint: list(ta((t) => t.principalCheckpoint), PRINCIPAL_CHECKPOINT), Principal_Workspace: yn(ta((t) => t.principalWorkspace)), Customer_Engagement: list(ta((t) => t.customerEngagement), ENGAGEMENT),
+  Readiness_Required: yn(ta((t) => t.readinessRequired)), Review_Required: yn(ta((t) => t.reviewRequired)),
+  Funds_Review_Required: yn(ta((t) => t.routing?.fundsReview === true)), Principal_Approval_Required: yn(ta((t) => t.routing?.principalStep === true)),
+  // Approvers and the routing of record
+  ...level(1), ...level(2), ...level(3), ...level(4),
+  Approval_SLA_Days: derived(num(ta((t, _r, c) => (t.routing ? c.all("policySettings").find((x: Rec) => x.key === "sla.approvalDays")?.value : undefined)))),
+  Routing_JSON: text(ta((t) => routingJson(t))), Routing_Hash: text(ta((t) => t.routing?.hash)), Routing_Explanation: text(ta((t) => t.routing?.explanation)),
+  No_Match_Levels: text(ta((t) => (t.routing && t.routing.noMatchLevels.length > 0 ? t.routing.noMatchLevels.join(", ") : undefined))),
+  Finance_Reviewer: users(ta((t) => t.financeReviewerIds)), Posting_Approver: users(ta((t) => t.postingApproverIds)),
+  // Stage control (Stage_Code is a text copy: Kissflow's own step is the truth; it is written where the step allows)
+  Stage_Code: derived(text(ta((t) => t.stageCode))), Activity_Status: list(ta((t) => t.activityStatus), AL.activityStatus),
+  Send_Back_Count: derived(num(ta((t) => (t.sendBackCount > 0 ? t.sendBackCount : undefined)))), Revision_Round: derived(num(ta((t) => (t.revisionRound > 0 ? t.revisionRound : undefined)))),
+  Proof_Due_Date: derived(date(ta((t) => t.proofDueAt))),
+  // Principal approval
+  Principal_Decision: list(ta((t) => t.principalDecision?.outcome), PRINCIPAL_DECISION), Principal_Decision_Reason: text(ta((t) => t.principalDecision?.reason)),
+  // Cancellation (Phase 4 writes the branch; Agreement_Issued is set at ACT.APPROVED)
+  Activity_Cancelled: derived(yesOnly(ta((t) => t.cancellation.activityCancelled))), Cancellation_Reason: derived(text(ta((t) => (t.cancellation.activityCancelled ? t.cancellation.cancellationReason : undefined)))),
+  Cancel_Final_Actor: derived(users(ta((t) => t.cancellation.cancelFinalActorId), true)), Agreement_Issued: derived(yesOnly(ta((t) => t.agreementIssued))),
+  // Deduction link and finance (Phase 3); past finance review the compatibility walk records Send to posting
+  Claim_Source: list(ta((t) => t.deduction.claimSource), AL.claimSource),
+  Finance_Decision: derived(multi(ta((t) => (t.finance.financeDecision.length > 0 ? t.finance.financeDecision : PAST_FINANCE.has(t.stageCode) ? ["send_to_posting"] : undefined)), FINANCE_DECISION))
+};
+const ACTIVITY_LINE_FIELDS: Record<string, Spec> = {
+  Brand: ref("brand", tl((t) => t.brandId)), Sub_Category: ref("category", tl((t) => t.subCategoryId)), Line_Type: list(tl((t) => t.lineType), AL.lineType), Contribution_Amount: aed(tl((t) => t.contributionAmount)),
+  Line_KPI: text(tl((t) => t.lineKpi)), Line_Description: text(tl((t) => t.description)), Tax_Class: text(tl((t) => t.taxClass)), Tax_Rate_Pct: num(tl((t) => t.taxRatePct)), Tax_Amount: aed(tl((t) => t.taxAmount)),
+  Amount_Incl_Tax: aed(tl((t) => t.amountInclTax))
+};
+/** Every trade-activity field the map writes (the process list must name them, FLOWS.promotion.columns). */
+export const TRADE_ACTIVITY_FIELD_IDS: readonly string[] = Object.keys(TRADE_ACTIVITY_FIELDS);
 
 // ── the map: World collection → Kissflow rows ────────────────────────────────────────────────────────────────────
 interface CollectionMap {
@@ -482,13 +569,16 @@ const MAP: Partial<Record<CollectionKey | "requestedEnvelopes" | "claimDocuments
   promotions: {
     flow: "promotion",
     fields: {
-      Promotion_Title: text("name"), Promotion_Reference: text("id"), Principal: ref("principal", "principalId"), Retail_Partner: ref("retailPartner", "partnerId"), Support_Envelope: ref("supportEnvelope", "envelopeId"),
+      Promotion_Title: text((r) => (isRetiredDraft(r) ? `[RETIRED] ${r.name}` : r.name)), Promotion_Reference: text("id"), Principal: ref("principal", "principalId"), Retail_Partner: ref("retailPartner", "partnerId"), Support_Envelope: ref("supportEnvelope", "envelopeId"),
       Primary_Category: derived(ref("category", (r, c) => c.get("brands", r.brandId)?.categoryId)), Primary_Brand: ref("brand", "brandId"), Seasonal_Window: ref("seasonalWindow", "seasonalWindowId"),
-      Promotion_Owner: ref("person", "ownerId"), Objective: text("objective"), Success_Metric: text("successMetric"), Start_Date: date("start"), End_Date: date("end"), Origin: list("origin", V.origin),
+      Promotion_Owner: ref("person", "ownerId"), Objective: text("objective"), Success_Metric: text("successMetric"), Start_Date: date("start"), End_Date: date("end"),
+      Origin: list((r) => (r.tradeActivity?.activityOrigin === "bulk_import" || r.tradeActivity?.activityOrigin === "retroactive" ? AL.origin[r.tradeActivity.activityOrigin as "bulk_import"] : V.origin[r.origin as "manual"])),
       Source_Promotion_Number: text((r, c) => (r.sourceRecommendationId ? c.get("nextCycleRecommendations", r.sourceRecommendationId)?.sourcePromotionId : undefined)),
       Source_Promotion_Id: kfid("promotion", (r, c) => (r.sourceRecommendationId ? c.get("nextCycleRecommendations", r.sourceRecommendationId)?.sourcePromotionId : undefined)),
       Planned_Spend: aed("plannedSpend"), Store_Count: num((r) => r.storeIds.length), Store_Codes: text((r) => r.storeIds.join(", ")),
-      On_Hold: bool((r) => (r.hold ? true : undefined)), Held_By: text((r, c) => (r.hold ? actorName(r.hold.by, c) : undefined)), Held_At: dt((r) => r.hold?.at), Hold_Reason: text((r) => r.hold?.reason),
+      On_Hold: bool((r) => (r.hold ? true : undefined)), Held_By: text((r, c) => (r.hold ? actorName(r.hold.by, c) : undefined)), Held_At: dt((r) => r.hold?.at),
+      // The Budget Guardian's hold on a plan in progress, or (from approval on) the customer's hold, which Activity_Status names.
+      Hold_Reason: text((r) => r.hold?.reason ?? (r.tradeActivity?.activityStatus === "on_hold_by_customer" ? r.tradeActivity.holdReason : undefined)),
       Line_Count: derived(num((r, c) => c.all("promotionLines").filter((l: Rec) => l.promotionId === r.id).length)),
       Principal_Agreed_On: date("proposalAgreedAt"), Retail_Partner_Agreed_On: date("proposalAgreedAt"), Agreed_Slots: text("partnerCommitment"),
       Authority_Required: derived(num((r, c) => (reached(r, "build") ? c.d.authority(r)?.authorityRequired : undefined))),
@@ -514,7 +604,8 @@ const MAP: Partial<Record<CollectionKey | "requestedEnvelopes" | "claimDocuments
       Baselined_Uplift_Pct: derived(pct((r, c) => (c.all("scorecards").some((s: Rec) => s.promotionId === r.id) ? c.d.uplift(r.id)?.upliftPct : undefined))),
       Trade_ROI: derived(num((r, c) => (c.all("scorecards").some((s: Rec) => s.promotionId === r.id) ? c.d.uplift(r.id)?.roi : undefined))),
       Reviewed_On: date((r, c) => c.all("scorecards").find((s: Rec) => s.promotionId === r.id && s.status === "final")?.finalisedAt),
-      Next_Cycle_Draft_Id: kfid("promotion", (r, c) => c.all("nextCycleRecommendations").find((n: Rec) => n.sourcePromotionId === r.id)?.createdPromotionId)
+      Next_Cycle_Draft_Id: kfid("promotion", (r, c) => c.all("nextCycleRecommendations").find((n: Rec) => n.sourcePromotionId === r.id)?.createdPromotionId),
+      ...TRADE_ACTIVITY_FIELDS
     }
   },
   promotionLines: {
@@ -526,7 +617,8 @@ const MAP: Partial<Record<CollectionKey | "requestedEnvelopes" | "claimDocuments
       Discount_Per_Unit: aed((r) => (r.mechanicId === "mech-price-off" || r.mechanicId === "mech-qps" ? r.unitRate : undefined)), Unit_Cost: aed((r) => (r.mechanicId === "mech-foc" ? r.unitRate : undefined)),
       Free_Units: num((r) => (r.mechanicId === "mech-foc" ? r.plannedQty : undefined)), Display_Fee: aed((r) => (["mech-display", "mech-flyer", "mech-sampling"].includes(r.mechanicId) ? r.unitRate : undefined)),
       Listing_Fee: aed((r) => (r.mechanicId === "mech-listing" ? r.unitRate : undefined)), Planned_Quantity: num("plannedQty"), Planned_Spend: aed("plannedSpend"), Line_Reason: text("note"), Unit_Rate: aed("unitRate"),
-      Target_Quantity: num("targetQty")
+      Target_Quantity: num("targetQty"),
+      ...ACTIVITY_LINE_FIELDS
     }
   },
   storeReadiness: {
@@ -904,9 +996,25 @@ export interface StepTarget {
   /** stop at `step`; reject (a refusal: rejected, void); withdraw (the initiator pulls a discarded draft back); stay. */
   action: "stop" | "reject" | "withdraw" | "stay";
 }
+/**
+ * Where a trade activity's item stands on the T2.1 graph: the native step its stage code names (PG Stage Map's frozen
+ * native step names, equal to the blueprint's). ACT.DONE is the completed item; ACT.CANCELLED before approval is the
+ * initiator's withdraw (Reject is hidden on business steps, P7), or, for a draft never submitted, the draft re-titled
+ * "[RETIRED]" where it stands (Kissflow cannot withdraw or reject a never-submitted draft).
+ */
+export function activityTarget(r: Rec): StepTarget {
+  const code = r.tradeActivity.stageCode as string;
+  if (code === "ACT.DONE") return { step: "Closed", action: "stop" };
+  if (code === "ACT.CANCELLED") return isRetiredDraft(r) ? { step: "Request", action: "stay" } : { step: "", action: "withdraw" };
+  return { step: stepByCode("promotion", code)?.name ?? code, action: "stop" };
+}
+
 export function processTarget(collection: CollectionKey, r: Rec, c: View): StepTarget | null {
   switch (collection) {
     case "promotions": {
+      if (r.tradeActivity !== undefined) return activityTarget(r);
+      // A record without trade-activity fields is a legacy item from before the rebase: its steps are the legacy graph's,
+      // which the published T2.1 graph no longer has. The writer refuses to move such an item (T2.5 retires them).
       const tt = termsOf(r.id, c);
       if (r.status === "rejected") return { step: "", action: "reject" };
       if (r.status === "withdrawn") return { step: "", action: "withdraw" };

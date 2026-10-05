@@ -13,6 +13,11 @@
 //   4. read     every item written is read back and compared, field by field, with what was sent;
 //   5. only then does the caller replace its World with the draft.
 //
+// PG Trade Activity (rebase T2.3): the item walks to the native step its stage code names; a move back through a
+// GotoTask (the principal's return, a revision) is a forward submit, not a send-back; a hidden Reject or Withdraw and a
+// send-back outside the step's targets are refused before anything is sent (P7); approver fields go out as Kissflow
+// users (the person's own user, else the session user, else the item's creator: D30).
+//
 // Retry is safe (accept-then-approve): ids are kept as soon as Kissflow gives them, so a retry updates instead of
 // creating twice; a process item is always walked from the step Kissflow says it is at; a create whose answer was lost
 // (5xx, no network) is looked up by its business key before anything else. Nothing is ever deleted: a row a plan edit
@@ -20,9 +25,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { COLLECTION_KEYS, type CollectionKey, type World } from "@/domain/types";
 import { ServiceError } from "../contracts";
-import { fieldType, listItems, listName, NEVER_WRITTEN, permAt, phases, stepRuns, type StepDef } from "./blueprint";
+import { buttonShown, fieldType, gotoFrom, listItems, listName, NEVER_WRITTEN, permAt, phaseOf, phases, stepDef, stepRuns, type StepDef } from "./blueprint";
 import { FLOW_KEYS, FLOWS, type FlowKey } from "./flows";
-import { designView, disputeStatusName, forwardRecord, MERGED_INTO, PROCESS_COLLECTION, processTarget, type FwdRow, type KfValue, type StepTarget, type View } from "./forward";
+import { designView, disputeStatusName, forwardRecord, isKfUsers, MERGED_INTO, PROCESS_COLLECTION, processTarget, type FwdRow, type KfUsers, type KfValue, type StepTarget, type View } from "./forward";
 import { businessIdOf, type KfIdMap } from "./inverse";
 import { KfCallError, kfError, rowsOf, type KfRow, type KfTransport } from "./transport";
 import { bool, num, refId, text } from "./values";
@@ -33,6 +38,11 @@ export interface WriterDeps {
   ids: KfIdMap;
   /** The demo clock's whole-day offset: the World is shifted by it, Kissflow is not. */
   offsetMs: number;
+  /**
+   * The signed-in Kissflow user (the SDK session), for User and MultiUser values whose person has no Kissflow_User_Id
+   * (the one-account demo, D30). When unknown (the dev proxy's API key), the item's creator stands in.
+   */
+  sessionUserId?: string | null;
 }
 
 export interface PersistReport {
@@ -66,6 +76,13 @@ interface RowChange {
 
 /** What a write does to a process item: walk to a step, send it back, end it (reject / withdraw), or leave it where it is. */
 type Action = "stop" | "reject" | "withdraw" | "sendback" | "stay";
+/** A process write's plan: from the phase Kissflow holds to the landing phase; `loop` = the walk goes through a GotoTask back to an earlier step. */
+interface Plan {
+  from: number;
+  to: number;
+  action: Action;
+  loop?: { goto: number };
+}
 
 interface ProcState {
   itemId: string;
@@ -75,8 +92,14 @@ interface ProcState {
   fields: Record<string, unknown>;
 }
 
-/** Fields a later step owns that a write may leave (the agreed slots belong to the Retail Partner Agreement arm). */
-const SOFT: Partial<Record<FlowKey, Set<string>>> = { promotion: new Set(["Agreed_Slots"]) };
+/**
+ * Fields a later step owns that a write may leave. On PG Trade Activity (rebase T2.1) the legacy three-party agreement
+ * lives in the optional principal pre-agreement step (written there when it runs), and the legacy authority decision
+ * fields are read-only on every step of the new graph (the levels' stamps hold the decisions): legacy writes leave them.
+ */
+const SOFT: Partial<Record<FlowKey, Set<string>>> = {
+  promotion: new Set(["Agreed_Slots", "Principal_Agreed_On", "Retail_Partner_Agreed_On", "Authority_Decision_Note", "Authority_Approved_On"])
+};
 /** Children whose change also changes derived figures on a parent row, when the parent's collection is in the write. */
 const PARENTS: Partial<Record<CollectionKey, (r: any) => Array<[CollectionKey, string | null | undefined]>>> = {
   claimLines: (l) => [["claims", l.claimId]],
@@ -93,8 +116,11 @@ const sameJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringif
 /** The value that clears a field of this type (master §3.5: blanks are omitted; "" / null only to clear on purpose). */
 function clearValue(flow: FlowKey, field: string): Want {
   const t = fieldType(flow, field);
-  return t === "Boolean" ? false : t === "Multiselect" ? [] : t === "Text" || t === "Textarea" || t === "Select" || t === "Email" ? "" : null;
+  return t === "Boolean" ? false : t === "Multiselect" || t === "MultiUser" ? [] : t === "Text" || t === "Textarea" || t === "Select" || t === "Email" ? "" : null;
 }
+
+/** The user ids a User or MultiUser value holds as Kissflow returns it ({ _id, Name } or a list of them). */
+const userIds = (v: unknown): string[] => (Array.isArray(v) ? v : v === null || v === undefined || v === "" ? [] : [v]).map((x) => (typeof x === "string" ? x : refId(x))).filter((x): x is string => x !== null && x !== "");
 
 // ── 1. diff ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 function affectedRecords(before: World, after: World, touched: CollectionKey[], vB: View, vA: View): Map<CollectionKey, Set<string>> {
@@ -156,7 +182,7 @@ function diffRows(before: World, after: World, touched: CollectionKey[], offsetM
       const rec = vA.get(coll, a.source.id);
       change.target = processTarget(coll, rec, vA);
       const beforeTarget = b !== undefined ? processTarget(coll, vB.get(coll, b.source.id), vB) : null;
-      change.comment = actionComment(coll, rec);
+      change.comment = actionComment(coll, rec, vA);
       if (changed.size === 0 && sameJson(change.target, beforeTarget)) continue;
     } else if (FLOWS[flow].family === "case") {
       const rec = vA.get("disputes", a.source.id);
@@ -171,7 +197,12 @@ function diffRows(before: World, after: World, touched: CollectionKey[], offsetM
 }
 
 /** The note a reject or a send-back carries into Kissflow (the native action requires one). */
-function actionComment(coll: CollectionKey, r: any): string {
+function actionComment(coll: CollectionKey, r: any, v: View): string {
+  if (coll === "promotions" && r.tradeActivity !== undefined) {
+    // A trade activity's move carries the reason its write logged (one activity entry per write, BR14).
+    const last = v.all("activity").filter((a: any) => a.recordRef?.kind === "promotion" && a.recordRef.id === r.id).at(-1);
+    return last?.note ?? r.tradeActivity.cancellation?.cancellationReason ?? last?.summary ?? "Withdrawn.";
+  }
   if (coll === "promotions") {
     if (r.status === "withdrawn") return "Withdrawn: the draft was discarded.";
     return r.approvals.at(-1)?.note ?? "Rejected.";
@@ -187,7 +218,14 @@ function resolver(ids: KfIdMap) {
   return (flow: FlowKey, key: string): string | undefined => ids.byBusinessId[flow].get(key);
 }
 
-function toKf(v: Want, ids: KfIdMap): unknown {
+/** Resolves PG Person ids to Kissflow users (see WriterDeps.sessionUserId); null when nobody can stand in. */
+type UserOf = (personId: string) => string | null;
+
+function toKf(v: Want, ids: KfIdMap, userOf?: UserOf): unknown {
+  if (isKfUsers(v)) {
+    const out = resolveUsers(v, userOf);
+    return v.single ? (out[0] === undefined ? null : { _id: out[0] }) : out.map((_id) => ({ _id }));
+  }
   if (v !== null && typeof v === "object" && "$ref" in v) {
     const id = resolver(ids)(v.$ref.flow, v.$ref.key);
     if (id === undefined) throw new ServiceError("invalid_state", `${FLOWS[v.$ref.flow].name} ${v.$ref.key} is not in Kissflow, so nothing can point at it yet; nothing was sent.`);
@@ -201,8 +239,27 @@ function toKf(v: Want, ids: KfIdMap): unknown {
   return v;
 }
 
+function resolveUsers(v: KfUsers, userOf?: UserOf): string[] {
+  const out = v.$users.map((p) => {
+    const u = userOf?.(p) ?? null;
+    if (u === null) throw new ServiceError("invalid_state", `No Kissflow user stands for ${p}: the person has no Kissflow user id and the session user is not known; nothing was sent.`);
+    return u;
+  });
+  return [...new Set(out)];
+}
+
 /** Whether Kissflow already holds the wanted value (references by id, numbers to the fils, dates by day, instants by time). */
-function holds(want: Want, actual: unknown, ids: KfIdMap): boolean {
+function holds(want: Want, actual: unknown, ids: KfIdMap, userOf?: UserOf): boolean {
+  if (isKfUsers(want)) {
+    let wanted: string[];
+    try {
+      wanted = resolveUsers(want, userOf);
+    } catch {
+      return false;
+    }
+    const got = [...new Set(userIds(actual))];
+    return got.length === wanted.length && got.every((u) => wanted.includes(u));
+  }
   if (want !== null && typeof want === "object" && "$ref" in want) return refId(actual) === resolver(ids)(want.$ref.flow, want.$ref.key);
   if (want !== null && typeof want === "object" && "$kfId" in want) return text(actual) === resolver(ids)(want.$kfId.flow, want.$kfId.key);
   if (want === null || want === "" || (Array.isArray(want) && want.length === 0)) return actual === undefined || actual === null || actual === "" || (Array.isArray(actual) && actual.length === 0);
@@ -270,18 +327,36 @@ function parseState(flow: FlowKey, itemId: string, d: Record<string, unknown>): 
 
 /** The phases a walk submits and the one it lands on (conditional steps it cannot predict are left to Kissflow). */
 function landingPhase(flow: FlowKey, t: StepTarget): number {
-  return phases(flow).findIndex((p) => p.some((s) => s.name === t.step));
+  return phaseOf(flow, t.step);
 }
 
-/** Can this field be written somewhere between `from` and `to` (Mandatory counts only on a phase that is submitted)? */
-function writableOnPath(flow: FlowKey, field: string, from: number, to: number, landing: boolean): boolean {
+/** The phases a plan passes, in order, the landing phase last (a loop: the current phase, then the goto target onwards). */
+function pathPhases(plan: Plan): number[] {
+  const out: number[] = [];
+  if (plan.action !== "stop") return [plan.from];
+  if (plan.loop !== undefined) {
+    out.push(plan.from);
+    for (let k = plan.loop.goto; k <= plan.to; k++) out.push(k);
+    return out;
+  }
+  for (let k = plan.from; k <= plan.to; k++) out.push(k);
+  return out;
+}
+
+/** Can this field be written somewhere on the path (Mandatory counts only on a phase that is submitted, not the landing one)? */
+function writableOnPath(flow: FlowKey, field: string, path: number[]): boolean {
   const ph = phases(flow);
-  for (let k = from; k <= to && k < ph.length; k++)
-    for (const s of ph[k] as StepDef[]) {
+  return path.some((k, i) =>
+    (ph[k] ?? []).some((s) => {
       const p = permAt(flow, s.name, field);
-      if (p === "Editable" || (p === "Mandatory" && (k < to || !landing))) return true;
-    }
-  return false;
+      return p === "Editable" || (p === "Mandatory" && i < path.length - 1);
+    })
+  );
+}
+
+/** The wanted values as plain field values (references and users as their keys), for evaluating a goto's condition before the walk. */
+function plainValues(want: Record<string, Want>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(want).map(([k, v]) => [k, v !== null && typeof v === "object" && !Array.isArray(v) ? ("$users" in v ? v.$users : "$ref" in v ? v.$ref.key : v.$kfId.key) : v]));
 }
 
 // ── the write ───────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -308,7 +383,7 @@ export async function persistChange(deps: WriterDeps, before: World, after: Worl
 
   // ── 2. plan: read every existing process item, then check every changed field has a step that takes it ────────
   const states = new Map<RowChange, ProcState>();
-  const plans = new Map<RowChange, { from: number; to: number; action: Action }>();
+  const plans = new Map<RowChange, Plan>();
   for (const ch of changes) {
     if (FLOWS[ch.flow].family !== "process" || ch.after === undefined) continue;
     const itemId = ids.byBusinessId[ch.flow].get(ch.key);
@@ -320,6 +395,10 @@ export async function persistChange(deps: WriterDeps, before: World, after: Worl
         throw explain(e, ch.label, null, [], ch.flow, progress);
       }
       states.set(ch, st);
+      // An item still on a step the blueprint does not have (a legacy PG Promotion item the T2.5 retire missed).
+      const unknown = st.contexts.filter((c) => phaseOf(ch.flow, c.step) < 0).map((c) => c.step);
+      if (unknown.length > 0 && st.status === "InProgress")
+        throw new ServiceError("invalid_state", `Kissflow holds ${ch.label} at ${listOf(unknown)}, a step the current ${FLOWS[ch.flow].name} workflow does not have (an item from before the rebase); it must be retired, not moved. Nothing was sent.`);
     }
     const from = st?.phase ?? 0;
     const t = ch.target ?? { step: "", action: "stay" as const };
@@ -327,7 +406,14 @@ export async function persistChange(deps: WriterDeps, before: World, after: Worl
     let action: Action = t.action === "reject" || t.action === "withdraw" ? t.action : t.action === "stay" && st !== null ? "stay" : "stop";
     let to = action === "stop" ? landingPhase(ch.flow, t) : from;
     if (action === "stop" && to < 0) to = from;
-    if (action === "stop" && to < from) action = "sendback";
+    let loop: Plan["loop"];
+    if (action === "stop" && to < from) {
+      // Back to an earlier step: through a GotoTask after the current step when its condition will hold (the principal
+      // return, a revision, the finance rework loop), otherwise a send-back.
+      const g = gotoFrom(ch.flow, from, { ...(st?.fields ?? {}), ...plainValues(ch.want) });
+      if (g !== null && g <= to) loop = { goto: g };
+      else action = "sendback";
+    }
     const ends = action === "reject" || action === "withdraw";
     if (closed && (ends || to !== from)) {
       if (st?.status === "Rejected" && ends) action = "stay"; // already rejected or withdrawn: a retry has nothing left to do
@@ -337,12 +423,27 @@ export async function persistChange(deps: WriterDeps, before: World, after: Worl
     // actions on such a draft are Save, Submit and Discard, and Discard deletes it, which this app never does.
     if (action === "reject" && st?.status === "Draft")
       throw new ServiceError("invalid_state", `Kissflow cannot reject ${ch.label}: it is a draft that was never submitted, and Kissflow ends such a draft only by discarding (deleting) it, which this app never does. Nothing was sent.`);
-    plans.set(ch, { from, to, action });
-    const pathTo = action === "stop" ? to : from;
+    // The buttons the graph hides are refused by Kissflow over REST too (P7: a Hidden Reject answers 400 050312).
+    const here = st?.contexts[0]?.step ?? null;
+    if (here !== null && st?.status === "InProgress") {
+      if (action === "reject" && !buttonShown(ch.flow, here, "reject"))
+        throw new ServiceError("invalid_state", `Kissflow hides Reject at the ${here} step of ${ch.label} (business steps end Completed or Cancelled, never Rejected); nothing was sent.`);
+      if (action === "withdraw" && !buttonShown(ch.flow, here, "withdraw"))
+        throw new ServiceError("invalid_state", `Kissflow hides Withdraw at the ${here} step of ${ch.label} (after approval a cancellation goes through a change request); nothing was sent.`);
+      if (action === "sendback") {
+        const allowed = stepDef(ch.flow, here)?.sendBack;
+        const toStep = ((phases(ch.flow)[to] as StepDef[])[0] as StepDef).name;
+        if (allowed !== undefined && !allowed.includes(toStep))
+          throw new ServiceError("invalid_state", `Kissflow does not let the ${here} step send ${ch.label} back to ${toStep}${allowed.length === 0 ? " (Send back is hidden there)" : ` (it may go back to ${listOf(allowed)})`}; nothing was sent.`);
+      }
+    }
+    const plan: Plan = { from, to, action, ...(loop !== undefined ? { loop } : {}) };
+    plans.set(ch, plan);
+    const path = pathPhases(plan);
     const blocked: string[] = [];
     for (const f of ch.changed) {
       if (NEVER_WRITTEN.has(fieldType(ch.flow, f) ?? "")) continue;
-      if (closed ? false : writableOnPath(ch.flow, f, from, pathTo, true)) continue;
+      if (closed ? false : writableOnPath(ch.flow, f, path)) continue;
       if (ch.derived.has(f) || SOFT[ch.flow]?.has(f)) {
         report.waiting.push(`${ch.label}: ${f}`);
         continue;
@@ -356,23 +457,29 @@ export async function persistChange(deps: WriterDeps, before: World, after: Worl
   }
 
   // ── 3. write ──────────────────────────────────────────────────────────────────────────────────────────────────────
-  const written = new Map<RowChange, { itemId: string; sent: Record<string, Want> }>();
-  const remember = (ch: RowChange, itemId: string, body: Record<string, Want>) => {
+  const written = new Map<RowChange, { itemId: string; sent: Record<string, Want>; userOf?: UserOf }>();
+  const remember = (ch: RowChange, itemId: string, body: Record<string, Want>, uo?: UserOf) => {
     const w = written.get(ch) ?? { itemId, sent: {} };
     Object.assign(w.sent, body);
+    if (uo !== undefined) w.userOf = uo;
     written.set(ch, w);
   };
+  // People → Kissflow users: the person's own user, else the session user, else the item's creator (D30: in the
+  // one-account demo the presenter, who created the item, holds every cast member's slot).
+  const peopleById = new Map(after.people.map((x) => [x.id, x]));
+  const userOfItem = (creator: string | null): UserOf => (pid) => peopleById.get(pid)?.kissflowUserId ?? deps.sessionUserId ?? creator;
+  const creatorOf = (st: ProcState | null): string | null => (st === null ? null : (refId(st.fields._created_by) ?? text(st.fields._created_by)));
   const setId = (flow: FlowKey, key: string, itemId: string, aiid?: string) => {
     ids.byBusinessId[flow].set(key, itemId);
     ids.byItemId.set(itemId, { flow, id: key });
     if (aiid !== undefined) ids.activityInstance.set(itemId, aiid);
   };
-  const body = (ch: RowChange, fields: Iterable<string>) => {
+  const body = (ch: RowChange, fields: Iterable<string>, uo?: UserOf) => {
     const out: Record<string, unknown> = {}, sent: Record<string, Want> = {};
     for (const f of fields) {
       const v = ch.want[f];
       if (v === undefined || NEVER_WRITTEN.has(fieldType(ch.flow, f) ?? "")) continue;
-      out[f] = toKf(v, ids);
+      out[f] = toKf(v, ids, uo);
       sent[f] = v;
     }
     return { out, sent };
@@ -511,15 +618,17 @@ export async function persistChange(deps: WriterDeps, before: World, after: Worl
 
   async function writeProcess(ch: RowChange): Promise<void> {
     const P = FLOWS[ch.flow].id;
-    const plan = plans.get(ch) as { from: number; to: number; action: Action };
+    const plan = plans.get(ch) as Plan;
     const ph = phases(ch.flow);
     let st = states.get(ch) ?? null;
     let stepName: string | null = st?.contexts[0]?.step ?? (ph[0] as StepDef[])[0]?.name ?? null;
     let sentNow: string[] = [];
+    let uo = userOfItem(creatorOf(st));
     try {
       if (st === null) {
         const start = (ph[0] as StepDef[])[0] as StepDef;
-        const { out, sent } = body(ch, Object.keys(ch.want).filter((f) => ch.want[f] !== null && ch.want[f] !== "" && permAt(ch.flow, start.name, f) === "Editable"));
+        // Users wait for the first update: the creator (who stands in for the cast in the demo) is known once the item exists.
+        const { out, sent } = body(ch, Object.keys(ch.want).filter((f) => ch.want[f] !== null && ch.want[f] !== "" && !isKfUsers(ch.want[f]) && permAt(ch.flow, start.name, f) === "Editable"), uo);
         sentNow = Object.keys(out);
         let aiid: string | undefined;
         const itemId = await createOnce(ch, async () => {
@@ -529,7 +638,8 @@ export async function persistChange(deps: WriterDeps, before: World, after: Worl
         });
         setId(ch.flow, ch.key, itemId, aiid ?? ids.activityInstance.get(itemId));
         st = await readProcess(ch.flow, itemId);
-        remember(ch, itemId, sent);
+        uo = userOfItem(creatorOf(st));
+        remember(ch, itemId, sent, uo);
         progress.note(`${ch.label} created at ${start.name}`);
         report.steps.push(`${ch.label}: created at ${start.name}`);
       }
@@ -541,14 +651,14 @@ export async function persistChange(deps: WriterDeps, before: World, after: Worl
           const p = permAt(ch.flow, ctx.step, f);
           if (!(p === "Editable" || (submitting && p === "Mandatory"))) return false;
           if (!ch.changed.has(f) && (ch.want[f] === null || ch.want[f] === "")) return false;
-          return !holds(ch.want[f] as Want, (st as ProcState).fields[f], ids);
+          return !holds(ch.want[f] as Want, (st as ProcState).fields[f], ids, uo);
         });
-        const { out, sent } = body(ch, fields);
+        const { out, sent } = body(ch, fields, uo);
         sentNow = Object.keys(out);
         if (sentNow.length === 0) return;
         await call("POST", `/process/2/{acc}/${P}/${itemId}/${ctx.aiid}`, out);
         Object.assign((st as ProcState).fields, out);
-        remember(ch, itemId, sent);
+        remember(ch, itemId, sent, uo);
         progress.note(`${ch.label}: ${sentNow.length} field(s) at ${ctx.step}`);
       };
       const open = () => (st as ProcState).contexts;
@@ -611,9 +721,11 @@ export async function persistChange(deps: WriterDeps, before: World, after: Worl
         st = await readProcess(ch.flow, itemId);
         return;
       }
-      // Walk forward: fill and submit every open step until the item stands at the landing phase (or closes).
+      // Walk forward: fill and submit every open step until the item stands at the landing phase (or closes). A loop
+      // plan first submits the current step, whose GotoTask takes the item back to an earlier step, then walks on.
       const fromStep = open().map((c) => c.step).join(" + ");
-      for (let guard = 0; st.phase < plan.to && st.status !== "Completed" && guard < ph.length + 2; guard++) {
+      let looping = plan.loop !== undefined;
+      for (let guard = 0; (looping || st.phase < plan.to) && st.status !== "Completed" && guard < ph.length + 2; guard++) {
         const was = st.phase;
         for (const ctx of open()) {
           await fill(ctx, true);
@@ -624,9 +736,12 @@ export async function persistChange(deps: WriterDeps, before: World, after: Worl
         }
         st = await readProcess(ch.flow, itemId);
         if (st.status === "Completed") break;
-        const skipped = ph.slice(was + 1, st.phase).every((p) => p.every((s) => !stepRuns(s, st?.fields ?? {})));
-        if (st.phase <= was || st.phase > plan.to || !skipped)
+        const base = looping ? (plan.loop as { goto: number }).goto - 1 : was;
+        const skipped = ph.slice(base + 1, st.phase).every((p) => p.every((s) => !stepRuns(s, st?.fields ?? {})));
+        const moved = looping ? st.phase >= base + 1 && st.phase <= plan.to : st.phase > was && st.phase <= plan.to;
+        if (!moved || !skipped)
           throw new ServiceError("invalid_state", `Kissflow moved ${ch.label} to ${st.contexts.map((c) => c.step).join(" and ") || "an unexpected step"}, not towards ${((ph[plan.to] as StepDef[])[0] as StepDef).name}; the screen was not updated.${progress.tail()}`);
+        looping = false;
       }
       if (st.status !== "Completed") for (const ctx of open()) await fill(ctx, false);
       report.steps.push(`${ch.label}: ${fromStep} → ${st.status === "Completed" ? "Closed" : open().map((c) => c.step).join(" + ")}`);
@@ -677,7 +792,7 @@ export async function persistChange(deps: WriterDeps, before: World, after: Worl
     } catch (e) {
       throw e instanceof ServiceError ? e : explain(e, ch.label, null, [], null, progress);
     }
-    const wrong = Object.entries(w?.sent ?? {}).filter(([f, v]) => !hidden.has(f) && !holds(v, got[f], ids)).map(([f]) => f);
+    const wrong = Object.entries(w?.sent ?? {}).filter(([f, v]) => !hidden.has(f) && !holds(v, got[f], ids, w?.userOf)).map(([f]) => f);
     if (wrong.length > 0)
       throw new ServiceError("invalid_state", `Kissflow saved ${ch.label} but read back different values for ${listOf(wrong.map(fieldLabel))}; the screen was not updated.${progress.tail()}`);
   }

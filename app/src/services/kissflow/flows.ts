@@ -43,6 +43,21 @@ export type FlowKey = (typeof FLOW_KEYS)[number];
 
 const PROCESS_STATE = ["_current_step", "_status", "_created_at"];
 
+/**
+ * The trade-activity fields the forward map writes (rebase T2.1, TRADE-ACTIVITY.md): the process list must name them
+ * to return them. A test keeps this equal to forward.ts TRADE_ACTIVITY_FIELD_IDS.
+ */
+export const TRADE_ACTIVITY_COLUMNS: readonly string[] = [
+  "Legal_Entity", "Sales_Unit", "Account_Level", "Customer_Group", "Outlet_Class", "Settlement_Account", "Currency_Code", "Activity_Type", "Activity_Class", "Activity_Type_Name", "Posting_Class",
+  "Planned_Tax", "Planned_Spend_Incl_Tax", "Principal_Cofunding_Pct", "Principal_Reference", "Is_Sell_Out", "Supporting_Document_Ref", "Bulk_Batch", "Bulk_Sequence", "Principal_Checkpoint",
+  "Principal_Workspace", "Customer_Engagement", "Readiness_Required", "Review_Required", "Funds_Review_Required", "Principal_Approval_Required", "Level_1_Approver", "Level_1_Escalation",
+  "Level_1_Approved_By", "Level_1_Approved_On", "SLA_Breached_L1", "Level_2_Approver", "Level_2_Escalation", "Level_2_Approved_By", "Level_2_Approved_On", "SLA_Breached_L2", "Level_3_Approver",
+  "Level_3_Escalation", "Level_3_Approved_By", "Level_3_Approved_On", "SLA_Breached_L3", "Level_4_Approver", "Level_4_Escalation", "Level_4_Approved_By", "Level_4_Approved_On", "SLA_Breached_L4",
+  "Approval_SLA_Days", "Routing_JSON", "Routing_Hash", "Routing_Explanation", "No_Match_Levels", "Finance_Reviewer", "Posting_Approver", "Stage_Code", "Activity_Status", "Send_Back_Count",
+  "Revision_Round", "Proof_Due_Date", "Principal_Decision", "Principal_Decision_Reason", "Activity_Cancelled", "Cancellation_Reason", "Cancel_Final_Actor", "Agreement_Issued", "Claim_Source",
+  "Finance_Decision"
+];
+
 const DEFS: Array<Omit<FlowDef, "id"> & { id?: string }> = [
   { key: "principal", name: "PG Principal", family: "form", businessKey: "Principal_Code" },
   { key: "category", name: "PG Category", family: "form", businessKey: "Category_Code" },
@@ -71,7 +86,7 @@ const DEFS: Array<Omit<FlowDef, "id"> & { id?: string }> = [
       "Source_Promotion_Number", "Source_Promotion_Id", "Planned_Spend", "Store_Count", "Store_Codes", "On_Hold", "Held_By", "Held_At", "Hold_Reason", "Line_Count", "Principal_Agreed_On", "Retail_Partner_Agreed_On", "Agreed_Slots",
       "Authority_Required", "Required_Authority_Level", "Required_Authority_Label", "Requested_Spend", "Funds_Decision_Note", "Funds_Approved_On", "Authority_Decision_Note", "Authority_Approved_On", "Terms_Language", "Terms_Generated_At",
       "Terms_Published_On", "Terms_Accepted_On", "Accepted_By_Name", "Committed_Slots", "ERP_Order_Reference", "Readiness_Window_Closes_At", "Stores_Confirmed", "Stores_Short", "Stores_Verified", "Evidence_Coverage_Pct", "Open_Issues",
-      "Claimed_Amount", "Settled_Amount", "Recovered_Amount", "Written_Off_Amount", "Actual_Volume", "Baselined_Uplift_Pct", "Trade_ROI", "Reviewed_On", "Next_Cycle_Draft_Id", ...PROCESS_STATE
+      "Claimed_Amount", "Settled_Amount", "Recovered_Amount", "Written_Off_Amount", "Actual_Volume", "Baselined_Uplift_Pct", "Trade_ROI", "Reviewed_On", "Next_Cycle_Draft_Id", ...TRADE_ACTIVITY_COLUMNS, ...PROCESS_STATE
     ]
   },
   { key: "promotionLine", name: "PG Promotion Line", family: "form", businessKey: "Line_Title" },

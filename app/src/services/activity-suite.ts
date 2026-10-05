@@ -13,6 +13,7 @@ import { configWrites } from "./demo/writes-config";
 import { mastersWrites } from "./demo/writes-masters";
 import { executionWrites } from "./demo/writes-field";
 import { claimPackWrites, claimWrites, disputeWrites, settlementWrites } from "./demo/writes-money";
+import { tradeActivityWrites } from "./demo/writes-activity";
 import { envelopeWrites, promotionWrites } from "./demo/writes-plan";
 import type { ServicesFactory, TestServices } from "./factories";
 
@@ -81,6 +82,66 @@ const CASES: Record<string, Case> = {
   "promotions.advance": async (svc, once, never) => {
     await once(() => svc.promotions.advance("PRM-2026-0137", "closed", rania));
     await never(() => svc.promotions.advance("PRM-2026-0149", "publish", rania));
+  },
+  // ── the trade activity on the Phase 2 graph (rebase T2.3)
+  "tradeActivities.create": async (svc, once, never) => {
+    await once(() => svc.tradeActivities.create({ ...draftInput, activity: { activityTypeId: "at-in-store", cofundingPct: 60, principalReference: "HAL-2027-0099", supportingDocumentRef: "plan.pdf" } }, rania));
+    await never(() => svc.tradeActivities.create({ ...draftInput, activity: { cofundingPct: 140 } }, rania));
+  },
+  "tradeActivities.update": async (svc, once, never) => {
+    await once(() => svc.tradeActivities.update("PRM-2027-0007", { objective: "Ramadan hydration baskets" }, { byPersonId: "ps-rania" }));
+    await never(() => svc.tradeActivities.update("PRM-2026-0142", { objective: "late change" }, { byPersonId: "ps-rania" }));
+  },
+  "tradeActivities.submit": async (svc, once, never) => {
+    await once(() => svc.tradeActivities.submit("PRM-2027-0007", { byPersonId: "ps-rania" }));
+    await never(() => svc.tradeActivities.submit("PRM-2026-0142", { byPersonId: "ps-rania" }));
+  },
+  "tradeActivities.approve": async (svc, once, never) => {
+    await once(() => svc.tradeActivities.approve("PRM-2026-0163", { byPersonId: "ps-arjun", note: "Within the envelope" }));
+    await never(() => svc.tradeActivities.approve("PRM-2026-0157", { byPersonId: "ps-omar" }));
+  },
+  "tradeActivities.sendBack": async (svc, once, never) => {
+    await once(() => svc.tradeActivities.sendBack("PRM-2026-0157", { byPersonId: "ps-grace", note: "Split the flyer weeks", to: "ACT.REQ" }));
+    await never(() => svc.tradeActivities.sendBack("PRM-2026-0166", { byPersonId: "ps-khalid", note: " ", to: "ACT.REQ" }));
+  },
+  "tradeActivities.escalate": async (svc, once, never) => {
+    await once(() => svc.tradeActivities.escalate("PRM-2026-0157", { by: { kind: "agent", agent: "deadline_shepherd" } }));
+    await never(() => svc.tradeActivities.escalate("PRM-2026-0166", { by: { kind: "agent", agent: "deadline_shepherd" } }));
+  },
+  "tradeActivities.principalDecide": async (svc, once, never) => {
+    await svc.tradeActivities.approve("PRM-2026-0166", { byPersonId: "ps-khalid" });
+    const p = await svc.tradeActivities.get("PRM-2026-0166");
+    const contact = svc.debugWorld().people.find((x) => x.role === "principal" && x.orgId === p?.principalId)?.id ?? "";
+    await never(() => svc.tradeActivities.principalDecide("PRM-2026-0166", { byPersonId: contact, decision: "dispute", reason: " " }));
+    await once(() => svc.tradeActivities.principalDecide("PRM-2026-0166", { byPersonId: contact, decision: "dispute", reason: "Split the bulk weeks" }));
+  },
+  "tradeActivities.confirm": async (svc, once, never) => {
+    await once(() => svc.tradeActivities.confirm("PRM-2026-0161", { byPersonId: "ps-rania" }));
+    await never(() => svc.tradeActivities.confirm("PRM-2026-0142", { byPersonId: "ps-rania" }));
+  },
+  "tradeActivities.hold": async (svc, once, never) => {
+    await once(() => svc.tradeActivities.hold("PRM-2026-0152", { byPersonId: "ps-faisal", reason: "Planogram reset in January" }));
+    await never(() => svc.tradeActivities.hold("PRM-2026-0142", { byPersonId: "ps-rania", reason: "Too late" }));
+  },
+  "tradeActivities.resume": async (svc, once, never) => {
+    await once(() => svc.tradeActivities.resume("PRM-2026-0158", { byPersonId: "ps-omar" }));
+    await never(() => svc.tradeActivities.resume("PRM-2026-0142", { byPersonId: "ps-rania" }));
+  },
+  "tradeActivities.accept": async (svc, once, never) => {
+    await once(() => svc.tradeActivities.accept("PRM-2026-0152", { byPersonId: "ps-faisal" }));
+    await never(() => svc.tradeActivities.accept("PRM-2026-0161", { byPersonId: "ps-faisal" }));
+  },
+  "tradeActivities.confirmReady": async (svc, once, never) => {
+    await once(() => svc.tradeActivities.confirmReady("PRM-2026-0153", { byPersonId: "ps-rania" }));
+    await never(() => svc.tradeActivities.confirmReady("PRM-2026-0152", { byPersonId: "ps-rania" }));
+  },
+  "tradeActivities.withdraw": async (svc, once, never) => {
+    await once(() => svc.tradeActivities.withdraw("PRM-2026-0170", { byPersonId: "ps-omar", note: "Replaced by the Eid plan" }));
+    await never(() => svc.tradeActivities.withdraw("PRM-2026-0142", { byPersonId: "ps-rania", note: "Too late" }));
+  },
+  "tradeActivities.retire": async (svc, once, never) => {
+    await once(() => svc.tradeActivities.retire("PRM-2026-0174", { byPersonId: "ps-rania" }));
+    await never(() => svc.tradeActivities.retire("PRM-2026-0142", { byPersonId: "ps-leena" }));
   },
   "execution.generateTerms": async (svc, once, never) => {
     await svc.promotions.approveFunds("PRM-2026-0163", { byPersonId: "ps-arjun", next: "none" });
@@ -248,7 +309,7 @@ const CASES: Record<string, Case> = {
 export function writeNames(): string[] {
   const s = createDemoStore({ storage: memoryStore(), offsetMs: 0, now: () => Date.parse(DEMO_DESIGN_NOW) });
   const groups: Array<[string, object]> = [
-    ["envelopes", envelopeWrites(s)], ["promotions", promotionWrites(s)], ["execution", executionWrites(s)], ["claims", claimWrites(s)], ["disputes", disputeWrites(s)],
+    ["envelopes", envelopeWrites(s)], ["promotions", promotionWrites(s)], ["tradeActivities", tradeActivityWrites(s)], ["execution", executionWrites(s)], ["claims", claimWrites(s)], ["disputes", disputeWrites(s)],
     ["settlements", settlementWrites(s)], ["claimPacks", claimPackWrites(s)], ["learning", learningWrites(s)], ["agents", agentWrites(s)], ["activity", activityWrites(s)],
     ["config", configWrites(s)], ["masters", mastersWrites(s)]
   ];
@@ -259,7 +320,7 @@ export function activityContract(f: ServicesFactory): void {
   describe(`activity log, write by write (BR14), ${f.name} services`, () => {
     it("covers every write", () => {
       expect(Object.keys(CASES).sort()).toEqual(writeNames());
-      expect(writeNames()).toHaveLength(50);
+      expect(writeNames()).toHaveLength(64);
     });
     for (const [name, run] of Object.entries(CASES)) {
       it(`${name}: one entry on success, none on refusal`, async () => {

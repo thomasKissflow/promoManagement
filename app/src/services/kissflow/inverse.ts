@@ -11,9 +11,12 @@ import {
   type MatchResult, type NextCycleRecommendation, type PaymentConfirmation, type Person, type Policy, type Principal, type Promotion, type PromotionLine, type PromotionStage, type PromotionStatus, type RecordKind,
   type RecordRef, type RetailPartner, type Scorecard, type SeasonalWindow, type SellOutWeek, type Settlement, type Sku, type Store, type StoreReadiness, type StoreVisit, type SupportEnvelope, type TradeBudget,
   type TradeTerms, type World, CONFIG_ID_FROM_KEY, CONFIG_POLICY_DEFAULTS, LOCKED_POLICY_KEYS, type ApprovalLevel, type ApprovalRule, type ConfigStatus, type DirectoryRow, type LevelMode, type PolicyKey,
-  type PolicySetting, type PostingRule, type StageMapRow
+  type PolicySetting, type PostingRule, type StageMapRow, ACTIVITY_LABELS, ACTIVITY_STAGE_CODES, EMPTY_ACTIVITY_FINANCE, EMPTY_CANCELLATION, EMPTY_DEDUCTION_LINK, EMPTY_LINE_CLAIM,
+  type ActivityLevelSlot, type ActivityRouting, type ActivityStageCode, type FinanceDecision, type RoutingSnapshot, type RoutingTrigger, type TradeActivityFields
 } from "@/domain/types";
+import { legacyStageStatus } from "@/domain/engines/stageCompat";
 import { addDays } from "@/lib/time";
+import { stepDef } from "./blueprint";
 import { FLOWS, type FlowKey } from "./flows";
 import type { KfRow } from "./transport";
 import { aed, afterLead, bool, codes, date, dateTime, invert, json, leadId, multi, num, pct, refId, text } from "./values";
@@ -62,7 +65,12 @@ export const RECONSTRUCTED: readonly string[] = [
   "approverDirectory / notificationRules / stageMap / policySettings ids: from the directory key, rule code, stage code or policy key (CONFIG_ID_FROM_KEY, the seed's rule)",
   "delegations.appliedOn / revertedOn: the day (Date fields)",
   "postingRules.debitNoteRequired / taxCalculated on a rule kind that does not use them: blank unless Kissflow holds Yes",
-  "principals / retailPartners / brands / skus / people rebase fields: left out when Kissflow has no value, so the engines' defaults apply"
+  "principals / retailPartners / brands / skus / people rebase fields: left out when Kissflow has no value, so the engines' defaults apply",
+  "promotions.tradeActivity.stageCode: from the Kissflow step through PG Stage Map (completed = ACT.DONE; rejected, withdrawn or a [RETIRED] draft = ACT.CANCELLED); Stage_Code is a text copy read only as a last resort",
+  "promotions.tradeActivity.levels approvers: a User that is one person's Kissflow user is that person; the shared demo user stands for the persons of record without one (D30); approvedById / approvedAt: the activity.l<n>_approved row since the routing, else the stamp fields",
+  "promotions.tradeActivity.stageEnteredAt: the latest activity row that moved the item; principalDecision.byId / at: the activity.principal_* row, else the principal's contact and the routing time",
+  "promotions.tradeActivity.customerChain: the account's chain code; cofundingInitial, revisionScope, the Phase 3 finance and Phase 4 cancellation groups beyond the flags: blank",
+  "promotionLines.tradeLine.lineStatus / changeRequestId / claim: active, none, empty (Phase 3 and 4 write them)"
 ];
 
 /** Read for a required effective-from left blank in Kissflow: in effect from the start. */
@@ -105,6 +113,15 @@ const inv = {
   checkSource: invert(V.checkSource),
   overrideVerdict: invert(V.overrideVerdict),
   packCadence: invert(V.packCadence),
+  // the trade activity (rebase T2.1 lists)
+  activityStatus: invert(ACTIVITY_LABELS.activityStatus),
+  accountLevel: invert(ACTIVITY_LABELS.accountLevel),
+  activityOrigin: (v: unknown) => (text(v) === "Bulk Import" ? "bulk_import" : text(v) === "Retroactive" ? "retroactive" : null) as "bulk_import" | "retroactive" | null,
+  principalCheckpoint: invert({ pre_plan: "Pre-plan", post_approval: "Post-approval", both: "Both" }),
+  engagement: invert({ portal: "Portal", notify_only: "Offline" }),
+  claimSource: invert(ACTIVITY_LABELS.claimSource),
+  lineType: invert(ACTIVITY_LABELS.lineType),
+  financeDecision: invert({ send_to_posting: "Send to posting", insufficient_proof: "Insufficient proof", master_data_correction: "Master data correction", claim_or_cofunding_change: "Claim change" }),
   // the configuration lists (rebase T1.1)
   ...(Object.fromEntries(Object.entries(V.config).map(([k, labels]) => [`c_${k}`, invert(labels as Record<string, string>)])) as { [K in keyof typeof V.config as `c_${K}`]: (v: unknown) => keyof (typeof V.config)[K] | null })
 };
@@ -176,7 +193,7 @@ const TITLE_FIELD: Partial<Record<FlowKey, string>> = { promotion: "Promotion_Ti
 const isTestRow = (flow: FlowKey, row: KfRow): boolean => {
   const key = text(row[FLOWS[flow].businessKey]) ?? "";
   const title = TITLE_FIELD[flow] !== undefined ? (text(row[TITLE_FIELD[flow] as string]) ?? "") : "";
-  return key.includes("[TEST") || title.startsWith("[TEST");
+  return key.includes("[TEST") || title.replace(/^\[RETIRED\] /, "").startsWith("[TEST");
 };
 const isRetired = (flow: FlowKey, row: KfRow): boolean => (text(row[FLOWS[flow].businessKey]) ?? "").startsWith("[RETIRED");
 /**
@@ -605,10 +622,18 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean } = {}): In
       const exact = plannedSpend / plannedQty;
       if (Math.round(exact * 100) === Math.round(unitRate * 100)) unitRate = exact;
     }
-    w.promotionLines.push({
+    const line: PromotionLine = {
       id, promotionId: ref(row.Promotion, "promotion") ?? "", mechanicId: ref(row.Mechanic, "mechanic") ?? "", skuId: ref(row.SKU, "sku"), storeId: ref(row.Store, "store"), plannedQty, unitRate, plannedSpend,
       targetQty: num(row.Target_Quantity), note: text(row.Line_Reason)
-    } satisfies PromotionLine);
+    };
+    // PG Activity Line fields (rebase T2.1), when the row carries them.
+    if (text(row.Line_Type) !== null || refId(row.Brand) !== null)
+      line.tradeLine = {
+        brandId: ref(row.Brand, "brand") ?? "", subCategoryId: ref(row.Sub_Category, "category"), lineType: inv.lineType(row.Line_Type) ?? "quantity", contributionAmount: aed(row.Contribution_Amount),
+        taxClass: text(row.Tax_Class) ?? "", taxRatePct: num(row.Tax_Rate_Pct) ?? 0, taxAmount: aed(row.Tax_Amount) ?? 0, amountInclTax: aed(row.Amount_Incl_Tax) ?? 0, lineKpi: text(row.Line_KPI) ?? "",
+        description: text(row.Line_Description), lineStatus: "active", changeRequestId: null, claim: { ...EMPTY_LINE_CLAIM }
+      };
+    w.promotionLines.push(line);
   }
   const lineNo = (l: PromotionLine) => Number(/-L(\d+)$/.exec(l.id)?.[1] ?? 9999);
   w.promotionLines = [...w.promotionLines].sort((a, b) => a.promotionId.localeCompare(b.promotionId) || lineNo(a) - lineNo(b));
@@ -640,6 +665,105 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean } = {}): In
     return lines.some(({ row: l }) => (aed(l.Claimed_Amount) ?? 0) - (aed(l.Accepted_Amount) ?? 0) - (aed(l.Disputed_Amount) ?? 0) - (aed(l.Recovered_Amount) ?? 0) - (aed(l.Written_Off_Amount) ?? 0) > 0.005);
   };
 
+  // ── the trade activity (rebase T2.1 fields) ──────────────────────────────────────────────────────────────────
+  const yes = (v: unknown): boolean => text(v) === "Yes";
+  /**
+   * User / MultiUser values → PG Person ids. A user that is exactly one person's Kissflow_User_Id is that person; any
+   * other user (the one-account demo, D30: every cast member is the presenter) stands for the persons of record who
+   * have no Kissflow user of their own. Approvers who are not of record therefore show up, and re-verification catches them.
+   */
+  const personsFor = (users: string[], ofRecord: readonly string[]): string[] => {
+    if (users.length === 0) return [];
+    const out: string[] = [];
+    let shared = false;
+    for (const u of users) {
+      const owners = w.people.filter((x) => x.kissflowUserId === u);
+      if (owners.length === 1) out.push((owners[0] as Person).id);
+      else shared = true;
+    }
+    if (shared) out.push(...ofRecord.filter((pid) => (w.people.find((x) => x.id === pid)?.kissflowUserId ?? null) === null));
+    return [...new Set(out)];
+  };
+  const usersOf = (v: unknown): string[] => (Array.isArray(v) ? v : v === null || v === undefined || v === "" ? [] : [v]).map((x) => refId(x) ?? text(x)).filter((x): x is string => x !== null);
+  const stageByStep = (step: string | null): ActivityStageCode | null => {
+    if (step === null) return null;
+    const row = w.stageMap.find((r) => r.process === "activity" && r.nativeStepName === step);
+    return (row?.stageCode as ActivityStageCode | undefined) ?? null;
+  };
+  /** The stage code Kissflow's state says (the step through PG Stage Map); the Stage_Code text copy only as a last resort. */
+  const activityCode = (row: KfRow, state: ReturnType<typeof processState>["state"], step: string | null): ActivityStageCode => {
+    if (state === "completed") return "ACT.DONE";
+    if (state === "rejected" || state === "withdrawn") return "ACT.CANCELLED";
+    if (state === "draft" && (text(row.Promotion_Title) ?? "").startsWith("[RETIRED]")) return "ACT.CANCELLED";
+    const code = stageByStep(step) ?? ((step !== null ? stepDef("promotion", step)?.code : undefined) as ActivityStageCode | undefined) ?? null;
+    if (code !== null) return code;
+    const copy = text(row.Stage_Code);
+    if (copy !== null && (ACTIVITY_STAGE_CODES as readonly string[]).includes(copy)) return copy as ActivityStageCode;
+    warn(`PG Promotion ${text(row.Promotion_Reference) ?? row._id}: step "${step ?? "(none)"}" is not in the stage map; read as a request`);
+    return "ACT.REQ";
+  };
+  const hasActivityFields = (row: KfRow) => text(row.Stage_Code) !== null || refId(row.Activity_Type) !== null || refId(row.Legal_Entity) !== null;
+  const activityFields = (id: string, row: KfRow, code: ActivityStageCode, ownerId: string, principalId: string): TradeActivityFields => {
+    const what = `PG Promotion ${id}`;
+    const rj = json<{ snapshot?: RoutingSnapshot; inputs?: ActivityRouting["inputs"]; routedAt?: string; trigger?: RoutingTrigger; levelNotes?: string[] }>(row.Routing_JSON);
+    const routing: ActivityRouting | null =
+      rj?.snapshot === undefined
+        ? null
+        : {
+            snapshot: rj.snapshot, hash: text(row.Routing_Hash) ?? "", explanation: text(row.Routing_Explanation) ?? "", levelNotes: rj.levelNotes ?? ["", "", "", ""],
+            noMatchLevels: codes(row.No_Match_Levels).map(Number).filter((n): n is ApprovalLevel => n === 1 || n === 2 || n === 3 || n === 4), fundsReview: yes(row.Funds_Review_Required),
+            principalStep: yes(row.Principal_Approval_Required), inputs: rj.inputs ?? { utilisationPct: null, accountTier: null, principalWorkspace: true }, routedAt: rj.routedAt ?? "", trigger: rj.trigger ?? "submit"
+          };
+    const routedDay = routing?.routedAt.slice(0, 10) ?? "";
+    const levels = ([1, 2, 3, 4] as const).map((n): ActivityLevelSlot => {
+      const snap = routing?.snapshot.levels.find((l) => l.level === n);
+      const approverIds = personsFor(usersOf(row[`Level_${n}_Approver`]), snap?.personIds ?? []);
+      const escalationIds = personsFor(usersOf(row[`Level_${n}_Escalation`]), snap?.escalationPersonIds ?? []);
+      // The decision of record: the level's own activity row since the routing; else the stamp fields (a stamp from before
+      // the latest routing is a pass a principal return or send-back superseded, and is not read).
+      const history = activityFor(id, () => true);
+      const routedAt = history.findLastIndex((e) => e.action === "activity.submitted" || e.action === "promotion.submitted");
+      const row1 = history.filter((e, i) => e.action === `activity.l${n}_approved` && i > routedAt).at(-1) ?? null;
+      const day = date(row[`Level_${n}_Approved_On`]);
+      // Without any activity row for the item (a decision taken in the native form, or a seeded item), the stamps are read.
+      const fresh = day !== null && day.slice(0, 10) >= routedDay && !history.some((e) => e.action.startsWith("activity."));
+      const approvedById = row1 !== null ? humanOf(row1) : fresh ? (personsFor(usersOf(row[`Level_${n}_Approved_By`]), approverIds)[0] ?? null) : null;
+      return { level: n, approverIds, escalationIds, slaBreached: yes(row[`SLA_Breached_L${n}`]), approvedById, approvedAt: row1 !== null ? row1.at : fresh && approvedById !== null ? day : null };
+    });
+    const typeId = ref(row.Activity_Type, "activityType") ?? "";
+    const type = w.activityTypes.find((t) => t.id === typeId);
+    const decision = text(row.Principal_Decision);
+    const decided = lastAct(id, ["activity.principal_approved", "activity.principal_disputed"]);
+    const ended = lastAct(id, ["activity.withdrawn", "activity.retired", "promotion.rejected"]);
+    const moved = activityFor(id, (a) => a.startsWith("activity.") || /^promotion\.(submitted|funds_|authority_|sent_back|advanced|rejected)/.test(a)).at(-1) ?? null;
+    const onHold = inv.activityStatus(row.Activity_Status) === "on_hold_by_customer";
+    const fd = multi(row.Finance_Decision).map((x) => inv.financeDecision(x)).filter((x): x is FinanceDecision => x !== null);
+    return {
+      legalEntityId: ref(row.Legal_Entity, "legalEntity") ?? "", salesUnitId: ref(row.Sales_Unit, "salesUnit") ?? "", accountLevel: inv.accountLevel(row.Account_Level) ?? "account",
+      customerGroup: sel(inv.c_customerGroup, row.Customer_Group, what), outletClass: sel(inv.c_outletClass, row.Outlet_Class, what), customerChain: w.retailPartners.find((r) => r.id === ref(row.Retail_Partner, "retailPartner", true))?.chainCode ?? null,
+      settlementAccount: text(row.Settlement_Account), activityTypeId: typeId, activityClass: type?.activityClass ?? sel(inv.c_activityClass, row.Activity_Class, what) ?? "promotion",
+      activityTypeName: text(row.Activity_Type_Name) ?? type?.name ?? "", postingClass: sel(inv.c_postingClass, row.Posting_Class, what) ?? "discount",
+      plannedTax: aed(row.Planned_Tax) ?? 0, plannedSpendInclTax: aed(row.Planned_Spend_Incl_Tax) ?? 0, cofundingPct: num(row.Principal_Cofunding_Pct), cofundingInitial: null,
+      principalReference: text(row.Principal_Reference), isSellOut: bool(row.Is_Sell_Out) === true, supportingDocumentRef: text(row.Supporting_Document_Ref), currency: text(row.Currency_Code) ?? "",
+      activityOrigin: inv.activityOrigin(row.Origin) ?? (inv.origin(row.Origin) === "agent" ? "next_cycle_planner" : "manual"), bulkBatch: text(row.Bulk_Batch), bulkSequence: num(row.Bulk_Sequence),
+      levels, routing, financeReviewerIds: personsFor(usersOf(row.Finance_Reviewer), []), postingApproverIds: personsFor(usersOf(row.Posting_Approver), []),
+      principalCheckpoint: inv.principalCheckpoint(row.Principal_Checkpoint) ?? "none", principalWorkspace: text(row.Principal_Workspace) === null ? (routing?.inputs.principalWorkspace ?? true) : yes(row.Principal_Workspace),
+      customerEngagement: inv.engagement(row.Customer_Engagement) ?? "notify_only", readinessRequired: yes(row.Readiness_Required), reviewRequired: yes(row.Review_Required),
+      principalDecision:
+        decision === null
+          ? null
+          : { outcome: decision === "Dispute" ? "disputed" : "approved", reason: text(row.Principal_Decision_Reason), byId: humanOf(decided) ?? w.principals.find((x) => x.id === principalId)?.contactId ?? "", at: decided?.at ?? routing?.routedAt ?? "" },
+      stageCode: code, stageEnteredAt: moved?.at ?? null, activityStatus: inv.activityStatus(row.Activity_Status), holdReason: onHold ? text(row.Hold_Reason) : null,
+      sendBackCount: num(row.Send_Back_Count) ?? 0, revisionRound: num(row.Revision_Round) ?? 0, revisionScope: null, agreementIssued: yes(row.Agreement_Issued), proofDueAt: date(row.Proof_Due_Date),
+      finance: { ...EMPTY_ACTIVITY_FINANCE, financeDecision: fd },
+      deduction: { ...EMPTY_DEDUCTION_LINK, claimSource: inv.claimSource(row.Claim_Source) ?? "execution" },
+      cancellation: {
+        ...EMPTY_CANCELLATION, cancelApproverIds: [], activityCancelled: yes(row.Activity_Cancelled), cancellationReason: text(row.Cancellation_Reason) ?? (code === "ACT.CANCELLED" ? (ended?.note ?? null) : null),
+        cancelFinalActorId: personsFor(usersOf(row.Cancel_Final_Actor), [ownerId])[0] ?? null
+      }
+    };
+  };
+
   for (const { id, row } of all("promotion")) {
     const { state, step } = processState(row);
     // Approvals: the promotion.funds_* / promotion.authority_* activity rows (who and when); the decision is the suffix.
@@ -658,7 +782,25 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean } = {}): In
     const agreedAt = date(row.Principal_Agreed_On);
     const last = approvals.at(-1);
     let stage: PromotionStage, status: PromotionStatus;
-    if (state === "completed") [stage, status] = ["closed", "closed"];
+    const isActivity = hasActivityFields(row);
+    const code = isActivity ? activityCode(row, state, step) : null;
+    if (code !== null) {
+      // The legacy stage and status the compatibility map gives the stage code, keeping the finer legacy split where
+      // Kissflow's state says it (agreed or not, sent back or not, claims decided or not).
+      const sendBacks = num(row.Send_Back_Count) ?? 0;
+      const submittedOnce = activityFor(id, (a) => a === "promotion.submitted" || a === "activity.submitted").length > 0;
+      const undecided = undecidedOnPromotion(id);
+      const advancedTo = /to (\w+)$/.exec(lastAct(id, ["promotion.advanced"])?.summary ?? "")?.[1];
+      const guess: { stage: PromotionStage; status: PromotionStatus } =
+        code === "ACT.REQ" || code === "ACT.PRINCIPAL_RET" || code === "ACT.UPLOAD"
+          ? sendBacks > 0 || (code === "ACT.PRINCIPAL_RET" && submittedOnce) ? { stage: "build", status: "sent_back" } : { stage: agreedAt !== null ? "budget" : code === "ACT.PRINCIPAL_RET" ? "budget" : "proposal", status: "draft" }
+          : code === "ACT.EXEC" || code === "ACT.EXEC_LATE"
+            ? { stage: advancedTo === "claim" || advancedTo === "settle" ? (advancedTo as PromotionStage) : undecided === null ? "execute" : undecided ? "claim" : "settle", status: "approved" }
+            : code === "ACT.CANCELLED"
+              ? { stage: submittedOnce ? "approve" : "proposal", status: state === "rejected" || lastAct(id, ["promotion.rejected", "activity.withdrawn", "activity.retired"])?.action === "promotion.rejected" ? "rejected" : "withdrawn" }
+              : { stage: "approve", status: "approved" };
+      ({ stage, status } = legacyStageStatus(code, guess, { sendBackCount: sendBacks }));
+    } else if (state === "completed") [stage, status] = ["closed", "closed"];
     else if (state === "rejected" || state === "withdrawn") [stage, status] = step === "Proposal" || state === "withdrawn" ? ["proposal", "withdrawn"] : ["approve", "rejected"];
     else
       switch (step) {
@@ -683,14 +825,14 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean } = {}): In
     // A later "promotion.advanced" row (the services' advance) names the stage inside one Kissflow step.
     const advanced = lastAct(id, ["promotion.advanced"]);
     const movedTo = advanced !== null ? /to (\w+)$/.exec(advanced.summary)?.[1] : undefined;
-    if (status === "approved" && (movedTo === "claim" || movedTo === "settle") && stage !== movedTo && (stage === "claim" || stage === "settle")) stage = movedTo;
+    if (code === null && status === "approved" && (movedTo === "claim" || movedTo === "settle") && stage !== movedTo && (stage === "claim" || stage === "settle")) stage = movedTo;
     const lines = w.promotionLines.filter((l) => l.promotionId === id);
     const created = firstAct(id, ["promotion.created"]) ?? activityFor(id, () => true)[0] ?? null;
     if (created === null) warn(`PG Promotion ${id}: no activity row; createdAt is the Kissflow creation time (not shifted to the demo calendar)`);
     const submitted = lastAct(id, ["promotion.submitted"]);
     const hold = bool(row.On_Hold) === true ? { at: dateTime(row.Held_At) ?? "", by: actorByName(row.Held_By, `promotion ${id} hold`), reason: text(row.Hold_Reason) ?? "" } : null;
     const promotion: Promotion = {
-      id, name: text(row.Promotion_Title) ?? id, principalId: ref(row.Principal, "principal") ?? "", brandId: ref(row.Primary_Brand, "brand") ?? "", partnerId: ref(row.Retail_Partner, "retailPartner") ?? "",
+      id, name: (text(row.Promotion_Title) ?? id).replace(/^\[RETIRED\] /, ""), principalId: ref(row.Principal, "principal") ?? "", brandId: ref(row.Primary_Brand, "brand") ?? "", partnerId: ref(row.Retail_Partner, "retailPartner") ?? "",
       envelopeId: ref(row.Support_Envelope, "supportEnvelope") ?? "", ownerId: ref(row.Promotion_Owner, "person") ?? "", seasonalWindowId: ref(row.Seasonal_Window, "seasonalWindow"), start: date(row.Start_Date) ?? "", end: date(row.End_Date) ?? "",
       stage, status, origin: inv.origin(row.Origin) ?? "manual", sourceRecommendationId: recommendationFor(id)?.id ?? null, objective: text(row.Objective) ?? "", successMetric: text(row.Success_Metric) ?? "",
       partnerCommitment: text(row.Agreed_Slots), proposalAgreedAt: agreedAt, storeIds: codes(row.Store_Codes), mechanicIds: [...new Set(lines.map((l) => l.mechanicId))], plannedSpend: aed(row.Planned_Spend) ?? 0,
@@ -699,7 +841,12 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean } = {}): In
     // revision: resubmissions after a send-back (submit() counts them), i.e. submits after the first send-back.
     const firstSentBack = approvals.find((a) => a.decision === "sent_back");
     if (firstSentBack !== undefined) promotion.revision = activityFor(id, (a) => a === "promotion.submitted").filter((e) => e.at > firstSentBack.at).length;
-    if (hold !== null) promotion.hold = hold;
+    if (code !== null) {
+      promotion.tradeActivity = activityFields(id, row, code, promotion.ownerId, promotion.principalId);
+      // On_Hold / Hold_Reason carry the customer's hold from approval on (Activity_Status says which); the Budget Guardian holds only plans in progress.
+      if (promotion.tradeActivity.activityStatus === "on_hold_by_customer") delete promotion.hold;
+      else if (hold !== null) promotion.hold = hold;
+    } else if (hold !== null) promotion.hold = hold;
     w.promotions.push(promotion);
 
     // Trade terms live on the promotion (Terms + Acceptance sections): one set, from Terms_Generated_At on.

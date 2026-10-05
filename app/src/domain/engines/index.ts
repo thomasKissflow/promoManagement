@@ -8,6 +8,7 @@ export * from "./settings";
 export * from "./routing";
 export * from "./stageCompat";
 export * from "./activity";
+export * from "./activityFlow";
 export * from "./tax";
 export * from "./posting";
 export * from "./configChecks";

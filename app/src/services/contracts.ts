@@ -6,7 +6,7 @@ import type {
   EvidenceCheck, Mechanic, MatchResult, NextCycleRecommendation, PaymentConfirmation, Person, Policy, Principal, Promotion, PromotionLine,
   PromotionStage, PromotionStatus, RecordRef, RetailPartner, RoleKey, Scorecard, SeasonalWindow, SellOutWeek, Settlement, Sku, Store,
   StoreReadiness, StoreVisit, SupportEnvelope, TradeBudget, TradeTerms, UndoKind, VisitUpdate, ConfigCollectionKey, ConfigRow, ConfigWorld,
-  NotificationLogEntry, PolicyKey, PolicySetting, PolicyValues
+  NotificationLogEntry, PolicyKey, PolicySetting, PolicyValues, ActivityStageCode, ActivityStatusFlag, TradeActivity, AccountLevel, ActivityOrigin
 } from "@/domain/types";
 
 export type ServiceErrorCode = "not_found" | "invalid_state" | "invalid_input";
@@ -84,6 +84,25 @@ export interface DraftInput {
   lines: LineInput[];
   origin?: Promotion["origin"];
   sourceRecommendationId?: string | null;
+  /**
+   * The trade-activity fields the draft names (rebase Phase 2): every new draft is a trade activity at ACT.REQ; what is
+   * left out is derived from the account, the principal and the lines (the activity type from the first line's mechanic).
+   */
+  activity?: ActivityOptions;
+}
+
+/** The activity fields a draft or an edit may set (the rest are derived or written by routing). */
+export interface ActivityOptions {
+  activityTypeId?: string;
+  legalEntityId?: string;
+  salesUnitId?: string;
+  accountLevel?: AccountLevel;
+  /** 0–100, or null for not entered yet. */
+  cofundingPct?: number | null;
+  principalReference?: string | null;
+  supportingDocumentRef?: string | null;
+  isSellOut?: boolean;
+  activityOrigin?: ActivityOrigin;
 }
 
 export type DraftPatch = Partial<Pick<Promotion, "name" | "start" | "end" | "objective" | "successMetric" | "partnerCommitment" | "storeIds" | "seasonalWindowId" | "envelopeId">> & {
@@ -223,6 +242,75 @@ export interface PromotionsApi {
   reject(id: string, input: { byPersonId: string; note: string }): Promise<Promotion>;
   /** Approved promotions move forward through publish → … → review → closed. */
   advance(id: string, to: PromotionStage, by: Actor): Promise<Promotion>;
+}
+
+/** Filters for trade activities (every field optional; all given must hold). */
+export interface TradeActivityFilter {
+  ids?: string[];
+  stageCodes?: ActivityStageCode[];
+  principalId?: string;
+  partnerId?: string;
+  ownerId?: string;
+  /** Only activities whose current step this person holds (the services' "my tasks", by the assignee fields). */
+  assigneeId?: string;
+}
+
+/** An edit of a trade activity: the draft fields, the lines and the activity fields. */
+export type ActivityPatch = Omit<DraftPatch, "agreeProposal" | "agreedAt"> & { activity?: ActivityOptions };
+
+/**
+ * The trade activity on the Phase 2 graph (rebase design v2 §2.4–2.5, PG Trade Activity). Every write checks that the
+ * actor holds the current step (the assignee fields, or the role queue in scope), moves the activity to the stage the
+ * graph gives, keeps the legacy stage and status in step (compatibility map), writes the notices of the notification
+ * rules to the outbox in the same write, and appends one activity entry. Routing runs in the acting session at submit,
+ * at resubmit after a send-back or a principal return, and on a level-1 scope edit; every approval re-verifies it.
+ */
+export interface TradeActivitiesApi {
+  list(f?: TradeActivityFilter): Promise<TradeActivity[]>;
+  get(id: string): Promise<TradeActivity | null>;
+  /** The open activities whose current step this person holds. */
+  myTasks(personId: string): Promise<TradeActivity[]>;
+  /** A new draft at ACT.REQ (the same rules as promotions.createDraft, BR1 included). */
+  create(input: DraftInput, by: Actor): Promise<TradeActivity>;
+  /**
+   * The initiator edits at ACT.REQ, ACT.UPLOAD and ACT.PRINCIPAL_RET; the level-1 approver edits as co-author at ACT.L1
+   * and its twin, where a change to scope, type, co-funding or amount re-runs routing (refused when routing blocks).
+   */
+  update(id: string, patch: ActivityPatch, input: { byPersonId: string }): Promise<TradeActivity>;
+  /** Routes and submits from ACT.REQ, ACT.UPLOAD or ACT.PRINCIPAL_RET; refused while the Budget Guardian holds it or routing blocks. */
+  submit(id: string, input: { byPersonId: string }): Promise<TradeActivity>;
+  /** Funds review, principal pre-agreement, or the current approval level (re-verified: routing, approver of record, segregation of duties). */
+  approve(id: string, input: { byPersonId: string; note?: string | null }): Promise<TradeActivity>;
+  /** Back to an earlier step the graph offers from here (design §2.4 send-back targets), with the reason. */
+  sendBack(id: string, input: { byPersonId: string; note: string; to: ActivityStageCode }): Promise<TradeActivity>;
+  /**
+   * The Deadline Shepherd (or a person) moves a level past its approval SLA into its overdue twin (P4: SLA_Breached_Ln
+   * = Yes, then submit). `early` lets an administrator escalate before the deadline (a person only, never an agent).
+   */
+  escalate(id: string, input: { by: Actor; early?: boolean }): Promise<TradeActivity>;
+  /** The principal approves (on to Approved) or disputes with a reason (back to the initiator, ACT.PRINCIPAL_RET). */
+  principalDecide(id: string, input: { byPersonId: string; decision: "approve" | "dispute"; reason?: string | null }): Promise<TradeActivity>;
+  /** At ACT.APPROVED: the agreement is issued and the activity goes on (acceptance, readiness, hold or execution). */
+  confirm(id: string, input: { byPersonId: string; activityStatus?: ActivityStatusFlag; holdReason?: string | null }): Promise<TradeActivity>;
+  /** The customer holds the activity (Activity_Status On Hold By Customer); it waits at ACT.HOLD instead of executing. */
+  hold(id: string, input: { byPersonId: string; reason: string }): Promise<TradeActivity>;
+  /** Lifts the customer hold; at ACT.HOLD the activity goes on to execution. */
+  resume(id: string, input: { byPersonId: string }): Promise<TradeActivity>;
+  /** The customer accepts at ACT.ACCEPT (optional step, portal engagement). */
+  accept(id: string, input: { byPersonId: string }): Promise<TradeActivity>;
+  /** Readiness confirmed at ACT.READY (optional step). */
+  confirmReady(id: string, input: { byPersonId: string }): Promise<TradeActivity>;
+  /**
+   * The initiator pulls the activity back before approval (Withdraw is shown up to ACT.PRINCIPAL_RET). A draft that was
+   * never submitted cannot be withdrawn or rejected in Kissflow: it is re-titled "[RETIRED]" instead. Nothing is deleted.
+   */
+  withdraw(id: string, input: { byPersonId: string; note: string }): Promise<TradeActivity>;
+  /**
+   * Retires an activity (P7, D31): ends it with the note "[RETIRED] …", never deleting it. Reject is hidden on business
+   * steps, so before approval this is the initiator's withdraw with the note (a never-submitted draft is re-titled);
+   * after approval it needs the cancellation branch, which Phase 4 builds, and is refused.
+   */
+  retire(id: string, input: { byPersonId: string; note?: string | null }): Promise<TradeActivity>;
 }
 
 export interface ExecutionApi {
@@ -371,6 +459,8 @@ export interface Services {
   masters: MastersApi;
   envelopes: EnvelopesApi;
   promotions: PromotionsApi;
+  /** The trade activity on the Phase 2 graph (rebase). */
+  tradeActivities: TradeActivitiesApi;
   execution: ExecutionApi;
   performance: PerformanceApi;
   claims: ClaimsApi;

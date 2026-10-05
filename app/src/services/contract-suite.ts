@@ -4,6 +4,7 @@
 import { describe, expect, it } from "vitest";
 import { coverageReport, simulateRouting } from "@/domain/engines";
 import type { Actor, AgentRun, DirectoryRow, UndoKind } from "@/domain/types";
+import { addDays } from "@/lib/time";
 import { DEMO_DESIGN_NOW } from "@/seed/constants";
 import { integrityErrors } from "@/seed/integrity";
 import { ServiceError, SUPPORTED_UNDO_KINDS } from "./contracts";
@@ -645,7 +646,8 @@ describe(`${f.name} services: claim packs, learning, agents, activity`, () => {
     await refusedWith(svc.promotions.setHold("PRM-2026-0172", { hold: true, reason: "Again.", by: guardian }), "invalid_state");
     await refusedWith(svc.promotions.setHold("PRM-2026-0142", { hold: true, reason: "Approved plans are locked.", by: guardian }), "invalid_state");
     await svc.promotions.setHold("PRM-2026-0172", { hold: false, reason: "Back under the hold share.", by: guardian });
-    expect((await svc.promotions.submit("PRM-2026-0172", rania)).status).toBe("pending_funds");
+    // Rebase Phase 2: Ramadan Suhoor Bars is the principal's return (seed S2), so its resubmit runs the levels again from level 1.
+    expect((await svc.promotions.submit("PRM-2026-0172", rania)).status).toBe("pending_authority");
     expect((await svc.activity.list({ recordRef: { kind: "promotion", id: "PRM-2026-0172" }, limit: 3 })).map((a) => a.action)).toEqual(["promotion.submitted", "promotion.hold_released", "promotion.held"]);
     intact(svc);
   });
@@ -691,6 +693,144 @@ describe(`${f.name} services: claim packs, learning, agents, activity`, () => {
     expect((await svc.promotions.get("PRM-2026-0174"))?.status).toBe(expected);
     expect((await (await f.reopen(svc, DEMO_DESIGN_NOW)).promotions.get("PRM-2026-0174"))?.status).toBe(expected);
     expect((await svc.summary()).openClaims).toBe(3);
+    intact(svc);
+  });
+});
+
+describe(`${f.name} services: the trade activity on the Phase 2 graph (rebase T2.3)`, () => {
+  const RH = "PRM-2027-0007";
+  const by = (personId: string) => ({ byPersonId: personId });
+  const codeOf = async (svc: TestServices, id: string) => (await svc.tradeActivities.get(id))?.tradeActivity.stageCode;
+  /** Act 7 up to the principal: submit (Governed: funds review at 97%), funds, then the four levels of record. */
+  async function toPrincipal(svc: TestServices): Promise<void> {
+    await svc.tradeActivities.submit(RH, by("ps-rania"));
+    await svc.tradeActivities.approve(RH, by("ps-arjun"));
+    for (const approver of ["ps-farah", "ps-khalid", "ps-nadia", "ps-tariq"]) await svc.tradeActivities.approve(RH, by(approver));
+  }
+
+  it("runs Act 7 on the new backbone: funds review, levels 1–4 with names, the principal after the internal chain, Approved", async () => {
+    const svc = make();
+    const submitted = await svc.tradeActivities.submit(RH, by("ps-rania"));
+    expect([submitted.tradeActivity.stageCode, submitted.stage, submitted.status, submitted.revision]).toEqual(["ACT.FUNDS", "approve", "pending_funds", 0]);
+    expect(submitted.tradeActivity.levels.map((l) => l.approverIds)).toEqual([["ps-farah"], ["ps-khalid"], ["ps-nadia"], ["ps-tariq"]]);
+    expect(submitted.tradeActivity.routing?.explanation).toBe("Funds review; L1 Key Account Lead: Farah Mansour; L2 Sales Manager: Khalid Nasser; L3 Sales Unit Head: Nadia Khoury; L4 Commercial Director: Tariq Al Mansoori; Principal approval");
+    expect((await svc.tradeActivities.myTasks("ps-arjun")).map((p) => p.id)).toContain(RH);
+    expect((await svc.tradeActivities.myTasks("ps-farah")).map((p) => p.id)).not.toContain(RH);
+    await svc.tradeActivities.approve(RH, by("ps-arjun"));
+    expect(await codeOf(svc, RH)).toBe("ACT.L1");
+    expect((await svc.tradeActivities.list({ assigneeId: "ps-farah" })).map((p) => p.id)).toEqual([RH]);
+    // Only the approver of record holds the level.
+    await expect(svc.tradeActivities.approve(RH, by("ps-khalid"))).rejects.toMatchObject({ code: "invalid_state", message: expect.stringContaining("Khalid Nasser is not an approver of record for level 1") });
+    for (const [approver, next] of [["ps-farah", "ACT.L2"], ["ps-khalid", "ACT.L3"], ["ps-nadia", "ACT.L4"], ["ps-tariq", "ACT.PRINCIPAL"]] as const) {
+      const p = await svc.tradeActivities.approve(RH, by(approver));
+      expect([p.tradeActivity.stageCode, p.status]).toEqual([next, "pending_authority"]);
+    }
+    const p = await svc.tradeActivities.get(RH);
+    expect(p?.tradeActivity.levels.map((l) => l.approvedById)).toEqual(["ps-farah", "ps-khalid", "ps-nadia", "ps-tariq"]);
+    expect((await svc.tradeActivities.myTasks("ps-daniel")).map((x) => x.id)).toEqual([RH]);
+    const approved = await svc.tradeActivities.principalDecide(RH, { byPersonId: "ps-daniel", decision: "approve" });
+    expect([approved.tradeActivity.stageCode, approved.stage, approved.status, approved.tradeActivity.principalDecision?.outcome]).toEqual(["ACT.APPROVED", "publish", "approved", "approved"]);
+    // The notices the rules send on each arrival, in the outbox of the same writes.
+    const notices = svc.debugWorld().notificationLog.filter((n) => n.record.id === RH).map((n) => [n.event, n.recipientPersonId]);
+    expect(notices).toEqual([["level_pending", "ps-farah"], ["level_pending", "ps-khalid"], ["level_pending", "ps-nadia"], ["level_pending", "ps-tariq"], ["principal_approval_needed", "ps-daniel"]]);
+    expect((await svc.activity.list({ recordRef: { kind: "promotion", id: RH }, limit: 3 })).map((a) => a.action)).toEqual(["activity.principal_approved", "activity.l4_approved", "activity.l3_approved"]);
+    intact(svc);
+  });
+
+  it("lets the level-1 approver co-author the plan (routing runs again on a scope edit) and locks it for everyone else", async () => {
+    const svc = make();
+    await svc.tradeActivities.submit(RH, by("ps-rania"));
+    await svc.tradeActivities.approve(RH, by("ps-arjun"));
+    // The initiator no longer holds the step; level 1 does.
+    await expect(svc.tradeActivities.update(RH, { objective: "x" }, by("ps-rania"))).rejects.toMatchObject({ code: "invalid_state", message: expect.stringContaining("Rania Aziz does not hold") });
+    const edited = await svc.tradeActivities.update(RH, { activity: { cofundingPct: 100 } }, by("ps-farah"));
+    expect([edited.tradeActivity.stageCode, edited.tradeActivity.routing?.trigger, edited.tradeActivity.cofundingPct]).toEqual(["ACT.L1", "l1_scope_edit", 100]);
+    await svc.tradeActivities.approve(RH, by("ps-farah"));
+    await expect(svc.tradeActivities.update(RH, { objective: "x" }, by("ps-khalid"))).rejects.toMatchObject({ code: "invalid_state", message: expect.stringContaining("is locked at") });
+    intact(svc);
+  });
+
+  it("moves a level past its deadline into the overdue twin, where the escalation may approve (P4)", async () => {
+    const svc = make();
+    const twin = await svc.tradeActivities.escalate("PRM-2026-0157", { by: { kind: "agent", agent: "deadline_shepherd" } });
+    expect([twin.tradeActivity.stageCode, twin.tradeActivity.levels[1]?.slaBreached]).toEqual(["ACT.L2_OD", true]);
+    expect(svc.debugWorld().notificationLog.filter((n) => n.record.id === "PRM-2026-0157").map((n) => [n.event, n.recipientPersonId])).toEqual([["escalated", "ps-nadia"], ["escalated", "ps-grace"]]);
+    expect((await svc.tradeActivities.myTasks("ps-nadia")).map((p) => p.id)).toContain("PRM-2026-0157");
+    const next = await svc.tradeActivities.approve("PRM-2026-0157", by("ps-nadia"));
+    expect(next.tradeActivity.levels[1]?.approvedById).toBe("ps-nadia");
+    // A level just entered is not overdue: the Shepherd may not move it; an administrator may escalate early.
+    await svc.tradeActivities.submit(RH, by("ps-rania"));
+    await svc.tradeActivities.approve(RH, by("ps-arjun"));
+    await expect(svc.tradeActivities.escalate(RH, { by: { kind: "agent", agent: "deadline_shepherd" } })).rejects.toMatchObject({ code: "invalid_state", message: expect.stringContaining("is not past its deadline") });
+    await expect(svc.tradeActivities.escalate(RH, { by: { kind: "agent", agent: "deadline_shepherd" }, early: true })).rejects.toMatchObject({ message: "Only an administrator can escalate a level before its deadline." });
+    expect((await svc.tradeActivities.escalate(RH, { by: { kind: "human", personId: "ps-leena" }, early: true })).tradeActivity.stageCode).toBe("ACT.L1_OD");
+    intact(svc);
+  });
+
+  it("returns to the initiator when the principal disputes, and the resubmit runs the levels again from level 1", async () => {
+    const svc = make();
+    await toPrincipal(svc);
+    await refusedWith(svc.tradeActivities.principalDecide(RH, { byPersonId: "ps-daniel", decision: "dispute", reason: " " }), "invalid_input");
+    await expect(svc.tradeActivities.principalDecide(RH, { byPersonId: "ps-claire", decision: "approve" })).rejects.toMatchObject({ code: "invalid_state" });
+    const back = await svc.tradeActivities.principalDecide(RH, { byPersonId: "ps-daniel", decision: "dispute", reason: "Split the display weeks" });
+    expect([back.tradeActivity.stageCode, back.stage, back.status]).toEqual(["ACT.PRINCIPAL_RET", "build", "sent_back"]);
+    const again = await svc.tradeActivities.submit(RH, by("ps-rania"));
+    expect([again.tradeActivity.stageCode, again.revision, again.tradeActivity.routing?.trigger, again.tradeActivity.routing?.principalStep]).toEqual(["ACT.L1", 1, "principal_return", true]);
+    expect(again.tradeActivity.levels.map((l) => l.approvedById)).toEqual([null, null, null, null]);
+    for (const approver of ["ps-farah", "ps-khalid", "ps-nadia", "ps-tariq"]) await svc.tradeActivities.approve(RH, by(approver));
+    expect((await svc.tradeActivities.principalDecide(RH, { byPersonId: "ps-daniel", decision: "approve" })).tradeActivity.stageCode).toBe("ACT.APPROVED");
+    intact(svc);
+  });
+
+  it("sends back only to steps the graph offers, and counts the resubmit as a revision", async () => {
+    const svc = make();
+    await toPrincipal(svc);
+    const atL3 = make();
+    await atL3.tradeActivities.submit(RH, by("ps-rania"));
+    await atL3.tradeActivities.approve(RH, by("ps-arjun"));
+    await atL3.tradeActivities.approve(RH, by("ps-farah"));
+    await atL3.tradeActivities.approve(RH, by("ps-khalid"));
+    await expect(atL3.tradeActivities.sendBack(RH, { byPersonId: "ps-nadia", note: "x", to: "ACT.FUNDS" })).rejects.toMatchObject({ message: expect.stringContaining("can go back to") });
+    const l1 = await atL3.tradeActivities.sendBack(RH, { byPersonId: "ps-nadia", note: "Re-check the store list", to: "ACT.L1" });
+    expect([l1.tradeActivity.stageCode, l1.tradeActivity.sendBackCount, l1.tradeActivity.levels.map((l) => l.approvedById)]).toEqual(["ACT.L1", 1, [null, null, null, null]]);
+    const req = await atL3.tradeActivities.sendBack(RH, { byPersonId: "ps-farah", note: "Fix the dates", to: "ACT.REQ" });
+    expect([req.tradeActivity.stageCode, req.stage, req.status]).toEqual(["ACT.REQ", "build", "sent_back"]);
+    const resubmitted = await atL3.tradeActivities.submit(RH, by("ps-rania"));
+    expect([resubmitted.tradeActivity.stageCode, resubmitted.revision, resubmitted.tradeActivity.routing?.trigger]).toEqual(["ACT.FUNDS", 1, "resubmit"]);
+    intact(atL3);
+    intact(svc);
+  });
+
+  it("issues the agreement, then runs the optional acceptance and readiness, the customer's hold and resume, into execution", async () => {
+    const svc = make();
+    await svc.tradeActivities.hold("PRM-2026-0161", { byPersonId: "ps-rania", reason: "Store refit in the first week" });
+    const confirmed = await svc.tradeActivities.confirm("PRM-2026-0161", by("ps-rania"));
+    expect([confirmed.tradeActivity.stageCode, confirmed.tradeActivity.agreementIssued, confirmed.tradeActivity.activityStatus]).toEqual(["ACT.ACCEPT", true, "on_hold_by_customer"]);
+    const contact = svc.debugWorld().people.find((x) => x.role === "retail" && x.orgId === confirmed.partnerId)?.id ?? "";
+    expect((await svc.tradeActivities.accept("PRM-2026-0161", by(contact))).tradeActivity.stageCode).toBe("ACT.HOLD");
+    const running = await svc.tradeActivities.resume("PRM-2026-0161", by("ps-rania"));
+    // Entering execution sets the proof due date: the end date plus proof.graceDays (5).
+    expect([running.tradeActivity.stageCode, running.stage, running.tradeActivity.holdReason, running.tradeActivity.proofDueAt]).toEqual(["ACT.EXEC", "execute", null, addDays(running.end, 5)]);
+    expect(svc.debugWorld().notificationLog.filter((n) => n.record.id === "PRM-2026-0161").map((n) => n.event)).toContain("activity_approved");
+    // Act 8 on the spine: Palmgate accepts, readiness runs (the type requires it), then execution.
+    expect((await svc.tradeActivities.accept("PRM-2026-0152", by("ps-faisal"))).tradeActivity.stageCode).toBe("ACT.READY");
+    await refusedWith(svc.tradeActivities.confirmReady("PRM-2026-0152", by("ps-ahmed")), "invalid_state");
+    const exec = await svc.tradeActivities.confirmReady("PRM-2026-0152", by("ps-faisal"));
+    expect([exec.tradeActivity.stageCode, exec.stage, exec.status]).toEqual(["ACT.EXEC", "execute", "approved"]);
+    await refusedWith(svc.tradeActivities.hold("PRM-2026-0142", { byPersonId: "ps-rania", reason: "Too late" }), "invalid_state");
+    intact(svc);
+  });
+
+  it("ends an activity before approval without deleting it: the initiator withdraws; a never-submitted draft is retired", async () => {
+    const svc = make();
+    await refusedWith(svc.tradeActivities.withdraw("PRM-2026-0170", { byPersonId: "ps-rania", note: "Not mine" }), "invalid_state");
+    const w = await svc.tradeActivities.withdraw("PRM-2026-0170", { byPersonId: "ps-omar", note: "Replaced by the Eid plan" });
+    expect([w.tradeActivity.stageCode, w.status, w.tradeActivity.cancellation.cancellationReason]).toEqual(["ACT.CANCELLED", "withdrawn", "Replaced by the Eid plan"]);
+    const r = await svc.tradeActivities.retire("PRM-2026-0174", { byPersonId: "ps-leena" });
+    expect([r.tradeActivity.stageCode, r.status, r.tradeActivity.cancellation.cancellationReason]).toEqual(["ACT.CANCELLED", "withdrawn", "[RETIRED] rebase phase 2"]);
+    expect(svc.debugWorld().notificationLog.filter((n) => n.record.id === "PRM-2026-0174").map((n) => n.event)).toEqual(["draft_retired"]);
+    await expect(svc.tradeActivities.retire("PRM-2026-0142", { byPersonId: "ps-leena" })).rejects.toMatchObject({ message: expect.stringContaining("needs the cancellation branch (Phase 4)") });
+    expect((await svc.promotions.list()).map((p) => p.id)).toContain("PRM-2026-0174");
     intact(svc);
   });
 });
