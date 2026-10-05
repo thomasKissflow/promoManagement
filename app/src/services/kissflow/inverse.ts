@@ -252,7 +252,17 @@ interface LeftOut {
  * Such a row is aliased to the activity, so its children (lines, readiness, visits, evidence, claims) resolve to the
  * activity instead of being lost; a retired row with no replacement takes its children with it.
  */
-function leftOut(raw: RawFlows, includeTest: boolean): LeftOut {
+/** A PG Claim row that carries the PG Deduction fields (rebase T3.1); without them it is a legacy claim. */
+const isDeductionRow = (row: KfRow): boolean => text(row.Intake_Channel) !== null || text(row.Statement_Reference) !== null;
+/** A legacy claim the retire procedure ended (D53): rejected with a "[RETIRED]" note, or titled "[RETIRED] …". */
+export function isRetiredLegacyClaim(row: KfRow): boolean {
+  if (isDeductionRow(row)) return false;
+  if ((text(row.Claim_Title) ?? "").startsWith(RETIRED_MARK)) return true;
+  const notes: unknown[] = Array.isArray(row._note) ? row._note : [];
+  return processState(row).state === "rejected" && notes.some((n) => typeof n === "object" && n !== null && String((n as { Type?: unknown }).Type ?? "").toLowerCase() === "reject" && String((n as { Note?: unknown }).Note ?? "").includes(RETIRED_MARK));
+}
+
+function leftOut(raw: RawFlows, includeTest: boolean, keepRetiredLegacyClaims = false): LeftOut {
   const out = new Set<string>();
   const aliases = new Map<string, string>();
   const notes: string[] = [];
@@ -271,6 +281,23 @@ function leftOut(raw: RawFlows, includeTest: boolean): LeftOut {
     if (isRetiredLegacy(row) || replacement !== undefined) {
       out.add(row._id);
       retiredLegacy.add(row._id);
+      if (replacement !== undefined) aliases.set(row._id, replacement);
+    }
+  }
+  // D53 (the D50 pattern for claims): a legacy PG Claim row replaced by a deduction with the same business id is left out
+  // and aliased to it, so its claim lines, documents, settlements, match results and dispute cards follow the deduction; a
+  // retired legacy claim with no deduction yet takes its children with it (kf:rebase seed-s3 reads them while it replaces it).
+  const deductionByKey = new Map<string, string>();
+  for (const row of raw.claim ?? []) {
+    const key = text(row[FLOWS.claim.businessKey]);
+    if (key !== null && isDeductionRow(row) && !isRetired("claim", row) && (includeTest || !isTestRow("claim", row)) && !deductionByKey.has(key)) deductionByKey.set(key, row._id);
+  }
+  for (const row of raw.claim ?? []) {
+    if (isDeductionRow(row)) continue;
+    const key = text(row[FLOWS.claim.businessKey]);
+    const replacement = key === null ? undefined : deductionByKey.get(key);
+    if (replacement !== undefined || (isRetiredLegacyClaim(row) && !keepRetiredLegacyClaims)) {
+      out.add(row._id);
       if (replacement !== undefined) aliases.set(row._id, replacement);
     }
   }
@@ -325,7 +352,7 @@ function leftOut(raw: RawFlows, includeTest: boolean): LeftOut {
   return { out, aliases, notes };
 }
 
-export function inverse(raw: RawFlows, opts: { includeTest?: boolean } = {}): InverseResult {
+export function inverse(raw: RawFlows, opts: { includeTest?: boolean; keepRetiredLegacyClaims?: boolean } = {}): InverseResult {
   const seen = new Set<string>();
   const warnings: string[] = [];
   /** One line per distinct problem, capped: a flow read before its masters must not flood the page. */
@@ -335,7 +362,7 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean } = {}): In
     if (warnings.length < 200) warnings.push(s);
     else if (warnings.length === 200) warnings.push("… more warnings not shown");
   };
-  const { out: excluded, aliases, notes: retiredNotes } = leftOut(raw, opts.includeTest === true);
+  const { out: excluded, aliases, notes: retiredNotes } = leftOut(raw, opts.includeTest === true, opts.keepRetiredLegacyClaims === true);
   for (const n of retiredNotes) warn(n);
   const rows = (flow: FlowKey): KfRow[] => (raw[flow] ?? []).filter((r) => !excluded.has(r._id));
   const w = EMPTY_WORLD();
@@ -1107,7 +1134,7 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean } = {}): In
       supportingDocumentRef: text(row.Supporting_Document_Ref), matchedAmount: aed(row.Matched_Amount) ?? 0, duplicateAmount: aed(row.Duplicate_Amount) ?? 0, unmatchedAmount: aed(row.Unmatched_Amount) ?? 0,
       claimedAmount: 0, claimerIds: [], forceSubmitted: false, claimRoute: null, classification: inv.classification(row.Classification), closeOutcome: inv.closeOutcome(multi(row.Close_Outcome)[0]),
       linkedActivityIds: linkStatus === "applied" && promotionRef !== null ? [promotionRef] : [], linkedAt: linkStatus === "applied" ? dateTime(row.Linked_At) : null,
-      proposedActivityId: linkStatus === "proposed" || linkStatus === "applied" ? promotionRef : null, preRebase: yes(row.Pre_Rebase),
+      proposedActivityId: linkStatus === "proposed" ? promotionRef : null, preRebase: yes(row.Pre_Rebase),
       ...(linkStatus !== null ? { linkStatus } : {}), linkedById: linkedBy, matchNote: note,
       pendingLink: m2 && promotionRef !== null ? { activityId: promotionRef, requestedById: linkedBy ?? "", requestedAt: dateTime(row.Linked_At) ?? "" } : null,
       closeNote: text(row.Close_Note), closedAt: dateTime(row.Closed_At)

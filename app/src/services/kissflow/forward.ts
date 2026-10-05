@@ -733,7 +733,7 @@ const MAP: Partial<Record<CollectionKey | "requestedEnvelopes" | "claimDocuments
       Statement_Amount: aed(dd((d) => d.statementAmount)), Statement_Date: date(dd((d) => d.statementDate)), Deduction_Description: text(dd((d) => d.description)), Principal: ref("principal", dd((_d, r) => r.principalId)),
       Supporting_Document_Ref: text(dd((d) => d.supportingDocumentRef)), Pre_Rebase: yesOnly(dd((d) => d.preRebase)),
       Matched_Amount: aed(dd((d) => (d.stageCode === "DED.INTAKE" ? undefined : d.matchedAmount))), Unmatched_Amount: aed(dd((d) => (d.stageCode === "DED.INTAKE" ? undefined : d.unmatchedAmount))),
-      Classification: list(dd((d) => d.classification), DEDUCTION_LIST_VALUES.classification), Link_Status: list(dd((d) => d.linkStatus), LINK_STATUS), Linked_At: dt(dd((d) => d.linkedAt ?? d.pendingLink?.requestedAt)),
+      Classification: list(dd((d) => d.classification), DEDUCTION_LIST_VALUES.classification), Link_Status: list(dd((d) => d.linkStatus ?? (d.linkedActivityIds.length > 0 ? "applied" : d.proposedActivityId ? "proposed" : undefined)), LINK_STATUS), Linked_At: dt(dd((d) => d.linkedAt ?? d.pendingLink?.requestedAt)),
       Linked_By_Name: text(dd((d, _r, c) => (d.linkedById ? c.get("people", d.linkedById)?.name : undefined))),
       Match_Note: text((r) => (r.status === "void" ? `${VOID_MARK} Voided: the claim intake was undone.` : r.deduction?.matchNote)),
       Close_Outcome: multi(dd((d) => (d.closeOutcome ? [d.closeOutcome] : undefined)), DEDUCTION_LIST_VALUES.closeOutcome), Close_Note: text(dd((d) => d.closeNote)), Closed_At: dt(dd((d) => d.closedAt))
