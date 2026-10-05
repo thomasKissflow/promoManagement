@@ -5,7 +5,7 @@
 // PG Trade Activity is not touched (T3.1-01/02). Modelled on apply-rebase-t25.mjs (T2.5) and apply-rebase-t11.mjs (new flows).
 //
 // usage
-//   node tooling/kf/apply-rebase-t35.mjs --offline   offline plan only, no network (report → apply-rebase-t31-report.json)
+//   node tooling/kf/apply-rebase-t35.mjs --offline   offline plan only, no network (with --report: → apply-rebase-t31-report.json)
 //   node tooling/kf/apply-rebase-t35.mjs             DRY RUN (default): the offline plan, then read-only GETs only
 //                                                    (every non-GET is refused in-process); report → apply-rebase-t35-report.json
 //   node tooling/kf/apply-rebase-t35.mjs --apply     write (the controller, T3.5), then read everything back
@@ -589,7 +589,7 @@ async function main() {
   } finally {
     report.pacing = pacing;
     report.finishedAt = new Date().toISOString();
-    writeFileSync(REPORT, JSON.stringify(report, null, 1) + "\n");
+    if (!OFFLINE || args.includes("--report")) writeFileSync(REPORT, JSON.stringify(report, null, 1) + "\n");
   }
   return report.ok ? 0 : 1;
 }

@@ -1,6 +1,6 @@
 {
  "mode": "offline",
- "startedAt": "2026-10-05T18:40:40.872Z",
+ "startedAt": "2026-10-05T18:43:51.827Z",
  "app": "Promotion_Management_POC_A00",
  "baseRef": "46b3bdc",
  "gap": 2000,
@@ -306,5 +306,5 @@
   "writes": 0,
   "held429": 0
  },
- "finishedAt": "2026-10-05T18:40:44.823Z"
+ "finishedAt": "2026-10-05T18:43:55.781Z"
 }
