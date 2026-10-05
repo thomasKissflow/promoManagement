@@ -1,0 +1,555 @@
+{
+ "probe": "rebase-p3b-blank-condition",
+ "app": "Promotion_Management_POC_A00",
+ "ranAt": "2026-10-05T08:00:58.744Z",
+ "summary": {
+  "condition": "NOT(ISBLANK(L3_Approver))",
+  "p3d": {
+   "id": "PkEJVuOjBYn6",
+   "path": [
+    {
+     "submitted": "Request (StartEvent)",
+     "submit": {
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       {
+        "step": "Field user step",
+        "aiid": "PkEJVuTO1yCr",
+        "assigned": [
+         "Thomas(User)"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "submitted": "Field user step",
+     "submit": {
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       {
+        "step": "Field multi step",
+        "aiid": "PkEJVucrMcV0",
+        "assigned": [
+         "Thomas(User)"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "submitted": "Field multi step",
+     "submit": {
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       {
+        "step": "Field plus role step",
+        "aiid": "PkEJVulWQ5jK",
+        "assigned": [
+         "ZZ Rebase Empty Role(AppRole)",
+         "Thomas(User)"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "submitted": "Field plus role step",
+     "submit": {
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       {
+        "step": "Initiator step",
+        "aiid": "PkEJVutmcqhb",
+        "assigned": [
+         "Thomas(User)"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "submitted": "Initiator step",
+     "submit": {
+      "status": 400,
+      "type": "FormulaExecutionException",
+      "code": "KISSFLOW_ERROR_01088",
+      "message": "An error occurred while executing the expression NOT(ISBLANK(L3_Approver)). Exception: Function is not implemented..",
+      "request_id_prefix": "process.submit-item",
+      "args": {
+       "expression": "NOT(ISBLANK(L3_Approver))",
+       "exception": "Function is not implemented."
+      }
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       {
+        "step": "Initiator step",
+        "aiid": "PkEJVutmcqhb",
+        "assigned": [
+         "Thomas(User)"
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "final": {
+    "status": "InProgress",
+    "open": [
+     {
+      "step": "Initiator step",
+      "aiid": "PkEJVutmcqhb",
+      "assigned": [
+       "Thomas(User)"
+      ]
+     }
+    ]
+   }
+  },
+  "p3e": {
+   "id": "PkEJVvA0Iykj",
+   "path": [
+    {
+     "submitted": "Request (StartEvent)",
+     "submit": {
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       {
+        "step": "Field user step",
+        "aiid": "PkEJVvEs7jTD",
+        "assigned": [
+         "Thomas(User)"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "submitted": "Field user step",
+     "submit": {
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       {
+        "step": "Field multi step",
+        "aiid": "PkEJVvN4YzVM",
+        "assigned": [
+         "Thomas(User)"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "submitted": "Field multi step",
+     "submit": {
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       {
+        "step": "Field plus role step",
+        "aiid": "PkEJVvZ7qoWU",
+        "assigned": [
+         "ZZ Rebase Empty Role(AppRole)",
+         "Thomas(User)"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "submitted": "Field plus role step",
+     "submit": {
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       {
+        "step": "Initiator step",
+        "aiid": "PkEJVvgc1iKh",
+        "assigned": [
+         "Thomas(User)"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "submitted": "Initiator step",
+     "submit": {
+      "status": 400,
+      "type": "FormulaExecutionException",
+      "code": "KISSFLOW_ERROR_01088",
+      "message": "An error occurred while executing the expression NOT(ISBLANK(L3_Approver)). Exception: Function is not implemented..",
+      "request_id_prefix": "process.submit-item",
+      "args": {
+       "expression": "NOT(ISBLANK(L3_Approver))",
+       "exception": "Function is not implemented."
+      }
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       {
+        "step": "Initiator step",
+        "aiid": "PkEJVvgc1iKh",
+        "assigned": [
+         "Thomas(User)"
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "final": {
+    "status": "InProgress",
+    "open": [
+     {
+      "step": "Initiator step",
+      "aiid": "PkEJVvgc1iKh",
+      "assigned": [
+       "Thomas(User)"
+      ]
+     }
+    ]
+   }
+  },
+  "p3a": {
+   "id": "PkEJVrh1Xav5",
+   "path": [
+    {
+     "submitted": "Initiator step",
+     "submit": {
+      "status": 400,
+      "type": "FormulaExecutionException",
+      "code": "KISSFLOW_ERROR_01088",
+      "message": "An error occurred while executing the expression NOT(ISBLANK(L3_Approver)). Exception: Function is not implemented..",
+      "request_id_prefix": "process.submit-item",
+      "args": {
+       "expression": "NOT(ISBLANK(L3_Approver))",
+       "exception": "Function is not implemented."
+      }
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       {
+        "step": "Initiator step",
+        "aiid": "PkEJVsAoHXt2",
+        "assigned": [
+         "Thomas(User)"
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "final": {
+    "status": "InProgress",
+    "open": [
+     {
+      "step": "Initiator step",
+      "aiid": "PkEJVsAoHXt2",
+      "assigned": [
+       "Thomas(User)"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "entries": [
+  {
+   "at": "2026-10-05T07:59:07.381Z",
+   "label": "patch Blank field step condition",
+   "processId": "ZZ_Rebase_Field_Assignee_A00",
+   "log": {
+    "condition Blank field step": "NOT(ISBLANK(L3_Approver)) (Expression_mgd49f)",
+    "comparisonsRehomed": 0,
+    "permissionBackrefs": 0
+   },
+   "put": 200,
+   "publish": 200
+  },
+  {
+   "at": "2026-10-05T07:59:08.247Z",
+   "label": "p3d create",
+   "status": 200,
+   "id": "PkEJVuOjBYn6"
+  },
+  {
+   "at": "2026-10-05T07:59:19.645Z",
+   "label": "p3d submit Request (StartEvent)",
+   "submitted": "Request (StartEvent)",
+   "submit": {
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     {
+      "step": "Field user step",
+      "aiid": "PkEJVuTO1yCr",
+      "assigned": [
+       "Thomas(User)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-10-05T07:59:29.308Z",
+   "label": "p3d submit Field user step",
+   "submitted": "Field user step",
+   "submit": {
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     {
+      "step": "Field multi step",
+      "aiid": "PkEJVucrMcV0",
+      "assigned": [
+       "Thomas(User)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-10-05T07:59:37.015Z",
+   "label": "p3d submit Field multi step",
+   "submitted": "Field multi step",
+   "submit": {
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     {
+      "step": "Field plus role step",
+      "aiid": "PkEJVulWQ5jK",
+      "assigned": [
+       "ZZ Rebase Empty Role(AppRole)",
+       "Thomas(User)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-10-05T07:59:44.886Z",
+   "label": "p3d submit Field plus role step",
+   "submitted": "Field plus role step",
+   "submit": {
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     {
+      "step": "Initiator step",
+      "aiid": "PkEJVutmcqhb",
+      "assigned": [
+       "Thomas(User)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-10-05T07:59:52.376Z",
+   "label": "p3d submit Initiator step",
+   "submitted": "Initiator step",
+   "submit": {
+    "status": 400,
+    "type": "FormulaExecutionException",
+    "code": "KISSFLOW_ERROR_01088",
+    "message": "An error occurred while executing the expression NOT(ISBLANK(L3_Approver)). Exception: Function is not implemented..",
+    "request_id_prefix": "process.submit-item",
+    "args": {
+     "expression": "NOT(ISBLANK(L3_Approver))",
+     "exception": "Function is not implemented."
+    }
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     {
+      "step": "Initiator step",
+      "aiid": "PkEJVutmcqhb",
+      "assigned": [
+       "Thomas(User)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-10-05T07:59:53.934Z",
+   "label": "p3e create",
+   "status": 200,
+   "id": "PkEJVvA0Iykj"
+  },
+  {
+   "at": "2026-10-05T08:00:04.732Z",
+   "label": "p3e submit Request (StartEvent)",
+   "submitted": "Request (StartEvent)",
+   "submit": {
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     {
+      "step": "Field user step",
+      "aiid": "PkEJVvEs7jTD",
+      "assigned": [
+       "Thomas(User)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-10-05T08:00:17.378Z",
+   "label": "p3e submit Field user step",
+   "submitted": "Field user step",
+   "submit": {
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     {
+      "step": "Field multi step",
+      "aiid": "PkEJVvN4YzVM",
+      "assigned": [
+       "Thomas(User)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-10-05T08:00:24.298Z",
+   "label": "p3e submit Field multi step",
+   "submitted": "Field multi step",
+   "submit": {
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     {
+      "step": "Field plus role step",
+      "aiid": "PkEJVvZ7qoWU",
+      "assigned": [
+       "ZZ Rebase Empty Role(AppRole)",
+       "Thomas(User)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-10-05T08:00:31.901Z",
+   "label": "p3e submit Field plus role step",
+   "submitted": "Field plus role step",
+   "submit": {
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     {
+      "step": "Initiator step",
+      "aiid": "PkEJVvgc1iKh",
+      "assigned": [
+       "Thomas(User)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-10-05T08:00:39.790Z",
+   "label": "p3e submit Initiator step",
+   "submitted": "Initiator step",
+   "submit": {
+    "status": 400,
+    "type": "FormulaExecutionException",
+    "code": "KISSFLOW_ERROR_01088",
+    "message": "An error occurred while executing the expression NOT(ISBLANK(L3_Approver)). Exception: Function is not implemented..",
+    "request_id_prefix": "process.submit-item",
+    "args": {
+     "expression": "NOT(ISBLANK(L3_Approver))",
+     "exception": "Function is not implemented."
+    }
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     {
+      "step": "Initiator step",
+      "aiid": "PkEJVvgc1iKh",
+      "assigned": [
+       "Thomas(User)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-10-05T08:00:58.736Z",
+   "label": "p3a submit Initiator step",
+   "submitted": "Initiator step",
+   "submit": {
+    "status": 400,
+    "type": "FormulaExecutionException",
+    "code": "KISSFLOW_ERROR_01088",
+    "message": "An error occurred while executing the expression NOT(ISBLANK(L3_Approver)). Exception: Function is not implemented..",
+    "request_id_prefix": "process.submit-item",
+    "args": {
+     "expression": "NOT(ISBLANK(L3_Approver))",
+     "exception": "Function is not implemented."
+    }
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     {
+      "step": "Initiator step",
+      "aiid": "PkEJVsAoHXt2",
+      "assigned": [
+       "Thomas(User)"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

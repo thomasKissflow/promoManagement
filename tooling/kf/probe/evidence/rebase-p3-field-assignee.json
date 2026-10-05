@@ -1,0 +1,681 @@
+{
+ "probe": "rebase-p3-field-assignee",
+ "app": "Promotion_Management_POC_A00",
+ "ranAt": "2026-10-05T07:58:18.696Z",
+ "summary": {
+  "p3a": {
+   "id": "PkEJVrh1Xav5",
+   "stored": {
+    "L1_Approver": {
+     "_id": "UsATUIj4RC2p",
+     "Name": "Thomas",
+     "Kind": "User"
+    },
+    "L2_Approvers": [
+     {
+      "_id": "UsATUIj4RC2p",
+      "Name": "Thomas",
+      "Kind": "User"
+     }
+    ],
+    "L3_Required": "No"
+   },
+   "path": [
+    {
+     "submitted": "Request (StartEvent)",
+     "submit": {
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       {
+        "step": "Field user step",
+        "aiid": "PkEJVrlYxtwH",
+        "assigned": [
+         "Thomas(User)"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "submitted": "Field user step",
+     "submit": {
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       {
+        "step": "Field multi step",
+        "aiid": "PkEJVrtiRAcc",
+        "assigned": [
+         "Thomas(User)"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "submitted": "Field multi step",
+     "submit": {
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       {
+        "step": "Field plus role step",
+        "aiid": "PkEJVs2X0MGU",
+        "assigned": [
+         "ZZ Rebase Empty Role(AppRole)",
+         "Thomas(User)"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "submitted": "Field plus role step",
+     "submit": {
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       {
+        "step": "Initiator step",
+        "aiid": "PkEJVsAoHXt2",
+        "assigned": [
+         "Thomas(User)"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "submitted": "Initiator step",
+     "submit": {
+      "status": 400,
+      "type": "ValidationExceptions",
+      "code": "KISSFLOW_ERROR_050501",
+      "message": "There is no assignee for the next step Blank field step.",
+      "request_id_prefix": "process.submit-item",
+      "args": {
+       "task_name": "Blank field step"
+      }
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       {
+        "step": "Initiator step",
+        "aiid": "PkEJVsAoHXt2",
+        "assigned": [
+         "Thomas(User)"
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "final": {
+    "status": "InProgress",
+    "open": [
+     {
+      "step": "Initiator step",
+      "aiid": "PkEJVsAoHXt2",
+      "assigned": [
+       "Thomas(User)"
+      ]
+     }
+    ]
+   }
+  },
+  "p3b": {
+   "id": "PkEJVsR23KnT",
+   "stored": {
+    "L1_Approver": {
+     "_id": "UsATUIj4RC2p",
+     "Name": "Thomas",
+     "Kind": "User"
+    },
+    "L2_Approvers": [
+     {
+      "_id": "UsATUIj4RC2p",
+      "Name": "Thomas",
+      "Kind": "User"
+     }
+    ],
+    "L3_Approver": {
+     "_id": "UsATUIj4RC2p",
+     "Name": "Thomas",
+     "Kind": "User"
+    },
+    "L3_Required": "Yes"
+   },
+   "path": [
+    {
+     "submitted": "Request (StartEvent)",
+     "submit": {
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       {
+        "step": "Field user step",
+        "aiid": "PkEJVsVpiFQ6",
+        "assigned": [
+         "Thomas(User)"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "submitted": "Field user step",
+     "submit": {
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       {
+        "step": "Field multi step",
+        "aiid": "PkEJVsd81ZRx",
+        "assigned": [
+         "Thomas(User)"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "submitted": "Field multi step",
+     "submit": {
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       {
+        "step": "Field plus role step",
+        "aiid": "PkEJVslss6Ug",
+        "assigned": [
+         "ZZ Rebase Empty Role(AppRole)",
+         "Thomas(User)"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "submitted": "Field plus role step",
+     "submit": {
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       {
+        "step": "Initiator step",
+        "aiid": "PkEJVsu2vdp0",
+        "assigned": [
+         "Thomas(User)"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "submitted": "Initiator step",
+     "submit": {
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       {
+        "step": "Conditional field step",
+        "aiid": "PkEJVt2j9phN",
+        "assigned": [
+         "Thomas(User)"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "submitted": "Conditional field step",
+     "submit": {
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       {
+        "step": "Blank field step",
+        "aiid": "PkEJVtAs02L8",
+        "assigned": [
+         "Thomas(User)"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "submitted": "Blank field step",
+     "submit": {
+      "status": 200
+     },
+     "now": {
+      "status": "Completed",
+      "open": [
+       {
+        "assigned": []
+       }
+      ]
+     }
+    }
+   ],
+   "final": {
+    "status": "Completed",
+    "open": [
+     {
+      "assigned": []
+     }
+    ]
+   }
+  },
+  "p3c": {
+   "id": "PkEJVtRMvR17",
+   "stored": {},
+   "path": [
+    {
+     "submitted": "Request (StartEvent)",
+     "submit": {
+      "status": 400,
+      "type": "ValidationExceptions",
+      "code": "KISSFLOW_ERROR_050501",
+      "message": "There is no assignee for the next step Field user step.",
+      "request_id_prefix": "process.submit-item",
+      "args": {
+       "task_name": "Field user step"
+      }
+     },
+     "now": {
+      "status": "Draft",
+      "open": [
+       {
+        "assigned": [
+         "Thomas(User)"
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "final": {
+    "status": "Draft",
+    "open": [
+     {
+      "assigned": [
+       "Thomas(User)"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "entries": [
+  {
+   "at": "2026-10-05T07:56:27.741Z",
+   "label": "p3a create",
+   "status": 200,
+   "id": "PkEJVrh1Xav5",
+   "sent": [
+    "Title",
+    "L1_Approver",
+    "L2_Approvers",
+    "L3_Required"
+   ]
+  },
+  {
+   "at": "2026-10-05T07:56:30.254Z",
+   "label": "p3a stored values",
+   "L1_Approver": {
+    "_id": "UsATUIj4RC2p",
+    "Name": "Thomas",
+    "Kind": "User"
+   },
+   "L2_Approvers": [
+    {
+     "_id": "UsATUIj4RC2p",
+     "Name": "Thomas",
+     "Kind": "User"
+    }
+   ],
+   "L3_Required": "No"
+  },
+  {
+   "at": "2026-10-05T07:56:38.205Z",
+   "label": "p3a submit Request (StartEvent)",
+   "submitted": "Request (StartEvent)",
+   "submit": {
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     {
+      "step": "Field user step",
+      "aiid": "PkEJVrlYxtwH",
+      "assigned": [
+       "Thomas(User)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-10-05T07:56:45.788Z",
+   "label": "p3a submit Field user step",
+   "submitted": "Field user step",
+   "submit": {
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     {
+      "step": "Field multi step",
+      "aiid": "PkEJVrtiRAcc",
+      "assigned": [
+       "Thomas(User)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-10-05T07:56:54.331Z",
+   "label": "p3a submit Field multi step",
+   "submitted": "Field multi step",
+   "submit": {
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     {
+      "step": "Field plus role step",
+      "aiid": "PkEJVs2X0MGU",
+      "assigned": [
+       "ZZ Rebase Empty Role(AppRole)",
+       "Thomas(User)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-10-05T07:57:01.991Z",
+   "label": "p3a submit Field plus role step",
+   "submitted": "Field plus role step",
+   "submit": {
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     {
+      "step": "Initiator step",
+      "aiid": "PkEJVsAoHXt2",
+      "assigned": [
+       "Thomas(User)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-10-05T07:57:09.635Z",
+   "label": "p3a submit Initiator step",
+   "submitted": "Initiator step",
+   "submit": {
+    "status": 400,
+    "type": "ValidationExceptions",
+    "code": "KISSFLOW_ERROR_050501",
+    "message": "There is no assignee for the next step Blank field step.",
+    "request_id_prefix": "process.submit-item",
+    "args": {
+     "task_name": "Blank field step"
+    }
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     {
+      "step": "Initiator step",
+      "aiid": "PkEJVsAoHXt2",
+      "assigned": [
+       "Thomas(User)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-10-05T07:57:11.152Z",
+   "label": "p3b create",
+   "status": 200,
+   "id": "PkEJVsR23KnT",
+   "sent": [
+    "Title",
+    "L1_Approver",
+    "L2_Approvers",
+    "L3_Approver",
+    "L3_Required"
+   ]
+  },
+  {
+   "at": "2026-10-05T07:57:14.118Z",
+   "label": "p3b stored values",
+   "L1_Approver": {
+    "_id": "UsATUIj4RC2p",
+    "Name": "Thomas",
+    "Kind": "User"
+   },
+   "L2_Approvers": [
+    {
+     "_id": "UsATUIj4RC2p",
+     "Name": "Thomas",
+     "Kind": "User"
+    }
+   ],
+   "L3_Approver": {
+    "_id": "UsATUIj4RC2p",
+    "Name": "Thomas",
+    "Kind": "User"
+   },
+   "L3_Required": "Yes"
+  },
+  {
+   "at": "2026-10-05T07:57:21.871Z",
+   "label": "p3b submit Request (StartEvent)",
+   "submitted": "Request (StartEvent)",
+   "submit": {
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     {
+      "step": "Field user step",
+      "aiid": "PkEJVsVpiFQ6",
+      "assigned": [
+       "Thomas(User)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-10-05T07:57:30.267Z",
+   "label": "p3b submit Field user step",
+   "submitted": "Field user step",
+   "submit": {
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     {
+      "step": "Field multi step",
+      "aiid": "PkEJVsd81ZRx",
+      "assigned": [
+       "Thomas(User)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-10-05T07:57:38.101Z",
+   "label": "p3b submit Field multi step",
+   "submitted": "Field multi step",
+   "submit": {
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     {
+      "step": "Field plus role step",
+      "aiid": "PkEJVslss6Ug",
+      "assigned": [
+       "ZZ Rebase Empty Role(AppRole)",
+       "Thomas(User)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-10-05T07:57:46.229Z",
+   "label": "p3b submit Field plus role step",
+   "submitted": "Field plus role step",
+   "submit": {
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     {
+      "step": "Initiator step",
+      "aiid": "PkEJVsu2vdp0",
+      "assigned": [
+       "Thomas(User)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-10-05T07:57:53.953Z",
+   "label": "p3b submit Initiator step",
+   "submitted": "Initiator step",
+   "submit": {
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     {
+      "step": "Conditional field step",
+      "aiid": "PkEJVt2j9phN",
+      "assigned": [
+       "Thomas(User)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-10-05T07:58:01.669Z",
+   "label": "p3b submit Conditional field step",
+   "submitted": "Conditional field step",
+   "submit": {
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     {
+      "step": "Blank field step",
+      "aiid": "PkEJVtAs02L8",
+      "assigned": [
+       "Thomas(User)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-10-05T07:58:09.542Z",
+   "label": "p3b submit Blank field step",
+   "submitted": "Blank field step",
+   "submit": {
+    "status": 200
+   },
+   "now": {
+    "status": "Completed",
+    "open": [
+     {
+      "assigned": []
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-10-05T07:58:11.124Z",
+   "label": "p3c create",
+   "status": 200,
+   "id": "PkEJVtRMvR17",
+   "sent": [
+    "Title"
+   ]
+  },
+  {
+   "at": "2026-10-05T07:58:14.063Z",
+   "label": "p3c stored values"
+  },
+  {
+   "at": "2026-10-05T07:58:18.696Z",
+   "label": "p3c submit Request (StartEvent)",
+   "submitted": "Request (StartEvent)",
+   "submit": {
+    "status": 400,
+    "type": "ValidationExceptions",
+    "code": "KISSFLOW_ERROR_050501",
+    "message": "There is no assignee for the next step Field user step.",
+    "request_id_prefix": "process.submit-item",
+    "args": {
+     "task_name": "Field user step"
+    }
+   },
+   "now": {
+    "status": "Draft",
+    "open": [
+     {
+      "assigned": [
+       "Thomas(User)"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,170 @@
+{
+ "probe": "rebase-p6-run1-engine-has",
+ "app": "Promotion_Management_POC_A00",
+ "ranAt": "2026-10-05T08:15:24.515Z",
+ "summary": {
+  "p6a_run1": {
+   "id": "PkEJWAAJ9Jmk",
+   "path": [
+    {
+     "label": "submit Request",
+     "at": [
+      "Request"
+     ],
+     "submit": {
+      "step": "Request",
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       "Execution"
+      ]
+     }
+    },
+    {
+     "label": "submit Execution",
+     "at": [
+      "Execution"
+     ],
+     "submit": {
+      "step": "Execution",
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       "Finance review"
+      ]
+     }
+    },
+    {
+     "label": "Finance review: proof + master data, Rework_Code 1",
+     "at": [
+      "Finance review"
+     ],
+     "write": {
+      "body": {
+       "Finance_Decision": [
+        "Insufficient proof",
+        "Master data correction"
+       ],
+       "Rework_Code": 1
+      },
+      "status": 200
+     },
+     "submit": {
+      "step": "Finance review",
+      "status": 400,
+      "type": "FormulaExecutionException",
+      "code": "KISSFLOW_ERROR_01088",
+      "message": "An error occurred while executing the expression HAS(Finance_Decision, \"Insufficient proof\"). Exception: Function is not implemented..",
+      "request_id_prefix": "process.submit-item",
+      "args": {
+       "expression": "HAS(Finance_Decision, \"Insufficient proof\")",
+       "exception": "Function is not implemented."
+      }
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       "Finance review"
+      ],
+      "Finance_Decision": [
+       "Insufficient proof",
+       "Master data correction"
+      ],
+      "Rework_Code": 1
+     },
+     "expected": "Proof rework + Master data fix"
+    }
+   ],
+   "final": {
+    "status": "InProgress",
+    "open": [
+     "Finance review"
+    ]
+   }
+  }
+ },
+ "entries": [
+  {
+   "at": "2026-10-05T08:14:48.718Z",
+   "label": "p6a_run1 create",
+   "status": 200,
+   "id": "PkEJWAAJ9Jmk"
+  },
+  {
+   "at": [
+    "Request"
+   ],
+   "label": "submit Request",
+   "submit": {
+    "step": "Request",
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     "Execution"
+    ]
+   }
+  },
+  {
+   "at": [
+    "Execution"
+   ],
+   "label": "submit Execution",
+   "submit": {
+    "step": "Execution",
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     "Finance review"
+    ]
+   }
+  },
+  {
+   "at": [
+    "Finance review"
+   ],
+   "label": "Finance review: proof + master data, Rework_Code 1",
+   "write": {
+    "body": {
+     "Finance_Decision": [
+      "Insufficient proof",
+      "Master data correction"
+     ],
+     "Rework_Code": 1
+    },
+    "status": 200
+   },
+   "submit": {
+    "step": "Finance review",
+    "status": 400,
+    "type": "FormulaExecutionException",
+    "code": "KISSFLOW_ERROR_01088",
+    "message": "An error occurred while executing the expression HAS(Finance_Decision, \"Insufficient proof\"). Exception: Function is not implemented..",
+    "request_id_prefix": "process.submit-item",
+    "args": {
+     "expression": "HAS(Finance_Decision, \"Insufficient proof\")",
+     "exception": "Function is not implemented."
+    }
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     "Finance review"
+    ],
+    "Finance_Decision": [
+     "Insufficient proof",
+     "Master data correction"
+    ],
+    "Rework_Code": 1
+   },
+   "expected": "Proof rework + Master data fix"
+  }
+ ]
+}

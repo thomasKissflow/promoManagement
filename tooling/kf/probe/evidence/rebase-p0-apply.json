@@ -1,0 +1,472 @@
+{
+ "probe": "rebase-p0-apply",
+ "app": "Promotion_Management_POC_A00",
+ "ranAt": "2026-10-05T07:55:56.796Z",
+ "summary": {
+  "flows": [
+   "ZZ_Rebase_Perms_A00",
+   "ZZ_Rebase_Field_Assignee_A00",
+   "ZZ_Rebase_Overdue_Twin_A00",
+   "ZZ_Rebase_Loops_A00",
+   "ZZ_Rebase_Account_A00"
+  ],
+  "roles": {
+   "ZZ Probe Role": "RoEFeCnZtH6O",
+   "ZZ Rebase Empty Role": "RoEJVq13wybc"
+  }
+ },
+ "entries": [
+  {
+   "at": "2026-10-05T07:55:18.882Z",
+   "label": "engine apply",
+   "created": [
+    {
+     "type": "list",
+     "gen": "ZZ_Rebase_Yes_No_A00",
+     "server": "ZZ_Rebase_Yes_No_A00"
+    },
+    {
+     "type": "process",
+     "gen": "ZZ_Rebase_Perms_A00",
+     "server": "ZZ_Rebase_Perms_A00"
+    },
+    {
+     "type": "process",
+     "gen": "ZZ_Rebase_Field_Assignee_A00",
+     "server": "ZZ_Rebase_Field_Assignee_A00"
+    },
+    {
+     "type": "list",
+     "gen": "ZZ_Rebase_Units_A00",
+     "server": "ZZ_Rebase_Units_A00"
+    },
+    {
+     "type": "process",
+     "gen": "ZZ_Rebase_Overdue_Twin_A00",
+     "server": "ZZ_Rebase_Overdue_Twin_A00"
+    },
+    {
+     "type": "process",
+     "gen": "ZZ_Rebase_Loops_A00",
+     "server": "ZZ_Rebase_Loops_A00"
+    },
+    {
+     "type": "form",
+     "gen": "ZZ_Rebase_Account_A00",
+     "server": "ZZ_Rebase_Account_A00"
+    },
+    {
+     "type": "list",
+     "gen": "ZZ_Rebase_Decision_A00",
+     "server": "ZZ_Rebase_Decision_A00"
+    }
+   ],
+   "published": [
+    "ZZ_Rebase_Overdue_Twin_A00",
+    "ZZ_Rebase_Perms_A00",
+    "ZZ_Rebase_Loops_A00",
+    "ZZ_Rebase_Field_Assignee_A00",
+    "ZZ_Rebase_Account_A00"
+   ],
+   "roles": [
+    {
+     "name": "ZZ Probe Role",
+     "status": 200,
+     "id": "RoEFeCnZtH6O",
+     "reused": true
+    },
+    {
+     "name": "ZZ Rebase Empty Role",
+     "status": 200,
+     "id": "RoEJVq13wybc"
+    }
+   ],
+   "errors": [],
+   "blocked": [
+    "PUT /app_role/2/{acc}/RoEFeCnZtH6O?_application_id=Promotion_Management_POC_A00",
+    "PUT /app_role/2/{acc}/RoEJVq13wybc?_application_id=Promotion_Management_POC_A00"
+   ],
+   "comparisonsPatched": []
+  },
+  {
+   "at": "2026-10-05T07:55:20.184Z",
+   "label": "roles",
+   "roles": [
+    {
+     "id": "RoEFeCnZtH6O",
+     "name": "ZZ Probe Role",
+     "userCount": 1
+    },
+    {
+     "id": "RoEJVq13wybc",
+     "name": "ZZ Rebase Empty Role",
+     "userCount": 0
+    }
+   ]
+  },
+  {
+   "at": "2026-10-05T07:55:25.909Z",
+   "label": "extension pass ZZ_Rebase_Perms_A00",
+   "processId": "ZZ_Rebase_Perms_A00",
+   "log": {
+    "button Reject": {
+     "Approval level 1": "Hidden",
+     "Approval level 2": "shown",
+     "Post approval": "Hidden"
+    },
+    "comparisonsRehomed": 0,
+    "permissionBackrefs": 45
+   },
+   "put": 200,
+   "publish": 200
+  },
+  {
+   "at": "2026-10-05T07:55:31.510Z",
+   "label": "extension pass ZZ_Rebase_Field_Assignee_A00",
+   "processId": "ZZ_Rebase_Field_Assignee_A00",
+   "log": {
+    "assignees Field user step": [
+     "Field:L1_Approver"
+    ],
+    "assignees Field multi step": [
+     "Field:L2_Approvers"
+    ],
+    "assignees Field plus role step": [
+     "Field:L1_Approver"
+    ],
+    "assignees Initiator step": [
+     "Field:_created_by"
+    ],
+    "assignees Conditional field step": [
+     "Field:L3_Approver"
+    ],
+    "assignees Blank field step": [
+     "Field:L3_Approver"
+    ],
+    "comparisonsRehomed": 0,
+    "permissionBackrefs": 48
+   },
+   "put": 200,
+   "publish": 200
+  },
+  {
+   "at": "2026-10-05T07:55:37.793Z",
+   "label": "extension pass ZZ_Rebase_Overdue_Twin_A00",
+   "processId": "ZZ_Rebase_Overdue_Twin_A00",
+   "log": {
+    "assignees Approval level 1": [
+     "Field:L1_Approver"
+    ],
+    "assignees Approval level 1 overdue": [
+     "Field:L1_Approver",
+     "Field:L1_Escalation"
+    ],
+    "sla Approval level 1": "SLA_Days * 60 * 24 (SLA_1h56ayw)",
+    "comparisonsRehomed": 0,
+    "permissionBackrefs": 30
+   },
+   "put": 200,
+   "publish": 200
+  },
+  {
+   "at": "2026-10-05T07:55:42.947Z",
+   "label": "extension pass ZZ_Rebase_Loops_A00",
+   "processId": "ZZ_Rebase_Loops_A00",
+   "log": {
+    "goto Back to finance review": "Finance branches → Finance review when Rework_Code = 1 (Activity_1kq09kt)",
+    "comparisonsRehomed": 0,
+    "permissionBackrefs": 28
+   },
+   "put": 200,
+   "publish": 200
+  },
+  {
+   "at": "2026-10-05T07:55:44.780Z",
+   "label": "readback ZZ_Rebase_Perms_A00",
+   "status": 200,
+   "name": "ZZ Rebase Perms",
+   "flowStatus": "Live",
+   "fields": [
+    "Title:Text",
+    "Amount:Number",
+    "Header_Note:Text",
+    "Level_1_Approver:MultiUser→User",
+    "Routing_JSON:Textarea",
+    "Routing_Hash:Text",
+    "Stage_Code:Text",
+    "Control_Flag:Text",
+    "Remarks:Textarea"
+   ],
+   "activities": [
+    {
+     "name": "Request",
+     "node": "StartEvent",
+     "assignees": []
+    },
+    {
+     "name": "Approval level 1",
+     "node": "UserTask",
+     "assignees": [
+      "AppRole:ZZ Probe Role"
+     ]
+    },
+    {
+     "name": "Approval level 2",
+     "node": "UserTask",
+     "assignees": [
+      "AppRole:ZZ Probe Role"
+     ]
+    },
+    {
+     "name": "Post approval",
+     "node": "UserTask",
+     "assignees": [
+      "AppRole:ZZ Probe Role"
+     ]
+    },
+    {
+     "name": "Done",
+     "node": "EndEvent",
+     "assignees": []
+    },
+    {
+     "node": "SendBackToInitiator",
+     "assignees": []
+    }
+   ],
+   "buttons": [
+    {
+     "button": "Reject",
+     "hiddenAt": [
+      "Approval level 1",
+      "Post approval"
+     ]
+    }
+   ]
+  },
+  {
+   "at": "2026-10-05T07:55:47.801Z",
+   "label": "readback ZZ_Rebase_Field_Assignee_A00",
+   "status": 200,
+   "name": "ZZ Rebase Field Assignee",
+   "flowStatus": "Live",
+   "fields": [
+    "Title:Text",
+    "L1_Approver:User→User",
+    "L2_Approvers:MultiUser→User",
+    "L3_Approver:User→User",
+    "L3_Required:Text",
+    "Note:Text"
+   ],
+   "activities": [
+    {
+     "name": "Request",
+     "node": "StartEvent",
+     "assignees": []
+    },
+    {
+     "name": "Field user step",
+     "node": "UserTask",
+     "assignees": [
+      "Field:L1_Approver"
+     ]
+    },
+    {
+     "name": "Field multi step",
+     "node": "UserTask",
+     "assignees": [
+      "Field:L2_Approvers"
+     ]
+    },
+    {
+     "name": "Field plus role step",
+     "node": "UserTask",
+     "assignees": [
+      "AppRole:ZZ Rebase Empty Role",
+      "Field:L1_Approver"
+     ]
+    },
+    {
+     "name": "Initiator step",
+     "node": "UserTask",
+     "assignees": [
+      "Field:_created_by"
+     ]
+    },
+    {
+     "name": "Conditional field step",
+     "node": "UserTask",
+     "assignees": [
+      "Field:L3_Approver"
+     ],
+     "condition": "L3_Required = \"Yes\""
+    },
+    {
+     "name": "Blank field step",
+     "node": "UserTask",
+     "assignees": [
+      "Field:L3_Approver"
+     ]
+    },
+    {
+     "name": "Done",
+     "node": "EndEvent",
+     "assignees": []
+    },
+    {
+     "node": "SendBackToInitiator",
+     "assignees": []
+    }
+   ],
+   "buttons": []
+  },
+  {
+   "at": "2026-10-05T07:55:50.835Z",
+   "label": "readback ZZ_Rebase_Overdue_Twin_A00",
+   "status": 200,
+   "name": "ZZ Rebase Overdue Twin",
+   "flowStatus": "Live",
+   "fields": [
+    "Title:Text",
+    "SLA_Days:Number",
+    "L1_Approver:User→User",
+    "L1_Escalation:User→User",
+    "SLA_Breached_L1:Select→ZZ_Rebase_Yes_No_A00",
+    "Remarks:Textarea"
+   ],
+   "activities": [
+    {
+     "name": "Request",
+     "node": "StartEvent",
+     "assignees": []
+    },
+    {
+     "name": "Approval level 1",
+     "node": "UserTask",
+     "assignees": [
+      "Field:L1_Approver"
+     ],
+     "sla": "SLA_Days * 60 * 24"
+    },
+    {
+     "name": "Approval level 1 overdue",
+     "node": "UserTask",
+     "assignees": [
+      "Field:L1_Approver",
+      "Field:L1_Escalation"
+     ],
+     "condition": "SLA_Breached_L1 = \"Yes\""
+    },
+    {
+     "name": "Approval level 2",
+     "node": "UserTask",
+     "assignees": [
+      "AppRole:ZZ Probe Role"
+     ]
+    },
+    {
+     "name": "Done",
+     "node": "EndEvent",
+     "assignees": []
+    },
+    {
+     "node": "SendBackToInitiator",
+     "assignees": []
+    }
+   ],
+   "buttons": []
+  },
+  {
+   "at": "2026-10-05T07:55:53.787Z",
+   "label": "readback ZZ_Rebase_Loops_A00",
+   "status": 200,
+   "name": "ZZ Rebase Loops",
+   "flowStatus": "Live",
+   "fields": [
+    "Title:Text",
+    "Finance_Decision:Multiselect→ZZ_Rebase_Decision_A00",
+    "Rework_Code:Number",
+    "Remarks:Textarea"
+   ],
+   "activities": [
+    {
+     "name": "Request",
+     "node": "StartEvent",
+     "assignees": []
+    },
+    {
+     "name": "Execution",
+     "node": "UserTask",
+     "assignees": [
+      "AppRole:ZZ Probe Role"
+     ]
+    },
+    {
+     "name": "Finance review",
+     "node": "UserTask",
+     "assignees": [
+      "AppRole:ZZ Probe Role"
+     ]
+    },
+    {
+     "name": "Proof rework",
+     "node": "UserTask",
+     "assignees": [
+      "AppRole:ZZ Probe Role"
+     ],
+     "condition": "HAS(Finance_Decision, \"Insufficient proof\")"
+    },
+    {
+     "name": "Master data fix",
+     "node": "UserTask",
+     "assignees": [
+      "AppRole:ZZ Probe Role"
+     ],
+     "condition": "HAS(Finance_Decision, \"Master data correction\")"
+    },
+    {
+     "name": "Finance branches",
+     "node": "Parallel",
+     "assignees": []
+    },
+    {
+     "name": "Posting approval",
+     "node": "UserTask",
+     "assignees": [
+      "AppRole:ZZ Probe Role"
+     ]
+    },
+    {
+     "name": "Done",
+     "node": "EndEvent",
+     "assignees": []
+    },
+    {
+     "node": "SendBackToInitiator",
+     "assignees": []
+    },
+    {
+     "name": "Back to finance review",
+     "node": "GotoTask",
+     "assignees": [],
+     "condition": "Rework_Code = 1",
+     "goto": "Finance review"
+    }
+   ],
+   "buttons": []
+  },
+  {
+   "at": "2026-10-05T07:55:56.794Z",
+   "label": "readback ZZ_Rebase_Account_A00",
+   "status": 200,
+   "name": "ZZ Rebase Account",
+   "flowStatus": "Live",
+   "fields": [
+    "Account_Name:Text",
+    "Account_Code:Text",
+    "Parent_Chain:Reference→ZZ_Rebase_Account_A00",
+    "Suspected_Units:Multiselect→ZZ_Rebase_Units_A00"
+   ]
+  }
+ ]
+}

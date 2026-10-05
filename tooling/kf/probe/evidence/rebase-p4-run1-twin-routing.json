@@ -1,0 +1,462 @@
+{
+ "probe": "rebase-p4-overdue-twin",
+ "app": "Promotion_Management_POC_A00",
+ "ranAt": "2026-10-05T08:06:17.887Z",
+ "summary": {
+  "p4a": {
+   "id": "PkEJVzor_C2o",
+   "days": 1,
+   "expect": "Approval level 2 (twin skipped)",
+   "atL1": [
+    {
+     "step": "Approval level 1",
+     "aiid": "PkEJVztNcvxb",
+     "assigned": [
+      "Thomas(User)"
+     ]
+    }
+   ],
+   "sla": {
+    "item": {
+     "SLA_Days": 1,
+     "L1_Escalation": {
+      "_id": "UsATUIj4RC2p",
+      "Name": "Thomas",
+      "Kind": "User"
+     },
+     "SLA_Breached_L1": "No"
+    },
+    "contexts": [
+     {}
+    ],
+    "admin": {
+     "SLA_Days": 1,
+     "L1_Escalation": {
+      "_id": "UsATUIj4RC2p",
+      "Name": "Thomas",
+      "Kind": "User"
+     },
+     "SLA_Breached_L1": "No"
+    },
+    "started": "2026-10-05T08:04:36Z"
+   },
+   "path": [
+    {
+     "submitted": "Approval level 1",
+     "submit": {
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       {
+        "step": "Approval level 2",
+        "aiid": "PkEJW06VqvlD",
+        "assigned": [
+         "ZZ Probe Role(AppRole)"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "submitted": "Approval level 2",
+     "submit": {
+      "status": 200
+     },
+     "now": {
+      "status": "Completed",
+      "open": [
+       {
+        "assigned": []
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "p4b": {
+   "id": "PkEJW0OD6X8J",
+   "days": 2,
+   "expect": "Approval level 1 overdue, then Approval level 2",
+   "atL1": [
+    {
+     "step": "Approval level 1",
+     "aiid": "PkEJW0SluzOv",
+     "assigned": [
+      "Thomas(User)"
+     ]
+    }
+   ],
+   "sla": {
+    "item": {
+     "SLA_Days": 2,
+     "L1_Escalation": {
+      "_id": "UsATUIj4RC2p",
+      "Name": "Thomas",
+      "Kind": "User"
+     },
+     "SLA_Breached_L1": "No"
+    },
+    "contexts": [
+     {}
+    ],
+    "admin": {
+     "SLA_Days": 2,
+     "L1_Escalation": {
+      "_id": "UsATUIj4RC2p",
+      "Name": "Thomas",
+      "Kind": "User"
+     },
+     "SLA_Breached_L1": "No"
+    },
+    "started": "2026-10-05T08:05:09Z"
+   },
+   "flagWrite": {
+    "status": 200
+   },
+   "path": [
+    {
+     "submitted": "Approval level 1",
+     "submit": {
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       {
+        "step": "Approval level 1 overdue",
+        "aiid": "PkEJW0s1snwm",
+        "assigned": [
+         "Thomas(User)"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "submitted": "Approval level 1 overdue",
+     "submit": {
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       {
+        "step": "Approval level 2",
+        "aiid": "PkEJW12XprG9",
+        "assigned": [
+         "ZZ Probe Role(AppRole)"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "submitted": "Approval level 2",
+     "submit": {
+      "status": 200
+     },
+     "now": {
+      "status": "Completed",
+      "open": [
+       {
+        "assigned": []
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "p4c": {
+   "id": "PkEJW1J2o2d4",
+   "days": 0.002,
+   "expect": "stays at Approval level 1 for the --breach read",
+   "atL1": [
+    {
+     "step": "Approval level 1",
+     "aiid": "PkEJW1NjXcwO",
+     "assigned": [
+      "Thomas(User)"
+     ]
+    }
+   ],
+   "sla": {
+    "item": {
+     "SLA_Days": 0.002,
+     "L1_Escalation": {
+      "_id": "UsATUIj4RC2p",
+      "Name": "Thomas",
+      "Kind": "User"
+     },
+     "SLA_Breached_L1": "No"
+    },
+    "contexts": [
+     {}
+    ],
+    "admin": {
+     "SLA_Days": 0.002,
+     "L1_Escalation": {
+      "_id": "UsATUIj4RC2p",
+      "Name": "Thomas",
+      "Kind": "User"
+     },
+     "SLA_Breached_L1": "No"
+    },
+    "started": "2026-10-05T08:06:04Z"
+   }
+  }
+ },
+ "entries": [
+  {
+   "at": "2026-10-05T08:04:32.184Z",
+   "label": "p4a create",
+   "status": 200,
+   "id": "PkEJVzor_C2o"
+  },
+  {
+   "at": "2026-10-05T08:04:37.691Z",
+   "label": "p4a submit Request",
+   "status": 200
+  },
+  {
+   "at": "2026-10-05T08:04:47.270Z",
+   "label": "p4a at Approval level 1",
+   "id": "PkEJVzor_C2o",
+   "days": 1,
+   "expect": "Approval level 2 (twin skipped)",
+   "atL1": [
+    {
+     "step": "Approval level 1",
+     "aiid": "PkEJVztNcvxb",
+     "assigned": [
+      "Thomas(User)"
+     ]
+    }
+   ],
+   "sla": {
+    "item": {
+     "SLA_Days": 1,
+     "L1_Escalation": {
+      "_id": "UsATUIj4RC2p",
+      "Name": "Thomas",
+      "Kind": "User"
+     },
+     "SLA_Breached_L1": "No"
+    },
+    "contexts": [
+     {}
+    ],
+    "admin": {
+     "SLA_Days": 1,
+     "L1_Escalation": {
+      "_id": "UsATUIj4RC2p",
+      "Name": "Thomas",
+      "Kind": "User"
+     },
+     "SLA_Breached_L1": "No"
+    },
+    "started": "2026-10-05T08:04:36Z"
+   }
+  },
+  {
+   "at": "2026-10-05T08:04:55.838Z",
+   "label": "p4a submit Approval level 1",
+   "submitted": "Approval level 1",
+   "submit": {
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     {
+      "step": "Approval level 2",
+      "aiid": "PkEJW06VqvlD",
+      "assigned": [
+       "ZZ Probe Role(AppRole)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-10-05T08:05:03.802Z",
+   "label": "p4a submit Approval level 2",
+   "submitted": "Approval level 2",
+   "submit": {
+    "status": 200
+   },
+   "now": {
+    "status": "Completed",
+    "open": [
+     {
+      "assigned": []
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-10-05T08:05:05.549Z",
+   "label": "p4b create",
+   "status": 200,
+   "id": "PkEJW0OD6X8J"
+  },
+  {
+   "at": "2026-10-05T08:05:10.675Z",
+   "label": "p4b submit Request",
+   "status": 200
+  },
+  {
+   "at": "2026-10-05T08:05:31.675Z",
+   "label": "p4b at Approval level 1",
+   "id": "PkEJW0OD6X8J",
+   "days": 2,
+   "expect": "Approval level 1 overdue, then Approval level 2",
+   "atL1": [
+    {
+     "step": "Approval level 1",
+     "aiid": "PkEJW0SluzOv",
+     "assigned": [
+      "Thomas(User)"
+     ]
+    }
+   ],
+   "sla": {
+    "item": {
+     "SLA_Days": 2,
+     "L1_Escalation": {
+      "_id": "UsATUIj4RC2p",
+      "Name": "Thomas",
+      "Kind": "User"
+     },
+     "SLA_Breached_L1": "No"
+    },
+    "contexts": [
+     {}
+    ],
+    "admin": {
+     "SLA_Days": 2,
+     "L1_Escalation": {
+      "_id": "UsATUIj4RC2p",
+      "Name": "Thomas",
+      "Kind": "User"
+     },
+     "SLA_Breached_L1": "No"
+    },
+    "started": "2026-10-05T08:05:09Z"
+   }
+  },
+  {
+   "at": "2026-10-05T08:05:33.341Z",
+   "label": "p4b assignee writes SLA_Breached_L1 = Yes",
+   "status": 200
+  },
+  {
+   "at": "2026-10-05T08:05:42.467Z",
+   "label": "p4b submit Approval level 1",
+   "submitted": "Approval level 1",
+   "submit": {
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     {
+      "step": "Approval level 1 overdue",
+      "aiid": "PkEJW0s1snwm",
+      "assigned": [
+       "Thomas(User)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-10-05T08:05:50.891Z",
+   "label": "p4b submit Approval level 1 overdue",
+   "submitted": "Approval level 1 overdue",
+   "submit": {
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     {
+      "step": "Approval level 2",
+      "aiid": "PkEJW12XprG9",
+      "assigned": [
+       "ZZ Probe Role(AppRole)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-10-05T08:05:58.678Z",
+   "label": "p4b submit Approval level 2",
+   "submitted": "Approval level 2",
+   "submit": {
+    "status": 200
+   },
+   "now": {
+    "status": "Completed",
+    "open": [
+     {
+      "assigned": []
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-10-05T08:06:00.378Z",
+   "label": "p4c create",
+   "status": 200,
+   "id": "PkEJW1J2o2d4"
+  },
+  {
+   "at": "2026-10-05T08:06:05.489Z",
+   "label": "p4c submit Request",
+   "status": 200
+  },
+  {
+   "at": "2026-10-05T08:06:17.886Z",
+   "label": "p4c at Approval level 1",
+   "id": "PkEJW1J2o2d4",
+   "days": 0.002,
+   "expect": "stays at Approval level 1 for the --breach read",
+   "atL1": [
+    {
+     "step": "Approval level 1",
+     "aiid": "PkEJW1NjXcwO",
+     "assigned": [
+      "Thomas(User)"
+     ]
+    }
+   ],
+   "sla": {
+    "item": {
+     "SLA_Days": 0.002,
+     "L1_Escalation": {
+      "_id": "UsATUIj4RC2p",
+      "Name": "Thomas",
+      "Kind": "User"
+     },
+     "SLA_Breached_L1": "No"
+    },
+    "contexts": [
+     {}
+    ],
+    "admin": {
+     "SLA_Days": 0.002,
+     "L1_Escalation": {
+      "_id": "UsATUIj4RC2p",
+      "Name": "Thomas",
+      "Kind": "User"
+     },
+     "SLA_Breached_L1": "No"
+    },
+    "started": "2026-10-05T08:06:04Z"
+   }
+  }
+ ]
+}

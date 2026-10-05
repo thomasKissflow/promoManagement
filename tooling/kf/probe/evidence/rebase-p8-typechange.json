@@ -1,0 +1,98 @@
+{
+ "probe": "rebase-p8-typechange",
+ "ranAt": "2026-10-05T08:19:34.677Z",
+ "kissflowCalls": 0,
+ "blueprintFlows": 37,
+ "designRowsParsed": 223,
+ "typeChangesFromTables": [
+  {
+   "flow": "PG Promotion",
+   "designFlow": "PG Trade Activity",
+   "field": "Hold_Reason",
+   "from": "Textarea",
+   "to": "Text",
+   "source": "design §2 table"
+  }
+ ],
+ "namedCandidates": [
+  {
+   "flow": "PG Retail Partner",
+   "field": "Retail_Group",
+   "design": "Customer_Group (Select) on PG Customer Account",
+   "change": "Text → Select",
+   "blueprint": "Text"
+  },
+  {
+   "flow": "PG Authority Matrix",
+   "field": "Mechanic",
+   "design": "reference target becomes PG Activity Type on PG Approval Rule",
+   "change": "Reference → Reference (new target)",
+   "blueprint": "Reference→PG Mechanic"
+  },
+  {
+   "flow": "PG Authority Matrix",
+   "field": "Required_Authority_Level",
+   "design": "replaced by L1_Mode … L4_Mode (Select each)",
+   "change": "Select → four new Select fields",
+   "blueprint": "Select→PG Authority Level"
+  },
+  {
+   "flow": "PG Person",
+   "field": "Authority_Level",
+   "design": "retired: positions live in PG Approver Directory",
+   "change": "hidden, no replacement on Person",
+   "blueprint": "Select→PG Authority Level"
+  }
+ ],
+ "newFieldsOnExistingFlows": 108,
+ "newFieldsSample": [
+  "PG Promotion.Legal_Entity:Reference",
+  "PG Promotion.Sales_Unit:Reference",
+  "PG Promotion.Account_Level:Select",
+  "PG Promotion.Customer_Account:Reference",
+  "PG Promotion.Customer_Group:Select",
+  "PG Promotion.Outlet_Class:Select",
+  "PG Promotion.Settlement_Account:Text",
+  "PG Promotion.Display_reference",
+  "PG Promotion.Activity_Type:Reference",
+  "PG Promotion.Activity_Class:Text",
+  "PG Promotion.Activity_Type_Name:Text",
+  "PG Promotion.Posting_Class:Select",
+  "PG Promotion.Target_KPI",
+  "PG Promotion.Planned_Tax",
+  "PG Promotion.Planned_Spend_Incl_Tax",
+  "PG Promotion.Principal_Cofunding_Pct:Number",
+  "PG Promotion.Cofunding_Initial",
+  "PG Promotion.Principal_Reference:Text",
+  "PG Promotion.Is_Sell_Out:Boolean",
+  "PG Promotion.Supporting_Document_Ref:Text",
+  "PG Promotion.Currency",
+  "PG Promotion.Routing_JSON:Textarea",
+  "PG Promotion.Routing_Hash:Text",
+  "PG Promotion.Routing_Explanation:Text",
+  "PG Promotion.No_Match_Levels:Text",
+  "PG Promotion.Finance_Reviewer:MultiUser",
+  "PG Promotion.Posting_Approver:MultiUser",
+  "PG Promotion.Cancel_Approver:MultiUser",
+  "PG Promotion.Cancel_Final_Actor:User",
+  "PG Promotion.Stage_Code:Text",
+  "PG Promotion.Activity_Status",
+  "PG Promotion.Send_Back_Count:Number",
+  "PG Promotion.Revision_Round:Number",
+  "PG Promotion.Revision_Scope",
+  "PG Promotion.Activity_Cancelled:Select",
+  "PG Promotion.Cancellation_Reason:Text",
+  "PG Promotion.Cancel_Request:Reference",
+  "PG Promotion.Cancel_Raised_By:User",
+  "PG Promotion.Cancel_Raised_On:User",
+  "PG Promotion.Agreement_Issued"
+ ],
+ "unresolvedFlows": [
+  "PG Trade Agreement",
+  "PG Agreement Term",
+  "PG Agreement Element",
+  "PG Rebate Accrual fields",
+  "PG Posting Line",
+  "PG Bulk Import Row"
+ ]
+}

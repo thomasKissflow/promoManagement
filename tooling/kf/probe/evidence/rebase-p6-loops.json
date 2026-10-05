@@ -1,0 +1,665 @@
+{
+ "probe": "rebase-p6-loops",
+ "app": "Promotion_Management_POC_A00",
+ "ranAt": "2026-10-05T08:17:48.633Z",
+ "summary": {
+  "p6a": {
+   "id": "PkEJWAwJAzDI",
+   "path": [
+    {
+     "label": "submit Request",
+     "at": [
+      "Request"
+     ],
+     "submit": {
+      "step": "Request",
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       "Execution"
+      ]
+     }
+    },
+    {
+     "label": "submit Execution",
+     "at": [
+      "Execution"
+     ],
+     "submit": {
+      "step": "Execution",
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       "Finance review"
+      ]
+     }
+    },
+    {
+     "label": "Finance review: proof + master data, Rework_Code 1",
+     "at": [
+      "Finance review"
+     ],
+     "write": {
+      "body": {
+       "Finance_Decision": [
+        "Insufficient proof",
+        "Master data correction"
+       ],
+       "Rework_Code": 1
+      },
+      "status": 200
+     },
+     "submit": {
+      "step": "Finance review",
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       "Proof rework",
+       "Master data fix"
+      ],
+      "Finance_Decision": [
+       "Insufficient proof",
+       "Master data correction"
+      ],
+      "Rework_Code": 1
+     },
+     "expected": "Proof rework + Master data fix"
+    },
+    {
+     "label": "submit first arm",
+     "at": [
+      "Proof rework",
+      "Master data fix"
+     ],
+     "submit": {
+      "step": "Proof rework",
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       "Master data fix"
+      ],
+      "Finance_Decision": [
+       "Insufficient proof",
+       "Master data correction"
+      ],
+      "Rework_Code": 1
+     },
+     "expected": "the other arm stays open"
+    },
+    {
+     "label": "submit second arm (join → goto)",
+     "at": [
+      "Master data fix"
+     ],
+     "submit": {
+      "step": "Master data fix",
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       "Finance review"
+      ],
+      "Finance_Decision": [
+       "Insufficient proof",
+       "Master data correction"
+      ],
+      "Rework_Code": 1
+     },
+     "expected": "Finance review again (goto)"
+    },
+    {
+     "label": "Finance review: send to posting, Rework_Code 0",
+     "at": [
+      "Finance review"
+     ],
+     "write": {
+      "body": {
+       "Finance_Decision": [
+        "Send to posting"
+       ],
+       "Rework_Code": 0
+      },
+      "status": 200
+     },
+     "submit": {
+      "step": "Finance review",
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       "Posting approval"
+      ],
+      "Finance_Decision": [
+       "Send to posting"
+      ],
+      "Rework_Code": 0
+     },
+     "expected": "Posting approval (arms and goto skipped)"
+    },
+    {
+     "label": "native send-back Posting approval → Finance review",
+     "at": "Posting approval",
+     "sendBackPath": [
+      "Request",
+      "Execution",
+      "Finance review"
+     ],
+     "pathStatus": 200,
+     "sendback": {
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       "Finance review"
+      ]
+     }
+    },
+    {
+     "label": "submit Finance review after the send-back",
+     "at": [
+      "Finance review"
+     ],
+     "submit": {
+      "step": "Finance review",
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       "Posting approval"
+      ],
+      "Finance_Decision": [
+       "Send to posting"
+      ],
+      "Rework_Code": 0
+     },
+     "expected": "Posting approval"
+    },
+    {
+     "label": "submit Posting approval",
+     "at": [
+      "Posting approval"
+     ],
+     "submit": {
+      "step": "Posting approval",
+      "status": 200
+     },
+     "now": {
+      "status": "Completed",
+      "open": [
+       null
+      ],
+      "Finance_Decision": [
+       "Send to posting"
+      ],
+      "Rework_Code": 0
+     },
+     "expected": "Completed"
+    }
+   ],
+   "final": {
+    "status": "Completed",
+    "open": [
+     null
+    ]
+   }
+  },
+  "p6b": {
+   "id": "PkEJWCScxyJM",
+   "path": [
+    {
+     "label": "submit Request",
+     "at": [
+      "Request"
+     ],
+     "submit": {
+      "step": "Request",
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       "Execution"
+      ]
+     }
+    },
+    {
+     "label": "submit Execution",
+     "at": [
+      "Execution"
+     ],
+     "submit": {
+      "step": "Execution",
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       "Finance review"
+      ]
+     }
+    },
+    {
+     "label": "Finance review: proof only, Rework_Code 0",
+     "at": [
+      "Finance review"
+     ],
+     "write": {
+      "body": {
+       "Finance_Decision": [
+        "Insufficient proof"
+       ],
+       "Rework_Code": 0
+      },
+      "status": 200
+     },
+     "submit": {
+      "step": "Finance review",
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       "Proof rework"
+      ],
+      "Finance_Decision": [
+       "Insufficient proof"
+      ],
+      "Rework_Code": 0
+     },
+     "expected": "Proof rework only"
+    },
+    {
+     "label": "submit Proof rework",
+     "at": [
+      "Proof rework"
+     ],
+     "submit": {
+      "step": "Proof rework",
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       "Posting approval"
+      ],
+      "Finance_Decision": [
+       "Insufficient proof"
+      ],
+      "Rework_Code": 0
+     },
+     "expected": "Posting approval (no goto)"
+    },
+    {
+     "label": "submit Posting approval",
+     "at": [
+      "Posting approval"
+     ],
+     "submit": {
+      "step": "Posting approval",
+      "status": 200
+     },
+     "now": {
+      "status": "Completed",
+      "open": [
+       null
+      ],
+      "Finance_Decision": [
+       "Insufficient proof"
+      ],
+      "Rework_Code": 0
+     },
+     "expected": "Completed"
+    }
+   ],
+   "final": {
+    "status": "Completed",
+    "open": [
+     null
+    ]
+   }
+  }
+ },
+ "entries": [
+  {
+   "at": "2026-10-05T08:15:33.387Z",
+   "label": "patch: re-home HAS / logical nodes",
+   "processId": "ZZ_Rebase_Loops_A00",
+   "log": {
+    "functionsRehomed": 2,
+    "comparisonsRehomed": 0,
+    "permissionBackrefs": 0
+   },
+   "put": 200,
+   "publish": 200
+  },
+  {
+   "at": "2026-10-05T08:15:35.128Z",
+   "label": "p6a create",
+   "status": 200,
+   "id": "PkEJWAwJAzDI"
+  },
+  {
+   "at": [
+    "Request"
+   ],
+   "label": "submit Request",
+   "submit": {
+    "step": "Request",
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     "Execution"
+    ]
+   }
+  },
+  {
+   "at": [
+    "Execution"
+   ],
+   "label": "submit Execution",
+   "submit": {
+    "step": "Execution",
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     "Finance review"
+    ]
+   }
+  },
+  {
+   "at": [
+    "Finance review"
+   ],
+   "label": "Finance review: proof + master data, Rework_Code 1",
+   "write": {
+    "body": {
+     "Finance_Decision": [
+      "Insufficient proof",
+      "Master data correction"
+     ],
+     "Rework_Code": 1
+    },
+    "status": 200
+   },
+   "submit": {
+    "step": "Finance review",
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     "Proof rework",
+     "Master data fix"
+    ],
+    "Finance_Decision": [
+     "Insufficient proof",
+     "Master data correction"
+    ],
+    "Rework_Code": 1
+   },
+   "expected": "Proof rework + Master data fix"
+  },
+  {
+   "at": [
+    "Proof rework",
+    "Master data fix"
+   ],
+   "label": "submit first arm",
+   "submit": {
+    "step": "Proof rework",
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     "Master data fix"
+    ],
+    "Finance_Decision": [
+     "Insufficient proof",
+     "Master data correction"
+    ],
+    "Rework_Code": 1
+   },
+   "expected": "the other arm stays open"
+  },
+  {
+   "at": [
+    "Master data fix"
+   ],
+   "label": "submit second arm (join → goto)",
+   "submit": {
+    "step": "Master data fix",
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     "Finance review"
+    ],
+    "Finance_Decision": [
+     "Insufficient proof",
+     "Master data correction"
+    ],
+    "Rework_Code": 1
+   },
+   "expected": "Finance review again (goto)"
+  },
+  {
+   "at": [
+    "Finance review"
+   ],
+   "label": "Finance review: send to posting, Rework_Code 0",
+   "write": {
+    "body": {
+     "Finance_Decision": [
+      "Send to posting"
+     ],
+     "Rework_Code": 0
+    },
+    "status": 200
+   },
+   "submit": {
+    "step": "Finance review",
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     "Posting approval"
+    ],
+    "Finance_Decision": [
+     "Send to posting"
+    ],
+    "Rework_Code": 0
+   },
+   "expected": "Posting approval (arms and goto skipped)"
+  },
+  {
+   "at": "Posting approval",
+   "label": "native send-back Posting approval → Finance review",
+   "sendBackPath": [
+    "Request",
+    "Execution",
+    "Finance review"
+   ],
+   "pathStatus": 200,
+   "sendback": {
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     "Finance review"
+    ]
+   }
+  },
+  {
+   "at": [
+    "Finance review"
+   ],
+   "label": "submit Finance review after the send-back",
+   "submit": {
+    "step": "Finance review",
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     "Posting approval"
+    ],
+    "Finance_Decision": [
+     "Send to posting"
+    ],
+    "Rework_Code": 0
+   },
+   "expected": "Posting approval"
+  },
+  {
+   "at": [
+    "Posting approval"
+   ],
+   "label": "submit Posting approval",
+   "submit": {
+    "step": "Posting approval",
+    "status": 200
+   },
+   "now": {
+    "status": "Completed",
+    "open": [
+     null
+    ],
+    "Finance_Decision": [
+     "Send to posting"
+    ],
+    "Rework_Code": 0
+   },
+   "expected": "Completed"
+  },
+  {
+   "at": "2026-10-05T08:17:05.303Z",
+   "label": "p6b create",
+   "status": 200,
+   "id": "PkEJWCScxyJM"
+  },
+  {
+   "at": [
+    "Request"
+   ],
+   "label": "submit Request",
+   "submit": {
+    "step": "Request",
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     "Execution"
+    ]
+   }
+  },
+  {
+   "at": [
+    "Execution"
+   ],
+   "label": "submit Execution",
+   "submit": {
+    "step": "Execution",
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     "Finance review"
+    ]
+   }
+  },
+  {
+   "at": [
+    "Finance review"
+   ],
+   "label": "Finance review: proof only, Rework_Code 0",
+   "write": {
+    "body": {
+     "Finance_Decision": [
+      "Insufficient proof"
+     ],
+     "Rework_Code": 0
+    },
+    "status": 200
+   },
+   "submit": {
+    "step": "Finance review",
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     "Proof rework"
+    ],
+    "Finance_Decision": [
+     "Insufficient proof"
+    ],
+    "Rework_Code": 0
+   },
+   "expected": "Proof rework only"
+  },
+  {
+   "at": [
+    "Proof rework"
+   ],
+   "label": "submit Proof rework",
+   "submit": {
+    "step": "Proof rework",
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     "Posting approval"
+    ],
+    "Finance_Decision": [
+     "Insufficient proof"
+    ],
+    "Rework_Code": 0
+   },
+   "expected": "Posting approval (no goto)"
+  },
+  {
+   "at": [
+    "Posting approval"
+   ],
+   "label": "submit Posting approval",
+   "submit": {
+    "step": "Posting approval",
+    "status": 200
+   },
+   "now": {
+    "status": "Completed",
+    "open": [
+     null
+    ],
+    "Finance_Decision": [
+     "Insufficient proof"
+    ],
+    "Rework_Code": 0
+   },
+   "expected": "Completed"
+  }
+ ]
+}

@@ -18,6 +18,7 @@ Started 2026-09-24. Planning phase. Nothing built yet; Kissflow untouched.
 | `11-comparable-products.md` | Enterprise TPM, deductions automation, retail image recognition, uplift method, Kissflow's own public AI claims, experience takeaways |
 | `12-kissflow-app-inventory.md` | Read-only inventory of the target app and the account's connectors |
 | `13-capability-probes.md` | Phase 3 live probes (child tables, line dataform, SequenceNumber, Geolocation, aggregates, conditions/parallel, board, roles/grants, IDP metadata, Custom UI endpoint) with verdicts, evidence and blueprint decisions |
+| `14-rebase-probes.md` | Rebase P0.2 live probes in new `ZZ Rebase` flows (field assignees, goto loops, step SLA and overdue twin, per-step rights, Reject per step and withdraw, self-reference and multi-select; P1 and P5 pending a second user), with the `tooling/kf/workflow-ext.mjs` patch for what the engine cannot author |
 
 **Phase 1 artifacts** live in `../product/` (`BRD.md`, `PHASE-1-PLAN.md`, …) and in the Kissflow run `../runs/promotion-governance/` (domain IR, open questions, decision log).
 

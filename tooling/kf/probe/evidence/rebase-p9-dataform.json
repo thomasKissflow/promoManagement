@@ -1,0 +1,145 @@
+{
+ "probe": "rebase-p9-dataform",
+ "app": "Promotion_Management_POC_A00",
+ "ranAt": "2026-10-05T08:18:38.571Z",
+ "summary": {
+  "updateMulti": {
+   "status": 200,
+   "after": [
+    "South",
+    "West"
+   ],
+   "Account_Code": "ZZ-STORE-1"
+  },
+  "offList": {
+   "status": 200,
+   "after": []
+  },
+  "restore": {
+   "status": 200,
+   "after": [
+    "South",
+    "West"
+   ]
+  },
+  "readback": [
+   {
+    "_id": "PkEJWDXYflYe",
+    "Account_Name": "[TEST] P9 chain",
+    "Account_Code": "ZZ-CHAIN-1",
+    "Parent_Chain": {},
+    "Suspected_Units": [
+     "North",
+     "East"
+    ]
+   },
+   {
+    "_id": "PkEJWDZIq0eT",
+    "Account_Name": "[TEST] P9 store",
+    "Account_Code": "ZZ-STORE-1",
+    "Parent_Chain": {
+     "_id": "PkEJWDXYflYe",
+     "Name": "ZZ Rebase Account from Thomas",
+     "Account_Name": "[TEST] P9 chain"
+    },
+    "Suspected_Units": [
+     "South",
+     "West"
+    ]
+   }
+  ],
+  "getStore": {
+   "status": 200,
+   "row": {
+    "_id": "PkEJWDZIq0eT",
+    "Account_Name": "[TEST] P9 store",
+    "Account_Code": "ZZ-STORE-1",
+    "Parent_Chain": {
+     "Account_Name": "[TEST] P9 chain",
+     "_id": "PkEJWDXYflYe",
+     "Name": "ZZ Rebase Account from Thomas"
+    },
+    "Suspected_Units": [
+     "South",
+     "West"
+    ]
+   }
+  }
+ },
+ "entries": [
+  {
+   "at": "2026-10-05T08:18:28.910Z",
+   "label": "batch partial update Suspected_Units → [South, West], read back",
+   "status": 200,
+   "after": [
+    "South",
+    "West"
+   ],
+   "Account_Code": "ZZ-STORE-1"
+  },
+  {
+   "at": "2026-10-05T08:18:32.159Z",
+   "label": "batch update Suspected_Units → [Nowhere] (not on the list), read back",
+   "status": 200,
+   "after": []
+  },
+  {
+   "at": "2026-10-05T08:18:35.476Z",
+   "label": "restore Suspected_Units → [South, West], read back",
+   "status": 200,
+   "after": [
+    "South",
+    "West"
+   ]
+  },
+  {
+   "at": "2026-10-05T08:18:37.062Z",
+   "label": "list read-back",
+   "rows": [
+    {
+     "_id": "PkEJWDXYflYe",
+     "Account_Name": "[TEST] P9 chain",
+     "Account_Code": "ZZ-CHAIN-1",
+     "Parent_Chain": {},
+     "Suspected_Units": [
+      "North",
+      "East"
+     ]
+    },
+    {
+     "_id": "PkEJWDZIq0eT",
+     "Account_Name": "[TEST] P9 store",
+     "Account_Code": "ZZ-STORE-1",
+     "Parent_Chain": {
+      "_id": "PkEJWDXYflYe",
+      "Name": "ZZ Rebase Account from Thomas",
+      "Account_Name": "[TEST] P9 chain"
+     },
+     "Suspected_Units": [
+      "South",
+      "West"
+     ]
+    }
+   ]
+  },
+  {
+   "at": "2026-10-05T08:18:38.571Z",
+   "label": "single GET store row",
+   "status": 200,
+   "row": {
+    "_id": "PkEJWDZIq0eT",
+    "Account_Name": "[TEST] P9 store",
+    "Account_Code": "ZZ-STORE-1",
+    "Parent_Chain": {
+     "Account_Name": "[TEST] P9 chain",
+     "_id": "PkEJWDXYflYe",
+     "Name": "ZZ Rebase Account from Thomas"
+    },
+    "Suspected_Units": [
+     "South",
+     "West"
+    ]
+   }
+  }
+ ]
+}

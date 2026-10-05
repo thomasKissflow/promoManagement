@@ -1,0 +1,510 @@
+{
+ "probe": "rebase-p3b-blank-condition",
+ "app": "Promotion_Management_POC_A00",
+ "ranAt": "2026-10-05T08:04:03.246Z",
+ "summary": {
+  "condition": "NOT(ISBLANK(L3_Approver))",
+  "p3d2": {
+   "id": "PkEJVxCCHU6s",
+   "path": [
+    {
+     "submitted": "Request (StartEvent)",
+     "submit": {
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       {
+        "step": "Field user step",
+        "aiid": "PkEJVxHFTKfJ",
+        "assigned": [
+         "Thomas(User)"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "submitted": "Field user step",
+     "submit": {
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       {
+        "step": "Field multi step",
+        "aiid": "PkEJVxQFhPb2",
+        "assigned": [
+         "Thomas(User)"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "submitted": "Field multi step",
+     "submit": {
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       {
+        "step": "Field plus role step",
+        "aiid": "PkEJVxZ5V3If",
+        "assigned": [
+         "ZZ Rebase Empty Role(AppRole)",
+         "Thomas(User)"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "submitted": "Field plus role step",
+     "submit": {
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       {
+        "step": "Initiator step",
+        "aiid": "PkEJVxhBBOMd",
+        "assigned": [
+         "Thomas(User)"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "submitted": "Initiator step",
+     "submit": {
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       {
+        "step": "Blank field step",
+        "aiid": "PkEJVxsCHxKI",
+        "assigned": [
+         "Thomas(User)"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "submitted": "Blank field step",
+     "submit": {
+      "status": 200
+     },
+     "now": {
+      "status": "Completed",
+      "open": [
+       {
+        "assigned": []
+       }
+      ]
+     }
+    }
+   ],
+   "final": {
+    "status": "Completed",
+    "open": [
+     {
+      "assigned": []
+     }
+    ]
+   }
+  },
+  "p3e2": {
+   "id": "PkEJVy8WVAYx",
+   "path": [
+    {
+     "submitted": "Request (StartEvent)",
+     "submit": {
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       {
+        "step": "Field user step",
+        "aiid": "PkEJVyEfBsyI",
+        "assigned": [
+         "Thomas(User)"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "submitted": "Field user step",
+     "submit": {
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       {
+        "step": "Field multi step",
+        "aiid": "PkEJVyNloNY2",
+        "assigned": [
+         "Thomas(User)"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "submitted": "Field multi step",
+     "submit": {
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       {
+        "step": "Field plus role step",
+        "aiid": "PkEJVyesM25d",
+        "assigned": [
+         "ZZ Rebase Empty Role(AppRole)",
+         "Thomas(User)"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "submitted": "Field plus role step",
+     "submit": {
+      "status": 200
+     },
+     "now": {
+      "status": "InProgress",
+      "open": [
+       {
+        "step": "Initiator step",
+        "aiid": "PkEJVyn4Von9",
+        "assigned": [
+         "Thomas(User)"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "submitted": "Initiator step",
+     "submit": {
+      "status": 200
+     },
+     "now": {
+      "status": "Completed",
+      "open": [
+       {
+        "assigned": []
+       }
+      ]
+     }
+    }
+   ],
+   "final": {
+    "status": "Completed",
+    "open": [
+     {
+      "assigned": []
+     }
+    ]
+   }
+  },
+  "p3a": {
+   "id": "PkEJVrh1Xav5",
+   "path": [
+    {
+     "submitted": "Initiator step",
+     "submit": {
+      "status": 200
+     },
+     "now": {
+      "status": "Completed",
+      "open": [
+       {
+        "assigned": []
+       }
+      ]
+     }
+    }
+   ],
+   "final": {
+    "status": "Completed",
+    "open": [
+     {
+      "assigned": []
+     }
+    ]
+   }
+  }
+ },
+ "entries": [
+  {
+   "at": "2026-10-05T08:01:54.835Z",
+   "label": "patch Blank field step condition",
+   "processId": "ZZ_Rebase_Field_Assignee_A00",
+   "log": {
+    "condition Blank field step": "NOT(ISBLANK(L3_Approver)) (Expression_mgd49f)",
+    "functionsRehomed": 2,
+    "comparisonsRehomed": 0,
+    "permissionBackrefs": 0
+   },
+   "put": 200,
+   "publish": 200
+  },
+  {
+   "at": "2026-10-05T08:01:55.269Z",
+   "label": "p3d2 create",
+   "status": 200,
+   "id": "PkEJVxCCHU6s"
+  },
+  {
+   "at": "2026-10-05T08:02:08.115Z",
+   "label": "p3d2 submit Request (StartEvent)",
+   "submitted": "Request (StartEvent)",
+   "submit": {
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     {
+      "step": "Field user step",
+      "aiid": "PkEJVxHFTKfJ",
+      "assigned": [
+       "Thomas(User)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-10-05T08:02:15.158Z",
+   "label": "p3d2 submit Field user step",
+   "submitted": "Field user step",
+   "submit": {
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     {
+      "step": "Field multi step",
+      "aiid": "PkEJVxQFhPb2",
+      "assigned": [
+       "Thomas(User)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-10-05T08:02:23.209Z",
+   "label": "p3d2 submit Field multi step",
+   "submitted": "Field multi step",
+   "submit": {
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     {
+      "step": "Field plus role step",
+      "aiid": "PkEJVxZ5V3If",
+      "assigned": [
+       "ZZ Rebase Empty Role(AppRole)",
+       "Thomas(User)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-10-05T08:02:34.368Z",
+   "label": "p3d2 submit Field plus role step",
+   "submitted": "Field plus role step",
+   "submit": {
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     {
+      "step": "Initiator step",
+      "aiid": "PkEJVxhBBOMd",
+      "assigned": [
+       "Thomas(User)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-10-05T08:02:42.176Z",
+   "label": "p3d2 submit Initiator step",
+   "submitted": "Initiator step",
+   "submit": {
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     {
+      "step": "Blank field step",
+      "aiid": "PkEJVxsCHxKI",
+      "assigned": [
+       "Thomas(User)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-10-05T08:02:49.852Z",
+   "label": "p3d2 submit Blank field step",
+   "submitted": "Blank field step",
+   "submit": {
+    "status": 200
+   },
+   "now": {
+    "status": "Completed",
+    "open": [
+     {
+      "assigned": []
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-10-05T08:02:51.418Z",
+   "label": "p3e2 create",
+   "status": 200,
+   "id": "PkEJVy8WVAYx"
+  },
+  {
+   "at": "2026-10-05T08:03:04.781Z",
+   "label": "p3e2 submit Request (StartEvent)",
+   "submitted": "Request (StartEvent)",
+   "submit": {
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     {
+      "step": "Field user step",
+      "aiid": "PkEJVyEfBsyI",
+      "assigned": [
+       "Thomas(User)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-10-05T08:03:21.403Z",
+   "label": "p3e2 submit Field user step",
+   "submitted": "Field user step",
+   "submit": {
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     {
+      "step": "Field multi step",
+      "aiid": "PkEJVyNloNY2",
+      "assigned": [
+       "Thomas(User)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-10-05T08:03:29.614Z",
+   "label": "p3e2 submit Field multi step",
+   "submitted": "Field multi step",
+   "submit": {
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     {
+      "step": "Field plus role step",
+      "aiid": "PkEJVyesM25d",
+      "assigned": [
+       "ZZ Rebase Empty Role(AppRole)",
+       "Thomas(User)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-10-05T08:03:38.015Z",
+   "label": "p3e2 submit Field plus role step",
+   "submitted": "Field plus role step",
+   "submit": {
+    "status": 200
+   },
+   "now": {
+    "status": "InProgress",
+    "open": [
+     {
+      "step": "Initiator step",
+      "aiid": "PkEJVyn4Von9",
+      "assigned": [
+       "Thomas(User)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-10-05T08:03:49.521Z",
+   "label": "p3e2 submit Initiator step",
+   "submitted": "Initiator step",
+   "submit": {
+    "status": 200
+   },
+   "now": {
+    "status": "Completed",
+    "open": [
+     {
+      "assigned": []
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-10-05T08:04:03.245Z",
+   "label": "p3a submit Initiator step",
+   "submitted": "Initiator step",
+   "submit": {
+    "status": 200
+   },
+   "now": {
+    "status": "Completed",
+    "open": [
+     {
+      "assigned": []
+     }
+    ]
+   }
+  }
+ ]
+}

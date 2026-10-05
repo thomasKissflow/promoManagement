@@ -1,0 +1,95 @@
+{
+ "probe": "rebase-p4-breach",
+ "app": "Promotion_Management_POC_A00",
+ "ranAt": "2026-10-05T08:14:16.750Z",
+ "summary": {
+  "p4c": {
+   "id": "PkEJW1J2o2d4",
+   "now": "2026-10-05T08:14:14.182Z",
+   "status": "InProgress",
+   "open": [
+    {
+     "step": "Approval level 1",
+     "aiid": "PkEJW1NjXcwO",
+     "assigned": [
+      "Thomas(User)"
+     ]
+    }
+   ],
+   "sla": {
+    "item": {
+     "SLA_Days": 0.002,
+     "L1_Escalation": {
+      "_id": "UsATUIj4RC2p",
+      "Name": "Thomas",
+      "Kind": "User"
+     },
+     "SLA_Breached_L1": "No"
+    },
+    "contexts": [
+     {
+      "_context_assigned_at": "2026-10-05T08:06:04Z",
+      "ExpectedAt": "2026-10-05T08:08:56Z"
+     }
+    ],
+    "admin": {
+     "SLA_Days": 0.002,
+     "L1_Escalation": {
+      "_id": "UsATUIj4RC2p",
+      "Name": "Thomas",
+      "Kind": "User"
+     },
+     "SLA_Breached_L1": "No"
+    },
+    "started": "2026-10-05T08:06:04Z"
+   },
+   "SLA_Breached_L1": "No"
+  }
+ },
+ "entries": [
+  {
+   "at": "2026-10-05T08:14:16.749Z",
+   "label": "p4c after the deadline",
+   "id": "PkEJW1J2o2d4",
+   "now": "2026-10-05T08:14:14.182Z",
+   "status": "InProgress",
+   "open": [
+    {
+     "step": "Approval level 1",
+     "aiid": "PkEJW1NjXcwO",
+     "assigned": [
+      "Thomas(User)"
+     ]
+    }
+   ],
+   "sla": {
+    "item": {
+     "SLA_Days": 0.002,
+     "L1_Escalation": {
+      "_id": "UsATUIj4RC2p",
+      "Name": "Thomas",
+      "Kind": "User"
+     },
+     "SLA_Breached_L1": "No"
+    },
+    "contexts": [
+     {
+      "_context_assigned_at": "2026-10-05T08:06:04Z",
+      "ExpectedAt": "2026-10-05T08:08:56Z"
+     }
+    ],
+    "admin": {
+     "SLA_Days": 0.002,
+     "L1_Escalation": {
+      "_id": "UsATUIj4RC2p",
+      "Name": "Thomas",
+      "Kind": "User"
+     },
+     "SLA_Breached_L1": "No"
+    },
+    "started": "2026-10-05T08:06:04Z"
+   },
+   "SLA_Breached_L1": "No"
+  }
+ ]
+}

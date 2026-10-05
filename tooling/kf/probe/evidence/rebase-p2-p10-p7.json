@@ -1,0 +1,1028 @@
+{
+ "probe": "rebase-p2-p10-p7",
+ "app": "Promotion_Management_POC_A00",
+ "ranAt": "2026-10-05T08:13:48.982Z",
+ "summary": {
+  "P2": {
+   "create": {
+    "Level_1_Approver": {
+     "status": 200,
+     "id": "PkEJW42zbqIz",
+     "landed": {
+      "Level_1_Approver": [
+       {
+        "_id": "UsATUIj4RC2p",
+        "Name": "Thomas",
+        "Kind": "User"
+       }
+      ]
+     }
+    },
+    "Routing_JSON": {
+     "status": 200,
+     "id": "PkEJW47hp6Lq",
+     "landed": {
+      "Routing_JSON": "{\"L1\":[\"UsATUIj4RC2p\"]}"
+     }
+    },
+    "Routing_Hash": {
+     "status": 200,
+     "id": "PkEJW4CUgmqp",
+     "landed": {
+      "Routing_Hash": null
+     }
+    },
+    "Stage_Code": {
+     "status": 200,
+     "id": "PkEJW4Ib8giD",
+     "landed": {
+      "Stage_Code": "ACT.L1"
+     }
+    },
+    "Control_Flag": {
+     "status": 200,
+     "id": "PkEJW4NDSMip",
+     "landed": {
+      "Control_Flag": null
+     }
+    }
+   },
+   "startUpdate": {
+    "Header_Note": {
+     "body": [
+      "Header_Note"
+     ],
+     "status": 200,
+     "after": {
+      "Header_Note": "[TEST] header note"
+     }
+    },
+    "Level_1_Approver": {
+     "body": [
+      "Level_1_Approver"
+     ],
+     "status": 400,
+     "type": "PermissionDeniedToUpdate",
+     "code": "KISSFLOW_ERROR_050313",
+     "message": "You don't have permission to update the following fields: {\"ZZ_Rebase_Perms_A00\": [\"Level_1_Approver\"]}.",
+     "request_id_prefix": "process.update-item",
+     "args": {
+      "fields": "{\"ZZ_Rebase_Perms_A00\": [\"Level_1_Approver\"]}"
+     },
+     "after": {
+      "Level_1_Approver": null
+     }
+    },
+    "Routing_JSON": {
+     "body": [
+      "Routing_JSON"
+     ],
+     "status": 400,
+     "type": "PermissionDeniedToUpdate",
+     "code": "KISSFLOW_ERROR_050313",
+     "message": "You don't have permission to update the following fields: {\"ZZ_Rebase_Perms_A00\": [\"Routing_JSON\"]}.",
+     "request_id_prefix": "process.update-item",
+     "args": {
+      "fields": "{\"ZZ_Rebase_Perms_A00\": [\"Routing_JSON\"]}"
+     },
+     "after": {
+      "Routing_JSON": null
+     }
+    },
+    "Routing_Hash": {
+     "body": [
+      "Routing_Hash"
+     ],
+     "status": 400,
+     "type": "PermissionDeniedToUpdate",
+     "code": "KISSFLOW_ERROR_050313",
+     "message": "You don't have permission to update the following fields: {\"ZZ_Rebase_Perms_A00\": [\"Routing_Hash\"]}.",
+     "request_id_prefix": "process.update-item",
+     "args": {
+      "fields": "{\"ZZ_Rebase_Perms_A00\": [\"Routing_Hash\"]}"
+     },
+     "after": {
+      "Routing_Hash": null
+     }
+    },
+    "Stage_Code": {
+     "body": [
+      "Stage_Code"
+     ],
+     "status": 400,
+     "type": "PermissionDeniedToUpdate",
+     "code": "KISSFLOW_ERROR_050313",
+     "message": "You don't have permission to update the following fields: {\"ZZ_Rebase_Perms_A00\": [\"Stage_Code\"]}.",
+     "request_id_prefix": "process.update-item",
+     "args": {
+      "fields": "{\"ZZ_Rebase_Perms_A00\": [\"Stage_Code\"]}"
+     },
+     "after": {
+      "Stage_Code": null
+     }
+    },
+    "Control_Flag": {
+     "body": [
+      "Control_Flag"
+     ],
+     "status": 400,
+     "type": "PermissionDeniedToUpdate",
+     "code": "KISSFLOW_ERROR_050313",
+     "message": "You don't have permission to update the following fields: {\"ZZ_Rebase_Perms_A00\": [\"Control_Flag\"]}.",
+     "request_id_prefix": "process.update-item",
+     "args": {
+      "fields": "{\"ZZ_Rebase_Perms_A00\": [\"Control_Flag\"]}"
+     },
+     "after": {
+      "Control_Flag": null
+     }
+    }
+   },
+   "startUpdateMixed": {
+    "body": [
+     "Header_Note",
+     "Routing_JSON",
+     "Routing_Hash"
+    ],
+    "status": 400,
+    "type": "PermissionDeniedToUpdate",
+    "code": "KISSFLOW_ERROR_050313",
+    "message": "You don't have permission to update the following fields: {\"ZZ_Rebase_Perms_A00\": [\"Routing_JSON\", \"Routing_Hash\"]}.",
+    "request_id_prefix": "process.update-item",
+    "args": {
+     "fields": "{\"ZZ_Rebase_Perms_A00\": [\"Routing_JSON\", \"Routing_Hash\"]}"
+    },
+    "after": {
+     "Header_Note": "[TEST] header note",
+     "Routing_JSON": null,
+     "Routing_Hash": null
+    }
+   }
+  },
+  "P10": {
+   "L1": {
+    "Header_Note": {
+     "body": [
+      "Header_Note"
+     ],
+     "status": 200,
+     "after": {
+      "Header_Note": "[TEST] header note"
+     }
+    },
+    "Remarks": {
+     "body": [
+      "Remarks"
+     ],
+     "status": 200,
+     "after": {
+      "Remarks": "[TEST] remark"
+     }
+    },
+    "Amount": {
+     "body": [
+      "Amount"
+     ],
+     "status": 200,
+     "after": {
+      "Amount": 1234
+     }
+    },
+    "Title": {
+     "body": [
+      "Title"
+     ],
+     "status": 200,
+     "after": {
+      "Title": "[TEST] P10 title edit"
+     }
+    },
+    "Stage_Code": {
+     "body": [
+      "Stage_Code"
+     ],
+     "status": 400,
+     "type": "PermissionDeniedToUpdate",
+     "code": "KISSFLOW_ERROR_050313",
+     "message": "You don't have permission to update the following fields: {\"ZZ_Rebase_Perms_A00\": [\"Stage_Code\"]}.",
+     "request_id_prefix": "process.update-item",
+     "args": {
+      "fields": "{\"ZZ_Rebase_Perms_A00\": [\"Stage_Code\"]}"
+     },
+     "after": {
+      "Stage_Code": null
+     }
+    },
+    "Control_Flag": {
+     "body": [
+      "Control_Flag"
+     ],
+     "status": 400,
+     "type": "PermissionDeniedToUpdate",
+     "code": "KISSFLOW_ERROR_050313",
+     "message": "You don't have permission to update the following fields: {\"ZZ_Rebase_Perms_A00\": [\"Control_Flag\"]}.",
+     "request_id_prefix": "process.update-item",
+     "args": {
+      "fields": "{\"ZZ_Rebase_Perms_A00\": [\"Control_Flag\"]}"
+     },
+     "after": {
+      "Control_Flag": null
+     }
+    },
+    "Routing_JSON": {
+     "body": [
+      "Routing_JSON"
+     ],
+     "status": 400,
+     "type": "PermissionDeniedToUpdate",
+     "code": "KISSFLOW_ERROR_050313",
+     "message": "You don't have permission to update the following fields: {\"ZZ_Rebase_Perms_A00\": [\"Routing_JSON\"]}.",
+     "request_id_prefix": "process.update-item",
+     "args": {
+      "fields": "{\"ZZ_Rebase_Perms_A00\": [\"Routing_JSON\"]}"
+     },
+     "after": {
+      "Routing_JSON": null
+     }
+    },
+    "Level_1_Approver": {
+     "body": [
+      "Level_1_Approver"
+     ],
+     "status": 400,
+     "type": "PermissionDeniedToUpdate",
+     "code": "KISSFLOW_ERROR_050313",
+     "message": "You don't have permission to update the following fields: {\"ZZ_Rebase_Perms_A00\": [\"Level_1_Approver\"]}.",
+     "request_id_prefix": "process.update-item",
+     "args": {
+      "fields": "{\"ZZ_Rebase_Perms_A00\": [\"Level_1_Approver\"]}"
+     },
+     "after": {
+      "Level_1_Approver": null
+     }
+    },
+    "mixed": {
+     "body": [
+      "Header_Note",
+      "Stage_Code",
+      "Control_Flag"
+     ],
+     "status": 400,
+     "type": "PermissionDeniedToUpdate",
+     "code": "KISSFLOW_ERROR_050313",
+     "message": "You don't have permission to update the following fields: {\"ZZ_Rebase_Perms_A00\": [\"Control_Flag\", \"Stage_Code\"]}.",
+     "request_id_prefix": "process.update-item",
+     "args": {
+      "fields": "{\"ZZ_Rebase_Perms_A00\": [\"Control_Flag\", \"Stage_Code\"]}"
+     },
+     "after": {
+      "Header_Note": "[TEST] header note",
+      "Stage_Code": null,
+      "Control_Flag": null
+     }
+    }
+   },
+   "L2": {
+    "Remarks": {
+     "body": [
+      "Remarks"
+     ],
+     "status": 200,
+     "after": {
+      "Remarks": "[TEST] remark (L2)"
+     }
+    },
+    "Header_Note": {
+     "body": [
+      "Header_Note"
+     ],
+     "status": 400,
+     "type": "PermissionDeniedToUpdate",
+     "code": "KISSFLOW_ERROR_050313",
+     "message": "You don't have permission to update the following fields: {\"ZZ_Rebase_Perms_A00\": [\"Header_Note\"]}.",
+     "request_id_prefix": "process.update-item",
+     "args": {
+      "fields": "{\"ZZ_Rebase_Perms_A00\": [\"Header_Note\"]}"
+     },
+     "after": {
+      "Header_Note": "[TEST] header note"
+     }
+    },
+    "Amount": {
+     "body": [
+      "Amount"
+     ],
+     "status": 400,
+     "type": "PermissionDeniedToUpdate",
+     "code": "KISSFLOW_ERROR_050313",
+     "message": "You don't have permission to update the following fields: {\"ZZ_Rebase_Perms_A00\": [\"Amount\"]}.",
+     "request_id_prefix": "process.update-item",
+     "args": {
+      "fields": "{\"ZZ_Rebase_Perms_A00\": [\"Amount\"]}"
+     },
+     "after": {
+      "Amount": 1234
+     }
+    },
+    "Stage_Code": {
+     "body": [
+      "Stage_Code"
+     ],
+     "status": 400,
+     "type": "PermissionDeniedToUpdate",
+     "code": "KISSFLOW_ERROR_050313",
+     "message": "You don't have permission to update the following fields: {\"ZZ_Rebase_Perms_A00\": [\"Stage_Code\"]}.",
+     "request_id_prefix": "process.update-item",
+     "args": {
+      "fields": "{\"ZZ_Rebase_Perms_A00\": [\"Stage_Code\"]}"
+     },
+     "after": {
+      "Stage_Code": null
+     }
+    }
+   },
+   "POST": {
+    "Remarks": {
+     "body": [
+      "Remarks"
+     ],
+     "status": 400,
+     "type": "PermissionDeniedToUpdate",
+     "code": "KISSFLOW_ERROR_050313",
+     "message": "You don't have permission to update the following fields: {\"ZZ_Rebase_Perms_A00\": [\"Remarks\"]}.",
+     "request_id_prefix": "process.update-item",
+     "args": {
+      "fields": "{\"ZZ_Rebase_Perms_A00\": [\"Remarks\"]}"
+     },
+     "after": {
+      "Remarks": "[TEST] remark (L2)"
+     }
+    },
+    "Header_Note": {
+     "body": [
+      "Header_Note"
+     ],
+     "status": 400,
+     "type": "PermissionDeniedToUpdate",
+     "code": "KISSFLOW_ERROR_050313",
+     "message": "You don't have permission to update the following fields: {\"ZZ_Rebase_Perms_A00\": [\"Header_Note\"]}.",
+     "request_id_prefix": "process.update-item",
+     "args": {
+      "fields": "{\"ZZ_Rebase_Perms_A00\": [\"Header_Note\"]}"
+     },
+     "after": {
+      "Header_Note": "[TEST] header note"
+     }
+    }
+   },
+   "finalValues": {
+    "Title": "[TEST] P10 title edit",
+    "Amount": 1234,
+    "Header_Note": "[TEST] header note",
+    "Level_1_Approver": null,
+    "Routing_JSON": null,
+    "Routing_Hash": null,
+    "Stage_Code": null,
+    "Control_Flag": null,
+    "Remarks": "[TEST] remark (L2)"
+   }
+  },
+  "P7": {
+   "rejectHiddenPost": {
+    "status": 400,
+    "type": "ButtonValidationError",
+    "code": "KISSFLOW_ERROR_050312",
+    "message": "Validation failed for the following fields: {'Reject': ['You cannot Reject this item as it is restricted at this step.']}.",
+    "request_id_prefix": "process.reject-item",
+    "args": {
+     "validation_errors": {
+      "Reject": [
+       "You cannot Reject this item as it is restricted at this step."
+      ]
+     }
+    },
+    "after": {
+     "status": "InProgress",
+     "view": "inprogress"
+    }
+   },
+   "rejectHiddenL1": {
+    "status": 400,
+    "type": "ButtonValidationError",
+    "code": "KISSFLOW_ERROR_050312",
+    "message": "Validation failed for the following fields: {'Reject': ['You cannot Reject this item as it is restricted at this step.']}.",
+    "request_id_prefix": "process.reject-item",
+    "args": {
+     "validation_errors": {
+      "Reject": [
+       "You cannot Reject this item as it is restricted at this step."
+      ]
+     }
+    },
+    "after": {
+     "status": "InProgress",
+     "view": "inprogress"
+    }
+   },
+   "retireL2": {
+    "status": "Rejected",
+    "wasInProgressList": true,
+    "view": "rejected",
+    "stillInProgressList": false,
+    "inRejectedList": true,
+    "note": [
+     {
+      "NotifiedBy": {
+       "_id": "UsATUIj4RC2p",
+       "Name": "Thomas",
+       "Kind": "User"
+      },
+      "Note": "[RETIRED] retired by the P7 probe: superseded test item",
+      "NotifiedAt": "2026-10-05T08:12:48Z",
+      "Type": "reject"
+     }
+    ],
+    "recordKept": {
+     "status": "Rejected",
+     "Title": "[TEST] P7 retire probe",
+     "currentAssigned": null
+    }
+   },
+   "withdraw": {
+    "route": "POST …/{item}/withdraw {Note}",
+    "status": "Withdrawn",
+    "view": "withdrawn"
+   },
+   "rejectByFieldAssignee": {
+    "step": "Field user step",
+    "assignedVia": [
+     "Thomas"
+    ],
+    "status": "Rejected",
+    "view": "rejected"
+   }
+  }
+ },
+ "entries": [
+  {
+   "at": "2026-10-05T08:08:47.128Z",
+   "label": "P2 create with Level_1_Approver",
+   "status": 200,
+   "id": "PkEJW42zbqIz",
+   "landed": {
+    "Level_1_Approver": [
+     {
+      "_id": "UsATUIj4RC2p",
+      "Name": "Thomas",
+      "Kind": "User"
+     }
+    ]
+   }
+  },
+  {
+   "at": "2026-10-05T08:08:51.571Z",
+   "label": "P2 create with Routing_JSON",
+   "status": 200,
+   "id": "PkEJW47hp6Lq",
+   "landed": {
+    "Routing_JSON": "{\"L1\":[\"UsATUIj4RC2p\"]}"
+   }
+  },
+  {
+   "at": "2026-10-05T08:08:55.800Z",
+   "label": "P2 create with Routing_Hash",
+   "status": 200,
+   "id": "PkEJW4CUgmqp",
+   "landed": {
+    "Routing_Hash": null
+   }
+  },
+  {
+   "at": "2026-10-05T08:09:01.417Z",
+   "label": "P2 create with Stage_Code",
+   "status": 200,
+   "id": "PkEJW4Ib8giD",
+   "landed": {
+    "Stage_Code": "ACT.L1"
+   }
+  },
+  {
+   "at": "2026-10-05T08:09:07.200Z",
+   "label": "P2 create with Control_Flag",
+   "status": 200,
+   "id": "PkEJW4NDSMip",
+   "landed": {
+    "Control_Flag": null
+   }
+  },
+  {
+   "at": "2026-10-05T08:09:07.488Z",
+   "label": "p10s1 create (control, Title only)",
+   "status": 200,
+   "id": "PkEJW4Rp8Cd2"
+  },
+  {
+   "at": "2026-10-05T08:09:14.999Z",
+   "label": "P2 start update Header_Note",
+   "body": [
+    "Header_Note"
+   ],
+   "status": 200,
+   "after": {
+    "Header_Note": "[TEST] header note"
+   }
+  },
+  {
+   "at": "2026-10-05T08:09:19.571Z",
+   "label": "P2 start update Level_1_Approver",
+   "body": [
+    "Level_1_Approver"
+   ],
+   "status": 400,
+   "type": "PermissionDeniedToUpdate",
+   "code": "KISSFLOW_ERROR_050313",
+   "message": "You don't have permission to update the following fields: {\"ZZ_Rebase_Perms_A00\": [\"Level_1_Approver\"]}.",
+   "request_id_prefix": "process.update-item",
+   "args": {
+    "fields": "{\"ZZ_Rebase_Perms_A00\": [\"Level_1_Approver\"]}"
+   },
+   "after": {
+    "Level_1_Approver": null
+   }
+  },
+  {
+   "at": "2026-10-05T08:09:23.942Z",
+   "label": "P2 start update Routing_JSON",
+   "body": [
+    "Routing_JSON"
+   ],
+   "status": 400,
+   "type": "PermissionDeniedToUpdate",
+   "code": "KISSFLOW_ERROR_050313",
+   "message": "You don't have permission to update the following fields: {\"ZZ_Rebase_Perms_A00\": [\"Routing_JSON\"]}.",
+   "request_id_prefix": "process.update-item",
+   "args": {
+    "fields": "{\"ZZ_Rebase_Perms_A00\": [\"Routing_JSON\"]}"
+   },
+   "after": {
+    "Routing_JSON": null
+   }
+  },
+  {
+   "at": "2026-10-05T08:09:28.504Z",
+   "label": "P2 start update Routing_Hash",
+   "body": [
+    "Routing_Hash"
+   ],
+   "status": 400,
+   "type": "PermissionDeniedToUpdate",
+   "code": "KISSFLOW_ERROR_050313",
+   "message": "You don't have permission to update the following fields: {\"ZZ_Rebase_Perms_A00\": [\"Routing_Hash\"]}.",
+   "request_id_prefix": "process.update-item",
+   "args": {
+    "fields": "{\"ZZ_Rebase_Perms_A00\": [\"Routing_Hash\"]}"
+   },
+   "after": {
+    "Routing_Hash": null
+   }
+  },
+  {
+   "at": "2026-10-05T08:09:32.988Z",
+   "label": "P2 start update Stage_Code",
+   "body": [
+    "Stage_Code"
+   ],
+   "status": 400,
+   "type": "PermissionDeniedToUpdate",
+   "code": "KISSFLOW_ERROR_050313",
+   "message": "You don't have permission to update the following fields: {\"ZZ_Rebase_Perms_A00\": [\"Stage_Code\"]}.",
+   "request_id_prefix": "process.update-item",
+   "args": {
+    "fields": "{\"ZZ_Rebase_Perms_A00\": [\"Stage_Code\"]}"
+   },
+   "after": {
+    "Stage_Code": null
+   }
+  },
+  {
+   "at": "2026-10-05T08:09:37.598Z",
+   "label": "P2 start update Control_Flag",
+   "body": [
+    "Control_Flag"
+   ],
+   "status": 400,
+   "type": "PermissionDeniedToUpdate",
+   "code": "KISSFLOW_ERROR_050313",
+   "message": "You don't have permission to update the following fields: {\"ZZ_Rebase_Perms_A00\": [\"Control_Flag\"]}.",
+   "request_id_prefix": "process.update-item",
+   "args": {
+    "fields": "{\"ZZ_Rebase_Perms_A00\": [\"Control_Flag\"]}"
+   },
+   "after": {
+    "Control_Flag": null
+   }
+  },
+  {
+   "at": "2026-10-05T08:09:43.020Z",
+   "label": "P2 start update Header_Note + Routing_JSON + Routing_Hash",
+   "body": [
+    "Header_Note",
+    "Routing_JSON",
+    "Routing_Hash"
+   ],
+   "status": 400,
+   "type": "PermissionDeniedToUpdate",
+   "code": "KISSFLOW_ERROR_050313",
+   "message": "You don't have permission to update the following fields: {\"ZZ_Rebase_Perms_A00\": [\"Routing_JSON\", \"Routing_Hash\"]}.",
+   "request_id_prefix": "process.update-item",
+   "args": {
+    "fields": "{\"ZZ_Rebase_Perms_A00\": [\"Routing_JSON\", \"Routing_Hash\"]}"
+   },
+   "after": {
+    "Header_Note": "[TEST] header note",
+    "Routing_JSON": null,
+    "Routing_Hash": null
+   }
+  },
+  {
+   "at": "2026-10-05T08:09:44.552Z",
+   "label": "  submit Request",
+   "status": 200
+  },
+  {
+   "at": "2026-10-05T08:09:58.141Z",
+   "label": "P10 L1 write Header_Note",
+   "body": [
+    "Header_Note"
+   ],
+   "status": 200,
+   "after": {
+    "Header_Note": "[TEST] header note"
+   }
+  },
+  {
+   "at": "2026-10-05T08:10:05.885Z",
+   "label": "P10 L1 write Remarks",
+   "body": [
+    "Remarks"
+   ],
+   "status": 200,
+   "after": {
+    "Remarks": "[TEST] remark"
+   }
+  },
+  {
+   "at": "2026-10-05T08:10:13.384Z",
+   "label": "P10 L1 write Amount",
+   "body": [
+    "Amount"
+   ],
+   "status": 200,
+   "after": {
+    "Amount": 1234
+   }
+  },
+  {
+   "at": "2026-10-05T08:10:21.160Z",
+   "label": "P10 L1 write Title",
+   "body": [
+    "Title"
+   ],
+   "status": 200,
+   "after": {
+    "Title": "[TEST] P10 title edit"
+   }
+  },
+  {
+   "at": "2026-10-05T08:10:28.375Z",
+   "label": "P10 L1 write Stage_Code",
+   "body": [
+    "Stage_Code"
+   ],
+   "status": 400,
+   "type": "PermissionDeniedToUpdate",
+   "code": "KISSFLOW_ERROR_050313",
+   "message": "You don't have permission to update the following fields: {\"ZZ_Rebase_Perms_A00\": [\"Stage_Code\"]}.",
+   "request_id_prefix": "process.update-item",
+   "args": {
+    "fields": "{\"ZZ_Rebase_Perms_A00\": [\"Stage_Code\"]}"
+   },
+   "after": {
+    "Stage_Code": null
+   }
+  },
+  {
+   "at": "2026-10-05T08:10:35.885Z",
+   "label": "P10 L1 write Control_Flag",
+   "body": [
+    "Control_Flag"
+   ],
+   "status": 400,
+   "type": "PermissionDeniedToUpdate",
+   "code": "KISSFLOW_ERROR_050313",
+   "message": "You don't have permission to update the following fields: {\"ZZ_Rebase_Perms_A00\": [\"Control_Flag\"]}.",
+   "request_id_prefix": "process.update-item",
+   "args": {
+    "fields": "{\"ZZ_Rebase_Perms_A00\": [\"Control_Flag\"]}"
+   },
+   "after": {
+    "Control_Flag": null
+   }
+  },
+  {
+   "at": "2026-10-05T08:10:43.404Z",
+   "label": "P10 L1 write Routing_JSON",
+   "body": [
+    "Routing_JSON"
+   ],
+   "status": 400,
+   "type": "PermissionDeniedToUpdate",
+   "code": "KISSFLOW_ERROR_050313",
+   "message": "You don't have permission to update the following fields: {\"ZZ_Rebase_Perms_A00\": [\"Routing_JSON\"]}.",
+   "request_id_prefix": "process.update-item",
+   "args": {
+    "fields": "{\"ZZ_Rebase_Perms_A00\": [\"Routing_JSON\"]}"
+   },
+   "after": {
+    "Routing_JSON": null
+   }
+  },
+  {
+   "at": "2026-10-05T08:10:50.882Z",
+   "label": "P10 L1 write Level_1_Approver",
+   "body": [
+    "Level_1_Approver"
+   ],
+   "status": 400,
+   "type": "PermissionDeniedToUpdate",
+   "code": "KISSFLOW_ERROR_050313",
+   "message": "You don't have permission to update the following fields: {\"ZZ_Rebase_Perms_A00\": [\"Level_1_Approver\"]}.",
+   "request_id_prefix": "process.update-item",
+   "args": {
+    "fields": "{\"ZZ_Rebase_Perms_A00\": [\"Level_1_Approver\"]}"
+   },
+   "after": {
+    "Level_1_Approver": null
+   }
+  },
+  {
+   "at": "2026-10-05T08:10:58.391Z",
+   "label": "P10 L1 write Header_Note + Stage_Code + Control_Flag",
+   "body": [
+    "Header_Note",
+    "Stage_Code",
+    "Control_Flag"
+   ],
+   "status": 400,
+   "type": "PermissionDeniedToUpdate",
+   "code": "KISSFLOW_ERROR_050313",
+   "message": "You don't have permission to update the following fields: {\"ZZ_Rebase_Perms_A00\": [\"Control_Flag\", \"Stage_Code\"]}.",
+   "request_id_prefix": "process.update-item",
+   "args": {
+    "fields": "{\"ZZ_Rebase_Perms_A00\": [\"Control_Flag\", \"Stage_Code\"]}"
+   },
+   "after": {
+    "Header_Note": "[TEST] header note",
+    "Stage_Code": null,
+    "Control_Flag": null
+   }
+  },
+  {
+   "at": "2026-10-05T08:11:01.569Z",
+   "label": "  submit Approval level 1",
+   "status": 200
+  },
+  {
+   "at": "2026-10-05T08:11:16.824Z",
+   "label": "P10 L2 write Remarks",
+   "body": [
+    "Remarks"
+   ],
+   "status": 200,
+   "after": {
+    "Remarks": "[TEST] remark (L2)"
+   }
+  },
+  {
+   "at": "2026-10-05T08:11:22.934Z",
+   "label": "P10 L2 write Header_Note",
+   "body": [
+    "Header_Note"
+   ],
+   "status": 400,
+   "type": "PermissionDeniedToUpdate",
+   "code": "KISSFLOW_ERROR_050313",
+   "message": "You don't have permission to update the following fields: {\"ZZ_Rebase_Perms_A00\": [\"Header_Note\"]}.",
+   "request_id_prefix": "process.update-item",
+   "args": {
+    "fields": "{\"ZZ_Rebase_Perms_A00\": [\"Header_Note\"]}"
+   },
+   "after": {
+    "Header_Note": "[TEST] header note"
+   }
+  },
+  {
+   "at": "2026-10-05T08:11:30.530Z",
+   "label": "P10 L2 write Amount",
+   "body": [
+    "Amount"
+   ],
+   "status": 400,
+   "type": "PermissionDeniedToUpdate",
+   "code": "KISSFLOW_ERROR_050313",
+   "message": "You don't have permission to update the following fields: {\"ZZ_Rebase_Perms_A00\": [\"Amount\"]}.",
+   "request_id_prefix": "process.update-item",
+   "args": {
+    "fields": "{\"ZZ_Rebase_Perms_A00\": [\"Amount\"]}"
+   },
+   "after": {
+    "Amount": 1234
+   }
+  },
+  {
+   "at": "2026-10-05T08:11:40.398Z",
+   "label": "P10 L2 write Stage_Code",
+   "body": [
+    "Stage_Code"
+   ],
+   "status": 400,
+   "type": "PermissionDeniedToUpdate",
+   "code": "KISSFLOW_ERROR_050313",
+   "message": "You don't have permission to update the following fields: {\"ZZ_Rebase_Perms_A00\": [\"Stage_Code\"]}.",
+   "request_id_prefix": "process.update-item",
+   "args": {
+    "fields": "{\"ZZ_Rebase_Perms_A00\": [\"Stage_Code\"]}"
+   },
+   "after": {
+    "Stage_Code": null
+   }
+  },
+  {
+   "at": "2026-10-05T08:11:40.598Z",
+   "label": "  submit Approval level 2",
+   "status": 200
+  },
+  {
+   "at": "2026-10-05T08:11:54.382Z",
+   "label": "P10 Post approval write Remarks",
+   "body": [
+    "Remarks"
+   ],
+   "status": 400,
+   "type": "PermissionDeniedToUpdate",
+   "code": "KISSFLOW_ERROR_050313",
+   "message": "You don't have permission to update the following fields: {\"ZZ_Rebase_Perms_A00\": [\"Remarks\"]}.",
+   "request_id_prefix": "process.update-item",
+   "args": {
+    "fields": "{\"ZZ_Rebase_Perms_A00\": [\"Remarks\"]}"
+   },
+   "after": {
+    "Remarks": "[TEST] remark (L2)"
+   }
+  },
+  {
+   "at": "2026-10-05T08:12:01.835Z",
+   "label": "P10 Post approval write Header_Note",
+   "body": [
+    "Header_Note"
+   ],
+   "status": 400,
+   "type": "PermissionDeniedToUpdate",
+   "code": "KISSFLOW_ERROR_050313",
+   "message": "You don't have permission to update the following fields: {\"ZZ_Rebase_Perms_A00\": [\"Header_Note\"]}.",
+   "request_id_prefix": "process.update-item",
+   "args": {
+    "fields": "{\"ZZ_Rebase_Perms_A00\": [\"Header_Note\"]}"
+   },
+   "after": {
+    "Header_Note": "[TEST] header note"
+   }
+  },
+  {
+   "at": "2026-10-05T08:12:10.206Z",
+   "label": "P7 reject at Post approval (Reject hidden)",
+   "status": 400,
+   "type": "ButtonValidationError",
+   "code": "KISSFLOW_ERROR_050312",
+   "message": "Validation failed for the following fields: {'Reject': ['You cannot Reject this item as it is restricted at this step.']}.",
+   "request_id_prefix": "process.reject-item",
+   "args": {
+    "validation_errors": {
+     "Reject": [
+      "You cannot Reject this item as it is restricted at this step."
+     ]
+    }
+   },
+   "after": {
+    "status": "InProgress",
+    "view": "inprogress"
+   }
+  },
+  {
+   "at": "2026-10-05T08:12:11.205Z",
+   "label": "  submit Post approval",
+   "status": 200
+  },
+  {
+   "at": "2026-10-05T08:12:19.351Z",
+   "label": "p7s2 create (control, Title only)",
+   "status": 200,
+   "id": "PkEJW7e_eWWY"
+  },
+  {
+   "at": "2026-10-05T08:12:23.284Z",
+   "label": "  submit Request",
+   "status": 200
+  },
+  {
+   "at": "2026-10-05T08:12:37.872Z",
+   "label": "P7 reject at Approval level 1 (Reject hidden)",
+   "status": 400,
+   "type": "ButtonValidationError",
+   "code": "KISSFLOW_ERROR_050312",
+   "message": "Validation failed for the following fields: {'Reject': ['You cannot Reject this item as it is restricted at this step.']}.",
+   "request_id_prefix": "process.reject-item",
+   "args": {
+    "validation_errors": {
+     "Reject": [
+      "You cannot Reject this item as it is restricted at this step."
+     ]
+    }
+   },
+   "after": {
+    "status": "InProgress",
+    "view": "inprogress"
+   }
+  },
+  {
+   "at": "2026-10-05T08:12:39.382Z",
+   "label": "  submit Approval level 1",
+   "status": 200
+  },
+  {
+   "at": "2026-10-05T08:13:02.400Z",
+   "label": "P7 reject at Approval level 2 (Reject shown) with [RETIRED]",
+   "status": "Rejected",
+   "wasInProgressList": true,
+   "view": "rejected",
+   "stillInProgressList": false,
+   "inRejectedList": true,
+   "note": [
+    {
+     "NotifiedBy": {
+      "_id": "UsATUIj4RC2p",
+      "Name": "Thomas",
+      "Kind": "User"
+     },
+     "Note": "[RETIRED] retired by the P7 probe: superseded test item",
+     "NotifiedAt": "2026-10-05T08:12:48Z",
+     "Type": "reject"
+    }
+   ],
+   "recordKept": {
+    "status": "Rejected",
+    "Title": "[TEST] P7 retire probe",
+    "currentAssigned": null
+   }
+  },
+  {
+   "at": "2026-10-05T08:13:03.953Z",
+   "label": "p7s3 create (control, Title only)",
+   "status": 200,
+   "id": "PkEJW8PfHH79"
+  },
+  {
+   "at": "2026-10-05T08:13:08.693Z",
+   "label": "  submit Request",
+   "status": 200
+  },
+  {
+   "at": "2026-10-05T08:13:25.449Z",
+   "label": "P7 withdraw by the initiator",
+   "route": "POST …/{item}/withdraw {Note}",
+   "status": "Withdrawn",
+   "view": "withdrawn"
+  },
+  {
+   "at": "2026-10-05T08:13:27.010Z",
+   "label": "p7s5 create",
+   "status": 200,
+   "id": "PkEJW8n3QFdL"
+  },
+  {
+   "at": "2026-10-05T08:13:31.672Z",
+   "label": "p7s5 submit Request",
+   "status": 200
+  },
+  {
+   "at": "2026-10-05T08:13:48.982Z",
+   "label": "P7 reject by field assignee",
+   "step": "Field user step",
+   "assignedVia": [
+    "Thomas"
+   ],
+   "status": "Rejected",
+   "view": "rejected"
+  }
+ ]
+}

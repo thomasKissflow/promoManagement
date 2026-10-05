@@ -1,0 +1,15 @@
+{
+ "app": "Promotion_Management_POC_A00",
+ "genToServer": {
+  "Ro_cxurz7": "RoEFeCnZtH6O",
+  "Ro_1o3c5ik": "RoEJVq13wybc",
+  "ZZ_Rebase_Yes_No_A00": "ZZ_Rebase_Yes_No_A00",
+  "ZZ_Rebase_Perms_A00": "ZZ_Rebase_Perms_A00",
+  "ZZ_Rebase_Field_Assignee_A00": "ZZ_Rebase_Field_Assignee_A00",
+  "ZZ_Rebase_Units_A00": "ZZ_Rebase_Units_A00",
+  "ZZ_Rebase_Overdue_Twin_A00": "ZZ_Rebase_Overdue_Twin_A00",
+  "ZZ_Rebase_Loops_A00": "ZZ_Rebase_Loops_A00",
+  "ZZ_Rebase_Account_A00": "ZZ_Rebase_Account_A00",
+  "ZZ_Rebase_Decision_A00": "ZZ_Rebase_Decision_A00"
+ }
+}
