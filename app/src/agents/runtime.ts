@@ -7,10 +7,10 @@
 // line to the Settler in the same run (I-2), so the value limit, the confidence floor and the evidence gate stay in one
 // place. The AI agents draft (a claim pack, a promotion) and never submit; their AI text is written live when the record is opened (Phase 7).
 import {
-  activityNotices, budgetGuardian, capturedInWindow, claimIntakeDecision, deadlineShepherd, isTradeActivity, shepherdApprovalSla, shepherdStartConfirm, stageAssignees, defaultAgentPolicy, envelopeWithPlan, evidenceChaser, exceptionQueue, exceptionRecheck, isVerified,
+  activityNotices, budgetGuardian, capturedInWindow, reworkRecheck, settlerFinanceVerdict, openRoundLines, RECHECKED_ARMS, type ReworkArm, type ReworkRecheckDecision, claimIntakeDecision, deadlineShepherd, isTradeActivity, shepherdApprovalSla, shepherdStartConfirm, stageAssignees, defaultAgentPolicy, envelopeWithPlan, evidenceChaser, exceptionQueue, exceptionRecheck, isVerified,
   lineAnomalies, matchClaimLine, POLICY_DEFAULTS, reallocationCandidates, settleOrEscalate, thresholdsFromPolicy, undecidedAmount, type SettlerDecision
 } from "@/domain/engines";
-import { AGENTS, type Actor, type AgentKey, type AgentPolicy, type AgentRun, type ClaimLine, type Id, type Promotion, type World } from "@/domain/types";
+import { AGENTS, type Actor, type AgentKey, type AgentPolicy, type AgentRun, type ClaimLine, type Id, type Promotion, type TradeActivity, type World } from "@/domain/types";
 import { formatAed } from "@/lib/format";
 import { addDays, shiftIso, toDubaiIso } from "@/lib/time";
 import { readCollection } from "@/services/collections";
@@ -156,6 +156,12 @@ async function recordDecision(r: Run, lineId: Id, decision: "straight_through" |
 }
 
 async function settlerSweep(r: Run): Promise<void> {
+  await settlerLineSweep(r);
+  await financeReviewSweep(r);
+  await erpWatchSweep(r);
+}
+
+async function settlerLineSweep(r: Run): Promise<void> {
   const policy = policyFor(r.w, "straight_through_settler");
   for (const line of interruptedSettlements(r.w)) {
     r.checked += 1;
@@ -193,7 +199,70 @@ async function settlerSweep(r: Run): Promise<void> {
   }
 }
 
+// ── Phase 3 on the trade activity: finance review, the ERP watch, the rework re-check (rebase T3.4) ──────────────
+
+const openArmsOf = (p: TradeActivity) => {
+  const arms = p.tradeActivity.finance.openArms ?? [];
+  return arms.length > 0 ? arms : [p.tradeActivity.stageCode];
+};
+
+/**
+ * D29, D55: at finance review the Settler completes Send to posting only within its limits (every claimed line
+ * cleared, confidence and value limit, nothing held, disputed or anomalous, the policy switch on). It clears for
+ * posting; the services park the round, and posting approval stays with Commercial Finance. An activity it may not
+ * complete stays with the Claims Analyst, and nothing is logged for it.
+ */
+async function financeReviewSweep(r: Run, only?: Id): Promise<void> {
+  const policy = policyFor(r.w, "straight_through_settler");
+  const limits = { minConfidence: policy.values.minConfidence ?? POLICY_DEFAULTS.straight_through_settler.minConfidence, valueLimit: policy.values.valueLimit ?? POLICY_DEFAULTS.straight_through_settler.valueLimit };
+  const at = r.w.promotions.filter(isTradeActivity).filter((p) => p.tradeActivity.stageCode === "ACT.FIN" && (only === undefined || p.id === only));
+  // Activities are not lines: the report's "checked" count stays the lines it looked at; what it did says the rest.
+  for (const p of at) {
+    const verdict = settlerFinanceVerdict(r.w, p, r.w.policySettings, limits);
+    if (!verdict.mayComplete) continue;
+    const amount = openRoundLines(r.w, p).gross;
+    if (!(amount > 0)) continue;
+    // The step is a role queue: the Settler acts in the presenter's session (M1); Kissflow records the session user, the run records the agent.
+    const holder = stageAssignees(p, r.w).personIds[0] ?? null;
+    const moved = await r.s.tradeActivities.financeDecide(p.id, { by: agentActor("straight_through_settler"), decision: ["send_to_posting"] });
+    await refresh(r);
+    bump(r, "cleared");
+    bump(r, "clearedAmount", amount);
+    await log(r, { agent: "straight_through_settler", move: "finance_review", activityId: p.id, verdict, amount, stage: stageName(r, moved.tradeActivity.stageCode), policyApplied: { ...limits }, asPerson: holder === null ? "the presenter" : (r.w.people.find((x) => x.id === holder)?.name ?? holder) });
+  }
+}
+
+/** The Settler's ERP watch (design §4, A17): an activity at ERP posting whose set is posted completes when the simulated references return. */
+async function erpWatchSweep(r: Run, only?: Id): Promise<void> {
+  const at = r.w.promotions.filter(isTradeActivity).filter((p) => p.tradeActivity.stageCode === "ACT.ERP" && (only === undefined || p.id === only));
+  for (const p of at) {
+    const set = r.w.settlements.find((s) => s.id === p.tradeActivity.finance.postingSetId);
+    if (set?.postingSet?.parkStatus !== "posted") continue;
+    const moved = await r.s.tradeActivities.completeErp(p.id, { by: agentActor("straight_through_settler") });
+    await refresh(r);
+    bump(r, "erpCompleted");
+    await log(r, { agent: "straight_through_settler", move: "erp_watch", activityId: p.id, erpNumbers: set.postingSet.erpDocNumbers ?? "", stage: stageName(r, moved.tradeActivity.stageCode) });
+  }
+}
+
+/** The Exception Queue Worker re-checks every open proof or master data arm (one run per arm and outcome). */
+async function reworkRecheckSweep(r: Run, only?: Id): Promise<ReworkRecheckDecision[]> {
+  const policy = policyFor(r.w, "exception_worker");
+  const out: ReworkRecheckDecision[] = [];
+  for (const p of r.w.promotions.filter(isTradeActivity).filter((x) => only === undefined || x.id === only)) {
+    for (const arm of openArmsOf(p).filter((a): a is ReworkArm => (RECHECKED_ARMS as readonly string[]).includes(a))) {
+      const d = reworkRecheck(r.w, p, arm, policy);
+      out.push(d);
+      if (d.outcome === "skipped") continue;
+      const { isNew } = await log(r, { agent: "exception_worker", move: "rework_recheck", decision: d });
+      if (isNew) bump(r, d.ready ? "recheckedReady" : "recheckedHeld");
+    }
+  }
+  return out;
+}
+
 async function exceptionSweep(r: Run): Promise<void> {
+  await reworkRecheckSweep(r);
   const policy = policyFor(r.w, "exception_worker");
   const settlerPolicy = policyFor(r.w, "straight_through_settler");
   const queue = exceptionQueue(r.w, { settlerPolicy }).map((i) => i.claimLineId);
@@ -504,6 +573,10 @@ function summarise(r: Run): string {
   const did: string[] = [];
   const n = r.did;
   if (n.settled) did.push(`settled ${plural(n.settled, "line", "lines")} (${formatAed(n.settledAmount ?? 0, { fils: true })})`);
+  if (n.cleared) did.push(`completed finance review of ${plural(n.cleared, "activity", "activities")}, ${formatAed(n.clearedAmount ?? 0, { fils: true })} cleared for posting`);
+  if (n.erpCompleted) did.push(`completed ERP posting on ${plural(n.erpCompleted, "activity", "activities")} (Simulated ERP)`);
+  if (n.recheckedReady) did.push(`cleared ${plural(n.recheckedReady, "rework arm", "rework arms")} to return`);
+  if (n.recheckedHeld) did.push(`kept ${plural(n.recheckedHeld, "rework arm", "rework arms")} with the initiator`);
   if (n.drafted) did.push(`drafted ${plural(n.drafted, r.agent === "principal_reporter" ? "claim pack" : "promotion", r.agent === "principal_reporter" ? "claim packs" : "promotions")}`);
   if (n.held) did.push(`held ${plural(n.held, "draft", "drafts")}`);
   if (n.released) did.push(`released ${plural(n.released, "hold", "holds")}`);
@@ -545,6 +618,36 @@ export async function runAgent(agent: AgentKey, services: Services, clock: Agent
     return report(r, "ran");
   } catch (e) {
     return report(r, "failed", e instanceof Error ? e.message : String(e));
+  }
+}
+
+/**
+ * The Settler on one activity, from the finance review desk or the ERP monitor: finance review (Send to posting within
+ * its limits) and the ERP watch, nothing else. Switched off, nothing runs. Never acts at posting approval (D29).
+ */
+export async function runSettlerOn(activityId: Id, services: Services, clock: AgentClock): Promise<AgentRunReport> {
+  const r = await start(services, "straight_through_settler", clock, { kind: "manual", event: "desk.ask_settler" });
+  if (!policyFor(r.w, "straight_through_settler").enabled) return { agent: "straight_through_settler", status: "off", checked: 0, logged: [], summary: `${AGENTS.straight_through_settler.name} is switched off in the Agent console, so nothing ran.`, error: null };
+  try {
+    await financeReviewSweep(r, activityId);
+    await erpWatchSweep(r, activityId);
+    return report(r, "ran");
+  } catch (e) {
+    return report(r, "failed", e instanceof Error ? e.message : String(e));
+  }
+}
+
+/**
+ * The Exception Queue Worker's re-check of one activity's open proof or master data arm, logged as its run. The screen
+ * returns the arm only when the re-check passes (design §9.4: "re-checks before returning items").
+ */
+export async function recheckRework(activityId: Id, services: Services, clock: AgentClock): Promise<{ report: AgentRunReport; decisions: ReworkRecheckDecision[] }> {
+  const r = await start(services, "exception_worker", clock, { kind: "event", event: "rework.return_requested" });
+  try {
+    const decisions = await reworkRecheckSweep(r, activityId);
+    return { report: report(r, "ran"), decisions };
+  } catch (e) {
+    return { report: report(r, "failed", e instanceof Error ? e.message : String(e)), decisions: [] };
   }
 }
 

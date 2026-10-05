@@ -1,7 +1,9 @@
 // The pure mapper from an agent decision (2C engines, or agents/decisions for the two drafting agents) to the Agent Run
 // record the services log (carry from 2C task 9). Reasons become the note, what the runtime did becomes the actions,
 // confidence is stored as the code computed it at the time of the run, and every reason names stores, never slugs.
-import type { ApprovalSlaDecision, ChaseAction, ChaserDecision, ExceptionDecision, GuardianDecision, IntakeDecision, SettlerDecision, ShepherdDecision, StartConfirmDecision } from "@/domain/engines";
+import type {
+  ApprovalSlaDecision, ChaseAction, ChaserDecision, ExceptionDecision, GuardianDecision, IntakeDecision, ReworkRecheckDecision, SettlerDecision, SettlerFinanceVerdict, ShepherdDecision, StartConfirmDecision
+} from "@/domain/engines";
 import type { AgentKey, AgentRun, Id, RecordRef } from "@/domain/types";
 import { formatAed } from "@/lib/format";
 import { hashString } from "@/lib/rng";
@@ -49,7 +51,77 @@ export type AgentDecisionInput =
    */
   | { agent: "deadline_shepherd"; move: "approval_sla"; decision: ApprovalSlaDecision; mode: "moved" | "soft"; notified: number; stage: string }
   /** The start-date confirmation (rebase T2.4): Approved → on, with Activity_Status Confirmed In Progress. */
-  | { agent: "deadline_shepherd"; move: "start_confirm"; decision: StartConfirmDecision; stage: string; asPerson: string; refused?: string };
+  | { agent: "deadline_shepherd"; move: "start_confirm"; decision: StartConfirmDecision; stage: string; asPerson: string; refused?: string }
+  | Phase3AgentInput;
+
+/**
+ * The Phase 3 moves on the trade activity (rebase T3.4, D29, D55): the Settler completes finance review with Send to
+ * posting within its limits (it clears, it never posts), its ERP watch completes ACT.ERP when the simulated references
+ * return, and the Exception Queue Worker re-checks a finance rework arm before it returns.
+ */
+export type Phase3AgentInput =
+  | { agent: "straight_through_settler"; move: "finance_review"; activityId: Id; verdict: SettlerFinanceVerdict; amount: number; stage: string; policyApplied: Record<string, number | boolean>; asPerson: string }
+  | { agent: "straight_through_settler"; move: "erp_watch"; activityId: Id; erpNumbers: string; stage: string }
+  | { agent: "exception_worker"; move: "rework_recheck"; decision: ReworkRecheckDecision };
+
+const PHASE3_MOVES = new Set(["finance_review", "erp_watch", "rework_recheck"]);
+const isPhase3 = (i: AgentDecisionInput): i is Phase3AgentInput => "move" in i && PHASE3_MOVES.has(i.move);
+
+/** The Agent Run for a Phase 3 move (idempotent on the activity, the move and what it decided). */
+export function phase3Run(input: Phase3AgentInput, ctx: RunContext): NewAgentRun {
+  const name = (id: Id) => ctx.names[id] ?? id;
+  const common = { at: ctx.at, trigger: ctx.trigger, model: null, tokens: null, confidence: null, undo: null } as const;
+  switch (input.move) {
+    case "finance_review":
+      return {
+        ...common,
+        agent: "straight_through_settler",
+        policyApplied: input.policyApplied,
+        outcome: "done",
+        escalatedTo: null,
+        note: nameRecords(input.verdict.reasons.join(" "), ctx.names),
+        inputs: { activityId: input.activityId, decision: "send_to_posting", amount: input.amount },
+        actions: [
+          `Completed finance review of ${name(input.activityId)} with Send to posting, in ${input.asPerson}'s session (M1, one-account demo)`,
+          `Cleared ${formatAed(input.amount, { fils: true })} for posting: now at ${input.stage}`,
+          "Posting approval stays with Commercial Finance (D29): the Settler never approves or posts"
+        ],
+        recordsTouched: [ref("promotion", input.activityId)],
+        idempotencyKey: `straight_through_settler:${input.activityId}:finance_review:${fingerprint([input.amount])}`
+      };
+    case "erp_watch":
+      return {
+        ...common,
+        agent: "straight_through_settler",
+        policyApplied: {},
+        outcome: "done",
+        escalatedTo: null,
+        note: `The simulated ERP references for ${name(input.activityId)} came back: ${input.erpNumbers}.`,
+        inputs: { activityId: input.activityId },
+        actions: [`Completed ERP posting on ${name(input.activityId)} (Simulated ERP)`, `Now at ${input.stage}`],
+        recordsTouched: [ref("promotion", input.activityId)],
+        idempotencyKey: `straight_through_settler:${input.activityId}:erp_watch`
+      };
+    case "rework_recheck": {
+      const d = input.decision;
+      const arm = d.arm === "ACT.FIN_PROOF" ? "proof rework" : "master data correction";
+      return {
+        ...common,
+        agent: "exception_worker",
+        policyApplied: d.policyApplied,
+        outcome: d.outcome,
+        escalatedTo: d.escalatedTo,
+        note: nameRecords(d.reasons.join(" "), ctx.names),
+        inputs: { activityId: d.activityId, arm: d.arm, ready: d.ready, open: d.issues.length },
+        actions: d.ready
+          ? [`Re-checked the ${arm} on ${name(d.activityId)}: ${plural(d.checked, "item", "items")} looked at, nothing still open`, "Cleared it to return to finance review"]
+          : [`Re-checked the ${arm} on ${name(d.activityId)}: ${plural(d.issues.length, "thing is", "things are")} still open`, "Kept it with the initiator"],
+        recordsTouched: [ref("promotion", d.activityId)],
+        idempotencyKey: `exception_worker:${d.activityId}:${d.arm}:${d.ready ? "ready" : fingerprint(d.issues)}`
+      };
+    }
+  }
+}
 
 const ref = (kind: RecordRef["kind"], id: Id): RecordRef => ({ kind, id });
 const plural = (k: number, one: string, many: string) => `${k} ${k === 1 ? one : many}`;
@@ -71,6 +143,7 @@ export function guardianFingerprint(action: string, lineId: Id | null, amount: n
 }
 
 export function toAgentRun(input: AgentDecisionInput, ctx: RunContext): NewAgentRun {
+  if (isPhase3(input)) return phase3Run(input, ctx);
   const name = (id: Id) => ctx.names[id] ?? id;
   const note = (reasons: readonly string[]) => nameRecords(reasons.join(" "), ctx.names);
   const common = { at: ctx.at, trigger: ctx.trigger, model: null, tokens: null } as const;
