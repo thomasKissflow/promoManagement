@@ -46,7 +46,23 @@ export const READ_COLLECTION: Reader = {
   nextCycleRecommendations: (s) => s.learning.recommendations(),
   agentRuns: (s) => s.agents.runs(),
   aiOutputs: (s) => s.learning.aiOutputs(),
-  activity: (s) => s.activity.list()
+  activity: (s) => s.activity.list(),
+  // The configuration layer (rebase T1.3): every row, retired ones included.
+  legalEntities: (s) => s.config.list("legalEntities"),
+  salesUnits: (s) => s.config.list("salesUnits"),
+  activityTypes: (s) => s.config.list("activityTypes"),
+  approvalRules: (s) => s.config.list("approvalRules"),
+  approverDirectory: (s) => s.config.list("approverDirectory"),
+  delegations: (s) => s.config.list("delegations"),
+  notificationRules: (s) => s.config.list("notificationRules"),
+  notificationLog: (s) => s.config.list("notificationLog"),
+  stageMap: (s) => s.config.list("stageMap"),
+  taxClasses: (s) => s.config.list("taxClasses"),
+  glAccounts: (s) => s.config.list("glAccounts"),
+  postingRules: (s) => s.config.list("postingRules"),
+  principalMargins: (s) => s.config.list("principalMargins"),
+  disputeRoutes: (s) => s.config.list("disputeRoutes"),
+  policySettings: (s) => s.config.list("policySettings")
 };
 
 export function readCollection<K extends ReadableKey>(s: Services, key: K): Promise<World[K]> {

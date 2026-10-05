@@ -2,7 +2,8 @@
 // Kissflow services over the simulated Kissflow (kissflow/services.contract.test.ts), so both implementations keep the
 // same rules, messages and results. Each factory starts from the seed world at the design instant.
 import { describe, expect, it } from "vitest";
-import type { Actor, AgentRun, UndoKind } from "@/domain/types";
+import { coverageReport } from "@/domain/engines";
+import type { Actor, AgentRun, DirectoryRow, UndoKind } from "@/domain/types";
 import { DEMO_DESIGN_NOW } from "@/seed/constants";
 import { integrityErrors } from "@/seed/integrity";
 import { ServiceError, SUPPORTED_UNDO_KINDS } from "./contracts";
@@ -408,6 +409,93 @@ describe(`${f.name} services: landing counts stay true under every allowed flow`
     const disputed = await voidRun(svc, "DF-CLM-0624");
     await refusedWith(svc.agents.undo(disputed.id, { byPersonId: "ps-mariam" }), "invalid_state");
     expect([(await svc.claims.get("DF-CLM-0623"))?.status, (await svc.claims.get("DF-CLM-0624"))?.status]).toEqual(["open", "open"]);
+    intact(svc);
+  });
+});
+
+describe(`${f.name} services: configuration (rebase T1.3)`, () => {
+  const leena = { byPersonId: "ps-leena" };
+  const catchAll: Omit<DirectoryRow, "id"> = {
+    key: "", processScope: "all", position: "key_account_lead", roleType: "primary", personId: "ps-meera", legalEntityId: null, salesUnitId: "su-central", principalId: null, customerGroup: null, outletClass: null,
+    customerChain: null, customerAccountId: null, priority: 200, effectiveFrom: "2026-01-01T00:00:00+04:00", effectiveTo: null, status: "active", source: "manual", notes: "Central backup"
+  };
+  it("reads every row or only those in force, as copies", async () => {
+    const svc = make();
+    expect((await svc.config.list("activityTypes")).length).toBe(15);
+    expect((await svc.config.list("activityTypes", { activeOnly: true })).map((t) => t.id)).not.toContain("at-loyalty");
+    const lean = (await svc.config.list("approvalRules")).filter((r) => r.preset === "lean");
+    expect(lean).toHaveLength(9);
+    const p = await svc.config.get("policySettings", "pol-routing-preset");
+    expect(p?.value).toBe("governed");
+    (p as { value: unknown }).value = "lean";
+    expect((await svc.config.get("policySettings", "pol-routing-preset"))?.value).toBe("governed");
+    expect(await svc.config.get("legalEntities", "le-nope")).toBeNull();
+  });
+  it("adds a directory row that closes the coverage gap, names it by its key, and logs who did it", async () => {
+    const svc = make();
+    const asOf = "2026-09-24T09:00:00+04:00";
+    expect(coverageReport(svc.debugWorld(), asOf).gaps).toHaveLength(9);
+    const row = await svc.config.save("approverDirectory", catchAll, { ...leena, note: "Covers Central traditional trade, food service and e-commerce" });
+    expect([row.id, row.key]).toEqual(["dir-22", "DIR-22"]);
+    expect(coverageReport(svc.debugWorld(), asOf).gaps).toEqual([]);
+    const [entry] = await svc.activity.list({ limit: 1 });
+    expect(entry).toMatchObject({ action: "directoryRow.created", recordRef: { kind: "directoryRow", id: "dir-22" }, summary: "Added approver directory row DIR-22", actor: { kind: "human", personId: "ps-leena" }, note: "Covers Central traditional trade, food service and e-commerce" });
+    await svc.config.save("approverDirectory", { ...row, priority: 150 }, leena);
+    expect((await svc.config.get("approverDirectory", "dir-22"))?.priority).toBe(150);
+    intact(svc);
+  });
+  it("refuses a bad row with nothing stored: an unknown person, an off-list value, a taken code, a missing field", async () => {
+    const svc = make();
+    const before = svc.debugWorld();
+    await refusedWith(svc.config.save("approverDirectory", { ...catchAll, personId: "ps-nobody" }, leena), "invalid_input");
+    await refusedWith(svc.config.save("approverDirectory", { ...catchAll, customerGroup: "luxury" as never }, leena), "invalid_input");
+    await refusedWith(svc.config.save("approverDirectory", { ...catchAll, key: "DIR-01" }, leena), "invalid_input");
+    await refusedWith(svc.config.save("legalEntities", { code: "LE-01", name: "Twin", country: "AE", currency: "AED", defaultTaxClass: "standard", status: "active" }, leena), "invalid_input");
+    await refusedWith(svc.config.save("legalEntities", { code: "LE-02", name: "Nowhere", country: "AE", currency: "AED", defaultTaxClass: "luxury", status: "active" }, leena), "invalid_input");
+    const { notes: _notes, ...noNotes } = catchAll;
+    await refusedWith(svc.config.save("approverDirectory", noNotes as never, leena), "invalid_input");
+    await refusedWith(svc.config.save("salesUnits", { id: "su-west", code: "SU-W", name: "West", unitType: "region", legalEntityId: "le-main", status: "active" }, leena), "not_found");
+    expect(svc.debugWorld()).toEqual(before);
+  });
+  it("retires instead of deleting, and brings a row back", async () => {
+    const svc = make();
+    const n = (await svc.config.list("approverDirectory")).length;
+    await refusedWith(svc.config.retire("approverDirectory", "dir-13", { ...leena, note: " " }), "invalid_input");
+    const retired = await svc.config.retire("approverDirectory", "dir-13", { ...leena, note: "Left the company" });
+    expect(retired.status).toBe("retired");
+    expect((await svc.config.list("approverDirectory")).length).toBe(n);
+    expect((await svc.config.list("approverDirectory", { activeOnly: true })).map((r) => r.id)).not.toContain("dir-13");
+    await refusedWith(svc.config.retire("approverDirectory", "dir-13", { ...leena, note: "Again" }), "invalid_state");
+    expect((await svc.config.restore("approverDirectory", "dir-13", leena)).status).toBe("active");
+    expect((await svc.config.retire("disputeRoutes", "drt-other", { ...leena, note: "Use a named reason" })).active).toBe(false);
+    expect((await svc.config.retire("delegations", "dlg-01", { ...leena, note: "Not travelling" })).status).toBe("cancelled");
+    await refusedWith(svc.config.restore("delegations", "dlg-01", leena), "invalid_state");
+    expect((await svc.activity.list({ limit: 4 })).map((a) => a.action)).toEqual(["delegation.retired", "disputeRoute.retired", "directoryRow.restored", "directoryRow.retired"]);
+    intact(svc);
+  });
+  it("switches the approval preset with its controls in one write, and keeps locked keys fixed", async () => {
+    const svc = make();
+    const value = async (key: string) => (await svc.config.list("policySettings")).find((p) => p.key === key)?.value;
+    const n = (await svc.activity.list()).length;
+    await svc.config.setPolicy("routing.preset", "reference", leena);
+    expect([await value("routing.preset"), await value("routing.noMatch"), await value("routing.sod")]).toEqual(["reference", "skip", "off"]);
+    expect((await svc.activity.list()).length - n).toBe(1);
+    expect((await svc.activity.list({ limit: 1 }))[0]?.summary).toBe("Switched the approval preset to Reference (no match: skip; segregation of duties: off)");
+    await svc.config.setPolicy("sla.approvalDays", 5, leena);
+    expect(await value("sla.approvalDays")).toBe(5);
+    await refusedWith(svc.config.setPolicy("sla.approvalDays", 2.5, leena), "invalid_input");
+    await refusedWith(svc.config.setPolicy("routing.noMatch", "maybe" as never, leena), "invalid_input");
+    await refusedWith(svc.config.setPolicy("settler.mayApprovePosting", true, leena), "invalid_state");
+    intact(svc);
+  });
+  it("logs notices to the outbox in one write", async () => {
+    const svc = make();
+    const notice = { ruleId: "ntf-02", event: "level_pending" as const, recipientPersonId: "ps-khalid", recipientLabel: "Khalid Nasser", channel: "in_app" as const, subject: "Level 2 approval pending", body: "PRM-2026-0174", record: { flow: "promotions", id: "PRM-2026-0174" }, at: "2026-09-24T09:00:00+04:00", status: "sent" as const };
+    const out = await svc.config.logNotifications([notice, { ...notice, recipientPersonId: "ps-grace", recipientLabel: "Grace Mathew" }], { kind: "agent", agent: "deadline_shepherd" });
+    expect(out.map((x) => x.id)).toEqual(["NL-0001", "NL-0002"]);
+    expect((await svc.activity.list({ limit: 1 }))[0]).toMatchObject({ action: "notification.logged", recordRef: { kind: "notification", id: "NL-0001" }, summary: "Logged 2 notices: Level 2 approval pending" });
+    await refusedWith(svc.config.logNotifications([], { kind: "agent", agent: "deadline_shepherd" }), "invalid_input");
+    await refusedWith(svc.config.logNotifications([{ ...notice, recipientPersonId: "ps-nobody" }], { kind: "agent", agent: "deadline_shepherd" }), "invalid_input");
     intact(svc);
   });
 });

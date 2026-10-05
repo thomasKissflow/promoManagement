@@ -10,12 +10,13 @@ import {
   type AuthorityRule, type Brand, type Category, type Claim, type ClaimLine, type ClaimPack, type CreditNote, type Dispute, type DisputeMessage, type ErpInvoice, type Evidence, type EvidenceVerdict, type Mechanic,
   type MatchResult, type NextCycleRecommendation, type PaymentConfirmation, type Person, type Policy, type Principal, type Promotion, type PromotionLine, type PromotionStage, type PromotionStatus, type RecordKind,
   type RecordRef, type RetailPartner, type Scorecard, type SeasonalWindow, type SellOutWeek, type Settlement, type Sku, type Store, type StoreReadiness, type StoreVisit, type SupportEnvelope, type TradeBudget,
-  type TradeTerms, type World
+  type TradeTerms, type World, CONFIG_ID_FROM_KEY, CONFIG_POLICY_DEFAULTS, type ApprovalLevel, type ApprovalRule, type ConfigStatus, type DirectoryRow, type LevelMode, type PolicyKey,
+  type PolicySetting, type PostingRule, type StageMapRow
 } from "@/domain/types";
 import { addDays } from "@/lib/time";
 import { FLOWS, type FlowKey } from "./flows";
 import type { KfRow } from "./transport";
-import { aed, bool, codes, date, dateTime, invert, json, leadId, num, pct, refId, text } from "./values";
+import { aed, afterLead, bool, codes, date, dateTime, invert, json, leadId, multi, num, pct, refId, text } from "./values";
 import { POLICY_FIELDS, RECORD_TYPE, V } from "./vocab";
 
 export type RawFlows = Partial<Record<FlowKey, KfRow[]>>;
@@ -56,7 +57,12 @@ export const RECONSTRUCTED: readonly string[] = [
   "paymentConfirmations.proofDocumentName: blank (Payment_Proof is an attachment, not seeded); recordedById: the claimPack.paid activity row, else the first Claims Analyst",
   "scorecards.createdAt: the earliest scorecard activity row, else its earliest AI output, else the promotion's end; finalisedById: the scorecard.finalised row, else the owner",
   "evidence.override.check / at: the evidence.overridden activity row, else the first non-passing check and the capture time",
-  "agentRuns.outcome of an undone run: done (Kissflow stores Undone instead)"
+  "agentRuns.outcome of an undone run: done (Kissflow stores Undone instead)",
+  "approvalRules.amountMin: Min_Amount 0 reads as no floor (the live field is required, so no floor is written as 0); the hidden Required_Authority_Level is always None",
+  "approverDirectory / notificationRules / stageMap / policySettings ids: from the directory key, rule code, stage code or policy key (CONFIG_ID_FROM_KEY, the seed's rule)",
+  "delegations.appliedOn / revertedOn: the day (Date fields)",
+  "postingRules.debitNoteRequired / taxCalculated on a rule kind that does not use them: blank unless Kissflow holds Yes",
+  "principals / retailPartners / brands / skus / people rebase fields: left out when Kissflow has no value, so the engines' defaults apply"
 ];
 
 const EMPTY_WORLD = (): World => Object.fromEntries(COLLECTION_KEYS.map((k) => [k, []])) as unknown as World;
@@ -95,7 +101,10 @@ const inv = {
   aiFeature: invert(V.aiFeature),
   aiState: invert(V.aiState),
   checkSource: invert(V.checkSource),
-  overrideVerdict: invert(V.overrideVerdict)
+  overrideVerdict: invert(V.overrideVerdict),
+  packCadence: invert(V.packCadence),
+  // the configuration lists (rebase T1.1)
+  ...(Object.fromEntries(Object.entries(V.config).map(([k, labels]) => [`c_${k}`, invert(labels as Record<string, string>)])) as { [K in keyof typeof V.config as `c_${K}`]: (v: unknown) => keyof (typeof V.config)[K] | null })
 };
 
 /** Process item state: `_status` (Draft, InProgress, Completed, Rejected, Withdrawn) and `_current_step`. */
@@ -139,7 +148,18 @@ export function businessIdOf(flow: FlowKey, row: KfRow): string | null {
       return m?.[1] ?? null;
     }
     case "promotionLine": case "storeReadiness": case "storeVisit": case "evidence": case "scorecard": case "settlement": case "claimLine": case "agentRun": case "aiOutput": case "dispute": case "activityLog": case "authorityMatrix":
+    case "legalEntity": case "salesUnit": case "activityType": case "delegation": case "notificationLog": case "taxClass": case "glAccount": case "postingRule": case "principalMargin": case "disputeRoute":
       return leadId(row[key]);
+    // Configuration rows keyed by a code: the World id derives from it (CONFIG_ID_FROM_KEY, the seed's rule).
+    case "approverDirectory": case "notificationRule": case "stageMap": {
+      const code = text(row[key]);
+      if (code === null) return null;
+      return flow === "approverDirectory" ? CONFIG_ID_FROM_KEY.approverDirectory(code) : flow === "notificationRule" ? CONFIG_ID_FROM_KEY.notificationRules(code) : CONFIG_ID_FROM_KEY.stageMap(code);
+    }
+    case "policy": {
+      const k = text(row[key]);
+      return k !== null && k in CONFIG_POLICY_DEFAULTS ? CONFIG_ID_FROM_KEY.policySettings(k) : k;
+    }
     default:
       return text(row[key]);
   }
@@ -234,6 +254,8 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean } = {}): In
     return hit.id;
   };
 
+  /** A rebase field (T1.1) is left out when Kissflow has no value, so the engines' defaults apply to rows seeded before it. */
+  const opt = <K extends string, T>(k: K, v: T | null): { [P in K]?: T } => (v === null ? {} : ({ [k]: v } as { [P in K]: T }));
   // ── people first: masters name them ──────────────────────────────────────────────────────────────────────────
   for (const { id, row } of all("person")) {
     const orgKind = inv.orgType(row.Org_Type) ?? "distributor";
@@ -242,7 +264,8 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean } = {}): In
     w.people.push({
       id, name: text(row.Person_Name) ?? id, role: role ?? "executive", title: text(row.Job_Title) ?? "", orgKind,
       orgId: orgKind === "principal" ? ref(row.Principal, "principal") : orgKind === "retail" ? ref(row.Retail_Partner, "retailPartner") : null,
-      approverLevel: ((num(row.Authority_Level_Code) ?? 0) as Person["approverLevel"])
+      approverLevel: ((num(row.Authority_Level_Code) ?? 0) as Person["approverLevel"]),
+      ...opt("status", inv.c_personStatus(row.Person_Status)), ...opt("contactRole", inv.c_contactRole(row.Contact_Role)), ...opt("kissflowUserId", text(row.Kissflow_User_Id))
     });
   }
   const personByName = new Map(w.people.map((p) => [p.name, p.id]));
@@ -262,22 +285,33 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean } = {}): In
 
   // ── masters ───────────────────────────────────────────────────────────────────────────────────────────────────
   for (const { id, row } of all("principal"))
-    w.principals.push({ id, name: text(row.Principal_Name) ?? id, market: text(row.Market) ?? "", contactId: person(row.Trade_Contact_Name, `principal ${id}`), reportingExpectation: text(row.Reporting_Expectations) ?? "" } satisfies Principal);
+    w.principals.push({
+      id, name: text(row.Principal_Name) ?? id, market: text(row.Market) ?? "", contactId: person(row.Trade_Contact_Name, `principal ${id}`), reportingExpectation: text(row.Reporting_Expectations) ?? "",
+      ...opt("originCountry", text(row.Origin_Country)), ...opt("workspaceAccess", bool(row.Workspace_Access)), supplierAccount: text(row.Supplier_Account), fundAccount: text(row.Fund_Account),
+      ...opt("taxApplicable", bool(row.Tax_Applicable)), ...opt("checkpoint", inv.c_checkpoint(row.Checkpoint)), ...opt("claimPackCadence", inv.packCadence(row.Claim_Pack_Cadence))
+    } satisfies Principal);
   const categoryByName = new Map(all("category").map(({ id, row }) => [text(row.Category_Name) ?? id, id]));
   for (const { id, row } of byOrder(all("category"), (x) => num(x.row.Sort_Order) ?? 9999)) {
     const parent = text(row.Parent_Category);
     w.categories.push({ id, name: text(row.Category_Name) ?? id, parentId: parent === null ? null : (categoryByName.get(parent) ?? parent) } satisfies Category);
   }
-  for (const { id, row } of all("brand")) w.brands.push({ id, name: text(row.Brand_Name) ?? id, principalId: ref(row.Principal, "principal") ?? "", categoryId: ref(row.Category, "category") ?? "" } satisfies Brand);
+  for (const { id, row } of all("brand"))
+    w.brands.push({
+      id, name: text(row.Brand_Name) ?? id, principalId: ref(row.Principal, "principal") ?? "", categoryId: ref(row.Category, "category") ?? "", ...(bool(row.Is_Delisted) === true ? { delisted: true } : {}),
+      ...opt("taxClass", text(row.Tax_Class))
+    } satisfies Brand);
   for (const { id, row } of all("sku"))
     w.skus.push({
       id, code: id, barcode: text(row.Barcode) ?? "", name: text(row.SKU_Name) ?? id, brandId: ref(row.Brand, "brand") ?? "", categoryId: ref(row.Category, "category") ?? "", uom: "case",
-      unitsPerCase: num(row.Units_Per_Case) ?? 1, listPrice: aed(row.List_Price) ?? 0, unitCost: aed(row.Unit_Cost) ?? 0
+      unitsPerCase: num(row.Units_Per_Case) ?? 1, listPrice: aed(row.List_Price) ?? 0, unitCost: aed(row.Unit_Cost) ?? 0, ...opt("taxClassByCountry", json<Record<string, string>>(row.Tax_Class_By_Country))
     } satisfies Sku);
   for (const { id, row } of all("retailPartner"))
     w.retailPartners.push({
       id, name: text(row.Retail_Partner_Name) ?? id, group: text(row.Retail_Group) ?? "", format: inv.channel(row.Banner_Format) ?? "supermarket", claimFormat: inv.claimFormat(row.Claim_Format) ?? "pdf_deduction_note",
-      tier: inv.accountTier(row.Account_Tier) ?? "standard", contactId: person(row.Claims_Contact_Name, `partner ${id}`)
+      tier: inv.accountTier(row.Account_Tier) ?? "standard", contactId: person(row.Claims_Contact_Name, `partner ${id}`),
+      ...opt("legalEntityId", ref(row.Legal_Entity, "legalEntity")), ...opt("salesUnitId", ref(row.Sales_Unit, "salesUnit")), ...opt("customerGroup", inv.c_customerGroup(row.Customer_Group)),
+      ...opt("outletClass", inv.c_outletClass(row.Outlet_Class)), chainCode: text(row.Chain_Code), settlementAccount: text(row.Settlement_Account), ...opt("originCountry", text(row.Origin_Country)),
+      ...opt("engagement", inv.c_engagement(row.Engagement_Mode))
     } satisfies RetailPartner);
   for (const { id, row } of all("store"))
     w.stores.push({
@@ -304,7 +338,8 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean } = {}): In
 
   // Authority matrix: one Kissflow row per (mechanic × tier) of a rule, regrouped by the rule id that leads Rule_Name.
   const rules = new Map<string, KfRow[]>();
-  for (const { id, row } of all("authorityMatrix")) rules.set(id, [...(rules.get(id) ?? []), row]);
+  // Rows with a Preset are approval rules (rebase T1.3), read below with the configuration.
+  for (const { id, row } of all("authorityMatrix")) if (text(row.Preset) === null) rules.set(id, [...(rules.get(id) ?? []), row]);
   const ruleOrder: Array<[number, AuthorityRule]> = [];
   for (const [id, group] of rules) {
     const first = group[0] as KfRow;
@@ -356,6 +391,136 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean } = {}): In
       id: seedRecord(settingRows[0]!.row, "Setting_Notes") ?? "ai-settings", model: text(get("model")?.Setting_Value) ?? "", liveModel: text(get("live_model")?.Setting_Value) ?? "",
       keyStatus: keyStatus === "configured" ? "configured" : "not_configured", dailyCallCap: num(get("daily_call_cap")?.Numeric_Value) ?? 0, features
     } satisfies AiSettings);
+  }
+
+  // ── configuration (rebase T1.3; runs/promotion-governance/CONFIG-FLOWS.md) ───────────────────────────────────
+  // Kissflow's own order is kept (creation order, as seeded). A list value the reader does not know is reported and
+  // read as the field's stated default; blanks read as null where the World allows it.
+  const sel = <T>(decode: (v: unknown) => T | null, v: unknown, what: string): T | null => {
+    const out = decode(v);
+    if (out === null && text(v) !== null) warn(`${what}: "${text(v)}" is not a known list item`);
+    return out;
+  };
+  const cstatus = (row: KfRow, what: string): ConfigStatus => sel(inv.c_configStatus, row.Config_Status, what) ?? "active";
+  for (const { id, row } of all("legalEntity"))
+    w.legalEntities.push({ id, code: text(row.Entity_Code) ?? "", name: afterLead(row.Entity_Name), country: text(row.Country) ?? "", currency: text(row.Currency_Code) ?? "", defaultTaxClass: text(row.Default_Tax_Class) ?? "", status: cstatus(row, `PG Legal Entity ${id}`) });
+  for (const { id, row } of all("salesUnit"))
+    w.salesUnits.push({ id, code: text(row.Unit_Code) ?? "", name: afterLead(row.Unit_Name), unitType: sel(inv.c_unitType, row.Unit_Type, `PG Sales Unit ${id}`), legalEntityId: ref(row.Legal_Entity, "legalEntity") ?? "", status: cstatus(row, `PG Sales Unit ${id}`) });
+  for (const { id, row } of all("activityType")) {
+    const what = `PG Activity Type ${id}`;
+    w.activityTypes.push({
+      id, code: text(row.Type_Code) ?? "", activityClass: sel(inv.c_activityClass, row.Activity_Class, what) ?? "promotion", name: afterLead(row.Type_Name), postingClass: sel(inv.c_postingClass, row.Posting_Class, what) ?? "discount",
+      proofRule: sel(inv.c_proofRule, row.Proof_Rule, what) ?? "document", optionalSteps: multi(row.Optional_Steps).map((x) => sel(inv.c_optionalStep, x, what)).filter((x) => x !== null), status: cstatus(row, what), notes: text(row.Type_Notes) ?? ""
+    });
+  }
+  for (const { id, row } of all("authorityMatrix")) {
+    if (text(row.Preset) === null) continue;
+    const what = `PG Authority Matrix approval rule ${id}`;
+    const mode = (v: unknown): LevelMode => sel(inv.c_levelMode, v, what) ?? "off";
+    const min = aed(row.Min_Amount);
+    w.approvalRules.push({
+      id, name: afterLead(row.Rule_Name), preset: sel(inv.c_preset, row.Preset, what) ?? "custom", process: sel(inv.c_ruleProcess, row.Rule_Process, what) ?? "activity", order: num(row.Rule_Order) ?? 0,
+      cofundingMin: num(row.Cofunding_Min) ?? 0, cofundingMax: num(row.Cofunding_Max) ?? 100, principalWorkspace: sel(inv.c_workspace, row.Principal_Workspace, what) ?? "any",
+      // Min_Amount is required on the live field: 0 stands for no floor.
+      amountMin: min === null || min === 0 ? null : min, amountMax: aed(row.Max_Amount), utilisationMin: num(row.Utilisation_Min), activityTypeId: ref(row.Activity_Type, "activityType"),
+      customerGroup: sel(inv.c_customerGroup, row.Customer_Group, what), accountTier: sel(inv.accountTier, row.Account_Tier, what),
+      levelModes: [mode(row.L1_Mode), mode(row.L2_Mode), mode(row.L3_Mode), mode(row.L4_Mode)], fundsMode: sel(inv.c_fundsMode, row.Funds_Mode, what) ?? "off",
+      principalMode: sel(inv.c_principalMode, row.Principal_Mode, what) ?? "off", effectiveFrom: date(row.Effective_From) ?? "", effectiveTo: date(row.Effective_To), status: bool(row.Is_Active) === false ? "retired" : "active",
+      notes: text(row.Rule_Notes) ?? ""
+    } satisfies ApprovalRule);
+  }
+  for (const { id, row } of all("approverDirectory")) {
+    const what = `PG Approver Directory ${id}`;
+    const position = sel(inv.c_position, row.Position, what);
+    if (position === null) warn(`${what}: no position; skipped`);
+    else
+      w.approverDirectory.push({
+        id, key: text(row.Directory_Key) ?? id, processScope: sel(inv.c_directoryScope, row.Process_Scope, what) ?? "all", position, roleType: sel(inv.c_directoryRoleType, row.Role_Type, what) ?? "primary",
+        personId: ref(row.Person, "person") ?? "", legalEntityId: ref(row.Legal_Entity, "legalEntity"), salesUnitId: ref(row.Sales_Unit, "salesUnit"), principalId: ref(row.Principal, "principal"),
+        customerGroup: sel(inv.c_customerGroup, row.Customer_Group, what), outletClass: sel(inv.c_outletClass, row.Outlet_Class, what), customerChain: text(row.Customer_Chain),
+        customerAccountId: ref(row.Customer_Account, "retailPartner"), priority: num(row.Priority_Rank) ?? 100, effectiveFrom: date(row.Effective_From) ?? "", effectiveTo: date(row.Effective_To), status: cstatus(row, what),
+        source: sel(inv.c_directorySource, row.Source, what) ?? "manual", notes: text(row.Notes) ?? ""
+      } satisfies DirectoryRow);
+  }
+  for (const { id, row } of all("delegation")) {
+    const what = `PG Delegation ${id}`;
+    w.delegations.push({
+      id, fromPersonId: ref(row.From_Person, "person") ?? "", toPersonId: ref(row.To_Person, "person") ?? "", kind: sel(inv.c_delegationKind, row.Kind, what) ?? "cover", position: sel(inv.c_position, row.Position_Filter, what),
+      salesUnitId: ref(row.Sales_Unit_Filter, "salesUnit"), startDate: date(row.Start_Date) ?? "", endDate: date(row.End_Date), reassignOpenTasks: bool(row.Reassign_Open_Tasks) ?? false,
+      status: sel(inv.c_delegationStatus, row.Delegation_Status, what) ?? "planned", appliedOn: date(row.Applied_On), revertedOn: date(row.Reverted_On), log: json<World["delegations"][number]["log"]>(row.Log_JSON) ?? []
+    });
+  }
+  for (const { id, row } of all("notificationRule")) {
+    const what = `PG Notification Rule ${id}`;
+    w.notificationRules.push({
+      id, code: text(row.Rule_Code) ?? id, event: sel(inv.c_notificationEvent, row.Event, what) ?? "submitted", recipients: json<World["notificationRules"][number]["recipients"]>(row.Recipients_JSON) ?? [],
+      channel: sel(inv.c_notificationChannel, row.Channel, what) ?? "in_app", subjectEn: text(row.Subject_EN) ?? "", bodyEn: text(row.Body_EN) ?? "", subjectAr: text(row.Subject_AR) ?? "", bodyAr: text(row.Body_AR) ?? "",
+      daysOffset: num(row.Days_Offset) ?? 0, active: bool(row.Is_Active) ?? true
+    });
+  }
+  for (const { id, row } of all("notificationLog")) {
+    const what = `PG Notification Log ${id}`;
+    w.notificationLog.push({
+      id, ruleId: ref(row.Notification_Rule, "notificationRule"), event: sel(inv.c_notificationEvent, row.Event, what) ?? "submitted", recipientPersonId: ref(row.Recipient_Person, "person"), recipientLabel: text(row.Recipient_Label) ?? "",
+      channel: sel(inv.c_notificationChannel, row.Channel, what) ?? "in_app", subject: afterLead(row.Log_Subject), body: text(row.Body) ?? "", record: { flow: text(row.Record_Flow) ?? "", id: text(row.Record_Id) ?? "" },
+      at: dateTime(row.Sent_At) ?? "", status: sel(inv.c_notificationStatus, row.Delivery_Status, what) ?? "queued"
+    });
+  }
+  for (const { id, row } of all("stageMap")) {
+    const what = `PG Stage Map ${id}`;
+    const level = num(row.Approval_Level);
+    w.stageMap.push({
+      id, process: sel(inv.c_stageProcess, row.Stage_Process, what) ?? "activity", stageCode: text(row.Stage_Code) ?? "", nativeStepId: text(row.Native_Step_Id), nativeStepName: text(row.Native_Step_Name),
+      label: text(row.Stage_Label) ?? "", spineStage: sel(inv.c_spineStage, row.Spine_Stage, what) ?? "request", approvalLevel: level === 1 || level === 2 || level === 3 || level === 4 ? (level as ApprovalLevel) : null,
+      position: sel(inv.c_position, row.Position, what), overdueTwinOf: text(row.Overdue_Twin_Of), erpStatus: text(row.ERP_Status), erpSendBackStatus: text(row.ERP_SendBack_Status), erpCancelStatus: text(row.ERP_Cancel_Status),
+      cancelPhase: sel(inv.c_cancelPhase, row.Cancel_Phase, what), openClosed: sel(inv.c_openClosed, row.Open_Closed, what) ?? "open", sortOrder: num(row.Sort_Order) ?? 0, status: cstatus(row, what)
+    } satisfies StageMapRow);
+  }
+  for (const { id, row } of all("taxClass"))
+    w.taxClasses.push({
+      id, classCode: text(row.Class_Code) ?? "", name: afterLead(row.Tax_Class_Name), country: text(row.Country) ?? "", kind: sel(inv.c_taxKind, row.Tax_Kind, `PG Tax Class ${id}`) ?? "standard", ratePct: num(row.Rate_Pct) ?? 0,
+      taxCode: text(row.Tax_Code) ?? "", status: cstatus(row, `PG Tax Class ${id}`)
+    });
+  for (const { id, row } of all("glAccount"))
+    w.glAccounts.push({
+      id, component: sel(inv.c_glComponent, row.Component, `PG GL Account ${id}`) ?? "distributor_share", name: afterLead(row.GL_Name), account: text(row.Account_No) ?? "", documentType: text(row.Document_Type) ?? "",
+      postingKey: text(row.Posting_Key) ?? "", taxCode: text(row.Tax_Code) ?? "", status: cstatus(row, `PG GL Account ${id}`)
+    });
+  for (const { id, row } of all("postingRule")) {
+    const what = `PG Posting Rule ${id}`;
+    const kind = sel(inv.c_postingRuleKind, row.Rule_Kind, what) ?? "recovery";
+    // A switch the rule's kind does not use stays blank (null); Kissflow may answer false for a Boolean never set.
+    const used = (v: unknown, k: PostingRule["kind"]) => (kind === k ? bool(v) : bool(v) === true ? true : null);
+    w.postingRules.push({
+      id, kind, principalOrigin: sel(inv.c_principalOrigin, row.Principal_Origin, what), postingClass: sel(inv.c_postingClass, row.Posting_Class, what), fundCheck: sel(inv.c_fundCheck, row.Fund_Check, what),
+      entityCountry: text(row.Entity_Country), customerCountry: text(row.Customer_Country), method: sel(inv.c_recoveryMethod, row.Recovery_Method, what), documentType: text(row.Document_Type), postingKey: text(row.Posting_Key),
+      debitNoteRequired: used(row.Debit_Note_Required, "recovery"), taxCode: text(row.Tax_Code), taxCalculated: used(row.Tax_Calculated, "principal_tax"), status: cstatus(row, what), notes: text(row.Rule_Notes) ?? ""
+    } satisfies PostingRule);
+  }
+  for (const { id, row } of all("principalMargin"))
+    w.principalMargins.push({
+      id, principalId: ref(row.Principal, "principal") ?? "", activityClass: sel(inv.c_activityClass, row.Activity_Class, `PG Principal Margin ${id}`), activityTypeId: ref(row.Activity_Type, "activityType"),
+      marginPct: num(row.Margin_Pct) ?? 0, status: cstatus(row, `PG Principal Margin ${id}`)
+    });
+  for (const { id, row } of all("disputeRoute")) {
+    const what = `PG Dispute Route ${id}`;
+    w.disputeRoutes.push({
+      id, reason: sel(inv.c_disputeReason, row.Reason, what) ?? "not_in_plan", label: afterLead(row.Route_Name), category: sel(inv.c_disputeCategory, row.Dispute_Category, what) ?? "other",
+      counterparty: sel(inv.c_counterparty, row.Counterparty, what) ?? "both", routeTo: sel(inv.c_routeTo, row.Route_To, what) ?? "finance", requiresExtraApproval: bool(row.Requires_Extra_Approval) ?? false,
+      slaDays: num(row.SLA_Days) ?? 10, active: bool(row.Is_Active) ?? true
+    });
+  }
+  // Policy keys (§3.6) share PG Policy with the tolerance and agent rows: a row whose key is a configuration key.
+  for (const { row } of all("policy")) {
+    const key = text(row.Policy_Key);
+    if (key === null || !(key in CONFIG_POLICY_DEFAULTS)) continue;
+    const k = key as PolicyKey;
+    const value = json<PolicySetting["value"]>(row.Value_JSON);
+    if (value === null) warn(`PG Policy ${key}: no readable Value_JSON; the default applies`);
+    w.policySettings.push({
+      id: CONFIG_ID_FROM_KEY.policySettings(k), key: k, value: value ?? CONFIG_POLICY_DEFAULTS[k], label: text(row.Policy_Name) ?? k, group: sel(inv.c_policyGroup, row.Policy_Group, `PG Policy ${key}`) ?? "routing",
+      unit: text(row.Value_Unit), assumption: bool(row.Is_Assumption) ?? false, locked: bool(row.Is_Locked) ?? false, note: text(row.Policy_Description) ?? ""
+    });
   }
 
   // ── money ─────────────────────────────────────────────────────────────────────────────────────────────────────

@@ -1,4 +1,5 @@
 import type { AgentPolicy, AgentRun, AiConversation, AiOutput, AiSettings, ActivityEntry } from "./agents";
+import { CONFIG_COLLECTION_KEYS, type ConfigWorld } from "./config";
 import type { Claim, ClaimLine, ClaimPack, CreditNote, Dispute, MatchResult, PaymentConfirmation, Settlement } from "./claims";
 import type { RecordKind } from "./common";
 import type { ErpInvoice, Evidence, SellOutWeek, StoreReadiness, StoreVisit, TradeTerms } from "./execution";
@@ -8,8 +9,11 @@ import type { EnvelopeRequest, SupportEnvelope, TradeBudget } from "./money";
 import type { Person } from "./people";
 import type { Promotion, PromotionLine } from "./promotion";
 
-/** The whole data world: every collection the services expose. The seed builds one; the demo store holds one. */
-export interface World {
+/**
+ * The whole data world: every collection the services expose. The seed builds one; the demo store holds one. The
+ * configuration layer (rebase design v2 §3, ConfigWorld) is part of it since plan T1.3.
+ */
+export interface World extends ConfigWorld {
   principals: Principal[];
   brands: Brand[];
   categories: Category[];
@@ -57,7 +61,7 @@ export const COLLECTION_KEYS = [
   "agentPolicies", "people", "tradeBudgets", "supportEnvelopes", "envelopeRequests", "promotions", "promotionLines", "tradeTerms",
   "storeReadiness", "storeVisits", "evidence", "sellOut", "erpInvoices", "claims", "claimLines", "matchResults", "disputes", "settlements",
   "creditNotes", "claimPacks", "paymentConfirmations", "scorecards", "nextCycleRecommendations", "agentRuns", "aiOutputs", "activity",
-  "aiConversations", "aiSettings"
+  "aiConversations", "aiSettings", ...CONFIG_COLLECTION_KEYS
 ] as const satisfies readonly CollectionKey[];
 
 /** Which collection a RecordRef points into. */
@@ -80,5 +84,20 @@ export const RECORD_KIND_COLLECTION: Record<RecordKind, CollectionKey> = {
   recommendation: "nextCycleRecommendations",
   agentRun: "agentRuns",
   agentPolicy: "agentPolicies",
-  aiOutput: "aiOutputs"
+  aiOutput: "aiOutputs",
+  legalEntity: "legalEntities",
+  salesUnit: "salesUnits",
+  activityType: "activityTypes",
+  approvalRule: "approvalRules",
+  directoryRow: "approverDirectory",
+  delegation: "delegations",
+  notificationRule: "notificationRules",
+  notification: "notificationLog",
+  stageMapRow: "stageMap",
+  taxClass: "taxClasses",
+  glAccount: "glAccounts",
+  postingRule: "postingRules",
+  principalMargin: "principalMargins",
+  disputeRoute: "disputeRoutes",
+  policySetting: "policySettings"
 };

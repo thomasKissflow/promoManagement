@@ -8,10 +8,11 @@ import { integrityErrors } from "@/seed/integrity";
 import { ServiceError, type Services, type ServicesListener } from "../contracts";
 import type { WriteStore } from "../demo/store";
 import { activityWrites, agentWrites, learningWrites } from "../demo/writes-agents";
+import { configWrites } from "../demo/writes-config";
 import { executionWrites } from "../demo/writes-field";
 import { claimPackWrites, claimWrites, disputeWrites, settlementWrites } from "../demo/writes-money";
 import { envelopeWrites, promotionWrites } from "../demo/writes-plan";
-import { activityReads, agentReads, claimPackReads, claimReads, disputeReads, envelopeReads, executionReads, learningReads, mastersReads, performanceReads, promotionReads, settlementReads } from "../reads";
+import { activityReads, agentReads, claimPackReads, claimReads, configReads, disputeReads, envelopeReads, executionReads, learningReads, mastersReads, performanceReads, promotionReads, settlementReads } from "../reads";
 import { summarize } from "../summary";
 import { hydrate, type Hydrated, type HydrateProgress } from "./hydrate";
 import type { KfTransport } from "./transport";
@@ -20,7 +21,7 @@ import { persistChange, type PersistReport } from "./writer";
 export type { Hydrated, HydrateProgress } from "./hydrate";
 export type { KfTransport, TransportStatus } from "./transport";
 
-/** Every write in the contract, by API (44): each is saved to Kissflow by writer.ts. */
+/** Every write in the contract, by API (49): each is saved to Kissflow by writer.ts. */
 export const WRITE_METHODS = {
   envelopes: ["createRequest", "submitRequest", "decideRequest"],
   promotions: ["createDraft", "updateDraft", "submit", "setHold", "approveFunds", "approveAuthority", "sendBack", "reject", "advance"],
@@ -31,7 +32,8 @@ export const WRITE_METHODS = {
   claimPacks: ["draft", "submit", "confirm", "dispute", "recordPayment"],
   learning: ["saveAiOutput", "finaliseScorecard"],
   agents: ["updatePolicy", "logRun", "undo"],
-  activity: ["append"]
+  activity: ["append"],
+  config: ["save", "retire", "restore", "setPolicy", "logNotifications"]
 } as const;
 
 /** Where the Kissflow services came from, for /dev/kf. */
@@ -151,6 +153,7 @@ export function createKissflowServices(opts: {
     learning: { ...learningReads(store), ...learningWrites(store) },
     agents: { ...agentReads(store), ...agentWrites(store) },
     activity: { ...activityReads(store), ...activityWrites(store) },
+    config: { ...configReads(store), ...configWrites(store) },
     summary: async (scope) => summarize(hydrated.world, nowIso(), scope),
     subscribe(listener) {
       listeners.add(listener);

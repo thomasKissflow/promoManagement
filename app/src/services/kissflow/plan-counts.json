@@ -1,5 +1,5 @@
 {
- "source": "runs/promotion-governance/seed/plan.json (backend worktree, branch phase-3-backend)",
+ "source": "runs/promotion-governance/seed/plan.json (backend worktree, branch phase-3-backend) + rebase T1.3: the configuration flows, the 7 level approvers, the approval rules on PG Authority Matrix and the policy keys on PG Policy, counted from the app seed world (forwardWorld) until T1.5 seeds them live",
  "generatedFrom": {
   "ir": "runs/current/app-spec.json",
   "seed": "runs/promotion-governance/seed/seed-world.json",
@@ -7,8 +7,8 @@
   "designNow": "2026-09-24T09:00:00+04:00"
  },
  "totals": {
-  "flows": 34,
-  "rows": 5599,
+  "flows": 47,
+  "rows": 5833,
   "processItems": 48,
   "boardCards": 5,
   "validationErrors": 0,
@@ -49,7 +49,7 @@
    "flow": "PG Policy",
    "flowId": "PG_Policy_A00",
    "family": "form",
-   "rows": 23
+   "rows": 54
   },
   {
    "flow": "PG AI Settings",
@@ -73,13 +73,13 @@
    "flow": "PG Authority Matrix",
    "flowId": "PG_Authority_Matrix_A00",
    "family": "form",
-   "rows": 7
+   "rows": 34
   },
   {
    "flow": "PG Person",
    "flowId": "PG_Person_A00",
    "family": "form",
-   "rows": 18
+   "rows": 25
   },
   {
    "flow": "PG Store",
@@ -212,6 +212,84 @@
    "flowId": "PG_Dispute_A00",
    "family": "case",
    "rows": 5
+  },
+  {
+   "flow": "PG Legal Entity",
+   "flowId": "PG_Legal_Entity_A00",
+   "family": "form",
+   "rows": 1
+  },
+  {
+   "flow": "PG Sales Unit",
+   "flowId": "PG_Sales_Unit_A00",
+   "family": "form",
+   "rows": 3
+  },
+  {
+   "flow": "PG Activity Type",
+   "flowId": "PG_Activity_Type_A00",
+   "family": "form",
+   "rows": 15
+  },
+  {
+   "flow": "PG Approver Directory",
+   "flowId": "PG_Approver_Directory_A00",
+   "family": "form",
+   "rows": 21
+  },
+  {
+   "flow": "PG Delegation",
+   "flowId": "PG_Delegation_A00",
+   "family": "form",
+   "rows": 1
+  },
+  {
+   "flow": "PG Notification Rule",
+   "flowId": "PG_Notification_Rule_A00",
+   "family": "form",
+   "rows": 22
+  },
+  {
+   "flow": "PG Notification Log",
+   "flowId": "PG_Notification_Log_A00",
+   "family": "form",
+   "rows": 0
+  },
+  {
+   "flow": "PG Stage Map",
+   "flowId": "PG_Stage_Map_A00",
+   "family": "form",
+   "rows": 63
+  },
+  {
+   "flow": "PG Tax Class",
+   "flowId": "PG_Tax_Class_A00",
+   "family": "form",
+   "rows": 4
+  },
+  {
+   "flow": "PG GL Account",
+   "flowId": "PG_GL_Account_A00",
+   "family": "form",
+   "rows": 3
+  },
+  {
+   "flow": "PG Posting Rule",
+   "flowId": "PG_Posting_Rule_A00",
+   "family": "form",
+   "rows": 26
+  },
+  {
+   "flow": "PG Principal Margin",
+   "flowId": "PG_Principal_Margin_A00",
+   "family": "form",
+   "rows": 2
+  },
+  {
+   "flow": "PG Dispute Route",
+   "flowId": "PG_Dispute_Route_A00",
+   "family": "form",
+   "rows": 8
   },
   {
    "flow": "PG Activity Log",

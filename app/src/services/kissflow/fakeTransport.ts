@@ -15,7 +15,7 @@
 // Steps advance by the blueprint: parallel arms join, conditional steps run only when their condition holds.
 // It seeds itself from a World through the forward map (as seeding would), or from raw rows (the seeding payloads).
 import type { World } from "@/domain/types";
-import { blueprintOf, fieldType, hasField, NEVER_WRITTEN, permAt, phaseOf, phases, stepRuns, type StepDef } from "./blueprint";
+import { blueprintOf, fieldType, hasField, listItems, NEVER_WRITTEN, permAt, phaseOf, phases, stepRuns, type StepDef } from "./blueprint";
 import { FLOW_LIST, FLOWS, type FlowDef, type FlowKey } from "./flows";
 import { designView, disputeStatusName, forwardWorld, PROCESS_COLLECTION, processTarget, type KfValue } from "./forward";
 import { businessIdOf, personIdFor, type KfIdMap } from "./inverse";
@@ -112,6 +112,7 @@ export function createFakeKissflow(opts: FakeOptions = {}): FakeKissflow & { see
     if (t === "Date" && (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v))) throw err(400, "InvalidDate", `${field}: "${String(v)}" is not a date`, "KISSFLOW_ERROR_01020");
     if (t === "Number" && typeof v !== "number") throw err(400, "TypeMissMatchError", `${field} takes a number`);
     if (t === "Boolean" && typeof v !== "boolean") throw err(400, "TypeMissMatchError", `${field} takes true or false`);
+    if (t === "Multiselect" && (!Array.isArray(v) || v.some((x) => typeof x !== "string"))) throw err(400, "TypeMissMatchError", `${field} takes a list of strings`);
     if (t === "Reference") {
       const id = v !== null && typeof v === "object" && !Array.isArray(v) ? (v as { _id?: unknown })._id : undefined;
       // master §3.5: a bare string or an array is silently dropped live; the fake refuses it so the bug cannot hide.
@@ -125,8 +126,18 @@ export function createFakeKissflow(opts: FakeOptions = {}): FakeKissflow & { see
     }
     return v;
   }
+  /** Live (probe P9): a Select or Multiselect value outside the field's list is taken with 200 and clears the field. */
+  const offList = (flow: FlowKey, k: string, v: unknown): boolean => {
+    const items = listItems(flow, k);
+    if (items === null || v === null || v === undefined || v === "") return false;
+    return (Array.isArray(v) ? v : [v]).some((x) => typeof x !== "string" || !items.includes(x));
+  };
   const apply = (it: Item, body: Record<string, unknown>) => {
-    for (const [k, v] of Object.entries(body)) if (!k.startsWith("_") && !(opts.dropFields ?? []).includes(k)) it.fields[k] = stored(v);
+    for (const [k, v] of Object.entries(body))
+      if (!k.startsWith("_") && !(opts.dropFields ?? []).includes(k)) {
+        if (offList(it.flow, k, v)) delete it.fields[k];
+        else it.fields[k] = stored(v);
+      }
   };
 
   // ── process steps ────────────────────────────────────────────────────────────────────────────────────────────────

@@ -1,7 +1,7 @@
 // The configuration layer (rebase design v2 §3): what Admin › Configuration edits and what the routing, tax and
 // posting engines read. Plain data only. Rows are retired, never deleted. Generic defaults only: no customer
 // currency, ERP codes or acronyms (D36); finance codes are neutral placeholders until a customer maps its own.
-import type { Aed, Id, IsoDateTime } from "./common";
+import type { Aed, Id, IsoDateTime, RecordKind } from "./common";
 import type { PartnerTier } from "./master";
 
 export type ConfigStatus = "active" | "retired";
@@ -507,8 +507,8 @@ export const CONFIG_POLICY_DEFAULTS: PolicyValues = {
 // ── The configuration world ─────────────────────────────────────────────────────────────────────────────────────
 
 /**
- * Every configuration collection. Kept beside World until the services read and write them (plan T1.3), when World
- * takes these keys too; engines take Pick<ConfigWorld, …> slices so that merge changes nothing for them.
+ * Every configuration collection. World extends it (plan T1.3: the services read and write these through the same
+ * stores as every other collection); engines take Pick<ConfigWorld, …> slices.
  */
 export interface ConfigWorld {
   legalEntities: LegalEntity[];
@@ -533,3 +533,88 @@ export const CONFIG_COLLECTION_KEYS = [
   "legalEntities", "salesUnits", "activityTypes", "approvalRules", "approverDirectory", "delegations", "notificationRules", "notificationLog",
   "stageMap", "taxClasses", "glAccounts", "postingRules", "principalMargins", "disputeRoutes", "policySettings"
 ] as const satisfies readonly ConfigCollectionKey[];
+
+/** One row of a configuration collection. */
+export type ConfigRow<K extends ConfigCollectionKey> = ConfigWorld[K][number];
+
+/** The activity-log record kind of each configuration collection (one PG Activity Log row per configuration write). */
+export const CONFIG_RECORD_KIND = {
+  legalEntities: "legalEntity", salesUnits: "salesUnit", activityTypes: "activityType", approvalRules: "approvalRule", approverDirectory: "directoryRow",
+  delegations: "delegation", notificationRules: "notificationRule", notificationLog: "notification", stageMap: "stageMapRow", taxClasses: "taxClass",
+  glAccounts: "glAccount", postingRules: "postingRule", principalMargins: "principalMargin", disputeRoutes: "disputeRoute", policySettings: "policySetting"
+} as const satisfies Record<ConfigCollectionKey, RecordKind>;
+
+// ── Labels: each configuration value set, key → the item of its Kissflow list (rebase T1.1 lists) ────────────────
+/**
+ * The one source of the configuration value sets: the services validate against these keys (a Select value outside
+ * its Kissflow list is silently cleared by Kissflow, P9), the Kissflow mapping writes these labels, the UI shows them.
+ */
+export const CONFIG_LABELS = {
+  configStatus: { active: "Active", retired: "Retired" } satisfies Record<ConfigStatus, string>,
+  unitType: { region: "Region", branch: "Branch", channel: "Channel" } satisfies Record<SalesUnitType, string>,
+  customerGroup: Object.fromEntries(CUSTOMER_GROUPS.map((x) => [x.key, x.label])) as Record<CustomerGroup, string>,
+  outletClass: Object.fromEntries(OUTLET_CLASSES.map((x) => [x.key, x.label])) as Record<OutletClass, string>,
+  engagement: { portal: "Portal", offline: "Offline" } satisfies Record<"portal" | "offline", string>,
+  checkpoint: { pre_plan: "Pre-plan", post_approval: "Post-approval", both: "Both" } satisfies Record<"pre_plan" | "post_approval" | "both", string>,
+  activityClass: { promotion: "Promotion", returns: "Returns" } satisfies Record<ActivityClass, string>,
+  postingClass: { discount: "Discount", service: "Service" } satisfies Record<PostingClass, string>,
+  proofRule: { document: "Document", photo: "Photo", sell_out: "Sell-out", invoice: "Invoice" } satisfies Record<ProofRule, string>,
+  optionalStep: { customer_acceptance: "Customer acceptance", readiness: "Readiness", review: "Review" } satisfies Record<OptionalStep, string>,
+  preset: { reference: "Reference", governed: "Governed", lean: "Lean", custom: "Custom" } satisfies Record<ApprovalPresetKey, string>,
+  ruleProcess: { activity: "Activity", agreement: "Agreement", reapproval: "Re-approval", retro: "Retro" } satisfies Record<RuleProcess, string>,
+  levelMode: { required: "Required", if_found: "If found", off: "Off" } satisfies Record<LevelMode, string>,
+  fundsMode: { required: "Required", off: "Off" } satisfies Record<FundsMode, string>,
+  principalMode: { if_cofunding_and_workspace: "If co-funding and workspace", if_workspace: "If workspace", always: "Always", off: "Off" } satisfies Record<PrincipalMode, string>,
+  workspace: { any: "Any", yes: "Yes", no: "No" } satisfies Record<WorkspaceCondition, string>,
+  position: Object.fromEntries(POSITIONS.map((x) => [x.key, x.label])) as Record<PositionKey, string>,
+  directoryScope: { all: "All", activity: "Activity", agreement: "Agreement", deduction: "Deduction" } satisfies Record<DirectoryProcessScope, string>,
+  directoryRoleType: { primary: "Primary", escalation: "Escalation" } satisfies Record<DirectoryRoleType, string>,
+  directorySource: { manual: "Manual", import: "Import", reference_migration: "Reference migration" } satisfies Record<DirectoryRow["source"], string>,
+  delegationKind: { cover: "Temporary cover", handover: "Handover" } satisfies Record<DelegationKind, string>,
+  delegationStatus: { planned: "Planned", active: "Active", ended: "Ended", cancelled: "Cancelled" } satisfies Record<DelegationStatus, string>,
+  stageProcess: { activity: "Activity", agreement: "Agreement", rebate_settlement: "Rebate settlement", change_request: "Change request", deduction: "Deduction" } satisfies Record<StageProcess, string>,
+  spineStage: Object.fromEntries(SPINE_STAGES.map((x) => [x.key, x.label])) as Record<SpineStage, string>,
+  cancelPhase: { pre_approval: "Pre-approval", post_approval: "Post-approval" } satisfies Record<NonNullable<StageMapRow["cancelPhase"]>, string>,
+  openClosed: { open: "Open", closed: "Closed", cancelled: "Cancelled" } satisfies Record<StageMapRow["openClosed"], string>,
+  taxKind: { standard: "Standard", zero: "Zero-rated", exempt: "Exempt", out_of_scope: "Out of scope" } satisfies Record<TaxKind, string>,
+  glComponent: { distributor_share: "Distributor share", margin_adjustment: "Margin adjustment", fund_draw: "Fund draw" } satisfies Record<GlComponent, string>,
+  postingRuleKind: { recovery: "Recovery", principal_tax: "Principal tax", customer_document: "Customer document" } satisfies Record<PostingRuleKind, string>,
+  principalOrigin: { local: "Local", foreign: "Foreign" } satisfies Record<PrincipalOrigin, string>,
+  fundCheck: { na: "NA", yes: "Yes", no: "No" } satisfies Record<FundCheck, string>,
+  recoveryMethod: { debit_note: "Debit note", fund_draw: "Fund draw" } satisfies Record<RecoveryMethod, string>,
+  notificationEvent: {
+    submitted: "Submitted", level_pending: "Level pending", sent_back: "Sent back", escalated: "Escalated", principal_approval_needed: "Principal approval needed", activity_approved: "Activity approved",
+    cancel_requested: "Cancel requested", cancellation_approved: "Cancellation approved", cancelled_during_campaign: "Cancelled during campaign", proof_due: "Proof due", finance_returned: "Finance returned",
+    posted: "Posted", principal_comment: "Principal comment", principal_dispute: "Principal dispute", deduction_to_claim: "Deduction to claim", rebate_due: "Rebate due", agreement_activated: "Agreement activated",
+    draft_retired: "Draft retired", bulk_import_completed: "Bulk import completed", delegation_changed: "Delegation changed", routing_blocked: "Routing blocked", routing_tampered: "Routing tampered"
+  } satisfies Record<NotificationEvent, string>,
+  notificationChannel: { in_app: "In-app", email: "Email" } satisfies Record<NotificationRule["channel"], string>,
+  notificationStatus: { queued: "Queued", sent: "Sent", read: "Read" } satisfies Record<NotificationLogEntry["status"], string>,
+  disputeReason: {
+    missing_evidence: "Missing Evidence", duplicate: "Duplicate Deduction", over_claim: "Over-claim vs Plan", rate_mismatch: "Rate Mismatch", quantity_mismatch: "Quantity Mismatch", price_mismatch: "Pricing Issue",
+    outside_window: "Outside Window", not_in_plan: "Other"
+  } satisfies Record<DisputeRouteReason, string>,
+  disputeCategory: { finance: "Finance-related", non_finance: "Non-finance", other: "Other" } satisfies Record<DisputeRoute["category"], string>,
+  counterparty: { principal: "Principal", customer: "Retail Partner", both: "Both" } satisfies Record<DisputeRoute["counterparty"], string>,
+  routeTo: { finance: "Finance", initiator: "Initiator", level_3: "Level 3" } satisfies Record<DisputeRoute["routeTo"], string>,
+  personStatus: { active: "Active", inactive: "Inactive", left: "Left" } satisfies Record<"active" | "inactive" | "left", string>,
+  contactRole: { trade: "Trade", marketing: "Marketing", finance: "Finance", claims: "Claims" } satisfies Record<ContactRole, string>,
+  policyGroup: { routing: "Routing", timers: "Timers", cancellation: "Cancellation", finance: "Finance", agreements: "Agreements", notifications: "Notifications", imports: "Imports" } satisfies Record<PolicyGroup, string>
+} as const;
+
+/** The recipient kinds a notification rule may name. */
+export const NOTIFICATION_RECIPIENT_KINDS = [
+  "initiator", "level_approvers", "approvers_of_record", "escalation", "finance_reviewer", "posting_approver", "principal_contacts", "customer_contact", "admin", "requester", "route_owner",
+  "claimers", "role_queue", "agreement_owner", "delegate", "absent_person"
+] as const satisfies readonly NotificationRecipient["kind"][];
+
+/**
+ * Rows keyed by a code take their id from it (the seed's rule, kept by the services for new rows, and how the Kissflow
+ * reader names a row it reads: these flows store the code, not the id). The code is fixed once the row exists.
+ */
+export const CONFIG_ID_FROM_KEY = {
+  approverDirectory: (key: string): Id => key.trim().toLowerCase(),
+  notificationRules: (code: string): Id => code.trim().toLowerCase(),
+  stageMap: (stageCode: string): Id => `stg-${stageCode.trim().toLowerCase().replace(/[._]/g, "-")}`,
+  policySettings: (key: string): Id => `pol-${key.trim().replace(/\./g, "-")}`
+} as const;

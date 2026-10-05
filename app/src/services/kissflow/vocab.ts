@@ -1,6 +1,6 @@
 // Seed enum ↔ Kissflow list item, copied exactly from tooling/kf/seed/mapping.mjs `V` (the seeding map). Reads invert
 // these; part 2's writes use them forwards. A vocabulary change must be made in both places.
-import type { AgentKey, RoleKey } from "@/domain/types";
+import { CONFIG_LABELS, type AgentKey, type RecordKind, type RoleKey } from "@/domain/types";
 
 export const V = {
   persona: { executive: "Executive", claims: "Claims Analyst", trade: "Trade Marketing", finance: "Commercial Finance", approver: "Approver", field: "Field Merchandiser", principal: "Principal", retail: "Retail Partner", admin: "Admin" } satisfies Record<RoleKey, string>,
@@ -44,7 +44,11 @@ export const V = {
   aiState: { ready: "Ready", preview: "Preview", stale: "Stale", unavailable: "Unavailable" },
   checkSource: { ai: "AI", rules: "Rules" },
   issueType: { display: "Missing Display", price: "Price Tag", skus: "Missing SKUs" },
-  overrideVerdict: { pass: "Verified", warn: "Needs Review", fail: "Rejected" }
+  overrideVerdict: { pass: "Verified", warn: "Needs Review", fail: "Rejected" },
+  // Rebase T1.3: the principal's claim pack cadence (PG Pack Cadence, + Both) and every configuration list (one source:
+  // the domain's CONFIG_LABELS, whose labels are the T1.1 list items exactly).
+  packCadence: { per_activity: "Per Promotion", monthly: "Monthly", both: "Both" },
+  config: CONFIG_LABELS
 } as const;
 
 /**
@@ -55,8 +59,12 @@ export const V = {
 export const RECORD_TYPE = {
   promotion: "Promotion", promotionLine: "Promotion Line", envelope: "Support Envelope", envelopeRequest: "Envelope Request", tradeTerms: "Promotion", storeReadiness: "Store Readiness", storeVisit: "Store Visit",
   evidence: "Evidence", claim: "Claim", claimLine: "Claim Line", dispute: "Dispute", settlement: "Settlement", creditNote: "Settlement", claimPack: "Claim Pack", scorecard: "Scorecard", recommendation: "Promotion",
-  agentPolicy: "Policy", agentRun: null, aiOutput: null
-} as const;
+  agentPolicy: "Policy", agentRun: null, aiOutput: null,
+  // Configuration rows (PG Record Type, extended in T1.1). The outbox has no item: the reader finds it by its id.
+  legalEntity: "Legal Entity", salesUnit: "Sales Unit", activityType: "Activity Type", approvalRule: "Approval Rule", directoryRow: "Approver Directory", delegation: "Delegation",
+  notificationRule: "Notification Rule", notification: null, stageMapRow: "Stage Map", taxClass: "Tax Class", glAccount: "GL Account", postingRule: "Posting Rule", principalMargin: "Principal Margin",
+  disputeRoute: "Dispute Route", policySetting: "Policy"
+} as const satisfies Record<RecordKind, string | null>;
 
 /** The distributor is not a Kissflow record: the UI constant app/roles.ts DISTRIBUTOR (D13). */
 export const DISTRIBUTOR_NAME = "Crescent Bay Distribution";

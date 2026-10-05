@@ -110,3 +110,15 @@ export function invert<K extends string>(vocab: Record<K, string>): (v: unknown)
 
 /** Field access on a row, so the inverse reads like the mapping: f(row)("Promotion_Title"). */
 export const field = (row: KfRow) => (id: string): unknown => row[id];
+
+/** A Multiselect: a string array (a comma-separated string is tolerated) → its items; blank → []. */
+export function multi(v: unknown): string[] {
+  if (Array.isArray(v)) return v.map((x) => text(x)).filter((x): x is string => x !== null);
+  return codes(v);
+}
+
+/** "le-main · Crescent Bay Distribution" → "Crescent Bay Distribution": what follows the id a configuration title leads with. */
+export function afterLead(v: unknown): string {
+  const s = text(v);
+  return s === null ? "" : s.split(" · ").slice(1).join(" · ");
+}

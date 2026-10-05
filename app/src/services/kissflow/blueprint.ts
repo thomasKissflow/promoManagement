@@ -1,5 +1,6 @@
 // The Kissflow blueprint facts the write side needs (blueprint.json, generated from the IR by scripts/kf-blueprint.mjs):
-// each field's type and section, each process step's permissions, and the board's statuses. Pure lookups.
+// each field's type and section (and the list a Select or Multiselect takes), each process step's permissions, the
+// board's statuses and the list items. Pure lookups.
 import raw from "./blueprint.json";
 import { FLOWS, type FlowKey } from "./flows";
 
@@ -20,13 +21,14 @@ interface ParallelDef {
 }
 interface FlowBlueprint {
   family: "form" | "process" | "case";
-  /** Field id → [IR type, section]. */
-  fields: Record<string, [string, string | null]>;
+  /** Field id → [IR type, section, list name for a Select or Multiselect]. */
+  fields: Record<string, [string, string | null] | [string, string | null, string]>;
   steps?: Array<StepDef | ParallelDef>;
   statuses?: string[];
 }
 
 const FLOWS_BP = (raw as unknown as { flows: Record<string, FlowBlueprint> }).flows;
+const LISTS = (raw as unknown as { lists?: Record<string, string[]> }).lists ?? {};
 
 export function blueprintOf(flow: FlowKey): FlowBlueprint {
   const b = FLOWS_BP[FLOWS[flow].name];
@@ -37,6 +39,12 @@ export function blueprintOf(flow: FlowKey): FlowBlueprint {
 export const fieldType = (flow: FlowKey, field: string): string | undefined => blueprintOf(flow).fields[field]?.[0];
 export const fieldSection = (flow: FlowKey, field: string): string | null => blueprintOf(flow).fields[field]?.[1] ?? null;
 export const hasField = (flow: FlowKey, field: string): boolean => blueprintOf(flow).fields[field] !== undefined;
+/** The items of the list a Select or Multiselect field takes, or null (not a list field, or a list the IR does not carry). */
+export function listItems(flow: FlowKey, field: string): readonly string[] | null {
+  const name = blueprintOf(flow).fields[field]?.[2];
+  return name === undefined ? null : (LISTS[name] ?? null);
+}
+export const listName = (flow: FlowKey, field: string): string | null => blueprintOf(flow).fields[field]?.[2] ?? null;
 
 /** Kissflow computes these itself: they are never written. */
 export const NEVER_WRITTEN = new Set(["SequenceNumber", "Attachment", "Image"]);

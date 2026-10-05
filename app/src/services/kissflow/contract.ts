@@ -4,8 +4,10 @@
 // that points at one) out of the world. Not imported by the app; the CLI is scripts/kf-contract.ts and a test
 // rehearses the whole run on the simulated Kissflow (contract.test.ts).
 //
-// Two writes touch real records, with nothing changed: agents.updatePolicy re-saves a policy with its own values, and
-// its activity row is the one real row a run adds. Everything else lives on records created by the run.
+// Two writes touch real records, with nothing changed: agents.updatePolicy re-saves a policy with its own values and
+// config.setPolicy re-saves a configuration policy key with its own value; their activity rows are the real rows a run
+// adds. Everything else lives on records created by the run (configuration: a [TEST] legal entity, saved, edited,
+// retired and brought back, and a [TEST] notice in the outbox).
 import { authorityForPromotion } from "@/domain/engines";
 import type { Actor, Promotion, World } from "@/domain/types";
 import { addDays } from "@/lib/time";
@@ -208,6 +210,29 @@ export const CONTRACT_STEPS: Step[] = [
     return `${pol.id}, unchanged`;
   } },
   { write: "activity.append", needs: ["p1"], async run(c) { await c.svc.activity.append({ actor: human(person(c.w, "trade")), action: "note.added", recordRef: { kind: "promotion", id: c.v.p1 as string }, summary: "[TEST] kf:contract note", note: null }); } },
+  // ── configuration (rebase T1.3): a [TEST] legal entity on an existing tax class, and a [TEST] notice
+  { write: "config.save", needs: [], async run(c) {
+    const tax = c.w.taxClasses.find((t) => t.status === "active");
+    if (tax === undefined) throw new Error("no tax class in Kissflow yet (the configuration seed, plan T1.5, adds them)");
+    const by = { byPersonId: person(c.w, "admin") || person(c.w, "trade") };
+    const le = await c.svc.config.save("legalEntities", { code: `TST-${c.stamp}`, name: `[TEST] Contract entity ${c.stamp}`, country: tax.country, currency: "AED", defaultTaxClass: tax.classCode, status: "active" }, by);
+    await c.svc.config.save("legalEntities", { ...le, name: `[TEST] Contract entity ${c.stamp}, edited` }, by);
+    c.v.le = le.id;
+    return le.id;
+  } },
+  { write: "config.retire", needs: ["le"], async run(c) { await c.svc.config.retire("legalEntities", c.v.le as string, { byPersonId: person(c.w, "admin") || person(c.w, "trade"), note: "[TEST] retired by the contract run" }); } },
+  { write: "config.restore", needs: ["le"], async run(c) { await c.svc.config.restore("legalEntities", c.v.le as string, { byPersonId: person(c.w, "admin") || person(c.w, "trade"), note: "[TEST] brought back by the contract run" }); } },
+  { write: "config.setPolicy", needs: [], async run(c) {
+    const pol = c.w.policySettings.find((p) => !p.locked && p.key !== "routing.preset");
+    if (pol === undefined) throw new Error("no configuration policy key in Kissflow yet (the configuration seed, plan T1.5, adds them)");
+    await c.svc.config.setPolicy(pol.key, pol.value as never, { byPersonId: person(c.w, "admin") || person(c.w, "trade"), note: "[TEST] kf:contract, unchanged" });
+    return `${pol.key}, unchanged`;
+  } },
+  { write: "config.logNotifications", needs: [], async run(c) {
+    const [n] = await c.svc.config.logNotifications([{ ruleId: null, event: "submitted", recipientPersonId: person(c.w, "trade") || null, recipientLabel: "[TEST]", channel: "in_app", subject: `[TEST] Contract notice ${c.stamp}`, body: "[TEST] kf:contract run", record: { flow: "test", id: `[TEST]-${c.stamp}` }, at: c.nowIso, status: "sent" }], { kind: "agent", agent: "deadline_shepherd" });
+    c.v.notice = n?.id ?? "";
+    return n?.id;
+  } },
   { write: "promotions.advance (to closed)", needs: ["executing"], async run(c) {
     await c.svc.promotions.advance(c.v.p1 as string, "review", human(person(c.w, "trade")));
     await c.svc.promotions.advance(c.v.p1 as string, "closed", human(person(c.w, "trade")));
@@ -303,7 +328,9 @@ export async function runContract(transport: KfTransport, opts: { offsetMs: numb
     ...fresh.world.envelopeRequests.filter((x) => ours.has(x.id)).map((x) => x.id),
     ...fresh.world.disputes.filter((x) => ours.has(x.id)).map((x) => x.id),
     ...fresh.world.scorecards.filter((x) => ours.has(x.id)).map((x) => x.id),
-    ...fresh.world.activity.filter((a) => a.summary.includes("[TEST]")).map((a) => a.id)
+    ...fresh.world.activity.filter((a) => a.summary.includes("[TEST]")).map((a) => a.id),
+    ...fresh.world.legalEntities.filter((x) => x.id === c.v.le || x.name.includes("[TEST]")).map((x) => x.id),
+    ...fresh.world.notificationLog.filter((x) => x.subject.includes("[TEST]")).map((x) => x.id)
   ];
   return { results, rejected, calls, leakedIntoWorld: leaked };
 }

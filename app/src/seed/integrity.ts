@@ -165,7 +165,9 @@ export function integrityErrors(w: World): string[] {
   w.aiConversations.forEach((x) => fk(`conversation ${x.id}`, "people", x.personId));
   moneyErrors(w, errors);
   dateErrors(w, COLLECTION_KEYS, errors);
-  return errors;
+  // The configuration layer is part of the World (plan T1.3): its references and business keys too. Its duplicate-id
+  // and date checks repeat the ones above word for word, so each problem is listed once.
+  return [...new Set([...errors, ...configIntegrityErrors(w, w)])];
 }
 
 const POSITION_KEYS = new Set<string>(POSITIONS.map((p) => p.key));

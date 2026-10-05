@@ -2,6 +2,7 @@
 import type { World } from "@/domain/types";
 import { activity, agentRuns } from "./agents";
 import { claimLines, claims, matchResults } from "./claims";
+import { buildSeedConfig } from "./config";
 import { evidence, storeReadiness, storeVisits, tradeTerms } from "./execution";
 import { aiOutputs, nextCycleRecommendations, scorecards } from "./learning";
 import { agentPolicies, aiSettings, authorityRules, brands, categories, mechanics, policies, principals, seasonalWindows, skus } from "./masters";
@@ -16,7 +17,9 @@ const SEED_WORLD: World = {
   principals, brands, categories, skus, retailPartners, stores, mechanics, seasonalWindows, authorityRules, policies, agentPolicies, people,
   tradeBudgets, supportEnvelopes, envelopeRequests, promotions, promotionLines, tradeTerms, storeReadiness, storeVisits, evidence, sellOut,
   erpInvoices, claims, claimLines, matchResults, disputes, settlements, creditNotes, claimPacks, paymentConfirmations, scorecards,
-  nextCycleRecommendations, agentRuns, aiOutputs, activity, aiConversations: [], aiSettings
+  nextCycleRecommendations, agentRuns, aiOutputs, activity, aiConversations: [], aiSettings,
+  // The configuration layer (rebase design v2 §3): generic defaults, Governed preset active.
+  ...buildSeedConfig()
 };
 
 /** The deterministic seed world, authored around DEMO_DESIGN_NOW (not yet shifted to today). */

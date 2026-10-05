@@ -19,7 +19,7 @@ import { DISTRIBUTOR_NAME, V } from "./vocab";
 type Rec = any;
 
 /** A value on its way to Kissflow. References stay symbolic (flow + business key) until the writer resolves them. */
-export type KfValue = string | number | boolean | { $ref: { flow: FlowKey; key: string } } | { $kfId: { flow: FlowKey; key: string } };
+export type KfValue = string | number | boolean | string[] | { $ref: { flow: FlowKey; key: string } } | { $kfId: { flow: FlowKey; key: string } };
 
 export interface FwdRow {
   flow: FlowKey;
@@ -100,7 +100,7 @@ export function designView(world: World, offsetMs: number): View {
 const CANONICAL = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+04:00$/;
 type Get = (r: Rec, c: View) => unknown;
 interface Spec {
-  t: "text" | "num" | "pct" | "date" | "dt" | "bool" | "list" | "ref" | "kfid";
+  t: "text" | "num" | "pct" | "date" | "dt" | "bool" | "list" | "multi" | "ref" | "kfid";
   get: Get;
   aed?: boolean;
   map?: Record<string, string>;
@@ -116,6 +116,8 @@ const date = (g: string | Get): Spec => ({ t: "date", get: at(g) });
 const dt = (g: string | Get): Spec => ({ t: "dt", get: at(g) });
 const bool = (g: string | Get): Spec => ({ t: "bool", get: at(g) });
 const list = (g: string | Get, map?: Record<string, string>): Spec => ({ t: "list", get: at(g), map });
+/** A Multiselect: an array of keys → the list items (Kissflow takes a string array); empty is blank. */
+const multi = (g: string | Get, map: Record<string, string>): Spec => ({ t: "multi", get: at(g), map });
 const ref = (flow: FlowKey, g: string | Get): Spec => ({ t: "ref", flow, get: at(g) });
 const kfid = (flow: FlowKey, g: string | Get): Spec => ({ t: "kfid", flow, get: at(g) });
 const constant = (s: Spec, value: unknown): Spec => ({ ...s, get: () => value });
@@ -150,6 +152,11 @@ function transform(s: Spec, v: unknown, c: View): KfValue | undefined {
       const out = s.map ? s.map[String(v)] : String(v);
       return out === undefined ? undefined : out;
     }
+    case "multi": {
+      if (!Array.isArray(v)) return undefined;
+      const out = v.map((x) => s.map?.[String(x)]).filter((x): x is string => x !== undefined);
+      return out.length === 0 ? undefined : out;
+    }
     case "ref":
     case "kfid": {
       const key = businessKeyOf(s.flow as FlowKey, String(v), c);
@@ -166,6 +173,18 @@ export function businessKeyOf(flow: FlowKey, worldId: string, c: View): string |
 }
 
 // ── helpers the map shares ───────────────────────────────────────────────────────────────────────────────────────
+const C = V.config;
+/** "<World id> · <name>": a configuration row's title carries its id first (the record-flow convention, inverse leadId). */
+const titled = (g: string | Get): Get => (r, c) => `${r.id} · ${at(g)(r, c) ?? ""}`;
+/** A notification recipient in words, for the rule's Recipients_Summary (Recipients_JSON is the source). */
+function recipientLabel(x: Rec): string {
+  switch (x.kind) {
+    case "level_approvers": return typeof x.level === "number" ? `Level ${x.level} approvers` : `${x.level === "current" ? "Current" : "Previous"} level approvers`;
+    case "principal_contacts": return x.contactRole ? `Principal ${x.contactRole} contacts` : "Principal contacts";
+    case "role_queue": return `${x.role === "finance" ? "Finance" : "Claims"} queue`;
+    default: return String(x.kind).replace(/_/g, " ").replace(/^./, (ch: string) => ch.toUpperCase());
+  }
+}
 const sum = (xs: unknown[]): number => xs.reduce<number>((a, b) => a + (Number(b) || 0), 0);
 const actorName = (a: Rec, c: View): string | undefined => (a?.kind === "human" ? c.get("people", a.personId)?.name : a?.kind === "agent" ? (V.agent as Rec)[a.agent] : undefined);
 const STAGE_ORDER = ["proposal", "budget", "build", "approve", "publish", "readiness", "execute", "claim", "settle", "review", "closed"];
@@ -183,12 +202,18 @@ const requestedBudget = (r: Rec, c: View) => {
 const recFlow: Record<string, FlowKey> = {
   promotion: "promotion", promotionLine: "promotionLine", envelope: "supportEnvelope", envelopeRequest: "envelopeRequest", tradeTerms: "promotion", storeReadiness: "storeReadiness", storeVisit: "storeVisit",
   evidence: "evidence", claim: "claim", claimLine: "claimLine", dispute: "dispute", settlement: "settlement", creditNote: "settlement", claimPack: "claimPack", scorecard: "scorecard", recommendation: "promotion",
-  agentPolicy: "policy", agentRun: "agentRun", aiOutput: "aiOutput"
+  agentPolicy: "policy", agentRun: "agentRun", aiOutput: "aiOutput",
+  legalEntity: "legalEntity", salesUnit: "salesUnit", activityType: "activityType", approvalRule: "authorityMatrix", directoryRow: "approverDirectory", delegation: "delegation",
+  notificationRule: "notificationRule", notification: "notificationLog", stageMapRow: "stageMap", taxClass: "taxClass", glAccount: "glAccount", postingRule: "postingRule",
+  principalMargin: "principalMargin", disputeRoute: "disputeRoute", policySetting: "policy"
 };
 const recType: Record<string, string | undefined> = {
   promotion: "Promotion", promotionLine: "Promotion Line", envelope: "Support Envelope", envelopeRequest: "Envelope Request", tradeTerms: "Promotion", storeReadiness: "Store Readiness", storeVisit: "Store Visit",
   evidence: "Evidence", claim: "Claim", claimLine: "Claim Line", dispute: "Dispute", settlement: "Settlement", creditNote: "Settlement", claimPack: "Claim Pack", scorecard: "Scorecard", recommendation: "Promotion",
-  agentPolicy: "Policy", agentRun: undefined, aiOutput: undefined
+  agentPolicy: "Policy", agentRun: undefined, aiOutput: undefined,
+  legalEntity: "Legal Entity", salesUnit: "Sales Unit", activityType: "Activity Type", approvalRule: "Approval Rule", directoryRow: "Approver Directory", delegation: "Delegation",
+  notificationRule: "Notification Rule", notification: undefined, stageMapRow: "Stage Map", taxClass: "Tax Class", glAccount: "GL Account", postingRule: "Posting Rule",
+  principalMargin: "Principal Margin", disputeRoute: "Dispute Route", policySetting: "Policy"
 };
 /** The host record id of a RecordRef (terms and recommendations live on the promotion, credit notes on the settlement). */
 function recHost(ref: Rec, c: View): string | undefined {
@@ -294,7 +319,11 @@ const MAP: Partial<Record<CollectionKey | "requestedEnvelopes" | "claimDocuments
     flow: "principal",
     fields: {
       Principal_Name: text("name"), Principal_Code: text("id"), Market: text("market"), Trade_Contact_Name: text((r, c) => c.get("people", r.contactId)?.name),
-      Claim_Pack_Cadence: derived(list((r, c) => c.all("supportEnvelopes").find((e: Rec) => e.principalId === r.id)?.reportingCadence, V.cadence)), Reporting_Expectations: text("reportingExpectation"), Is_Active: constant(bool(() => 0), true)
+      // The principal's own cadence once it has one (rebase §3.7, + Both); before that, its first envelope's (the seeding rule).
+      Claim_Pack_Cadence: derived(list((r, c) => (r.claimPackCadence !== undefined ? (V.packCadence as Rec)[r.claimPackCadence] : (V.cadence as Rec)[c.all("supportEnvelopes").find((e: Rec) => e.principalId === r.id)?.reportingCadence]))),
+      Reporting_Expectations: text("reportingExpectation"), Is_Active: constant(bool(() => 0), true),
+      Origin_Country: text("originCountry"), Workspace_Access: bool("workspaceAccess"), Supplier_Account: text("supplierAccount"), Fund_Account: text("fundAccount"), Tax_Applicable: bool("taxApplicable"),
+      Checkpoint: list("checkpoint", C.checkpoint)
     }
   },
   categories: {
@@ -304,19 +333,25 @@ const MAP: Partial<Record<CollectionKey | "requestedEnvelopes" | "claimDocuments
       Sort_Order: num((r, c) => c.all("categories").findIndex((x: Rec) => x.id === r.id) + 1), Is_Active: constant(bool(() => 0), true)
     }
   },
-  brands: { flow: "brand", fields: { Brand_Name: text("name"), Brand_Code: text("id"), Principal: ref("principal", "principalId"), Category: ref("category", "categoryId"), Is_Active: constant(bool(() => 0), true) } },
+  brands: {
+    flow: "brand",
+    fields: { Brand_Name: text("name"), Brand_Code: text("id"), Principal: ref("principal", "principalId"), Category: ref("category", "categoryId"), Is_Active: constant(bool(() => 0), true), Is_Delisted: bool("delisted"), Tax_Class: text("taxClass") }
+  },
   skus: {
     flow: "sku", key: (r) => r.code,
     fields: {
       SKU_Name: text("name"), SKU_Code: text("code"), Barcode: text("barcode"), Brand: ref("brand", "brandId"), Category: ref("category", "categoryId"), UOM: list("uom", V.uom), Units_Per_Case: num("unitsPerCase"),
-      Unit_Cost: aed("unitCost"), List_Price: aed("listPrice"), Is_Active: constant(bool(() => 0), true)
+      Unit_Cost: aed("unitCost"), List_Price: aed("listPrice"), Is_Active: constant(bool(() => 0), true), Tax_Class_By_Country: text((r) => (r.taxClassByCountry ? JSON.stringify(r.taxClassByCountry) : undefined))
     }
   },
   retailPartners: {
     flow: "retailPartner",
     fields: {
       Retail_Partner_Name: text("name"), Partner_Code: text("id"), Banner_Format: list("format", V.channel), Account_Tier: list("tier", V.accountTier), Claim_Format: list("claimFormat", V.claimFormat),
-      Claims_Contact_Name: text((r, c) => c.get("people", r.contactId)?.name), Store_Count: derived(num((r, c) => c.all("stores").filter((s: Rec) => s.partnerId === r.id).length)), Is_Active: constant(bool(() => 0), true), Retail_Group: text("group")
+      Claims_Contact_Name: text((r, c) => c.get("people", r.contactId)?.name), Store_Count: derived(num((r, c) => c.all("stores").filter((s: Rec) => s.partnerId === r.id).length)), Is_Active: constant(bool(() => 0), true), Retail_Group: text("group"),
+      // Customer Account fields (rebase T1.1; the native Retail_Group column is hidden, the field is still written).
+      Legal_Entity: ref("legalEntity", "legalEntityId"), Sales_Unit: ref("salesUnit", "salesUnitId"), Customer_Group: list("customerGroup", C.customerGroup), Outlet_Class: list("outletClass", C.outletClass),
+      Chain_Code: text("chainCode"), Settlement_Account: text("settlementAccount"), Origin_Country: text("originCountry"), Engagement_Mode: list("engagement", C.engagement)
     }
   },
   people: {
@@ -325,7 +360,8 @@ const MAP: Partial<Record<CollectionKey | "requestedEnvelopes" | "claimDocuments
       Person_Name: text("name"), Persona: list("role", V.persona), Job_Title: text("title"), Org_Type: list("orgKind", V.orgType),
       Organisation_Name: text((r, c) => (r.orgKind === "distributor" ? DISTRIBUTOR_NAME : r.orgKind === "principal" ? c.get("principals", r.orgId)?.name : c.get("retailPartners", r.orgId)?.name)),
       Principal: ref("principal", (r) => (r.orgKind === "principal" ? r.orgId : undefined)), Retail_Partner: ref("retailPartner", (r) => (r.orgKind === "retail" ? r.orgId : undefined)),
-      Authority_Level: list((r) => (r.role === "approver" ? r.approverLevel : undefined), V.authorityLevel as Rec), Authority_Level_Code: num((r) => (r.role === "approver" ? r.approverLevel : undefined)), Is_Active: constant(bool(() => 0), true)
+      Authority_Level: list((r) => (r.role === "approver" ? r.approverLevel : undefined), V.authorityLevel as Rec), Authority_Level_Code: num((r) => (r.role === "approver" ? r.approverLevel : undefined)), Is_Active: constant(bool(() => 0), true),
+      Person_Status: list("status", C.personStatus), Contact_Role: list("contactRole", C.contactRole), Kissflow_User_Id: text("kissflowUserId")
     }
   },
   stores: {
@@ -687,6 +723,123 @@ const MAP: Partial<Record<CollectionKey | "requestedEnvelopes" | "claimDocuments
         const live = r.live ? { factsKey: r.live.factsKey, latencyMs: r.live.latencyMs } : undefined;
         return recommendation || live ? JSON.stringify({ ...(recommendation ? { recommendation } : {}), ...(live ? { live } : {}) }) : undefined;
       })
+    }
+  },
+  // ── the configuration layer (rebase T1.3; runs/promotion-governance/CONFIG-FLOWS.md) ─────────────────────────────
+  // Titles lead with the World id ("le-main · …", the record-flow convention) except where a code is the key and the
+  // id derives from it (directory key, rule code, stage code, policy key: inverse.ts reads the id back by CONFIG_ID).
+  legalEntities: {
+    flow: "legalEntity",
+    fields: { Entity_Name: text(titled("name")), Entity_Code: text("code"), Country: text("country"), Currency_Code: text("currency"), Default_Tax_Class: text("defaultTaxClass"), Config_Status: list("status", C.configStatus) }
+  },
+  salesUnits: {
+    flow: "salesUnit",
+    fields: { Unit_Name: text(titled("name")), Unit_Code: text("code"), Unit_Type: list("unitType", C.unitType), Legal_Entity: ref("legalEntity", "legalEntityId"), Config_Status: list("status", C.configStatus) }
+  },
+  activityTypes: {
+    flow: "activityType",
+    fields: {
+      Type_Name: text(titled("name")), Type_Code: text("code"), Activity_Class: list("activityClass", C.activityClass), Posting_Class: list("postingClass", C.postingClass), Proof_Rule: list("proofRule", C.proofRule),
+      Optional_Steps: multi("optionalSteps", C.optionalStep), Config_Status: list("status", C.configStatus), Type_Notes: text("notes")
+    }
+  },
+  // Approval rules share PG Authority Matrix with the legacy authority rules: a rule row is one with a Preset. The live
+  // field keeps Rule_Name, Min_Amount and the hidden Required_Authority_Level required: no floor is written as 0 and
+  // read back as none; the hidden level is always None.
+  approvalRules: {
+    flow: "authorityMatrix",
+    fields: {
+      Rule_Name: text(titled("name")), Min_Amount: aed((r) => r.amountMin ?? 0), Max_Amount: aed("amountMax"), Account_Tier: list("accountTier", V.accountTier), Required_Authority_Level: constant(list(() => 0), "None"),
+      Rule_Order: num("order"), Rule_Notes: text("notes"), Is_Active: bool((r) => r.status === "active"), Preset: list("preset", C.preset), Rule_Process: list("process", C.ruleProcess),
+      Cofunding_Min: num("cofundingMin"), Cofunding_Max: num("cofundingMax"), Principal_Workspace: list("principalWorkspace", C.workspace), Utilisation_Min: num("utilisationMin"),
+      Activity_Type: ref("activityType", "activityTypeId"), Customer_Group: list("customerGroup", C.customerGroup), L1_Mode: list((r) => r.levelModes[0], C.levelMode), L2_Mode: list((r) => r.levelModes[1], C.levelMode),
+      L3_Mode: list((r) => r.levelModes[2], C.levelMode), L4_Mode: list((r) => r.levelModes[3], C.levelMode), Funds_Mode: list("fundsMode", C.fundsMode), Principal_Mode: list("principalMode", C.principalMode),
+      Effective_From: date("effectiveFrom"), Effective_To: date("effectiveTo")
+    }
+  },
+  approverDirectory: {
+    flow: "approverDirectory",
+    fields: {
+      Directory_Key: text("key"), Process_Scope: list("processScope", C.directoryScope), Position: list("position", C.position), Role_Type: list("roleType", C.directoryRoleType), Person: ref("person", "personId"),
+      Legal_Entity: ref("legalEntity", "legalEntityId"), Sales_Unit: ref("salesUnit", "salesUnitId"), Principal: ref("principal", "principalId"), Customer_Group: list("customerGroup", C.customerGroup),
+      Outlet_Class: list("outletClass", C.outletClass), Customer_Chain: text("customerChain"), Customer_Account: ref("retailPartner", "customerAccountId"), Priority_Rank: num("priority"),
+      Effective_From: date("effectiveFrom"), Effective_To: date("effectiveTo"), Config_Status: list("status", C.configStatus), Source: list("source", C.directorySource), Notes: text("notes")
+    }
+  },
+  delegations: {
+    flow: "delegation",
+    fields: {
+      Delegation_Title: text(titled((r, c) => `${c.get("people", r.fromPersonId)?.name ?? r.fromPersonId} → ${c.get("people", r.toPersonId)?.name ?? r.toPersonId}`)), From_Person: ref("person", "fromPersonId"),
+      To_Person: ref("person", "toPersonId"), Kind: list("kind", C.delegationKind), Position_Filter: list("position", C.position), Sales_Unit_Filter: ref("salesUnit", "salesUnitId"), Start_Date: date("startDate"),
+      End_Date: date("endDate"), Reassign_Open_Tasks: bool("reassignOpenTasks"), Delegation_Status: list("status", C.delegationStatus), Applied_On: date("appliedOn"), Reverted_On: date("revertedOn"),
+      Log_JSON: text((r) => (r.log.length > 0 ? JSON.stringify(r.log) : undefined))
+    }
+  },
+  notificationRules: {
+    flow: "notificationRule",
+    fields: {
+      Rule_Code: text("code"), Event: list("event", C.notificationEvent), Recipients_JSON: text((r) => JSON.stringify(r.recipients)), Recipients_Summary: text((r) => r.recipients.map(recipientLabel).join(", ")),
+      Channel: list("channel", C.notificationChannel), Subject_EN: text("subjectEn"), Body_EN: text("bodyEn"), Subject_AR: text("subjectAr"), Body_AR: text("bodyAr"), Days_Offset: num("daysOffset"), Is_Active: bool("active")
+    }
+  },
+  notificationLog: {
+    flow: "notificationLog",
+    fields: {
+      Log_Subject: text(titled("subject")), Notification_Rule: ref("notificationRule", "ruleId"), Event: list("event", C.notificationEvent), Recipient_Person: ref("person", "recipientPersonId"),
+      Recipient_Label: text("recipientLabel"), Channel: list("channel", C.notificationChannel), Body: text("body"), Record_Flow: text((r) => r.record.flow), Record_Id: text((r) => r.record.id), Sent_At: dt("at"),
+      Delivery_Status: list("status", C.notificationStatus)
+    }
+  },
+  stageMap: {
+    flow: "stageMap",
+    fields: {
+      Stage_Code: text("stageCode"), Stage_Process: list("process", C.stageProcess), Native_Step_Id: text("nativeStepId"), Native_Step_Name: text("nativeStepName"), Stage_Label: text("label"),
+      Spine_Stage: list("spineStage", C.spineStage), Approval_Level: num("approvalLevel"), Position: list("position", C.position), Overdue_Twin_Of: text("overdueTwinOf"), ERP_Status: text("erpStatus"),
+      ERP_SendBack_Status: text("erpSendBackStatus"), ERP_Cancel_Status: text("erpCancelStatus"), Cancel_Phase: list("cancelPhase", C.cancelPhase), Open_Closed: list("openClosed", C.openClosed), Sort_Order: num("sortOrder"),
+      Config_Status: list("status", C.configStatus)
+    }
+  },
+  taxClasses: {
+    flow: "taxClass",
+    fields: { Tax_Class_Name: text(titled("name")), Class_Code: text("classCode"), Country: text("country"), Tax_Kind: list("kind", C.taxKind), Rate_Pct: num("ratePct"), Tax_Code: text("taxCode"), Config_Status: list("status", C.configStatus) }
+  },
+  glAccounts: {
+    flow: "glAccount",
+    fields: {
+      GL_Name: text(titled("name")), Component: list("component", C.glComponent), Account_No: text("account"), Document_Type: text("documentType"), Posting_Key: text("postingKey"), Tax_Code: text("taxCode"),
+      Config_Status: list("status", C.configStatus)
+    }
+  },
+  postingRules: {
+    flow: "postingRule",
+    fields: {
+      Rule_Label: text(titled((r) => [C.postingRuleKind[r.kind as keyof typeof C.postingRuleKind], r.principalOrigin && C.principalOrigin[r.principalOrigin as keyof typeof C.principalOrigin], r.postingClass && C.postingClass[r.postingClass as keyof typeof C.postingClass], r.fundCheck && `fund ${C.fundCheck[r.fundCheck as keyof typeof C.fundCheck]}`, r.entityCountry ?? r.customerCountry].filter(Boolean).join(" · "))),
+      Rule_Kind: list("kind", C.postingRuleKind), Principal_Origin: list("principalOrigin", C.principalOrigin), Posting_Class: list("postingClass", C.postingClass), Fund_Check: list("fundCheck", C.fundCheck),
+      Entity_Country: text("entityCountry"), Customer_Country: text("customerCountry"), Recovery_Method: list("method", C.recoveryMethod), Document_Type: text("documentType"), Posting_Key: text("postingKey"),
+      Debit_Note_Required: bool("debitNoteRequired"), Tax_Code: text("taxCode"), Tax_Calculated: bool("taxCalculated"), Config_Status: list("status", C.configStatus), Rule_Notes: text("notes")
+    }
+  },
+  principalMargins: {
+    flow: "principalMargin",
+    fields: {
+      Margin_Label: text(titled((r, c) => `${c.get("principals", r.principalId)?.name ?? r.principalId} · ${r.activityTypeId ? (c.get("activityTypes", r.activityTypeId)?.name ?? r.activityTypeId) : C.activityClass[r.activityClass as keyof typeof C.activityClass]}`)),
+      Principal: ref("principal", "principalId"), Activity_Class: list("activityClass", C.activityClass), Activity_Type: ref("activityType", "activityTypeId"), Margin_Pct: num("marginPct"), Config_Status: list("status", C.configStatus)
+    }
+  },
+  disputeRoutes: {
+    flow: "disputeRoute",
+    fields: {
+      Route_Name: text(titled("label")), Reason: list("reason", C.disputeReason), Dispute_Category: list("category", C.disputeCategory), Counterparty: list("counterparty", C.counterparty), Route_To: list("routeTo", C.routeTo),
+      Requires_Extra_Approval: bool("requiresExtraApproval"), SLA_Days: num("slaDays"), Is_Active: bool("active")
+    }
+  },
+  // Policy keys share PG Policy with the tolerance and agent rows; the value is JSON (its type varies by key), with
+  // the number copied to Numeric_Value for Kissflow's own views.
+  policySettings: {
+    flow: "policy",
+    fields: {
+      Policy_Name: text("label"), Policy_Key: text("key"), Value_JSON: text((r) => JSON.stringify(r.value)), Numeric_Value: num((r) => (typeof r.value === "number" ? r.value : undefined)), Value_Unit: text("unit"),
+      Policy_Group: list("group", C.policyGroup), Is_Assumption: bool("assumption"), Is_Locked: bool("locked"), Policy_Description: text("note")
     }
   },
   activity: {

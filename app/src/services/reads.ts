@@ -1,8 +1,8 @@
 // The read half of the services, over any in-memory World: the demo store and the Kissflow services (hydrated from
 // Kissflow) both serve their reads from here. Every result is a deep copy, so callers (and the query cache) can never
 // mutate the world by accident.
-import type { RecordRef, World } from "@/domain/types";
-import type { ActivityApi, AgentsApi, ClaimPacksApi, ClaimsApi, DisputesApi, EnvelopesApi, ExecutionApi, LearningApi, MastersApi, PerformanceApi, PromotionsApi, SettlementsApi } from "./contracts";
+import type { ConfigCollectionKey, ConfigRow, ConfigWorld, RecordRef, World } from "@/domain/types";
+import type { ActivityApi, AgentsApi, ConfigApi, ClaimPacksApi, ClaimsApi, DisputesApi, EnvelopesApi, ExecutionApi, LearningApi, MastersApi, PerformanceApi, PromotionsApi, SettlementsApi } from "./contracts";
 import { ServiceError } from "./contracts";
 
 /** The one thing the reads need: the live world (never mutated here). */
@@ -149,5 +149,25 @@ export function agentReads(s: WorldReader): Pick<AgentsApi, "runs" | "policies">
 export function activityReads(s: WorldReader): Pick<ActivityApi, "list"> {
   return {
     list: (f = {}) => copy(newestFirst(s.world().activity.filter((a) => sameRef(a.recordRef, f.recordRef))).slice(0, f.limit ?? Number.POSITIVE_INFINITY))
+  };
+}
+
+/**
+ * Whether a configuration row is in force (not retired): status Active for most rows, Active on for notification rules
+ * and dispute routes, planned or active for delegations. Outbox entries and policy keys are always in force.
+ */
+export function configRowActive<K extends ConfigCollectionKey>(collection: K, row: ConfigRow<K>): boolean {
+  const r = row as { status?: unknown; active?: unknown };
+  if (collection === "notificationRules" || collection === "disputeRoutes") return r.active === true;
+  if (collection === "delegations") return r.status === "planned" || r.status === "active";
+  if (collection === "notificationLog" || collection === "policySettings") return true;
+  return r.status === "active";
+}
+
+export function configReads(s: WorldReader): Pick<ConfigApi, "list" | "get"> {
+  return {
+    list: <K extends ConfigCollectionKey>(collection: K, f: { activeOnly?: boolean } = {}) =>
+      copy((s.world()[collection] as Array<ConfigRow<K>>).filter((r) => f.activeOnly !== true || configRowActive(collection, r)) as ConfigWorld[K]),
+    get: <K extends ConfigCollectionKey>(collection: K, id: string) => copy((s.world()[collection] as Array<ConfigRow<K>>).find((r) => r.id === id) ?? null)
   };
 }

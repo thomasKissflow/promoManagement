@@ -1,5 +1,5 @@
 // Assembles the configuration seed once (design v2 §3). Callers always get a fresh deep copy.
-// It sits beside the seed World until the services serve these collections (plan T1.3).
+// The seed World includes it (plan T1.3); engine tests take it on its own.
 import type { ConfigWorld } from "@/domain/types";
 import { approvalRules, approverDirectory, delegations } from "./approvals";
 import { activityTypes, legalEntities, salesUnits, taxClasses } from "./configOrg";

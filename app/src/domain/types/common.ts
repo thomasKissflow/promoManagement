@@ -44,7 +44,23 @@ export type RecordKind =
   | "recommendation"
   | "agentRun"
   | "agentPolicy"
-  | "aiOutput";
+  | "aiOutput"
+  // the configuration layer (rebase T1.3): every configuration write logs against its row
+  | "legalEntity"
+  | "salesUnit"
+  | "activityType"
+  | "approvalRule"
+  | "directoryRow"
+  | "delegation"
+  | "notificationRule"
+  | "notification"
+  | "stageMapRow"
+  | "taxClass"
+  | "glAccount"
+  | "postingRule"
+  | "principalMargin"
+  | "disputeRoute"
+  | "policySetting";
 
 export interface RecordRef {
   kind: RecordKind;

@@ -68,9 +68,10 @@ describe("seed world integrity", () => {
   it("compares money in whole fils, so float noise is not an error", () => {
     expect(errorsAfter((w) => (find(w.claimLines, "DN-PG-2291-L4").acceptedAmount = 0.1 + 0.2 - 0.3))).toEqual([]);
   });
-  it("fills every collection except AI conversations", () => {
+  it("fills every collection except AI conversations and the notification outbox (empty until a notice is sent)", () => {
     const w = buildSeedWorld();
-    for (const k of COLLECTION_KEYS) if (k !== "aiConversations") expect(w[k].length, k).toBeGreaterThan(0);
+    for (const k of COLLECTION_KEYS) if (k !== "aiConversations" && k !== "notificationLog") expect(w[k].length, k).toBeGreaterThan(0);
+    expect(w.notificationLog).toEqual([]);
   });
   it("hands out fresh copies", () => {
     const a = buildSeedWorld();

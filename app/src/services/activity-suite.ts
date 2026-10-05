@@ -9,6 +9,7 @@ import { DEMO_DESIGN_NOW } from "@/seed/constants";
 import { ServiceError } from "./contracts";
 import { createDemoStore } from "./demo/store";
 import { activityWrites, agentWrites, learningWrites } from "./demo/writes-agents";
+import { configWrites } from "./demo/writes-config";
 import { executionWrites } from "./demo/writes-field";
 import { claimPackWrites, claimWrites, disputeWrites, settlementWrites } from "./demo/writes-money";
 import { envelopeWrites, promotionWrites } from "./demo/writes-plan";
@@ -31,6 +32,8 @@ const ingestInput = (documentNumber: string) => ({ documentNumber, partnerId: "r
 const matchInput = (claimLineId: string) => ({ claimLineId, promotionLineIds: [], erpInvoiceIds: [], evidenceIds: [], duplicateOfLineId: null, agentDecision: "escalated" as const, agentRunId: null, explanationId: null });
 const runInput = (idempotencyKey: string, at = DEMO_DESIGN_NOW) => ({ agent: "evidence_chaser" as const, trigger: { kind: "clock" as const, event: "tick" }, inputs: {}, actions: ["Nudged"], recordsTouched: [{ kind: "promotion" as const, id: "PRM-2026-0149" }], policyApplied: {}, confidence: null, outcome: "done" as const, escalatedTo: null, undo: null, model: null, tokens: null, idempotencyKey, at, note: "Nudged Mirdif" });
 const aiInput = (id: string) => ({ kind: "approval_brief" as const, recordRef: { kind: "promotion" as const, id }, tag: "AI + rules" as const, state: "ready" as const, model: "gemini-3.8-flash", basis: "plan", generatedAt: DEMO_DESIGN_NOW, text: "Approve with note.", textAr: null });
+const dirInput = { key: "DIR-90", processScope: "all" as const, position: "key_account_lead" as const, roleType: "primary" as const, personId: "ps-farah", legalEntityId: null, salesUnitId: "su-central", principalId: null, customerGroup: "traditional_trade" as const, outletClass: null, customerChain: null, customerAccountId: null, priority: 100, effectiveFrom: T("2026-10-01"), effectiveTo: null, status: "active" as const, source: "manual" as const, notes: "Covers the Central traditional-trade gap" };
+const noticeInput = { ruleId: "ntf-01", event: "submitted" as const, recipientPersonId: "ps-farah", recipientLabel: "Farah Mansour", channel: "in_app" as const, subject: "PRM-2026-0174 is waiting for your approval", body: "Submitted for level 1.", record: { flow: "promotions", id: "PRM-2026-0174" }, at: DEMO_DESIGN_NOW, status: "sent" as const };
 const packInput = { principalId: "pr-orchardline", promotionIds: ["PRM-2026-0137"], cadence: "monthly" as const, periodStart: T("2026-07-01"), periodEnd: T("2026-08-31"), narrativeId: null };
 
 const CASES: Record<string, Case> = {
@@ -210,6 +213,26 @@ const CASES: Record<string, Case> = {
     await once(() => svc.agents.undo("AR-NCP-PRM-2026-0142", { byPersonId: "ps-rania" }));
     await never(() => svc.agents.undo("AR-BG-PRM-2027-0007", { byPersonId: "ps-arjun" }));
   },
+  "config.save": async (svc, once, never) => {
+    await once(() => svc.config.save("approverDirectory", dirInput, { byPersonId: "ps-leena" }));
+    await never(() => svc.config.save("approverDirectory", { ...dirInput, key: "DIR-91", position: "regional_boss" as never }, { byPersonId: "ps-leena" }));
+  },
+  "config.retire": async (svc, once, never) => {
+    await once(() => svc.config.retire("approverDirectory", "dir-13", { byPersonId: "ps-leena", note: "Left the company" }));
+    await never(() => svc.config.retire("approverDirectory", "dir-13", { byPersonId: "ps-leena", note: "Again" }));
+  },
+  "config.restore": async (svc, once, never) => {
+    await once(() => svc.config.restore("activityTypes", "at-loyalty", { byPersonId: "ps-leena" }));
+    await never(() => svc.config.restore("activityTypes", "at-sell-in", { byPersonId: "ps-leena" }));
+  },
+  "config.setPolicy": async (svc, once, never) => {
+    await once(() => svc.config.setPolicy("routing.preset", "lean", { byPersonId: "ps-leena" }));
+    await never(() => svc.config.setPolicy("bulk.allowStepJump", true, { byPersonId: "ps-leena" }));
+  },
+  "config.logNotifications": async (svc, once, never) => {
+    await once(() => svc.config.logNotifications([noticeInput], { kind: "agent", agent: "deadline_shepherd" }));
+    await never(() => svc.config.logNotifications([{ ...noticeInput, event: "sent_to_moon" as never }], { kind: "agent", agent: "deadline_shepherd" }));
+  },
   "activity.append": async (svc, once, never) => {
     await once(() => svc.activity.append({ actor: rania, action: "note.added", recordRef: { kind: "promotion", id: "PRM-2026-0142" }, summary: "Called Faisal", note: null }));
     await never(() => svc.activity.append({ actor: rania, action: "note.added", recordRef: { kind: "promotion", id: "PRM-2026-9999" }, summary: "Nowhere", note: null }));
@@ -221,7 +244,8 @@ export function writeNames(): string[] {
   const s = createDemoStore({ storage: memoryStore(), offsetMs: 0, now: () => Date.parse(DEMO_DESIGN_NOW) });
   const groups: Array<[string, object]> = [
     ["envelopes", envelopeWrites(s)], ["promotions", promotionWrites(s)], ["execution", executionWrites(s)], ["claims", claimWrites(s)], ["disputes", disputeWrites(s)],
-    ["settlements", settlementWrites(s)], ["claimPacks", claimPackWrites(s)], ["learning", learningWrites(s)], ["agents", agentWrites(s)], ["activity", activityWrites(s)]
+    ["settlements", settlementWrites(s)], ["claimPacks", claimPackWrites(s)], ["learning", learningWrites(s)], ["agents", agentWrites(s)], ["activity", activityWrites(s)],
+    ["config", configWrites(s)]
   ];
   return groups.flatMap(([api, writes]) => Object.keys(writes).map((m) => `${api}.${m}`)).sort();
 }
@@ -230,7 +254,7 @@ export function activityContract(f: ServicesFactory): void {
   describe(`activity log, write by write (BR14), ${f.name} services`, () => {
     it("covers every write", () => {
       expect(Object.keys(CASES).sort()).toEqual(writeNames());
-      expect(writeNames()).toHaveLength(44);
+      expect(writeNames()).toHaveLength(49);
     });
     for (const [name, run] of Object.entries(CASES)) {
       it(`${name}: one entry on success, none on refusal`, async () => {

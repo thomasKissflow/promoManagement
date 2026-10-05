@@ -20,7 +20,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { COLLECTION_KEYS, type CollectionKey, type World } from "@/domain/types";
 import { ServiceError } from "../contracts";
-import { fieldType, NEVER_WRITTEN, permAt, phases, stepRuns, type StepDef } from "./blueprint";
+import { fieldType, listItems, listName, NEVER_WRITTEN, permAt, phases, stepRuns, type StepDef } from "./blueprint";
 import { FLOW_KEYS, FLOWS, type FlowKey } from "./flows";
 import { designView, disputeStatusName, forwardRecord, MERGED_INTO, PROCESS_COLLECTION, processTarget, type FwdRow, type KfValue, type StepTarget, type View } from "./forward";
 import { businessIdOf, type KfIdMap } from "./inverse";
@@ -93,7 +93,7 @@ const sameJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringif
 /** The value that clears a field of this type (master §3.5: blanks are omitted; "" / null only to clear on purpose). */
 function clearValue(flow: FlowKey, field: string): Want {
   const t = fieldType(flow, field);
-  return t === "Boolean" ? false : t === "Text" || t === "Textarea" || t === "Select" || t === "Email" ? "" : null;
+  return t === "Boolean" ? false : t === "Multiselect" ? [] : t === "Text" || t === "Textarea" || t === "Select" || t === "Email" ? "" : null;
 }
 
 // ── 1. diff ─────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -205,7 +205,11 @@ function toKf(v: Want, ids: KfIdMap): unknown {
 function holds(want: Want, actual: unknown, ids: KfIdMap): boolean {
   if (want !== null && typeof want === "object" && "$ref" in want) return refId(actual) === resolver(ids)(want.$ref.flow, want.$ref.key);
   if (want !== null && typeof want === "object" && "$kfId" in want) return text(actual) === resolver(ids)(want.$kfId.flow, want.$kfId.key);
-  if (want === null || want === "") return actual === undefined || actual === null || actual === "" || (Array.isArray(actual) && actual.length === 0);
+  if (want === null || want === "" || (Array.isArray(want) && want.length === 0)) return actual === undefined || actual === null || actual === "" || (Array.isArray(actual) && actual.length === 0);
+  if (Array.isArray(want)) {
+    const got = Array.isArray(actual) ? actual.map((x) => text(x)).filter((x): x is string => x !== null) : [];
+    return got.length === want.length && [...got].sort().join("\u0000") === [...want].sort().join("\u0000");
+  }
   if (typeof want === "boolean") return want === false ? bool(actual) !== true : bool(actual) === true;
   if (typeof want === "number") {
     const n = num(actual);
@@ -290,6 +294,17 @@ export async function persistChange(deps: WriterDeps, before: World, after: Worl
   };
   const changes = diffRows(before, after, touched.filter((k) => (COLLECTION_KEYS as readonly string[]).includes(k)), deps.offsetMs);
   const progress = new Progress();
+
+  // ── list values: Kissflow takes a Select or Multiselect value outside its list with 200 and silently clears the field
+  // (probe P9), so an off-list value is refused here, before anything is sent.
+  for (const ch of changes)
+    for (const f of ch.changed) {
+      const v = ch.want[f], items = listItems(ch.flow, f);
+      if (items === null || v === null || v === undefined || v === "") continue;
+      const off = (Array.isArray(v) ? v : typeof v === "string" ? [v] : []).filter((x) => !items.includes(x));
+      if (off.length > 0)
+        throw new ServiceError("invalid_input", `Kissflow's list ${listName(ch.flow, f)} has no item ${off.map((x) => `"${x}"`).join(", ")} for ${fieldLabel(f)} on ${ch.label}; nothing was sent.`);
+    }
 
   // ── 2. plan: read every existing process item, then check every changed field has a step that takes it ────────
   const states = new Map<RowChange, ProcState>();

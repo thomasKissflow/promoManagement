@@ -5,7 +5,8 @@ import type {
   ClaimPackStatus, CollectionKey, CreditNote, Dispute, DisputeReason, DisputeStatus, EnvelopeRequest, EnvelopeRequestStatus, ErpInvoice, Evidence,
   EvidenceCheck, Mechanic, MatchResult, NextCycleRecommendation, PaymentConfirmation, Person, Policy, Principal, Promotion, PromotionLine,
   PromotionStage, PromotionStatus, RecordRef, RetailPartner, RoleKey, Scorecard, SeasonalWindow, SellOutWeek, Settlement, Sku, Store,
-  StoreReadiness, StoreVisit, SupportEnvelope, TradeBudget, TradeTerms, UndoKind, VisitUpdate
+  StoreReadiness, StoreVisit, SupportEnvelope, TradeBudget, TradeTerms, UndoKind, VisitUpdate, ConfigCollectionKey, ConfigRow, ConfigWorld,
+  NotificationLogEntry, PolicyKey, PolicySetting, PolicyValues
 } from "@/domain/types";
 
 export type ServiceErrorCode = "not_found" | "invalid_state" | "invalid_input";
@@ -315,6 +316,36 @@ export interface ActivityApi {
   append(input: Omit<ActivityEntry, "id" | "at">): Promise<ActivityEntry>;
 }
 
+// ── Configuration (rebase T1.3, design v2 §3) ─────────────────────────────────
+/** Configuration collections a person edits row by row. The notification outbox is written by logNotifications only. */
+export type EditableConfigKey = Exclude<ConfigCollectionKey, "notificationLog" | "policySettings">;
+/** Edited rows retire instead of being deleted: status Retired, Active off, or a delegation Cancelled. */
+export type RetirableConfigKey = EditableConfigKey;
+/** A row to save: an existing row with its id (an update), or a new row without one (the services give the id). */
+export type ConfigRowInput<K extends EditableConfigKey> = Omit<ConfigRow<K>, "id"> & { id?: string };
+
+export interface ConfigApi {
+  /** Every row, retired ones included (the editors show them); `activeOnly` leaves out retired rows. */
+  list<K extends ConfigCollectionKey>(collection: K, f?: { activeOnly?: boolean }): Promise<ConfigWorld[K]>;
+  get<K extends ConfigCollectionKey>(collection: K, id: string): Promise<ConfigRow<K> | null>;
+  /**
+   * Creates a row (no id) or replaces one (its id). Validated before anything is stored: list values, required text,
+   * numbers and dates, business keys unique and fixed once created, every reference resolving. One activity entry.
+   */
+  save<K extends EditableConfigKey>(collection: K, row: ConfigRowInput<K>, input: { byPersonId: string; note?: string | null }): Promise<ConfigRow<K>>;
+  /** Retire, never delete (the row stays for history and is ignored by the engines). The note goes on the activity entry. */
+  retire<K extends RetirableConfigKey>(collection: K, id: string, input: { byPersonId: string; note: string }): Promise<ConfigRow<K>>;
+  /** Brings a retired row back. A cancelled delegation stays cancelled: add a new one instead. */
+  restore<K extends RetirableConfigKey>(collection: K, id: string, input: { byPersonId: string; note?: string | null }): Promise<ConfigRow<K>>;
+  /**
+   * Sets one policy key (design v2 §3.6). Locked keys are refused. Switching routing.preset also writes the preset's
+   * controls (routing.noMatch and routing.sod) in the same write, with one activity entry.
+   */
+  setPolicy<P extends PolicyKey>(key: P, value: PolicyValues[P], input: { byPersonId: string; note?: string | null }): Promise<PolicySetting>;
+  /** Appends notices to the outbox (in-app and simulated email) in one write, with one activity entry. */
+  logNotifications(entries: Array<Omit<NotificationLogEntry, "id">>, by: Actor): Promise<NotificationLogEntry[]>;
+}
+
 export interface Services {
   readonly kind: "demo" | "kissflow";
   masters: MastersApi;
@@ -329,6 +360,7 @@ export interface Services {
   learning: LearningApi;
   agents: AgentsApi;
   activity: ActivityApi;
+  config: ConfigApi;
   summary(scope?: SummaryScope): Promise<WorldSummary>;
   /** Called after every write with the collections it changed. */
   subscribe(listener: ServicesListener): Unsubscribe;

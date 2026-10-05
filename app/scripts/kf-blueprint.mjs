@@ -2,7 +2,9 @@
 // Regenerates src/services/kissflow/blueprint.json from the Kissflow blueprint IR (the backend worktree's
 // runs/promotion-governance/app-spec.json, read only). The write side of the Kissflow services needs three facts the
 // IR holds: each field's type and section, each process step's section permissions (with the per-field overrides such
-// as the D22 routing helpers), and the board's statuses. Nothing else of the IR is bundled.
+// as the D22 routing helpers), the board's statuses, and the items of every list a Select or Multiselect field takes
+// (Kissflow silently clears an off-list value, probe P9, so the writer checks values against them before sending).
+// Nothing else of the IR is bundled.
 //
 //   node scripts/kf-blueprint.mjs [path/to/app-spec.json]
 import { readFileSync, writeFileSync } from "node:fs";
@@ -13,10 +15,12 @@ const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const src = path.resolve(process.argv[2] ?? path.join(APP, "..", "..", "Promotion Management-backend", "runs", "promotion-governance", "app-spec.json"));
 const ir = JSON.parse(readFileSync(src, "utf8"));
 
-const out = { source: "runs/promotion-governance/app-spec.json (backend worktree, blueprint v1.1)", flows: {} };
+const out = { source: "runs/promotion-governance/app-spec.json (backend worktree, blueprint v1.1 + rebase T1.1)", flows: {}, lists: {} };
+const listItems = new Map((ir.lists ?? []).map((l) => [l.name, l.items]));
 for (const f of ir.forms) {
   const byName = new Map(f.fields.map((x) => [x.name, x.id]));
-  const flow = { family: f.flowType === "Process" ? "process" : f.flowType === "Case" ? "case" : "form", fields: Object.fromEntries(f.fields.map((x) => [x.id, [x.type, x.section ?? null]])) };
+  const flow = { family: f.flowType === "Process" ? "process" : f.flowType === "Case" ? "case" : "form", fields: Object.fromEntries(f.fields.map((x) => [x.id, x.referredList && listItems.has(x.referredList) ? [x.type, x.section ?? null, x.referredList] : [x.type, x.section ?? null]])) };
+  for (const x of f.fields) if (x.referredList && listItems.has(x.referredList)) out.lists[x.referredList] = listItems.get(x.referredList);
   const step = (s) => {
     const perms = {}, fieldPerms = {};
     for (const [k, v] of Object.entries(s.field_permissions ?? {})) {
@@ -33,4 +37,4 @@ for (const f of ir.forms) {
 }
 const file = path.join(APP, "src", "services", "kissflow", "blueprint.json");
 writeFileSync(file, JSON.stringify(out) + "\n");
-console.log(`wrote ${path.relative(APP, file)}: ${Object.keys(out.flows).length} flows from ${src}`);
+console.log(`wrote ${path.relative(APP, file)}: ${Object.keys(out.flows).length} flows, ${Object.keys(out.lists).length} lists from ${src}`);
