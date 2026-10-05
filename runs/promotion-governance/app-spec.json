@@ -5388,7 +5388,7 @@
             "decision": [
               "Submit"
             ],
-            "note": "StartEvent. The UI gate checks the submit rules (\u00a72.4) and runs routing (ACT.ROUTE) in the initiator's session: approver fields, flags, Routing_JSON/hash (P2 F1). The writer sets Activity_Cancelled = No, Claim_Source = Execution (or Deduction for a retroactive item) and Stage_Code = ACT.REQ at create.",
+            "note": "StartEvent. The UI gate checks the submit rules (\u00a72.4) and runs routing (ACT.ROUTE) in the initiator's session: approver fields, flags, Routing_JSON/hash (P2 F1). The writer sets Claim_Source = Execution (or Deduction for a retroactive item) and Stage_Code = ACT.REQ at create; it leaves Activity_Cancelled blank (the cancel switch reads blank as not cancelled: the first T2.5 smoke test).",
             "field_permissions": {
               "Proposal": "Editable",
               "Principal Agreement": "ReadOnly",
@@ -5580,7 +5580,7 @@
               "Scope": "Editable",
               "Classification": "Editable",
               "Commercial Terms": "Editable",
-              "Checkpoints": "Editable",
+              "Checkpoints": "ReadOnly",
               "Approvers": "Editable",
               "Approval Record": "ReadOnly",
               "Comments": "Editable",
@@ -5593,7 +5593,10 @@
               "Level 1 Approved By": "Editable",
               "Level 1 Approved On": "Editable",
               "SLA Breached L1": "Editable",
-              "Send Back Count": "Editable"
+              "Send Back Count": "Editable",
+              "Funds Review Required": "Editable",
+              "Principal Approval Required": "Editable",
+              "Principal Workspace": "Editable"
             }
           },
           {
@@ -5629,7 +5632,7 @@
               "Scope": "Editable",
               "Classification": "Editable",
               "Commercial Terms": "Editable",
-              "Checkpoints": "Editable",
+              "Checkpoints": "ReadOnly",
               "Approvers": "Editable",
               "Approval Record": "ReadOnly",
               "Comments": "Editable",
@@ -5641,7 +5644,10 @@
               "Proof Acceptance": "ReadOnly",
               "Level 1 Approved By": "Editable",
               "Level 1 Approved On": "Editable",
-              "Send Back Count": "Editable"
+              "Send Back Count": "Editable",
+              "Funds Review Required": "Editable",
+              "Principal Approval Required": "Editable",
+              "Principal Workspace": "Editable"
             }
           },
           {

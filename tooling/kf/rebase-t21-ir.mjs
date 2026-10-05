@@ -89,6 +89,12 @@ export const SEC = {
 export const ALL_SECTIONS = Object.values(SEC);
 const HEADER = [SEC.proposal, SEC.plan, SEC.routing, SEC.scope, SEC.classification, SEC.commercial];
 const ROUTING = [SEC.checkpoints, SEC.approvers];
+/**
+ * The Checkpoints fields an L1 scope edit re-routes into (hashed in Routing_JSON, re-verified at every approval). The
+ * rest of Checkpoints (pre-plan checkpoint, customer engagement, readiness, review, principal acceptance) is locked at
+ * ACT.L1 (design §2.4 rule 5: control sections locked at approval steps; review finding 1).
+ */
+const ROUTING_OUTPUTS = ["Funds_Review_Required", "Principal_Approval_Required", "Principal_Workspace"];
 const EXTERNAL_HIDE = [SEC.routing, SEC.approvers, SEC.record, SEC.funds, SEC.authority, SEC.finance, SEC.deduction, SEC.cancellation];
 const LEVELS = [1, 2, 3, 4];
 
@@ -189,13 +195,13 @@ const levelSteps = () => LEVELS.flatMap((n) => [
   step({
     stage_code: `ACT.L${n}`, name: `Approval level ${n}`, assignee_fields: [`Level_${n}_Approver`], condition: and(LIVE, set(`Level_${n}_Approver`)), sla_minutes: SLA_APPROVAL,
     send_back_to: SB_TARGETS[n], decision: ["Approve", "Send back"],
-    perm: n === 1 ? { E: [...HEADER, ...ROUTING, SEC.comments], fE: stamp(1) } : { E: [SEC.comments], fE: stamp(n) },
+    perm: n === 1 ? { E: [...HEADER, SEC.approvers, SEC.comments], fE: [...stamp(1), ...ROUTING_OUTPUTS] } : { E: [SEC.comments], fE: stamp(n) },
     note: n === 1 ? "Co-author: header, lines (PG Activity Line) and routing are editable; a scope edit re-runs routing in this session (ACT.ROUTE). Stamps Level_1_Approved_By/On on approve." : `Remarks only (plus this level's stamp, SLA flag and send-back counter). The approval re-verifies Routing_JSON against the stored fields and the hash.`,
   }),
   step({
     stage_code: `ACT.L${n}_OD`, name: `Approval level ${n} – overdue`, assignee_fields: [`Level_${n}_Approver`, `Level_${n}_Escalation`], condition: and(LIVE, and(eq(`SLA_Breached_L${n}`, "Yes"), set(`Level_${n}_Approver`))),
     send_back_to: SB_TARGETS[n], decision: ["Approve", "Send back"],
-    perm: n === 1 ? { E: [...HEADER, ...ROUTING, SEC.comments], fE: stamp(1, false) } : { E: [SEC.comments], fE: stamp(n, false) },
+    perm: n === 1 ? { E: [...HEADER, SEC.approvers, SEC.comments], fE: [...stamp(1, false), ...ROUTING_OUTPUTS] } : { E: [SEC.comments], fE: stamp(n, false) },
     note: `Overdue twin of ACT.L${n}: entered when the Deadline Shepherd sets SLA_Breached_L${n} = Yes and submits ACT.L${n} in the presenter's session (P4 F2). Primary plus escalation approvers.`,
   }),
 ]);
@@ -204,7 +210,7 @@ export function tradeActivitySteps() {
   return [
     step({ stage_code: "ACT.REQ", name: "Request", actor: "Trade Marketing", decision: ["Submit"],
       perm: { E: [...HEADER, ...ROUTING, SEC.deduction, SEC.comments], fE: ["Stage_Code", "Funds_Risk_Score"] },
-      note: "StartEvent. The UI gate checks the submit rules (§2.4) and runs routing (ACT.ROUTE) in the initiator's session: approver fields, flags, Routing_JSON/hash (P2 F1). The writer sets Activity_Cancelled = No, Claim_Source = Execution (or Deduction for a retroactive item) and Stage_Code = ACT.REQ at create." }),
+      note: "StartEvent. The UI gate checks the submit rules (§2.4) and runs routing (ACT.ROUTE) in the initiator's session: approver fields, flags, Routing_JSON/hash (P2 F1). The writer sets Claim_Source = Execution (or Deduction for a retroactive item) and Stage_Code = ACT.REQ at create; it leaves Activity_Cancelled blank (the cancel switch reads blank as not cancelled: the first T2.5 smoke test)." }),
     step({ stage_code: "ACT.UPLOAD", name: "Bulk upload", assignee_fields: INITIATOR, condition: and(LIVE, eq("Origin", "Bulk Import")), send_back_to: "Hidden", decision: ["Submit"],
       perm: { E: [...HEADER, ...ROUTING, SEC.deduction, SEC.comments], fE: ["Funds_Risk_Score"] },
       note: "Bulk-imported items land here (created and submitted at Start by the importer, M1). Attach the document reference, edit the full header; routing re-runs on submit." }),
@@ -536,6 +542,12 @@ export function checkGraph(blob, form) {
   if (Object.values(pOf("ACT.REQ")).includes("Mandatory") || steps.some((s) => Object.values(s.field_permissions || {}).includes("Mandatory"))) problems.push("a Mandatory permission (D22: unwritable over REST)");
   const l1 = editable("ACT.L1");
   for (const s of HEADER) if (!l1.includes(`§${s}`)) problems.push(`ACT.L1 (co-author) cannot edit ${s}`);
+  for (const code of ["ACT.L1", "ACT.L1_OD"]) {
+    const ed = editable(code);
+    const open = ed.filter((k) => k === `§${SEC.checkpoints}` || ["Principal_Checkpoint", "Customer_Engagement", "Readiness_Required", "Review_Required", "Principal_Acceptance_Required"].includes(k));
+    if (open.length) problems.push(`${code}: Checkpoints beyond the routing outputs are editable (${open.join(", ")})`);
+    for (const f of ROUTING_OUTPUTS) if (!ed.includes(f)) problems.push(`${code}: the routing output ${f} is not editable (an L1 scope edit re-routes into it)`);
+  }
   for (const code of ["ACT.L2", "ACT.L3", "ACT.L4", "ACT.L2_OD", "ACT.L3_OD", "ACT.L4_OD", "ACT.R1", "ACT.R2", "ACT.R3", "ACT.R4"]) {
     const n = code.match(/\d/)[0];
     const allowed = new Set([`§${SEC.comments}`, "Remarks", "Send_Back_Count", ...(code.startsWith("ACT.R") ? [] : [`Level_${n}_Approved_By`, `Level_${n}_Approved_On`, `SLA_Breached_L${n}`])]);
@@ -588,7 +600,7 @@ export function renderDoc(ir) {
   L.push("- The IR name stays the key (references, grants, the seed map and the app's `kf:blueprint` find the flows by it). Only the Kissflow display name changes, on the model and the flow shell, at publish.");
   L.push("- `npm run kf:blueprint` in the app picks up the new fields and the new step names at once. The legacy writer still walks the old steps (Build, Funds Approval, …), so regenerate only together with the T2.3 writer.", "");
   L.push("## Global rules in every condition", "");
-  L.push(`- **Cancel switch (rule 1):** every step except the three cancellation steps carries \`${LIVE}\`. A blank value counts as not cancelled; the writer still sets \`Activity_Cancelled = "No"\` at create.`);
+  L.push(`- **Cancel switch (rule 1):** every step except the three cancellation steps carries \`${LIVE}\`. The writer never writes \`No\`: it writes \`Activity_Cancelled\` only as \`Yes\` (Phase 4), so every live item relies on \`NOT(<blank> = "Yes")\` being true. **That is not probed live: it is the first T2.5 smoke test after publish, on a fresh \`[TEST]\` item.** If it fails (every step skipped), add \`Activity_Cancelled\` as an Editable field override at ACT.REQ and ACT.UPLOAD and have the writer send \`No\` at create and on the Start update.`);
   L.push(`- **Deduction jump (rule 2):** ACT.ACCEPT, ACT.READY, ACT.HOLD, ACT.EXEC and ACT.EXEC_LATE also carry \`${NOT_DED}\`, so a deduction-linked activity jumps to finance review. The writer sets \`Claim_Source = "Execution"\` at create (\`"Deduction"\` for a retroactive item).`);
   L.push("- **Field assignees (P3):** every step assigned only through fields carries `NOT(ISBLANK(<field>))`; a blank field would refuse the submit (400 050501), never skip.");
   L.push("- **Shapes:** `AND`/`OR` always binary (nested), `=` on Select fields (Yes/No flags rather than numeric comparisons), `HAS()` on the Finance_Decision multi-select. The apply path re-homes NOT/ISBLANK/HAS categories (workflow-ext `fixFunctionCategories`, wired into `apply-ir.mjs` draft PUTs), otherwise every submit into such a step fails with 01088.", "");

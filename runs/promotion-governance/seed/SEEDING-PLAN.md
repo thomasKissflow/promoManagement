@@ -15,6 +15,29 @@ The rest of this section records the offline dry run that came before (ff45032 �
 
 No Kissflow call was made, `.env` was never read, and nothing in the main checkout was written.
 
+## Seed slice S2 (rebase Phase 2): open, not yet buildable (review finding 9, 2026-10-05)
+
+`build-payloads.mjs` cannot build S2 yet: re-exported from the Phase 2 app it FAILs on PG Promotion (139 errors: the
+walker targets the legacy step names and "Closed", its condition check reads only `Field = number`, so the T2.1
+conditions with AND/OR/NOT/ISBLANK/HAS cannot be evaluated; field-assignee steps have no `actor`; the T2.1 references
+form a flow-level cycle; and mapping.mjs maps none of the ~110 T2.1 header or 17 line fields). The committed
+`seed-world.json` / `derived.json` stay the T1.5 export (the GATE run's overwrite was restored, not committed).
+
+What S2 needs, in the T2.5 order (retire → publish → S2 → kf:check):
+- **One mapping, not two.** The app's `forwardWorld` (`app/src/services/kissflow/forward.ts`) already maps every T2.1
+  header and line field, users (`$users`), Routing_JSON / hash and the stage-code target (`activityTarget`), and the
+  reader inverts exactly that. Export S2 from it (export-seed bundles the app already) instead of re-mapping the fields
+  in mapping.mjs.
+- **Create first, link after.** Create each activity at Start with the Start-editable fields, submit with the approver
+  fields set to the API user (D30; `Level_n_Approver` / `_Escalation` are MultiUser), then walk by reading
+  `_current_step` after every submit until the target step (Kissflow evaluates the conditions; the offline evaluator is
+  only for validation). Fields on later sections are written at the step whose section is Editable.
+- **Children.** The retired legacy items keep their lines, readiness rows, visits, evidence and claims. The reader now
+  aliases a retired legacy item to the activity with the same business id (D50), so those children resolve once S2 has
+  created the activity; S2 then updates the line rows in place (dataform batch: the T2.1 line fields and the Promotion
+  reference to the new item) rather than creating second lines with the same keys.
+- **Smoke test first:** `NOT(Activity_Cancelled = "Yes")` with the field blank (TRADE-ACTIVITY.md, cancel switch).
+
 ## Date frame: Kissflow holds the design-date world
 
 - **The seed is the unshifted world.** `export-seed.mjs` calls `buildSeedWorld()` and never shifts it. Every instant sits around the design instant `DEMO_DESIGN_NOW = 2026-09-24T09:00:00+04:00`. The UI's `SEED_VERSION` is unchanged (25261817), and the re-export on 2026-09-25 is byte-identical to the committed `seed-world.json` and `derived.json`.
