@@ -45,7 +45,8 @@ export function exceptionQueue(w: CockpitWorld, opts: ExceptionQueueOptions = {}
   for (const l of w.claimLines) {
     const claim = w.claims.find((c) => c.id === l.claimId);
     const open = undecidedAmount(l);
-    if (claim === undefined || claim.status === "void" || open <= 0) continue;
+    // A deduction still at intake has not been matched yet: it is not an exception (D65, D75).
+    if (claim === undefined || !inCockpitScope(claim) || open <= 0) continue;
     const m = matchClaimLine(w, l.id);
     const anomalies = lineAnomalies(w, l.id);
     const settler = settleOrEscalate({ match: m, anomalies, undecidedAmount: open, policy });
@@ -215,5 +216,5 @@ export interface PilotMetrics {
 
 export function pilotMetrics(w: CockpitWorld, asOf: string): PilotMetrics {
   const caught = caughtBeforePayment(w);
-  return { claimCycleDays: claimCycle(w).averageDays, evidenceCoverage: evidenceCoverage(w).share, caughtBeforePayment: caught.caught, reviewedBeforeNext: reviewedBeforeNext(w, asOf).share, recovered: caught.recovered };
+  return { claimCycleDays: claimCycle(w).averageDays, evidenceCoverage: evidenceCoverageInScope(w).share, caughtBeforePayment: caught.caught, reviewedBeforeNext: reviewedBeforeNext(w, asOf).share, recovered: caught.recovered };
 }
