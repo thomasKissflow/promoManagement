@@ -163,6 +163,16 @@
   "PG_GL_Account_A00": "PG_GL_Account_A00",
   "PG_Posting_Rule_A00": "PG_Posting_Rule_A00",
   "PG_Principal_Margin_A00": "PG_Principal_Margin_A00",
-  "PG_Dispute_Route_A00": "PG_Dispute_Route_A00"
+  "PG_Dispute_Route_A00": "PG_Dispute_Route_A00",
+  "PG_Yes_No_A00": "PG_Yes_No_A00",
+  "PG_Activity_Status_A00": "PG_Activity_Status_A00",
+  "PG_Revision_Scope_A00": "PG_Revision_Scope_A00",
+  "PG_Principal_Decision_A00": "PG_Principal_Decision_A00",
+  "PG_Principal_Acceptance_A00": "PG_Principal_Acceptance_A00",
+  "PG_Cancel_Timing_A00": "PG_Cancel_Timing_A00",
+  "PG_Claim_Source_A00": "PG_Claim_Source_A00",
+  "PG_Finance_Decision_A00": "PG_Finance_Decision_A00",
+  "PG_Line_Type_A00": "PG_Line_Type_A00",
+  "PG_Proof_Status_A00": "PG_Proof_Status_A00"
  }
 }

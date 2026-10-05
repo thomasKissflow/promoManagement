@@ -1,0 +1,216 @@
+{
+ "mode": "apply",
+ "startedAt": "2026-10-05T15:16:50.704Z",
+ "app": "Promotion_Management_POC_A00",
+ "steps": {
+  "offline": {
+   "problems": [],
+   "graph": {
+    "steps": 40,
+    "userTasks": 38,
+    "gotos": 4,
+    "parallel": 1,
+    "fields": 190,
+    "entities": {
+     "Model": 1,
+     "Row": 139,
+     "Column": 218,
+     "Field": 190,
+     "Property": 3,
+     "Expression": 51,
+     "Node": 493,
+     "QueryDefinition": 33,
+     "ProcessDef": 4,
+     "Permission": 8673,
+     "Activity": 45,
+     "Resource": 60,
+     "Appearance": 1,
+     "Style": 1,
+     "SLA": 8,
+     "SendBackActivity": 42
+    },
+    "bytes": 1863038,
+    "ext": {
+     "functionsRehomed": 161,
+     "comparisonsRehomed": 0,
+     "permissionBackrefs": 8575
+    }
+   }
+  },
+  "openLegacy": [],
+  "lists": [
+   {
+    "list": "PG Yes No",
+    "op": "create",
+    "id": "PG_Yes_No_A00",
+    "action": "already"
+   },
+   {
+    "list": "PG Activity Status",
+    "op": "create",
+    "id": "PG_Activity_Status_A00",
+    "action": "already"
+   },
+   {
+    "list": "PG Revision Scope",
+    "op": "create",
+    "id": "PG_Revision_Scope_A00",
+    "action": "already"
+   },
+   {
+    "list": "PG Principal Decision",
+    "op": "create",
+    "id": "PG_Principal_Decision_A00",
+    "action": "already"
+   },
+   {
+    "list": "PG Principal Acceptance",
+    "op": "create",
+    "id": "PG_Principal_Acceptance_A00",
+    "action": "already"
+   },
+   {
+    "list": "PG Cancel Timing",
+    "op": "create",
+    "id": "PG_Cancel_Timing_A00",
+    "action": "already"
+   },
+   {
+    "list": "PG Claim Source",
+    "op": "create",
+    "id": "PG_Claim_Source_A00",
+    "action": "already"
+   },
+   {
+    "list": "PG Finance Decision",
+    "op": "create",
+    "id": "PG_Finance_Decision_A00",
+    "action": "already"
+   },
+   {
+    "list": "PG Line Type",
+    "op": "create",
+    "id": "PG_Line_Type_A00",
+    "action": "already"
+   },
+   {
+    "list": "PG Proof Status",
+    "op": "create",
+    "id": "PG_Proof_Status_A00",
+    "action": "already"
+   },
+   {
+    "list": "PG Promotion Origin",
+    "op": "append",
+    "id": "PG_Promotion_Origin_A00",
+    "action": "already"
+   }
+  ],
+  "line": {
+   "newFields": 0,
+   "problems": [],
+   "already": true
+  },
+  "process": {
+   "removed": {},
+   "added": {},
+   "removedActivities": [],
+   "foreign": 3,
+   "changedFields": [],
+   "bytes": 1863208,
+   "problems": [],
+   "put": 200,
+   "fixStepPerms": {
+    "processId": "PG_Promotion_A00",
+    "permissions": 8673,
+    "added": 0,
+    "cmpFixed": 0,
+    "fnFixed": 0,
+    "put": "skipped (already linked)"
+   },
+   "publish": 200,
+   "readBack": {
+    "activities": 46,
+    "missingSteps": [],
+    "perms": {
+     "processId": "PG_Promotion_A00",
+     "status": 200,
+     "permissions": 8673,
+     "backrefs": 8673,
+     "booleanComparisons": 0,
+     "unfixedFunctions": 0,
+     "conditions": [
+      "Bulk upload: AND(NOT(Activity_Cancelled = \"Yes\"), Origin = \"Bulk Import\")",
+      "Principal pre-agreement: AND(NOT(Activity_Cancelled = \"Yes\"), OR(Principal_Checkpoint = \"Pre-plan\", Principal_Checkpoint = \"Both\"))",
+      "Funds review: AND(NOT(Activity_Cancelled = \"Yes\"), Funds_Review_Required = \"Yes\")",
+      "Approval level 1: AND(NOT(Activity_Cancelled = \"Yes\"), NOT(ISBLANK(Level_1_Approver)))",
+      "Approval level 1 – overdue: AND(NOT(Activity_Cancelled = \"Yes\"), AND(SLA_Breached_L1 = \"Yes\", NOT(ISBLANK(Level_1_Approver))))",
+      "Approval level 2: AND(NOT(Activity_Cancelled = \"Yes\"), NOT(ISBLANK(Level_2_Approver)))",
+      "Approval level 2 – overdue: AND(NOT(Activity_Cancelled = \"Yes\"), AND(SLA_Breached_L2 = \"Yes\", NOT(ISBLANK(Level_2_Approver))))",
+      "Approval level 3: AND(NOT(Activity_Cancelled = \"Yes\"), NOT(ISBLANK(Level_3_Approver)))",
+      "Approval level 3 – overdue: AND(NOT(Activity_Cancelled = \"Yes\"), AND(SLA_Breached_L3 = \"Yes\", NOT(ISBLANK(Level_3_Approver))))",
+      "Approval level 4: AND(NOT(Activity_Cancelled = \"Yes\"), NOT(ISBLANK(Level_4_Approver)))",
+      "Approval level 4 – overdue: AND(NOT(Activity_Cancelled = \"Yes\"), AND(SLA_Breached_L4 = \"Yes\", NOT(ISBLANK(Level_4_Approver))))",
+      "Principal approval: AND(NOT(Activity_Cancelled = \"Yes\"), Principal_Approval_Required = \"Yes\")",
+      "Returned by principal: AND(NOT(Activity_Cancelled = \"Yes\"), AND(Principal_Approval_Required = \"Yes\", Principal_Decision = \"Dispute\"))",
+      "Approved: AND(NOT(Activity_Cancelled = \"Yes\"), NOT(Origin = \"Retroactive\"))",
+      "Customer acceptance: AND(NOT(Activity_Cancelled = \"Yes\"), AND(NOT(Claim_Source = \"Deduction\"), Customer_Engagement = \"Portal\"))",
+      "Readiness: AND(NOT(Activity_Cancelled = \"Yes\"), AND(NOT(Claim_Source = \"Deduction\"), Readiness_Required = \"Yes\"))",
+      "On hold: AND(NOT(Activity_Cancelled = \"Yes\"), AND(NOT(Claim_Source = \"Deduction\"), Activity_Status = \"On Hold By Customer\"))",
+      "Execution: AND(NOT(Activity_Cancelled = \"Yes\"), NOT(Claim_Source = \"Deduction\"))",
+      "Execution – proof overdue: AND(NOT(Activity_Cancelled = \"Yes\"), AND(NOT(Claim_Source = \"Deduction\"), Proof_Overdue = \"Yes\"))",
+      "Finance review: NOT(Activity_Cancelled = \"Yes\")",
+      "Proof rework: AND(NOT(Activity_Cancelled = \"Yes\"), HAS(Finance_Decision, \"Insufficient proof\"))",
+      "Master data rework: AND(NOT(Activity_Cancelled = \"Yes\"), HAS(Finance_Decision, \"Master data correction\"))",
+      "Finance return: AND(NOT(Activity_Cancelled = \"Yes\"), OR(HAS(Finance_Decision, \"Claim change\"), HAS(Finance_Decision, \"Co-funding change\")))",
+      "Re-approval 1: AND(NOT(Activity_Cancelled = \"Yes\"), AND(OR(HAS(Finance_Decision, \"Claim change\"), HAS(Finance_Decision, \"Co-funding change\")), NOT(ISBLANK(Level_1_Approver))))",
+      "Re-approval 2: AND(NOT(Activity_Cancelled = \"Yes\"), AND(OR(HAS(Finance_Decision, \"Claim change\"), HAS(Finance_Decision, \"Co-funding change\")), NOT(ISBLANK(Level_2_Approver))))",
+      "Re-approval 3: AND(NOT(Activity_Cancelled = \"Yes\"), AND(OR(HAS(Finance_Decision, \"Claim change\"), HAS(Finance_Decision, \"Co-funding change\")), AND(Reapproval_R3_Required = \"Yes\", NOT(ISBLANK(Level_3_Approver)))))",
+      "Re-approval 4: AND(NOT(Activity_Cancelled = \"Yes\"), AND(OR(HAS(Finance_Decision, \"Claim change\"), HAS(Finance_Decision, \"Co-funding change\")), AND(Reapproval_R4_Required = \"Yes\", NOT(ISBLANK(Level_4_Approver)))))",
+      "Posting approval: NOT(Activity_Cancelled = \"Yes\")",
+      "ERP posting: NOT(Activity_Cancelled = \"Yes\")",
+      "Principal acceptance: AND(NOT(Activity_Cancelled = \"Yes\"), Principal_Acceptance_Required = \"Yes\")",
+      "Dispute review – finance: AND(NOT(Activity_Cancelled = \"Yes\"), AND(Principal_Acceptance = \"Dispute\", Dispute_Route_To = \"Finance\"))",
+      "Dispute review – initiator: AND(NOT(Activity_Cancelled = \"Yes\"), AND(Principal_Acceptance = \"Dispute\", Dispute_Route_To = \"Initiator\"))",
+      "Dispute review – level 3: AND(NOT(Activity_Cancelled = \"Yes\"), AND(Principal_Acceptance = \"Dispute\", AND(Dispute_Route_To = \"Level 3\", NOT(ISBLANK(Dispute_Approver)))))",
+      "Dispute extra approval: AND(NOT(Activity_Cancelled = \"Yes\"), AND(Principal_Acceptance = \"Dispute\", AND(Requires_Extra_Approval = \"Yes\", NOT(ISBLANK(Dispute_Extra_Approver)))))",
+      "Review: AND(NOT(Activity_Cancelled = \"Yes\"), Review_Required = \"Yes\")",
+      "Cancellation – finance controller: AND(Activity_Cancelled = \"Yes\", AND(Agreement_Issued = \"Yes\", Cancel_Phase = \"After end\"))",
+      "Cancellation – level 3: AND(Activity_Cancelled = \"Yes\", AND(Agreement_Issued = \"Yes\", NOT(ISBLANK(Cancel_Approver))))",
+      "Cancelled: AND(Activity_Cancelled = \"Yes\", NOT(ISBLANK(Cancel_Final_Actor)))",
+      "Back to approval level 1 after principal return: AND(NOT(Activity_Cancelled = \"Yes\"), AND(Principal_Approval_Required = \"Yes\", Principal_Decision = \"Dispute\"))",
+      "Back to approval level 1 for revision: AND(NOT(Activity_Cancelled = \"Yes\"), Revise_Requested = \"Yes\")",
+      "Back to finance review: AND(NOT(Activity_Cancelled = \"Yes\"), NOT(HAS(Finance_Decision, \"Send to posting\")))",
+      "Back to principal acceptance: AND(NOT(Activity_Cancelled = \"Yes\"), AND(Principal_Acceptance_Required = \"Yes\", Principal_Acceptance = \"Dispute\"))"
+     ],
+     "mandatory": 0
+    },
+    "shellName": "PG Promotion",
+    "status": "Live"
+   }
+  },
+  "grants": [
+   {
+    "role": "Approver",
+    "flow": "PG_Promotion_Line_A00",
+    "want": "Member [\"Delete\"]",
+    "have": "Viewer []",
+    "action": "granted 200"
+   },
+   {
+    "role": "Executive",
+    "flow": "PG_Promotion_A00",
+    "want": "Member [\"InitiateItems\"]",
+    "have": "Member [\"View\"]",
+    "action": "granted 200"
+   }
+  ]
+ },
+ "ok": true,
+ "pacing": {
+  "requests": 36,
+  "writes": 5,
+  "held429": 0
+ },
+ "finishedAt": "2026-10-05T15:18:02.881Z"
+}
