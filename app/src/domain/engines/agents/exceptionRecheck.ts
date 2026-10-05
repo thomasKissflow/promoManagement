@@ -5,7 +5,7 @@
 // decision.anomalies in the same run. The value limit, minConfidence and the evidence gate therefore stay enforced in
 // one place, the Settler (BR9).
 import { AGENTS, type AgentPolicy, type ClaimLine, type Id, type World } from "@/domain/types";
-import { lineAnomalies, type Anomaly, type AnomalyWorld } from "../anomalies";
+import { deductionLineAnomalies, type Anomaly, type AnomalyWorld } from "../anomalies";
 import { n, round } from "../common";
 import { confidenceFrom, matchClaimLine, type LineMatch, type MatchWorld } from "../matching";
 import { POLICY_DEFAULTS, policyValue, SWITCHED_OFF, type DecisionBase } from "./policy";
@@ -39,7 +39,8 @@ export function exceptionRecheck(w: ExceptionWorld, lineId: Id, policy: AgentPol
   if (line === undefined) throw new Error(`claim line ${lineId} not found`);
   const widened = policyValue(policy, "widenedTolerancePct", POLICY_DEFAULTS.exception_worker.widenedTolerancePct);
   const first = matchClaimLine(w, lineId);
-  const firstAnomalies = lineAnomalies(w, lineId);
+  // Every anomaly on the new spine travels with the hand-off, so the Settler escalates on any (checklist §3.7).
+  const firstAnomalies = deductionLineAnomalies(w, lineId);
   const base = { claimLineId: lineId, policyApplied: { widenedTolerancePct: widened }, duplicateOfLineId: first.duplicateOfLineId };
   if (!policy.enabled) return { ...base, outcome: "skipped", resolution: null, promotionLineIds: [], confidence: first.confidence, match: first, anomalies: firstAnomalies, reasons: [SWITCHED_OFF], escalatedTo: null };
 
@@ -57,7 +58,7 @@ export function exceptionRecheck(w: ExceptionWorld, lineId: Id, policy: AgentPol
     reasons.push(`Matched to ${alternates.join(", ")} by SKU or store.`);
   }
   const m = world === w ? first : matchClaimLine(world, lineId);
-  const anomalies = world === w ? firstAnomalies : lineAnomalies(world, lineId);
+  const anomalies = world === w ? firstAnomalies : deductionLineAnomalies(world, lineId);
 
   // Widened tolerance: an amount only slightly over is accepted within policy.
   const checks = { ...m.checks };

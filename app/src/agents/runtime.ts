@@ -9,7 +9,7 @@
 import {
   deductionIntakeDecision, isInMarket, isInPlanning, proofDueFacts, proofDueNudge, proofOverdueMove, settingValue,
   activityNotices, budgetGuardian, capturedInWindow, reworkRecheck, settlerFinanceVerdict, openRoundLines, projectLineClaims, RECHECKED_ARMS, type LineClaimEdit, type ReworkArm, type ReworkRecheckDecision, claimIntakeDecision, deadlineShepherd, isTradeActivity, shepherdApprovalSla, shepherdStartConfirm, stageAssignees, defaultAgentPolicy, envelopeWithPlan, evidenceChaser, exceptionQueue, exceptionRecheck, isVerified,
-  lineAnomalies, matchClaimLine, POLICY_DEFAULTS, reallocationCandidates, settleOrEscalate, thresholdsFromPolicy, undecidedAmount
+  deductionLineAnomalies, matchClaimLine, POLICY_DEFAULTS, reallocationCandidates, settleOrEscalate, thresholdsFromPolicy, undecidedAmount
 } from "@/domain/engines";
 import { AGENTS, type Actor, type AgentKey, type AgentPolicy, type AgentRun, type ClaimLine, type Id, type Promotion, type TradeActivity, type World } from "@/domain/types";
 import { formatAed } from "@/lib/format";
@@ -105,6 +105,14 @@ const toFils = (x: number) => Math.round(x * 100) / 100;
 const SETTLER_ACCEPT_NOTE = "Cleared for posting straight through by the Straight-Through Settler.";
 
 /** A line already with the Claims Analyst: an escalation on record that nobody undid. */
+/**
+ * A person undid an agent's clearing of this line (reopen_line, D98): the line is the Claims Analyst's now, and no
+ * agent clears it again (a later Run now, Run all or catch-up leaves it undecided).
+ */
+function reopenedByPerson(w: Pick<World, "agentRuns">, lineId: Id): boolean {
+  return w.agentRuns.some((x) => x.undoneAt !== null && x.undo?.kind === "reopen_line" && x.recordsTouched.some((t) => t.kind === "claimLine" && t.id === lineId));
+}
+
 function escalatedAlready(w: Pick<World, "agentRuns">, lineId: Id): boolean {
   return w.agentRuns.some((x) => x.undoneAt === null && x.outcome === "escalated" && (x.agent === "straight_through_settler" || x.agent === "exception_worker") && x.recordsTouched.some((t) => t.kind === "claimLine" && t.id === lineId));
 }
@@ -152,7 +160,12 @@ async function settlerLineSweep(r: Run): Promise<void> {
   for (const id of lineIds) {
     const line = r.w.claimLines.find((l) => l.id === id);
     if (line === undefined || !liveClaim(r.w, line) || undecidedAmount(line) <= 0) continue;
-    const d = settleOrEscalate({ match: matchClaimLine(r.w, id), anomalies: lineAnomalies(r.w, id), undecidedAmount: undecidedAmount(line), policy });
+    if (reopenedByPerson(r.w, id)) {
+      bump(r, "reopened");
+      continue;
+    }
+    // Every anomaly on the new spine blocks it (already claimed through execution, above the amount incl. tax, over the statement).
+    const d = settleOrEscalate({ match: matchClaimLine(r.w, id), anomalies: deductionLineAnomalies(r.w, id), undecidedAmount: undecidedAmount(line), policy });
     if (d.action === "settle") {
       const cleared = await clearLine(r, id, d.amount);
       const { run, isNew } = await log(r, { agent: "straight_through_settler", decision: d, claimId: line.claimId, cleared, handedOffBy: null });
@@ -242,6 +255,10 @@ async function exceptionSweep(r: Run): Promise<void> {
   for (const id of queue) {
     const line = r.w.claimLines.find((l) => l.id === id);
     if (line === undefined || undecidedAmount(line) <= 0) continue;
+    if (reopenedByPerson(r.w, id)) {
+      bump(r, "reopened");
+      continue;
+    }
     const d = exceptionRecheck(r.w, id, policy);
     if (d.outcome === "escalated") {
       if (escalatedAlready(r.w, id)) {
@@ -612,7 +629,7 @@ function summarise(r: Run): string {
   if (n.proofOverdue) did.push(`moved ${plural(n.proofOverdue, "activity", "activities")} to Proof overdue`);
   if (n.escalated) did.push(`escalated ${n.escalated}`);
   const checked = `Checked ${plural(r.checked, one, many)}`;
-  const already = n.alreadyEscalated ? `; ${plural(n.alreadyEscalated, "is", "are")} already with the Claims Analyst` : "";
+  const already = `${n.alreadyEscalated ? `; ${plural(n.alreadyEscalated, "is", "are")} already with the Claims Analyst` : ""}${n.reopened ? `; ${plural(n.reopened, "was", "were")} reopened by a person and stay${n.reopened === 1 ? "s" : ""} with them` : ""}`;
   if (did.length === 0) return `${checked}${already}. Nothing new to log.`;
   return `${checked}: ${did.join(", ")}${already}. ${plural(r.logged.length, "run", "runs")} logged.`;
 }

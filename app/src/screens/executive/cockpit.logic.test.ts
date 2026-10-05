@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { caughtBeforePayment, claimCycle, evidenceCoverage, exceptionQueue, overClaimsByPartner, pooledReturns, reviewablePromotionIds, reviewedBeforeNext, upliftReview } from "@/domain/engines";
+import { caughtBeforePayment, claimCycleFromDecisions, evidenceCoverage, exceptionQueue, overClaimsByPartner, pooledReturns, reviewablePromotionIds, reviewedBeforeNext, upliftReview } from "@/domain/engines";
 import { formatAed, formatPct } from "@/lib/format";
 import { memoryStore } from "@/lib/storage";
 import { DAY_MS, toDubaiIso } from "@/lib/time";
@@ -17,7 +17,8 @@ describe("cockpitView", () => {
   it("shows the four pilot metrics exactly as the 2C engines compute them", () => {
     const [cycle, evidence, caught, reviewed] = v.instruments;
     expect(v.instruments.map((i) => i.key)).toEqual(["cycle", "evidence", "caught", "reviewed"]);
-    expect(cycle.value).toBe(`${claimCycle(w).averageDays?.toFixed(1)} days`);
+    expect(cycle.value).toBe(`${claimCycleFromDecisions(w).averageDays?.toFixed(1)} days`);
+    expect(cycle.value).toBe("4.2 days");
     expect(evidence.value).toBe(formatPct(evidenceCoverage(w).share, 1));
     expect(caught.value).toBe(formatAed(caughtBeforePayment(w).caught, { compact: true }));
     const share = reviewedBeforeNext(w, NOW).share;

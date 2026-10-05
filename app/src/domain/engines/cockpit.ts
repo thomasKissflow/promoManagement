@@ -217,5 +217,5 @@ export interface PilotMetrics {
 
 export function pilotMetrics(w: CockpitWorld, asOf: string): PilotMetrics {
   const caught = caughtBeforePayment(w);
-  return { claimCycleDays: claimCycle(w).averageDays, evidenceCoverage: evidenceCoverageInScope(w).share, caughtBeforePayment: caught.caught, reviewedBeforeNext: reviewedBeforeNext(w, asOf).share, recovered: caught.recovered };
+  return { claimCycleDays: claimCycleFromDecisions(w).averageDays, evidenceCoverage: evidenceCoverageInScope(w).share, caughtBeforePayment: caught.caught, reviewedBeforeNext: reviewedBeforeNext(w, asOf).share, recovered: caught.recovered };
 }

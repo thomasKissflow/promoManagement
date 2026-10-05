@@ -107,6 +107,32 @@ describe("Straight-Through Settler (Rules): clears lines for posting, never sett
     await svc.agents.undo(run.id, { byPersonId: "ps-mariam" });
     expect(line(svc)).toMatchObject({ acceptedAmount: 0, match: { decidedBy: null, decidedAt: null } });
     expect(svc.debugWorld().agentRuns.find((x) => x.id === run.id)?.undoneAt).not.toBeNull();
+    // Undo sticks: the next Settler run (Run now, Run all, catch-up) leaves the reopened line with the analyst.
+    const again = await runAgent("straight_through_settler", svc, clock);
+    expect(again.logged).toEqual([]);
+    expect(again.summary).toMatch(/1 was reopened by a person and stays with them/);
+    expect([line(svc)?.acceptedAmount, settledOn(svc)]).toEqual([0, []]);
+    intact(svc);
+  });
+  it("undo of a seeded overnight clearing sticks too: AR-SET-DF-CLM-0615 undone, the next run clears nothing (ui-1)", async () => {
+    const { svc, clock } = make();
+    const seeded = svc.debugWorld().agentRuns.find((x) => x.id === "AR-SET-DF-CLM-0615");
+    expect(seeded?.undo?.kind).toBe("reopen_line");
+    await svc.agents.undo("AR-SET-DF-CLM-0615", { byPersonId: "ps-mariam" });
+    expect(line(svc)?.acceptedAmount).toBe(0);
+    const r = await runAgent("straight_through_settler", svc, clock);
+    expect(r.logged.filter((x) => x.recordsTouched.some((t) => t.id === LINE))).toEqual([]);
+    expect(line(svc)?.acceptedAmount).toBe(0);
+    intact(svc);
+  });
+  it("escalates a line already claimed through execution (logic-03): the spine anomalies block the line sweep", async () => {
+    const { svc, clock } = make({ world: unsettled });
+    // Reopen DF-CLM-0612-L1 is not needed: DF-CLM-0615-L1 is the undecided clean line; its activity gets an execution claim on another line.
+    await svc.tradeActivities.submitProof("PRM-2026-0147", { byPersonId: "ps-omar", lines: [{ lineId: "PRM-2026-0147-L2", claimAmountGross: 7_000, customerInvoiceNo: "INV-OTHER-2" }] });
+    const r = await runAgent("straight_through_settler", svc, clock);
+    expect(r.logged.map((x) => [x.outcome, x.recordsTouched[0]?.id])).toEqual([["escalated", LINE]]);
+    expect(r.logged[0].note).toMatch(/already claimed through execution/);
+    expect(line(svc)?.acceptedAmount).toBe(0);
     intact(svc);
   });
   it("escalates above its value limit and settles nothing", async () => {
@@ -152,6 +178,8 @@ describe("Exception Queue Worker (Rules + AI explanation): resolves, then hands 
     if (l !== undefined) l.claimedAmount = 41_820;
     const c = w.claims.find((x) => x.id === "DF-CLM-0615");
     if (c !== undefined) c.documentTotal = 41_820;
+    // The statement says the same (else Σ matched would exceed it: over_claim_on_deduction blocks the Settler).
+    if (c?.deduction !== undefined) c.deduction.statementAmount = 41_820;
   };
   it("resolves a line 2.5% over within the widened tolerance, and the Settler clears it for posting", async () => {
     const { svc, clock } = make({ world: overBy2_5 });

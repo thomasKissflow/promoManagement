@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { World } from "@/domain/types";
 import { buildSeedWorld } from "@/seed/world";
-import { caughtBeforePayment, claimCycle, evidenceCoverage, exceptionQueue, overClaimsByPartner, pilotMetrics, PILOT_TARGETS, reviewedBeforeNext, valueAtRisk } from "./cockpit";
+import { caughtBeforePayment, claimCycle, claimCycleFromDecisions, evidenceCoverage, exceptionQueue, overClaimsByPartner, pilotMetrics, PILOT_TARGETS, reviewedBeforeNext, valueAtRisk } from "./cockpit";
 import { matchClaimLine } from "./matching";
 
 const NOW = "2026-09-24T09:00:00+04:00";
@@ -14,6 +14,18 @@ describe("pilot metrics on the design-instant seed", () => {
     expect(c.openClaimIds).toEqual(["DN-PG-2291"]);
     expect(c.claims.find((x) => x.claimId === "DN-PG-2187")?.days).toBe(14.04);
     expect(c.claims.find((x) => x.claimId === "DF-CLM-0615")?.days).toBe(0.08);
+  });
+  it("the cockpit's claim cycle reads the line decisions of record (T3.2-09): 4.2 days on the seed, the same claims as the legacy cycle", () => {
+    const c = claimCycleFromDecisions(w);
+    expect([c.averageDays, c.openClaimIds]).toEqual([4.2, ["DN-PG-2291"]]);
+    expect(c.claims.map((x) => x.claimId).sort()).toEqual(claimCycle(w).claims.map((x) => x.claimId).sort());
+  });
+  it("a live clearing counts in the cockpit at once (no settlement is made since D98); the legacy cycle would leave the claim open", () => {
+    const live = buildSeedWorld();
+    for (const l of live.claimLines.filter((x) => x.claimId === "DN-PG-2291")) if (l.match !== undefined) l.match.decidedAt = "2026-09-24T12:00:00+04:00";
+    expect(claimCycleFromDecisions(live).openClaimIds).toEqual([]);
+    expect(claimCycle(live).openClaimIds).toEqual(["DN-PG-2291"]);
+    expect(pilotMetrics(live, NOW).claimCycleDays).toBe(claimCycleFromDecisions(live).averageDays);
   });
   it("spend with evidence: 96.93% of AED 1,431,050 claimed, AED 44,000 held by the gate", () => {
     expect(evidenceCoverage(w)).toEqual({ share: 0.9693, claimed: 1_431_050, proven: 1_387_050, held: 44_000 });

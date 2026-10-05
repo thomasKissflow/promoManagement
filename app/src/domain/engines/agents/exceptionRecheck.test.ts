@@ -86,10 +86,24 @@ describe("exceptionRecheck hands a resolved line to the Settler (BR9: one place 
     Object.assign(plan, { unitRate: 12.48, plannedSpend: 131_040 });
     const l3 = line(w, "DN-PG-2291-L3");
     l3.claimedAmount = 160_000;
+    // The statement carries the larger line too (else over_claim_on_deduction: Σ matched above the statement amount).
+    const dn = w.claims.find((c) => c.id === "DN-PG-2291");
+    if (dn?.deduction !== undefined) dn.deduction.statementAmount = 528_200;
     const d = recheck(w, l3.id);
     expect(d).toMatchObject({ outcome: "done", resolution: "widened_tolerance", reasons: ["AED 4,000 over is within the widened 3% tolerance."], anomalies: [], match: { confidence: 1 } });
     const s = settleOrEscalate({ match: d.match, anomalies: d.anomalies, undecidedAmount: undecidedAmount(l3), policy: settlerPolicy(w) });
     expect(s).toMatchObject({ action: "escalate", escalatedTo: "claims", reasons: ["AED 160,000 is above the AED 150,000 limit."] });
+  });
+  it("hands over the spine anomalies too: a line whose activity is already claimed through execution never reaches a clearing (logic-03)", () => {
+    const w = buildSeedWorld();
+    const l1 = line(w, "DF-CLM-0612-L1");
+    Object.assign(l1, { acceptedAmount: 0 });
+    const exec = w.promotionLines.find((l) => l.id === "PRM-2026-0147-L1");
+    if (exec?.tradeLine === undefined) throw new Error("seed");
+    exec.tradeLine.claim = { ...exec.tradeLine.claim, claimAmountGross: 48_300, customerInvoiceNo: "DF-0612-1" };
+    const d = recheck(w, l1.id);
+    expect(d.anomalies.map((a) => a.kind)).toContain("already_claimed_execution");
+    expect(settleOrEscalate({ match: d.match, anomalies: d.anomalies, undecidedAmount: undecidedAmount(l1), policy: settlerPolicy(w) }).action).toBe("escalate");
   });
   it("hands over the anomalies that still block an escalated line", () => {
     const w = buildSeedWorld();

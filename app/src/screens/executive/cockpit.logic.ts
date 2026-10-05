@@ -1,7 +1,7 @@
 // The Executive cockpit's view model (Act 1). Every figure is computed by the 2C engines from records at render
 // time; nothing here reads a stored metric. Stored agent runs are shown as records.
 import {
-  caughtBeforePayment, claimCycle, envelopePosition, evidenceCoverage, exceptionQueue, overClaimsByPartner, PILOT_TARGETS, previewAmount, reviewablePromotionIds,
+  caughtBeforePayment, claimCycleFromDecisions, envelopePosition, evidenceCoverage, exceptionQueue, overClaimsByPartner, PILOT_TARGETS, previewAmount, reviewablePromotionIds,
   reviewedBeforeNext, type CockpitWorld, type ExceptionItem
 } from "@/domain/engines";
 import type { EnvelopeTone, Id, World } from "@/domain/types";
@@ -61,7 +61,8 @@ export function lastMonths(asOf: string, n: number): string[] {
 }
 
 function instruments(w: CockpitWorld, realAsOf: string, queueValue: number): InstrumentView[] {
-  const cycle = claimCycle(w);
+  // T3.2-09: the claim cycle reads the line decisions of record (Decided_At), as the Desk does; a live clearing counts at once.
+  const cycle = claimCycleFromDecisions(w);
   const coverage = evidenceCoverage(w);
   const caught = caughtBeforePayment(w);
   // Real time, never the presenter fast-forward (M9/D70): otherwise Act 9's jump into Ramadan would count its own

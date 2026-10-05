@@ -6,7 +6,7 @@ import type { Dispute, PostingSetFields, TradeActivity, World } from "@/domain/t
 import { buildSeedWorld } from "@/seed/world";
 import {
   acceptanceAtErp, caughtBeforePayment, claimCycleFromDecisions, claimTotals, concededStoreIds, deductionLineAnomalies, deductionLinkPatch, linkedClaimPatch, exceptionQueue, financeDecisionFor, financeRouting, fundPosition, lineClaimFrom,
-  matchClaimLine, matchDeduction, nextPostingRound, postedRoundFigures, postingSetFrom, previewRound, settleOrEscalate, settlerMayCompleteFinanceReview, undecidedAmount, type FinanceLineFacts
+  matchClaimLine, matchDeduction, nextPostingRound, pilotMetrics, postedRoundFigures, postingSetFrom, previewRound, settleOrEscalate, settlerMayCompleteFinanceReview, undecidedAmount, type FinanceLineFacts
 } from "./index";
 
 const OVERNIGHT = ["DN-PG-2291", "DF-CLM-0612", "DF-CLM-0613", "SQ-DN-3307", "DF-CLM-0614", "DF-CLM-0615"];
@@ -132,6 +132,8 @@ describe("Thread 1 on the new spine · Summer Chill in the money half", () => {
     expect([dsp.reduce((a, d) => a + (d.outcome?.recovered ?? 0), 0), dsp.reduce((a, d) => a + (d.outcome?.accepted ?? 0), 0)]).toEqual([46_800, 12_000]);
     expect([caughtBeforePayment(buildSeedWorld()).caught, caughtBeforePayment(w).caught, caughtBeforePayment(w).recovered]).toEqual([19_600, 78_400, 54_800]);
     expect(claimCycleFromDecisions(w).openClaimIds).toEqual([]);
+    // The cockpit reads this cycle (fix-1): DN-PG-2291 decided in Act 3 joins the 11 claims of the seed.
+    expect([claimCycleFromDecisions(buildSeedWorld()).averageDays, claimCycleFromDecisions(w).claims.length, pilotMetrics(w, "2026-09-24T15:00:00+04:00").claimCycleDays]).toEqual([4.2, 12, claimCycleFromDecisions(w).averageDays]);
   });
   it("Act 3 (N11): posting approval parks and posts Round 2 attempt 2, gross 421,400: credit note, fund draw 216,720, distributor share 160,533.34, margin 24,080", () => {
     const w = afterAct3();
