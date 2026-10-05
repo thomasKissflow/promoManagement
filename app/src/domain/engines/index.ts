@@ -4,6 +4,11 @@
 export { undecidedAmount } from "./common";
 export * from "./envelope";
 export * from "./authority";
+export * from "./settings";
+export * from "./routing";
+export * from "./tax";
+export * from "./posting";
+export * from "./configChecks";
 export * from "./claimCalc";
 export * from "./mechanics";
 export * from "./anomalies";
