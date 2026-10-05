@@ -212,6 +212,11 @@ export interface ActivityFinance {
   /** Set at ACT.FIN_RET: R3 runs when co-funding ≠ 100, or 100 with no principal workspace; R4 when co-funding ≠ 100. */
   reapprovalR3Required: boolean;
   reapprovalR4Required: boolean;
+  /**
+   * The steps open together inside "Finance rework" (T3.3): Kissflow holds one current step per parallel arm, the
+   * re-approval arm moving FIN_RET → R1…R4. `stageCode` is the first of them. Empty or absent outside the block.
+   */
+  openArms?: ActivityStageCode[];
 }
 
 export interface ActivityDeductionLink {
@@ -328,6 +333,11 @@ export interface TradeActivityFields {
   agreementIssued: boolean;
   /** End date + proof.graceDays, set on entry to execution (Phase 3). */
   proofDueAt: IsoDateTime | null;
+  /** Proof_Overdue: the Deadline Shepherd moved the activity into ACT.EXEC_LATE (T3.3). The flag stays once set. */
+  proofOverdue?: boolean;
+  /** Review closed at ACT.REVIEW (T3.3): when and by whom (Reviewed_On; the scorecard's own date wins when it is final). */
+  reviewClosedAt?: IsoDateTime | null;
+  reviewClosedById?: Id | null;
   // Phase 3 and 4
   finance: ActivityFinance;
   deduction: ActivityDeductionLink;

@@ -235,8 +235,18 @@ const uniq = (xs: readonly Id[]): Id[] => [...new Set(xs)];
  * account's own people), only those people.
  */
 export function stageAssignees(p: TradeActivity, w: Pick<World, "people">): StageAssignees {
+  // Inside "Finance rework" every open arm has its own holders (T3.3): the item is with all of them at once.
+  const arms = p.tradeActivity.finance.openArms ?? [];
+  if (arms.length > 1) {
+    const each = arms.map((code) => stageAssigneesAt(p, code, w));
+    return { personIds: uniq(each.flatMap((x) => x.personIds)), roles: [...new Set(each.flatMap((x) => x.roles))], label: each.map((x) => x.label).join(" and ") };
+  }
+  return stageAssigneesAt(p, p.tradeActivity.stageCode, w);
+}
+
+/** Who holds one step of the activity (an arm of the finance rework, or the current step). */
+export function stageAssigneesAt(p: TradeActivity, code: ActivityStageCode, w: Pick<World, "people">): StageAssignees {
   const ta = p.tradeActivity;
-  const code = ta.stageCode;
   const ofRole = (role: RoleKey, orgId?: Id) => w.people.filter((x) => x.role === role && (x.status ?? "active") === "active" && (orgId === undefined || x.orgId === orgId)).map((x) => x.id);
   const l1 = ta.levels[0]?.approverIds ?? [];
   const lv = levelOfStage(code);
@@ -279,6 +289,10 @@ export function stageAssignees(p: TradeActivity, w: Pick<World, "people">): Stag
     case "ACT.R3":
     case "ACT.R4":
       return { personIds: ta.levels[Number(code.slice(-1)) - 1]?.approverIds ?? [], roles: [], label: `Level ${code.slice(-1)} of record` };
+    case "ACT.P_DISPUTE_L3":
+      return { personIds: ta.acceptance?.disputeApproverIds ?? [], roles: [], label: "Dispute approver (level 3)" };
+    case "ACT.P_DISPUTE_EXTRA":
+      return { personIds: ta.acceptance?.disputeExtraApproverIds ?? [], roles: [], label: "Dispute extra approver (level 4)" };
     case "ACT.CXL_FIN":
       return { personIds: ofRole("executive"), roles: ["executive"], label: "Finance controller" };
     case "ACT.CXL_L3":
@@ -309,6 +323,8 @@ export interface NoticeContext {
   days?: number | null;
   /** The activity's amount in words ("AED 610,000"): formatting lives outside the domain. */
   amountText?: string | null;
+  /** Who holds the step a principal dispute was routed to (route_owner recipients, D59). */
+  routeOwnerIds?: readonly Id[] | null;
 }
 
 export type NoticeWorld = Pick<World, "people" | "retailPartners" | "principals" | "notificationRules" | "stageMap" | "policySettings">;
@@ -343,6 +359,8 @@ export function noticeRecipients(r: NotificationRecipient, p: TradeActivity, w: 
     }
     case "admin":
       return w.people.filter((x) => x.role === "admin").map((x) => person(x.id));
+    case "route_owner":
+      return (ctx.routeOwnerIds ?? []).map(person);
     case "role_queue":
       return w.people.filter((x) => x.role === r.role).map((x) => person(x.id));
     default:

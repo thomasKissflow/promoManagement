@@ -4,7 +4,7 @@
 // approval and posting on approval are idempotent by key; a send-back reverses the parked set first; a reversed set is
 // never posted. Every ERP number is simulated. Claim packs and the money trail sum posted rounds only. Pure.
 import type {
-  ClaimLine, Id, IsoDateTime, ParkStatus, PostingLine, PostingSetFields, Promotion, PromotionLine, Settlement, TradeActivity, World
+  Claim, ClaimLine, Id, IsoDateTime, ParkStatus, PostingLine, PostingSetFields, Promotion, PromotionLine, Settlement, TradeActivity, World
 } from "@/domain/types";
 import { ACTIVITY_STAGE_CODES } from "@/domain/types";
 import { POLICY_DEFAULTS } from "./agents/policy";
@@ -264,4 +264,55 @@ export function postedRoundFigures(w: PostedWorld, claimPackId: Id, minEvidenceC
     postingSetIds: sets.map((s) => s.id),
     rounds: sets.map((s) => ({ postingSetId: s.id, activityId: s.postingSet.activityId, round: s.postingSet.round, gross: s.postingSet.totalGross, preRebase: s.postingSet.preRebase }))
   };
+}
+
+// ── The next round's lines (T3.3) ─────────────────────────────────────────────────────────────────────────────────
+
+export type RoundWorld = Pick<World, "claims" | "claimLines" | "settlements" | "promotionLines">;
+
+/** A deduction feeds an activity's rounds once its link is applied (D63); a legacy claim through its promotion. A void claim never. */
+export function claimFeedsActivity(c: Pick<Claim, "status" | "promotionId" | "deduction">, activityId: Id): boolean {
+  if (c.status === "void") return false;
+  return c.deduction === undefined ? c.promotionId === activityId : c.deduction.linkedActivityIds.includes(activityId);
+}
+
+/** A settlement that settles money: not reversed, and not a posting set reversed before posting (D67, whatever its legacy projection reads, D74). */
+export const settlesMoney = (s: Pick<Settlement, "status" | "postingSet">): boolean => s.status !== "reversed" && s.postingSet?.parkStatus !== "reversed";
+
+/** What is already settled on a line (a claim line, or an activity line for an execution round). */
+export function settledOnLine(settlements: readonly Settlement[], lineId: Id): number {
+  return round(sum(settlements.filter(settlesMoney).flatMap((s) => s.allocations).filter((a) => a.lineId === lineId).map((a) => a.amount)), 2);
+}
+
+export interface OpenRound {
+  /** The deduction the round's settlement row names: the one whose link moved the activity, else the first with money; null for an execution round. */
+  claimId: Id | null;
+  source: "deduction" | "execution";
+  lines: RoundLine[];
+  gross: number;
+}
+
+/**
+ * The lines the next posting round settles (D54, D63): on a deduction-claimed activity, the accepted and not yet settled
+ * amount of every line of the deductions linked to it (a duplicate or disputed amount is never accepted, so it never
+ * posts); on an activity claimed through execution, each activity line's claimed gross not yet settled. Pure.
+ */
+export function openRoundLines(w: RoundWorld, activity: TradeActivity): OpenRound {
+  const ta = activity.tradeActivity;
+  const claims = w.claims.filter((c) => claimFeedsActivity(c, activity.id));
+  if (ta.deduction.claimSource === "deduction" || claims.length > 0) {
+    const lines: Array<RoundLine & { claimId: Id }> = [];
+    for (const c of claims)
+      for (const l of w.claimLines.filter((x) => x.claimId === c.id).sort((a, b) => a.lineNo - b.lineNo)) {
+        const open = round(l.acceptedAmount - settledOnLine(w.settlements, l.id), 2);
+        if (open > 0) lines.push({ lineId: l.id, gross: open, activityLineIds: l.promotionLineIds, claimId: c.id });
+      }
+    const primary = lines.some((l) => l.claimId === ta.deduction.deductionId) ? ta.deduction.deductionId : (lines[0]?.claimId ?? ta.deduction.deductionId ?? null);
+    return { claimId: primary, source: "deduction", lines: lines.map(({ claimId: _c, ...l }) => l), gross: round(sum(lines.map((l) => l.gross)), 2) };
+  }
+  const lines: RoundLine[] = w.promotionLines
+    .filter((l) => l.promotionId === activity.id && (l.tradeLine?.claim.claimAmountGross ?? 0) > 0)
+    .map((l) => ({ lineId: l.id, gross: round((l.tradeLine?.claim.claimAmountGross ?? 0) - settledOnLine(w.settlements, l.id), 2), activityLineIds: [l.id] }))
+    .filter((l) => l.gross > 0);
+  return { claimId: null, source: "execution", lines, gross: round(sum(lines.map((l) => l.gross)), 2) };
 }

@@ -62,6 +62,20 @@ export interface DeductionFields {
   proposedActivityId: Id | null;
   /** Decided before the rebase (D64): the UI labels its finance history "pre-rebase". */
   preRebase: boolean;
+  /**
+   * Link_Status (T3.3, D30): "proposed" by the Exception Queue Worker or recorded by an analyst who does not hold the
+   * activity's step (the M2 hand-off: the assignee's next action applies it), "applied" once the activity carries the
+   * deduction, "blocked" when the link was refused. Absent: never linked or proposed.
+   */
+  linkStatus?: "proposed" | "applied" | "blocked";
+  /** Who recorded the link or the M2 request (Linked_By_Name), and the note on it (Match_Note). */
+  linkedById?: Id | null;
+  matchNote?: string | null;
+  /** The M2 hand-off (D30): an analyst recorded the link but does not hold the activity's step; its assignee applies it. */
+  pendingLink?: { activityId: Id; requestedById: Id; requestedAt: IsoDateTime } | null;
+  /** Close_Note and Closed_At (DED.CLOSE, or Matching → Completed when nothing remains). */
+  closeNote?: string | null;
+  closedAt?: IsoDateTime | null;
 }
 
 /** The match fields on a deduction line (PG Claim Line additions, T3.1-05). Invoice no. is the retailer's line reference. */

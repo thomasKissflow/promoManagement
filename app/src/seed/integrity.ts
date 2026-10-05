@@ -29,7 +29,8 @@ function dateErrors<K extends string>(w: Record<K, unknown>, keys: readonly K[],
 
 function moneyErrors(w: World, errors: string[]): void {
   const settled = new Map<string, number>();
-  for (const st of w.settlements) if (st.status !== "reversed") for (const a of st.allocations) settled.set(a.lineId, (settled.get(a.lineId) ?? 0) + a.amount);
+  // A posting set reversed before posting (D54, D67) settles nothing, whatever its legacy projection still reads (D74).
+  for (const st of w.settlements) if (st.status !== "reversed" && st.postingSet?.parkStatus !== "reversed") for (const a of st.allocations) settled.set(a.lineId, (settled.get(a.lineId) ?? 0) + a.amount);
   const openDisputed = new Map<string, number>();
   for (const d of w.disputes) if (d.claimLineId !== null && OPEN_DISPUTE.has(d.status)) openDisputed.set(d.claimLineId, (openDisputed.get(d.claimLineId) ?? 0) + d.amount);
 
@@ -45,7 +46,15 @@ function moneyErrors(w: World, errors: string[]): void {
   const settlementAmount = new Map(w.settlements.map((st) => [st.id, st.amount]));
   for (const st of w.settlements) {
     if (fils(st.amount) !== fils(sum(st.allocations.map((a) => a.amount)))) errors.push(`settlement ${st.id} does not equal the sum of its allocations`);
-    for (const a of st.allocations) if (lineClaim.has(a.lineId) && lineClaim.get(a.lineId) !== st.claimId) errors.push(`settlement ${st.id} allocates to ${a.lineId}, which is not on ${st.claimId}`);
+    // A posting round (D54, D63) may settle lines of every deduction linked to its activity; a legacy settlement one claim's.
+    const ps = st.postingSet;
+    const onActivity = (claimId: string | undefined) => {
+      const c = claimId === undefined ? undefined : w.claims.find((x) => x.id === claimId);
+      return c !== undefined && ps !== undefined && (c.deduction === undefined ? c.promotionId === ps.activityId : c.deduction.linkedActivityIds.includes(ps.activityId));
+    };
+    for (const a of st.allocations)
+      if (lineClaim.has(a.lineId) && lineClaim.get(a.lineId) !== st.claimId && !(ps !== undefined && onActivity(lineClaim.get(a.lineId))))
+        errors.push(`settlement ${st.id} allocates to ${a.lineId}, which is not on ${st.claimId}`);
   }
   for (const cn of w.creditNotes) {
     const amount = settlementAmount.get(cn.settlementId);
@@ -173,7 +182,9 @@ export function integrityErrors(w: World): string[] {
   });
   w.settlements.forEach((x) => {
     const l = `settlement ${x.id}`;
-    fk(l, "claims", x.claimId), fks(l, "claimLines", x.allocations.map((a) => a.lineId)), actor(l, x.approvedBy), fk(l, "creditNotes", x.creditNoteId);
+    // A round claimed through execution only (no deduction, T3.3) settles activity lines; a deduction round its claim lines.
+    fk(l, "claims", x.claimId), fks(l, x.claimId === null ? "promotionLines" : "claimLines", x.allocations.map((a) => a.lineId)), actor(l, x.approvedBy), fk(l, "creditNotes", x.creditNoteId);
+    if (x.claimId === null && x.postingSet === undefined) errors.push(`${l} has neither a claim nor a posting set`);
     // PG Posting Set (rebase Phase 3): its activity and lines, the credit note equal to the round, conservation of the base.
     // Only its own consistency: legacy settlement writes do not maintain it yet (the seed tests tie it to the allocations).
     const ps = x.postingSet;

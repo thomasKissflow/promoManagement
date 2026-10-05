@@ -129,7 +129,8 @@ export interface DisputeRouting {
 
 export interface Settlement {
   id: Id;
-  claimId: Id;
+  /** The deduction the round settles; null for a round claimed through execution only (no deduction, T3.3). */
+  claimId: Id | null;
   allocations: Array<{ lineId: Id; amount: Aed }>;
   amount: Aed;
   approvedBy: Actor;

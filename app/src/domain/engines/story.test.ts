@@ -28,7 +28,7 @@ const agentPolicy = (w: World, agent: string) => {
 function beforeOvernight(): World {
   const w = buildSeedWorld();
   for (const l of w.claimLines.filter((x) => OVERNIGHT.includes(x.claimId))) Object.assign(l, { acceptedAmount: 0, disputedAmount: 0, recoveredAmount: 0, writtenOffAmount: 0 });
-  w.settlements = w.settlements.filter((s) => !OVERNIGHT.includes(s.claimId));
+  w.settlements = w.settlements.filter((s) => s.claimId === null || !OVERNIGHT.includes(s.claimId));
   return w;
 }
 

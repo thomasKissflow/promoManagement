@@ -19,7 +19,7 @@ export interface SettlementRow {
   posting: ErpPosting;
   partnerId: Id;
   partnerName: string;
-  claimId: Id;
+  claimId: Id | null;
   approvedByName: string;
   byAgent: boolean;
 }

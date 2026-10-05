@@ -47,7 +47,7 @@ export const settlements: Settlement[] = SETTLEMENT_ROWS.map(([id, claimId, line
 export const creditNotes: CreditNote[] = settlements.map((s) => ({
   id: s.creditNoteId,
   settlementId: s.id,
-  partnerId: partnerOf(s.claimId),
+  partnerId: partnerOf(s.claimId as string),
   amount: s.amount,
   issuedAt: addDays(s.approvedAt, 1 / 24),
   language: "en+ar",

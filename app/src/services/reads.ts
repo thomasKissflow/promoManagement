@@ -132,7 +132,7 @@ export function settlementReads(s: WorldReader): Pick<SettlementsApi, "list" | "
   return {
     list: (f = {}) => {
       const claimIds = f.partnerId === undefined ? null : new Set(w().claims.filter((c) => c.partnerId === f.partnerId).map((c) => c.id));
-      return copy(w().settlements.filter((x) => eq(x.claimId, f.claimId) && (claimIds === null || claimIds.has(x.claimId))));
+      return copy(w().settlements.filter((x) => eq(x.claimId, f.claimId) && (claimIds === null || (x.claimId !== null && claimIds.has(x.claimId)))));
     },
     creditNotes: (f = {}) => copy(w().creditNotes.filter((c) => eq(c.partnerId, f.partnerId) && eq(c.settlementId, f.settlementId)))
   };

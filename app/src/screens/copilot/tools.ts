@@ -147,7 +147,7 @@ export function scopeWorld<W extends CopilotSlice>(w: W, scope: SummaryScope): W
     promotionLines: w.promotionLines.filter((l) => promoIds.has(l.promotionId)),
     claims,
     claimLines: w.claimLines.filter((l) => claimIds.has(l.claimId)),
-    settlements: w.settlements.filter((s) => claimIds.has(s.claimId)),
+    settlements: w.settlements.filter((s) => s.claimId !== null && claimIds.has(s.claimId)),
     disputes: w.disputes.filter((d) => (d.claimId !== null && claimIds.has(d.claimId)) || (scope.principalId !== undefined && d.principalId === scope.principalId && d.claimLineId === null)),
     supportEnvelopes: scope.principalId === undefined ? [] : w.supportEnvelopes.filter((e) => e.principalId === scope.principalId),
     retailPartners: scope.partnerId === undefined ? w.retailPartners : w.retailPartners.filter((p) => p.id === scope.partnerId),

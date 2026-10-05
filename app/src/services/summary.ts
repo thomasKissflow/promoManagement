@@ -56,7 +56,7 @@ export function summarize(w: World, nowIso: string, scope: SummaryScope = {}): W
     exceptions: [...latestMatchByLine(w.matchResults).values()].filter((m) => m.agentDecision === "escalated" && awaitingIds.has(m.claimLineId)).length,
     openDisputes: openDisputes.length,
     disputesPastSla: openDisputes.filter((d) => Date.parse(d.slaDueAt) < now).length,
-    settlementsQueuedForErp: w.settlements.filter((s) => claimIds.has(s.claimId) && s.status === "approved" && s.erpPosting === "queued").length,
+    settlementsQueuedForErp: w.settlements.filter((s) => s.claimId !== null && claimIds.has(s.claimId) && s.status === "approved" && s.erpPosting === "queued").length,
     claimPacksDraft: w.claimPacks.filter((p) => okParty(p.principalId, null) && !scope.partnerId && p.status === "draft").length,
     claimPacksAwaitingPrincipal: w.claimPacks.filter((p) => okParty(p.principalId, null) && !scope.partnerId && p.status === "submitted").length,
     termsAwaitingPartner: w.tradeTerms.filter((t) => promoIds.has(t.promotionId) && t.status === "sent").length,

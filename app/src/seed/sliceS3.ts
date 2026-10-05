@@ -106,7 +106,7 @@ function moveToFinance(w: World): void {
 function postingRounds(w: World): void {
   const byActivity = new Map<Id, Settlement[]>();
   for (const s of w.settlements) {
-    const activityId = find(w.claims, s.claimId, "claim").promotionId;
+    const activityId = s.claimId === null ? null : find(w.claims, s.claimId, "claim").promotionId;
     if (activityId === null) continue;
     byActivity.set(activityId, [...(byActivity.get(activityId) ?? []), s]);
   }

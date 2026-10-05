@@ -39,14 +39,23 @@ describe("seed world integrity", () => {
     expect(errorsAfter((w) => (find(w.claimLines, "DN-PG-2291-L4").acceptedAmount = Number.NaN))).toContain("claim line DN-PG-2291-L4 has a negative or missing accepted amount");
   });
   it("catches settlements beyond the accepted amount, but not reversed ones", () => {
+    // STL-2026-0318 is a posting set reversed before posting (S3, D67): as a legacy settlement (no posting set) it settles money.
     const overpay = (w: World) => {
       const st = find(w.settlements, "STL-2026-0318");
+      delete st.postingSet;
       st.allocations = [...st.allocations, { lineId: "DN-PG-2291-L1", amount: 99_400 }];
       st.amount += 99_400;
       find(w.creditNotes, st.creditNoteId).amount = st.amount;
     };
     expect(errorsAfter(overpay)).toEqual(["claim line DN-PG-2291-L1 is settled beyond its accepted amount"]);
     expect(errorsAfter((w) => (overpay(w), (find(w.settlements, "STL-2026-0318").status = "reversed")))).toEqual([]);
+    // A posting set reversed before posting settles nothing, whatever its legacy status still reads (D74, T3.3).
+    expect(errorsAfter((w) => {
+      const st = find(w.settlements, "STL-2026-0318");
+      st.allocations = [...st.allocations, { lineId: "DN-PG-2291-L1", amount: 99_400 }];
+      st.amount += 99_400;
+      find(w.creditNotes, st.creditNoteId).amount = st.amount;
+    })).toEqual([]);
   });
   it("catches a disputed amount that open disputes do not account for", () => {
     expect(errorsAfter((w) => (find(w.claimLines, "DN-PG-2263-L1").disputedAmount = 1_000))).toEqual(["claim line DN-PG-2263-L1 has a disputed amount that does not match its open disputes"]);
