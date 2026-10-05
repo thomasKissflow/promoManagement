@@ -18,7 +18,8 @@
 //   • PG Trade Activity (the PUBLISHED graph): untouched. T3.1-02 audits every finance and proof step's permissions
 //     against what Phase 3 writes; the audit found nothing missing, so TA_PERMISSION_ADDITIONS is empty and the graph is
 //     not republished (additive-only proven by --check against the T2.5 IR).
-//   • grants: exactly the D66 additions (no Delete grant anywhere).
+//   • grants: exactly the D66 additions, no level above Editable (an Editable dataform grant is the engine's Member
+//     [Delete] contract, like every existing Editable dataform grant: D68).
 // What the engine cannot author on the deduction graph (the Claimers field assignee, Reject / Withdraw hidden, send-back
 // targets, function categories) is derived from the IR steps by extOfDeduction() and applied with tooling/kf/
 // workflow-ext.mjs (applyExt). Generic content only.
@@ -335,10 +336,11 @@ export function patchSpec(ir) {
   const claim = ir.forms.find((f) => f.name === CLAIM);
   const wf = { steps: deductionSteps(), gotos: [] };
   if (J(claim.workflow) !== J(wf)) { claim.workflow = wf; changes.push(`${CLAIM} workflow → ${wf.steps.length} steps (deduction graph, D53)`); }
-  const desc = "Customer deduction (display name PG Deduction; id kept): intake by channel, matching to activity lines, classification, close of the remainder with a dispute; sales-unit claiming and write-off exist for Phase 4. Stage codes ↔ steps: runs/promotion-governance/PHASE3-FLOWS.md.";
+  // model descriptions stay under 250 characters (Kissflow answers a longer Description with a bare 413)
+  const desc = "Customer deduction (display name PG Deduction; id kept): intake by channel, matching to activity lines, classification, close of the remainder with a dispute; sales-unit claiming and write-off exist for Phase 4. Contract: PHASE3-FLOWS.md.";
   if (claim.description !== desc) { claim.description = desc; changes.push(`${CLAIM} description`); }
   const stl = ir.forms.find((f) => f.name === SETTLEMENT);
-  const sdesc = "Posting set (display name PG Posting Set; id kept): one per settled activity round (or rebate settlement, Phase 5), with park and post status, totals and the idempotency key; documents in PG Posting Line. Simulated ERP. The credit-note sequence is kept.";
+  const sdesc = "Posting set (display name PG Posting Set; id kept): one per settled activity round (rebate settlements in Phase 5), park and post status, totals, idempotency key; documents in PG Posting Line. Simulated ERP.";
   if (stl.description !== sdesc) { stl.description = sdesc; changes.push(`${SETTLEMENT} description`); }
   // grants
   for (const g of GRANT_CHANGES) {
@@ -489,7 +491,7 @@ export function renderDoc(ir) {
   L.push(`| ${POSTING_LINE} | ${POSTING_LINE} | \`${POSTING_LINE_ID}\` | Dataform | **new** |`);
   L.push(`| ${DISPUTE} | ${DISPUTE} | \`${slugId(DISPUTE)}\` | Board (Case) | fields appended; statuses unchanged |`);
   L.push(`| ${T21.FLOW} | PG Trade Activity | \`${T21.FLOW_ID}\` | Process | **none** (the published graph is not republished; see the permission audit) |`, "");
-  L.push("- IR names stay the keys (references, grants, the seed map and the app's `kf:blueprint` find flows by them). Only the Kissflow display name changes, on the model and the flow shell.");
+  L.push("- IR names stay the keys (references, grants, the seed map and the app's `kf:blueprint` find flows by them). Only the model's display name changes; the flow shell keeps the IR name, as T2.5 left PG Promotion's shell (D72).");
   L.push("- The app registers PG Posting Line in `app/src/services/kissflow/flows.ts` (T3.3-01) and maps `PG Claim` → deductions, `PG Settlement` → posting sets.", "");
   L.push("## PG Deduction: steps (graph order) ↔ stage codes", "");
   L.push("Native step names are neutral and frozen and equal `nativeStepName` in the app's PG Stage Map DED rows (`app/src/seed/stageMap.ts`). Services map the current step to its stage code by name. **DED.CLASSIFY is computed, not a step** (Classification is written at Matching and may be corrected at Close).", "");
@@ -536,7 +538,7 @@ export function renderDoc(ir) {
   L.push("## Grants (D66)", "");
   for (const g of GRANT_CHANGES) L.push(`- ${g.role} → ${g.model}: ReadOnly → **${g.level}**. ${g.why}.`);
   for (const g of GRANT_ADDS) L.push(`- ${g.role} → ${g.model}: **${g.level}** (new, scope ${g.scope}). ${g.why}.`);
-  L.push("- No Delete grant anywhere. External roles are filtered to their own principal / account by the UI (PRODUCTION.md risk).", "");
+  L.push("- No grant above Editable. An Editable **dataform** grant is the engine's member contract `Member [Delete]` (security.grant_semantics), exactly like every existing Editable dataform grant, so the four new Editable dataform grants carry the platform's row-delete permission; no service or script deletes (D68, Proposed: a Member grant without Delete is not probed for writes). Viewer grants carry nothing. External roles are filtered to their own principal / account by the UI (PRODUCTION.md risk).", "");
   L.push("## Retire procedure for the legacy claim items (D53; controller, T3.5)", "");
   L.push("1. The legacy claim steps show Reject (the legacy graph has no Button column, so Reject is the platform default: shown). The dry run reads the live draft and confirms no Reject is Hidden there; if one is, the runner stops (enable it, publish, then retire).");
   L.push("2. `npm run kf:rebase -- retire-claims --apply` (app) rejects every **open** legacy claim item with \"[RETIRED] rebase phase 3\". Completed legacy items cannot be rejected: they stay Completed and are left out on read when a deduction with the same business id exists; their children (claim lines, match results, claim documents, disputes, settlements) alias to the deduction (the D50 pattern).");

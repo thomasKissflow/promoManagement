@@ -8456,7 +8456,7 @@
     {
       "name": "PG Claim",
       "flowType": "Process",
-      "description": "Customer deduction (display name PG Deduction; id kept): intake by channel, matching to activity lines, classification, close of the remainder with a dispute; sales-unit claiming and write-off exist for Phase 4. Stage codes \u2194 steps: runs/promotion-governance/PHASE3-FLOWS.md.",
+      "description": "Customer deduction (display name PG Deduction; id kept): intake by channel, matching to activity lines, classification, close of the remainder with a dispute; sales-unit claiming and write-off exist for Phase 4. Contract: PHASE3-FLOWS.md.",
       "from_entity": [
         "ent-deduction-claim"
       ],
@@ -9400,7 +9400,7 @@
     {
       "name": "PG Settlement",
       "flowType": "Form",
-      "description": "Posting set (display name PG Posting Set; id kept): one per settled activity round (or rebate settlement, Phase 5), with park and post status, totals and the idempotency key; documents in PG Posting Line. Simulated ERP. The credit-note sequence is kept.",
+      "description": "Posting set (display name PG Posting Set; id kept): one per settled activity round (rebate settlements in Phase 5), park and post status, totals, idempotency key; documents in PG Posting Line. Simulated ERP.",
       "from_entity": [
         "ent-settlement"
       ],
