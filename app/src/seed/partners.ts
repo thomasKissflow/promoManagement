@@ -2,9 +2,19 @@
 import type { PartnerFormat, RetailPartner, Store, StoreTier } from "@/domain/types";
 
 export const retailPartners: RetailPartner[] = [
-  { id: "rp-palmgate", name: "Palmgate Hypermarkets", group: "Palmgate Retail Group", format: "hypermarket", claimFormat: "pdf_deduction_note", tier: "strategic", contactId: "ps-faisal" },
-  { id: "rp-dunefresh", name: "Dunefresh Supermarkets", group: "Dunefresh Holdings", format: "supermarket", claimFormat: "excel_claim", tier: "key", contactId: "ps-ahmed" },
-  { id: "rp-souqline", name: "Souqline Cash & Carry", group: "Souqline Trading", format: "cash_and_carry", claimFormat: "scanned_image", tier: "standard", contactId: "ps-vikram" }
+  // Customer Account fields (§3.7): two key-account chains (one with a settlement account) and one traditional-trade account.
+  {
+    id: "rp-palmgate", name: "Palmgate Hypermarkets", group: "Palmgate Retail Group", format: "hypermarket", claimFormat: "pdf_deduction_note", tier: "strategic", contactId: "ps-faisal",
+    legalEntityId: "le-main", salesUnitId: "su-central", customerGroup: "modern_trade", outletClass: "hypermarket", chainCode: "CH-PALMGATE", settlementAccount: "STA-2001", originCountry: "AE", engagement: "portal"
+  },
+  {
+    id: "rp-dunefresh", name: "Dunefresh Supermarkets", group: "Dunefresh Holdings", format: "supermarket", claimFormat: "excel_claim", tier: "key", contactId: "ps-ahmed",
+    legalEntityId: "le-main", salesUnitId: "su-south", customerGroup: "modern_trade", outletClass: "supermarket", chainCode: "CH-DUNEFRESH", settlementAccount: null, originCountry: "AE", engagement: "portal"
+  },
+  {
+    id: "rp-souqline", name: "Souqline Cash & Carry", group: "Souqline Trading", format: "cash_and_carry", claimFormat: "scanned_image", tier: "standard", contactId: "ps-vikram",
+    legalEntityId: "le-main", salesUnitId: "su-north", customerGroup: "traditional_trade", outletClass: "wholesale", chainCode: null, settlementAccount: null, originCountry: "AE", engagement: "offline"
+  }
 ];
 
 type StoreRow = [slug: string, name: string, city: string, lat: number, lng: number, tier: StoreTier];

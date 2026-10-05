@@ -15,18 +15,29 @@ export const categories: Category[] = [
 ];
 
 export const principals: Principal[] = [
-  { id: "pr-halden", name: "Halden Beverages", market: "UAE", contactId: "ps-daniel", reportingExpectation: "Claim pack per promotion with store photo evidence" },
-  { id: "pr-orchardline", name: "Orchardline Snacks", market: "UAE", contactId: "ps-claire", reportingExpectation: "Monthly claim pack with sell-out uplift" },
-  { id: "pr-verdalia", name: "Verdalia Personal Care", market: "UAE", contactId: "ps-lina", reportingExpectation: "Claim pack per promotion" }
+  // Rebase defaults (§3.7): workspace on, tax applicable, post-approval checkpoint. Halden is the one Foreign principal,
+  // with a fund account, so the fund-draw posting rule has a case; the others are Local with no fund account.
+  {
+    id: "pr-halden", name: "Halden Beverages", market: "UAE", contactId: "ps-daniel", reportingExpectation: "Claim pack per promotion with store photo evidence",
+    originCountry: "GB", workspaceAccess: true, supplierAccount: "SUP-1001", fundAccount: "FND-1001", taxApplicable: true, checkpoint: "post_approval", claimPackCadence: "both"
+  },
+  {
+    id: "pr-orchardline", name: "Orchardline Snacks", market: "UAE", contactId: "ps-claire", reportingExpectation: "Monthly claim pack with sell-out uplift",
+    originCountry: "AE", workspaceAccess: true, supplierAccount: "SUP-1002", fundAccount: null, taxApplicable: true, checkpoint: "post_approval", claimPackCadence: "monthly"
+  },
+  {
+    id: "pr-verdalia", name: "Verdalia Personal Care", market: "UAE", contactId: "ps-lina", reportingExpectation: "Claim pack per promotion",
+    originCountry: "AE", workspaceAccess: true, supplierAccount: "SUP-1003", fundAccount: null, taxApplicable: true, checkpoint: "post_approval", claimPackCadence: "per_activity"
+  }
 ];
 
 export const brands: Brand[] = [
-  { id: "br-halden-chill", name: "Halden Chill", principalId: "pr-halden", categoryId: "cat-juices" },
-  { id: "br-halden-spring", name: "Halden Spring", principalId: "pr-halden", categoryId: "cat-water" },
-  { id: "br-orchard-crisps", name: "Orchardline Crisps", principalId: "pr-orchardline", categoryId: "cat-crisps" },
-  { id: "br-orchard-bars", name: "Orchardline Bars", principalId: "pr-orchardline", categoryId: "cat-bars" },
-  { id: "br-verdalia-botanics", name: "Verdalia Botanics", principalId: "pr-verdalia", categoryId: "cat-hair" },
-  { id: "br-verdalia-pure", name: "Verdalia Pure", principalId: "pr-verdalia", categoryId: "cat-body" }
+  { id: "br-halden-chill", name: "Halden Chill", principalId: "pr-halden", categoryId: "cat-juices", taxClass: "standard" },
+  { id: "br-halden-spring", name: "Halden Spring", principalId: "pr-halden", categoryId: "cat-water", taxClass: "standard" },
+  { id: "br-orchard-crisps", name: "Orchardline Crisps", principalId: "pr-orchardline", categoryId: "cat-crisps", taxClass: "standard" },
+  { id: "br-orchard-bars", name: "Orchardline Bars", principalId: "pr-orchardline", categoryId: "cat-bars", taxClass: "standard" },
+  { id: "br-verdalia-botanics", name: "Verdalia Botanics", principalId: "pr-verdalia", categoryId: "cat-hair", taxClass: "standard" },
+  { id: "br-verdalia-pure", name: "Verdalia Pure", principalId: "pr-verdalia", categoryId: "cat-body", taxClass: "standard" }
 ];
 
 type SkuRow = [id: string, code: string, name: string, brandId: string, categoryId: string, unitsPerCase: number, listPrice: number, unitCost: number];

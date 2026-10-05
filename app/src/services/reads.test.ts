@@ -22,7 +22,9 @@ describe("demo reads", () => {
     expect((await claimReads(store).lines({ claimId: "DN-PG-2291" })).map((l) => l.lineNo)).toEqual([1, 2, 3, 4, 5]);
     expect(await claimReads(store).matchResults({ claimId: "DN-PG-2291" })).toHaveLength(5);
     expect(await executionReads(store).visits({ merchandiserId: "ps-joel", on: "2026-09-24", status: ["scheduled"] })).toHaveLength(3);
-    expect((await mastersReads(store).people({ role: "approver" })).map((p) => p.name)).toEqual(["Tariq Al Mansoori", "Nadia Khoury"]);
+    expect((await mastersReads(store).people({ role: "approver" })).map((p) => p.name)).toEqual([
+      "Tariq Al Mansoori", "Nadia Khoury", "Farah Mansour", "Yousef Karim", "Meera Iyer", "Khalid Nasser", "Grace Mathew", "Salma Rashed", "Hamad Al Ketbi"
+    ]);
   });
 });
 

@@ -1,5 +1,7 @@
 // The cast (STORYLINE.md, D13) plus a few extra field reps, approvers and partner contacts.
-import type { Person, RoleKey } from "@/domain/types";
+// The rebase directory (design v2 §3.3) adds the distributor's level approvers below: fictional people, approver role
+// with authority level 0, so the legacy Head of Sales / General Manager lookups keep finding Nadia and Tariq.
+import type { ContactRole, Person, RoleKey } from "@/domain/types";
 
 type Row = [id: string, name: string, role: RoleKey, title: string, orgKind: Person["orgKind"], orgId: string | null, level?: 0 | 1 | 2];
 const ROWS: Row[] = [
@@ -20,7 +22,29 @@ const ROWS: Row[] = [
   ["ps-faisal", "Faisal Qureshi", "retail", "Claims Desk Lead", "retail", "rp-palmgate"],
   ["ps-ahmed", "Ahmed Rahimi", "retail", "Commercial Manager", "retail", "rp-dunefresh"],
   ["ps-vikram", "Vikram Das", "retail", "Accounts Payable Lead", "retail", "rp-souqline"],
-  ["ps-leena", "Leena Varghese", "admin", "Platform Admin", "distributor", null]
+  ["ps-leena", "Leena Varghese", "admin", "Platform Admin", "distributor", null],
+  ["ps-farah", "Farah Mansour", "approver", "Key Account Lead", "distributor", null],
+  ["ps-yousef", "Yousef Karim", "approver", "Key Account Lead", "distributor", null],
+  ["ps-meera", "Meera Iyer", "approver", "Key Account Lead", "distributor", null],
+  ["ps-khalid", "Khalid Nasser", "approver", "Sales Manager", "distributor", null],
+  ["ps-grace", "Grace Mathew", "approver", "Sales Manager", "distributor", null],
+  ["ps-salma", "Salma Rashed", "approver", "Sales Unit Head", "distributor", null],
+  ["ps-hamad", "Hamad Al Ketbi", "approver", "Sales Unit Head", "distributor", null]
 ];
 
-export const people: Person[] = ROWS.map(([id, name, role, title, orgKind, orgId, level]) => ({ id, name, role, title, orgKind, orgId, approverLevel: level ?? 0 }));
+/** Who has left: their directory rows stay (never deleted) and resolution ignores them. */
+const LEFT = new Set(["ps-hamad"]);
+/** External contacts by contact role (notification rules address principal contacts this way). */
+const CONTACT_ROLE: Record<string, ContactRole> = { "ps-daniel": "trade", "ps-claire": "finance", "ps-lina": "marketing", "ps-faisal": "claims", "ps-ahmed": "trade", "ps-vikram": "finance" };
+
+export const people: Person[] = ROWS.map(([id, name, role, title, orgKind, orgId, level]) => ({
+  id,
+  name,
+  role,
+  title,
+  orgKind,
+  orgId,
+  approverLevel: level ?? 0,
+  status: LEFT.has(id) ? "left" : "active",
+  ...(CONTACT_ROLE[id] === undefined ? {} : { contactRole: CONTACT_ROLE[id] })
+}));

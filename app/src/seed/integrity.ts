@@ -1,6 +1,9 @@
 // Integrity for a World: unique ids, every foreign key resolves, every date is canonical and the money adds up.
 // The seed tests assert it and the demo store runs it after every write, so no write can store a broken world.
-import { COLLECTION_KEYS, RECORD_KIND_COLLECTION, type Actor, type CollectionKey, type RecordRef, type World } from "@/domain/types";
+import {
+  CONFIG_COLLECTION_KEYS, CONFIG_POLICY_DEFAULTS, COLLECTION_KEYS, POSITIONS, RECORD_KIND_COLLECTION, type Actor, type CollectionKey, type ConfigCollectionKey, type ConfigWorld,
+  type RecordRef, type World
+} from "@/domain/types";
 import { CANONICAL_ISO } from "@/lib/time";
 
 /**
@@ -14,14 +17,14 @@ const OPEN_DISPUTE = new Set(["raised", "with_retailer", "responded"]);
 const fils = (x: number) => Math.round(x * 100);
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 
-function dateErrors(w: World, errors: string[]): void {
+function dateErrors<K extends string>(w: Record<K, unknown>, keys: readonly K[], errors: string[]): void {
   const walk = (v: unknown, path: string): void => {
     if (typeof v === "string") {
       if (LOOKS_LIKE_DATE.test(v) && !CANONICAL_ISO.test(v)) errors.push(`${path} is not a canonical Dubai date (${v})`);
     } else if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${path}[${i}]`));
     else if (v !== null && typeof v === "object") for (const [k, x] of Object.entries(v)) walk(x, `${path}.${k}`);
   };
-  for (const key of COLLECTION_KEYS) (w[key] as Array<{ id: string }>).forEach((r) => walk(r, `${key}/${r.id}`));
+  for (const key of keys) (w[key] as Array<{ id: string }>).forEach((r) => walk(r, `${key}/${r.id}`));
 }
 
 function moneyErrors(w: World, errors: string[]): void {
@@ -161,6 +164,77 @@ export function integrityErrors(w: World): string[] {
   w.activity.forEach((x) => (actor(`activity ${x.id}`, x.actor), recordRef(`activity ${x.id}`, x.recordRef)));
   w.aiConversations.forEach((x) => fk(`conversation ${x.id}`, "people", x.personId));
   moneyErrors(w, errors);
-  dateErrors(w, errors);
+  dateErrors(w, COLLECTION_KEYS, errors);
+  return errors;
+}
+
+const POSITION_KEYS = new Set<string>(POSITIONS.map((p) => p.key));
+
+/**
+ * Integrity for the configuration collections against the World they configure (design v2 §3): unique ids and
+ * business keys, every reference resolves (including the Customer Account fields on retail partners), canonical dates.
+ * Business validation (shadowed rows, coverage, segregation of duties) is the configChecks engine's job, not this.
+ */
+export function configIntegrityErrors(c: ConfigWorld, w: World): string[] {
+  const errors: string[] = [];
+  for (const key of CONFIG_COLLECTION_KEYS) {
+    const ids = (c[key] as Array<{ id: string }>).map((r) => r.id);
+    if (new Set(ids).size !== ids.length) errors.push(`${key} has duplicate ids`);
+  }
+  const ids = <K extends ConfigCollectionKey>(key: K) => new Set((c[key] as Array<{ id: string }>).map((r) => r.id));
+  const worldIds = (key: CollectionKey) => new Set((w[key] as Array<{ id: string }>).map((r) => r.id));
+  const index = {
+    legalEntities: ids("legalEntities"), salesUnits: ids("salesUnits"), activityTypes: ids("activityTypes"),
+    people: worldIds("people"), principals: worldIds("principals"), retailPartners: worldIds("retailPartners")
+  };
+  const fk = (label: string, key: keyof typeof index, id: string | null | undefined) => {
+    if (id !== null && id !== undefined && !index[key].has(id)) errors.push(`${label} points to ${key}/${id}, which does not exist`);
+  };
+  const unique = (label: string, keys: string[]) => {
+    const seen = new Set<string>();
+    for (const k of keys) (seen.has(k) ? errors.push(`${label} ${k} appears twice`) : seen.add(k));
+  };
+  const position = (label: string, p: string | null) => {
+    if (p !== null && !POSITION_KEYS.has(p)) errors.push(`${label} has position ${p}, which is not in the position list`);
+  };
+
+  const classesByCountry = new Set(c.taxClasses.map((t) => `${t.country}/${t.classCode}`));
+  unique("tax class", c.taxClasses.map((t) => `${t.country}/${t.classCode}`));
+  c.legalEntities.forEach((x) => {
+    if (!classesByCountry.has(`${x.country}/${x.defaultTaxClass}`)) errors.push(`legal entity ${x.id} default tax class ${x.defaultTaxClass} has no ${x.country} rate`);
+  });
+  c.salesUnits.forEach((x) => fk(`sales unit ${x.id}`, "legalEntities", x.legalEntityId));
+  unique("activity type code", c.activityTypes.map((x) => x.code));
+  c.approvalRules.forEach((x) => fk(`approval rule ${x.id}`, "activityTypes", x.activityTypeId));
+  unique("directory key", c.approverDirectory.map((x) => x.key));
+  c.approverDirectory.forEach((x) => {
+    const l = `directory row ${x.id}`;
+    fk(l, "people", x.personId), fk(l, "legalEntities", x.legalEntityId), fk(l, "salesUnits", x.salesUnitId), fk(l, "principals", x.principalId), fk(l, "retailPartners", x.customerAccountId);
+    position(l, x.position);
+  });
+  c.delegations.forEach((x) => {
+    const l = `delegation ${x.id}`;
+    fk(l, "people", x.fromPersonId), fk(l, "people", x.toPersonId), fk(l, "salesUnits", x.salesUnitId), position(l, x.position);
+  });
+  c.notificationLog.forEach((x) => fk(`notification ${x.id}`, "people", x.recipientPersonId));
+  const ruleIds = ids("notificationRules");
+  c.notificationLog.forEach((x) => (x.ruleId !== null && !ruleIds.has(x.ruleId) ? errors.push(`notification ${x.id} points to notificationRules/${x.ruleId}, which does not exist`) : undefined));
+  unique("notification rule code", c.notificationRules.map((x) => x.code));
+  const codes = new Set(c.stageMap.map((x) => x.stageCode));
+  unique("stage code", c.stageMap.map((x) => x.stageCode));
+  c.stageMap.forEach((x) => {
+    position(`stage ${x.stageCode}`, x.position);
+    if (x.overdueTwinOf !== null && !codes.has(x.overdueTwinOf)) errors.push(`stage ${x.stageCode} is the overdue twin of ${x.overdueTwinOf}, which does not exist`);
+  });
+  c.principalMargins.forEach((x) => (fk(`margin ${x.id}`, "principals", x.principalId), fk(`margin ${x.id}`, "activityTypes", x.activityTypeId)));
+  unique("dispute reason", c.disputeRoutes.map((x) => x.reason));
+  unique("policy key", c.policySettings.map((x) => x.key));
+  c.policySettings.forEach((x) => (!(x.key in CONFIG_POLICY_DEFAULTS) ? errors.push(`policy ${x.id} has unknown key ${x.key}`) : undefined));
+
+  w.retailPartners.forEach((x) => {
+    const l = `partner ${x.id}`;
+    fk(l, "legalEntities", x.legalEntityId), fk(l, "salesUnits", x.salesUnitId);
+  });
+  dateErrors(c, CONFIG_COLLECTION_KEYS, errors);
   return errors;
 }
