@@ -21,7 +21,7 @@ test("Deductions lists the six overnight deductions at matching, by stage and ch
   await expect(dn).toContainText("Read by Claim Intake (AI + rules) · 94% at intake");
   await expect(dn).toContainText("Summer Chill");
   await expect(dn).toContainText("Proposed");
-  await expect(grid.getByRole("row", { name: /^Open DF-CLM-0612/ }).getByText("Simulated")).toBeVisible();
+  await expect(grid.getByRole("row", { name: /^Open DF-CLM-0612/ }).getByText("Simulated", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: /^All deductions/ }).click();
   await expect(page.getByRole("button", { name: /^All deductions/ })).toHaveAttribute("aria-pressed", "true");
   await expect(grid.getByRole("row", { name: /^Open DF-CLM-0588/ })).toContainText("Closed");

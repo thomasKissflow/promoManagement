@@ -40,7 +40,7 @@ test("keyboard: a line opens with Enter and shows the hard-filter trail; the Set
   await page.keyboard.press("Enter");
   await expect(first).toHaveAttribute("aria-expanded", "true");
   await expect(page.getByRole("list", { name: "Candidates for DN-PG-2291-L1" })).toContainText("PRM-2026-0142: passed account, stage, period and brand; confidence 1.00");
-  await expect(page.getByRole("list", { name: "Candidates for DN-PG-2291-L1" })).toContainText("PRM-2026-0133: failed: activity past finance review");
+  await expect(page.getByRole("list", { name: "Candidates for DN-PG-2291-L1" })).toContainText("PRM-2027-0007: failed: activity not yet approved");
   const rounds = page.getByRole("region", { name: "Posting rounds and credit notes" });
   await expect(rounds).toContainText("Cleared 3 lines for posting · AED 277,400");
   await expect(rounds.getByRole("listitem").filter({ hasText: "STL-2026-0318" })).toContainText("Reversed before posting");
