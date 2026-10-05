@@ -27,7 +27,10 @@
 //                                                     history a later step writes waits in the writer's SOFT set (D64)
 //   npm run kf:rebase -- seed-s3 --apply --fake       the same against the simulated Kissflow seeded with the S2 live
 //                                                     state (open legacy claims already retired), run twice: the second
-//                                                     run must write nothing
+//                                                     run must write nothing; then an interrupted first run (a deduction
+//                                                     created but left at Intake) re-run: it is walked on, not re-created
+// A re-run resumes: a deduction already live is skipped only when its stage and its lines' match equal S3's; one a
+// failed run left short is walked on from where it stands and its lines updated in place (fix-1, safety-3).
 // Nothing is ever deleted. Requests are spaced (default 2000 ms; the tenant sits behind Cloudflare).
 import { createServer as createNetServer } from "node:net";
 import path from "node:path";
@@ -252,21 +255,30 @@ async function seedS3(t: KfTransport): Promise<number> {
   // 1. The deductions (D53): created as new items with the legacy business ids; lines and documents updated in place.
   const deductions = seed.claims.filter((c) => c.deduction !== undefined && want(c.id));
   say(`S3 deductions: ${deductions.length}`);
+  const linesFor = (base: World, lines: World["claimLines"]) => [...base.claimLines.filter((l) => !lines.some((x) => x.id === l.id)), ...lines.map((l) => {
+    const live = base.claimLines.find((x) => x.id === l.id);
+    return coded(live === undefined ? structuredClone(l) : { ...live, match: structuredClone(l.match), promotionLineIds: [...l.promotionLineIds], promotionId: l.promotionId });
+  })];
   for (const c of deductions) {
     const d = c.deduction as NonNullable<typeof c.deduction>;
-    if (before.claims.find((x) => x.id === c.id)?.deduction !== undefined) { say(`  ${c.id}: already a deduction live, skipped`); continue; }
     const lines = seed.claimLines.filter((l) => l.claimId === c.id);
+    const live = before.claims.find((x) => x.id === c.id);
+    if (live?.deduction !== undefined) {
+      // A deduction already live is skipped only when it already stands where S3 puts it (its stage and its lines' match);
+      // one a failed run left short of its stage is walked on from where it is and its lines updated in place: nothing
+      // is created again (items are never deleted, so a re-created one would be a duplicate).
+      const short = s3DeductionGap(before, live, c, lines);
+      if (short === null) { say(`  ${c.id}: already a deduction live at ${d.stageCode}, skipped`); continue; }
+      if (!APPLY) { say(`  would resume ${c.id}: ${short}; walk it on to ${d.stageCode} and update ${lines.length} line(s) in place`); continue; }
+      const after: World = { ...before, claims: before.claims.map((x) => (x.id === c.id ? structuredClone(c) : x)), claimLines: linesFor(before, lines) };
+      writes += await step(t, ids, `${c.id} resumed (${short}) → ${d.stageCode}`, before, after, ["claims", "claimLines"]);
+      before = after;
+      continue;
+    }
     if (!APPLY) { say(`  would create deduction ${c.id} (${d.channel}) and walk it to ${d.stageCode}; update ${lines.length} line(s) and its claim document in place`); continue; }
     before = { ...before, claims: before.claims.filter((x) => x.id !== c.id) };
     ids.byBusinessId.claim.delete(c.id);
-    const after: World = {
-      ...before,
-      claims: [...before.claims, structuredClone(c)],
-      claimLines: [...before.claimLines.filter((l) => !lines.some((x) => x.id === l.id)), ...lines.map((l) => {
-        const live = before.claimLines.find((x) => x.id === l.id);
-        return coded(live === undefined ? structuredClone(l) : { ...live, match: structuredClone(l.match), promotionLineIds: [...l.promotionLineIds], promotionId: l.promotionId });
-      })]
-    };
+    const after: World = { ...before, claims: [...before.claims, structuredClone(c)], claimLines: linesFor(before, lines) };
     writes += await step(t, ids, `${c.id} → ${d.stageCode}`, before, after, ["claims", "claimLines"]);
     before = after;
   }
@@ -336,6 +348,18 @@ async function seedS3(t: KfTransport): Promise<number> {
 }
 
 /**
+ * Where a live deduction falls short of S3 (null when it stands where S3 puts it): its stage code, then each line's match
+ * (status, the line it duplicates, the activity lines it claims against). A run that failed partway leaves exactly this.
+ */
+function s3DeductionGap(live: World, c: World["claims"][number], seedClaim: World["claims"][number], seedLines: World["claimLines"]): string | null {
+  const want = seedClaim.deduction?.stageCode;
+  if (c.deduction?.stageCode !== want) return `live at ${c.deduction?.stageCode ?? "?"}, not ${want ?? "?"}`;
+  const key = (l: World["claimLines"][number] | undefined) => JSON.stringify(l === undefined ? null : [l.match?.matchStatus ?? null, l.match?.duplicateOfLineId ?? null, [...l.promotionLineIds].sort()]);
+  const off = seedLines.filter((l) => key(live.claimLines.find((x) => x.id === l.id)) !== key(l)).map((l) => l.id);
+  return off.length === 0 ? null : `line match differs on ${off.join(", ")}`;
+}
+
+/**
  * The simulated Kissflow as the live app will stand before seed-s3: slice S2 (the trade activities, the legacy claims,
  * settlements and disputes) on the published graphs, the open legacy claims already rejected "[RETIRED] rebase phase 3"
  * (retire-claims runs on the legacy claim graph, before the PG Deduction graph replaces it).
@@ -359,6 +383,26 @@ function fakeLiveS2(): FakeKissflow {
   for (const it of snap.items) if (it.flow === "claim" && it.status === "InProgress") Object.assign(it, { status: "Rejected", notes: [{ Note: NOTE3, Type: "reject" }] });
   fake.restore(snap);
   return fake;
+}
+
+/** What a first seed-s3 run that failed on the Matching submit leaves: the deduction created at Intake, its lines unmatched. */
+async function leaveStuck(fake: FakeKissflow, id: string): Promise<void> {
+  const seed = buildSeedWorld();
+  const skuCode = new Map(seed.skus.map((s) => [s.id, s.code] as const));
+  const c = structuredClone(seed.claims.find((x) => x.id === id) as World["claims"][number]);
+  const d = c.deduction as NonNullable<typeof c.deduction>;
+  c.deduction = { ...d, stageCode: "DED.INTAKE", linkedActivityIds: [], linkedAt: null, proposedActivityId: null, classification: null, closeOutcome: null, matchedAmount: 0, duplicateAmount: 0, unmatchedAmount: d.statementAmount, linkStatus: undefined, linkedById: null, matchNote: null, closeNote: null, closedAt: null, pendingLink: null };
+  c.promotionId = null;
+  const h = await hydrate(fake, { offsetMs: 0, cache: noSeriesCache, keepRetiredLegacyClaims: true });
+  const before = { ...h.world, claims: h.world.claims.filter((x) => x.id !== id) };
+  h.ids.byBusinessId.claim.delete(id);
+  const lines = seed.claimLines.filter((l) => l.claimId === id).map((l) => {
+    const live = before.claimLines.find((x) => x.id === l.id);
+    const base = live ?? structuredClone(l);
+    return { ...base, skuId: base.skuId === null ? null : (skuCode.get(base.skuId) ?? base.skuId), promotionId: null, match: { ...(l.match ?? { invoiceNo: l.retailerRef, brandId: null, decidedBy: null, decidedAt: null }), matchStatus: "unmatched" as const, matchReason: "Not matched yet.", duplicateOfLineId: null } };
+  });
+  const after: World = { ...before, claims: [...before.claims, c], claimLines: [...before.claimLines.filter((l) => !lines.some((x) => x.id === l.id)), ...lines] };
+  await persistChange({ transport: fake, ids: h.ids, offsetMs: 0 }, before, after, ["claims", "claimLines"]);
 }
 
 // The simulated Kissflow as the live app stands before seed-s2: the legacy items (no trade activity) and their lines.
@@ -403,6 +447,26 @@ async function main(): Promise<number> {
         say(`read back: ${reworded} Settler runs read as line clearance (D55); ${h.world.claims.filter((c) => c.deduction).length} deductions, ${h.world.settlements.filter((s) => s.postingSet).length} posting sets, ${h.world.disputes.filter((d) => d.route).length} routed disputes; DN-PG-2291 at ${sc?.deduction?.stageCode} (${sc?.deduction?.matchedAmount} matched, ${sc?.deduction?.duplicateAmount} duplicate); PRM-2026-0145 at ${fin?.stageCode} (Deduction ${fin?.deduction.deductionId}, Cofunding_Initial ${fin?.cofundingInitial}); integrity ${integrity.length}${integrity.length ? `: ${integrity.slice(0, 3).join("; ")}` : ""}; warnings ${h.warnings.length}`);
         if (second > 0 || wrote > 0) throw new Error("the second run wrote to Kissflow: seed-s3 is not idempotent");
         if (integrity.length > 0) throw new Error("the read-back world breaks integrity");
+        // A first run that failed partway (fix-1, safety-3): SQ-DN-3290 created but left at Intake with its lines
+        // unmatched. The re-run must walk it on to its stage, update its lines in place and create nothing; a third run
+        // must write nothing.
+        say("interrupted-run rehearsal: SQ-DN-3290 left at Intake, lines unmatched, by a first run that failed:");
+        const stuck = fakeLiveS2();
+        await leaveStuck(stuck, "SQ-DN-3290");
+        // Items with its id (the retired legacy claim stays beside the deduction): the re-run must not add one.
+        const count = (f: FakeKissflow) => f.rows("claim").filter((r) => r.Claim_Reference === "SQ-DN-3290").length;
+        const stuckCount = count(stuck);
+        const resumed = await seedS3(stuck);
+        const afterResume = await hydrate(stuck, { offsetMs: 0, cache: noSeriesCache });
+        const sq = afterResume.world.claims.find((c) => c.id === "SQ-DN-3290");
+        const sqLines = afterResume.world.claimLines.filter((l) => l.claimId === "SQ-DN-3290").map((l) => l.match?.matchStatus);
+        const calls2 = stuck.calls.length;
+        const third = await seedS3(stuck);
+        const wrote3 = stuck.calls.slice(calls2).filter((c) => c.method !== "GET" && !/\/allitems\/list|\/myitems\//.test(c.path)).length;
+        say(`resumed run: ${resumed} write step(s); SQ-DN-3290 at ${sq?.deduction?.stageCode}, lines ${sqLines.join(", ")}, ${count(stuck)} item(s) with its id (${stuckCount} before the re-run); third run: ${third} write step(s), ${wrote3} write call(s)`);
+        if (sq?.deduction?.stageCode !== "DED.DONE" || sqLines.some((x) => x !== "matched")) throw new Error("the re-run did not walk the stuck deduction on to its stage");
+        if (count(stuck) !== stuckCount) throw new Error("the re-run created the stuck deduction again");
+        if (third > 0 || wrote3 > 0) throw new Error("the run after the resume wrote to Kissflow");
         return 0;
       } catch (e) {
         console.error(`FAILED: ${e instanceof Error ? e.message : String(e)}`);
