@@ -12,8 +12,9 @@ import { people } from "./people";
 import { promotionLines, promotions } from "./promotions";
 import { erpInvoices, sellOut } from "./sellout";
 import { claimPacks, creditNotes, disputes, paymentConfirmations, settlements } from "./settlements";
+import { applySliceS3 } from "./sliceS3";
 
-const SEED_WORLD: World = {
+const S2_WORLD: World = {
   principals, brands, categories, skus, retailPartners, stores, mechanics, seasonalWindows, authorityRules, policies, agentPolicies, people,
   tradeBudgets, supportEnvelopes, envelopeRequests, promotions, promotionLines, tradeTerms, storeReadiness, storeVisits, evidence, sellOut,
   erpInvoices, claims, claimLines, matchResults, disputes, settlements, creditNotes, claimPacks, paymentConfirmations, scorecards,
@@ -21,6 +22,13 @@ const SEED_WORLD: World = {
   // The configuration layer (rebase design v2 §3): generic defaults, Governed preset active.
   ...buildSeedConfig()
 };
+
+/** Slice S3 (rebase Phase 3) on a copy of the S2 world, so the per-module seed arrays stay as authored. */
+const SEED_WORLD: World = (() => {
+  const w = structuredClone(S2_WORLD);
+  applySliceS3(w);
+  return w;
+})();
 
 /** The deterministic seed world, authored around DEMO_DESIGN_NOW (not yet shifted to today). */
 export function buildSeedWorld(): World {

@@ -17,11 +17,13 @@ function activity(w: World, id: string): TradeActivity {
 describe("seed slice S2: the 24 promotions as trade activities", () => {
   const w = buildSeedWorld();
 
+  // Slice S3 (rebase Phase 3) moves PRM-2026-0145 from execution to finance review: SQ-DN-3290 was decided and linked on
+  // 22 Sep (checklist §2.1). Every other activity stands where S2 put it.
   it("puts every promotion on the new spine, spread across the Phase 2 stages", () => {
     expect(w.promotions.every(isTradeActivity)).toBe(true);
     expect(Object.fromEntries(w.promotions.map((p) => [p.id, p.tradeActivity?.stageCode]))).toEqual({
       "PRM-2026-0131": "ACT.DONE", "PRM-2026-0133": "ACT.DONE", "PRM-2026-0135": "ACT.DONE", "PRM-2026-0137": "ACT.REVIEW",
-      "PRM-2026-0142": "ACT.EXEC", "PRM-2026-0144": "ACT.EXEC", "PRM-2026-0145": "ACT.EXEC", "PRM-2026-0147": "ACT.EXEC", "PRM-2026-0149": "ACT.EXEC", "PRM-2026-0150": "ACT.EXEC", "PRM-2026-0151": "ACT.EXEC",
+      "PRM-2026-0142": "ACT.EXEC", "PRM-2026-0144": "ACT.EXEC", "PRM-2026-0145": "ACT.FIN", "PRM-2026-0147": "ACT.EXEC", "PRM-2026-0149": "ACT.EXEC", "PRM-2026-0150": "ACT.EXEC", "PRM-2026-0151": "ACT.EXEC",
       "PRM-2026-0152": "ACT.ACCEPT", "PRM-2026-0153": "ACT.READY", "PRM-2026-0156": "ACT.REQ", "PRM-2026-0157": "ACT.L2", "PRM-2026-0158": "ACT.HOLD", "PRM-2026-0161": "ACT.APPROVED",
       "PRM-2026-0163": "ACT.FUNDS", "PRM-2026-0166": "ACT.L2_OD", "PRM-2026-0168": "ACT.CANCELLED", "PRM-2026-0170": "ACT.FUNDS", "PRM-2026-0172": "ACT.PRINCIPAL_RET",
       "PRM-2026-0174": "ACT.REQ", "PRM-2027-0007": "ACT.REQ"

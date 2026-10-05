@@ -138,10 +138,25 @@ export function integrityErrors(w: World): string[] {
   });
   w.sellOut.forEach((x) => (fk(`sell-out ${x.id}`, "skus", x.skuId), fk(`sell-out ${x.id}`, "retailPartners", x.partnerId)));
   w.erpInvoices.forEach((x) => (fk(`invoice ${x.id}`, "retailPartners", x.partnerId), fk(`invoice ${x.id}`, "principals", x.principalId), fks(`invoice ${x.id}`, "skus", x.lines.map((l) => l.skuId))));
-  w.claims.forEach((x) => (fk(`claim ${x.id}`, "retailPartners", x.partnerId), fk(`claim ${x.id}`, "principals", x.principalId), fk(`claim ${x.id}`, "promotions", x.promotionId)));
+  w.claims.forEach((x) => {
+    const l = `claim ${x.id}`;
+    fk(l, "retailPartners", x.partnerId), fk(l, "principals", x.principalId), fk(l, "promotions", x.promotionId);
+    // PG Deduction fields (rebase Phase 3): references only. Legacy claim writes do not maintain the match amounts yet, so
+    // the seed tests (seed/deductions.test.ts) tie them to the lines, not this check (the demo store runs it on every write).
+    const d = x.deduction;
+    if (d !== undefined) {
+      fks(l, "promotions", d.linkedActivityIds), fk(l, "promotions", d.proposedActivityId), fks(l, "salesUnits", d.suspectedSalesUnitIds), fks(l, "people", d.claimerIds), actor(l, d.claimDocument.uploadedBy);
+    }
+  });
   w.claimLines.forEach((x) => {
     const l = `claim line ${x.id}`;
     fk(l, "claims", x.claimId), fk(l, "promotions", x.promotionId), fks(l, "promotionLines", x.promotionLineIds), fk(l, "mechanics", x.mechanicId), fk(l, "skus", x.skuId), fks(l, "stores", x.storeIds);
+    if (x.promotionId !== null && w.promotionLines.some((pl) => x.promotionLineIds.includes(pl.id) && pl.promotionId !== x.promotionId)) errors.push(`${l} claims against an activity line of another activity`);
+    if (x.match !== undefined) {
+      fk(l, "claimLines", x.match.duplicateOfLineId), fk(l, "brands", x.match.brandId);
+      if (x.match.decidedBy !== null) actor(l, x.match.decidedBy);
+      if ((x.match.decidedBy === null) !== (x.match.decidedAt === null)) errors.push(`${l} has a decision without its actor or time`);
+    }
   });
   w.matchResults.forEach((x) => {
     const l = `match ${x.id}`;
@@ -154,10 +169,29 @@ export function integrityErrors(w: World): string[] {
     fks(l, "stores", x.storeIds), actor(l, x.raisedBy), fk(l, "aiOutputs", x.letterId);
     x.thread.forEach((m) => (actor(l, m.actor), fk(l, "evidence", m.evidenceId)));
     if ((x.claimLineId === null) === (x.claimPackId === null)) errors.push(`${l} needs exactly one of a claim line or a claim pack`);
+    if (x.route !== undefined) (fk(l, "disputeRoutes", x.route.routeId), fks(l, "people", x.route.ownerIds));
   });
   w.settlements.forEach((x) => {
     const l = `settlement ${x.id}`;
     fk(l, "claims", x.claimId), fks(l, "claimLines", x.allocations.map((a) => a.lineId)), actor(l, x.approvedBy), fk(l, "creditNotes", x.creditNoteId);
+    // PG Posting Set (rebase Phase 3): its activity and lines, the credit note equal to the round, conservation of the base.
+    // Only its own consistency: legacy settlement writes do not maintain it yet (the seed tests tie it to the allocations).
+    const ps = x.postingSet;
+    if (ps !== undefined) {
+      fk(l, "promotions", ps.activityId), fk(l, "legalEntities", ps.legalEntityId), fk(l, "people", ps.postedById);
+      if (w.promotions.find((p) => p.id === ps.activityId)?.tradeActivity?.stageCode === "ACT.CANCELLED") errors.push(`${l} posts for a cancelled activity`);
+      if (fils(ps.totalBase + ps.totalTax) !== fils(ps.totalGross)) errors.push(`${l} posting set base and tax do not add up to its gross`);
+      ps.lines.forEach((pl) => {
+        if (pl.postingSetId !== x.id) errors.push(`${l} carries posting line ${pl.id} of another set`);
+        fk(`${l} line ${pl.id}`, "promotionLines", pl.activityLineId);
+        if (fils(pl.amountBase + pl.taxAmount) !== fils(pl.amountGross)) errors.push(`${l} line ${pl.id} base and tax do not add up`);
+      });
+      const cn = ps.lines.filter((pl) => pl.document === "customer_credit_note");
+      if (ps.totalGross !== 0 && (cn.length !== 1 || fils(cn[0].amountGross) !== fils(ps.totalGross) || fils(cn[0].amountBase) !== fils(ps.totalBase))) errors.push(`${l} needs one customer credit note equal to the round`);
+      if (fils(sum(ps.lines.filter((pl) => pl.document !== "customer_credit_note").map((pl) => pl.amountBase))) !== fils(ps.totalBase)) errors.push(`${l} recovery, distributor share and margin do not conserve the base`);
+      if (ps.reversed !== (ps.parkStatus === "reversed")) errors.push(`${l} reversed flag and park status disagree`);
+      if (ps.reversed && (ps.reversalReason ?? "").trim() === "") errors.push(`${l} is reversed without a reason`);
+    }
   });
   w.creditNotes.forEach((x) => (fk(`credit note ${x.id}`, "settlements", x.settlementId), fk(`credit note ${x.id}`, "retailPartners", x.partnerId)));
   w.claimPacks.forEach((x) => {

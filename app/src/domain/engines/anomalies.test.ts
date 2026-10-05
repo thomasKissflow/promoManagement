@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
+import type { PromotionLine, TradeActivity, World } from "@/domain/types";
 import { buildSeedWorld } from "@/seed/world";
-import { claimAnomalies, findDuplicateOf, lineAnomalies } from "./anomalies";
+import { activityLineAnomalies, claimAnomalies, deductionLineAnomalies, findDuplicateOf, lineAnomalies, overClaimOnDeduction } from "./anomalies";
+import { settleOrEscalate } from "./agents/settler";
+import { undecidedAmount } from "./common";
+import { matchClaimLine } from "./matching";
 
 describe("anomaly rules on the seed", () => {
   const w = buildSeedWorld();
@@ -52,5 +56,72 @@ describe("anomaly rules on edited lines", () => {
     if (c === undefined) throw new Error("seed");
     c.status = "void";
     expect(claimAnomalies(w, "DN-PG-2291")).toEqual([]);
+  });
+});
+
+describe("anomalies on the new spine (T3.2-08, design §4)", () => {
+  const act = (w: World, id: string) => w.promotions.find((p) => p.id === id) as TradeActivity;
+  const line = (w: World, id: string) => w.promotionLines.find((l) => l.id === id) as PromotionLine & { tradeLine: NonNullable<PromotionLine["tradeLine"]> };
+  const claimOn = (w: World, id: string, claim: Partial<PromotionLine["tradeLine"] extends infer T ? T extends { claim: infer C } ? C : never : never>) => {
+    const l = line(w, id);
+    l.tradeLine.claim = { ...l.tradeLine.claim, ...claim };
+  };
+  const settler = (w: World) => w.agentPolicies.find((p) => p.agent === "straight_through_settler");
+
+  it("one on the S3 seed: 0145's free-goods line claims 96,000 against 94,500 incl. tax (the over-claim DSP-2026-030 disputes); the overnight lines stay clean", () => {
+    const w = buildSeedWorld();
+    expect(w.promotions.flatMap((p) => (p.tradeActivity === undefined ? [] : activityLineAnomalies(p as TradeActivity, w.promotionLines, w))).map((a) => [a.kind, a.activityLineId, a.amount])).toEqual([
+      ["claim_above_amount_incl_tax", "PRM-2026-0145-L3", 1_500]
+    ]);
+    const overnight = ["DF-CLM-0612-L1", "DF-CLM-0613-L1", "SQ-DN-3307-L1", "SQ-DN-3307-L2", "DF-CLM-0614-L1", "DF-CLM-0615-L1", "DN-PG-2291-L1", "DN-PG-2291-L2", "DN-PG-2291-L3"];
+    expect(overnight.flatMap((id) => deductionLineAnomalies(w, id))).toEqual([]);
+  });
+  it("claim above the line's amount incl. tax: a display store at 13,000 against 12,600; never on sell-out-paid price-off (D56)", () => {
+    const w = buildSeedWorld();
+    claimOn(w, "PRM-2026-0142-L4", { claimAmountGross: 13_000 });
+    claimOn(w, "PRM-2026-0142-L1", { claimAmountGross: 99_400 });
+    expect(activityLineAnomalies(act(w, "PRM-2026-0142"), w.promotionLines, w).map((a) => [a.kind, a.activityLineId, a.amount])).toEqual([["claim_above_amount_incl_tax", "PRM-2026-0142-L4", 400]]);
+    const sellOut = buildSeedWorld();
+    claimOn(sellOut, "PRM-2026-0142-L4", { claimAmountGross: 13_000 });
+    act(sellOut, "PRM-2026-0142").tradeActivity.isSellOut = true;
+    expect(activityLineAnomalies(act(sellOut, "PRM-2026-0142"), sellOut.promotionLines, sellOut)).toEqual([]);
+  });
+  it("claim above amount incl. tax on a deduction line: 0144's display claimed at 40,000 against 5 × 7,245 = 36,225", () => {
+    const w = buildSeedWorld();
+    Object.assign(w.claimLines.find((l) => l.id === "DF-CLM-0614-L1") as object, { claimedAmount: 40_000 });
+    const a = deductionLineAnomalies(w, "DF-CLM-0614-L1").find((x) => x.kind === "claim_above_amount_incl_tax");
+    expect(a?.amount).toBe(3_775);
+  });
+  it("proof before start: a proof dated 30 Jun on Summer Chill (start 1 Jul); not on 1 Jul", () => {
+    const w = buildSeedWorld();
+    claimOn(w, "PRM-2026-0142-L4", { claimAmountGross: 12_000, proofAt: "2026-06-30T10:00:00+04:00" });
+    expect(activityLineAnomalies(act(w, "PRM-2026-0142"), w.promotionLines, w).map((a) => a.kind)).toEqual(["proof_before_start"]);
+    claimOn(w, "PRM-2026-0142-L4", { proofAt: "2026-07-01T10:00:00+04:00", invoiceDate: "2026-07-02T00:00:00+04:00" });
+    expect(activityLineAnomalies(act(w, "PRM-2026-0142"), w.promotionLines, w)).toEqual([]);
+  });
+  it("duplicate proof: the same photo reference on two display stores of an execution claim", () => {
+    const w = buildSeedWorld();
+    claimOn(w, "PRM-2026-0142-L4", { claimAmountGross: 12_000, proofRef: "IMG-0142-001.jpg" });
+    claimOn(w, "PRM-2026-0142-L5", { claimAmountGross: 12_000, proofRef: "IMG-0142-001.jpg" });
+    const found = activityLineAnomalies(act(w, "PRM-2026-0142"), w.promotionLines, w);
+    expect(found.map((a) => [a.kind, a.activityLineId, a.relatedId])).toEqual([["duplicate_proof", "PRM-2026-0142-L4", "PRM-2026-0142-L5"], ["duplicate_proof", "PRM-2026-0142-L5", "PRM-2026-0142-L4"]]);
+    claimOn(w, "PRM-2026-0142-L5", { proofRef: "IMG-0142-002.jpg" });
+    expect(activityLineAnomalies(act(w, "PRM-2026-0142"), w.promotionLines, w)).toEqual([]);
+  });
+  it("already claimed through execution blocks the Settler (decision 28); a deduction claim with the same invoice no. does not", () => {
+    const w = buildSeedWorld();
+    claimOn(w, "PRM-2026-0147-L1", { customerInvoiceNo: "DF-0612-1", claimAmountGross: 48_300 });
+    const found = deductionLineAnomalies(w, "DF-CLM-0612-L1");
+    expect(found.map((a) => [a.kind, a.relatedLineId, a.amount])).toEqual([["already_claimed_execution", "PRM-2026-0147-L1", 48_300]]);
+    const l = w.claimLines.find((x) => x.id === "DF-CLM-0612-L1");
+    if (l === undefined || settler(w) === undefined) throw new Error("seed");
+    expect(settleOrEscalate({ match: matchClaimLine(w, l.id), anomalies: found, undecidedAmount: 48_300, policy: settler(w) as NonNullable<ReturnType<typeof settler>> }).action).toBe("escalate");
+    act(w, "PRM-2026-0147").tradeActivity.deduction.claimSource = "deduction";
+    expect(deductionLineAnomalies(w, "DF-CLM-0612-L1")).toEqual([]);
+    expect(undecidedAmount(l)).toBe(0);
+  });
+  it("over-claim on a deduction: links above its statement amount", () => {
+    expect(overClaimOnDeduction("PRM-2026-0142", "DN-PG-2291", 468_200, [445_400, 30_000])).toMatchObject({ kind: "over_claim_on_deduction", amount: 7_200 });
+    expect(overClaimOnDeduction("PRM-2026-0142", "DN-PG-2291", 468_200, [445_400])).toBeNull();
   });
 });
