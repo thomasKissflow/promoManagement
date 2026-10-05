@@ -1443,7 +1443,8 @@
       "name": "PG Pack Cadence",
       "items": [
         "Per Promotion",
-        "Monthly"
+        "Monthly",
+        "Both"
       ]
     },
     {
@@ -1456,7 +1457,10 @@
         "Fixed Fee per SKU per Store",
         "Fixed Fee",
         "Sessions x Cost",
-        "Spend x Co-op Rate"
+        "Spend x Co-op Rate",
+        "Lump Sum",
+        "Slab on Sales",
+        "Periodic Fixed"
       ]
     },
     {
@@ -1722,7 +1726,8 @@
       "name": "PG Counterparty",
       "items": [
         "Retail Partner",
-        "Principal"
+        "Principal",
+        "Both"
       ]
     },
     {
@@ -1829,7 +1834,25 @@
         "Dispute",
         "Scorecard",
         "Store",
-        "Policy"
+        "Policy",
+        "Legal Entity",
+        "Sales Unit",
+        "Activity Type",
+        "Approval Rule",
+        "Approver Directory",
+        "Delegation",
+        "Notification Rule",
+        "Stage Map",
+        "Tax Class",
+        "GL Account",
+        "Posting Rule",
+        "Principal Margin",
+        "Dispute Route",
+        "Customer Account",
+        "Principal",
+        "Person",
+        "Brand",
+        "SKU"
       ]
     },
     {
@@ -1913,6 +1936,370 @@
         "Stale",
         "Unavailable"
       ]
+    },
+    {
+      "name": "PG Config Status",
+      "items": [
+        "Active",
+        "Retired"
+      ]
+    },
+    {
+      "name": "PG Unit Type",
+      "items": [
+        "Region",
+        "Branch",
+        "Channel"
+      ]
+    },
+    {
+      "name": "PG Customer Group",
+      "items": [
+        "Modern Trade / Key Account",
+        "Traditional Trade",
+        "Food Service",
+        "E-Commerce"
+      ]
+    },
+    {
+      "name": "PG Outlet Class",
+      "items": [
+        "Hypermarket",
+        "Supermarket",
+        "Convenience",
+        "Wholesale"
+      ]
+    },
+    {
+      "name": "PG Account Level",
+      "items": [
+        "Chain",
+        "Account"
+      ]
+    },
+    {
+      "name": "PG Engagement Mode",
+      "items": [
+        "Portal",
+        "Offline"
+      ]
+    },
+    {
+      "name": "PG Principal Checkpoint",
+      "items": [
+        "Pre-plan",
+        "Post-approval",
+        "Both"
+      ]
+    },
+    {
+      "name": "PG Activity Class",
+      "items": [
+        "Promotion",
+        "Returns"
+      ]
+    },
+    {
+      "name": "PG Posting Class",
+      "items": [
+        "Discount",
+        "Service"
+      ]
+    },
+    {
+      "name": "PG Proof Rule",
+      "items": [
+        "Document",
+        "Photo",
+        "Sell-out",
+        "Invoice"
+      ]
+    },
+    {
+      "name": "PG Optional Step",
+      "items": [
+        "Customer acceptance",
+        "Readiness",
+        "Review"
+      ]
+    },
+    {
+      "name": "PG Approval Preset",
+      "items": [
+        "Reference",
+        "Governed",
+        "Lean",
+        "Custom"
+      ]
+    },
+    {
+      "name": "PG Rule Process",
+      "items": [
+        "Activity",
+        "Agreement",
+        "Re-approval",
+        "Retro"
+      ]
+    },
+    {
+      "name": "PG Level Mode",
+      "items": [
+        "Required",
+        "If found",
+        "Off"
+      ]
+    },
+    {
+      "name": "PG Funds Mode",
+      "items": [
+        "Required",
+        "Off"
+      ]
+    },
+    {
+      "name": "PG Principal Mode",
+      "items": [
+        "If co-funding and workspace",
+        "If workspace",
+        "Always",
+        "Off"
+      ]
+    },
+    {
+      "name": "PG Workspace Condition",
+      "items": [
+        "Any",
+        "Yes",
+        "No"
+      ]
+    },
+    {
+      "name": "PG Position",
+      "items": [
+        "Key Account Lead",
+        "Sales Manager",
+        "Sales Unit Head",
+        "Commercial Director",
+        "Finance Reviewer",
+        "Posting Approver",
+        "Finance Controller"
+      ]
+    },
+    {
+      "name": "PG Directory Scope",
+      "items": [
+        "All",
+        "Activity",
+        "Agreement",
+        "Deduction"
+      ]
+    },
+    {
+      "name": "PG Directory Role Type",
+      "items": [
+        "Primary",
+        "Escalation"
+      ]
+    },
+    {
+      "name": "PG Directory Source",
+      "items": [
+        "Manual",
+        "Import",
+        "Reference migration"
+      ]
+    },
+    {
+      "name": "PG Delegation Kind",
+      "items": [
+        "Temporary cover",
+        "Handover"
+      ]
+    },
+    {
+      "name": "PG Delegation Status",
+      "items": [
+        "Planned",
+        "Active",
+        "Ended",
+        "Cancelled"
+      ]
+    },
+    {
+      "name": "PG Stage Process",
+      "items": [
+        "Activity",
+        "Agreement",
+        "Rebate settlement",
+        "Change request",
+        "Deduction"
+      ]
+    },
+    {
+      "name": "PG Spine Stage",
+      "items": [
+        "Request",
+        "Role assignment",
+        "Approval",
+        "Principal",
+        "Approved",
+        "Execution",
+        "Finance review",
+        "Posting",
+        "Principal acceptance",
+        "Review",
+        "Completed",
+        "Cancelled"
+      ]
+    },
+    {
+      "name": "PG Cancel Phase",
+      "items": [
+        "Pre-approval",
+        "Post-approval"
+      ]
+    },
+    {
+      "name": "PG Open Closed",
+      "items": [
+        "Open",
+        "Closed",
+        "Cancelled"
+      ]
+    },
+    {
+      "name": "PG Tax Kind",
+      "items": [
+        "Standard",
+        "Zero-rated",
+        "Exempt",
+        "Out of scope"
+      ]
+    },
+    {
+      "name": "PG GL Component",
+      "items": [
+        "Distributor share",
+        "Margin adjustment",
+        "Fund draw"
+      ]
+    },
+    {
+      "name": "PG Posting Rule Kind",
+      "items": [
+        "Recovery",
+        "Principal tax",
+        "Customer document"
+      ]
+    },
+    {
+      "name": "PG Principal Origin",
+      "items": [
+        "Local",
+        "Foreign"
+      ]
+    },
+    {
+      "name": "PG Fund Check",
+      "items": [
+        "NA",
+        "Yes",
+        "No"
+      ]
+    },
+    {
+      "name": "PG Recovery Method",
+      "items": [
+        "Debit note",
+        "Fund draw"
+      ]
+    },
+    {
+      "name": "PG Notification Event",
+      "items": [
+        "Submitted",
+        "Level pending",
+        "Sent back",
+        "Escalated",
+        "Principal approval needed",
+        "Activity approved",
+        "Cancel requested",
+        "Cancellation approved",
+        "Cancelled during campaign",
+        "Proof due",
+        "Finance returned",
+        "Posted",
+        "Principal comment",
+        "Principal dispute",
+        "Deduction to claim",
+        "Rebate due",
+        "Agreement activated",
+        "Draft retired",
+        "Bulk import completed",
+        "Delegation changed",
+        "Routing blocked",
+        "Routing tampered"
+      ]
+    },
+    {
+      "name": "PG Notification Channel",
+      "items": [
+        "In-app",
+        "Email"
+      ]
+    },
+    {
+      "name": "PG Notification Status",
+      "items": [
+        "Queued",
+        "Sent",
+        "Read"
+      ]
+    },
+    {
+      "name": "PG Dispute Category",
+      "items": [
+        "Finance-related",
+        "Non-finance",
+        "Other"
+      ]
+    },
+    {
+      "name": "PG Dispute Route Target",
+      "items": [
+        "Finance",
+        "Initiator",
+        "Level 3"
+      ]
+    },
+    {
+      "name": "PG Person Status",
+      "items": [
+        "Active",
+        "Inactive",
+        "Left"
+      ]
+    },
+    {
+      "name": "PG Contact Role",
+      "items": [
+        "Trade",
+        "Marketing",
+        "Finance",
+        "Claims"
+      ]
+    },
+    {
+      "name": "PG Policy Group",
+      "items": [
+        "Routing",
+        "Timers",
+        "Cancellation",
+        "Finance",
+        "Agreements",
+        "Notifications",
+        "Imports"
+      ]
     }
   ],
   "forms": [
@@ -1977,6 +2364,37 @@
           "id": "Is_Active",
           "name": "Is Active",
           "type": "Boolean"
+        },
+        {
+          "id": "Origin_Country",
+          "name": "Origin Country",
+          "type": "Text"
+        },
+        {
+          "id": "Workspace_Access",
+          "name": "Workspace Access",
+          "type": "Boolean"
+        },
+        {
+          "id": "Supplier_Account",
+          "name": "Supplier Account",
+          "type": "Text"
+        },
+        {
+          "id": "Fund_Account",
+          "name": "Fund Account",
+          "type": "Text"
+        },
+        {
+          "id": "Tax_Applicable",
+          "name": "Tax Applicable",
+          "type": "Boolean"
+        },
+        {
+          "id": "Checkpoint",
+          "name": "Checkpoint",
+          "type": "Select",
+          "referredList": "PG Principal Checkpoint"
         }
       ]
     },
@@ -2073,6 +2491,16 @@
           "id": "Is_Active",
           "name": "Is Active",
           "type": "Boolean"
+        },
+        {
+          "id": "Is_Delisted",
+          "name": "Is Delisted",
+          "type": "Boolean"
+        },
+        {
+          "id": "Tax_Class",
+          "name": "Tax Class",
+          "type": "Text"
         }
       ]
     },
@@ -2165,6 +2593,21 @@
           "id": "Is_Active",
           "name": "Is Active",
           "type": "Boolean"
+        },
+        {
+          "id": "Is_Delisted",
+          "name": "Is Delisted",
+          "type": "Boolean"
+        },
+        {
+          "id": "Tax_Class",
+          "name": "Tax Class",
+          "type": "Text"
+        },
+        {
+          "id": "Tax_Class_By_Country",
+          "name": "Tax Class By Country",
+          "type": "Text"
         }
       ]
     },
@@ -2251,7 +2694,89 @@
         {
           "id": "Retail_Group",
           "name": "Retail Group",
+          "type": "Text",
+          "native_hidden": true,
+          "superseded_by": [
+            "Customer_Group"
+          ]
+        },
+        {
+          "id": "Legal_Entity",
+          "name": "Legal Entity",
+          "type": "Reference",
+          "ref": "PG Legal Entity",
+          "lookup": [
+            {
+              "name": "Entity Name",
+              "id": "Entity_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Sales_Unit",
+          "name": "Sales Unit",
+          "type": "Reference",
+          "ref": "PG Sales Unit",
+          "lookup": [
+            {
+              "name": "Unit Name",
+              "id": "Unit_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Customer_Group",
+          "name": "Customer Group",
+          "type": "Select",
+          "referredList": "PG Customer Group"
+        },
+        {
+          "id": "Outlet_Class",
+          "name": "Outlet Class",
+          "type": "Select",
+          "referredList": "PG Outlet Class"
+        },
+        {
+          "id": "Account_Level",
+          "name": "Account Level",
+          "type": "Select",
+          "referredList": "PG Account Level"
+        },
+        {
+          "id": "Parent_Chain",
+          "name": "Parent Chain",
+          "type": "Reference",
+          "ref": "PG Retail Partner",
+          "lookup": [
+            {
+              "name": "Retail Partner Name",
+              "id": "Retail_Partner_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Chain_Code",
+          "name": "Chain Code",
           "type": "Text"
+        },
+        {
+          "id": "Settlement_Account",
+          "name": "Settlement Account",
+          "type": "Text"
+        },
+        {
+          "id": "Origin_Country",
+          "name": "Origin Country",
+          "type": "Text"
+        },
+        {
+          "id": "Engagement_Mode",
+          "name": "Engagement Mode",
+          "type": "Select",
+          "referredList": "PG Engagement Mode"
         }
       ]
     },
@@ -2512,6 +3037,10 @@
               "id": "Mechanic_Name",
               "type": "Text"
             }
+          ],
+          "native_hidden": true,
+          "superseded_by": [
+            "Activity_Type"
           ]
         },
         {
@@ -2525,12 +3054,26 @@
           "name": "Required Authority Level",
           "type": "Select",
           "required": true,
-          "referredList": "PG Authority Level"
+          "referredList": "PG Authority Level",
+          "native_hidden": true,
+          "superseded_by": [
+            "L1_Mode",
+            "L2_Mode",
+            "L3_Mode",
+            "L4_Mode"
+          ]
         },
         {
           "id": "Required_Authority_Level_Code",
           "name": "Required Authority Level Code",
-          "type": "Number"
+          "type": "Number",
+          "native_hidden": true,
+          "superseded_by": [
+            "L1_Mode",
+            "L2_Mode",
+            "L3_Mode",
+            "L4_Mode"
+          ]
         },
         {
           "id": "Authority_Step_Required",
@@ -2551,6 +3094,104 @@
           "id": "Is_Active",
           "name": "Is Active",
           "type": "Boolean"
+        },
+        {
+          "id": "Preset",
+          "name": "Preset",
+          "type": "Select",
+          "referredList": "PG Approval Preset"
+        },
+        {
+          "id": "Rule_Process",
+          "name": "Rule Process",
+          "type": "Select",
+          "referredList": "PG Rule Process"
+        },
+        {
+          "id": "Cofunding_Min",
+          "name": "Cofunding Min",
+          "type": "Number"
+        },
+        {
+          "id": "Cofunding_Max",
+          "name": "Cofunding Max",
+          "type": "Number"
+        },
+        {
+          "id": "Principal_Workspace",
+          "name": "Principal Workspace",
+          "type": "Select",
+          "referredList": "PG Workspace Condition"
+        },
+        {
+          "id": "Utilisation_Min",
+          "name": "Utilisation Min",
+          "type": "Number"
+        },
+        {
+          "id": "Activity_Type",
+          "name": "Activity Type",
+          "type": "Reference",
+          "ref": "PG Activity Type",
+          "lookup": [
+            {
+              "name": "Type Name",
+              "id": "Type_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Customer_Group",
+          "name": "Customer Group",
+          "type": "Select",
+          "referredList": "PG Customer Group"
+        },
+        {
+          "id": "L1_Mode",
+          "name": "L1 Mode",
+          "type": "Select",
+          "referredList": "PG Level Mode"
+        },
+        {
+          "id": "L2_Mode",
+          "name": "L2 Mode",
+          "type": "Select",
+          "referredList": "PG Level Mode"
+        },
+        {
+          "id": "L3_Mode",
+          "name": "L3 Mode",
+          "type": "Select",
+          "referredList": "PG Level Mode"
+        },
+        {
+          "id": "L4_Mode",
+          "name": "L4 Mode",
+          "type": "Select",
+          "referredList": "PG Level Mode"
+        },
+        {
+          "id": "Funds_Mode",
+          "name": "Funds Mode",
+          "type": "Select",
+          "referredList": "PG Funds Mode"
+        },
+        {
+          "id": "Principal_Mode",
+          "name": "Principal Mode",
+          "type": "Select",
+          "referredList": "PG Principal Mode"
+        },
+        {
+          "id": "Effective_From",
+          "name": "Effective From",
+          "type": "Date"
+        },
+        {
+          "id": "Effective_To",
+          "name": "Effective To",
+          "type": "Date"
         }
       ]
     },
@@ -2623,6 +3264,27 @@
           "id": "Last_Changed_At",
           "name": "Last Changed At",
           "type": "DateTime"
+        },
+        {
+          "id": "Value_JSON",
+          "name": "Value JSON",
+          "type": "Textarea"
+        },
+        {
+          "id": "Policy_Group",
+          "name": "Policy Group",
+          "type": "Select",
+          "referredList": "PG Policy Group"
+        },
+        {
+          "id": "Is_Assumption",
+          "name": "Is Assumption",
+          "type": "Boolean"
+        },
+        {
+          "id": "Is_Locked",
+          "name": "Is Locked",
+          "type": "Boolean"
         }
       ]
     },
@@ -2697,7 +3359,9 @@
           "id": "Authority_Level",
           "name": "Authority Level",
           "type": "Select",
-          "referredList": "PG Authority Level"
+          "referredList": "PG Authority Level",
+          "native_hidden": true,
+          "superseded_by": []
         },
         {
           "id": "Authority_Level_Code",
@@ -2724,6 +3388,18 @@
           "id": "Is_Active",
           "name": "Is Active",
           "type": "Boolean"
+        },
+        {
+          "id": "Person_Status",
+          "name": "Person Status",
+          "type": "Select",
+          "referredList": "PG Person Status"
+        },
+        {
+          "id": "Contact_Role",
+          "name": "Contact Role",
+          "type": "Select",
+          "referredList": "PG Contact Role"
         }
       ]
     },
@@ -7725,6 +8401,953 @@
           "type": "Textarea"
         }
       ]
+    },
+    {
+      "name": "PG Legal Entity",
+      "flowType": "Form",
+      "description": "Configuration: a company code with its country, currency and the default tax class for its lines. One by default, several allowed.",
+      "from_entity": [],
+      "rationale": "Rebase T1.1 configuration dataform (design v2 \u00a72.1 row 20); app collection legalEntities. Admin writes natively; internal roles read.",
+      "fields": [
+        {
+          "id": "Entity_Name",
+          "name": "Entity Name",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Entity_Code",
+          "name": "Entity Code",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Country",
+          "name": "Country",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Currency_Code",
+          "name": "Currency Code",
+          "type": "Text"
+        },
+        {
+          "id": "Default_Tax_Class",
+          "name": "Default Tax Class",
+          "type": "Text"
+        },
+        {
+          "id": "Config_Status",
+          "name": "Config Status",
+          "type": "Select",
+          "referredList": "PG Config Status"
+        }
+      ]
+    },
+    {
+      "name": "PG Sales Unit",
+      "flowType": "Form",
+      "description": "Configuration: an organisation unit (region, branch or channel). Approver directory rows and customer accounts are scoped by it.",
+      "from_entity": [],
+      "rationale": "Rebase T1.1 configuration dataform (design v2 \u00a72.1 row 21); app collection salesUnits. Admin writes natively; internal roles read.",
+      "fields": [
+        {
+          "id": "Unit_Name",
+          "name": "Unit Name",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Unit_Code",
+          "name": "Unit Code",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Unit_Type",
+          "name": "Unit Type",
+          "type": "Select",
+          "referredList": "PG Unit Type"
+        },
+        {
+          "id": "Legal_Entity",
+          "name": "Legal Entity",
+          "type": "Reference",
+          "ref": "PG Legal Entity",
+          "lookup": [
+            {
+              "name": "Entity Name",
+              "id": "Entity_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Config_Status",
+          "name": "Config Status",
+          "type": "Select",
+          "referredList": "PG Config Status"
+        }
+      ]
+    },
+    {
+      "name": "PG Activity Type",
+      "flowType": "Form",
+      "description": "Configuration: activity class and type, with its posting class, proof rule and optional steps.",
+      "from_entity": [],
+      "rationale": "Rebase T1.1 configuration dataform (design v2 \u00a72.1 row 22); app collection activityTypes. Admin writes natively; internal roles read.",
+      "fields": [
+        {
+          "id": "Type_Name",
+          "name": "Type Name",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Type_Code",
+          "name": "Type Code",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Activity_Class",
+          "name": "Activity Class",
+          "type": "Select",
+          "referredList": "PG Activity Class"
+        },
+        {
+          "id": "Posting_Class",
+          "name": "Posting Class",
+          "type": "Select",
+          "referredList": "PG Posting Class"
+        },
+        {
+          "id": "Proof_Rule",
+          "name": "Proof Rule",
+          "type": "Select",
+          "referredList": "PG Proof Rule"
+        },
+        {
+          "id": "Optional_Steps",
+          "name": "Optional Steps",
+          "type": "Multiselect",
+          "referredList": "PG Optional Step"
+        },
+        {
+          "id": "Config_Status",
+          "name": "Config Status",
+          "type": "Select",
+          "referredList": "PG Config Status"
+        },
+        {
+          "id": "Type_Notes",
+          "name": "Type Notes",
+          "type": "Textarea"
+        }
+      ]
+    },
+    {
+      "name": "PG Approver Directory",
+      "flowType": "Form",
+      "description": "Configuration: who fills each position, by scope. One person per row; a blank scope column means All; lower priority wins; same scope and priority = joint approvers.",
+      "from_entity": [],
+      "rationale": "Rebase T1.1 configuration dataform (design v2 \u00a72.1 row 23); app collection approverDirectory. Admin writes natively; internal roles read.",
+      "fields": [
+        {
+          "id": "Directory_Key",
+          "name": "Directory Key",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Process_Scope",
+          "name": "Process Scope",
+          "type": "Select",
+          "referredList": "PG Directory Scope"
+        },
+        {
+          "id": "Position",
+          "name": "Position",
+          "type": "Select",
+          "referredList": "PG Position",
+          "required": true
+        },
+        {
+          "id": "Role_Type",
+          "name": "Role Type",
+          "type": "Select",
+          "referredList": "PG Directory Role Type"
+        },
+        {
+          "id": "Person",
+          "name": "Person",
+          "type": "Reference",
+          "ref": "PG Person",
+          "lookup": [
+            {
+              "name": "Person Name",
+              "id": "Person_Name",
+              "type": "Text"
+            }
+          ],
+          "required": true
+        },
+        {
+          "id": "Legal_Entity",
+          "name": "Legal Entity",
+          "type": "Reference",
+          "ref": "PG Legal Entity",
+          "lookup": [
+            {
+              "name": "Entity Name",
+              "id": "Entity_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Sales_Unit",
+          "name": "Sales Unit",
+          "type": "Reference",
+          "ref": "PG Sales Unit",
+          "lookup": [
+            {
+              "name": "Unit Name",
+              "id": "Unit_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Principal",
+          "name": "Principal",
+          "type": "Reference",
+          "ref": "PG Principal",
+          "lookup": [
+            {
+              "name": "Principal Name",
+              "id": "Principal_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Customer_Group",
+          "name": "Customer Group",
+          "type": "Select",
+          "referredList": "PG Customer Group"
+        },
+        {
+          "id": "Outlet_Class",
+          "name": "Outlet Class",
+          "type": "Select",
+          "referredList": "PG Outlet Class"
+        },
+        {
+          "id": "Customer_Chain",
+          "name": "Customer Chain",
+          "type": "Text"
+        },
+        {
+          "id": "Customer_Account",
+          "name": "Customer Account",
+          "type": "Reference",
+          "ref": "PG Retail Partner",
+          "lookup": [
+            {
+              "name": "Retail Partner Name",
+              "id": "Retail_Partner_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Priority_Rank",
+          "name": "Priority Rank",
+          "type": "Number"
+        },
+        {
+          "id": "Effective_From",
+          "name": "Effective From",
+          "type": "Date"
+        },
+        {
+          "id": "Effective_To",
+          "name": "Effective To",
+          "type": "Date"
+        },
+        {
+          "id": "Config_Status",
+          "name": "Config Status",
+          "type": "Select",
+          "referredList": "PG Config Status"
+        },
+        {
+          "id": "Source",
+          "name": "Source",
+          "type": "Select",
+          "referredList": "PG Directory Source"
+        },
+        {
+          "id": "Notes",
+          "name": "Notes",
+          "type": "Textarea"
+        }
+      ]
+    },
+    {
+      "name": "PG Delegation",
+      "flowType": "Form",
+      "description": "Configuration: temporary cover or handover from one person to another, with an optional position and sales-unit filter and the log of tasks moved.",
+      "from_entity": [],
+      "rationale": "Rebase T1.1 configuration dataform (design v2 \u00a72.1 row 24); app collection delegations. Admin writes natively; internal roles read.",
+      "fields": [
+        {
+          "id": "Delegation_Title",
+          "name": "Delegation Title",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "From_Person",
+          "name": "From Person",
+          "type": "Reference",
+          "ref": "PG Person",
+          "lookup": [
+            {
+              "name": "Person Name",
+              "id": "Person_Name",
+              "type": "Text"
+            }
+          ],
+          "required": true
+        },
+        {
+          "id": "To_Person",
+          "name": "To Person",
+          "type": "Reference",
+          "ref": "PG Person",
+          "lookup": [
+            {
+              "name": "Person Name",
+              "id": "Person_Name",
+              "type": "Text"
+            }
+          ],
+          "required": true
+        },
+        {
+          "id": "Kind",
+          "name": "Kind",
+          "type": "Select",
+          "referredList": "PG Delegation Kind"
+        },
+        {
+          "id": "Position_Filter",
+          "name": "Position Filter",
+          "type": "Select",
+          "referredList": "PG Position"
+        },
+        {
+          "id": "Sales_Unit_Filter",
+          "name": "Sales Unit Filter",
+          "type": "Reference",
+          "ref": "PG Sales Unit",
+          "lookup": [
+            {
+              "name": "Unit Name",
+              "id": "Unit_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Start_Date",
+          "name": "Start Date",
+          "type": "Date"
+        },
+        {
+          "id": "End_Date",
+          "name": "End Date",
+          "type": "Date"
+        },
+        {
+          "id": "Reassign_Open_Tasks",
+          "name": "Reassign Open Tasks",
+          "type": "Boolean"
+        },
+        {
+          "id": "Delegation_Status",
+          "name": "Delegation Status",
+          "type": "Select",
+          "referredList": "PG Delegation Status"
+        },
+        {
+          "id": "Applied_On",
+          "name": "Applied On",
+          "type": "Date"
+        },
+        {
+          "id": "Reverted_On",
+          "name": "Reverted On",
+          "type": "Date"
+        },
+        {
+          "id": "Log_JSON",
+          "name": "Log JSON",
+          "type": "Textarea"
+        }
+      ]
+    },
+    {
+      "name": "PG Notification Rule",
+      "flowType": "Form",
+      "description": "Configuration: event, recipients and template (English and Arabic). No recipient is hard-coded anywhere else.",
+      "from_entity": [],
+      "rationale": "Rebase T1.1 configuration dataform (design v2 \u00a72.1 row 25); app collection notificationRules. Admin writes natively; internal roles read.",
+      "fields": [
+        {
+          "id": "Rule_Code",
+          "name": "Rule Code",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Event",
+          "name": "Event",
+          "type": "Select",
+          "referredList": "PG Notification Event"
+        },
+        {
+          "id": "Recipients_JSON",
+          "name": "Recipients JSON",
+          "type": "Textarea"
+        },
+        {
+          "id": "Recipients_Summary",
+          "name": "Recipients Summary",
+          "type": "Text"
+        },
+        {
+          "id": "Channel",
+          "name": "Channel",
+          "type": "Select",
+          "referredList": "PG Notification Channel"
+        },
+        {
+          "id": "Subject_EN",
+          "name": "Subject EN",
+          "type": "Text"
+        },
+        {
+          "id": "Body_EN",
+          "name": "Body EN",
+          "type": "Textarea"
+        },
+        {
+          "id": "Subject_AR",
+          "name": "Subject AR",
+          "type": "Text"
+        },
+        {
+          "id": "Body_AR",
+          "name": "Body AR",
+          "type": "Textarea"
+        },
+        {
+          "id": "Days_Offset",
+          "name": "Days Offset",
+          "type": "Number"
+        },
+        {
+          "id": "Is_Active",
+          "name": "Is Active",
+          "type": "Boolean"
+        }
+      ]
+    },
+    {
+      "name": "PG Notification Log",
+      "flowType": "Form",
+      "description": "Outbox: every in-app notice and simulated email, with the rule, recipient and record it concerns.",
+      "from_entity": [],
+      "rationale": "Rebase T1.1 configuration dataform (design v2 \u00a72.1 row 26); app collection notificationLog. Admin writes natively; internal roles read.",
+      "fields": [
+        {
+          "id": "Log_Subject",
+          "name": "Log Subject",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Notification_Rule",
+          "name": "Notification Rule",
+          "type": "Reference",
+          "ref": "PG Notification Rule",
+          "lookup": [
+            {
+              "name": "Rule Code",
+              "id": "Rule_Code",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Event",
+          "name": "Event",
+          "type": "Select",
+          "referredList": "PG Notification Event"
+        },
+        {
+          "id": "Recipient_Person",
+          "name": "Recipient Person",
+          "type": "Reference",
+          "ref": "PG Person",
+          "lookup": [
+            {
+              "name": "Person Name",
+              "id": "Person_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Recipient_Label",
+          "name": "Recipient Label",
+          "type": "Text"
+        },
+        {
+          "id": "Channel",
+          "name": "Channel",
+          "type": "Select",
+          "referredList": "PG Notification Channel"
+        },
+        {
+          "id": "Body",
+          "name": "Body",
+          "type": "Textarea"
+        },
+        {
+          "id": "Record_Flow",
+          "name": "Record Flow",
+          "type": "Text"
+        },
+        {
+          "id": "Record_Id",
+          "name": "Record Id",
+          "type": "Text"
+        },
+        {
+          "id": "Sent_At",
+          "name": "Sent At",
+          "type": "DateTime"
+        },
+        {
+          "id": "Delivery_Status",
+          "name": "Delivery Status",
+          "type": "Select",
+          "referredList": "PG Notification Status"
+        }
+      ]
+    },
+    {
+      "name": "PG Stage Map",
+      "flowType": "Form",
+      "description": "Configuration: stage code to business label, spine stage, approval level, position and placeholder ERP statuses. Keyed on codes, never on step names.",
+      "from_entity": [],
+      "rationale": "Rebase T1.1 configuration dataform (design v2 \u00a72.1 row 27); app collection stageMap. Admin writes natively; internal roles read.",
+      "fields": [
+        {
+          "id": "Stage_Code",
+          "name": "Stage Code",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Stage_Process",
+          "name": "Stage Process",
+          "type": "Select",
+          "referredList": "PG Stage Process"
+        },
+        {
+          "id": "Native_Step_Id",
+          "name": "Native Step Id",
+          "type": "Text"
+        },
+        {
+          "id": "Native_Step_Name",
+          "name": "Native Step Name",
+          "type": "Text"
+        },
+        {
+          "id": "Stage_Label",
+          "name": "Stage Label",
+          "type": "Text"
+        },
+        {
+          "id": "Spine_Stage",
+          "name": "Spine Stage",
+          "type": "Select",
+          "referredList": "PG Spine Stage"
+        },
+        {
+          "id": "Approval_Level",
+          "name": "Approval Level",
+          "type": "Number"
+        },
+        {
+          "id": "Position",
+          "name": "Position",
+          "type": "Select",
+          "referredList": "PG Position"
+        },
+        {
+          "id": "Overdue_Twin_Of",
+          "name": "Overdue Twin Of",
+          "type": "Text"
+        },
+        {
+          "id": "ERP_Status",
+          "name": "ERP Status",
+          "type": "Text"
+        },
+        {
+          "id": "ERP_SendBack_Status",
+          "name": "ERP SendBack Status",
+          "type": "Text"
+        },
+        {
+          "id": "ERP_Cancel_Status",
+          "name": "ERP Cancel Status",
+          "type": "Text"
+        },
+        {
+          "id": "Cancel_Phase",
+          "name": "Cancel Phase",
+          "type": "Select",
+          "referredList": "PG Cancel Phase"
+        },
+        {
+          "id": "Open_Closed",
+          "name": "Open Closed",
+          "type": "Select",
+          "referredList": "PG Open Closed"
+        },
+        {
+          "id": "Sort_Order",
+          "name": "Sort Order",
+          "type": "Number"
+        },
+        {
+          "id": "Config_Status",
+          "name": "Config Status",
+          "type": "Select",
+          "referredList": "PG Config Status"
+        }
+      ]
+    },
+    {
+      "name": "PG Tax Class",
+      "flowType": "Form",
+      "description": "Configuration: tax class by country to rate, for per-line tax. Tax codes are neutral placeholders a customer maps to its own.",
+      "from_entity": [],
+      "rationale": "Rebase T1.1 configuration dataform (design v2 \u00a72.1 row 28); app collection taxClasses. Admin writes natively; internal roles read.",
+      "fields": [
+        {
+          "id": "Tax_Class_Name",
+          "name": "Tax Class Name",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Class_Code",
+          "name": "Class Code",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Country",
+          "name": "Country",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Tax_Kind",
+          "name": "Tax Kind",
+          "type": "Select",
+          "referredList": "PG Tax Kind"
+        },
+        {
+          "id": "Rate_Pct",
+          "name": "Rate Pct",
+          "type": "Number"
+        },
+        {
+          "id": "Tax_Code",
+          "name": "Tax Code",
+          "type": "Text"
+        },
+        {
+          "id": "Config_Status",
+          "name": "Config Status",
+          "type": "Select",
+          "referredList": "PG Config Status"
+        }
+      ]
+    },
+    {
+      "name": "PG GL Account",
+      "flowType": "Form",
+      "description": "Configuration: the GL account per posting component (distributor share, margin adjustment, fund draw). Codes are neutral placeholders.",
+      "from_entity": [],
+      "rationale": "Rebase T1.1 configuration dataform (design v2 \u00a72.1 row 29); app collection glAccounts. Admin writes natively; internal roles read.",
+      "fields": [
+        {
+          "id": "GL_Name",
+          "name": "GL Name",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Component",
+          "name": "Component",
+          "type": "Select",
+          "referredList": "PG GL Component"
+        },
+        {
+          "id": "Account_No",
+          "name": "Account No",
+          "type": "Text"
+        },
+        {
+          "id": "Document_Type",
+          "name": "Document Type",
+          "type": "Text"
+        },
+        {
+          "id": "Posting_Key",
+          "name": "Posting Key",
+          "type": "Text"
+        },
+        {
+          "id": "Tax_Code",
+          "name": "Tax Code",
+          "type": "Text"
+        },
+        {
+          "id": "Config_Status",
+          "name": "Config Status",
+          "type": "Select",
+          "referredList": "PG Config Status"
+        }
+      ]
+    },
+    {
+      "name": "PG Posting Rule",
+      "flowType": "Form",
+      "description": "Configuration: recovery, principal-tax and customer-document rules in one table. Key columns a kind does not use stay blank.",
+      "from_entity": [],
+      "rationale": "Rebase T1.1 configuration dataform (design v2 \u00a72.1 row 30); app collection postingRules. Admin writes natively; internal roles read.",
+      "fields": [
+        {
+          "id": "Rule_Label",
+          "name": "Rule Label",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Rule_Kind",
+          "name": "Rule Kind",
+          "type": "Select",
+          "referredList": "PG Posting Rule Kind",
+          "required": true
+        },
+        {
+          "id": "Principal_Origin",
+          "name": "Principal Origin",
+          "type": "Select",
+          "referredList": "PG Principal Origin"
+        },
+        {
+          "id": "Posting_Class",
+          "name": "Posting Class",
+          "type": "Select",
+          "referredList": "PG Posting Class"
+        },
+        {
+          "id": "Fund_Check",
+          "name": "Fund Check",
+          "type": "Select",
+          "referredList": "PG Fund Check"
+        },
+        {
+          "id": "Entity_Country",
+          "name": "Entity Country",
+          "type": "Text"
+        },
+        {
+          "id": "Customer_Country",
+          "name": "Customer Country",
+          "type": "Text"
+        },
+        {
+          "id": "Recovery_Method",
+          "name": "Recovery Method",
+          "type": "Select",
+          "referredList": "PG Recovery Method"
+        },
+        {
+          "id": "Document_Type",
+          "name": "Document Type",
+          "type": "Text"
+        },
+        {
+          "id": "Posting_Key",
+          "name": "Posting Key",
+          "type": "Text"
+        },
+        {
+          "id": "Debit_Note_Required",
+          "name": "Debit Note Required",
+          "type": "Boolean"
+        },
+        {
+          "id": "Tax_Code",
+          "name": "Tax Code",
+          "type": "Text"
+        },
+        {
+          "id": "Tax_Calculated",
+          "name": "Tax Calculated",
+          "type": "Boolean"
+        },
+        {
+          "id": "Config_Status",
+          "name": "Config Status",
+          "type": "Select",
+          "referredList": "PG Config Status"
+        },
+        {
+          "id": "Rule_Notes",
+          "name": "Rule Notes",
+          "type": "Textarea"
+        }
+      ]
+    },
+    {
+      "name": "PG Principal Margin",
+      "flowType": "Form",
+      "description": "Configuration: margin % by principal and activity class or type. No row means 0%; a type row beats a class row.",
+      "from_entity": [],
+      "rationale": "Rebase T1.1 configuration dataform (design v2 \u00a72.1 row 31); app collection principalMargins. Admin writes natively; internal roles read.",
+      "fields": [
+        {
+          "id": "Margin_Label",
+          "name": "Margin Label",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Principal",
+          "name": "Principal",
+          "type": "Reference",
+          "ref": "PG Principal",
+          "lookup": [
+            {
+              "name": "Principal Name",
+              "id": "Principal_Name",
+              "type": "Text"
+            }
+          ],
+          "required": true
+        },
+        {
+          "id": "Activity_Class",
+          "name": "Activity Class",
+          "type": "Select",
+          "referredList": "PG Activity Class"
+        },
+        {
+          "id": "Activity_Type",
+          "name": "Activity Type",
+          "type": "Reference",
+          "ref": "PG Activity Type",
+          "lookup": [
+            {
+              "name": "Type Name",
+              "id": "Type_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Margin_Pct",
+          "name": "Margin Pct",
+          "type": "Number"
+        },
+        {
+          "id": "Config_Status",
+          "name": "Config Status",
+          "type": "Select",
+          "referredList": "PG Config Status"
+        }
+      ]
+    },
+    {
+      "name": "PG Dispute Route",
+      "flowType": "Form",
+      "description": "Configuration: dispute reason to category, counterparty, route target and an optional extra (level 4) approval, with its SLA.",
+      "from_entity": [],
+      "rationale": "Rebase T1.1 configuration dataform (design v2 \u00a72.1 row 12); app collection disputeRoutes. Admin writes natively; internal roles read.",
+      "fields": [
+        {
+          "id": "Route_Name",
+          "name": "Route Name",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Reason",
+          "name": "Reason",
+          "type": "Select",
+          "referredList": "PG Dispute Reason",
+          "required": true
+        },
+        {
+          "id": "Dispute_Category",
+          "name": "Dispute Category",
+          "type": "Select",
+          "referredList": "PG Dispute Category"
+        },
+        {
+          "id": "Counterparty",
+          "name": "Counterparty",
+          "type": "Select",
+          "referredList": "PG Counterparty"
+        },
+        {
+          "id": "Route_To",
+          "name": "Route To",
+          "type": "Select",
+          "referredList": "PG Dispute Route Target"
+        },
+        {
+          "id": "Requires_Extra_Approval",
+          "name": "Requires Extra Approval",
+          "type": "Boolean"
+        },
+        {
+          "id": "SLA_Days",
+          "name": "SLA Days",
+          "type": "Number"
+        },
+        {
+          "id": "Is_Active",
+          "name": "Is Active",
+          "type": "Boolean"
+        }
+      ]
     }
   ],
   "childTables": [],
@@ -9011,6 +10634,607 @@
       "level": "ReadOnly",
       "scope": "all",
       "intent": "I7: agents read prompts/model ids/policies; no secret is stored in this flow"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG Legal Entity",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Legal Entity",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Approver",
+      "model": "PG Legal Entity",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Field Merchandiser",
+      "model": "PG Legal Entity",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Legal Entity",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Legal Entity",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG Sales Unit",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Sales Unit",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Approver",
+      "model": "PG Sales Unit",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Field Merchandiser",
+      "model": "PG Sales Unit",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Sales Unit",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Sales Unit",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG Activity Type",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Activity Type",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Approver",
+      "model": "PG Activity Type",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Field Merchandiser",
+      "model": "PG Activity Type",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Activity Type",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Activity Type",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Principal",
+      "model": "PG Activity Type",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: labels and routes shown on external screens"
+    },
+    {
+      "role": "Retail Partner",
+      "model": "PG Activity Type",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: labels and routes shown on external screens"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG Approver Directory",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Approver Directory",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Approver",
+      "model": "PG Approver Directory",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Field Merchandiser",
+      "model": "PG Approver Directory",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Approver Directory",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Approver Directory",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG Delegation",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Delegation",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Approver",
+      "model": "PG Delegation",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Field Merchandiser",
+      "model": "PG Delegation",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Delegation",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Delegation",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG Notification Rule",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Notification Rule",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Approver",
+      "model": "PG Notification Rule",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Field Merchandiser",
+      "model": "PG Notification Rule",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Notification Rule",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Notification Rule",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG Notification Log",
+      "level": "Editable",
+      "scope": "my",
+      "intent": "T1.1: each session writes the notices it raises (like PG Activity Log)"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Notification Log",
+      "level": "Editable",
+      "scope": "my",
+      "intent": "T1.1: each session writes the notices it raises (like PG Activity Log)"
+    },
+    {
+      "role": "Approver",
+      "model": "PG Notification Log",
+      "level": "Editable",
+      "scope": "my",
+      "intent": "T1.1: each session writes the notices it raises (like PG Activity Log)"
+    },
+    {
+      "role": "Field Merchandiser",
+      "model": "PG Notification Log",
+      "level": "Editable",
+      "scope": "my",
+      "intent": "T1.1: each session writes the notices it raises (like PG Activity Log)"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Notification Log",
+      "level": "Editable",
+      "scope": "my",
+      "intent": "T1.1: each session writes the notices it raises (like PG Activity Log)"
+    },
+    {
+      "role": "Principal",
+      "model": "PG Notification Log",
+      "level": "Editable",
+      "scope": "my",
+      "intent": "T1.1: each session writes the notices it raises (like PG Activity Log)"
+    },
+    {
+      "role": "Retail Partner",
+      "model": "PG Notification Log",
+      "level": "Editable",
+      "scope": "my",
+      "intent": "T1.1: each session writes the notices it raises (like PG Activity Log)"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Notification Log",
+      "level": "ReadOnly",
+      "scope": "all"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG Stage Map",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Stage Map",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Approver",
+      "model": "PG Stage Map",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Field Merchandiser",
+      "model": "PG Stage Map",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Stage Map",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Stage Map",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Principal",
+      "model": "PG Stage Map",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: labels and routes shown on external screens"
+    },
+    {
+      "role": "Retail Partner",
+      "model": "PG Stage Map",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: labels and routes shown on external screens"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG Tax Class",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Tax Class",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Approver",
+      "model": "PG Tax Class",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Field Merchandiser",
+      "model": "PG Tax Class",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Tax Class",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Tax Class",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG GL Account",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG GL Account",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Approver",
+      "model": "PG GL Account",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Field Merchandiser",
+      "model": "PG GL Account",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG GL Account",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Executive",
+      "model": "PG GL Account",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG Posting Rule",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Posting Rule",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Approver",
+      "model": "PG Posting Rule",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Field Merchandiser",
+      "model": "PG Posting Rule",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Posting Rule",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Posting Rule",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG Principal Margin",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Principal Margin",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Approver",
+      "model": "PG Principal Margin",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Field Merchandiser",
+      "model": "PG Principal Margin",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Principal Margin",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Principal Margin",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG Dispute Route",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Dispute Route",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Approver",
+      "model": "PG Dispute Route",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Field Merchandiser",
+      "model": "PG Dispute Route",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Dispute Route",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Dispute Route",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: configuration is read by internal sessions; the built-in Admin writes"
+    },
+    {
+      "role": "Principal",
+      "model": "PG Dispute Route",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: labels and routes shown on external screens"
+    },
+    {
+      "role": "Retail Partner",
+      "model": "PG Dispute Route",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T1.1: labels and routes shown on external screens"
     }
   ],
   "pages": [],
@@ -10329,6 +12553,149 @@
         "rules": [],
         "child_tables": [],
         "rationale": "I7 (controller 2026-09-25): readable by the 6 internal roles so single-role agent sessions can read model ids and caps; therefore it holds NO secret. The Gemini key is not stored in Kissflow until Thomas answers O2; if O2 = yes it goes to a separate Admin-only flow, never here."
+      },
+      {
+        "id": "PG_Legal_Entity_A00",
+        "name": "PG Legal Entity",
+        "type": "Form",
+        "tier": "config",
+        "from_entity": [],
+        "journeys": [],
+        "rules": [],
+        "child_tables": [],
+        "rationale": "Rebase T1.1 (design v2 \u00a72.1 row 20, \u00a73)."
+      },
+      {
+        "id": "PG_Sales_Unit_A00",
+        "name": "PG Sales Unit",
+        "type": "Form",
+        "tier": "config",
+        "from_entity": [],
+        "journeys": [],
+        "rules": [],
+        "child_tables": [],
+        "rationale": "Rebase T1.1 (design v2 \u00a72.1 row 21, \u00a73)."
+      },
+      {
+        "id": "PG_Activity_Type_A00",
+        "name": "PG Activity Type",
+        "type": "Form",
+        "tier": "config",
+        "from_entity": [],
+        "journeys": [],
+        "rules": [],
+        "child_tables": [],
+        "rationale": "Rebase T1.1 (design v2 \u00a72.1 row 22, \u00a73)."
+      },
+      {
+        "id": "PG_Approver_Directory_A00",
+        "name": "PG Approver Directory",
+        "type": "Form",
+        "tier": "config",
+        "from_entity": [],
+        "journeys": [],
+        "rules": [],
+        "child_tables": [],
+        "rationale": "Rebase T1.1 (design v2 \u00a72.1 row 23, \u00a73)."
+      },
+      {
+        "id": "PG_Delegation_A00",
+        "name": "PG Delegation",
+        "type": "Form",
+        "tier": "config",
+        "from_entity": [],
+        "journeys": [],
+        "rules": [],
+        "child_tables": [],
+        "rationale": "Rebase T1.1 (design v2 \u00a72.1 row 24, \u00a73)."
+      },
+      {
+        "id": "PG_Notification_Rule_A00",
+        "name": "PG Notification Rule",
+        "type": "Form",
+        "tier": "config",
+        "from_entity": [],
+        "journeys": [],
+        "rules": [],
+        "child_tables": [],
+        "rationale": "Rebase T1.1 (design v2 \u00a72.1 row 25, \u00a73)."
+      },
+      {
+        "id": "PG_Notification_Log_A00",
+        "name": "PG Notification Log",
+        "type": "Form",
+        "tier": "config",
+        "from_entity": [],
+        "journeys": [],
+        "rules": [],
+        "child_tables": [],
+        "rationale": "Rebase T1.1 (design v2 \u00a72.1 row 26, \u00a73)."
+      },
+      {
+        "id": "PG_Stage_Map_A00",
+        "name": "PG Stage Map",
+        "type": "Form",
+        "tier": "config",
+        "from_entity": [],
+        "journeys": [],
+        "rules": [],
+        "child_tables": [],
+        "rationale": "Rebase T1.1 (design v2 \u00a72.1 row 27, \u00a73)."
+      },
+      {
+        "id": "PG_Tax_Class_A00",
+        "name": "PG Tax Class",
+        "type": "Form",
+        "tier": "config",
+        "from_entity": [],
+        "journeys": [],
+        "rules": [],
+        "child_tables": [],
+        "rationale": "Rebase T1.1 (design v2 \u00a72.1 row 28, \u00a73)."
+      },
+      {
+        "id": "PG_GL_Account_A00",
+        "name": "PG GL Account",
+        "type": "Form",
+        "tier": "config",
+        "from_entity": [],
+        "journeys": [],
+        "rules": [],
+        "child_tables": [],
+        "rationale": "Rebase T1.1 (design v2 \u00a72.1 row 29, \u00a73)."
+      },
+      {
+        "id": "PG_Posting_Rule_A00",
+        "name": "PG Posting Rule",
+        "type": "Form",
+        "tier": "config",
+        "from_entity": [],
+        "journeys": [],
+        "rules": [],
+        "child_tables": [],
+        "rationale": "Rebase T1.1 (design v2 \u00a72.1 row 30, \u00a73)."
+      },
+      {
+        "id": "PG_Principal_Margin_A00",
+        "name": "PG Principal Margin",
+        "type": "Form",
+        "tier": "config",
+        "from_entity": [],
+        "journeys": [],
+        "rules": [],
+        "child_tables": [],
+        "rationale": "Rebase T1.1 (design v2 \u00a72.1 row 31, \u00a73)."
+      },
+      {
+        "id": "PG_Dispute_Route_A00",
+        "name": "PG Dispute Route",
+        "type": "Form",
+        "tier": "config",
+        "from_entity": [],
+        "journeys": [],
+        "rules": [],
+        "child_tables": [],
+        "rationale": "Rebase T1.1 (design v2 \u00a72.1 row 12, \u00a73)."
       }
     ],
     "er_map": [
@@ -11945,7 +14312,13 @@
       "External-party row scoping (a Principal sees only its principal; a Retail Partner only its account) is enforced by services via PG Person in the POC; native row-level report scoping exists (owner Q3) but the engine has not learned it; the Portal is the production answer (D7).",
       "PG AI Settings is Admin-written and ReadOnly for the 6 internal roles (I7); it holds no secret. PG Policy readable by internal roles.",
       "Retail Partner never initiates PG Claim \u2014 it uploads a PG Claim Document; the intake agent creates the claim."
-    ]
+    ],
+    "rebase_t11": {
+      "date": "2026-10-05",
+      "summary": "13 configuration dataforms, field additions on 7 dataforms, 41 new lists, 4 lists extended. P8 type changes: new field ids; the old field keeps id and type and its native column is hidden (native_hidden). No process graph changes.",
+      "contract": "runs/promotion-governance/CONFIG-FLOWS.md",
+      "apply": "tooling/kf/apply-rebase-t11.mjs"
+    }
   },
   "workflow_meta": {
     "sections_contract": {
@@ -11997,7 +14370,8 @@
         "section": "Routing",
         "values": "0|1, default 0",
         "written_by": "UI/services from PG Authority Matrix before Build submit",
-        "written_at": "Build", "permission": "Editable (D22: REST refuses step-Mandatory writes)",
+        "written_at": "Build",
+        "permission": "Editable (D22: REST refuses step-Mandatory writes)",
         "default": "none emitted: engine buildForm has no DefaultValue support; services/UI write 0 (I1)"
       },
       {
@@ -12006,7 +14380,8 @@
         "type": "Number",
         "section": "Routing",
         "written_by": "same",
-        "written_at": "Build", "permission": "Editable (D22: REST refuses step-Mandatory writes)",
+        "written_at": "Build",
+        "permission": "Editable (D22: REST refuses step-Mandatory writes)",
         "default": "none emitted: engine buildForm has no DefaultValue support; services/UI write 0 (I1)"
       },
       {
@@ -12016,7 +14391,8 @@
         "section": "Routing",
         "values": "0|1, default 0",
         "written_by": "UI before Change Request submit",
-        "written_at": "Change Request", "permission": "Editable (D22: REST refuses step-Mandatory writes)",
+        "written_at": "Change Request",
+        "permission": "Editable (D22: REST refuses step-Mandatory writes)",
         "default": "none emitted: engine buildForm has no DefaultValue support; services/UI write 0 (I1)"
       },
       {
@@ -12024,7 +14400,8 @@
         "field": "Required Authority Level",
         "type": "Number",
         "section": "Routing",
-        "written_at": "Change Request", "permission": "Editable (D22: REST refuses step-Mandatory writes)",
+        "written_at": "Change Request",
+        "permission": "Editable (D22: REST refuses step-Mandatory writes)",
         "default": "none emitted: engine buildForm has no DefaultValue support; services/UI write 0 (I1)"
       },
       {
@@ -12034,7 +14411,8 @@
         "section": "Validation",
         "values": ">= 0, never blank (UI writes 0)",
         "written_by": "UI before Validation submit",
-        "written_at": "Validation", "permission": "Editable (D22: REST refuses step-Mandatory writes)",
+        "written_at": "Validation",
+        "permission": "Editable (D22: REST refuses step-Mandatory writes)",
         "default": "none emitted: engine buildForm has no DefaultValue support; services/UI write 0 (I1)"
       },
       {
@@ -12679,6 +15057,131 @@
         "Field Merchandiser": "ReadOnly",
         "Claims Analyst": "ReadOnly",
         "Executive": "ReadOnly"
+      },
+      "PG Legal Entity": {
+        "flowType": "Form",
+        "Trade Marketing": "ReadOnly",
+        "Commercial Finance": "ReadOnly",
+        "Approver": "ReadOnly",
+        "Field Merchandiser": "ReadOnly",
+        "Claims Analyst": "ReadOnly",
+        "Executive": "ReadOnly"
+      },
+      "PG Sales Unit": {
+        "flowType": "Form",
+        "Trade Marketing": "ReadOnly",
+        "Commercial Finance": "ReadOnly",
+        "Approver": "ReadOnly",
+        "Field Merchandiser": "ReadOnly",
+        "Claims Analyst": "ReadOnly",
+        "Executive": "ReadOnly"
+      },
+      "PG Activity Type": {
+        "flowType": "Form",
+        "Trade Marketing": "ReadOnly",
+        "Commercial Finance": "ReadOnly",
+        "Approver": "ReadOnly",
+        "Field Merchandiser": "ReadOnly",
+        "Claims Analyst": "ReadOnly",
+        "Executive": "ReadOnly",
+        "Principal": "ReadOnly",
+        "Retail Partner": "ReadOnly"
+      },
+      "PG Approver Directory": {
+        "flowType": "Form",
+        "Trade Marketing": "ReadOnly",
+        "Commercial Finance": "ReadOnly",
+        "Approver": "ReadOnly",
+        "Field Merchandiser": "ReadOnly",
+        "Claims Analyst": "ReadOnly",
+        "Executive": "ReadOnly"
+      },
+      "PG Delegation": {
+        "flowType": "Form",
+        "Trade Marketing": "ReadOnly",
+        "Commercial Finance": "ReadOnly",
+        "Approver": "ReadOnly",
+        "Field Merchandiser": "ReadOnly",
+        "Claims Analyst": "ReadOnly",
+        "Executive": "ReadOnly"
+      },
+      "PG Notification Rule": {
+        "flowType": "Form",
+        "Trade Marketing": "ReadOnly",
+        "Commercial Finance": "ReadOnly",
+        "Approver": "ReadOnly",
+        "Field Merchandiser": "ReadOnly",
+        "Claims Analyst": "ReadOnly",
+        "Executive": "ReadOnly"
+      },
+      "PG Notification Log": {
+        "flowType": "Form",
+        "Trade Marketing": "Editable",
+        "Commercial Finance": "Editable",
+        "Approver": "Editable",
+        "Field Merchandiser": "Editable",
+        "Claims Analyst": "Editable",
+        "Principal": "Editable",
+        "Retail Partner": "Editable",
+        "Executive": "ReadOnly"
+      },
+      "PG Stage Map": {
+        "flowType": "Form",
+        "Trade Marketing": "ReadOnly",
+        "Commercial Finance": "ReadOnly",
+        "Approver": "ReadOnly",
+        "Field Merchandiser": "ReadOnly",
+        "Claims Analyst": "ReadOnly",
+        "Executive": "ReadOnly",
+        "Principal": "ReadOnly",
+        "Retail Partner": "ReadOnly"
+      },
+      "PG Tax Class": {
+        "flowType": "Form",
+        "Trade Marketing": "ReadOnly",
+        "Commercial Finance": "ReadOnly",
+        "Approver": "ReadOnly",
+        "Field Merchandiser": "ReadOnly",
+        "Claims Analyst": "ReadOnly",
+        "Executive": "ReadOnly"
+      },
+      "PG GL Account": {
+        "flowType": "Form",
+        "Trade Marketing": "ReadOnly",
+        "Commercial Finance": "ReadOnly",
+        "Approver": "ReadOnly",
+        "Field Merchandiser": "ReadOnly",
+        "Claims Analyst": "ReadOnly",
+        "Executive": "ReadOnly"
+      },
+      "PG Posting Rule": {
+        "flowType": "Form",
+        "Trade Marketing": "ReadOnly",
+        "Commercial Finance": "ReadOnly",
+        "Approver": "ReadOnly",
+        "Field Merchandiser": "ReadOnly",
+        "Claims Analyst": "ReadOnly",
+        "Executive": "ReadOnly"
+      },
+      "PG Principal Margin": {
+        "flowType": "Form",
+        "Trade Marketing": "ReadOnly",
+        "Commercial Finance": "ReadOnly",
+        "Approver": "ReadOnly",
+        "Field Merchandiser": "ReadOnly",
+        "Claims Analyst": "ReadOnly",
+        "Executive": "ReadOnly"
+      },
+      "PG Dispute Route": {
+        "flowType": "Form",
+        "Trade Marketing": "ReadOnly",
+        "Commercial Finance": "ReadOnly",
+        "Approver": "ReadOnly",
+        "Field Merchandiser": "ReadOnly",
+        "Claims Analyst": "ReadOnly",
+        "Executive": "ReadOnly",
+        "Principal": "ReadOnly",
+        "Retail Partner": "ReadOnly"
       }
     },
     "initiators": {

@@ -12,7 +12,9 @@
 //                        permissions take effect (CAFM fix-step-perms), then re-publishes
 //   · comparison fix     every draft PUT re-homes infix > < >= <= != nodes from Category "Boolean" to the
 //                        operand category; as emitted, "Amount > 50000" fails every submit with 01088
-//                        "Function is not implemented" (Phase 3 probe Q6; see patch-comparisons.mjs)
+//                        "Function is not implemented" (Phase 3 probe Q6; see patch-comparisons.mjs); the same
+//                        PUT also re-homes NOT / ISBLANK / HAS function nodes (workflow-ext fixFunctionCategories,
+//                        rebase probes P3b/P6: as emitted they fail every submit into the step with 01088)
 //   · skipListItems      (optional Set of server list ids) PASS 1b does not re-POST items the caller already
 //                        wrote and read back (tooling/kf/apply-v1.mjs lists step); answered 208, not a write
 // Secrets: reads .env into process.env for the engine; prints nothing secret.
@@ -29,6 +31,13 @@ import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadEnv } from "./client.mjs";
 import { fixComparisonCategory } from "./patch-comparisons.mjs";
+import { fixFunctionCategories } from "./workflow-ext.mjs";
+
+/** Both runtime fixes on a draft blob (comparison operands, function categories). Returns the nodes changed. */
+export function fixDraftNodes(blob) {
+  return { comparisons: fixComparisonCategory(blob), functions: fixFunctionCategories(blob) };
+}
+const fixedNote = (id, n) => [n.comparisons && `${n.comparisons} comparison node(s)`, n.functions && `${n.functions} function node(s)`].filter(Boolean).map((x) => `${id}: ${x}`);
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const ENGINE = join(ROOT, "engine");
@@ -59,8 +68,7 @@ export function guardedClient({ allowRolePut = true, blocked = [], fixComparison
       return Promise.resolve({ status: 599, body: { blockedBy: "apply-ir guard (app-level write)" } });
     }
     if (fixComparisons && method === "PUT" && new RegExp(`^/metadata/2/${acc}/(form|process|case)/[^/]+/draft$`).test(path) && rest[0]) {
-      const n = fixComparisonCategory(rest[0]);
-      if (n) patched.push(`${path.split("/")[5]}: ${n} comparison node(s)`);
+      patched.push(...fixedNote(path.split("/")[5], fixDraftNodes(rest[0])));
     }
     if (method === "GET" && /\/(list|explore|member|report)(\?|$|\/?\?)/.test(path) && !/page_size=/.test(path))
       path += (path.includes("?") ? "&" : "?") + "page_size=200&page_number=1";
@@ -69,7 +77,7 @@ export function guardedClient({ allowRolePut = true, blocked = [], fixComparison
   // base.putDraft/publish/createFlow close over the engine's INNER call, so the draft PUT of PASS 2 must be
   // intercepted here, not in call()
   const putDraft = (type, id, blob) => {
-    if (fixComparisons && blob) { const n = fixComparisonCategory(blob); if (n) patched.push(`${id}: ${n} comparison node(s)`); }
+    if (fixComparisons && blob) patched.push(...fixedNote(id, fixDraftNodes(blob)));
     return base.putDraft(type, id, blob);
   };
   // PASS 1b calls base.putListItems (its own inner call), so a caller-written list is skipped here
@@ -118,11 +126,12 @@ export async function fixStepPerms(processId, { publish = true, backupDir, fixCo
     const refs = (col["Column::Permission"] ||= []);
     if (!refs.includes(p.Id)) { refs.push(p.Id); added++; }
   }
-  const cmpFixed = fixComparisons ? fixComparisonCategory(d) : 0;
-  if (!added && !cmpFixed) return { processId, permissions: perms.length, added: 0, cmpFixed: 0, put: "skipped (already linked)" };
+  const fixed = fixComparisons ? fixDraftNodes(d) : { comparisons: 0, functions: 0 };
+  const cmpFixed = fixed.comparisons, fnFixed = fixed.functions;
+  if (!added && !cmpFixed && !fnFixed) return { processId, permissions: perms.length, added: 0, cmpFixed: 0, fnFixed: 0, put: "skipped (already linked)" };
   const put = await c.call("PUT", `/metadata/2/${c.acc}/process/${processId}/draft`, d);
   const pub = publish && put.status < 300 ? await c.call("POST", `/metadata/2/${c.acc}/process/${processId}/publish`, {}) : { status: null };
-  return { processId, permissions: perms.length, added, cmpFixed, put: put.status, publish: pub.status, ...(put.status >= 300 ? { error: JSON.stringify(put.body).slice(0, 200) } : {}) };
+  return { processId, permissions: perms.length, added, cmpFixed, fnFixed, put: put.status, publish: pub.status, ...(put.status >= 300 ? { error: JSON.stringify(put.body).slice(0, 200) } : {}) };
 }
 
 /** READ-ONLY: step-permission and condition health of a process draft (C3 read-back). */
@@ -134,9 +143,10 @@ export async function stepPermsStatus(processId) {
   const perms = Object.values(d).filter((o) => o && o.Kind === "Permission" && o.Activity && o.Column);
   const backrefs = perms.filter((p) => (d[p.Column]?.["Column::Permission"] || []).includes(p.Id)).length;
   const booleanComparisons = Object.values(d).filter((n) => n && n.Kind === "Node" && n.Syntax === "Infix" && /^(>|<|>=|<=|!=)$/.test(n.Value) && n.Category === "Boolean").length;
+  const unfixedFunctions = fixFunctionCategories(structuredClone(d)); // read-only: count what the fix would change
   const conditions = Object.values(d).filter((a) => a && a.Kind === "Activity" && a["Activity::Expression"]?.length).map((a) => `${a.Name}: ${d[a["Activity::Expression"][0]]?.ExpressionStr ?? "?"}`);
   const mandatory = perms.filter((p) => p.Permission === "Mandatory").length;
-  return { processId, status: r.status, permissions: perms.length, backrefs, booleanComparisons, conditions, mandatory };
+  return { processId, status: r.status, permissions: perms.length, backrefs, booleanComparisons, unfixedFunctions, conditions, mandatory };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
