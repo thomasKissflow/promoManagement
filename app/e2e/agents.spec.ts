@@ -19,9 +19,11 @@ test("Agent console · eight agents, the kill switch, Run now on the Evidence Ch
   await openConsole(page);
   for (const name of AGENTS) await expect(card(page, name).getByRole("heading", { level: 3, name })).toBeVisible();
   await expect(page.getByRole("heading", { level: 3 })).toHaveCount(8);
-  // Honest tags: the Settler is Rules and the only agent that settles; Claim Intake is AI + rules and never moves money.
+  // Honest tags: the Settler is Rules and only clears lines for posting (D29, D55: it never posts); Claim Intake is AI + rules
+  // and never moves money.
   await expect(card(page, "Straight-Through Settler")).toContainText("Rules");
-  await expect(card(page, "Straight-Through Settler")).toContainText("Settles money, by rules only");
+  await expect(card(page, "Straight-Through Settler")).toContainText("Clears lines for posting, by rules only; never posts");
+  await expect(card(page, "Straight-Through Settler")).not.toContainText(/settled \d|Drafted credit note|Queued the ERP/i);
   await expect(card(page, "Claim Intake")).toContainText("AI + rules");
   await expect(card(page, "Claim Intake")).toContainText("Never moves money");
   await expect(page.getByRole("region", { name: "Agent figures" })).toContainText("8 of 8");
@@ -65,7 +67,21 @@ test("Agent console · eight agents, the kill switch, Run now on the Evidence Ch
   await expect(reporter.getByRole("definition").filter({ hasText: "1 of 6 actions" })).toBeVisible();
   // A seeded intake whose claim already has decisions offers no Undo (the services would refuse it).
   await expect(runs(page, "Claim Intake").first().getByRole("button", { name: /^Undo/ })).toHaveCount(0);
-  await expect(runs(page, "Claim Intake").first()).toContainText("Its lines are settled; reverse the settlements first.");
+  await expect(runs(page, "Claim Intake").first()).toContainText("Its lines already have decisions.");
+  expect(errors).toEqual([]);
+});
+
+// D55 at the gate (T3.5): the Settler's overnight runs cleared lines for posting and posted nothing (no credit note, no
+// ERP queue); Undo on the newest (DF-CLM-0615, unlinked at matching) reopens its line.
+test("Agent console · the Settler's overnight runs cleared lines for posting, and Undo reopens them", async ({ page }) => {
+  const errors = trackErrors(page);
+  await openConsole(page);
+  const settlerRuns = runs(page, "Straight-Through Settler");
+  await expect(settlerRuns.first()).toContainText("Cleared AED 40,800 for posting straight through");
+  await expect(card(page, "Straight-Through Settler").locator("ol")).not.toContainText(/Settled|credit note|Queued the ERP/);
+  await settlerRuns.first().getByRole("button", { name: "Undo: reopen the cleared lines" }).click();
+  await expect(settlerRuns.first()).toContainText("Undone");
+  await expect(settlerRuns.first().getByRole("button", { name: /^Undo/ })).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

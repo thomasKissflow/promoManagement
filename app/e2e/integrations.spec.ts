@@ -5,12 +5,12 @@ import { atDesignInstant, expectFits, trackErrors } from "./helpers";
 // with its print view, Admin · Integrations with an honest status per tile, and the in-house store map.
 test.beforeEach(async ({ page }) => atDesignInstant(page));
 
-test("Admin · Integrations: honest tiles, the simulated ERP's queue, and a presenter post that reads back", async ({ page }) => {
+test("Admin · Integrations: honest tiles, and the simulated ERP's queue empty: the overnight sets were reversed before posting (D54, D67)", async ({ page }) => {
   const errors = trackErrors(page);
   await page.goto("/?as=admin#/admin/integrations");
   await expect(page.getByRole("heading", { level: 1, name: "Integrations", exact: true })).toBeVisible();
   const figures = page.getByRole("region", { name: "Integration figures" });
-  await expect(figures).toContainText("Queued for the ERP6AED 486,000 over 9 lines");
+  await expect(figures).toContainText("Queued for the ERP0AED 0 over 0 lines");
 
   const tile = (name: string) => page.getByRole("region", { name, exact: true });
   await expect(tile("ERP")).toContainText("Simulated");
@@ -29,16 +29,13 @@ test("Admin · Integrations: honest tiles, the simulated ERP's queue, and a pres
   await expect(connectors.getByRole("row", { name: /Twilio/ })).toContainText("Integration-ready");
   await expect(connectors.getByRole("row", { name: /Microsoft Teams/ })).toContainText("Integration-ready");
 
-  // The queue, oldest first; the presenter posts one and the simulated ERP answers with its document number.
+  // The six overnight sets were reversed before posting (S3): nothing waits for the presenter's Post to ERP; a posting set
+  // posts only at Commercial Finance's posting approval (D67).
   const queue = page.getByRole("region", { name: "ERP posting queue" });
-  await expect(queue.getByRole("row")).toHaveCount(7);
-  await expect(queue.getByRole("row").nth(1)).toContainText("CN-2026-0418");
-  await expect(queue).toContainText("Presenter only");
-  await queue.getByRole("row", { name: /CN-2026-0419/ }).getByRole("button", { name: "Post to ERP (simulated)" }).click();
-  await expect(queue.getByRole("row")).toHaveCount(6);
-  await expect(figures).toContainText("Queued for the ERP5");
-  await expect(figures).toContainText("Settlement STL-2026-0319 posted as SIM-CM-2026-0319");
-  await expect(tile("ERP")).toContainText("Settlement STL-2026-0319 posted as SIM-CM-2026-0319");
+  await expect(queue.getByRole("row")).toHaveCount(0);
+  await expect(queue).toContainText("Nothing waiting: every settlement is posted or was reversed before posting.");
+  await expect(queue.getByRole("button", { name: "Post to ERP (simulated)" })).toHaveCount(0);
+  await expect(tile("ERP")).toContainText("0 queued, 8 posted, 6 reversed before posting");
   expect({ at: "integrations", ...(await expectFits(page)) }).toEqual({ at: "integrations", overflowing: [], mainOverflows: false });
   expect(errors).toEqual([]);
 });
@@ -46,7 +43,7 @@ test("Admin · Integrations: honest tiles, the simulated ERP's queue, and a pres
 // Rebase T3.4b: the deduction record no longer carries legacy settlement rows (its posting rounds show STL-2026-0318 reversed
 // before posting, its credit note void and not linked). The credit note document itself is the Settlements area's, which
 // still lists the legacy row (not rebuilt in T3.4b); the test opens it from there.
-test("the credit note opens from the Settlements list as an e-invoice style document, posts, and prints alone", async ({ page }) => {
+test("the credit note opens from the Settlements list as an e-invoice style document, void because its set was reversed before posting, and prints alone", async ({ page }) => {
   const errors = trackErrors(page);
   await page.goto("/?as=claims#/claims/inbox/DN-PG-2291");
   await expect(page.getByRole("region", { name: "Posting rounds and credit notes" })).toContainText("CN-2026-0418, void");
@@ -65,12 +62,10 @@ test("the credit note opens from the Settlements list as an e-invoice style docu
   const totals = doc.getByRole("definition").filter({ hasText: "AED" });
   await expect(totals.last()).toHaveText("AED 277,400");
   await expect(doc).toContainText("VAT not modelled in this demo");
-  await expect(doc).toContainText("ERP posting queued (simulated)");
-
-  await page.getByRole("button", { name: "Post to ERP (simulated)" }).click();
-  await expect(doc).toContainText("Posted to ERP (simulated)");
-  await expect(doc).toContainText("SIM-CM-2026-0318");
-  await expect(page.getByText("Saved to the demo data")).toBeVisible();
+  // D54, D67: STL-2026-0318 was reversed before posting, so its credit note is void and is never posted.
+  await expect(doc).toContainText("Not posted: reversed before posting");
+  await expect(doc).toContainText("Void");
+  await expect(page.getByRole("button", { name: "Post to ERP (simulated)" })).toHaveCount(0);
   expect({ at: "credit-note", ...(await expectFits(page)) }).toEqual({ at: "credit-note", overflowing: [], mainOverflows: false });
 
   // Print: the document alone; the shell, the Print button and the presenter's action stay off the paper.
@@ -88,7 +83,8 @@ test("Settlements lists every credit note; the retail partner sees only its own,
   await page.goto("/?as=claims#/claims/settlements");
   const table = page.getByRole("table", { name: "Settlements with their credit notes and ERP posting" });
   await expect(table.getByRole("row", { name: /CN-2026-0401/ })).toContainText("SIM-CM-2026-0301");
-  await expect(table.getByRole("row", { name: /CN-2026-0423/ })).toContainText("Queued · simulated ERP");
+  await expect(table.getByRole("row", { name: /CN-2026-0423/ })).toContainText("Reversed · not posted");
+  await expect(table.getByRole("button", { name: "Post to ERP (simulated)" })).toHaveCount(0);
 
   await page.goto("/?as=retail#/retail/credit-notes");
   const mine = page.getByRole("table", { name: "Credit notes issued to you" });
