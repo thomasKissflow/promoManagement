@@ -28,7 +28,7 @@ import { countText, erpMonitorView, POSTING_KEYS, type AwaitingErp, type ErpMoni
 
 const ME = ROLE_PERSON.finance;
 
-function AwaitingRow({ a }: { a: AwaitingErp }) {
+function AwaitingRow({ a, onDone }: { a: AwaitingErp; onDone: (text: string) => void }) {
   const complete = useWrite((s, _: void) => s.tradeActivities.completeErp(a.activityId, { by: { kind: "human", personId: ME } }));
   const runtime = useAgentRuntime();
   const [note, setNote] = useState<string | null>(null);
@@ -49,7 +49,14 @@ function AwaitingRow({ a }: { a: AwaitingErp }) {
         <p className="text-proof">{note}</p>
       ) : (
         <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" loading={complete.pending} onClick={() => void complete.run(undefined).then(() => setNote(`ERP references returned (${SIMULATED_ERP}): ERP posting completed.`)).catch(() => undefined)}>
+          <Button size="sm" loading={complete.pending} onClick={() => void complete
+                .run(undefined)
+                .then(() => {
+                  const t = `${a.activityName}: ERP references returned (${SIMULATED_ERP}): ERP posting completed.`;
+                  setNote(t);
+                  onDone(t);
+                })
+                .catch(() => undefined)}>
             Complete ERP posting
           </Button>
           <Button
@@ -61,7 +68,10 @@ function AwaitingRow({ a }: { a: AwaitingErp }) {
               setBusy(true);
               void runtime
                 .settlerOn(a.activityId)
-                .then((r) => setNote(r.summary))
+                .then((r) => {
+                  setNote(r.summary);
+                  onDone(`${a.activityName}: ${r.summary}`);
+                })
                 .finally(() => setBusy(false));
             }}
           >
@@ -118,6 +128,7 @@ export default function ErpMonitor() {
   const dataSource = useDataSourceLabel();
   const slice = useWorldSlice(POSTING_KEYS);
   const view = useMemo(() => (slice.data === undefined ? undefined : erpMonitorView(slice.data)), [slice.data]);
+  const [done, setDone] = useState<string | null>(null);
   return (
     <Loaded slice={{ ...slice, data: view }} label="ERP monitor" skeleton={<PageSkeleton />}>
       {(v) => (
@@ -142,6 +153,11 @@ export default function ErpMonitor() {
               { label: "ERP", value: "Simulated", note: "no real ERP call is made" }
             ]}
           />
+          {done !== null && (
+            <section aria-label="ERP update" className="rounded-panel border border-proof/25 bg-proof-soft p-3 text-sm">
+              <p className="font-medium">{done}</p>
+            </section>
+          )}
           <div className="grid items-start gap-6 xl:grid-cols-12">
             <Panel title="Awaiting ERP references" className="xl:col-span-4" bodyClassName="p-0" actions={<AgentChip name={AGENTS.straight_through_settler.name} kind="rules" />}>
               {v.awaiting.length === 0 ? (
@@ -151,7 +167,7 @@ export default function ErpMonitor() {
               ) : (
                 <ul className="divide-y divide-border">
                   {v.awaiting.map((a) => (
-                    <AwaitingRow key={a.activityId} a={a} />
+                    <AwaitingRow key={a.activityId} a={a} onDone={setDone} />
                   ))}
                 </ul>
               )}

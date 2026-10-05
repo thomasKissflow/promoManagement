@@ -11,6 +11,7 @@ import {
 import {
   ACTIVITY_LABELS, DEDUCTION_LABELS, FINANCE_OUTCOME_DECISIONS, type ActivityStageCode, type Claim, type FinanceDecision, type FinanceOutcome, type Id, type TradeActivity, type World
 } from "@/domain/types";
+import { formatAed } from "@/lib/format";
 import { actingAs, spineOf, stageLabel, type ActingAs, type SpineStep } from "../shared/activity.logic";
 import { nextRoundPreview, POSTING_DOC_KEYS, type RoundPreviewView } from "../shared/postingDocs.logic";
 
@@ -256,7 +257,10 @@ export function financeSelection(w: FinanceReviewSlice, id: Id, sessionPersonId:
     arms: armViews(w, p),
     links: linkItems(w, p.id),
     lastDecision: ta.finance.financeDecision.length === 0 ? null : { outcomes: ta.finance.financeDecision.map((x) => ACTIVITY_LABELS.financeDecision[x]).join(" + "), comments: ta.finance.financeComments },
-    source: d.claimSource === "deduction" ? `Claimed through deduction ${d.deductionId ?? ""}${d.statementAmount !== null ? ` (statement ${d.statementReference ?? ""})` : ""}`.trim() : "Claimed through execution (line claims and proof)",
+    source:
+      d.claimSource === "deduction"
+        ? `Claimed through deduction ${d.deductionId ?? ""}${d.statementAmount !== null ? ` (${d.statementReference ?? ""}, statement ${formatAed(d.statementAmount)})` : ""}`
+        : "Claimed through execution (line claims and proof)",
     cofunding: { initial: ta.cofundingInitial, now: ta.cofundingPct }
   };
 }
