@@ -1,5 +1,8 @@
-import type { Actor, Aed, Id, IsoDateTime } from "./common";
+import type { Actor, Aed, Id, IsoDateTime, RoleKey } from "./common";
+import type { DisputeRouteReason } from "./config";
+import type { ClaimLineMatchFields, DeductionFields } from "./deduction";
 import type { ClaimFormat } from "./master";
+import type { PostingSetFields } from "./posting";
 
 /** A downstream deduction or claim from a retail partner, in its own format. The id is its document number, e.g. "DN-PG-2291". */
 export interface Claim {
@@ -18,6 +21,8 @@ export interface Claim {
   intakeConfidence: number | null;
   intakeSource: "ai" | "kissflow_native" | "manual";
   status: "open" | "closed" | "void";
+  /** PG Deduction (rebase Phase 3, D53): present on every seeded claim from slice S3. */
+  deduction?: DeductionFields;
 }
 
 /**
@@ -47,6 +52,8 @@ export interface ClaimLine {
   /** Disputed, then conceded by the retailer: money kept by the distributor. */
   recoveredAmount: Aed;
   writtenOffAmount: Aed;
+  /** Match status, invoice no., brand and the line decision of record (rebase Phase 3, D55, D58). */
+  match?: ClaimLineMatchFields;
 }
 
 /** What a line was matched against (inputs only). Confidence and check states are computed by the 2C engine. */
@@ -97,6 +104,27 @@ export interface Dispute {
   thread: DisputeMessage[];
   outcome: { recovered: Aed; accepted: Aed; writtenOff: Aed } | null;
   resolvedAt: IsoDateTime | null;
+  /** The PG Dispute Route behind it (rebase Phase 3, D59). */
+  route?: DisputeRouting;
+}
+
+/**
+ * A dispute's route, copied from PG Dispute Route (D59). A customer dispute shows the route's owner and SLA while the
+ * Claims Analyst stays the coordinator who resolves; a principal dispute follows the route on the activity graph.
+ */
+export interface DisputeRouting {
+  routeId: Id;
+  reason: DisputeRouteReason;
+  routeTo: "finance" | "initiator" | "level_3";
+  requiresExtraApproval: boolean;
+  category: "finance" | "non_finance" | "other";
+  slaDays: number;
+  /** The persons who own it; empty for a role queue. */
+  ownerIds: Id[];
+  /** The role queue when no person owns it (Finance → Commercial Finance). */
+  ownerRole: RoleKey | null;
+  /** Plain sentence: who owns it and why (e.g. "Level 3 for the scope (no level 3 of record)"). */
+  ownerNote: string;
 }
 
 export interface Settlement {
@@ -110,6 +138,8 @@ export interface Settlement {
   /** Simulated ERP posting. */
   erpPosting: "queued" | "posted";
   creditNoteId: Id;
+  /** PG Posting Set (rebase Phase 3, D54, D67): round, park status, the documents and simulated ERP numbers. */
+  postingSet?: PostingSetFields;
 }
 
 export interface CreditNote {

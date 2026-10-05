@@ -15,7 +15,7 @@ import type { CollectionKey, World } from "@/domain/types";
 import { shiftWorld } from "@/seed/shift";
 import { stepByCode } from "./blueprint";
 import { FLOWS, type FlowKey } from "./flows";
-import { ACTIVITY_LABELS } from "@/domain/types";
+import { ACTIVITY_LABELS, ACTIVITY_LIST_VALUES } from "@/domain/types";
 import { DISTRIBUTOR_NAME, V } from "./vocab";
 
 type Rec = any;
@@ -334,7 +334,8 @@ const yn = (g: Get): Spec => ({ t: "list", get: (r, c) => { const v = g(r, c); r
 const yesOnly = (g: Get): Spec => ({ t: "list", get: (r, c) => (g(r, c) === true ? "Yes" : undefined) });
 /** Stage codes past finance review: an item there went to posting (the compatibility walk writes Send to posting there). */
 const PAST_FINANCE = new Set(["ACT.POST_APPR", "ACT.ERP", "ACT.P_ACCEPT", "ACT.P_DISPUTE", "ACT.P_DISPUTE_INIT", "ACT.P_DISPUTE_L3", "ACT.P_DISPUTE_EXTRA", "ACT.REVIEW", "ACT.DONE"]);
-const FINANCE_DECISION: Record<string, string> = { send_to_posting: "Send to posting", insufficient_proof: "Insufficient proof", master_data_correction: "Master data correction", claim_or_cofunding_change: "Claim change" };
+// D57: one list map, five values (the "Claim or co-funding change" outcome writes Claim change and/or Co-funding change).
+const FINANCE_DECISION: Record<string, string> = ACTIVITY_LIST_VALUES.financeDecision;
 const PRINCIPAL_CHECKPOINT: Record<string, string> = { pre_plan: "Pre-plan", post_approval: "Post-approval", both: "Both" };
 const ENGAGEMENT: Record<string, string> = { portal: "Portal", notify_only: "Offline" };
 const PRINCIPAL_DECISION: Record<string, string> = { approved: "Approve", disputed: "Dispute" };

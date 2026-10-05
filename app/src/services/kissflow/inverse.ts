@@ -11,7 +11,7 @@ import {
   type MatchResult, type NextCycleRecommendation, type PaymentConfirmation, type Person, type Policy, type Principal, type Promotion, type PromotionLine, type PromotionStage, type PromotionStatus, type RecordKind,
   type RecordRef, type RetailPartner, type Scorecard, type SeasonalWindow, type SellOutWeek, type Settlement, type Sku, type Store, type StoreReadiness, type StoreVisit, type SupportEnvelope, type TradeBudget,
   type TradeTerms, type World, CONFIG_ID_FROM_KEY, CONFIG_POLICY_DEFAULTS, LOCKED_POLICY_KEYS, type ApprovalLevel, type ApprovalRule, type ConfigStatus, type DirectoryRow, type LevelMode, type PolicyKey,
-  type PolicySetting, type PostingRule, type StageMapRow, ACTIVITY_LABELS, ACTIVITY_STAGE_CODES, EMPTY_ACTIVITY_FINANCE, EMPTY_CANCELLATION, EMPTY_DEDUCTION_LINK, EMPTY_LINE_CLAIM,
+  type PolicySetting, type PostingRule, type StageMapRow, ACTIVITY_LABELS, ACTIVITY_LIST_VALUES, ACTIVITY_STAGE_CODES, EMPTY_ACTIVITY_FINANCE, EMPTY_CANCELLATION, EMPTY_DEDUCTION_LINK, EMPTY_LINE_CLAIM,
   type ActivityLevelSlot, type ActivityRouting, type ActivityStageCode, type FinanceDecision, type RoutingSnapshot, type RoutingTrigger, type TradeActivityFields
 } from "@/domain/types";
 import { legacyStageStatus } from "@/domain/engines/stageCompat";
@@ -122,7 +122,8 @@ const inv = {
   engagement: invert({ portal: "Portal", notify_only: "Offline" }),
   claimSource: invert(ACTIVITY_LABELS.claimSource),
   lineType: invert(ACTIVITY_LABELS.lineType),
-  financeDecision: invert({ send_to_posting: "Send to posting", insufficient_proof: "Insufficient proof", master_data_correction: "Master data correction", claim_or_cofunding_change: "Claim change" }),
+  // D57: one list map, five values (the "Claim or co-funding change" outcome writes Claim change and/or Co-funding change).
+  financeDecision: invert(ACTIVITY_LIST_VALUES.financeDecision),
   // the configuration lists (rebase T1.1)
   ...(Object.fromEntries(Object.entries(V.config).map(([k, labels]) => [`c_${k}`, invert(labels as Record<string, string>)])) as { [K in keyof typeof V.config as `c_${K}`]: (v: unknown) => keyof (typeof V.config)[K] | null })
 };

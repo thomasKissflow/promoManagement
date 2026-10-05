@@ -10,6 +10,8 @@ export * from "./agents";
 export * from "./world";
 export * from "./config";
 export * from "./activity";
+export * from "./deduction";
+export * from "./posting";
 
 /**
  * Every entity in the domain IR (runs/promotion-governance/app-spec.json#domain.entities) → where it lives here.
@@ -35,11 +37,11 @@ export const ENTITY_TYPES: Record<string, string> = {
   "Store Readiness": "StoreReadiness",
   "Store Execution (Visit)": "StoreVisit",
   Evidence: "Evidence",
-  "Deduction / Claim (downstream)": "Claim",
-  "Claim Line": "ClaimLine",
+  "Deduction / Claim (downstream)": "Claim + Claim.deduction (PG Deduction, rebase Phase 3)",
+  "Claim Line": "ClaimLine + ClaimLine.match",
   "Match Result": "MatchResult",
-  Dispute: "Dispute",
-  Settlement: "Settlement + CreditNote",
+  Dispute: "Dispute + Dispute.route",
+  Settlement: "Settlement + Settlement.postingSet (PG Posting Set and its PG Posting Lines) + CreditNote",
   "Claim Pack (upstream)": "ClaimPack",
   "Payment Confirmation": "PaymentConfirmation",
   "Performance Actuals": "SellOutWeek + ErpInvoice",

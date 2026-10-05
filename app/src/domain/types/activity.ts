@@ -2,7 +2,8 @@
 // kept), PG Promotion Line becomes PG Activity Line. The new fields hang off the legacy records as `tradeActivity` and
 // `tradeLine`, so every legacy screen and engine keeps reading `stage` / `status` unchanged: the compatibility map
 // (STAGE_COMPAT, engines/stageCompat.ts) says which legacy stage and status each stage code stands for. Plain data only.
-// Phase 3 (finance, deduction link, line claims) and Phase 4 (cancellation) fields are present and left empty until then.
+// Phase 3 (finance, deduction link, line claims, principal acceptance) fields are filled from seed slice S3 on; Phase 4
+// (cancellation) fields stay empty until then.
 import type { Aed, Id, IsoDateTime } from "./common";
 import type {
   ActivityClass, ApprovalLevel, ApprovalPresetKey, CustomerGroup, DirectoryScope, FundCheck, OutletClass, PostingClass, PrincipalOrigin, RecoveryMethod, RuleProcess
@@ -35,6 +36,12 @@ export const LEVEL_STAGE_CODES: Record<ApprovalLevel, { primary: ActivityStageCo
 export const PHASE_2_STAGE_CODES: readonly ActivityStageCode[] = [
   "ACT.REQ", "ACT.UPLOAD", "ACT.PRE", "ACT.FUNDS", "ACT.L1", "ACT.L1_OD", "ACT.L2", "ACT.L2_OD", "ACT.L3", "ACT.L3_OD", "ACT.L4", "ACT.L4_OD",
   "ACT.PRINCIPAL", "ACT.PRINCIPAL_RET", "ACT.APPROVED", "ACT.ACCEPT", "ACT.READY", "ACT.HOLD", "ACT.EXEC"
+];
+
+/** The stages Phase 3 builds: proof, finance review and its arms, re-approval, posting, ERP, principal acceptance, review. */
+export const PHASE_3_STAGE_CODES: readonly ActivityStageCode[] = [
+  "ACT.EXEC", "ACT.EXEC_LATE", "ACT.FIN", "ACT.FIN_PROOF", "ACT.FIN_MD", "ACT.FIN_RET", "ACT.R1", "ACT.R2", "ACT.R3", "ACT.R4", "ACT.POST_APPR", "ACT.ERP",
+  "ACT.P_ACCEPT", "ACT.P_DISPUTE", "ACT.P_DISPUTE_INIT", "ACT.P_DISPUTE_L3", "ACT.P_DISPUTE_EXTRA", "ACT.REVIEW", "ACT.DONE"
 ];
 
 // ── Compatibility map: stage code → the legacy stage and status unrebuilt screens and engines read ──────────────────
@@ -98,12 +105,20 @@ export type ActivityStatusFlag = "confirmed_in_progress" | "on_hold_by_customer"
 export type RevisionScope = "dates_only" | "amount" | "cofunding";
 /** What made routing run (design §2.4 ACT.ROUTE). */
 export type RoutingTrigger = "submit" | "resubmit" | "l1_scope_edit" | "principal_return" | "delegation";
-export type FinanceDecision = "send_to_posting" | "insufficient_proof" | "master_data_correction" | "claim_or_cofunding_change";
+/**
+ * Finance_Decision values (multi-select), one to one with the PG Finance Decision list (D57). The UI offers four
+ * outcomes: "Claim or co-funding change" asks which and writes claim_change, cofunding_change or both.
+ */
+export type FinanceDecision = "send_to_posting" | "insufficient_proof" | "master_data_correction" | "claim_change" | "cofunding_change";
+/** The four outcomes the finance review desk offers (D57). */
+export type FinanceOutcome = "send_to_posting" | "insufficient_proof" | "master_data_correction" | "claim_or_cofunding_change";
 export type ClaimSource = "execution" | "deduction";
 export type CancelPhase = "before_start" | "during" | "after_end";
 export type ActivityLineType = "lump_sum" | "quantity";
 export type ActivityLineStatus = "active" | "superseded" | "proposed";
 export type ProofStatus = "none" | "submitted" | "verified" | "rejected";
+/** A principal dispute at ACT.P_ACCEPT goes where its PG Dispute Route says (D59). */
+export type DisputeRouteTo = "finance" | "initiator" | "level_3";
 
 // ── Routing record (Routing_JSON / Routing_Hash) ───────────────────────────────────────────────────────────────
 
@@ -194,6 +209,9 @@ export interface ActivityFinance {
   marginPct: number | null;
   postingSetId: Id | null;
   erpStatus: string | null;
+  /** Set at ACT.FIN_RET: R3 runs when co-funding ≠ 100, or 100 with no principal workspace; R4 when co-funding ≠ 100. */
+  reapprovalR3Required: boolean;
+  reapprovalR4Required: boolean;
 }
 
 export interface ActivityDeductionLink {
@@ -207,6 +225,29 @@ export interface ActivityDeductionLink {
   deductionContractNo: string | null;
   /** Retroactive items only. */
   unrecognisedDescription: string | null;
+}
+
+/**
+ * Principal acceptance and the dispute route (ACT.ERP writes the first three; ACT.P_ACCEPT the decision; the dispute
+ * steps the response). Optional on the type until the services map it (T3.3); EMPTY_ACCEPTANCE is the blank group.
+ */
+export interface ActivityAcceptance {
+  /** Co-funding > 0 and the principal has workspace access. */
+  required: boolean;
+  /** Level 3 of record, else the cancel-style chain (design §2.4); empty when the chain yields nobody (the route goes to Finance). */
+  disputeApproverIds: Id[];
+  /** Level 4 of record, else the same chain. */
+  disputeExtraApproverIds: Id[];
+  outcome: "accepted" | "disputed" | null;
+  /** PG Dispute Reason list key; required on a dispute. */
+  disputeReason: string | null;
+  disputeRouteTo: DisputeRouteTo | null;
+  requiresExtraApproval: boolean;
+  disputeSlaDays: number | null;
+  /** "Dispute settled" text from the dispute step. */
+  disputeResponse: string | null;
+  decidedById: Id | null;
+  decidedAt: IsoDateTime | null;
 }
 
 export interface ActivityCancellation {
@@ -291,6 +332,8 @@ export interface TradeActivityFields {
   finance: ActivityFinance;
   deduction: ActivityDeductionLink;
   cancellation: ActivityCancellation;
+  /** Phase 3: principal acceptance and the dispute route (optional until the services map it). */
+  acceptance?: ActivityAcceptance;
 }
 
 /** PG Activity Line fields on top of the legacy line (design §2.3). Planned quantity and rate stay for quantity lines. */
@@ -303,6 +346,10 @@ export interface ActivityLineClaim {
   claimTax: Aed | null;
   proofRef: string | null;
   proofStatus: ProofStatus | null;
+  /** When the proof was captured or issued; before the activity start is an anomaly. */
+  proofAt: IsoDateTime | null;
+  /** The customer invoice date; before the activity start is an anomaly. */
+  invoiceDate: IsoDateTime | null;
 }
 
 export interface ActivityLineFields {
@@ -335,8 +382,12 @@ export const ACTIVITY_LABELS = {
   activityStatus: { confirmed_in_progress: "Confirmed In Progress", on_hold_by_customer: "On Hold By Customer" } satisfies Record<ActivityStatusFlag, string>,
   revisionScope: { dates_only: "Dates only", amount: "Amount", cofunding: "Co-funding" } satisfies Record<RevisionScope, string>,
   financeDecision: {
-    send_to_posting: "Send to posting", insufficient_proof: "Insufficient proof", master_data_correction: "Master data correction", claim_or_cofunding_change: "Claim or co-funding change"
+    send_to_posting: "Send to posting", insufficient_proof: "Insufficient proof", master_data_correction: "Master data correction", claim_change: "Claim change", cofunding_change: "Co-funding change"
   } satisfies Record<FinanceDecision, string>,
+  financeOutcome: {
+    send_to_posting: "Send to posting", insufficient_proof: "Insufficient proof", master_data_correction: "Master data correction", claim_or_cofunding_change: "Claim or co-funding change"
+  } satisfies Record<FinanceOutcome, string>,
+  disputeRouteTo: { finance: "Finance", initiator: "Initiator", level_3: "Level 3" } satisfies Record<DisputeRouteTo, string>,
   claimSource: { execution: "Execution", deduction: "Deduction" } satisfies Record<ClaimSource, string>,
   cancelPhase: { before_start: "Before start", during: "During", after_end: "After end" } satisfies Record<CancelPhase, string>,
   lineType: { lump_sum: "Lump-sum", quantity: "Quantity" } satisfies Record<ActivityLineType, string>,
@@ -344,10 +395,26 @@ export const ACTIVITY_LABELS = {
   proofStatus: { none: "None", submitted: "Submitted", verified: "Verified", rejected: "Rejected" } satisfies Record<ProofStatus, string>
 } as const;
 
+/** Which Finance_Decision values each outcome writes ("Claim or co-funding change" writes one or both of its two). */
+export const FINANCE_OUTCOME_DECISIONS: Readonly<Record<FinanceOutcome, readonly FinanceDecision[]>> = {
+  send_to_posting: ["send_to_posting"],
+  insufficient_proof: ["insufficient_proof"],
+  master_data_correction: ["master_data_correction"],
+  claim_or_cofunding_change: ["claim_change", "cofunding_change"]
+};
+
+/** D57: the Kissflow list values behind the app values (one map for forward and inverse; P9 checks before writing). */
+export const ACTIVITY_LIST_VALUES = {
+  financeDecision: { send_to_posting: "Send to posting", insufficient_proof: "Insufficient proof", master_data_correction: "Master data correction", claim_change: "Claim change", cofunding_change: "Co-funding change" } satisfies Record<FinanceDecision, string>,
+  proofStatus: { none: "Pending", submitted: "Attached", verified: "Accepted", rejected: "Insufficient" } satisfies Record<ProofStatus, string>,
+  disputeRouteTo: { finance: "Finance", initiator: "Initiator", level_3: "Level 3" } satisfies Record<DisputeRouteTo, string>
+} as const;
+
 /** Empty Phase 3 / Phase 4 groups for a new activity (copy them; never share the objects). */
 export const EMPTY_ACTIVITY_FINANCE: Readonly<ActivityFinance> = {
   financeDecision: [], financeComments: null, commentsForPrincipal: null, claimTotalGross: null, claimBase: null, claimTax: null, principalOrigin: null, fundCheck: null,
-  fundAvailableAtCheck: null, recoveryMethod: null, principalTaxCalculated: null, marginPct: null, postingSetId: null, erpStatus: null
+  fundAvailableAtCheck: null, recoveryMethod: null, principalTaxCalculated: null, marginPct: null, postingSetId: null, erpStatus: null, reapprovalR3Required: false,
+  reapprovalR4Required: false
 };
 export const EMPTY_DEDUCTION_LINK: Readonly<ActivityDeductionLink> = {
   claimSource: "execution", deductionId: null, statementReference: null, statementAmount: null, deductionClaimAmount: null, deductionProofRef: null, deductionInvoiceNo: null,
@@ -357,5 +424,9 @@ export const EMPTY_CANCELLATION: Readonly<ActivityCancellation> = {
   activityCancelled: false, cancellationReason: null, cancelRequestId: null, cancelRaisedById: null, cancelRaisedAt: null, cancelPhase: null, cancelApproverIds: [], cancelFinalActorId: null
 };
 export const EMPTY_LINE_CLAIM: Readonly<ActivityLineClaim> = {
-  customerInvoiceNo: null, contractNo: null, claimAmountGross: null, claimBase: null, claimTax: null, proofRef: null, proofStatus: null
+  customerInvoiceNo: null, contractNo: null, claimAmountGross: null, claimBase: null, claimTax: null, proofRef: null, proofStatus: null, proofAt: null, invoiceDate: null
+};
+export const EMPTY_ACCEPTANCE: Readonly<ActivityAcceptance> = {
+  required: false, disputeApproverIds: [], disputeExtraApproverIds: [], outcome: null, disputeReason: null, disputeRouteTo: null, requiresExtraApproval: false, disputeSlaDays: null,
+  disputeResponse: null, decidedById: null, decidedAt: null
 };
