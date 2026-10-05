@@ -1,6 +1,6 @@
 {
  "mode": "dry-run (read-only GETs)",
- "startedAt": "2026-10-05T18:40:50.490Z",
+ "startedAt": "2026-10-05T22:12:02.617Z",
  "app": "Promotion_Management_POC_A00",
  "baseRef": "46b3bdc",
  "gap": 2000,
@@ -664,5 +664,5 @@
   "writes": 0,
   "held429": 0
  },
- "finishedAt": "2026-10-05T18:42:38.854Z"
+ "finishedAt": "2026-10-05T22:14:25.162Z"
 }
