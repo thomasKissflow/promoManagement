@@ -176,6 +176,23 @@ describe("rows left out of the world", () => {
     expect(warnings).toContain("PG Claim DF-CLM-0901 is open on the retired legacy promotion PRM-2026-0131; it now reads under the trade activity with the same id");
     expect(warnings.some((x) => x.includes("appears more than once"))).toBe(false);
   });
+  it("reads one line where a replaced legacy draft kept its old line row and the activity has a fresh one with the same id (live 5 Oct)", () => {
+    const raw = sample();
+    const promo = (raw.promotion ?? [])[0] as KfRow;
+    const line = (raw.promotionLine ?? [])[0] as KfRow;
+    raw.promotion = [
+      { ...promo, _id: "kDraft", Promotion_Title: "[RETIRED] Spring Water Summer Stack", _status: "Draft", _current_step: "Promotion Build" },
+      { ...promo, _id: "kNew", Stage_Code: "ACT.REQ", _status: "Draft", _current_step: "Request", _activity_instance_id: "kNew-a" }
+    ];
+    raw.promotionLine = [
+      { ...line, _id: "kOldL1", Promotion: r("kDraft"), Planned_Spend: 1 },
+      { ...line, _id: "kNewL1", Promotion: r("kNew") }
+    ];
+    const { world, ids, warnings } = inverse(raw);
+    expect(world.promotionLines.map((l) => [l.id, l.promotionId, l.plannedSpend])).toEqual([["PRM-2026-0131-L1", "PRM-2026-0131", line.Planned_Spend]]);
+    expect(ids.byBusinessId.promotionLine.get("PRM-2026-0131-L1")).toBe("kNewL1");
+    expect(warnings.some((x) => x.includes("appears more than once"))).toBe(false);
+  });
   it("dates a scorecard with no activity row from its first AI output (the verdict written when the review opens), else the promotion's end", () => {
     const raw = sample();
     raw.scorecard = [

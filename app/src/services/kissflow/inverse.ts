@@ -220,7 +220,10 @@ export function isRetiredLegacy(row: KfRow): boolean {
 
 interface LeftOut {
   out: Set<string>;
-  /** Legacy promotion rows replaced by a trade activity with the same business id: old item id → the activity's item id. */
+  /**
+   * Legacy promotion rows replaced by a trade activity with the same business id: old item id → the activity's item id;
+   * and a child row of such a row that the activity also has a row for (same business id): old row → the activity's row.
+   */
   aliases: Map<string, string>;
   /** One line per open child item of a retired legacy row (check-v2 #31). */
   notes: string[];
@@ -255,6 +258,25 @@ function leftOut(raw: RawFlows, includeTest: boolean): LeftOut {
       out.add(row._id);
       retiredLegacy.add(row._id);
       if (replacement !== undefined) aliases.set(row._id, replacement);
+    }
+  }
+  // A child row on a replaced legacy item gives way to the activity's own row with the same business id. The reseed
+  // creates fresh rows when the old ones were out of the world with their parent (a re-titled draft, live 5 Oct: the
+  // lines of PRM-2026-0172, -0174 and PRM-2027-0007); anything still pointing at the old row reads the new one.
+  const onReplaced = (row: KfRow) => Object.entries(row).some(([k, v]) => !k.startsWith("_") && refId(v) !== null && aliases.has(refId(v) as string));
+  for (const flow of Object.keys(FLOWS) as FlowKey[]) {
+    if (flow === "promotion" || flow === "person" || aliases.size === 0) continue;
+    const own = new Map<string, string>();
+    for (const row of raw[flow] ?? []) {
+      const id = onReplaced(row) ? null : businessIdOf(flow, row);
+      if (id !== null && !own.has(id)) own.set(id, row._id);
+    }
+    for (const row of raw[flow] ?? []) {
+      const id = onReplaced(row) ? businessIdOf(flow, row) : null;
+      const mine = id === null ? undefined : own.get(id);
+      if (mine === undefined) continue;
+      out.add(row._id);
+      aliases.set(row._id, mine);
     }
   }
   const dead = (id: string) => out.has(id) && !aliases.has(id);

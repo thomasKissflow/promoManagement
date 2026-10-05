@@ -98,7 +98,8 @@ interface ProcState {
  * fields are read-only on every step of the new graph (the levels' stamps hold the decisions): legacy writes leave them.
  */
 const SOFT: Partial<Record<FlowKey, Set<string>>> = {
-  promotion: new Set(["Agreed_Slots", "Principal_Agreed_On", "Retail_Partner_Agreed_On", "Authority_Decision_Note", "Authority_Approved_On"])
+  // Next_Cycle_Draft_Id mirrors a link held on the draft (Source_Promotion_Id) and its AI output: it waits for Review.
+  promotion: new Set(["Agreed_Slots", "Principal_Agreed_On", "Retail_Partner_Agreed_On", "Authority_Decision_Note", "Authority_Approved_On", "Next_Cycle_Draft_Id"])
 };
 /** Children whose change also changes derived figures on a parent row, when the parent's collection is in the write. */
 const PARENTS: Partial<Record<CollectionKey, (r: any) => Array<[CollectionKey, string | null | undefined]>>> = {
