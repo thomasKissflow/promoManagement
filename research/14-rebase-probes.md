@@ -5,7 +5,7 @@ These are live answers to the platform questions in design v2 §7. Every write w
 - **How it was run.** `tooling/kf/probe/p0-apply.mjs` builds the flows with the engine through `apply-ir.mjs` (which reuses the app and blocks page, nav and app-publish writes). It then adds what the engine cannot author with the new **`tooling/kf/workflow-ext.mjs`**, and publishes. There is one script per probe (`p2-p10-p7-perms.mjs`, `p3-field-assignee.mjs`, `p3b-blank-condition.mjs`, `p4-overdue-twin.mjs`, `p6-loops.mjs`, `p8-typechange.mjs`, `p9-dataform.mjs`). The scripts are re-runnable, and item ids are kept in `tooling/kf/probe/state-rebase/items.json`.
 - **Pacing.** `rebase-lib.mjs` throttles every HTTP request in the process, the engine's included, to at least 1.5 s apart. A 429 is held for 60 s and re-sent. No 429 occurred.
 - **Evidence.** `tooling/kf/probe/evidence/rebase-*.json` records the status, error type, code, message and `request_id` prefix of every call, with read-backs. It holds no secrets.
-- **Identity.** Everything ran as the API user (Thomas, `UsATUIj4RC2p`), who is an app admin and the only member of `ZZ Probe Role`. Wherever being an admin could flatter a result, the verdict says so. `ZZ Rebase Empty Role` has **no members**, so a task that reaches the API user through it can only have come from a field.
+- **Identity.** Everything ran as the API user (the product owner's admin account), who is an app admin and the only member of `ZZ Probe Role`. Wherever being an admin could flatter a result, the verdict says so. `ZZ Rebase Empty Role` has **no members**, so a task that reaches the API user through it can only have come from a field.
 - **Not available headless.** There is no ordinary-user SDK session here, so "as the assignee" means the REST assignee routes the Custom UI's writer already uses.
 
 ## Verdicts at a glance
@@ -43,7 +43,7 @@ Offline test: `node --test tooling/kf/workflow-ext.test.mjs` → 5/5. **Follow-u
 
 ## P1 — A non-assignee moves an item: PENDING
 
-**Why pending:** the API user is an admin and a member of every role, so it cannot stand in for a non-assignee. Thomas has not yet provided the second, non-admin user (design §7: "Nothing in this plan creates accounts"). **Working assumption for the build:** M2 prompted hand-off, which collapses to M1 in the demo because the presenter holds every slot. M3, native integrations with "Update an item" + "Approve", is the production path. **What we do know:** create and submit at Start by the creator works over REST. This was seen on all 23 process items created here, and it covers bulk import, retroactive creation and the Rebate Accruer (design §2.5: no move needed).
+**Why pending:** the API user is an admin and a member of every role, so it cannot stand in for a non-assignee. The product owner has not yet provided the second, non-admin user (design §7: "Nothing in this plan creates accounts"). **Working assumption for the build:** M2 prompted hand-off, which collapses to M1 in the demo because the presenter holds every slot. M3, native integrations with "Update an item" + "Approve", is the production path. **What we do know:** create and submit at Start by the creator works over REST. This was seen on all 23 process items created here, and it covers bulk import, retroactive creation and the Rebate Accruer (design §2.5: no move needed).
 
 ## P2 — Writing ReadOnly / Hidden fields at Start
 
@@ -65,14 +65,14 @@ Offline test: `node --test tooling/kf/workflow-ext.test.mjs` → 5/5. **Follow-u
 
 | Check | Result |
 |---|---|
-| User field → assignee | `Field user step → [Thomas (User)]` |
-| MultiUser field → assignee | `Field multi step → [Thomas (User)]` |
-| Field + AppRole on one step | `→ [ZZ Rebase Empty Role (AppRole), Thomas (User)]`. The role has no members, so Thomas came through the field |
-| `_created_by` (initiator) | `Initiator step → [Thomas (User)]` |
+| User field → assignee | `Field user step → [API user (User)]` |
+| MultiUser field → assignee | `Field multi step → [API user (User)]` |
+| Field + AppRole on one step | `→ [ZZ Rebase Empty Role (AppRole), API user (User)]`. The role has no members, so the API user came through the field |
+| `_created_by` (initiator) | `Initiator step → [API user (User)]` |
 | Text condition `L3_Required = "Yes"` (as the engine emits it) | `"No"` skips the step; `"Yes"` runs it (items p3a / p3b) |
 | **Blank field, no condition** | Submit into the step → **400 `ValidationExceptions` 050501 "There is no assignee for the next step Blank field step"**. The item stays where it is (p3a at Initiator step; p3c at Start: "…for the next step Field user step") |
 | Condition `NOT(ISBLANK(L3_Approver))`, engine shape | Every submit into the step → **400 01088 "Function is not implemented"** |
-| Same, after `fixFunctionCategories` | L3 set → the step runs (p3d2, assigned Thomas); L3 blank → skipped and Completed (p3e2) |
+| Same, after `fixFunctionCategories` | L3 set → the step runs (p3d2, assigned the API user); L3 blank → skipped and Completed (p3e2) |
 | Two fields holding the same user (twin, P4) | Shown once in `_context_assigned_to` (de-duplicated) |
 | **In-flight item after a republish** | p3a, stuck before the blank step, completed once the new condition was published. **Running items follow the latest published workflow** |
 
@@ -178,7 +178,7 @@ All other design rows on existing flows are new fields (108) or keep their type.
 
 ## Probe artefacts created (left in place)
 
-**Role:** `ZZ Rebase Empty Role` `RoEJVq13wybc` (0 members). We reused `ZZ Probe Role` `RoEFeCnZtH6O` (member: Thomas).
+**Role:** `ZZ Rebase Empty Role` `RoEJVq13wybc` (0 members). We reused `ZZ Probe Role` `RoEFeCnZtH6O` (member: the API user).
 
 **Lists:** `ZZ_Rebase_Yes_No_A00`, `ZZ_Rebase_Decision_A00`, `ZZ_Rebase_Units_A00`.
 
