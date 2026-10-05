@@ -1,4 +1,6 @@
 import { useMemo } from "react";
+import { Link } from "react-router-dom";
+import { pagePath } from "@/app/roles";
 import { CircleUser, Wallet } from "lucide-react";
 import { formatAed } from "@/lib/format";
 import { useDataSourceLabel, useWorldSlice } from "@/services/hooks";
@@ -88,6 +90,13 @@ function Body({ v }: { v: AuthorityView }) {
         </ol>
       </Panel>
       <p className="text-xs text-muted">The most demanding matching band wins when more than one applies; a promotion that matches no band falls back to the General Manager.</p>
+      <p className="text-sm text-muted">
+        These are the bands today&apos;s promotions route on. The rebase approval rules, presets and approver directory are edited in{" "}
+        <Link to={pagePath("admin", "configuration")} className="text-primary hover:underline">
+          Configuration
+        </Link>
+        .
+      </p>
     </div>
   );
 }

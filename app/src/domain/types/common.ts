@@ -60,7 +60,11 @@ export type RecordKind =
   | "postingRule"
   | "principalMargin"
   | "disputeRoute"
-  | "policySetting";
+  | "policySetting"
+  // masters edited in Admin › Masters (rebase T1.4)
+  | "principal"
+  | "retailPartner"
+  | "person";
 
 export interface RecordRef {
   kind: RecordKind;

@@ -7,6 +7,7 @@ import { activityReads, agentReads, claimPackReads, claimReads, configReads, dis
 import { createDemoStore } from "./store";
 import { activityWrites, agentWrites, learningWrites } from "./writes-agents";
 import { configWrites } from "./writes-config";
+import { mastersWrites } from "./writes-masters";
 import { executionWrites } from "./writes-field";
 import { claimPackWrites, claimWrites, disputeWrites, settlementWrites } from "./writes-money";
 import { envelopeWrites, promotionWrites } from "./writes-plan";
@@ -26,7 +27,7 @@ export function createDemoServices(opts: { clock: ServicesClock; storage?: KeyVa
   const store = createDemoStore({ storage: opts.storage ?? browserStore, offsetMs: opts.clock.worldOffsetMs, now: () => opts.clock.now() });
   return {
     kind: "demo",
-    masters: mastersReads(store),
+    masters: { ...mastersReads(store), ...mastersWrites(store) },
     envelopes: { ...envelopeReads(store), ...envelopeWrites(store) },
     promotions: { ...promotionReads(store), ...promotionWrites(store) },
     execution: { ...executionReads(store), ...executionWrites(store) },

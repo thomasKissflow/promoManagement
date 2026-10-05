@@ -500,6 +500,38 @@ describe(`${f.name} services: configuration (rebase T1.3)`, () => {
   });
 });
 
+describe(`${f.name} services: editable masters (rebase T1.4)`, () => {
+  const leena = { byPersonId: "ps-leena" };
+  it("edits a customer account's scope, a principal's posting fields and a person's status, one activity entry each", async () => {
+    const svc = make();
+    const asOf = "2026-09-24T09:00:00+04:00";
+    const acct = await svc.masters.update("retailPartners", "rp-souqline", { salesUnitId: "su-central", customerGroup: "food_service" }, { ...leena, note: "Moved to the Central desk" });
+    expect([acct.salesUnitId, acct.customerGroup, acct.name]).toEqual(["su-central", "food_service", "Souqline Cash & Carry"]);
+    expect((await svc.activity.list({ limit: 1 }))[0]).toMatchObject({
+      action: "retailPartner.updated", recordRef: { kind: "retailPartner", id: "rp-souqline" }, summary: "Updated customer account Souqline Cash & Carry: salesUnitId su-central, customerGroup food_service", note: "Moved to the Central desk"
+    });
+    const halden = await svc.masters.update("principals", "pr-halden", { fundAccount: null, workspaceAccess: false }, leena);
+    expect([halden.fundAccount, halden.workspaceAccess, halden.originCountry]).toEqual([null, false, "GB"]);
+    // Hamad has left; marking him active again is a status edit (his South row then wins over Salma at priority 120).
+    expect(coverageReport(svc.debugWorld(), asOf).gaps).toHaveLength(9);
+    expect((await svc.masters.update("people", "ps-hamad", { status: "active" }, leena)).status).toBe("active");
+    expect((await svc.masters.person("ps-hamad"))?.status).toBe("active");
+    expect((await svc.activity.list({ limit: 3 })).map((a) => a.action)).toEqual(["person.updated", "principal.updated", "retailPartner.updated"]);
+    intact(svc);
+  });
+  it("refuses a field outside the editable set, an off-list value, an unknown unit and a no-op, with nothing stored", async () => {
+    const svc = make();
+    const before = svc.debugWorld();
+    await refusedWith(svc.masters.update("principals", "pr-halden", { name: "Renamed" } as never, leena), "invalid_input");
+    await refusedWith(svc.masters.update("retailPartners", "rp-palmgate", { customerGroup: "luxury" as never }, leena), "invalid_input");
+    await refusedWith(svc.masters.update("retailPartners", "rp-palmgate", { salesUnitId: "su-west" }, leena), "invalid_input");
+    await refusedWith(svc.masters.update("people", "ps-leena", { contactRole: "finance" }, leena), "invalid_input");
+    await refusedWith(svc.masters.update("people", "ps-hamad", { status: "left" }, leena), "invalid_state");
+    await refusedWith(svc.masters.update("principals", "pr-nobody", { taxApplicable: false }, leena), "not_found");
+    expect(svc.debugWorld()).toEqual(before);
+  });
+});
+
 describe(`${f.name} services: claim packs, learning, agents, activity`, () => {
   it("submits, confirms and pays the Summer Chill pack; a principal can dispute another pack", async () => {
     const svc = make();

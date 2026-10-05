@@ -1,8 +1,9 @@
-// Admin · Masters (directory, read-only): every master collection, joined for display. Nothing here is computed from
-// rules, only looked up and formatted, so a person can check the catalogue Kissflow itself holds.
+// Admin · Masters (directory): every master collection, joined for display. Nothing here is computed from rules, only
+// looked up and formatted, so a person can check the catalogue Kissflow itself holds. The configuration-facing fields of
+// principals, customer accounts and people are editable (design v2 §5, rebase T1.4); the rest stays as seeded.
 import type { Brand, Mechanic, Person, Principal, RetailPartner, Sku, Store, World } from "@/domain/types";
 
-export const MASTERS_KEYS = ["principals", "brands", "categories", "skus", "retailPartners", "stores", "mechanics", "people"] as const;
+export const MASTERS_KEYS = ["principals", "brands", "categories", "skus", "retailPartners", "stores", "mechanics", "people", "legalEntities", "salesUnits"] as const;
 export type MastersSlice = Pick<World, (typeof MASTERS_KEYS)[number]>;
 
 export interface PrincipalRow {
@@ -15,6 +16,7 @@ export interface RetailerRow {
   partner: RetailPartner;
   contactName: string;
   storeCount: number;
+  unitName: string | null;
 }
 
 export interface StoreRow {
@@ -67,7 +69,10 @@ export function mastersView(w: MastersSlice): MastersView {
   };
   return {
     principals: [...w.principals].sort(byName).map((principal) => ({ principal, contactName: personName(principal.contactId), brandCount: w.brands.filter((b) => b.principalId === principal.id).length })),
-    retailers: [...w.retailPartners].sort(byName).map((partner) => ({ partner, contactName: personName(partner.contactId), storeCount: w.stores.filter((s) => s.partnerId === partner.id).length })),
+    retailers: [...w.retailPartners].sort(byName).map((partner) => ({
+      partner, contactName: personName(partner.contactId), storeCount: w.stores.filter((s) => s.partnerId === partner.id).length,
+      unitName: partner.salesUnitId === undefined ? null : (w.salesUnits.find((u) => u.id === partner.salesUnitId)?.name ?? partner.salesUnitId)
+    })),
     stores: [...w.stores].sort(byName).map((store) => ({ store, partnerName: w.retailPartners.find((r) => r.id === store.partnerId)?.name ?? store.partnerId })),
     brands: [...w.brands].sort(byName).map((b) => ({ brand: b, principalName: w.principals.find((p) => p.id === b.principalId)?.name ?? b.principalId, categoryName: categoryName(b.categoryId), skuCount: w.skus.filter((s) => s.brandId === b.id).length })),
     skus: [...w.skus].sort(byName).map((sku) => ({ sku, brandName: brand(sku.brandId)?.name ?? sku.brandId, categoryName: categoryName(sku.categoryId) })),

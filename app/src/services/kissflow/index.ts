@@ -9,6 +9,7 @@ import { ServiceError, type Services, type ServicesListener } from "../contracts
 import type { WriteStore } from "../demo/store";
 import { activityWrites, agentWrites, learningWrites } from "../demo/writes-agents";
 import { configWrites } from "../demo/writes-config";
+import { mastersWrites } from "../demo/writes-masters";
 import { executionWrites } from "../demo/writes-field";
 import { claimPackWrites, claimWrites, disputeWrites, settlementWrites } from "../demo/writes-money";
 import { envelopeWrites, promotionWrites } from "../demo/writes-plan";
@@ -21,8 +22,9 @@ import { persistChange, type PersistReport } from "./writer";
 export type { Hydrated, HydrateProgress } from "./hydrate";
 export type { KfTransport, TransportStatus } from "./transport";
 
-/** Every write in the contract, by API (49): each is saved to Kissflow by writer.ts. */
+/** Every write in the contract, by API (50): each is saved to Kissflow by writer.ts. */
 export const WRITE_METHODS = {
+  masters: ["update"],
   envelopes: ["createRequest", "submitRequest", "decideRequest"],
   promotions: ["createDraft", "updateDraft", "submit", "setHold", "approveFunds", "approveAuthority", "sendBack", "reject", "advance"],
   execution: ["generateTerms", "sendTerms", "acceptTerms", "confirmReadiness", "recordReceipt", "scheduleVisit", "recordVisit", "logUpdate", "nudgeVisit", "addEvidence", "overrideVerdict"],
@@ -141,7 +143,7 @@ export function createKissflowServices(opts: {
 
   return {
     kind: "kissflow",
-    masters: mastersReads(store),
+    masters: { ...mastersReads(store), ...mastersWrites(store) },
     envelopes: { ...envelopeReads(store), ...envelopeWrites(store) },
     promotions: { ...promotionReads(store), ...promotionWrites(store) },
     execution: { ...executionReads(store), ...executionWrites(store) },

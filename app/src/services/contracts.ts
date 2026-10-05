@@ -159,7 +159,27 @@ export interface MastersApi {
   policy(): Promise<Policy>;
   people(f?: { role?: RoleKey; orgId?: string }): Promise<Person[]>;
   person(id: string): Promise<Person | null>;
+  /**
+   * Edits the configuration-facing fields of a master (design v2 §5: Masters are editable; §3.7 principal and customer
+   * account fields; person status for routing). Only the listed fields may change; list values are checked before
+   * anything is stored. One activity entry. Masters are never deleted: a person who leaves is marked Left.
+   */
+  update<K extends EditableMasterKey>(collection: K, id: string, patch: MasterPatches[K], input: { byPersonId: string; note?: string | null }): Promise<MasterRecord<K>>;
 }
+
+/** The master fields Admin › Masters edits, per collection (names, codes and contacts stay as seeded). */
+export const MASTER_EDITABLE_FIELDS = {
+  principals: ["originCountry", "workspaceAccess", "supplierAccount", "fundAccount", "taxApplicable", "checkpoint", "claimPackCadence", "reportingExpectation"],
+  retailPartners: ["tier", "legalEntityId", "salesUnitId", "customerGroup", "outletClass", "chainCode", "settlementAccount", "originCountry", "engagement"],
+  people: ["title", "status", "contactRole"]
+} as const satisfies { principals: readonly (keyof Principal)[]; retailPartners: readonly (keyof RetailPartner)[]; people: readonly (keyof Person)[] };
+export interface MasterPatches {
+  principals: Partial<Pick<Principal, (typeof MASTER_EDITABLE_FIELDS.principals)[number]>>;
+  retailPartners: Partial<Pick<RetailPartner, (typeof MASTER_EDITABLE_FIELDS.retailPartners)[number]>>;
+  people: Partial<Pick<Person, (typeof MASTER_EDITABLE_FIELDS.people)[number]>>;
+}
+export type EditableMasterKey = keyof MasterPatches;
+export type MasterRecord<K extends EditableMasterKey> = { principals: Principal; retailPartners: RetailPartner; people: Person }[K];
 
 export interface EnvelopesApi {
   list(f?: { principalId?: string }): Promise<SupportEnvelope[]>;

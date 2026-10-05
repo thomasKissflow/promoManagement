@@ -22,7 +22,7 @@ const inRange = (iso: string, from?: string, to?: string) => (from === undefined
 /** Newest first; entries written in the same second keep their write order (ids ascend). */
 const newestFirst = <T extends { at: string; id: string }>(xs: T[]) => [...xs].sort((a, b) => b.at.localeCompare(a.at) || b.id.localeCompare(a.id));
 
-export function mastersReads(s: WorldReader): MastersApi {
+export function mastersReads(s: WorldReader): Omit<MastersApi, "update"> {
   const w = () => s.world();
   return {
     principals: () => copy(w().principals),

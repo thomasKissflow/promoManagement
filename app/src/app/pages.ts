@@ -57,6 +57,7 @@ export const PAGES: Record<string, LazyExoticComponent<ComponentType>> = {
   "admin/agents": lazy(() => import("@/screens/admin/AgentConsole")),
   "admin/ai": lazy(() => import("@/screens/admin/AiSettings")),
   "admin/integrations": lazy(() => import("@/screens/admin/Integrations")),
+  "admin/configuration": lazy(() => import("@/screens/admin/Configuration")),
   "admin/masters": lazy(() => import("@/screens/admin/Masters")),
   "admin/authority": lazy(() => import("@/screens/admin/Authority")),
   "admin/policies": lazy(() => import("@/screens/admin/Policies")),

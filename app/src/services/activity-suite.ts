@@ -10,6 +10,7 @@ import { ServiceError } from "./contracts";
 import { createDemoStore } from "./demo/store";
 import { activityWrites, agentWrites, learningWrites } from "./demo/writes-agents";
 import { configWrites } from "./demo/writes-config";
+import { mastersWrites } from "./demo/writes-masters";
 import { executionWrites } from "./demo/writes-field";
 import { claimPackWrites, claimWrites, disputeWrites, settlementWrites } from "./demo/writes-money";
 import { envelopeWrites, promotionWrites } from "./demo/writes-plan";
@@ -233,6 +234,10 @@ const CASES: Record<string, Case> = {
     await once(() => svc.config.logNotifications([noticeInput], { kind: "agent", agent: "deadline_shepherd" }));
     await never(() => svc.config.logNotifications([{ ...noticeInput, event: "sent_to_moon" as never }], { kind: "agent", agent: "deadline_shepherd" }));
   },
+  "masters.update": async (svc, once, never) => {
+    await once(() => svc.masters.update("retailPartners", "rp-souqline", { salesUnitId: "su-central", customerGroup: "food_service" }, { byPersonId: "ps-leena", note: "Moved to the Central food-service desk" }));
+    await never(() => svc.masters.update("principals", "pr-halden", { name: "Renamed" } as never, { byPersonId: "ps-leena" }));
+  },
   "activity.append": async (svc, once, never) => {
     await once(() => svc.activity.append({ actor: rania, action: "note.added", recordRef: { kind: "promotion", id: "PRM-2026-0142" }, summary: "Called Faisal", note: null }));
     await never(() => svc.activity.append({ actor: rania, action: "note.added", recordRef: { kind: "promotion", id: "PRM-2026-9999" }, summary: "Nowhere", note: null }));
@@ -245,7 +250,7 @@ export function writeNames(): string[] {
   const groups: Array<[string, object]> = [
     ["envelopes", envelopeWrites(s)], ["promotions", promotionWrites(s)], ["execution", executionWrites(s)], ["claims", claimWrites(s)], ["disputes", disputeWrites(s)],
     ["settlements", settlementWrites(s)], ["claimPacks", claimPackWrites(s)], ["learning", learningWrites(s)], ["agents", agentWrites(s)], ["activity", activityWrites(s)],
-    ["config", configWrites(s)]
+    ["config", configWrites(s)], ["masters", mastersWrites(s)]
   ];
   return groups.flatMap(([api, writes]) => Object.keys(writes).map((m) => `${api}.${m}`)).sort();
 }
@@ -254,7 +259,7 @@ export function activityContract(f: ServicesFactory): void {
   describe(`activity log, write by write (BR14), ${f.name} services`, () => {
     it("covers every write", () => {
       expect(Object.keys(CASES).sort()).toEqual(writeNames());
-      expect(writeNames()).toHaveLength(49);
+      expect(writeNames()).toHaveLength(50);
     });
     for (const [name, run] of Object.entries(CASES)) {
       it(`${name}: one entry on success, none on refusal`, async () => {

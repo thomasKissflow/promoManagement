@@ -3,7 +3,7 @@ import type { LucideIcon } from "lucide-react";
 import {
   Bot, Building2, Camera, CalendarRange, ChartColumn, ChartNoAxesCombined, CircleDollarSign, CircleUser, ClipboardCheck, Database,
   FileText, Gavel, HandCoins, History, Inbox, Kanban, Landmark, Layers, LayoutDashboard, ListChecks, Package, Plug, Plus, Receipt,
-  Route, Scale, Settings, SlidersHorizontal, Stamp, Store, Tags, TriangleAlert, Wallet
+  Route, Scale, Settings, SlidersHorizontal, Stamp, Store, Tags, TriangleAlert, Wallet, Wrench
 } from "lucide-react";
 import type { RoleKey } from "@/domain/types";
 
@@ -120,6 +120,7 @@ export const ROLES: Record<RoleKey, RoleMeta> = {
   admin: {
     key: "admin", label: "Admin", person: "Leena Varghese", title: "Platform Admin", org: DISTRIBUTOR, side: "setup", device: "desktop", landing: "agents",
     nav: [
+      p("configuration", "Configuration", Wrench, "master-detail", "story"),
       p("masters", "Masters", Database, "directory", "depth"),
       p("authority", "Authority matrix", Scale, "directory", "depth"),
       p("policies", "Policies", SlidersHorizontal, "record", "depth"),

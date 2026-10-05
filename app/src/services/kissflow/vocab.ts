@@ -63,7 +63,9 @@ export const RECORD_TYPE = {
   // Configuration rows (PG Record Type, extended in T1.1). The outbox has no item: the reader finds it by its id.
   legalEntity: "Legal Entity", salesUnit: "Sales Unit", activityType: "Activity Type", approvalRule: "Approval Rule", directoryRow: "Approver Directory", delegation: "Delegation",
   notificationRule: "Notification Rule", notification: null, stageMapRow: "Stage Map", taxClass: "Tax Class", glAccount: "GL Account", postingRule: "Posting Rule", principalMargin: "Principal Margin",
-  disputeRoute: "Dispute Route", policySetting: "Policy"
+  disputeRoute: "Dispute Route", policySetting: "Policy",
+  // Masters edited in Admin › Masters (T1.4)
+  principal: "Principal", retailPartner: "Customer Account", person: "Person"
 } as const satisfies Record<RecordKind, string | null>;
 
 /** The distributor is not a Kissflow record: the UI constant app/roles.ts DISTRIBUTOR (D13). */

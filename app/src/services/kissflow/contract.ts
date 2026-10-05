@@ -210,6 +210,15 @@ export const CONTRACT_STEPS: Step[] = [
     return `${pol.id}, unchanged`;
   } },
   { write: "activity.append", needs: ["p1"], async run(c) { await c.svc.activity.append({ actor: human(person(c.w, "trade")), action: "note.added", recordRef: { kind: "promotion", id: c.v.p1 as string }, summary: "[TEST] kf:contract note", note: null }); } },
+  // ── editable masters (rebase T1.4): a principal's reporting note edited, then put back as it was
+  { write: "masters.update", needs: [], async run(c) {
+    const pr = c.w.principals[0];
+    if (pr === undefined) throw new Error("no principal");
+    const by = { byPersonId: person(c.w, "admin") || person(c.w, "trade") };
+    await c.svc.masters.update("principals", pr.id, { reportingExpectation: `${pr.reportingExpectation} [TEST] ${c.stamp}` }, { ...by, note: "[TEST] kf:contract" });
+    await c.svc.masters.update("principals", pr.id, { reportingExpectation: pr.reportingExpectation }, { ...by, note: "[TEST] kf:contract, put back" });
+    return `${pr.id}, put back`;
+  } },
   // ── configuration (rebase T1.3): a [TEST] legal entity on an existing tax class, and a [TEST] notice
   { write: "config.save", needs: [], async run(c) {
     const tax = c.w.taxClasses.find((t) => t.status === "active");

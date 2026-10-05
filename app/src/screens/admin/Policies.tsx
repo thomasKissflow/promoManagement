@@ -130,7 +130,7 @@ export default function Policies() {
   const view = useMemo(() => (slice.data === undefined ? undefined : policiesView(slice.data, pagePath("admin", "agents"))), [slice.data]);
   return (
     <div className="space-y-6 p-4 sm:p-6">
-      <ScreenHeader title="Policies" meta="The business rules the code enforces, each with the value it reads and where it applies. Read-only; the Agent console edits the editable ones." chips={<StatusChip>{dataSource}</StatusChip>} />
+      <ScreenHeader title="Policies" meta="The business rules the code enforces, each with the value it reads and where it applies. Read-only; the Agent console edits the agent limits, and Configuration › Policy timers the workflow timers and switches." chips={<StatusChip>{dataSource}</StatusChip>} />
       <Loaded slice={{ ...slice, data: view }} label="Policies" skeleton={<PageSkeleton />}>
         {(v) => <Body v={v} />}
       </Loaded>

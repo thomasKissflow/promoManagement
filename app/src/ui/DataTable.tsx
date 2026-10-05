@@ -41,7 +41,7 @@ export function DataTable<T>({ columns, rows, rowKey, onRowClick, rowLabel, sele
   if (rows.length === 0) return <>{empty ?? null}</>;
   const click = onRowClick;
   return (
-    <div data-scroll-x className="overflow-x-auto">
+    <div data-scroll-x className="relative overflow-x-auto">
       <table role={click !== undefined ? "grid" : undefined} className="w-full border-collapse text-base">
         {caption !== undefined && <caption className="sr-only">{caption}</caption>}
         <thead>

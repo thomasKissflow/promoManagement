@@ -98,6 +98,9 @@ export const RECORD_KIND_COLLECTION: Record<RecordKind, CollectionKey> = {
   glAccount: "glAccounts",
   postingRule: "postingRules",
   principalMargin: "principalMargins",
+  principal: "principals",
+  retailPartner: "retailPartners",
+  person: "people",
   disputeRoute: "disputeRoutes",
   policySetting: "policySettings"
 };

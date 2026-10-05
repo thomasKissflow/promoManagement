@@ -205,7 +205,8 @@ const recFlow: Record<string, FlowKey> = {
   agentPolicy: "policy", agentRun: "agentRun", aiOutput: "aiOutput",
   legalEntity: "legalEntity", salesUnit: "salesUnit", activityType: "activityType", approvalRule: "authorityMatrix", directoryRow: "approverDirectory", delegation: "delegation",
   notificationRule: "notificationRule", notification: "notificationLog", stageMapRow: "stageMap", taxClass: "taxClass", glAccount: "glAccount", postingRule: "postingRule",
-  principalMargin: "principalMargin", disputeRoute: "disputeRoute", policySetting: "policy"
+  principalMargin: "principalMargin", disputeRoute: "disputeRoute", policySetting: "policy",
+  principal: "principal", retailPartner: "retailPartner", person: "person"
 };
 const recType: Record<string, string | undefined> = {
   promotion: "Promotion", promotionLine: "Promotion Line", envelope: "Support Envelope", envelopeRequest: "Envelope Request", tradeTerms: "Promotion", storeReadiness: "Store Readiness", storeVisit: "Store Visit",
@@ -213,7 +214,8 @@ const recType: Record<string, string | undefined> = {
   agentPolicy: "Policy", agentRun: undefined, aiOutput: undefined,
   legalEntity: "Legal Entity", salesUnit: "Sales Unit", activityType: "Activity Type", approvalRule: "Approval Rule", directoryRow: "Approver Directory", delegation: "Delegation",
   notificationRule: "Notification Rule", notification: undefined, stageMapRow: "Stage Map", taxClass: "Tax Class", glAccount: "GL Account", postingRule: "Posting Rule",
-  principalMargin: "Principal Margin", disputeRoute: "Dispute Route", policySetting: "Policy"
+  principalMargin: "Principal Margin", disputeRoute: "Dispute Route", policySetting: "Policy",
+  principal: "Principal", retailPartner: "Customer Account", person: "Person"
 };
 /** The host record id of a RecordRef (terms and recommendations live on the promotion, credit notes on the settlement). */
 function recHost(ref: Rec, c: View): string | undefined {
