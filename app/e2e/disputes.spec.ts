@@ -45,3 +45,10 @@ for (const width of [1280, 390]) {
     expect(await expectFits(page)).toEqual({ overflowing: [], mainOverflows: false });
   });
 }
+
+// ── On the new spine (rebase D59, fix-1 spec-07): each card shows its route's owner and SLA ─────────────────────────
+test("each dispute card shows where its route goes, who owns it and its SLA (PG Dispute Route)", async ({ page }) => {
+  await page.goto("/?as=claims#/claims/disputes");
+  await expect(page.getByRole("listitem").filter({ hasText: "DSP-2026-028" })).toContainText("Route: Initiator · The activity's initiator · 10-day SLA");
+  await expect(page.getByRole("listitem").filter({ hasText: "DSP-2026-030" })).toContainText("Route: Finance + extra approval · The Commercial Finance queue · 10-day SLA");
+});

@@ -53,3 +53,17 @@ test("the desk fits a 1280px screen", async ({ page }) => {
   await expect(page.getByRole("list", { name: "Your disputes" })).toBeVisible();
   expect(await expectFits(page)).toEqual({ overflowing: [], mainOverflows: false });
 });
+
+// ── On the new spine (rebase T3.4-12, fix-1 spec-07): Palmgate's claims with their channel, stage and credit notes ────
+test("Palmgate's claims: the statement deduction still being checked has no credit note; August's closed claim links the credit note of its posted round", async ({ page }) => {
+  await page.goto("/?as=retail#/retail/claims");
+  const dn = page.getByRole("row").filter({ hasText: "DN-PG-2291" });
+  await expect(dn).toContainText("Statement deduction");
+  await expect(dn).toContainText("Being checked");
+  await expect(dn.getByRole("link")).toHaveCount(0);
+  const aug = page.getByRole("row").filter({ hasText: "DN-PG-2244" });
+  await expect(aug).toContainText("Closed");
+  await expect(aug.getByRole("link")).toHaveCount(1);
+  // Nothing of another retailer's.
+  await expect(page.getByText("DF-CLM-0612")).toHaveCount(0);
+});

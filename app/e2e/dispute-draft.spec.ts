@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { atDesignInstant, expectFits, trackErrors } from "./helpers";
+import { raiseAct2Disputes } from "./story";
 
 test.beforeEach(async ({ page }) => atDesignInstant(page));
 
@@ -40,3 +41,15 @@ for (const width of [1280, 390]) {
     expect(await expectFits(page)).toEqual({ overflowing: [], mainOverflows: false });
   });
 }
+
+// ── On the new spine (rebase D59, fix-1 spec-07): the disputes the composer sends carry their route ───────────────────
+test("the two disputes sent from DN-PG-2291 reach the board with their route owner and SLA", async ({ page }) => {
+  const errors = trackErrors(page);
+  await raiseAct2Disputes(page);
+  await page.goto("/?as=claims#/claims/disputes");
+  // Sent to Palmgate: the cards are with the retailer.
+  const sent = page.getByRole("region", { name: "With retailer" }).getByRole("listitem").filter({ hasText: "DN-PG-2291" });
+  await expect(sent).toHaveCount(2);
+  for (const card of await sent.all()) await expect(card).toContainText(/Route: .+ · \d+-day SLA/);
+  expect(errors).toEqual([]);
+});

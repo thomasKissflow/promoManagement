@@ -407,6 +407,15 @@ export function phase3Contract(f: ServicesFactory): void {
       expect((await again.promotions.lines(SC)).filter((l) => l.storeId === "st-pg-al-qusais").map((l) => l.tradeLine?.claim.claimAmountGross ?? 0)).toEqual([0]);
     });
 
+    it("Act 2's disputes on the deduction lines take their PG Dispute Route, owner and SLA shown, the analyst's SLA kept (D59)", async () => {
+      const svc = f.make();
+      await act2(svc);
+      const raised = (await svc.disputes.list()).filter((d) => d.claimId === DN && d.status === "raised");
+      expect(raised.map((d) => [d.reason, d.route?.routeTo ?? null, d.route?.slaDays ?? null])).toEqual([["missing_evidence", expect.any(String), expect.any(Number)], ["duplicate", expect.any(String), expect.any(Number)]]);
+      const again = await f.reopen(svc, DEMO_DESIGN_NOW);
+      expect((await again.disputes.list()).filter((d) => d.claimId === DN && d.status === "raised").every((d) => d.route !== undefined)).toBe(true);
+    });
+
     it("the proof arm returns only when the Exception Queue Worker's re-check passes, in the services too (spec-08)", async () => {
       const svc = f.make();
       await act2(svc);

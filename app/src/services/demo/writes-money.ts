@@ -1,5 +1,6 @@
 // Demo writes for claims, disputes, settlements and claim packs (BR7, BR8, BR9, BR10).
-import type { Claim, ClaimLine, ClaimPack, Dispute, Settlement, World } from "@/domain/types";
+import { customerDisputeRouting } from "@/domain/engines";
+import type { Claim, ClaimLine, ClaimPack, Dispute, Settlement, TradeActivity, World } from "@/domain/types";
 import { formatAed } from "@/lib/format";
 import { addDays } from "@/lib/time";
 import type { ClaimPacksApi, ClaimsApi, DisputesApi, SettlementsApi } from "../contracts";
@@ -91,6 +92,14 @@ export function claimWrites(s: WriteStore): Pick<ClaimsApi, "ingestDocument" | "
             amount: input.amount, storeIds: d.storeIds ?? [], reason: d.reason, status: "raised", raisedBy: input.by, raisedAt: now, slaDueAt: addDays(now, d.slaDays),
             letterId: d.letterId ?? null, thread: [{ at: now, actor: input.by, body: input.note ?? "Dispute raised.", evidenceId: null }], outcome: null, resolvedAt: null
           };
+          // D59: a dispute on a deduction line takes its PG Dispute Route (owner and SLA shown on the board), as the close's
+          // disputes do; the SLA stays the one the analyst set on the composer.
+          if (claim.deduction !== undefined) {
+            const target = claim.deduction.linkedActivityIds[0] ?? claim.deduction.pendingLink?.activityId ?? claim.deduction.proposedActivityId ?? null;
+            const a = target === null ? undefined : w.promotions.find((p) => p.id === target);
+            const route = customerDisputeRouting(dispute, w.disputeRoutes, a?.tradeActivity !== undefined ? (a as TradeActivity) : null, w, now);
+            if (route !== null) dispute.route = route;
+          }
           w.disputes.push(dispute);
         }
         // The decision of record on the PG Claim Line (Decided_By / Decided_At, D55): the Settler's clearing or a person's decision.

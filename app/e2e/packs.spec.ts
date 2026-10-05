@@ -92,3 +92,16 @@ for (const width of [1280, 390]) {
     }
   });
 }
+
+// ── On the new spine (rebase T3.4-12, fix-1 spec-07): the pack reads the activities' posted rounds (D54, D94) ─────────
+test("Summer Chill's draft pack reads its posted rounds: Round 1 (pre-rebase) 22,800 before Act 3, live from the posting sets", async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto("/?as=claims#/claims/claim-packs");
+  await page.getByRole("row", { name: /^Open CP-2026-014, Draft/ }).click();
+  await expect(page.getByRole("region", { name: "Pack figures" })).toContainText("AED 22,800");
+  await expect(page.getByRole("region", { name: "Pack figures" })).toContainText("Posted rounds, computed now (1)");
+  const rounds = page.getByRole("list", { name: "Posted rounds in this pack" });
+  await expect(rounds).toContainText("Summer Chill · Round 1");
+  await expect(rounds).toContainText("Pre-rebase");
+  expect(errors).toEqual([]);
+});

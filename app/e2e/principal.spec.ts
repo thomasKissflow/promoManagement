@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { atDesignInstant, expectFits, trackErrors } from "./helpers";
+import { act2OnTheSpine, replyAsRetailer, settleAsAnalyst } from "./story";
 
 test.beforeEach(async ({ page }) => atDesignInstant(page));
 
@@ -36,3 +37,26 @@ for (const width of [1280, 390]) {
     expect(await expectFits(page)).toEqual({ overflowing: [], mainOverflows: false });
   });
 }
+
+// ── On the new spine (rebase T3.4-05, fix-1 spec-07): the principal's Proof acceptance and the route preview ─────────
+test("Proof acceptance: nothing waits on the seed; after Act 3 Summer Chill waits with the lines and the posted rounds agreeing at 444,200, Halden's own documents only, and the route shown before a dispute is sent", async ({ page }) => {
+  test.setTimeout(150_000);
+  const errors = trackErrors(page);
+  await page.goto("/?as=principal#/principal/proof");
+  await expect(page.getByText("No posted activity waits on you.")).toBeVisible();
+  await act2OnTheSpine(page);
+  await replyAsRetailer(page);
+  await settleAsAnalyst(page);
+  await page.goto("/?as=principal#/principal/proof/PRM-2026-0142");
+  const proof = page.getByRole("region", { name: "Proof acceptance: Summer Chill" });
+  // The line claims follow the concession (D88 closed): claimed on the lines = posted.
+  await expect(proof).toContainText(/claimed on the lines AED 444,200(\.00)? · posted AED 444,200/);
+  const docs = proof.getByRole("list", { name: "Posted documents" });
+  await expect(docs).toContainText("Customer credit note");
+  await expect(docs).not.toContainText("Distributor share");
+  await expect(docs).not.toContainText("Margin adjustment");
+  await proof.getByRole("radio", { name: "Dispute it" }).check();
+  await proof.getByLabel("Reason").selectOption({ label: "Pricing Issue" });
+  await expect(proof.getByText(/^Reviewed by the initiator \(.+\), then back to you\./)).toBeVisible();
+  expect(errors).toEqual([]);
+});
