@@ -230,7 +230,13 @@ export const CONTRACT_STEPS: Step[] = [
     return le.id;
   } },
   { write: "config.retire", needs: ["le"], async run(c) { await c.svc.config.retire("legalEntities", c.v.le as string, { byPersonId: person(c.w, "admin") || person(c.w, "trade"), note: "[TEST] retired by the contract run" }); } },
-  { write: "config.restore", needs: ["le"], async run(c) { await c.svc.config.restore("legalEntities", c.v.le as string, { byPersonId: person(c.w, "admin") || person(c.w, "trade"), note: "[TEST] brought back by the contract run" }); } },
+  { write: "config.restore", needs: ["le"], async run(c) {
+    const by = { byPersonId: person(c.w, "admin") || person(c.w, "trade") };
+    await c.svc.config.restore("legalEntities", c.v.le as string, { ...by, note: "[TEST] brought back by the contract run" });
+    // End retired: the app hides [TEST] rows, but native Kissflow lookups list every Active entity.
+    await c.svc.config.retire("legalEntities", c.v.le as string, { ...by, note: "[TEST] retired again at the end of the contract run" });
+    return `${c.v.le as string}, retired again`;
+  } },
   { write: "config.setPolicy", needs: [], async run(c) {
     const pol = c.w.policySettings.find((p) => !p.locked && p.key !== "routing.preset");
     if (pol === undefined) throw new Error("no configuration policy key in Kissflow yet (the configuration seed, plan T1.5, adds them)");

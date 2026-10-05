@@ -60,7 +60,7 @@ function LevelCard({ l }: { l: LevelRouting }) {
   );
 }
 
-/** "Who would approve this?" (design v2 §3.3): the routing engine on a scope built from the masters, as it would run at submit. */
+/** "Who would approve this?" (design v2 §3.3): the routing engine on a scope built from the masters, as submit will run it once Phase 2 switches promotions to these rules. */
 export function Simulator({ w, asOf }: { w: HubSlice; asOf: string }) {
   const base = useId();
   const [form, setForm] = useState<SimForm>(() => defaultSimForm(w, asOf));
@@ -137,7 +137,7 @@ export function Simulator({ w, asOf }: { w: HubSlice; asOf: string }) {
             <>
               <div className="flex flex-wrap items-center gap-2">
                 {r.blocked ? (
-                  <StatusChip tone="critical" icon={<ShieldAlert aria-hidden />}>Submit would be blocked</StatusChip>
+                  <StatusChip tone="critical" icon={<ShieldAlert aria-hidden />}>Blocked under these rules</StatusChip>
                 ) : (
                   <StatusChip tone="proof" icon={<Route aria-hidden />}>Routes</StatusChip>
                 )}
@@ -147,7 +147,7 @@ export function Simulator({ w, asOf }: { w: HubSlice; asOf: string }) {
                 <span className="ms-auto font-mono text-[11px] text-muted" title="Hash over the scope, rules, rows and persons">#{r.hash}</span>
               </div>
               {r.blockReasons.length > 0 && (
-                <ul aria-label="Why submit would be blocked" className="space-y-1 rounded-control border border-critical/30 bg-critical-soft px-3 py-2 text-sm text-critical-ink">
+                <ul aria-label="Why these rules would block submit" className="space-y-1 rounded-control border border-critical/30 bg-critical-soft px-3 py-2 text-sm text-critical-ink">
                   {r.blockReasons.map((b) => (
                     <li key={b}>{b}</li>
                   ))}

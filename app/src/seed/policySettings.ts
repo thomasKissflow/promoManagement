@@ -1,6 +1,6 @@
 // Configuration seed: PG Policy keys for timers and switches (design v2 §3.6), one row per key from
 // CONFIG_POLICY_DEFAULTS. Timer defaults are assumptions until a customer confirms them (D36).
-import { CONFIG_POLICY_DEFAULTS, type PolicyGroup, type PolicyKey, type PolicySetting } from "@/domain/types";
+import { CONFIG_POLICY_DEFAULTS, LOCKED_POLICY_KEYS, type PolicyGroup, type PolicyKey, type PolicySetting } from "@/domain/types";
 
 type Meta = [label: string, group: PolicyGroup, unit: string | null, note: string, flags?: { assumption?: boolean; locked?: boolean }];
 
@@ -27,7 +27,7 @@ const META: Record<PolicyKey, Meta> = {
   "routing.escalationFallback": ["Escalation fallback", "routing", null, "When no escalation row matches: next level's approver, then the fallback position, then the Admin queue"],
   "finance.assignment": ["Finance step assignment", "finance", null, "Role queue with a directory-preferred reviewer (D36)"],
   "settler.mayCompleteFinanceReview": ["Settler may complete finance review", "finance", null, "Within its confidence and value limits (D29)"],
-  "settler.mayApprovePosting": ["Settler may approve posting", "finance", null, "Posting approval always stays human (D29)", { locked: true }],
+  "settler.mayApprovePosting": ["Settler may approve posting", "finance", null, "Posting approval always stays human (D29)"],
   "agreement.endAtFiscalYearEnd": ["Agreements end at fiscal year end", "agreements", null, "Off: agreements keep their own end date"],
   "agreement.principalApproval": ["Principal approval of agreements", "agreements", null, "If the principal has workspace access"],
   "rebate.autoCreateLimit": ["Rebate Accruer limit", "agreements", "AED", "Above this the accruer escalates to Commercial Finance"],
@@ -35,10 +35,10 @@ const META: Record<PolicyKey, Meta> = {
   "erp.statusConvention.activity": ["Activity ERP status convention", "finance", null, "Report the level now pending"],
   "erp.statusConvention.agreement": ["Agreement ERP status convention", "finance", null, "Report the last level approved"],
   "notify.customerOnCancelDuringCampaign": ["Tell the customer about a cancellation", "notifications", null, "When an activity is cancelled during its campaign"],
-  "bulk.allowStepJump": ["Bulk step jump", "imports", null, "Off and not built: no backdoor to move items between steps", { locked: true }]
+  "bulk.allowStepJump": ["Bulk step jump", "imports", null, "Off and not built: no backdoor to move items between steps"]
 };
 
 export const policySettings: PolicySetting[] = (Object.keys(CONFIG_POLICY_DEFAULTS) as PolicyKey[]).map((key) => {
   const [label, group, unit, note, flags] = META[key];
-  return { id: `pol-${key.replace(/\./g, "-")}`, key, value: CONFIG_POLICY_DEFAULTS[key], label, group, unit, assumption: flags?.assumption ?? false, locked: flags?.locked ?? false, note };
+  return { id: `pol-${key.replace(/\./g, "-")}`, key, value: CONFIG_POLICY_DEFAULTS[key], label, group, unit, assumption: flags?.assumption ?? false, locked: LOCKED_POLICY_KEYS.has(key) || (flags?.locked ?? false), note };
 });

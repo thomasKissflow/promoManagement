@@ -5,9 +5,10 @@
 // Why each value is checked against its list here: Kissflow accepts a Select value outside its list with 200 and
 // silently clears the field (probe P9), so a bad value must never reach the writer.
 import {
-  APPROVAL_LEVELS, APPROVAL_PRESETS, CONFIG_ID_FROM_KEY, CONFIG_LABELS, CONFIG_POLICY_DEFAULTS, CONFIG_RECORD_KIND, NOTIFICATION_RECIPIENT_KINDS, type Actor, type ConfigRow, type NotificationLogEntry,
-  type PolicyKey, type PolicySetting, type PolicyValues, type World
+  APPROVAL_LEVELS, APPROVAL_PRESETS, CONFIG_ID_FROM_KEY, LOCKED_POLICY_KEYS, CONFIG_LABELS, CONFIG_POLICY_DEFAULTS, CONFIG_RECORD_KIND, NOTIFICATION_RECIPIENT_KINDS, type Actor, type ConfigRow, type NotificationLogEntry,
+  type Delegation, type DirectoryRow, type PolicyKey, type PolicySetting, type PolicyValues, type World
 } from "@/domain/types";
+import { delegationIssues, directoryRowIssues, type ConfigIssue } from "@/domain/engines";
 import { isCanonicalIso } from "@/lib/time";
 import type { ConfigApi, ConfigRowInput, EditableConfigKey, RetirableConfigKey } from "../contracts";
 import { configRowActive } from "../reads";
@@ -60,6 +61,12 @@ function idOrNull(r: Row, f: string, label: string): void {
 function uniqueIn(w: World, collection: EditableConfigKey, r: Row, f: string, label: string): void {
   const clash = (w[collection] as Row[]).find((x) => x.id !== r.id && String(x[f]).toLowerCase() === String(r[f]).toLowerCase());
   if (clash !== undefined) invalid(`Another row already uses the ${label} ${r[f]}.`);
+}
+
+/** Refuses with every error-level issue of an engine check, in one message. */
+function refuseErrors(issues: readonly ConfigIssue[]): void {
+  const errors = issues.filter((i) => i.level === "error");
+  if (errors.length > 0) invalid(errors.map((i) => i.message).join(" "));
 }
 
 // ── per collection: how a row is named, keyed, checked, retired and brought back ───────────────────────────────────
@@ -137,7 +144,7 @@ const SPECS: Record<EditableConfigKey, Spec> = {
   approverDirectory: {
     label: "approver directory row", prefix: "dir-", name: (r) => r.key, ...status,
     key: { field: "key", label: "directory key", id: CONFIG_ID_FROM_KEY.approverDirectory, next: (w) => nextNumber(w.approverDirectory.map((x) => x.key), "DIR-", 2) },
-    check: (r) => {
+    check: (r, w) => {
       text(r, "key", "directory key"), oneOf(r, "processScope", L.directoryScope, "process scope"), oneOf(r, "position", L.position, "position"), oneOf(r, "roleType", L.directoryRoleType, "role type");
       text(r, "personId", "person");
       for (const [f, label] of [["legalEntityId", "legal entity"], ["salesUnitId", "sales unit"], ["principalId", "principal"], ["customerAccountId", "customer account"]] as const) idOrNull(r, f, label);
@@ -145,6 +152,9 @@ const SPECS: Record<EditableConfigKey, Spec> = {
       number(r, "priority", "priority", { int: true, min: 0 }), iso(r, "effectiveFrom", "start date"), iso(r, "effectiveTo", "end date", true);
       if (r.effectiveTo !== null && r.effectiveTo < r.effectiveFrom) invalid("The end date must not be before the start date.");
       statusOk(r), oneOf(r, "source", L.directorySource, "source"), text(r, "notes", "notes", false);
+      // The hub's own checks (§3.3 "Validation in the hub") run here too, so a save that skips the screen cannot store
+      // a duplicate row or one for a person who does not exist. Warnings (shadowed, inactive person) stay warnings.
+      refuseErrors(directoryRowIssues(r as DirectoryRow, w.approverDirectory, w.people));
     }
   },
   delegations: {
@@ -155,7 +165,7 @@ const SPECS: Record<EditableConfigKey, Spec> = {
       r.status = "cancelled";
       if (r.appliedOn !== null && r.revertedOn === null) r.revertedOn = now;
     },
-    check: (r) => {
+    check: (r, w) => {
       text(r, "fromPersonId", "person covered"), text(r, "toPersonId", "cover");
       if (r.fromPersonId === r.toPersonId) invalid("A person cannot cover for themselves.");
       oneOf(r, "kind", L.delegationKind, "kind"), oneOf(r, "position", L.position, "position", true), idOrNull(r, "salesUnitId", "sales unit");
@@ -164,6 +174,11 @@ const SPECS: Record<EditableConfigKey, Spec> = {
       if (r.endDate !== null && r.endDate < r.startDate) invalid("The end date must not be before the start date.");
       flag(r, "reassignOpenTasks", "reassign open tasks"), oneOf(r, "status", L.delegationStatus, "status"), iso(r, "appliedOn", "applied date", true), iso(r, "revertedOn", "reverted date", true);
       if (!Array.isArray(r.log)) invalid("The delegation log must be a list.");
+      // Status moves only through its own writes: cancel (retire, with a note) or the schedule; a save never sets it.
+      const before = w.delegations.find((x) => x.id === r.id);
+      if (before === undefined && r.status !== "planned" && r.status !== "active") invalid("A new cover starts as planned or active.");
+      if (before !== undefined && before.status !== r.status) invalid(`A save does not change a cover's status (${L.delegationStatus[before.status]}); cancel it with a note instead.`);
+      if (r.status === "planned" || r.status === "active") refuseErrors(delegationIssues(r as Delegation, w.delegations, w.approverDirectory, w.people));
     }
   },
   notificationRules: {
@@ -342,7 +357,7 @@ export function configWrites(s: WriteStore): Pick<ConfigApi, "save" | "retire" |
     setPolicy: async <P extends PolicyKey>(key: P, value: PolicyValues[P], by: { byPersonId: string; note?: string | null }) =>
       s.write(["policySettings"], (w) => {
         const row = must(w.policySettings.find((x) => x.key === key), `The policy key ${key}`);
-        if (row.locked) refuse(`${row.label} is fixed for this proof of concept and cannot be changed.`);
+        if (row.locked || LOCKED_POLICY_KEYS.has(key)) refuse(`${row.label} is fixed for this proof of concept and cannot be changed.`);
         checkPolicyValue(key, value, row.label);
         const set = (r: PolicySetting, v: unknown) => (r.value = structuredClone(v) as PolicySetting["value"]);
         set(row, value);

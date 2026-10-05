@@ -69,7 +69,23 @@ const CHECKS: { [K in EditableMasterKey]: Record<keyof MasterPatches[K], (v: unk
   }
 };
 
-const shown = (v: unknown): string => (v === null ? "blank" : typeof v === "boolean" ? (v ? "yes" : "no") : String(v));
+/** How the change log names each field and prints its value: labels and record names, never raw keys or ids. */
+const FIELD: Record<string, [label: string, value?: (v: string, w: World) => string]> = {
+  originCountry: ["origin country"], workspaceAccess: ["workspace access"], supplierAccount: ["supplier account"], fundAccount: ["fund account"],
+  taxApplicable: ["tax applicable"], checkpoint: ["agreement checkpoint", (v) => L.checkpoint[v as keyof typeof L.checkpoint] ?? v],
+  claimPackCadence: ["claim pack cadence", (v) => CADENCE[v as keyof typeof CADENCE] ?? v], reportingExpectation: ["reporting expectation"],
+  tier: ["account tier", (v) => TIER[v as keyof typeof TIER] ?? v],
+  legalEntityId: ["legal entity", (v, w) => w.legalEntities.find((x) => x.id === v)?.name ?? v],
+  salesUnitId: ["sales unit", (v, w) => w.salesUnits.find((x) => x.id === v)?.name ?? v],
+  customerGroup: ["customer group", (v) => L.customerGroup[v as keyof typeof L.customerGroup] ?? v], outletClass: ["outlet class", (v) => L.outletClass[v as keyof typeof L.outletClass] ?? v],
+  chainCode: ["chain code"], settlementAccount: ["settlement account"], engagement: ["engagement mode", (v) => L.engagement[v as keyof typeof L.engagement] ?? v],
+  title: ["job title"], status: ["status", (v) => L.personStatus[v as keyof typeof L.personStatus] ?? v], contactRole: ["contact role", (v) => L.contactRole[v as keyof typeof L.contactRole] ?? v]
+};
+function shown(f: string, v: unknown, w: World): string {
+  const [label, value] = FIELD[f] ?? [f];
+  const text = v === null ? "blank" : typeof v === "boolean" ? (v ? "yes" : "no") : value === undefined ? String(v) : value(String(v), w);
+  return `${label} ${text}`;
+}
 
 export function mastersWrites(s: WriteStore): Pick<MastersApi, "update"> {
   return {
@@ -90,7 +106,7 @@ export function mastersWrites(s: WriteStore): Pick<MastersApi, "update"> {
         for (const f of changed) checks[f](next[f], w, next);
         if (collection === "people" && next.contactRole !== undefined && next.contactRole !== null && (next as Person).orgKind === "distributor") invalid("A contact role is for principal and retail partner contacts only.");
         rows[rows.indexOf(row)] = next;
-        const what = changed.map((f) => `${f} ${shown(next[f])}`).join(", ");
+        const what = changed.map((f) => shown(f, next[f], w)).join(", ");
         log(w, s.nowIso(), human(by.byPersonId), `${KIND[collection]}.updated`, { kind: KIND[collection], id }, `Updated ${noun} ${row.name}: ${what}`, by.note ?? null);
         return copyOf(next) as MasterRecord<K>;
       })

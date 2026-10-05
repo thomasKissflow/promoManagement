@@ -27,8 +27,10 @@ function memoryCache(): SeriesCache & { sets: string[] } {
 
 describe("the Kissflow flows", () => {
   it("name every flow the seeding plan fills, with the same Kissflow ids", () => {
-    expect(FLOW_LIST.map((f) => f.id)).toEqual(planCounts.flows.map((f) => f.flowId));
-    expect(FLOW_LIST.map((f) => f.name)).toEqual(planCounts.flows.map((f) => f.flow));
+    // plan-counts.json is the backend seeding plan (npm run kf:plan-counts), in seeding order; the app reads in its own order.
+    const pairs = (xs: Array<[string, string]>) => xs.map(([id, name]) => `${id} ${name}`).sort();
+    expect(pairs(FLOW_LIST.map((f) => [f.id, f.name]))).toEqual(pairs(planCounts.flows.map((f) => [f.flowId, f.flow])));
+    expect(planCounts.totals.rows).toBe(planCounts.flows.reduce((n, f) => n + f.rows, 0));
     expect(FLOW_LIST.filter((f) => f.family === "process").every((f) => (f.columns ?? []).includes("_current_step"))).toBe(true);
   });
 });
@@ -46,6 +48,18 @@ describe("hydrate", () => {
     expect(failed[0]?.error).toContain("403 PermissionDenied");
   });
 
+  it("reads a configuration flow this role may not read as empty and restricted, not as a failed load (an external login)", async () => {
+    const internalOnly = FLOW_LIST.filter((f) => f.restrictedOk === true && !["activityType", "stageMap", "disputeRoute"].includes(f.key));
+    expect(internalOnly).toHaveLength(10);
+    const h = await hydrate(createFixtureTransport(rows, { failFlows: internalOnly.map((f) => f.id) }), { offsetMs: 0, cache: memoryCache() });
+    expect(h.flows.filter((f) => f.state === "failed")).toEqual([]);
+    expect(h.flows.filter((f) => f.state === "restricted").map((f) => f.key)).toEqual(internalOnly.map((f) => f.key));
+    expect(h.world.approverDirectory).toEqual([]);
+    expect(h.world.promotions.map((p) => p.id)).toEqual(["PRM-2026-0131"]);
+    // A refusal on a flow every role needs still fails the load, and so does any other error on a configuration flow.
+    const other = { ...createFixtureTransport(rows), listAll: async () => Promise.reject(new Error("502 Bad Gateway")) };
+    expect((await hydrate(other, { offsetMs: 0, cache: memoryCache(), flows: [FLOWS.legalEntity] })).flows[0]?.state).toBe("failed");
+  });
   it("reads sell-out and ERP invoices once per session", async () => {
     const cache = memoryCache();
     const series = { ...rows, [FLOWS.sellOut.id]: [{ _id: "kSo", Sell_Out_Title: "SO-1", Week_Start: "2026-07-06", Units_Sold: 10 }] };

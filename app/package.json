@@ -15,6 +15,7 @@
     "kf:check": "vite-node scripts/kf-check.ts --",
     "kf:contract": "vite-node scripts/kf-contract.ts --",
     "kf:blueprint": "node scripts/kf-blueprint.mjs",
+    "kf:plan-counts": "node scripts/kf-plan-counts.mjs",
     "kf:secrets": "node scripts/check-dist-secrets.mjs",
     "ai:check": "vite-node scripts/ai-check.ts",
     "copilot:check": "vite-node scripts/copilot-check.ts",

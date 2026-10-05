@@ -75,15 +75,18 @@ export interface PresetScenario {
   principalWorkspace: boolean;
 }
 
+/** A sample item for the preset diff; its label prints the amount with formatAed. */
+const scenario = (key: string, title: string, s: Omit<PresetScenario, "key" | "label">): PresetScenario => ({ key, label: `${title}, ${formatAed(s.amount)}`, ...s });
+
 export const PRESET_SCENARIOS: PresetScenario[] = [
-  { key: "small", label: "Fully principal-funded, AED 120,000", process: "activity", cofundingPct: 100, amount: 120_000, utilisationPct: 60, accountTier: "standard", activityTypeId: null, principalWorkspace: true },
-  { key: "cofunded", label: "Co-funded 60%, AED 250,000", process: "activity", cofundingPct: 60, amount: 250_000, utilisationPct: 60, accountTier: "key", activityTypeId: null, principalWorkspace: true },
-  { key: "large", label: "Fully funded, AED 750,000", process: "activity", cofundingPct: 100, amount: 750_000, utilisationPct: 70, accountTier: "key", activityTypeId: null, principalWorkspace: true },
-  { key: "strategic", label: "Strategic account, AED 300,000", process: "activity", cofundingPct: 100, amount: 300_000, utilisationPct: 50, accountTier: "strategic", activityTypeId: null, principalWorkspace: true },
-  { key: "envelope", label: "Envelope at 95% after the plan, AED 200,000", process: "activity", cofundingPct: 100, amount: 200_000, utilisationPct: 95, accountTier: "standard", activityTypeId: null, principalWorkspace: true },
-  { key: "branding", label: "Shelf branding, AED 80,000", process: "activity", cofundingPct: 100, amount: 80_000, utilisationPct: 40, accountTier: "standard", activityTypeId: "at-shelf-branding", principalWorkspace: true },
-  { key: "agreement", label: "Trade agreement, AED 400,000", process: "agreement", cofundingPct: 100, amount: 400_000, utilisationPct: null, accountTier: "key", activityTypeId: null, principalWorkspace: true },
-  { key: "retro", label: "Retroactive, co-funded 50%, AED 60,000", process: "retro", cofundingPct: 50, amount: 60_000, utilisationPct: null, accountTier: "standard", activityTypeId: null, principalWorkspace: true }
+  scenario("small", "Fully principal-funded", { process: "activity", cofundingPct: 100, amount: 120_000, utilisationPct: 60, accountTier: "standard", activityTypeId: null, principalWorkspace: true }),
+  scenario("cofunded", "Co-funded 60%", { process: "activity", cofundingPct: 60, amount: 250_000, utilisationPct: 60, accountTier: "key", activityTypeId: null, principalWorkspace: true }),
+  scenario("large", "Fully funded", { process: "activity", cofundingPct: 100, amount: 750_000, utilisationPct: 70, accountTier: "key", activityTypeId: null, principalWorkspace: true }),
+  scenario("strategic", "Strategic account", { process: "activity", cofundingPct: 100, amount: 300_000, utilisationPct: 50, accountTier: "strategic", activityTypeId: null, principalWorkspace: true }),
+  scenario("envelope", "Envelope at 95% after the plan", { process: "activity", cofundingPct: 100, amount: 200_000, utilisationPct: 95, accountTier: "standard", activityTypeId: null, principalWorkspace: true }),
+  scenario("branding", "Shelf branding", { process: "activity", cofundingPct: 100, amount: 80_000, utilisationPct: 40, accountTier: "standard", activityTypeId: "at-shelf-branding", principalWorkspace: true }),
+  scenario("agreement", "Trade agreement", { process: "agreement", cofundingPct: 100, amount: 400_000, utilisationPct: null, accountTier: "key", activityTypeId: null, principalWorkspace: true }),
+  scenario("retro", "Retroactive, co-funded 50%", { process: "retro", cofundingPct: 50, amount: 60_000, utilisationPct: null, accountTier: "standard", activityTypeId: null, principalWorkspace: true })
 ];
 
 export interface PlanSummary {

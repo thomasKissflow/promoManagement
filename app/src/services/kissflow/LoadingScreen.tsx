@@ -15,15 +15,16 @@ export interface LoadingState {
 
 function FlowIcon({ f }: { f: FlowLoad }) {
   if (f.state === "done" || f.state === "cached") return <CircleCheck className="size-4 text-proof" aria-hidden />;
+  if (f.state === "restricted") return <CircleDashed className="size-4 text-muted" aria-hidden />;
   if (f.state === "failed") return <CircleX className="size-4 text-critical-ink" aria-hidden />;
   if (f.state === "loading") return <LoaderCircle className="size-4 animate-spin text-primary" aria-hidden />;
   return <CircleDashed className="size-4 text-muted" aria-hidden />;
 }
 
-const stateLabel: Record<FlowLoad["state"], string> = { waiting: "waiting", loading: "reading", done: "read", cached: "from this session", failed: "failed" };
+const stateLabel: Record<FlowLoad["state"], string> = { waiting: "waiting", loading: "reading", done: "read", cached: "from this session", restricted: "not shared with this role", failed: "failed" };
 
 export function LoadingScreen({ state, onRetry, onContinue }: { state: LoadingState; onRetry: () => void; onContinue: () => void }) {
-  const done = state.flows.filter((f) => f.state === "done" || f.state === "cached" || f.state === "failed").length;
+  const done = state.flows.filter((f) => f.state === "done" || f.state === "cached" || f.state === "restricted" || f.state === "failed").length;
   const failed = state.flows.filter((f) => f.state === "failed");
   const rows = state.flows.reduce((a, f) => a + f.rows, 0);
   const pct = state.flows.length === 0 ? 0 : Math.round((done / state.flows.length) * 100);

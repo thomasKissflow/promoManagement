@@ -10,7 +10,8 @@ import { buildSeedWorld } from "@/seed/world";
 import { kissflowFactory } from "../factories";
 import { hasField, listItems } from "./blueprint";
 import { createFakeKissflow } from "./fakeTransport";
-import { FLOWS, type FlowKey } from "./flows";
+import { FLOW_LIST, FLOWS, type FlowKey } from "./flows";
+import { createFixtureTransport } from "./transport-fixture";
 import { forwardWorld } from "./forward";
 import { hydrate, noSeriesCache } from "./hydrate";
 import { persistChange } from "./writer";
@@ -35,6 +36,28 @@ describe("the configuration flows: forward map and reader", () => {
     const sku = (xs: World["skus"]) => [...xs].map(({ id: _id, ...rest }) => rest).sort((a, b) => a.code.localeCompare(b.code));
     expect(sku(h.world.skus)).toEqual(sku(seed.skus));
     expect(integrityErrors(h.world)).toEqual([]);
+  });
+
+  it("keep the keys fixed in code fixed, and read a blank required effective-from as in effect from the start (both with a warning)", async () => {
+    const fake = createFakeKissflow({ d22Applied: true });
+    fake.seedWorld(buildSeedWorld());
+    const rows = Object.fromEntries(FLOW_LIST.map((f) => [f.id, fake.rows(f.key).map((r) => ({ ...r }))]));
+    // Native edits: unlock and flip the posting-approval switch, blank a rule's and a directory row's effective-from.
+    const pol = rows[FLOWS.policy.id]!.find((r) => r.Policy_Key === "settler.mayApprovePosting")!;
+    Object.assign(pol, { Is_Locked: false, Value_JSON: "true" });
+    const rule = rows[FLOWS.authorityMatrix.id]!.find((r) => typeof r.Rule_Name === "string" && r.Rule_Name.startsWith("rule-gov-act-l4-amount"))!;
+    rule.Effective_From = null;
+    const dir = rows[FLOWS.approverDirectory.id]!.find((r) => r.Directory_Key === "DIR-16")!;
+    dir.Effective_From = "";
+    const h = await hydrate(createFixtureTransport(rows), { offsetMs: 0, cache: noSeriesCache });
+    expect(h.world.policySettings.find((p) => p.key === "settler.mayApprovePosting")).toMatchObject({ value: false, locked: true });
+    expect(h.world.approvalRules.find((r) => r.id === "rule-gov-act-l4-amount")?.effectiveFrom).toBe("2000-01-01T00:00:00+04:00");
+    expect(h.world.approverDirectory.find((r) => r.id === "dir-16")?.effectiveFrom).toBe("2000-01-01T00:00:00+04:00");
+    expect(h.warnings).toEqual([
+      "PG Authority Matrix approval rule rule-gov-act-l4-amount: no effective-from date; read as in effect from the start",
+      "PG Approver Directory dir-16: no effective-from date; read as in effect from the start",
+      "PG Policy settler.mayApprovePosting: fixed in code; the stored value is ignored"
+    ]);
   });
 
   it("write only fields the flows have, and only items of each field's list", () => {

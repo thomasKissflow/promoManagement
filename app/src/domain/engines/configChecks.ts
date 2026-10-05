@@ -145,6 +145,11 @@ export interface CoverageRow {
   viaFallback: boolean;
   approvers: RoutedApprover[];
   reason: string | null;
+  /**
+   * A gap the fallback moved rather than closed: the only candidate here was skipped because the fallback position
+   * already put them at this earlier level (segregation of duties). Null otherwise.
+   */
+  movedFromLevel: ApprovalLevel | null;
 }
 
 export interface CoverageReport {
@@ -174,6 +179,7 @@ export function coverageReport(data: SimulatorData, asOf: IsoDateTime, process: 
           scope: { legalEntityId: unit.legalEntityId, salesUnitId: unit.id, principalId: principal.id, customerGroup, outletClass: null, customerChain: null, customerAccountId: null }
         };
         const holders: LevelHolder[] = [];
+        const viaFallbackAt = new Map<Id, ApprovalLevel>();
         for (const level of levels) {
           const position = levelStage(data.stageMap, process, level)?.position;
           if (position == null) continue;
@@ -183,10 +189,14 @@ export function coverageReport(data: SimulatorData, asOf: IsoDateTime, process: 
             const f = resolveApprovers({ item, level, roleType: "primary", asOf, holders, position: fallback }, data);
             if (f.found) (r = f), (viaFallback = true);
           }
-          for (const a of r.approvers) holders.push({ personId: a.personId, level });
+          for (const a of r.approvers) {
+            holders.push({ personId: a.personId, level });
+            if (viaFallback) viaFallbackAt.set(a.personId, level);
+          }
+          const moved = r.found ? undefined : r.removed.map((x) => viaFallbackAt.get(x.personId)).find((l) => l !== undefined);
           rows.push({
             salesUnitId: unit.id, principalId: principal.id, customerGroup, level, position, status: r.found ? "covered" : "gap", viaFallback, approvers: r.approvers,
-            reason: r.found ? null : gapReason(position, unit.name, r, data.people)
+            reason: r.found ? null : gapReason(position, unit.name, r, data.people), movedFromLevel: moved ?? null
           });
         }
       }

@@ -43,6 +43,9 @@ test("the preset switcher shows what changes before switching, then switches wit
   await expect(diff.getByRole("row", { name: /Co-funded 60%, AED 250,000/ })).toContainText("L2 Required");
   await expect(diff.getByRole("row", { name: /Co-funded 60%, AED 250,000/ })).toContainText("Funds review");
   await expect(diff.getByRole("row", { name: /When no approver is found/ })).toContainText("Block submit");
+  // Phase 1 honesty: the hub says promotions still route on the Authority matrix, and the switch takes effect in Phase 2.
+  await expect(page.getByRole("main").getByRole("link", { name: "Authority matrix" })).toBeVisible();
+  await expect(diff.getByText("Takes effect in Phase 2")).toBeVisible();
 
   // Reference changes both controls too.
   await page.getByRole("radio", { name: "Reference", exact: true }).click();
@@ -230,7 +233,7 @@ test("Masters are editable: a customer account's scope and a person's status, lo
 
   await page.getByRole("link", { name: "configuration change log" }).click();
   const log = page.getByRole("table", { name: "Configuration changes" });
-  await expect(log.getByRole("row").nth(1)).toContainText("Updated person Hamad Al Ketbi: status active");
-  await expect(log.getByRole("row").nth(2)).toContainText("Updated customer account Souqline Cash & Carry: salesUnitId su-central, customerGroup food_service");
+  await expect(log.getByRole("row").nth(1)).toContainText("Updated person Hamad Al Ketbi: status Active");
+  await expect(log.getByRole("row").nth(2)).toContainText("Updated customer account Souqline Cash & Carry: sales unit Central, customer group Food Service");
   expect(errors).toEqual([]);
 });

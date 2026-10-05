@@ -83,6 +83,17 @@ describe("posting split: the four documents (§3.5)", () => {
     expect(dn.lines).toEqual([{ lineId: "L1", net: 28_500, tax: 1_425, ratePct: 5 }, { lineId: "L2", net: 28_500, tax: 0, ratePct: 0 }]);
     expect([dn.net, dn.tax]).toEqual([57_000, 1_425]);
   });
+  it("puts the rounding remainder on the largest line, so debit-note lines add up to the document's net and tax", () => {
+    const cents = (xs: number[]) => Math.round(xs.reduce((a, b) => a + b, 0) * 100);
+    const lines = [{ id: "L1", amount: 1_000.01, classCode: "standard" }, { id: "L2", amount: 1_000.01, classCode: "standard" }, { id: "L3", amount: 2_000.03, classCode: "standard" }, { id: "L4", amount: 999.99, classCode: "zero" }];
+    for (const cofundingPct of [33.33, 66.67, 12.5, 99.99]) {
+      const p = postingSplit(input({ postingClass: "service", activityTypeId: "at-flyer", lines, cofundingPct, fund: null }), config());
+      const dn = p.documents.find((d) => d.kind === "principal_debit_note")!;
+      expect(cents(dn.lines.map((l) => l.net))).toBe(Math.round(dn.net * 100));
+      expect(cents(dn.lines.map((l) => l.tax))).toBe(Math.round(dn.tax * 100));
+      expect(dn.lines.find((l) => l.lineId === "L4")?.tax).toBe(0);
+    }
+  });
   it("leaves the debit note untaxed when the principal's tax does not apply", () => {
     const p = postingSplit(input({ principal: { ...ORCHARD, taxApplicable: false } }), config());
     expect(p.documents.find((d) => d.kind === "principal_debit_note")?.tax).toBe(0);

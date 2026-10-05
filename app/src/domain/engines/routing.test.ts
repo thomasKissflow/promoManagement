@@ -51,6 +51,12 @@ describe("approvalLevels: which levels run (§3.2, strictest mode wins)", () => 
     expect(plan("governed", { cofundingPct: 100, amount: 500_000.01 }).levels[3]).toEqual({ level: 4, mode: "required", ruleIds: ["rule-gov-act-l4-amount"] });
     expect(modes(plan("governed", { cofundingPct: 99.99, amount: 1 }))[3]).toBe("required");
   });
+  it("compares co-funding at 2 decimals, so a value between 99.99 and 100 always lands on one side of \"≠ 100\"", () => {
+    expect(plan("governed", { cofundingPct: 99.994, amount: 1 }).levels[3]).toMatchObject({ mode: "required", ruleIds: ["rule-gov-act-l4-cofund"] });
+    expect(modes(plan("governed", { cofundingPct: 99.996, amount: 1 }))[3]).toBe("off");
+    expect(modes(plan("reference", { cofundingPct: 99.994 }))[3]).toBe("if_found");
+    expect(plan("reference", { cofundingPct: 99.996 }).matchedRuleIds).toEqual(["rule-ref-act-base"]);
+  });
   it("Governed: funds review from 90% envelope use after the plan, not below and not without an envelope", () => {
     expect(plan("governed", { utilisationPct: 90 }).funds).toEqual({ mode: "required", ruleIds: ["rule-gov-act-funds"] });
     expect(plan("governed", { utilisationPct: 89.9 }).funds.mode).toBe("off");
@@ -113,7 +119,7 @@ describe("routeItem on the seed directory (Governed)", () => {
     const r = routeItem(item(d), d, ASOF);
     expect(r.blocked).toBe(false);
     expect(r.levels.map((l) => [l.stageCode, l.escalation?.source, l.escalation?.approvers.map((a) => a.personId)])).toEqual([
-      ["ACT.L1", "directory", ["ps-khalid"]], ["ACT.L2", "directory", ["ps-nadia"]], ["ACT.L3", "directory", ["ps-tariq"]], ["ACT.L4", "directory", ["ps-hessa"]]
+      ["ACT.L1", "next_level", ["ps-khalid"]], ["ACT.L2", "next_level", ["ps-nadia"]], ["ACT.L3", "next_level", ["ps-tariq"]], ["ACT.L4", "directory", ["ps-hessa"]]
     ]);
     expect(r.levels[0].label).toBe("Pending Key Account Lead approval");
   });
@@ -242,12 +248,33 @@ describe("escalation fallback chain (§3.3 step 7)", () => {
   it("then to the fallback position, then to the Admin queue", () => {
     const d = fresh();
     retire(d, "DIR-17");
+    // The default fallback (Sales Unit Head) is Nadia, who approves level 3 of this item: segregation of duties skips her.
+    expect(routeItem(item(d), d, ASOF).levels[3].escalation).toMatchObject({ source: "admin", approvers: [] });
+    setPolicy(d, "routing.fallbackPosition", "finance_controller");
     const l4 = routeItem(item(d), d, ASOF).levels[3].escalation;
-    expect(l4).toMatchObject({ source: "fallback_position", approvers: [{ personId: "ps-nadia" }] });
+    expect(l4).toMatchObject({ source: "fallback_position", approvers: [{ personId: "ps-hessa" }] });
     setPolicy(d, "routing.escalationFallback", ["next_level", "admin"]);
     expect(routeItem(item(d), d, ASOF).levels[3].escalation).toMatchObject({ source: "admin", approvers: [] });
     setPolicy(d, "routing.escalationFallback", ["next_level"]);
     expect(routeItem(item(d), d, ASOF).levels[3].escalation?.source).toBe("none");
+  });
+  it("applies segregation of duties to escalation rows: on the Central seed each escalation row holds the next level, so the chain decides", () => {
+    const d = fresh();
+    const r = routeItem(item(d), d, ASOF);
+    // Khalid (DIR-05) escalates level 1 but approves level 2; Nadia (DIR-10) escalates level 2 but approves level 3; Tariq (DIR-15) escalates level 3 but approves level 4.
+    expect(r.levels.slice(0, 3).map((l) => l.escalation?.explanation[0])).toEqual([
+      "Khalid Nasser (DIR-05) skipped: already approves at level 2.",
+      "Nadia Khoury (DIR-10) skipped: already approves at level 3.",
+      "Tariq Al Mansoori (DIR-15) skipped: already approves at level 4."
+    ]);
+    expect(r.levels[0].escalation?.explanation).toContain("No eligible escalation row for level 1: Khalid Nasser already approves at level 2.");
+    expect(r.levels[0].escalation?.explanation).toContain("Escalation falls to level 2: Khalid Nasser.");
+    // An escalation row for someone with no other level on the item wins over the chain.
+    d.approverDirectory.push(row({ id: "dir-93", position: "key_account_lead", roleType: "escalation", personId: "ps-salma", salesUnitId: "su-central", priority: 50 }));
+    expect(routeItem(item(d), d, ASOF).levels[0].escalation).toMatchObject({ source: "directory", approvers: [{ personId: "ps-salma" }], rowIds: ["dir-93"] });
+    // With segregation of duties off (the Reference controls), the escalation row applies as written.
+    const off = setPolicy(fresh(), "routing.sod", "off");
+    expect(routeItem(item(off), off, ASOF).levels[0].escalation).toMatchObject({ source: "directory", approvers: [{ personId: "ps-khalid" }] });
   });
   it("never escalates back to the level's own approver", () => {
     const d = fresh();

@@ -18,6 +18,19 @@ import type { FieldSection } from "../configFields";
 import { fromDraft, toDraft, type Draft, type DraftValue, type FieldDef } from "../configForm.logic";
 
 export const ADMIN = ROLE_PERSON.admin;
+
+/**
+ * Neutral marker on controls whose rules promotions do not use yet: Phase 1 builds the configuration layer and the
+ * simulator; Phase 2 switches submit from the Authority matrix to these rules. No dead control pretends otherwise.
+ */
+export const PHASE_2_NOTE = "Promotions submitted today still route on the Authority matrix; these rules take over when Phase 2 switches submit to them.";
+export function Phase2Chip() {
+  return (
+    <span title={PHASE_2_NOTE}>
+      <StatusChip>Takes effect in Phase 2</StatusChip>
+    </span>
+  );
+}
 export const fieldClass = "h-11 w-full min-w-0 rounded-control border bg-bg px-2.5 text-sm sm:h-9";
 
 // ── the one write hook ──────────────────────────────────────────────────────────────────────────────────────────

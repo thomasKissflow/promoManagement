@@ -50,7 +50,10 @@ const inRange = (x: number, min: number | null, max: number | null): boolean => 
 /** True when an approval rule applies to the item under the given preset on asOf. */
 export function approvalRuleMatches(r: ApprovalRule, item: RoutingItem, preset: ApprovalPresetKey, asOf: IsoDateTime): boolean {
   if (r.status !== "active" || r.preset !== preset || r.process !== item.process || !effective(asOf, r.effectiveFrom, r.effectiveTo)) return false;
-  if (!inRange(item.cofundingPct, r.cofundingMin, r.cofundingMax) || !inRange(item.amount, r.amountMin, r.amountMax)) return false;
+  // Co-funding is compared at 2 decimals, the precision rules are written in: "≠ 100" is stored as 0–99.99, so 99.995
+  // must not fall between that rule and "= 100" and silently match neither.
+  const cofunding = Math.round(item.cofundingPct * 100) / 100;
+  if (!inRange(cofunding, r.cofundingMin, r.cofundingMax) || !inRange(item.amount, r.amountMin, r.amountMax)) return false;
   if (r.principalWorkspace !== "any" && (r.principalWorkspace === "yes") !== item.principalWorkspace) return false;
   if (r.utilisationMin !== null && (item.utilisationPct === null || item.utilisationPct < r.utilisationMin)) return false;
   if (r.activityTypeId !== null && r.activityTypeId !== item.activityTypeId) return false;
@@ -350,9 +353,14 @@ export function resolveLevel(item: RoutingItem, entry: LevelPlanEntry, holders: 
 /** Step 7: escalation rows for the level's position, else routing.escalationFallback (next level → fallback position → Admin). */
 export function resolveEscalation(item: RoutingItem, level: LevelRouting, all: readonly LevelRouting[], data: RoutingData, asOf: IsoDateTime): EscalationRouting {
   const own = level.approvers.map((a) => ({ personId: a.personId, reason: `is the level ${level.level} approver` }));
-  const d = resolveApprovers({ item, level: level.level, roleType: "escalation", asOf, exclude: own }, data);
+  // "The same steps" (§3.3 step 7) include segregation of duties: anyone holding another level on this item is skipped.
+  // The next-level step below is the designed exception: it hands the overdue level to the next level's approver.
+  const holders: LevelHolder[] = all.filter((l) => l.level !== level.level).flatMap((l) => l.approvers.map((a) => ({ personId: a.personId, level: l.level })));
+  const d = resolveApprovers({ item, level: level.level, roleType: "escalation", asOf, exclude: own, holders }, data);
   if (d.found) return { source: "directory", approvers: d.approvers, rowIds: d.rowIds, explanation: [`Escalation for level ${level.level}: ${describe(d.approvers)}.`] };
-  const notes = [`No escalation row for level ${level.level}.`];
+  const notes = d.removed.length > 0
+    ? [...d.explanation, `No eligible escalation row for level ${level.level}: ${[...new Set(d.removed.map((x) => `${nameOf(data.people, x.personId)} ${x.reason}`))].join("; ")}.`]
+    : [`No escalation row for level ${level.level}.`];
   for (const step of settingValue(data.policySettings, "routing.escalationFallback")) {
     if (step === "next_level") {
       const next = all.find((l) => l.level > level.level && l.status === "assigned");
@@ -360,7 +368,7 @@ export function resolveEscalation(item: RoutingItem, level: LevelRouting, all: r
       if (next !== undefined && approvers.length > 0) return { source: "next_level", approvers, rowIds: next.rowIds, explanation: [...notes, `Escalation falls to level ${next.level}: ${describe(approvers)}.`] };
     } else if (step === "fallback_position") {
       const fallback = settingValue(data.policySettings, "routing.fallbackPosition");
-      const f = resolveApprovers({ item, level: level.level, roleType: "primary", asOf, exclude: own, position: fallback }, data);
+      const f = resolveApprovers({ item, level: level.level, roleType: "primary", asOf, exclude: own, holders, position: fallback }, data);
       if (f.found) return { source: "fallback_position", approvers: f.approvers, rowIds: f.rowIds, explanation: [...notes, `Escalation falls to the fallback ${positionLabel(fallback)}: ${describe(f.approvers)}.`] };
     } else {
       return { source: "admin", approvers: [], rowIds: [], explanation: [...notes, "Escalation falls to the Admin queue."] };

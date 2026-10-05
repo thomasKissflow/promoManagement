@@ -89,6 +89,9 @@ describe("coverage report: the simulator in batch (§3.3)", () => {
       [1, "covered", true, ["ps-nadia"]], [2, "covered", false, ["ps-khalid"]], [3, "gap", false, []], [4, "covered", false, ["ps-tariq"]]
     ]);
     expect(central[2].reason).toBe("Sales Unit Head for Central: the only candidate, Nadia Khoury, already approves at level 1");
+    expect(central.map((x) => x.movedFromLevel)).toEqual([null, null, 1, null]);
+    expect(r.gaps.every((g) => g.movedFromLevel === 1)).toBe(true);
+    expect(coverageReport(fresh(), ASOF).gaps.every((g) => g.movedFromLevel === null)).toBe(true);
   });
   it("checks only the levels the active preset can require (Lean: 2 and 4, so no gap)", () => {
     const d = fresh();

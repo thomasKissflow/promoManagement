@@ -6,11 +6,11 @@ import { integrityErrors } from "@/seed/integrity";
 import { shiftWorld } from "@/seed/shift";
 import { FLOW_LIST, type FlowDef, type FlowKey } from "./flows";
 import { inverse, type KfIdMap, type RawFlows } from "./inverse";
-import { describeError, type KfRow, type KfTransport } from "./transport";
+import { describeError, KfCallError, type KfRow, type KfTransport } from "./transport";
 
 export const PAGE_SIZE = 200;
 
-export type FlowLoadState = "waiting" | "loading" | "done" | "cached" | "failed";
+export type FlowLoadState = "waiting" | "loading" | "done" | "cached" | "restricted" | "failed";
 
 export interface FlowLoad {
   key: FlowKey;
@@ -77,6 +77,12 @@ export const sessionSeriesCache: SeriesCache = {
 /** A cache that never hits (the live check always reads everything). */
 export const noSeriesCache: SeriesCache = { get: () => undefined, set: () => undefined };
 
+/** Kissflow refusing a read for this session's role (401/403, or a PermissionDenied type or message). */
+export function isPermissionRefusal(e: unknown): boolean {
+  if (e instanceof KfCallError && (e.status === 401 || e.status === 403 || /PermissionDenied/i.test(e.type ?? ""))) return true;
+  return /\b40[13]\b|permission ?denied|not authori[sz]ed|forbidden|do(?:es)? not have (?:the )?permission/i.test(describeError(e));
+}
+
 export async function hydrate(
   transport: KfTransport,
   opts: { offsetMs: number; onProgress?: (p: HydrateProgress) => void; cache?: SeriesCache; lanes?: number; flows?: readonly FlowDef[]; now?: () => number; includeTest?: boolean }
@@ -114,7 +120,10 @@ export async function hydrate(
       if (flow.sessionCached && rows.length > 0) cache.set(flow.id, rows);
       Object.assign(l, { state: "done", rows: rows.length, ms: now() - t });
     } catch (e) {
-      Object.assign(l, { state: "failed", ms: now() - t, error: describeError(e) });
+      if (flow.restrictedOk === true && isPermissionRefusal(e)) {
+        raw[flow.key] = [];
+        Object.assign(l, { state: "restricted", rows: 0, ms: now() - t, error: describeError(e) });
+      } else Object.assign(l, { state: "failed", ms: now() - t, error: describeError(e) });
     }
     emit();
   }

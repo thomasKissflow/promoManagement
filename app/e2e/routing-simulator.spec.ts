@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { atDesignInstant, trackErrors } from "./helpers";
 
 // Admin › Configuration › Approver directory (rebase T1.4, design v2 §3.3): "who would approve this?" runs the routing
-// engine submit uses, explains its choice, shows a gap before anyone submits, and follows directory edits, delegation
+// engine submit will use from Phase 2, explains its choice, shows a gap before anyone submits, and follows directory edits, delegation
 // windows and the preset's no-match rule.
 test.beforeEach(async ({ page }) => atDesignInstant(page));
 
@@ -43,8 +43,8 @@ test("shows the Central gap before submit, then closes it with a new directory r
   await form.getByLabel("Customer group").selectOption("e_commerce");
   await form.getByLabel("Principal co-funding").fill("40");
   await form.getByLabel("Amount").fill("80000");
-  await expect(result(page)).toContainText("Submit would be blocked");
-  await expect(result(page).getByRole("list", { name: "Why submit would be blocked" })).toHaveText("Key Account Lead for Central: no directory row matches. Submit is blocked.");
+  await expect(result(page)).toContainText("Blocked under these rules");
+  await expect(result(page).getByRole("list", { name: "Why these rules would block submit" })).toHaveText("Key Account Lead for Central: no directory row matches. Submit is blocked.");
   await expect(level(page, 1)).toContainText("Blocked");
   // Co-funding below 100%: level 4 is required too.
   await expect(level(page, 4)).toContainText("Tariq Al Mansoori");

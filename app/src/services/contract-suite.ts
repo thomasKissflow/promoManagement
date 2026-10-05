@@ -2,7 +2,7 @@
 // Kissflow services over the simulated Kissflow (kissflow/services.contract.test.ts), so both implementations keep the
 // same rules, messages and results. Each factory starts from the seed world at the design instant.
 import { describe, expect, it } from "vitest";
-import { coverageReport } from "@/domain/engines";
+import { coverageReport, simulateRouting } from "@/domain/engines";
 import type { Actor, AgentRun, DirectoryRow, UndoKind } from "@/domain/types";
 import { DEMO_DESIGN_NOW } from "@/seed/constants";
 import { integrityErrors } from "@/seed/integrity";
@@ -457,6 +457,28 @@ describe(`${f.name} services: configuration (rebase T1.3)`, () => {
     await refusedWith(svc.config.save("salesUnits", { id: "su-west", code: "SU-W", name: "West", unitType: "region", legalEntityId: "le-main", status: "active" }, leena), "not_found");
     expect(svc.debugWorld()).toEqual(before);
   });
+  it("runs the hub's directory and delegation checks on save: duplicates, overlapping covers, covers for nothing, and no status edits", async () => {
+    const svc = make();
+    const before = svc.debugWorld();
+    const dlg = (await svc.config.get("delegations", "dlg-01"))!;
+    const { id: _id, ...fresh } = dlg;
+    // The same position, role type, scope and person as DIR-01.
+    const dir01 = (await svc.config.get("approverDirectory", "dir-01"))!;
+    await refusedWith(svc.config.save("approverDirectory", { ...catchAll, personId: dir01.personId, salesUnitId: dir01.salesUnitId, customerGroup: dir01.customerGroup, priority: dir01.priority, key: "DIR-30" }, leena), "invalid_input");
+    // A second cover for Nadia as Sales Unit Head inside the first one's dates.
+    await refusedWith(svc.config.save("delegations", { ...fresh, toPersonId: "ps-tariq" }, leena), "invalid_input");
+    // Hessa holds no Key Account Lead row, so there is nothing for anyone to cover.
+    await refusedWith(svc.config.save("delegations", { ...fresh, fromPersonId: "ps-hessa", position: "key_account_lead", salesUnitId: null }, leena), "invalid_input");
+    // Status changes go through cancel (with a note), never a save; a new cover starts planned or active.
+    await refusedWith(svc.config.save("delegations", { ...dlg, status: "cancelled" }, leena), "invalid_input");
+    await refusedWith(svc.config.save("delegations", { ...fresh, status: "ended", startDate: "2026-11-01T00:00:00+04:00", endDate: "2026-11-05T00:00:00+04:00" }, leena), "invalid_input");
+    expect(svc.debugWorld()).toEqual(before);
+    // A cover after the first one ends is fine, and editing a cover's dates keeps its status.
+    const later = await svc.config.save("delegations", { ...fresh, startDate: "2026-11-01T00:00:00+04:00", endDate: "2026-11-05T00:00:00+04:00" }, leena);
+    expect(later.status).toBe("planned");
+    expect((await svc.config.save("delegations", { ...dlg, endDate: "2026-10-20T00:00:00+04:00" }, leena)).status).toBe("planned");
+    intact(svc);
+  });
   it("retires instead of deleting, and brings a row back", async () => {
     const svc = make();
     const n = (await svc.config.list("approverDirectory")).length;
@@ -508,14 +530,17 @@ describe(`${f.name} services: editable masters (rebase T1.4)`, () => {
     const acct = await svc.masters.update("retailPartners", "rp-souqline", { salesUnitId: "su-central", customerGroup: "food_service" }, { ...leena, note: "Moved to the Central desk" });
     expect([acct.salesUnitId, acct.customerGroup, acct.name]).toEqual(["su-central", "food_service", "Souqline Cash & Carry"]);
     expect((await svc.activity.list({ limit: 1 }))[0]).toMatchObject({
-      action: "retailPartner.updated", recordRef: { kind: "retailPartner", id: "rp-souqline" }, summary: "Updated customer account Souqline Cash & Carry: salesUnitId su-central, customerGroup food_service", note: "Moved to the Central desk"
+      action: "retailPartner.updated", recordRef: { kind: "retailPartner", id: "rp-souqline" }, summary: "Updated customer account Souqline Cash & Carry: sales unit Central, customer group Food Service", note: "Moved to the Central desk"
     });
     const halden = await svc.masters.update("principals", "pr-halden", { fundAccount: null, workspaceAccess: false }, leena);
     expect([halden.fundAccount, halden.workspaceAccess, halden.originCountry]).toEqual([null, false, "GB"]);
     // Hamad has left; marking him active again is a status edit (his South row then wins over Salma at priority 120).
     expect(coverageReport(svc.debugWorld(), asOf).gaps).toHaveLength(9);
+    const southL3 = () => simulateRouting({ initiatorId: "ps-rania", principalId: "pr-halden", customerAccountId: "rp-dunefresh", cofundingPct: 60, amount: 420_000 }, svc.debugWorld(), asOf).levels[2];
+    expect(southL3()).toMatchObject({ rowIds: ["dir-14"], approvers: [{ personId: "ps-salma" }] });
     expect((await svc.masters.update("people", "ps-hamad", { status: "active" }, leena)).status).toBe("active");
     expect((await svc.masters.person("ps-hamad"))?.status).toBe("active");
+    expect(southL3()).toMatchObject({ rowIds: ["dir-13"], approvers: [{ personId: "ps-hamad" }] });
     expect((await svc.activity.list({ limit: 3 })).map((a) => a.action)).toEqual(["person.updated", "principal.updated", "retailPartner.updated"]);
     intact(svc);
   });

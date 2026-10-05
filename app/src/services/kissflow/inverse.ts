@@ -10,7 +10,7 @@ import {
   type AuthorityRule, type Brand, type Category, type Claim, type ClaimLine, type ClaimPack, type CreditNote, type Dispute, type DisputeMessage, type ErpInvoice, type Evidence, type EvidenceVerdict, type Mechanic,
   type MatchResult, type NextCycleRecommendation, type PaymentConfirmation, type Person, type Policy, type Principal, type Promotion, type PromotionLine, type PromotionStage, type PromotionStatus, type RecordKind,
   type RecordRef, type RetailPartner, type Scorecard, type SeasonalWindow, type SellOutWeek, type Settlement, type Sku, type Store, type StoreReadiness, type StoreVisit, type SupportEnvelope, type TradeBudget,
-  type TradeTerms, type World, CONFIG_ID_FROM_KEY, CONFIG_POLICY_DEFAULTS, type ApprovalLevel, type ApprovalRule, type ConfigStatus, type DirectoryRow, type LevelMode, type PolicyKey,
+  type TradeTerms, type World, CONFIG_ID_FROM_KEY, CONFIG_POLICY_DEFAULTS, LOCKED_POLICY_KEYS, type ApprovalLevel, type ApprovalRule, type ConfigStatus, type DirectoryRow, type LevelMode, type PolicyKey,
   type PolicySetting, type PostingRule, type StageMapRow
 } from "@/domain/types";
 import { addDays } from "@/lib/time";
@@ -65,6 +65,8 @@ export const RECONSTRUCTED: readonly string[] = [
   "principals / retailPartners / brands / skus / people rebase fields: left out when Kissflow has no value, so the engines' defaults apply"
 ];
 
+/** Read for a required effective-from left blank in Kissflow: in effect from the start. */
+const OPEN_START = "2000-01-01T00:00:00+04:00";
 const EMPTY_WORLD = (): World => Object.fromEntries(COLLECTION_KEYS.map((k) => [k, []])) as unknown as World;
 
 const byOrder = <T>(xs: T[], key: (x: T) => string | number): T[] =>
@@ -413,6 +415,16 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean } = {}): In
       proofRule: sel(inv.c_proofRule, row.Proof_Rule, what) ?? "document", optionalSteps: multi(row.Optional_Steps).map((x) => sel(inv.c_optionalStep, x, what)).filter((x) => x !== null), status: cstatus(row, what), notes: text(row.Type_Notes) ?? ""
     });
   }
+  /**
+   * A required effective-from left blank by a native edit: read as open from the start (with a warning) rather than as
+   * "", which never matches and would quietly drop the rule or row from routing.
+   */
+  const effectiveFrom = (v: unknown, what: string): string => {
+    const d = date(v);
+    if (d !== null) return d;
+    warn(`${what}: no effective-from date; read as in effect from the start`);
+    return OPEN_START;
+  };
   for (const { id, row } of all("authorityMatrix")) {
     if (text(row.Preset) === null) continue;
     const what = `PG Authority Matrix approval rule ${id}`;
@@ -425,7 +437,7 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean } = {}): In
       amountMin: min === null || min === 0 ? null : min, amountMax: aed(row.Max_Amount), utilisationMin: num(row.Utilisation_Min), activityTypeId: ref(row.Activity_Type, "activityType"),
       customerGroup: sel(inv.c_customerGroup, row.Customer_Group, what), accountTier: sel(inv.accountTier, row.Account_Tier, what),
       levelModes: [mode(row.L1_Mode), mode(row.L2_Mode), mode(row.L3_Mode), mode(row.L4_Mode)], fundsMode: sel(inv.c_fundsMode, row.Funds_Mode, what) ?? "off",
-      principalMode: sel(inv.c_principalMode, row.Principal_Mode, what) ?? "off", effectiveFrom: date(row.Effective_From) ?? "", effectiveTo: date(row.Effective_To), status: bool(row.Is_Active) === false ? "retired" : "active",
+      principalMode: sel(inv.c_principalMode, row.Principal_Mode, what) ?? "off", effectiveFrom: effectiveFrom(row.Effective_From, what), effectiveTo: date(row.Effective_To), status: bool(row.Is_Active) === false ? "retired" : "active",
       notes: text(row.Rule_Notes) ?? ""
     } satisfies ApprovalRule);
   }
@@ -438,7 +450,7 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean } = {}): In
         id, key: text(row.Directory_Key) ?? id, processScope: sel(inv.c_directoryScope, row.Process_Scope, what) ?? "all", position, roleType: sel(inv.c_directoryRoleType, row.Role_Type, what) ?? "primary",
         personId: ref(row.Person, "person") ?? "", legalEntityId: ref(row.Legal_Entity, "legalEntity"), salesUnitId: ref(row.Sales_Unit, "salesUnit"), principalId: ref(row.Principal, "principal"),
         customerGroup: sel(inv.c_customerGroup, row.Customer_Group, what), outletClass: sel(inv.c_outletClass, row.Outlet_Class, what), customerChain: text(row.Customer_Chain),
-        customerAccountId: ref(row.Customer_Account, "retailPartner"), priority: num(row.Priority_Rank) ?? 100, effectiveFrom: date(row.Effective_From) ?? "", effectiveTo: date(row.Effective_To), status: cstatus(row, what),
+        customerAccountId: ref(row.Customer_Account, "retailPartner"), priority: num(row.Priority_Rank) ?? 100, effectiveFrom: effectiveFrom(row.Effective_From, what), effectiveTo: date(row.Effective_To), status: cstatus(row, what),
         source: sel(inv.c_directorySource, row.Source, what) ?? "manual", notes: text(row.Notes) ?? ""
       } satisfies DirectoryRow);
   }
@@ -515,11 +527,15 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean } = {}): In
     const key = text(row.Policy_Key);
     if (key === null || !(key in CONFIG_POLICY_DEFAULTS)) continue;
     const k = key as PolicyKey;
-    const value = json<PolicySetting["value"]>(row.Value_JSON);
-    if (value === null) warn(`PG Policy ${key}: no readable Value_JSON; the default applies`);
+    const stored = json<PolicySetting["value"]>(row.Value_JSON);
+    if (stored === null) warn(`PG Policy ${key}: no readable Value_JSON; the default applies`);
+    // A key fixed in code keeps its shipped value whatever the row says (a native edit cannot unlock or flip it).
+    const fixed = LOCKED_POLICY_KEYS.has(k) && stored !== null && JSON.stringify(stored) !== JSON.stringify(CONFIG_POLICY_DEFAULTS[k]);
+    if (fixed) warn(`PG Policy ${key}: fixed in code; the stored value is ignored`);
+    const value = fixed ? null : stored;
     w.policySettings.push({
       id: CONFIG_ID_FROM_KEY.policySettings(k), key: k, value: value ?? CONFIG_POLICY_DEFAULTS[k], label: text(row.Policy_Name) ?? k, group: sel(inv.c_policyGroup, row.Policy_Group, `PG Policy ${key}`) ?? "routing",
-      unit: text(row.Value_Unit), assumption: bool(row.Is_Assumption) ?? false, locked: bool(row.Is_Locked) ?? false, note: text(row.Policy_Description) ?? ""
+      unit: text(row.Value_Unit), assumption: bool(row.Is_Assumption) ?? false, locked: LOCKED_POLICY_KEYS.has(k) || (bool(row.Is_Locked) ?? false), note: text(row.Policy_Description) ?? ""
     });
   }
 

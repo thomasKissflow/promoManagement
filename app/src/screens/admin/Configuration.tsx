@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { settingValue } from "@/domain/engines";
 import { CONFIG_LABELS } from "@/domain/types";
 import { useAsOf } from "@/services/clock-context";
@@ -18,6 +18,7 @@ import { DirectoryTab } from "./config/DirectoryTab";
 import { FinanceTab } from "./config/FinanceTab";
 import { NotificationsTab } from "./config/NotificationsTab";
 import { OrganisationTab } from "./config/OrganisationTab";
+import { Phase2Chip } from "./config/parts";
 import { PoliciesTab } from "./config/PoliciesTab";
 import { StageMapTab } from "./config/StageMapTab";
 
@@ -58,7 +59,8 @@ function Hub({ w, asOf, tab, onTab }: { w: HubSlice; asOf: string; tab: ConfigTa
 }
 
 /**
- * Admin · Configuration (rebase T1.4, design v2 §3.1): every rule the workflow runs on, edited here. Saves go through
+ * Admin · Configuration (rebase T1.4, design v2 §3.1): the rules the workflow will run on, edited here; promotions switch
+ * to them in Phase 2 (today they route on the Authority matrix, and the hub says so). Saves go through
  * the services (writer.ts on Kissflow data), each with an activity entry; rows are retired, never deleted.
  */
 export default function Configuration() {
@@ -80,6 +82,16 @@ export default function Configuration() {
           </>
         }
       />
+      <p className="flex flex-wrap items-center gap-2 rounded-panel border border-border bg-surface px-4 py-2.5 text-sm">
+        <Phase2Chip />
+        <span className="min-w-0 flex-1 basis-64 text-muted">
+          The simulator, the coverage reports and the posting preview run on these rules now. Promotions submitted today still route on the{" "}
+          <Link to="/admin/authority" className="font-medium text-primary hover:underline">
+            Authority matrix
+          </Link>
+          ; Phase 2 switches submit to these rules. Masters edits apply at once.
+        </span>
+      </p>
       <Loaded slice={slice} label="Configuration" skeleton={<PageSkeleton />}>
         {(w) => <Hub w={w} asOf={asOf} tab={tab} onTab={(t) => setParams(t === "rules" ? {} : { tab: t }, { replace: true })} />}
       </Loaded>

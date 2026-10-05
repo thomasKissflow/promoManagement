@@ -10,7 +10,7 @@ import { Panel } from "@/ui/Panel";
 import { StatusChip } from "@/ui/StatusChip";
 import { SavedNote } from "../../shared/SavedNote";
 import { policyChanges, policyControl, policyGroups, policyInput, policyValueText, type HubSlice, type PolicyDraft, type PolicyDraftValue } from "../config.logic";
-import { fieldClass, useConfigWrite } from "./parts";
+import { fieldClass, Phase2Chip, useConfigWrite } from "./parts";
 
 function Control({ s, value, error, onChange }: { s: PolicySetting; value: PolicyDraftValue; error?: string; onChange: (v: PolicyDraftValue) => void }) {
   const id = useId();
@@ -124,6 +124,7 @@ export function PoliciesTab({ w, draft, setDraft }: { w: HubSlice; draft: Policy
               </Link>
               ).
             </p>
+            <Phase2Chip />
             <SavedNote saved={write.saved} error={write.error} />
           </div>
         ) : (
@@ -159,6 +160,7 @@ export function PoliciesTab({ w, draft, setDraft }: { w: HubSlice; draft: Policy
               <Button variant="ghost" icon={<Undo2 />} onClick={() => setDraft({})}>
                 Discard
               </Button>
+              <Phase2Chip />
               <SavedNote saved={null} error={write.error} />
             </div>
           </div>

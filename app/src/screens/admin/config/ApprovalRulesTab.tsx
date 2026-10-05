@@ -11,7 +11,7 @@ import { RulesChip } from "@/ui/signature/Chips";
 import { SavedNote } from "../../shared/SavedNote";
 import { copyRules, MODE_SHORT, PRESET_KEYS, presetDiff, ruleConditions, rulesCsv, rulesOf, type HubSlice, type PlanSummary } from "../config.logic";
 import { blankRow, configFields } from "../configFields";
-import { ExportButton, IssueList, RetireDialog, RetiredToggle, RowActions, RowDialog, StatusCell, useConfigWrite, useRowEditor } from "./parts";
+import { ExportButton, IssueList, Phase2Chip, RetireDialog, RetiredToggle, RowActions, RowDialog, StatusCell, useConfigWrite, useRowEditor } from "./parts";
 
 const L = CONFIG_LABELS;
 const MODE_TONE: Record<LevelMode, Tone> = { required: "primary", if_found: "neutral", off: "neutral" };
@@ -114,7 +114,7 @@ function PresetPanel({ w, asOf }: { w: HubSlice; asOf: string }) {
               </tbody>
             </table>
           </div>
-          <p className="text-xs text-muted">Each sample item is routed by the same engine submit uses, under both presets. Shaded rows change.</p>
+          <p className="text-xs text-muted">Each sample item is routed by the routing engine under both presets; this is how submit will route once Phase 2 switches promotions to these rules (today's promotions use the Authority matrix). Shaded rows change.</p>
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="primary" icon={<Repeat />} disabled={empty || !hasRow} loading={write.pending} onClick={() => void write.run({ op: "preset", value: target }).catch(() => undefined)}>
               Switch to {L.preset[target]}
@@ -122,6 +122,7 @@ function PresetPanel({ w, asOf }: { w: HubSlice; asOf: string }) {
             <Button variant="ghost" onClick={() => setTarget(active)}>
               Keep {L.preset[active]}
             </Button>
+            <Phase2Chip />
             {empty && <span className="text-sm text-muted">{L.preset[target]} has no active rules yet: copy a preset into it below first.</span>}
             {!hasRow && <span className="text-sm text-muted">The policy key routing.preset is not in this app yet; it arrives with the configuration seed.</span>}
           </div>

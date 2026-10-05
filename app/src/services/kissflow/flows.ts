@@ -21,6 +21,12 @@ export interface FlowDef {
    * column list is honoured). Every field the inverse mapping reads, plus the step and status.
    */
   columns?: readonly string[];
+  /**
+   * Configuration a role may not be granted (the 10 internal-only configuration flows: external roles read only
+   * activity types, the stage map and dispute routes). A permission refusal reads as empty and "restricted", not as a
+   * failed load, so an external login opens normally; any other error still fails the load.
+   */
+  restrictedOk?: boolean;
 }
 
 export const FLOW_KEYS = [
@@ -97,19 +103,19 @@ const DEFS: Array<Omit<FlowDef, "id"> & { id?: string }> = [
   { key: "dispute", name: "PG Dispute", family: "case", businessKey: "Dispute_Title" },
   // Configuration (runs/promotion-governance/CONFIG-FLOWS.md). Rows whose business key is a code carry it as is and the
   // World id derives from it (inverse.ts CONFIG_ID); the others lead their title with the World id ("le-main · …").
-  { key: "legalEntity", name: "PG Legal Entity", family: "form", businessKey: "Entity_Name" },
-  { key: "salesUnit", name: "PG Sales Unit", family: "form", businessKey: "Unit_Name" },
-  { key: "activityType", name: "PG Activity Type", family: "form", businessKey: "Type_Name" },
-  { key: "approverDirectory", name: "PG Approver Directory", family: "form", businessKey: "Directory_Key" },
-  { key: "delegation", name: "PG Delegation", family: "form", businessKey: "Delegation_Title" },
-  { key: "notificationRule", name: "PG Notification Rule", family: "form", businessKey: "Rule_Code" },
-  { key: "notificationLog", name: "PG Notification Log", family: "form", businessKey: "Log_Subject" },
-  { key: "stageMap", name: "PG Stage Map", family: "form", businessKey: "Stage_Code" },
-  { key: "taxClass", name: "PG Tax Class", family: "form", businessKey: "Tax_Class_Name" },
-  { key: "glAccount", name: "PG GL Account", family: "form", businessKey: "GL_Name" },
-  { key: "postingRule", name: "PG Posting Rule", family: "form", businessKey: "Rule_Label" },
-  { key: "principalMargin", name: "PG Principal Margin", family: "form", businessKey: "Margin_Label" },
-  { key: "disputeRoute", name: "PG Dispute Route", family: "form", businessKey: "Route_Name" },
+  { key: "legalEntity", name: "PG Legal Entity", family: "form", businessKey: "Entity_Name" , restrictedOk: true },
+  { key: "salesUnit", name: "PG Sales Unit", family: "form", businessKey: "Unit_Name" , restrictedOk: true },
+  { key: "activityType", name: "PG Activity Type", family: "form", businessKey: "Type_Name" , restrictedOk: true },
+  { key: "approverDirectory", name: "PG Approver Directory", family: "form", businessKey: "Directory_Key" , restrictedOk: true },
+  { key: "delegation", name: "PG Delegation", family: "form", businessKey: "Delegation_Title" , restrictedOk: true },
+  { key: "notificationRule", name: "PG Notification Rule", family: "form", businessKey: "Rule_Code" , restrictedOk: true },
+  { key: "notificationLog", name: "PG Notification Log", family: "form", businessKey: "Log_Subject" , restrictedOk: true },
+  { key: "stageMap", name: "PG Stage Map", family: "form", businessKey: "Stage_Code" , restrictedOk: true },
+  { key: "taxClass", name: "PG Tax Class", family: "form", businessKey: "Tax_Class_Name" , restrictedOk: true },
+  { key: "glAccount", name: "PG GL Account", family: "form", businessKey: "GL_Name" , restrictedOk: true },
+  { key: "postingRule", name: "PG Posting Rule", family: "form", businessKey: "Rule_Label" , restrictedOk: true },
+  { key: "principalMargin", name: "PG Principal Margin", family: "form", businessKey: "Margin_Label" , restrictedOk: true },
+  { key: "disputeRoute", name: "PG Dispute Route", family: "form", businessKey: "Route_Name" , restrictedOk: true },
   { key: "activityLog", name: "PG Activity Log", family: "form", businessKey: "Log_Title" }
 ];
 

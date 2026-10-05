@@ -129,7 +129,7 @@ export function configFields<K extends EditableConfigKey>(collection: K, w: HubS
         { fields: [
           { kind: "select", path: "fromPersonId", label: "Person away", options: personOptions(w, keep("fromPersonId")) },
           { kind: "select", path: "toPersonId", label: "Covered by", options: personOptions(w, keep("toPersonId")) },
-          { kind: "select", path: "kind", label: "Kind", options: optionsOf(L.delegationKind), help: "A handover retires the rows of the person away and creates the cover's" },
+          { kind: "select", path: "kind", label: "Kind", options: optionsOf(L.delegationKind), help: "A handover routes like an open-ended cover for now; retire and re-add the directory rows by hand until Phase 2" },
           { kind: "date", path: "startDate", label: "Start date" },
           { kind: "date", path: "endDate", label: "Last day", nullable: true, help: "Inclusive; blank only for a handover" }
         ] },

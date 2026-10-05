@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Plus } from "lucide-react";
-import { catchAllReport, coverageReport, directoryIssues, directoryRowIssues, settingValue, sodReport, type ConfigIssue } from "@/domain/engines";
+import { catchAllReport, coverageReport, directoryIssues, directoryRowIssues, positionLabel, settingValue, sodReport, type ConfigIssue } from "@/domain/engines";
 import { CONFIG_LABELS, POSITIONS, type DirectoryRow, type PositionKey } from "@/domain/types";
 import { Button } from "@/ui/Button";
 import { DataTable, type Column } from "@/ui/DataTable";
@@ -180,6 +180,7 @@ function DirectoryPanel({ w, asOf, issues }: { w: HubSlice; asOf: string; issues
 function Reports({ w, asOf }: { w: HubSlice; asOf: string }) {
   const [process, setProcess] = useState<"activity" | "agreement">("activity");
   const coverage = useMemo(() => coverageReport(w, asOf, process), [w, asOf, process]);
+  const moved = coverage.gaps.filter((g) => g.movedFromLevel !== null);
   const name = <T extends { id: string; name: string }>(xs: readonly T[], id: string) => xs.find((x) => x.id === id)?.name ?? id;
   const gapsByLevel = coverage.gaps.reduce<Map<string, typeof coverage.gaps>>((m, g) => {
     const k = `${g.salesUnitId}|${g.level}|${g.reason ?? ""}`;
@@ -218,6 +219,15 @@ function Reports({ w, asOf }: { w: HubSlice; asOf: string }) {
             </li>
           ))}
         </ul>
+      )}
+      {moved.length > 0 && (
+        <p className="mt-3 rounded-control border border-border bg-surface px-3 py-2 text-sm">
+          <span className="font-medium">{moved.length === 1 ? "1 gap was moved, not closed" : `${moved.length} gaps were moved, not closed`}:</span>{" "}
+          <span className="text-muted">
+            the fallback {positionLabel(settingValue(w.policySettings, "routing.fallbackPosition"))} stood in at level {[...new Set(moved.map((g) => g.movedFromLevel))].join(", ")}, so segregation of duties then removes them at their own level. Add a directory row for the
+            earlier level to close it.
+          </span>
+        </p>
       )}
       <p className="mt-3 text-xs text-muted">The batch mode of the simulator: every combination in the master data, every level the active rules can require, with segregation of duties down the chain.</p>
     </Panel>
@@ -284,7 +294,7 @@ export function DirectoryTab({ w, asOf }: { w: HubSlice; asOf: string }) {
       <Reports w={w} asOf={asOf} />
       <SodAndCatchAll w={w} />
       <p className="flex flex-wrap items-center gap-2 text-xs text-muted">
-        <RulesChip /> The simulator and the reports run the routing engine submit uses; no model is involved.
+        <RulesChip /> The simulator and the reports run the routing engine that submit will use once Phase 2 switches promotions to these rules (today's promotions route on the Authority matrix); no model is involved.
       </p>
     </div>
   );

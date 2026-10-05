@@ -504,6 +504,12 @@ export const CONFIG_POLICY_DEFAULTS: PolicyValues = {
   "bulk.allowStepJump": false
 };
 
+/**
+ * Keys fixed in code (design §3.6, D29): posting approval stays human and there is no bulk step jump. The services
+ * refuse to change them and ignore a Kissflow Is_Locked edit, so a native edit cannot unlock them.
+ */
+export const LOCKED_POLICY_KEYS: ReadonlySet<PolicyKey> = new Set<PolicyKey>(["settler.mayApprovePosting", "bulk.allowStepJump"]);
+
 // ── The configuration world ─────────────────────────────────────────────────────────────────────────────────────
 
 /**

@@ -8,7 +8,7 @@
 // converted to fractions once. The fund check is three-state: NA when the fund module is off or the principal has no
 // fund account. A missing rule blocks posting with a configuration alert rather than guessing. Pure.
 import type { ActivityClass, ConfigWorld, FundCheck, GlAccount, Id, LegalEntity, PostingClass, PostingRule, Principal, PrincipalMargin, PrincipalOrigin, RecoveryMethod } from "@/domain/types";
-import { round, sum } from "./common";
+import { n, round, sum } from "./common";
 import { settingValue } from "./settings";
 import { taxLines, type TaxedLine, type TaxLineInput } from "./tax";
 
@@ -99,6 +99,14 @@ export function findCustomerDocumentRule(rules: readonly PostingRule[], customer
 
 const glFor = (accounts: readonly GlAccount[], component: GlAccount["component"]) => accounts.find((a) => a.status === "active" && a.component === component);
 
+/** Puts the rounding remainder (target − Σ lines) on the line with the largest amount in that field. */
+function placeRemainder(lines: Array<{ net: number; tax: number }>, field: "net" | "tax", target: number): void {
+  const diff = round(target - sum(lines.map((l) => l[field])), 2);
+  if (diff === 0 || lines.length === 0) return;
+  const largest = lines.reduce((a, b) => (Math.abs(b[field]) > Math.abs(a[field]) ? b : a));
+  largest[field] = round(largest[field] + diff, 2);
+}
+
 /** The four-document split for one settled round. Never throws on configuration gaps: it blocks with issues. */
 export function postingSplit(input: PostingInput, config: PostingConfig): PostingPreview {
   const issues: string[] = [];
@@ -142,7 +150,7 @@ export function postingSplit(input: PostingInput, config: PostingConfig): Postin
       kind: "principal_fund_draw", counterparty: "principal", net: R, tax: 0, amount: R, documentType: recoveryRule?.documentType ?? null, postingKey: recoveryRule?.postingKey ?? null,
       taxCode: null, account: input.principal.fundAccount ?? null, ruleIds: recoveryRule === undefined ? [] : [recoveryRule.id], lines: []
     });
-    explanation.push(`Recovery ${R} by fund draw from ${input.principal.fundAccount} (a ${origin} principal with funds available), untaxed.`);
+    explanation.push(`Recovery ${n(R)} by fund draw from ${input.principal.fundAccount} (a ${origin} principal with funds available), untaxed.`);
   } else if (R !== 0) {
     const taxRule = findPrincipalTaxRule(config.postingRules, input.entity.country, origin, input.postingClass, fundCheck);
     if (taxRule === undefined) issues.push(`No principal-tax rule for ${input.entity.country} × ${origin} × ${input.postingClass} × fund check ${fundCheck.toUpperCase()}: posting is blocked until it is configured.`);
@@ -150,11 +158,15 @@ export function postingSplit(input: PostingInput, config: PostingConfig): Postin
     const share_i = c * (1 - m);
     const lines = taxed.lines.map((l) => ({ lineId: l.id, net: round(share_i * l.base, 2), tax: taxable ? round((share_i * l.base * l.ratePct) / 100, 2) : 0, ratePct: taxable ? l.ratePct : 0 }));
     recoveryTax = taxable ? round(sum(taxed.lines.map((l) => (share_i * l.base * l.ratePct) / 100)), 2) : 0;
+    // Lines are rounded one by one and the document from the total: the fils left over go on the largest line, so the
+    // lines add up to the document's net and tax exactly.
+    placeRemainder(lines, "net", R);
+    placeRemainder(lines, "tax", recoveryTax);
     documents.push({
       kind: "principal_debit_note", counterparty: "principal", net: R, tax: recoveryTax, amount: round(R + recoveryTax, 2), documentType: recoveryRule?.documentType ?? null,
       postingKey: recoveryRule?.postingKey ?? null, taxCode: taxRule?.taxCode ?? null, account: null, ruleIds: [recoveryRule?.id, taxRule?.id].filter((x): x is Id => x !== undefined), lines
     });
-    explanation.push(`Recovery ${R} by debit note${taxable ? `, taxed per line (${recoveryTax})` : ", untaxed"}${method === null ? "" : ` (fund check ${fundCheck.toUpperCase()})`}.`);
+    explanation.push(`Recovery ${n(R)} by debit note${taxable ? `, taxed per line (${n(recoveryTax)})` : ", untaxed"}${method === null ? "" : ` (fund check ${fundCheck.toUpperCase()})`}.`);
   }
 
   for (const [kind, amount, component] of [["distributor_share", share, "distributor_share"], ["margin_adjustment", M, "margin_adjustment"]] as const) {
@@ -168,8 +180,8 @@ export function postingSplit(input: PostingInput, config: PostingConfig): Postin
   }
 
   explanation.unshift(
-    `Base ${B} from ${taxed.lines.length} line${taxed.lines.length === 1 ? "" : "s"} taxed at their own rates; co-funding ${round(c * 100, 2)}%, margin ${round(m * 100, 2)}%${margin.ruleId === null ? " (no margin row)" : ` (${margin.ruleId})`}.`,
-    `Recovery = c × (1 − m) × base = ${R}; distributor share = ${share}; margin adjustment = ${M}; together ${round(R + share + M, 2)} = base.`
+    `Base ${n(B)} from ${taxed.lines.length} line${taxed.lines.length === 1 ? "" : "s"} taxed at their own rates; co-funding ${round(c * 100, 2)}%, margin ${round(m * 100, 2)}%${margin.ruleId === null ? " (no margin row)" : ` (${margin.ruleId})`}.`,
+    `Recovery = c × (1 − m) × base = ${n(R)}; distributor share = ${n(share)}; margin adjustment = ${n(M)}; together ${n(round(R + share + M, 2))} = base.`
   );
   return {
     itemId: input.itemId, status: issues.length === 0 ? "ready" : "blocked", issues, origin, fundCheck, method, marginPct: round(m * 100, 4), marginRuleId: margin.ruleId,
