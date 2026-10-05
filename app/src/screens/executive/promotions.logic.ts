@@ -1,10 +1,11 @@
 // Executive's Promotions (calendar, extra): the whole portfolio read-only, grouped by phase (the same five phases
-// Trade Marketing's calendar uses, PHASE_OF_STAGE reused so both screens say the same thing), with a group for what
-// is off the calendar (rejected or withdrawn). Nothing here is computed beyond grouping and totals: every figure is
+// Trade Marketing's calendar uses, by stage code through phaseOf so both screens say the same thing, D62), with a group
+// for what is off the calendar (cancelled or retired). Nothing here is computed beyond grouping and totals: every figure is
 // a stored field.
+import { isInPlanning, pendingStep } from "@/domain/engines";
 import type { Id, Promotion, World } from "@/domain/types";
 import { promotionStatusLabel } from "../shared/labels";
-import { onCalendar, PHASE_LABEL, PHASE_OF_STAGE, PHASES, type Phase } from "../trade/calendar.logic";
+import { onCalendar, PHASE_LABEL, phaseOf, PHASES, type Phase } from "../trade/calendar.logic";
 
 export const PROMOTIONS_PORTFOLIO_KEYS = ["promotions", "brands", "retailPartners", "principals"] as const;
 export type PromotionsPortfolioSlice = Pick<World, (typeof PROMOTIONS_PORTFOLIO_KEYS)[number]>;
@@ -35,7 +36,8 @@ export interface PortfolioView {
   stats: { total: number; budget: number; inMarket: number; awaitingDecision: number; off: number };
 }
 
-const AWAITING = new Set<Promotion["status"]>(["draft", "pending_funds", "pending_authority", "sent_back"]);
+/** Awaiting a decision: being built, sent back, or at an approval step (by stage code). */
+const awaiting = (p: Promotion) => isInPlanning(p) || pendingStep(p) !== null;
 const sum = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);
 
 export function promotionsPortfolioView(w: PromotionsPortfolioSlice): PortfolioView {
@@ -58,17 +60,17 @@ export function promotionsPortfolioView(w: PromotionsPortfolioSlice): PortfolioV
     return { key, label, rows, budget: sum(rows.map((r) => r.budget)) };
   };
   const groups: PortfolioGroup[] = [
-    ...PHASES.map((ph) => byGroup(ph, PHASE_LABEL[ph], w.promotions.filter((p) => onCalendar(p) && PHASE_OF_STAGE[p.stage] === ph))),
-    byGroup("off", "Rejected or withdrawn", w.promotions.filter((p) => !onCalendar(p)))
+    ...PHASES.map((ph) => byGroup(ph, PHASE_LABEL[ph], w.promotions.filter((p) => onCalendar(p) && phaseOf(p) === ph))),
+    byGroup("off", "Cancelled or retired", w.promotions.filter((p) => !onCalendar(p)))
   ].filter((g) => g.rows.length > 0);
-  const inMarket = w.promotions.filter((p) => onCalendar(p) && PHASE_OF_STAGE[p.stage] === "in_market").length;
+  const inMarket = w.promotions.filter((p) => onCalendar(p) && phaseOf(p) === "in_market").length;
   return {
     groups,
     stats: {
       total: w.promotions.length,
       budget: sum(w.promotions.map((p) => p.plannedSpend)),
       inMarket,
-      awaitingDecision: w.promotions.filter((p) => AWAITING.has(p.status)).length,
+      awaitingDecision: w.promotions.filter(awaiting).length,
       off: w.promotions.filter((p) => !onCalendar(p)).length
     }
   };

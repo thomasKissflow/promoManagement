@@ -2,11 +2,11 @@
 // position (cap, committed, claimed, settled, available), the plans still being drafted on it, the Budget Guardian's
 // alerts with its proposed reallocation, and what waits on the funds step. Positions, the Guardian's decision and the
 // funds risk are computed by the 2C engines now; the Guardian's stored run is a record, shown "at the time of the run".
-import { authorityForPromotion, envelopePosition, envelopeTone, thresholdsFromPolicy, type EnvelopePosition, type RiskBand } from "@/domain/engines";
+import { authorityForPromotion, envelopePosition, envelopeTone, isOnSpine, pendingStep, planStanding, thresholdsFromPolicy, type EnvelopePosition, type RiskBand } from "@/domain/engines";
 import type { EnvelopeTone, Id, Promotion, SupportEnvelope } from "@/domain/types";
 import { formatDate, formatPct } from "@/lib/format";
-import { STATUS_LABEL } from "../trade/calendar.logic";
-import { AT_APPROVAL, envelopeImpact, envelopeShortName, guardianView, IN_PROGRESS, riskView, routeView, type ApprovalSlice, type GuardianView } from "../shared/approval.logic";
+import { statusLabelOf } from "../trade/calendar.logic";
+import { atApproval, envelopeImpact, envelopeShortName, guardianView, inProgress, riskView, routeView, type ApprovalSlice, type GuardianView } from "../shared/approval.logic";
 import { personName } from "../shared/people";
 
 export { APPROVAL_KEYS as FUNDS_KEYS } from "../shared/approval.logic";
@@ -89,8 +89,8 @@ export function periodText(e: Pick<SupportEnvelope, "periodStart" | "periodEnd">
 function envelopeRow(w: ApprovalSlice, e: SupportEnvelope): EnvelopeRow {
   const thresholds = w.policies[0] === undefined ? undefined : thresholdsFromPolicy(w.policies[0]);
   const position = envelopePosition(e, w, { thresholds });
-  const onIt = w.promotions.filter((p) => p.envelopeId === e.id && p.status !== "rejected" && p.status !== "withdrawn");
-  const drafts = onIt.filter((p) => IN_PROGRESS.has(p.status));
+  const onIt = w.promotions.filter((p) => p.envelopeId === e.id && isOnSpine(p));
+  const drafts = onIt.filter(inProgress);
   const pipeline = drafts.reduce((a, p) => a + p.plannedSpend, 0);
   const withPipeline = e.cap > 0 ? (position.committed + pipeline) / e.cap : 0;
   const tone = envelopeTone(withPipeline, thresholds);
@@ -101,7 +101,7 @@ function envelopeRow(w: ApprovalSlice, e: SupportEnvelope): EnvelopeRow {
     shortName: envelopeShortName(e.name),
     periodText: periodText(e),
     position,
-    awaitingApproval: onIt.filter((p) => p.status === "pending_funds" || p.status === "pending_authority").reduce((a, p) => a + p.plannedSpend, 0),
+    awaitingApproval: onIt.filter(atApproval).reduce((a, p) => a + p.plannedSpend, 0),
     pipeline,
     pipelineCount: drafts.length,
     withPipeline,
@@ -110,7 +110,7 @@ function envelopeRow(w: ApprovalSlice, e: SupportEnvelope): EnvelopeRow {
     tone,
     atRisk: tone !== "normal",
     promotions: onIt
-      .map((p) => ({ id: p.id, name: p.name, partnerName: partner(p.partnerId), status: STATUS_LABEL[p.status], spend: p.plannedSpend, committing: position.committingPromotionIds.includes(p.id) }))
+      .map((p) => ({ id: p.id, name: p.name, partnerName: partner(p.partnerId), status: statusLabelOf(p), spend: p.plannedSpend, committing: position.committingPromotionIds.includes(p.id) }))
       .sort((a, b) => Number(b.committing) - Number(a.committing) || b.spend - a.spend || a.id.localeCompare(b.id))
   };
 }
@@ -122,7 +122,7 @@ function envelopeRow(w: ApprovalSlice, e: SupportEnvelope): EnvelopeRow {
  */
 export function triggerPlan(w: ApprovalSlice, envelopeId: Id): Promotion | null {
   const ran = new Set(w.agentRuns.filter((r) => r.agent === "budget_guardian").flatMap((r) => r.recordsTouched.filter((t) => t.kind === "promotion").map((t) => t.id)));
-  const open = w.promotions.filter((p) => p.envelopeId === envelopeId && (IN_PROGRESS.has(p.status) || (AT_APPROVAL.has(p.status) && ran.has(p.id))));
+  const open = w.promotions.filter((p) => p.envelopeId === envelopeId && (inProgress(p) || (atApproval(p) && ran.has(p.id))));
   const withRun = open.filter((p) => ran.has(p.id));
   const pool = withRun.length > 0 ? withRun : open;
   return [...pool].sort((a, b) => (b.submittedAt ?? b.createdAt).localeCompare(a.submittedAt ?? a.createdAt) || b.id.localeCompare(a.id))[0] ?? null;
@@ -130,13 +130,14 @@ export function triggerPlan(w: ApprovalSlice, envelopeId: Id): Promotion | null 
 
 /** Where the trigger plan stands, for Commercial Finance. */
 function triggerStep(w: ApprovalSlice, p: Promotion, ownerName: string): string {
-  if (p.status === "pending_funds") return "Waiting on your funds step.";
-  if (p.status === "pending_authority") {
+  const step = pendingStep(p);
+  if (step === "funds") return "Waiting on your funds step.";
+  if (step === "authority") {
     const a = authorityForPromotion(p, w);
     const r = routeView(w, p, a);
     return `Funds approved; with ${r.approverName ?? r.approverTitle ?? "the approver"} at the authority step.`;
   }
-  return `Reaches your funds step when ${ownerName} ${p.status === "sent_back" ? "resubmits" : "submits"} it.`;
+  return `Reaches your funds step when ${ownerName} ${planStanding(p) === "sent_back" ? "resubmits" : "submits"} it.`;
 }
 
 export function fundsView(w: ApprovalSlice, asOf: string): FundsView {
@@ -151,7 +152,7 @@ export function fundsView(w: ApprovalSlice, asOf: string): FundsView {
   const committed = rows.reduce((a, r) => a + r.position.committed, 0);
   const atRisk = rows.filter((r) => r.atRisk).sort((a, b) => b.withPipeline - a.withPipeline);
 
-  const awaitingPromos = w.promotions.filter((p) => p.status === "pending_funds").sort((a, b) => b.plannedSpend - a.plannedSpend || a.id.localeCompare(b.id));
+  const awaitingPromos = w.promotions.filter((p) => pendingStep(p) === "funds").sort((a, b) => b.plannedSpend - a.plannedSpend || a.id.localeCompare(b.id));
   const items: AwaitingItem[] = awaitingPromos.map((p) => {
     const env = envelopeImpact(w, p);
     const risk = riskView(w, p);
@@ -181,11 +182,11 @@ export function fundsView(w: ApprovalSlice, asOf: string): FundsView {
       envelope: row,
       trigger: {
         promotion: p,
-        statusLabel: STATUS_LABEL[p.status],
+        statusLabel: statusLabelOf(p),
         partnerName: w.retailPartners.find((r) => r.id === p.partnerId)?.name ?? p.partnerId,
         ownerName,
         pct: env.pct,
-        awaitingFunds: p.status === "pending_funds",
+        awaitingFunds: pendingStep(p) === "funds",
         step: triggerStep(w, p, ownerName)
       },
       guardian: guardianView(w, p, env.position, asOf)

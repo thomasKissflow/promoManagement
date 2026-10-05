@@ -2,20 +2,20 @@
 // execution for promotions in market and the seasonal windows ahead. Envelope position, the bounce check, execution
 // status and the evidence gate are computed by the 2C engines now; the Next-Cycle Planner's draft, send-backs,
 // disputes, scorecards and agent runs are stored records, shown as records.
-import { envelopeWithPlan, evidenceGate, executionStatus, isPhotoMechanic, mechanicIdsWhere, predictActivityBounce, predictBounce, verifiedStoreIds, type EnvelopePosition, type EvidenceGateResult, type ExecutionStatus } from "@/domain/engines";
-import { AGENTS, PROMOTION_STAGES, type AgentRun, type AiOutput, type Dispute, type Id, type NextCycleRecommendation, type Promotion, type SeasonalWindow, type StageKey, type World } from "@/domain/types";
+import { envelopeWithPlan, evidenceGate, executionStatus, isCompleted, isInPlanning, isPhotoMechanic, isTradeActivity, mechanicIdsWhere, pendingStep, planStanding, predictActivityBounce, predictBounce, verifiedStoreIds, type EnvelopePosition, type EvidenceGateResult, type ExecutionStatus } from "@/domain/engines";
+import { AGENTS, SPINE_STAGES, type AgentRun, type AiOutput, type Dispute, type Id, type NextCycleRecommendation, type Promotion, type SeasonalWindow, type SpineStage, type World } from "@/domain/types";
 import { addDays } from "@/lib/time";
 import { overnightSince } from "../shared/agentActivity.logic";
 import { DISPUTE_REASON_LABEL, DISPUTE_STATUS_LABEL } from "../shared/labels";
 import { personName } from "../shared/people";
 import { slaClock, type SlaClock } from "../shared/sla";
-import { daysBetween, onCalendar, STATUS_LABEL } from "./calendar.logic";
+import { daysBetween, onCalendar, statusLabelOf } from "./calendar.logic";
 
 export const WORKSPACE_KEYS = [
   "promotions", "promotionLines", "mechanics", "skus", "brands", "retailPartners", "principals", "people", "stores", "supportEnvelopes", "claims", "claimLines", "settlements",
   "disputes", "claimPacks", "evidence", "storeVisits", "seasonalWindows", "scorecards", "nextCycleRecommendations", "agentRuns", "aiOutputs", "policies", "tradeTerms",
-  // The trade activity's send-backs and the principal's returns are on the activity log (rebase T2.4).
-  "activity"
+  // The trade activity's send-backs and the principal's returns are on the activity log (rebase T2.4); the spine (D62).
+  "activity", "stageMap"
 ] as const;
 export type WorkspaceSlice = Pick<World, (typeof WORKSPACE_KEYS)[number]>;
 
@@ -93,8 +93,11 @@ export interface ReviewDue {
   ownerName: string;
 }
 
+/** A spine stage of the pipeline (PG Stage Map spineStage, D62); role assignment and cancelled are not resting stages here. */
+export type PipelineStage = Exclude<SpineStage, "routing" | "cancelled">;
+
 export interface StageCount {
-  key: StageKey | "closed";
+  key: PipelineStage;
   label: string;
   count: number;
   spend: number;
@@ -102,6 +105,7 @@ export interface StageCount {
 
 export interface PipelineRow {
   promotion: Promotion;
+  stage: PipelineStage;
   stageLabel: string;
   statusLabel: string;
   partnerName: string;
@@ -157,12 +161,14 @@ export interface WorkspaceView {
 }
 
 const sum = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);
+/** Approved, the agreement still to issue or the customer still to accept (or on hold): the terms work of Act 8. */
+const TERMS_STAGES: readonly string[] = ["ACT.APPROVED", "ACT.ACCEPT", "ACT.HOLD"];
 const PROOF_LABEL = { photo: "store photo", sell_out: "sell-out", erp_invoice: "ERP invoice", document: "document" } as const;
 
 function agentDraft(w: WorkspaceSlice): AgentDraft | null {
   // The newest recommendation whose draft is still waiting on Trade Marketing (not yet submitted).
   const rec = [...w.nextCycleRecommendations]
-    .filter((r) => w.promotions.some((p) => p.id === r.createdPromotionId && (p.status === "draft" || p.status === "sent_back")))
+    .filter((r) => w.promotions.some((p) => p.id === r.createdPromotionId && isInPlanning(p)))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
   if (rec === undefined) return null;
   const p = w.promotions.find((x) => x.id === rec.createdPromotionId) as Promotion;
@@ -187,9 +193,9 @@ function agentDraft(w: WorkspaceSlice): AgentDraft | null {
   };
 }
 
-/** Is the promotion in market now: approved, and today inside its window (the last day included)? */
-export function inMarketNow(p: Pick<Promotion, "status" | "start" | "end">, asOf: string): boolean {
-  return p.status === "approved" && p.start <= asOf && asOf < addDays(p.end, 1);
+/** Is the activity in market now: approved and not completed (by stage code), and today inside its window (the last day included)? */
+export function inMarketNow(p: Promotion, asOf: string): boolean {
+  return planStanding(p) === "approved" && p.start <= asOf && asOf < addDays(p.end, 1);
 }
 
 function inMarket(w: WorkspaceSlice, asOf: string): InMarket[] {
@@ -235,7 +241,7 @@ function windows(w: WorkspaceSlice, asOf: string): UpcomingWindow[] {
         window: sw,
         inProgress: sw.start <= today,
         daysUntil: Math.max(0, daysBetween(today, sw.start)),
-        promotions: promos.map((p) => ({ id: p.id, name: p.name, partnerName: partner(p.partnerId), statusLabel: STATUS_LABEL[p.status], spend: p.plannedSpend })),
+        promotions: promos.map((p) => ({ id: p.id, name: p.name, partnerName: partner(p.partnerId), statusLabel: statusLabelOf(p), spend: p.plannedSpend })),
         plannedSpend: sum(promos.map((p) => p.plannedSpend))
       };
     });
@@ -246,7 +252,7 @@ export function workspaceView(w: WorkspaceSlice, asOf: string): WorkspaceView {
   const draft = agentDraft(w);
 
   const sentBack: SentBack[] = w.promotions
-    .filter((p) => p.status === "sent_back" && p.tradeActivity?.stageCode !== "ACT.PRINCIPAL_RET")
+    .filter((p) => planStanding(p) === "sent_back" && p.tradeActivity?.stageCode !== "ACT.PRINCIPAL_RET")
     .map((p) => {
       const last = [...p.approvals].filter((a) => a.decision === "sent_back").sort((a, b) => b.at.localeCompare(a.at))[0];
       // A send-back on the new spine (tradeActivities.sendBack) is on the activity log, not in the legacy approvals.
@@ -286,7 +292,7 @@ export function workspaceView(w: WorkspaceSlice, asOf: string): WorkspaceView {
     .sort((a, b) => a.dispute.slaDueAt.localeCompare(b.dispute.slaDueAt));
 
   const termsToSend: TermsToSend[] = w.promotions
-    .filter((p) => p.status === "approved" && p.stage === "publish")
+    .filter((p) => isTradeActivity(p) && TERMS_STAGES.includes(p.tradeActivity.stageCode))
     .flatMap((p): TermsToSend[] => {
       const terms = w.tradeTerms.find((t) => t.promotionId === p.id);
       if (terms !== undefined && terms.status !== "draft") return [];
@@ -303,26 +309,30 @@ export function workspaceView(w: WorkspaceSlice, asOf: string): WorkspaceView {
     })
     .sort((a, b) => b.openedAt.localeCompare(a.openedAt));
 
-  // The pipeline: every promotion on the lifecycle; rejected and withdrawn plans are off it (2B M6).
+  // The pipeline: every activity on the spine by PG Stage Map's spine stage (D62); cancelled and retired ones are off it (2B M6).
   const live = w.promotions.filter(onCalendar);
-  const stageKeys: Array<StageKey | "closed"> = [...PROMOTION_STAGES.map((s) => s.key), "closed"];
-  const stageLabel = (k: StageKey | "closed") => PROMOTION_STAGES.find((s) => s.key === k)?.label ?? "Closed";
+  const stageKeys = SPINE_STAGES.map((s) => s.key).filter((k): k is PipelineStage => k !== "routing" && k !== "cancelled");
+  const stageLabel = (k: PipelineStage) => SPINE_STAGES.find((s) => s.key === k)?.label ?? k;
+  const spineOfRow = (p: Promotion): PipelineStage => {
+    const s = isTradeActivity(p) ? w.stageMap.find((r) => r.stageCode === p.tradeActivity.stageCode)?.spineStage : undefined;
+    return s === undefined || s === "routing" || s === "cancelled" ? "request" : s;
+  };
   const stages: StageCount[] = stageKeys.map((k) => {
-    const at = live.filter((p) => p.stage === k);
+    const at = live.filter((p) => spineOfRow(p) === k);
     return { key: k, label: stageLabel(k), count: at.length, spend: sum(at.map((p) => p.plannedSpend)) };
   });
-  const order = (k: StageKey | "closed") => stageKeys.indexOf(k);
+  const order = (k: PipelineStage) => stageKeys.indexOf(k);
   const pipeline: PipelineRow[] = [...live]
-    .sort((a, b) => order(a.stage) - order(b.stage) || a.start.localeCompare(b.start) || a.id.localeCompare(b.id))
-    .map((p) => ({ promotion: p, stageLabel: stageLabel(p.stage), statusLabel: STATUS_LABEL[p.status], partnerName: partner(p.partnerId), brandName: w.brands.find((b) => b.id === p.brandId)?.name ?? p.brandId, ownerName: personName(w.people, p.ownerId) }));
+    .sort((a, b) => order(spineOfRow(a)) - order(spineOfRow(b)) || a.start.localeCompare(b.start) || a.id.localeCompare(b.id))
+    .map((p) => ({ promotion: p, stage: spineOfRow(p), stageLabel: stageLabel(spineOfRow(p)), statusLabel: statusLabelOf(p), partnerName: partner(p.partnerId), brandName: w.brands.find((b) => b.id === p.brandId)?.name ?? p.brandId, ownerName: personName(w.people, p.ownerId) }));
 
   const market = inMarket(w, asOf);
   const since = overnightSince(asOf);
   const agentRuns = w.agentRuns
     .filter((r) => r.at >= since && r.at <= asOf && (r.escalatedTo === "trade" || (r.escalatedTo === null && AGENTS[r.agent].escalatesTo === "trade")))
     .sort((a, b) => b.at.localeCompare(a.at) || b.id.localeCompare(a.id));
-  const open = live.filter((p) => p.stage !== "closed");
-  const awaiting = live.filter((p) => p.status === "pending_funds" || p.status === "pending_authority");
+  const open = live.filter((p) => !isCompleted(p));
+  const awaiting = live.filter((p) => pendingStep(p) !== null);
 
   return {
     draft,

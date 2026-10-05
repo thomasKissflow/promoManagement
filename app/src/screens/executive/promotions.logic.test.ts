@@ -13,7 +13,7 @@ describe("promotionsPortfolioView · Executive's Promotions on the seed", () => 
   });
 
   it("computes the portfolio stats", () => {
-    expect([v.stats.total, v.stats.budget, v.stats.inMarket, v.stats.awaitingDecision, v.stats.off]).toEqual([24, 6_130_000, 3, 8, 1]);
+    expect([v.stats.total, v.stats.budget, v.stats.inMarket, v.stats.awaitingDecision, v.stats.off]).toEqual([24, 6_130_000, 6, 8, 1]); // six activities in execution on the spine (D62)
   });
 
   it("keeps each group's rows sorted by start date, and its budget as the row sum", () => {

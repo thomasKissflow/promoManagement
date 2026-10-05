@@ -31,9 +31,9 @@ describe("accountRows", () => {
     expect(palmgate?.openClaims).toBeGreaterThan(0);
   });
 
-  it("counts a promotion as in market only when it is approved and currently at the execute stage", () => {
+  it("counts an activity as in market only at execution or proof overdue, by stage code (D62)", () => {
     const total = rows.reduce((a, r) => a + r.inMarket, 0);
-    const expected = w.promotions.filter((p) => p.status === "approved" && p.stage === "execute").length;
-    expect(total).toBe(expected);
+    expect(total).toBe(w.promotions.filter((p) => p.tradeActivity?.stageCode === "ACT.EXEC" || p.tradeActivity?.stageCode === "ACT.EXEC_LATE").length);
+    expect(total).toBe(6);
   });
 });

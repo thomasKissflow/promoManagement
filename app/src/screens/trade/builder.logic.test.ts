@@ -28,9 +28,11 @@ describe("builder navigation", () => {
     expect(draftsInProgress(w).map((d) => [d.id, d.agent])).toEqual([[RH, true], ["PRM-2026-0174", false], ["PRM-2026-0172", false], ["PRM-2026-0156", false]]);
     const rh = w.promotions.find((p) => p.id === RH);
     if (rh === undefined) throw new Error("seed");
-    rh.status = "pending_funds";
+    if (rh.tradeActivity === undefined) throw new Error("not an activity");
+    rh.tradeActivity.stageCode = "ACT.FUNDS";
     expect(latestAgentDraftId(w)).toBeNull();
-    expect(draftsInProgress(w).map((d) => [d.id, d.status])).toEqual([["PRM-2026-0174", "Draft"], ["PRM-2026-0172", "Draft"], ["PRM-2026-0156", "Sent back"]]);
+    // 0172 is back with the initiator after the principal's return (ACT.PRINCIPAL_RET): sent back, by stage code (D62).
+    expect(draftsInProgress(w).map((d) => [d.id, d.status])).toEqual([["PRM-2026-0174", "Draft"], ["PRM-2026-0172", "Sent back"], ["PRM-2026-0156", "Sent back"]]);
   });
   it("orders lines by their number, not as text", () => {
     expect(["PRM-2027-0007-L10", "PRM-2027-0007-L2"].sort((a, b) => lineNo(a) - lineNo(b))).toEqual(["PRM-2027-0007-L2", "PRM-2027-0007-L10"]);

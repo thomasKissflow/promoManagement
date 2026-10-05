@@ -1,9 +1,8 @@
 // Trade Marketing's account directory (extra): one row per retail account, read only. Every figure is derived from
 // the promotions, claims and disputes on record — nothing here is stored.
-import { isCommitting } from "@/domain/engines";
+import { isCommitting, isInMarket } from "@/domain/engines";
 import type { PartnerFormat, PartnerTier, World } from "@/domain/types";
 import { OPEN_DISPUTE } from "../claims/desk.logic";
-import { PHASE_OF_STAGE } from "./calendar.logic";
 
 export const ACCOUNTS_KEYS = ["retailPartners", "stores", "promotions", "claims", "disputes"] as const;
 export type AccountsSlice = Pick<World, (typeof ACCOUNTS_KEYS)[number]>;
@@ -62,7 +61,7 @@ export function accountRows(w: AccountsSlice): AccountRow[] {
         tier: r.tier,
         tierLabel: PARTNER_TIER_LABEL[r.tier],
         stores: stores.sort((a, b) => a.name.localeCompare(b.name)),
-        inMarket: promos.filter((p) => p.status === "approved" && PHASE_OF_STAGE[p.stage] === "in_market").length,
+        inMarket: promos.filter(isInMarket).length,
         activePromotions: committing.length,
         committedSpend: committing.reduce((a, p) => a + p.plannedSpend, 0),
         openClaims: w.claims.filter((c) => c.partnerId === r.id && c.status === "open").length,

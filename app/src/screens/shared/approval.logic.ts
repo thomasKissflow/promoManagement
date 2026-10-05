@@ -2,14 +2,15 @@
 // score and its parts, the authority route, the bounce check, the rules verdict and the Budget Guardian's proposal. All of it
 // is computed by the 2C engines at render time; approvals, the stored Guardian run and AI texts are records, shown as such.
 import {
-  authorityForPromotion, budgetGuardian, defaultAgentPolicy, disputeRate, envelopeWithPlan, forecastPromotion, FUNDS_RISK_WEIGHTS, fundsRiskForPromotion, isTradeActivity, predictActivityBounce, predictBounce,
+  authorityForPromotion, budgetGuardian, defaultAgentPolicy, disputeRate, envelopeWithPlan, forecastPromotion, FUNDS_RISK_WEIGHTS, fundsRiskForPromotion, hasApproval, isInPlanning, isTradeActivity, pendingStep, predictActivityBounce, predictBounce,
   reallocationCandidates, reallocationEffect, requestHistory, rulesVerdict, thresholdsFromPolicy, type AuthorityDecision, type EnvelopePosition, type FundsRisk, type GuardianDecision,
   type RiskBand, type RulesVerdictResult
 } from "@/domain/engines";
 import type { AgentRun, AiOutput, ApprovalEntry, EnvelopeTone, Id, Promotion, World } from "@/domain/types";
 import { formatAed, formatDate, formatPct } from "@/lib/format";
 import { amountInText, bannerOf, belowPct, listText } from "../trade/builder.logic";
-import { STATUS_LABEL } from "../trade/calendar.logic";
+import { statusLabelOf } from "../trade/calendar.logic";
+import { spineOf, type SpineStep } from "./activity.logic";
 import { personName } from "./people";
 
 export const APPROVAL_KEYS = [
@@ -22,10 +23,10 @@ export type ApprovalSlice = Pick<World, (typeof APPROVAL_KEYS)[number]>;
 
 export const DECISION_LABEL: Record<ApprovalEntry["decision"], string> = { approved: "Approved", approved_with_note: "Approved with note", sent_back: "Sent back", rejected: "Rejected" };
 export const BAND_LABEL: Record<RiskBand, string> = { low: "Low", medium: "Medium", high: "High" };
-/** Plans not yet committing: they reach Commercial Finance when submitted (BR2). */
-export const IN_PROGRESS = new Set<Promotion["status"]>(["draft", "sent_back"]);
-/** Plans at an approval step: they already commit their envelope (BR2). */
-export const AT_APPROVAL = new Set<Promotion["status"]>(["pending_funds", "pending_authority"]);
+/** Plans not yet committing, by stage code (D62): they reach Commercial Finance when submitted (BR2). */
+export const inProgress = (p: Promotion): boolean => isInPlanning(p);
+/** Plans at an approval step (funds review, a level or the principal), by stage code: they already commit their envelope (BR2). */
+export const atApproval = (p: Promotion): boolean => pendingStep(p) !== null;
 
 /** "Halden FY27 H1 Support" → "Halden FY27 H1". */
 export const envelopeShortName = (name: string): string => name.replace(/ Support$/, "");
@@ -116,6 +117,8 @@ export interface TrailEntry {
 export interface ApprovalFacts {
   promotion: Promotion;
   statusLabel: string;
+  /** The activity spine from PG Stage Map (D62); null for a record off the spine. */
+  spine: SpineStep[] | null;
   partnerName: string;
   banner: string;
   brandName: string;
@@ -250,7 +253,7 @@ export function guardianView(w: ApprovalSlice, p: Promotion, env: EnvelopePositi
       lineSpend: line?.plannedSpend ?? 0,
       amount: g.amount,
       unproven: candidates.find((c) => c.lineId === g.lineId)?.casesPerThousand === null,
-      sourceLocked: src !== undefined && (src.status === "approved" || src.status === "closed"),
+      sourceLocked: src !== undefined && hasApproval(src),
       committedAfter: effect.committedAfter,
       afterPct: formatPct(effect.utilisationAfter, 1),
       below: belowPct(effect.utilisationAfter)
@@ -285,8 +288,9 @@ export function trailOf(w: Pick<World, "people">, p: Promotion): TrailEntry[] {
 
 /** When the current approval step started. */
 export function waitingSince(p: Promotion): string | null {
-  if (p.status === "pending_funds") return p.submittedAt;
-  if (p.status === "pending_authority") return [...p.approvals].reverse().find((a) => a.step === "funds")?.at ?? p.submittedAt;
+  const step = pendingStep(p);
+  if (step === "funds") return p.submittedAt;
+  if (step === "authority") return [...p.approvals].reverse().find((a) => a.step === "funds")?.at ?? p.submittedAt;
   return null;
 }
 
@@ -307,7 +311,8 @@ export function approvalFacts(w: ApprovalSlice, id: Id, asOf: string): ApprovalF
   const verdict = rulesVerdict({ envelope: envelope.position, risk: fundsRiskForPromotion(w, p.id, thresholdsOf(w)), bounce: bounceReport(w, p), authority, partnerName: banner, thresholds: thresholdsOf(w) });
   return {
     promotion: p,
-    statusLabel: STATUS_LABEL[p.status],
+    statusLabel: statusLabelOf(p),
+    spine: isTradeActivity(p) ? spineOf(p, w) : null,
     partnerName,
     banner,
     brandName: w.brands.find((b) => b.id === p.brandId)?.name ?? p.brandId,

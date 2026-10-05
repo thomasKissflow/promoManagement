@@ -1,7 +1,8 @@
 // Trade Marketing's promotion calendar (EXPERIENCE §2, §4.3): promotions as bars by retailer or brand owner, seasonal
 // windows shaded, and overlap warnings computed by rules (AI-CATALOGUE §1: "deliberately not AI"). Nothing here is
 // stored: every warning is re-derived from the promotions, their lines and the catalogue at render time.
-import type { Id, Promotion, PromotionStage, PromotionStatus, SeasonalWindow, World } from "@/domain/types";
+import { calendarPhase, isOnSpine, PLAN_STANDING_LABEL, planStanding, type CalendarPhase, type PlanStanding } from "@/domain/engines";
+import type { Id, Promotion, SeasonalWindow, World } from "@/domain/types";
 import { formatDate } from "@/lib/format";
 import { addDays, DAY_MS } from "@/lib/time";
 
@@ -16,39 +17,20 @@ export const CALENDAR_LEAD_MONTHS = 2;
 
 export type CalendarGroup = "retailer" | "principal";
 
-/** A rejected or withdrawn plan is off the calendar (the same rule as the summary's stage counts, 2B M6). */
-export function onCalendar(p: Pick<Promotion, "status">): boolean {
-  return p.status !== "rejected" && p.status !== "withdrawn";
+/** A cancelled activity or a retired legacy row is off the calendar (the same rule as the summary's stage counts, 2B M6; D62). */
+export function onCalendar(p: Promotion): boolean {
+  return isOnSpine(p);
 }
 
 /** Five phases for the bar colour: the 10 stages are too many hues for one chart (dataviz: ≤ 5 categories). */
-export type Phase = "planning" | "approval" | "scheduled" | "in_market" | "after";
+export type Phase = CalendarPhase;
 export const PHASES: readonly Phase[] = ["planning", "approval", "scheduled", "in_market", "after"];
-export const PHASE_OF_STAGE: Record<PromotionStage, Phase> = {
-  proposal: "planning",
-  budget: "planning",
-  build: "planning",
-  approve: "approval",
-  publish: "scheduled",
-  readiness: "scheduled",
-  execute: "in_market",
-  claim: "after",
-  settle: "after",
-  review: "after",
-  closed: "after"
-};
+/** The phase of an activity, by its stage code's group (engines/stagePredicates.ts, D62): finance review on is "after". */
+export const phaseOf = (p: Promotion): Phase => calendarPhase(p);
 export const PHASE_LABEL: Record<Phase, string> = { planning: "Planning", approval: "In approval", scheduled: "Scheduled", in_market: "In market", after: "Claim to review" };
 
-export const STATUS_LABEL: Record<PromotionStatus, string> = {
-  draft: "Draft",
-  pending_funds: "Awaiting funds",
-  pending_authority: "Awaiting authority",
-  sent_back: "Sent back",
-  approved: "Approved",
-  rejected: "Rejected",
-  withdrawn: "Withdrawn",
-  closed: "Closed"
-};
+/** The plan's standing in words, from its stage code (D62/D95). */
+export const statusLabelOf = (p: Promotion): string => PLAN_STANDING_LABEL[planStanding(p)];
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -230,8 +212,7 @@ export interface CalendarRow {
   name: string;
   /** The other party: the brand when grouped by retailer, the retailer when grouped by brand owner. */
   subtitle: string;
-  stage: PromotionStage;
-  status: PromotionStatus;
+  standing: PlanStanding;
   statusLabel: string;
   phase: Phase;
   start: string;
@@ -286,10 +267,9 @@ export function calendarView(w: CalendarSlice, asOf: string, opts: { group?: Cal
       id: p.id,
       name: p.name,
       subtitle: group === "retailer" ? brand(p.brandId) : partner(p.partnerId),
-      stage: p.stage,
-      status: p.status,
-      statusLabel: STATUS_LABEL[p.status],
-      phase: PHASE_OF_STAGE[p.stage],
+      standing: planStanding(p),
+      statusLabel: statusLabelOf(p),
+      phase: phaseOf(p),
       start: p.start,
       end: p.end,
       span,
@@ -305,7 +285,7 @@ export function calendarView(w: CalendarSlice, asOf: string, opts: { group?: Cal
     .sort((a, b) => a.window.start.localeCompare(b.window.start));
   const todayDay = `${asOf.slice(0, 10)}T00:00:00+04:00`;
   const todaySpan = trackSpan(range, todayDay, todayDay);
-  const inWindow = (p: Promotion) => p.status === "approved" && p.start <= asOf && asOf < addDays(p.end, 1);
+  const inWindow = (p: Promotion) => planStanding(p) === "approved" && p.start <= asOf && asOf < addDays(p.end, 1);
   return {
     range,
     group,

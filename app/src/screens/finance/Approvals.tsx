@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import { ArrowRight, CircleCheck, ClipboardCheck, Route } from "lucide-react";
 import { actorFor, ROLE_PERSON } from "@/app/identity";
 import { pagePath } from "@/app/roles";
-import { AGENTS, type StageKey } from "@/domain/types";
+import { planStanding } from "@/domain/engines";
+import { AGENTS } from "@/domain/types";
 import { formatAed, formatDate, formatDays, relativeTime } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { useAsOf, useNow } from "@/services/clock-context";
@@ -13,7 +14,6 @@ import { Panel } from "@/ui/Panel";
 import { PageSkeleton } from "@/ui/Skeleton";
 import { StatusChip } from "@/ui/StatusChip";
 import { AgentChip, RulesChip } from "@/ui/signature/Chips";
-import { LifecycleStrip } from "@/ui/signature/LifecycleStrip";
 import type { ApprovalFacts } from "../shared/approval.logic";
 import { FundsRiskNote } from "../shared/LiveNotes";
 import { BAND_TONE, ENVELOPE_TONE, EnvelopeImpactBlock, FundsRiskBlock, GuardianCompare, PromotionRef, Trail, VerdictBlock } from "../shared/ApprovalParts";
@@ -26,7 +26,7 @@ import { ScreenHeader } from "../shared/ScreenHeader";
 import { StatStrip } from "../shared/StatStrip";
 import { useWrite } from "../shared/useWrite";
 import { FUNDS_KEYS } from "./funds.logic";
-import { ActingAsNote, RouteList } from "../shared/ActivityParts";
+import { ActingAsNote, ActivitySpine, RouteList } from "../shared/ActivityParts";
 import { approvalsView, suggestedFundsNote, type ApprovalsView, type FundsActivity } from "./approvals.logic";
 
 const ME = ROLE_PERSON.finance;
@@ -89,13 +89,14 @@ function Recent({ v }: { v: ApprovalsView }) {
 function RouteLine({ f }: { f: ApprovalFacts }) {
   const now = useNow();
   const p = f.promotion;
+  const standing = planStanding(p);
   const steps = [
     { key: "submit", label: "Submitted", who: f.ownerName, when: p.submittedAt !== null ? relativeTime(p.submittedAt, now) : "", state: "done" },
-    { key: "funds", label: "Funds step", who: "You", when: p.status === "pending_funds" ? "now" : "decided", state: p.status === "pending_funds" ? "current" : "done" },
+    { key: "funds", label: "Funds step", who: "You", when: standing === "pending_funds" ? "now" : "decided", state: standing === "pending_funds" ? "current" : "done" },
     ...(f.authority.next === "authority"
-      ? [{ key: "authority", label: `Authority · level ${f.authority.requiredLevel}`, who: f.route.approverName ?? f.route.approverTitle ?? "", when: `${f.route.approverTitle ?? ""}${p.status === "pending_authority" ? " · now" : ""}`, state: p.status === "pending_authority" ? "current" : p.status === "approved" ? "done" : "next" }]
+      ? [{ key: "authority", label: `Authority · level ${f.authority.requiredLevel}`, who: f.route.approverName ?? f.route.approverTitle ?? "", when: `${f.route.approverTitle ?? ""}${standing === "pending_authority" ? " · now" : ""}`, state: standing === "pending_authority" ? "current" : standing === "approved" ? "done" : "next" }]
       : []),
-    { key: "publish", label: "Publish", who: `Terms to ${f.banner}`, when: "", state: p.status === "approved" ? "current" : "next" }
+    { key: "publish", label: "Publish", who: `Terms to ${f.banner}`, when: "", state: standing === "approved" ? "current" : "next" }
   ];
   return (
     <ol aria-label="Approval route" className="grid gap-2 sm:grid-cols-4">
@@ -116,7 +117,8 @@ function RouteLine({ f }: { f: ApprovalFacts }) {
 
 function Detail({ f, a, decidedHere, write, onDecide }: { f: ApprovalFacts; a: FundsActivity | null; decidedHere: boolean; write: ReturnType<typeof useFundsWrite>; onDecide: (kind: DecisionKind, note: string) => void }) {
   const p = f.promotion;
-  const pending = p.status === "pending_funds";
+  const standing = planStanding(p);
+  const pending = standing === "pending_funds";
   const nextApprover = a !== null ? a.nextWho : f.authority.next === "authority" ? `${f.route.approverName ?? f.route.approverTitle}, ${f.route.approverTitle}` : null;
   return (
     <section aria-label={`Funds decision: ${p.name}`} className="space-y-6">
@@ -126,7 +128,7 @@ function Detail({ f, a, decidedHere, write, onDecide }: { f: ApprovalFacts; a: F
             <div className="min-w-0">
               <h2 className="flex flex-wrap items-center gap-2 text-lg font-semibold">
                 {p.name} <PromotionRef role="finance" id={p.id} className="text-sm font-normal" />
-                <StatusChip tone={pending ? "attention" : p.status === "sent_back" || p.status === "rejected" ? "critical" : "proof"}>{f.statusLabel}</StatusChip>
+                <StatusChip tone={pending ? "attention" : standing === "sent_back" || standing === "cancelled" ? "critical" : "proof"}>{f.statusLabel}</StatusChip>
               </h2>
               <p className="text-sm text-muted">
                 {f.brandName} × {f.partnerName} · {f.windowText} · {f.storeCount} stores · {f.mechanicNames.join(", ")} · built by {f.ownerName}
@@ -134,7 +136,7 @@ function Detail({ f, a, decidedHere, write, onDecide }: { f: ApprovalFacts; a: F
             </div>
             {p.origin === "agent" && <AgentChip name={AGENTS.next_cycle_planner.name} kind="ai+rules" />}
           </div>
-          <LifecycleStrip current={(p.stage === "closed" ? "review" : p.stage) as StageKey} />
+          {f.spine !== null && <ActivitySpine steps={f.spine} />}
           <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-border pt-3 sm:grid-cols-4">
             <div>
               <dt className="text-xs text-muted">Amount requested</dt>
@@ -206,13 +208,13 @@ function Detail({ f, a, decidedHere, write, onDecide }: { f: ApprovalFacts; a: F
           ) : (
             <section aria-label="Decision recorded" className="space-y-2 rounded-panel border border-proof/25 bg-proof-soft p-3 text-sm">
               <p className="font-medium">
-                {p.status === "pending_authority" && a !== null
+                {standing === "pending_authority" && a !== null
                   ? `Funds approved · now with ${a.route.steps.find((x) => x.state === "current")?.who ?? ""}, ${a.route.steps.find((x) => x.state === "current")?.role ?? ""}`
-                  : p.status === "pending_authority"
+                  : standing === "pending_authority"
                   ? `Funds approved · now with ${f.route.approverName ?? f.route.approverTitle}, ${f.route.approverTitle}`
-                  : p.status === "sent_back"
+                  : standing === "sent_back"
                     ? `Sent back to ${f.ownerName}`
-                    : p.status === "approved"
+                    : standing === "approved"
                       ? "Approved · the plan is locked and moves to publish"
                       : `${f.statusLabel}: not at the funds step`}
               </p>

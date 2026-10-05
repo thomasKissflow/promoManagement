@@ -25,7 +25,8 @@ describe("decisionQueue on the seed (the presenter jumps straight to Act 7)", ()
     expect(q.mine).toEqual([]);
     expect(q.coming.map((i) => [i.id, i.where, i.why])).toEqual([
       [RH, "Being drafted", "Above AED 500K"],
-      ["PRM-2026-0172", "Being drafted", "AED 150K–500K at a strategic account"],
+      // At ACT.PRINCIPAL_RET (the principal returned it): back with the initiator, read from the stage code (D62).
+      ["PRM-2026-0172", "Sent back, being reworked", "AED 150K–500K at a strategic account"],
       ["PRM-2026-0174", "Being drafted", "AED 150K–500K at a strategic account"]
     ]);
     expect(q.other.map((i) => [i.id, i.where])).toEqual([["PRM-2026-0166", "With Nadia Khoury"], ["PRM-2026-0157", "With Nadia Khoury"]]);

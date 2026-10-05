@@ -1,7 +1,7 @@
 // Approver's Portfolio (calendar, extra): the approved and live promotion portfolio, read-only, each promotion
 // flagged whether the authority matrix would route it to this approver's own level (BR3) — the plans that would
 // need their sign-off again if they were rebuilt today — against every approved promotion.
-import { authorityForPromotion } from "@/domain/engines";
+import { authorityForPromotion, planStanding } from "@/domain/engines";
 import type { Id, World } from "@/domain/types";
 import { promotionStatusLabel } from "../shared/labels";
 
@@ -35,7 +35,7 @@ export function portfolioView(w: ApproverPortfolioSlice, personId: Id): Portfoli
   const principalName = (id: Id) => w.principals.find((p) => p.id === id)?.name ?? id;
   const brandName = (id: Id) => w.brands.find((b) => b.id === id)?.name ?? id;
   const rows: PortfolioRow[] = w.promotions
-    .filter((p) => p.status === "approved")
+    .filter((p) => planStanding(p) === "approved")
     .map((p) => ({
       id: p.id,
       name: p.name,

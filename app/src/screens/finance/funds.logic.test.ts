@@ -69,7 +69,7 @@ describe("Act 7 at Funds control and Approvals, after Act 6 submits Ramadan", ()
   it("opens the largest by default, with the stat cards and the suggested note built from the facts", () => {
     const v = approvalsView(w, undefined, "ps-arjun", NOW);
     expect([v.selectedId, v.facts?.route.next]).toEqual([RH, "Goes to the General Manager next: above AED 500,000"]);
-    expect(v.stats).toMatchObject({ awaiting: 3, value: 1_090_000, highestPct: { pct: "97%", envelope: "Halden FY27 H1" }, avgDays: 3, sentBack: 1 });
+    expect(v.stats).toMatchObject({ awaiting: 3, value: 1_090_000, highestPct: { pct: "97%", envelope: "Halden FY27 H1" }, avgDays: 3, sentBack: 2 }); // 0156 (sent back) and 0172 (returned by the principal), by stage code (D62)
     if (v.facts === null) throw new Error("facts");
     expect(suggestedFundsNote(v.facts)).toBe(
       "Approved at AED 610,000 with Halden FY27 H1 at 97%. Move AED 40,000 from PRM-2026-0158-L12 as the Budget Guardian proposes, to bring it to 95.4%. Palmgate requests have historically run 18% above what was approved: hold claims to the approved amount."

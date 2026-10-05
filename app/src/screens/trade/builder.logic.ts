@@ -3,15 +3,15 @@
 // time. The Next-Cycle Planner's draft, the stored Budget Guardian run and the AI texts are records, shown as records
 // ("at the time of the run"), next to the live values that must agree with them.
 import {
-  activityNotices, authorityForPromotion, budgetGuardian, defaultAgentPolicy, envelopeWithPlan, forecastPromotion, FORECAST_RANGE, isFreeGoodsMechanic, isPriceOffMechanic,
+  activityNotices, authorityForPromotion, budgetGuardian, isInPlanning, planStanding, type PlanStanding, defaultAgentPolicy, envelopeWithPlan, forecastPromotion, FORECAST_RANGE, isFreeGoodsMechanic, isPriceOffMechanic,
   isSkuMechanic, isStoreTargetedMechanic, isTradeActivity, learnReturns, mechanicIdsWhere, predictActivityBounce, predictBounce, reallocationCandidates, reallocationEffect, reviewablePromotionIds, thresholdsFromPolicy,
   upliftReview, type AuthorityDecision, type BounceReport, type EnvelopePosition, type Forecast, type GuardianDecision, type ReturnSource
 } from "@/domain/engines";
-import { ACTIVITY_LABELS, CONFIG_LABELS, type AccountLevel, type ActivityLineType, type AgentRun, type AiOutput, type EnvelopeTone, type Id, type NotificationLogEntry, type Promotion, type PromotionStatus, type RetailPartner, type TradeActivity, type World } from "@/domain/types";
+import { ACTIVITY_LABELS, CONFIG_LABELS, type AccountLevel, type ActivityLineType, type AgentRun, type AiOutput, type EnvelopeTone, type Id, type NotificationLogEntry, type Promotion, type RetailPartner, type TradeActivity, type World } from "@/domain/types";
 import { formatAed, formatDate, formatPct } from "@/lib/format";
 import { addDays } from "@/lib/time";
 import { actingAs, activityRoute, stageLabel, type ActingAs, type ActivityRouteView } from "../shared/activity.logic";
-import { STATUS_LABEL } from "./calendar.logic";
+import { statusLabelOf } from "./calendar.logic";
 import { chartCeiling, formatCases, shortSkuName, signedPct, SOURCE_LABEL } from "./reviews.logic";
 
 export const BUILDER_KEYS = [
@@ -42,8 +42,8 @@ export function neighbours(step: StepKey): { prev: (typeof BUILDER_STEPS)[number
   return { prev: BUILDER_STEPS[i - 1] ?? null, next: BUILDER_STEPS[i + 1] ?? null };
 }
 
-/** A plan can change only while it is a draft or sent back (BR4); after submission the builder is read-only. */
-export const isEditable = (p: Pick<Promotion, "status">): boolean => p.status === "draft" || p.status === "sent_back";
+/** A plan can change only while it is with the initiator, by stage code (BR4, D62); after submission the builder is read-only. */
+export const isEditable = (p: Promotion): boolean => isInPlanning(p);
 
 /**
  * The draft "New promotion" opens: the newest one the Next-Cycle Planner drafted that still waits on Trade Marketing.
@@ -58,7 +58,7 @@ export function draftsInProgress(w: Pick<World, "promotions" | "retailPartners">
   return w.promotions
     .filter(isEditable)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id))
-    .map((p) => ({ id: p.id, name: p.name, partnerName: w.retailPartners.find((r) => r.id === p.partnerId)?.name ?? p.partnerId, status: STATUS_LABEL[p.status], spend: p.plannedSpend, agent: p.origin === "agent" }));
+    .map((p) => ({ id: p.id, name: p.name, partnerName: w.retailPartners.find((r) => r.id === p.partnerId)?.name ?? p.partnerId, status: statusLabelOf(p), spend: p.plannedSpend, agent: p.origin === "agent" }));
 }
 
 // ── View types ────────────────────────────────────────────────────────────────────
@@ -603,7 +603,7 @@ function budgetOf(w: BuilderSlice, p: Promotion, asOf: string): BudgetView {
     others: w.promotions
       .filter((x) => position.committingPromotionIds.includes(x.id) && x.id !== p.id)
       .sort((a, b) => b.plannedSpend - a.plannedSpend || a.id.localeCompare(b.id))
-      .map((x) => ({ id: x.id, name: x.name, partnerName: partner(x.partnerId), spend: x.plannedSpend, status: STATUS_LABEL[x.status] })),
+      .map((x) => ({ id: x.id, name: x.name, partnerName: partner(x.partnerId), spend: x.plannedSpend, status: statusLabelOf(x) })),
     guardian,
     proposal,
     stored,
@@ -696,9 +696,9 @@ function reviewOf(w: BuilderSlice, p: Promotion, lines: LinesView, origin: Origi
   const finance = person((x) => x.role === "finance");
   const approver = person((x) => x.role === "approver" && x.approverLevel === authority.requiredLevel);
   const owner = person((x) => x.id === p.ownerId);
-  const at: Record<PromotionStatus, RouteStep["key"] | null> = { draft: "submit", sent_back: "submit", pending_funds: "funds", pending_authority: "authority", approved: "publish", closed: null, rejected: null, withdrawn: null };
+  const at: Record<PlanStanding, RouteStep["key"] | null> = { draft: "submit", sent_back: "submit", pending_funds: "funds", pending_authority: "authority", approved: "publish", closed: null, cancelled: null, retired: null };
   const order: RouteStep["key"][] = ["submit", "funds", ...(authority.next === "authority" ? (["authority"] as const) : []), "publish"];
-  const current = at[p.status];
+  const current = at[planStanding(p)];
   const stateOf = (k: RouteStep["key"]): RouteStep["state"] => (current === null ? "done" : order.indexOf(k) < order.indexOf(current) ? "done" : k === current ? "current" : "next");
   const route: RouteStep[] = [
     { key: "submit", label: "Submit", person: owner?.name ?? p.ownerId, role: "Trade Marketing", why: `${formatAed(p.plannedSpend)} from ${w.supportEnvelopes.find((e) => e.id === p.envelopeId)?.name ?? p.envelopeId}`, state: stateOf("submit") },
@@ -829,13 +829,13 @@ export function builderView(w: BuilderSlice, promotionId: Id, asOf: string, sess
       case "budget":
         return { ...s, summary: budget.guardian.action === "hold" ? "Held by the Guardian" : budget.guardian.action === "warn" ? "Guardian warns" : "Within the envelope", attention: budget.guardian.action !== "none" };
       case "review":
-        return { ...s, summary: review.submitted ? STATUS_LABEL[p.status] : review.blocking > 0 ? `${review.blocking} to fix` : "Ready to submit", attention: !review.submitted && review.blocking > 0 };
+        return { ...s, summary: review.submitted ? statusLabelOf(p) : review.blocking > 0 ? `${review.blocking} to fix` : "Ready to submit", attention: !review.submitted && review.blocking > 0 };
     }
   });
   return {
     promotion: p,
     editable: isEditable(p),
-    statusLabel: STATUS_LABEL[p.status],
+    statusLabel: statusLabelOf(p),
     brandName: w.brands.find((b) => b.id === p.brandId)?.name ?? p.brandId,
     partnerName: w.retailPartners.find((r) => r.id === p.partnerId)?.name ?? p.partnerId,
     principalName: w.principals.find((x) => x.id === p.principalId)?.name ?? p.principalId,

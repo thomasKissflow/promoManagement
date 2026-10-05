@@ -2,13 +2,13 @@
 // with its reasons and the approval brief. The verdict and every figure are computed by the 2C engines; the brief's text is
 // an illustrative text written by code from those facts, the fallback when the model is not used (Phase 7 writes it live) (F4: the model may only
 // recommend a verdict consistent with the rules verdict, and both are shown).
-import { authorityForPromotion } from "@/domain/engines";
+import { authorityForPromotion, pendingStep, planStanding } from "@/domain/engines";
 import type { Id, Promotion, World } from "@/domain/types";
 import { formatAed } from "@/lib/format";
-import { approvalFacts, AT_APPROVAL, briefForecast, IN_PROGRESS, meanDays, routeView, waitingSince, type ApprovalFacts, type ApprovalSlice, type BriefForecast } from "../shared/approval.logic";
+import { approvalFacts, atApproval, briefForecast, inProgress, meanDays, routeView, waitingSince, type ApprovalFacts, type ApprovalSlice, type BriefForecast } from "../shared/approval.logic";
 import { personName } from "../shared/people";
 import { listText } from "../trade/builder.logic";
-import { STATUS_LABEL } from "../trade/calendar.logic";
+import { statusLabelOf } from "../trade/calendar.logic";
 import { formatCases, signedPct } from "../trade/reviews.logic";
 
 export type QueueGroup = "mine" | "coming" | "other";
@@ -59,16 +59,17 @@ export interface DecisionsView {
 export function decisionQueue(w: ApprovalSlice, level: number): DecisionQueue {
   const partner = (id: Id) => w.retailPartners.find((r) => r.id === id)?.name ?? id;
   const out: DecisionQueue = { mine: [], coming: [], other: [] };
-  const open = w.promotions.filter((p) => AT_APPROVAL.has(p.status) || IN_PROGRESS.has(p.status));
+  const open = w.promotions.filter((p) => atApproval(p) || inProgress(p));
   for (const p of open) {
     const a = authorityForPromotion(p, w);
     if (a.next !== "authority") continue;
     const route = routeView(w, p, a);
     const item = (group: QueueGroup, where: string): DecisionItem => ({ id: p.id, name: p.name, partnerName: partner(p.partnerId), amount: p.plannedSpend, why: route.why, group, where, waitingSince: waitingSince(p), start: p.start });
     if (a.requiredLevel === level) {
-      if (p.status === "pending_authority") out.mine.push(item("mine", "Awaiting you"));
-      else out.coming.push(item("coming", p.status === "pending_funds" ? "At the funds step" : p.status === "sent_back" ? "Sent back, being reworked" : "Being drafted"));
-    } else if (p.status === "pending_authority") {
+      const standing = planStanding(p);
+      if (standing === "pending_authority") out.mine.push(item("mine", "Awaiting you"));
+      else out.coming.push(item("coming", standing === "pending_funds" ? "At the funds step" : standing === "sent_back" ? "Sent back, being reworked" : "Being drafted"));
+    } else if (pendingStep(p) === "authority") {
       out.other.push(item("other", `With ${route.approverName ?? route.approverTitle ?? "another approver"}`));
     }
   }
@@ -175,9 +176,10 @@ export function decisionsView(w: ApprovalSlice, id: Id | undefined, personId: Id
 }
 
 function notYours(p: Promotion, group: QueueGroup | null, f: ApprovalFacts, w: Pick<World, "people">): string | null {
-  if (p.status === "pending_authority" && group === "mine") return null;
-  if (p.status === "pending_funds") return `${w.people.find((x) => x.role === "finance")?.name ?? "Commercial Finance"} decides the funds step first; it reaches you after that.`;
-  if (IN_PROGRESS.has(p.status)) return `${f.ownerName} is still building this plan (${STATUS_LABEL[p.status].toLowerCase()}); it reaches you after submission and the funds step.`;
-  if (p.status === "pending_authority") return `The authority matrix routes this to ${f.route.approverName ?? f.route.approverTitle ?? "another approver"} (${f.route.approverTitle ?? "authority"}): ${lower(f.route.why)}.`;
-  return `${STATUS_LABEL[p.status]}: there is no decision to make here.`;
+  const step = pendingStep(p);
+  if (step === "authority" && group === "mine") return null;
+  if (step === "funds") return `${w.people.find((x) => x.role === "finance")?.name ?? "Commercial Finance"} decides the funds step first; it reaches you after that.`;
+  if (inProgress(p)) return `${f.ownerName} is still building this plan (${statusLabelOf(p).toLowerCase()}); it reaches you after submission and the funds step.`;
+  if (step === "authority") return `The authority matrix routes this to ${f.route.approverName ?? f.route.approverTitle ?? "another approver"} (${f.route.approverTitle ?? "authority"}): ${lower(f.route.why)}.`;
+  return `${statusLabelOf(p)}: there is no decision to make here.`;
 }

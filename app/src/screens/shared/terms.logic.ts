@@ -1,7 +1,10 @@
 // Trade terms in the retail partner's format, English and Arabic (AI-CATALOGUE F5, Act 8). Code fills every slot of a
 // fixed bilingual template from the locked, approved plan: amounts, dates, stores and SKUs. The model's Arabic
 // translation (Phase 7) is a separate, flagged card, so no text here comes from a model.
-import type { Id, Mechanic, Promotion, PromotionLine, TradeTerms, World } from "@/domain/types";
+import type { ActivityStageCode, Id, Mechanic, Promotion, PromotionLine, TradeTerms, World } from "@/domain/types";
+
+/** Approved, the agreement to issue or the customer to accept (or on hold): where terms are generated (D62). */
+const TERMS_STAGES: readonly ActivityStageCode[] = ["ACT.APPROVED", "ACT.ACCEPT", "ACT.HOLD"];
 import { formatDate, formatDateAr, formatDateTime } from "@/lib/format";
 import { READINESS_WINDOW_DAYS } from "@/services/contracts";
 import { personName } from "./people";
@@ -249,8 +252,8 @@ export function termsStep(w: TermsSlice, promotionId: Id): TermsStep | null {
   const partnerName = partner?.name ?? p.partnerId;
   const contact = partner !== undefined ? personName(w.people, partner.contactId) : partnerName;
   if (terms === null) {
-    if (p.status === "approved" && p.stage === "publish") return { kind: "generate", note: `${p.name} is approved. Generate its terms in ${partnerName}'s format, English and Arabic, filled from the locked plan.` };
-    return { kind: "not_ready", note: "Terms are generated once the plan is approved and at publish." };
+    if (p.tradeActivity !== undefined && TERMS_STAGES.includes(p.tradeActivity.stageCode)) return { kind: "generate", note: `${p.name} is approved. Generate its terms in ${partnerName}'s format, English and Arabic, filled from the locked plan.` };
+    return { kind: "not_ready", note: "Terms are generated once the activity is approved and before execution." };
   }
   if (terms.status === "draft") return { kind: "send", note: `Generated ${formatDateTime(terms.generatedAt)}. Check the document, then send it to ${contact} at ${partnerName}.` };
   if (terms.status === "sent") return { kind: "awaiting", note: `Sent ${terms.sentAt !== null ? formatDateTime(terms.sentAt) : ""}: waiting on ${contact} at ${partnerName} to accept and commit the slots.` };

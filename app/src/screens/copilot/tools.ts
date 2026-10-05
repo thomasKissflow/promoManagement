@@ -2,8 +2,8 @@
 // figure here; the model only picks a tool and phrases what it returns (D12, D18: code computes, AI explains). Each
 // result carries its figures as display strings, a Rules summary (the answer when AI is off), an optional bar series
 // for the in-house charts, the records it came from and at most two safe actions. Pure: world and context in.
-import { envelopePosition, exceptionQueue, forecastPromotion, overClaimsByPartner, reviewablePromotionIds, upliftReview } from "@/domain/engines";
-import { AGENTS, AGENT_KEYS, PROMOTION_STAGES, type AgentKey, type Id, type RoleKey, type World } from "@/domain/types";
+import { envelopePosition, exceptionQueue, forecastPromotion, isTradeActivity, overClaimsByPartner, reviewablePromotionIds, upliftReview } from "@/domain/engines";
+import { AGENTS, AGENT_KEYS, type AgentKey, type Id, type RoleKey, type World } from "@/domain/types";
 import { pagePath, ROLES } from "@/app/roles";
 import { ROLE_PERSON } from "@/app/identity";
 import { formatAed, formatDate, formatPct, relativeTime } from "@/lib/format";
@@ -18,7 +18,7 @@ import { DISPUTE_STATUS_LABEL } from "../shared/labels";
 import { recordHref, type LinkedKind } from "../shared/links";
 import { mechanicReturns, returnsHeadline } from "../shared/returns.logic";
 import { slaClock } from "../shared/sla";
-import { STATUS_LABEL } from "../trade/calendar.logic";
+import { statusLabelOf } from "../trade/calendar.logic";
 
 export const COPILOT_KEYS = [
   "promotions", "promotionLines", "mechanics", "evidence", "sellOut", "erpInvoices", "claims", "claimLines", "policies", "settlements", "creditNotes", "disputes",
@@ -368,7 +368,8 @@ function promotionSummary(w: CopilotSlice, ctx: ToolContext, a: Args): ToolResul
   const p = found[0];
   const partner = w.retailPartners.find((x) => x.id === p.partnerId)?.name ?? p.partnerId;
   const principal = w.principals.find((x) => x.id === p.principalId)?.name ?? p.principalId;
-  const stage = p.stage === "closed" ? "Closed" : (PROMOTION_STAGES.find((s) => s.key === p.stage)?.label ?? p.stage);
+  // Where it stands on the spine: PG Stage Map's label for its stage code (D62).
+  const stage = isTradeActivity(p) ? (w.stageMap.find((r) => r.stageCode === p.tradeActivity.stageCode && r.status === "active")?.label ?? p.tradeActivity.stageCode) : "Retired";
   const mechanics = p.mechanicIds.map((id) => w.mechanics.find((m) => m.id === id)?.name ?? id);
   const reviewed = reviewablePromotionIds(w, ctx.asOf).includes(p.id);
   let outcome: Record<string, unknown> = { measured: "not yet: the promotion has not run and ended with a full sell-out series" };
@@ -400,8 +401,8 @@ function promotionSummary(w: CopilotSlice, ctx: ToolContext, a: Args): ToolResul
     args: { promotion: q },
     ok: true,
     title: p.name,
-    summary: [`${p.name} (${p.id}) with ${partner}: ${STATUS_LABEL[p.status].toLowerCase()}, ${stage.toLowerCase()} stage, ${formatAed(p.plannedSpend)} planned from ${formatDate(p.start)} to ${formatDate(p.end)}.`, line],
-    data: { id: p.id, name: p.name, retailer: partner, brandOwner: principal, status: STATUS_LABEL[p.status], stage, window: `${formatDate(p.start)} to ${formatDate(p.end)}`, plannedSpend: formatAed(p.plannedSpend), mechanics, stores: p.storeIds.length, ...outcome },
+    summary: [`${p.name} (${p.id}) with ${partner}: ${statusLabelOf(p).toLowerCase()}, at ${stage.toLowerCase()}, ${formatAed(p.plannedSpend)} planned from ${formatDate(p.start)} to ${formatDate(p.end)}.`, line],
+    data: { id: p.id, name: p.name, retailer: partner, brandOwner: principal, status: statusLabelOf(p), stage, window: `${formatDate(p.start)} to ${formatDate(p.end)}`, plannedSpend: formatAed(p.plannedSpend), mechanics, stores: p.storeIds.length, ...outcome },
     chart: null,
     sources: [src],
     actions: openAction(src, "promotion")

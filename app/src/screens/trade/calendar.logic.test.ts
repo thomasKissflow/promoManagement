@@ -69,10 +69,14 @@ describe("overlap warnings (rules)", () => {
   it("moves with the data: a new overlapping crisps plan at Palmgate raises a live cannibalisation warning", () => {
     const next: World = structuredClone(w);
     const template = next.promotions.find((p) => p.id === "PRM-2026-0153") as Promotion;
-    next.promotions.push({ ...template, id: "PRM-2026-0999", name: "Autumn Crisps Flyer", start: day("2026-10-20"), end: day("2026-11-10"), stage: "proposal", status: "draft" });
+    const copy = structuredClone(template);
+    if (copy.tradeActivity === undefined) throw new Error("not an activity");
+    copy.tradeActivity.stageCode = "ACT.REQ";
+    next.promotions.push({ ...copy, id: "PRM-2026-0999", name: "Autumn Crisps Flyer", start: day("2026-10-20"), end: day("2026-11-10"), stage: "proposal", status: "draft" });
     const found = overlapWarnings(next, NOW).find((x) => x.id === "cannibalisation:PRM-2026-0153:PRM-2026-0999");
     expect(found).toMatchObject({ days: 12, timing: "upcoming", categoryName: "Snacks" });
-    next.promotions[next.promotions.length - 1].status = "rejected";
+    const added = next.promotions[next.promotions.length - 1].tradeActivity;
+    if (added !== undefined) added.stageCode = "ACT.CANCELLED";
     expect(overlapWarnings(next, NOW).some((x) => x.promotionIds.includes("PRM-2026-0999"))).toBe(false);
   });
 });

@@ -1,7 +1,7 @@
 // Commercial Finance's Envelopes directory (EXPERIENCE §4.4 depth) and the envelope record it opens: every support
 // envelope with its position from the 2C envelope engine (as FundsControl does), its promotions and the requests
 // that created or top it up.
-import { envelopePosition, type EnvelopePosition } from "@/domain/engines";
+import { envelopePosition, isOnSpine, type EnvelopePosition } from "@/domain/engines";
 import type { EnvelopeRequest, EnvelopeRequestStatus, EnvelopeTone, Id, SupportEnvelope, World } from "@/domain/types";
 import { formatPct } from "@/lib/format";
 import { promotionStatusLabel } from "../shared/labels";
@@ -93,7 +93,7 @@ export function envelopeRecordView(w: EnvelopesSlice, id: Id): EnvelopeRecordVie
   if (e === undefined) return null;
   const row = envelopeRow(w, e);
   const partnerName = (pid: Id) => w.retailPartners.find((r) => r.id === pid)?.name ?? pid;
-  const onIt = w.promotions.filter((p) => p.envelopeId === e.id && p.status !== "rejected" && p.status !== "withdrawn");
+  const onIt = w.promotions.filter((p) => p.envelopeId === e.id && isOnSpine(p));
   const promotions: EnvelopePromotionRow[] = onIt
     .map((p) => ({ id: p.id, name: p.name, partnerName: partnerName(p.partnerId), status: promotionStatusLabel(p), spend: p.plannedSpend, committing: row.position.committingPromotionIds.includes(p.id) }))
     .sort((a, b) => Number(b.committing) - Number(a.committing) || b.spend - a.spend || a.id.localeCompare(b.id));

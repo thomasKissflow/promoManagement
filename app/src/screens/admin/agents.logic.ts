@@ -1,6 +1,6 @@
 // The Agent console (EXPERIENCE §4.9, ★ side trip): each agent's policy, its recent runs as stored records ("at the time
 // of the run"), success and override rates computed from those runs, and Undo only where the services will do it.
-import { thresholdsFromPolicy } from "@/domain/engines";
+import { planStanding, thresholdsFromPolicy } from "@/domain/engines";
 import { AGENT_KEYS, AGENTS, type AgentKey, type AgentMeta, type AgentPolicy, type AgentRun, type ClaimLine, type Policy, type RoleKey, type World } from "@/domain/types";
 import { formatAed, formatPct } from "@/lib/format";
 import { DAY_MS } from "@/lib/time";
@@ -170,7 +170,8 @@ export function undoState(run: AgentRun, w: Pick<World, "claims" | "claimLines" 
       return { offered: true, why: null };
     }
     case "discard_draft": {
-      const status = target.kind === "promotion" ? w.promotions.find((x) => x.id === target.id)?.status : target.kind === "claimPack" ? w.claimPacks.find((x) => x.id === target.id)?.status : undefined;
+      const promo = target.kind === "promotion" ? w.promotions.find((x) => x.id === target.id) : undefined;
+      const status = promo !== undefined ? planStanding(promo) : target.kind === "claimPack" ? w.claimPacks.find((x) => x.id === target.id)?.status : undefined;
       return status === "draft" ? { offered: true, why: null } : no("No longer a draft");
     }
     case "release_hold": {

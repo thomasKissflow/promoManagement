@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { envelopeWithPlan, executionStatus, predictBounce } from "@/domain/engines";
-import type { World } from "@/domain/types";
+import type { ActivityStageCode, Promotion, World } from "@/domain/types";
 import { memoryStore } from "@/lib/storage";
 import { DEMO_DESIGN_NOW } from "@/seed/constants";
 import { buildSeedWorld } from "@/seed/world";
@@ -8,6 +8,13 @@ import { createDemoServices } from "@/services/demo";
 import { inMarketNow, workspaceView } from "./workspace.logic";
 
 const NOW = DEMO_DESIGN_NOW;
+
+/** A copy of the activity at another stage code (the legacy pair is not read, D62). */
+const atStage = (p: Promotion, code: ActivityStageCode): Promotion => {
+  const c = structuredClone(p);
+  if (c.tradeActivity !== undefined) c.tradeActivity.stageCode = code;
+  return c;
+};
 
 describe("workspaceView · needs you", () => {
   const w = buildSeedWorld();
@@ -49,7 +56,8 @@ describe("workspaceView · needs you", () => {
     const next: World = structuredClone(w);
     const rh = next.promotions.find((p) => p.id === "PRM-2027-0007");
     if (rh === undefined) throw new Error("PRM-2027-0007 missing");
-    rh.status = "pending_funds";
+    if (rh.tradeActivity === undefined) throw new Error("not an activity");
+    rh.tradeActivity.stageCode = "ACT.FUNDS";
     expect(workspaceView(next, NOW).draft).toBeNull();
   });
 });
@@ -58,13 +66,14 @@ describe("workspaceView · pipeline, in market and windows", () => {
   const w = buildSeedWorld();
   const v = workspaceView(w, NOW);
 
-  it("counts the pipeline by lifecycle stage with the rejected plan left out", () => {
+  it("counts the pipeline by PG Stage Map spine stage (D62) with the cancelled activity left out", () => {
     expect(v.stages.map((s) => [s.key, s.count])).toEqual([
-      ["proposal", 2], ["budget", 1], ["build", 1], ["approve", 4], ["publish", 3], ["readiness", 1], ["execute", 3], ["claim", 1], ["settle", 3], ["review", 1], ["closed", 3]
+      ["request", 4], ["approval", 4], ["principal", 0], ["approved", 4], ["execution", 6], ["finance", 1], ["posting", 0], ["principal_acceptance", 0], ["review", 1], ["completed", 3]
     ]);
     expect(v.pipeline.map((r) => r.promotion.id)).not.toContain("PRM-2026-0168");
     expect(v.pipeline).toHaveLength(23);
-    expect(v.stages.find((s) => s.key === "approve")?.spend).toBe(1_180_000);
+    expect(v.pipeline.find((r) => r.promotion.id === "PRM-2026-0142")).toMatchObject({ stage: "execution", stageLabel: "Execution" });
+    expect(v.stages.find((s) => s.key === "approval")?.spend).toBe(1_180_000);
     expect(v.stats).toMatchObject({ openCount: 20, awaitingCount: 4, awaitingSpend: 1_180_000 });
   });
   it("shows live execution for the promotions in market, with the evidence gate over their display spend", () => {
@@ -82,7 +91,7 @@ describe("workspaceView · pipeline, in market and windows", () => {
   it("uses the window rule for in market: approved and today inside the window, its last day included", () => {
     const hair = w.promotions.find((p) => p.id === "PRM-2026-0149");
     if (hair === undefined) throw new Error("PRM-2026-0149 missing");
-    expect([inMarketNow(hair, "2026-09-29T23:59:00+04:00"), inMarketNow(hair, "2026-09-30T00:00:00+04:00"), inMarketNow({ ...hair, status: "draft" }, NOW)]).toEqual([true, false, false]);
+    expect([inMarketNow(hair, "2026-09-29T23:59:00+04:00"), inMarketNow(hair, "2026-09-30T00:00:00+04:00"), inMarketNow(atStage(hair, "ACT.REQ"), NOW), inMarketNow(atStage(hair, "ACT.DONE"), NOW)]).toEqual([true, false, false, false]);
   });
   it("looks ahead to the next seasonal windows with the promotions planned in each", () => {
     expect(v.windows.map((x) => [x.window.name, x.daysUntil, x.promotions.length])).toEqual([

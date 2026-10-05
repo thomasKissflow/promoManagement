@@ -1,7 +1,7 @@
 // Trade Marketing's promotions board (EXPERIENCE §4.3 extra): every promotion grouped by where it sits in the
 // pipeline. The column is derived from the promotion's status and, for an approved plan, its stage (domain/types
 // promotion.ts) — nothing is stored, so a card moves the moment a write changes the underlying record.
-import { isRetiredActivity } from "@/domain/engines/activity";
+import { activityGroup, isInPlanning, pendingStep, planStanding } from "@/domain/engines";
 import type { Promotion, World } from "@/domain/types";
 
 export const PROMOTIONS_BOARD_KEYS = ["promotions", "retailPartners"] as const;
@@ -21,20 +21,19 @@ export const BOARD_COLUMN_LABEL: Record<BoardColumnKey, string> = {
 };
 
 /**
- * Where a promotion sits on the board. Status decides the pipeline step; for an approved plan, the stage splits it
- * further (publish/readiness = scheduled, execute = in market, claim/settle/review = closed & reviewed alongside
- * anything actually closed, rejected or withdrawn — all off the active pipeline).
+ * Where a trade activity sits on the board, from its stage code (D62): being built or sent back, funds review, an
+ * approval level or the principal, scheduled (approved to readiness), in market (execution, proof overdue), and the
+ * rest (finance review on, completed, cancelled or retired) off the active pipeline.
  */
-export function boardColumnOf(p: Pick<Promotion, "status" | "stage">): BoardColumnKey {
-  if (p.status === "draft" || p.status === "sent_back") return "draft";
-  if (p.status === "pending_funds") return "funds";
-  if (p.status === "pending_authority") return "authority";
-  if (p.status === "approved") {
-    if (p.stage === "publish" || p.stage === "readiness") return "scheduled";
-    if (p.stage === "execute") return "in_market";
-    return "closed"; // claim, settle, review
-  }
-  return "closed"; // status closed, rejected or withdrawn
+export function boardColumnOf(p: Promotion): BoardColumnKey {
+  if (isInPlanning(p)) return "draft";
+  const step = pendingStep(p);
+  if (step === "funds") return "funds";
+  if (step === "authority") return "authority";
+  const group = activityGroup(p);
+  if (group === "scheduled") return "scheduled";
+  if (group === "in_market") return "in_market";
+  return "closed";
 }
 
 export interface BoardFlag {
@@ -58,9 +57,10 @@ export interface BoardColumn {
 
 function flagOf(p: Promotion): BoardFlag | null {
   if (p.hold) return { label: "Held", tone: "critical" };
-  if (p.status === "sent_back") return { label: "Sent back", tone: "attention" };
-  if (p.status === "rejected") return { label: "Rejected", tone: "critical" };
-  if (p.status === "withdrawn") return { label: isRetiredActivity(p) ? "Retired" : "Withdrawn", tone: "neutral" };
+  const standing = planStanding(p);
+  if (standing === "sent_back") return { label: "Sent back", tone: "attention" };
+  if (standing === "cancelled") return { label: "Cancelled", tone: "neutral" };
+  if (standing === "retired") return { label: "Retired", tone: "neutral" };
   return null;
 }
 

@@ -1,7 +1,7 @@
 // Suggested questions per role (Phase 10). Each names the tool and arguments that answer it, so the panel can answer
 // it straight from the tools, labelled Rules, when AI is off, has no key or fails. Record names come from the data
 // the role may see (the scoped world), never from a hard-coded id.
-import { exceptionQueue, reviewablePromotionIds } from "@/domain/engines";
+import { exceptionQueue, isInMarket, pendingStep, reviewablePromotionIds } from "@/domain/engines";
 import type { RoleKey } from "@/domain/types";
 import { runTool, scopeWorld, type CopilotSlice, type ToolContext, type ToolName, type ToolResult } from "./tools";
 
@@ -32,9 +32,9 @@ export function suggestionsFor(role: RoleKey, world: CopilotSlice, ctx: ToolCont
   // The latest reviewed promotion (Act 5), and the first plan waiting for a decision (Act 7).
   const reviewed = reviewablePromotionIds(w, ctx.asOf).map((id) => w.promotions.find((p) => p.id === id)).filter((p) => p !== undefined).sort((a, b) => b.end.localeCompare(a.end) || a.id.localeCompare(b.id))[0];
   const perform = reviewed === undefined ? [] : [s("review", `How did ${reviewed.name} perform?`, "promotion_summary", { promotion: reviewed.id })];
-  const waiting = w.promotions.find((p) => p.status === "pending_authority") ?? w.promotions.find((p) => p.status === "pending_funds");
+  const waiting = w.promotions.find((p) => pendingStep(p) === "authority") ?? w.promotions.find((p) => pendingStep(p) === "funds");
   const decide = waiting === undefined ? [] : [s("decision", `Summarise ${waiting.name}`, "promotion_summary", { promotion: waiting.id })];
-  const inMarket = w.promotions.find((p) => p.stage === "execute");
+  const inMarket = w.promotions.find(isInMarket);
   const market = inMarket === undefined ? [] : [s("in-market", `How is ${inMarket.name} going?`, "promotion_summary", { promotion: inMarket.id })];
   const owner = w.principals.find((p) => w.supportEnvelopes.some((e) => e.principalId === p.id));
   const ownerEnv = owner === undefined ? [] : [s("owner-envelopes", `How full are the ${owner.name} envelopes?`, "envelope_position", { brandOwner: owner.name })];

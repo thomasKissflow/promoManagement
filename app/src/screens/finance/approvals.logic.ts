@@ -3,10 +3,10 @@
 // proposal and where it goes next. Approving calls promotions.approveFunds with `next` from the authority engine.
 import type { Id, World } from "@/domain/types";
 import { formatAed } from "@/lib/format";
-import { isTradeActivity } from "@/domain/engines";
+import { isTradeActivity, pendingStep, planStanding } from "@/domain/engines";
 import { actingAs, activityRoute, type ActingAs, type ActivityRouteView } from "../shared/activity.logic";
 import { approvalFacts, DECISION_LABEL, envelopeImpact, meanDays, riskView, type ApprovalFacts, type ApprovalSlice } from "../shared/approval.logic";
-import { STATUS_LABEL } from "../trade/calendar.logic";
+import { statusLabelOf } from "../trade/calendar.logic";
 
 export interface FundsQueueItem {
   id: Id;
@@ -74,7 +74,7 @@ export function fundsActivity(w: ApprovalSlice, id: Id, personId: Id, asOf: stri
 
 export function fundsQueue(w: ApprovalSlice): FundsQueueItem[] {
   return w.promotions
-    .filter((p) => p.status === "pending_funds")
+    .filter((p) => pendingStep(p) === "funds")
     .sort((a, b) => b.plannedSpend - a.plannedSpend || a.id.localeCompare(b.id))
     .map((p) => {
       const env = envelopeImpact(w, p);
@@ -97,7 +97,7 @@ export function fundsQueue(w: ApprovalSlice): FundsQueueItem[] {
 
 export function recentFundsDecisions(w: Pick<World, "promotions">, personId: Id, limit = 5): FundsDecision[] {
   return w.promotions
-    .flatMap((p) => p.approvals.filter((a) => a.step === "funds" && a.byId === personId).map((a) => ({ id: p.id, name: p.name, decision: DECISION_LABEL[a.decision], at: a.at, note: a.note, status: STATUS_LABEL[p.status] })))
+    .flatMap((p) => p.approvals.filter((a) => a.step === "funds" && a.byId === personId).map((a) => ({ id: p.id, name: p.name, decision: DECISION_LABEL[a.decision], at: a.at, note: a.note, status: statusLabelOf(p) })))
     .sort((a, b) => b.at.localeCompare(a.at) || a.id.localeCompare(b.id))
     .slice(0, limit);
 }
@@ -138,7 +138,7 @@ export function approvalsView(w: ApprovalSlice, id: Id | undefined, personId: Id
       highestPct: top === undefined ? null : { pct: top.envelopePct, envelope: top.envelopeShort },
       avgDays: avg.days,
       decided: avg.count,
-      sentBack: w.promotions.filter((p) => p.status === "sent_back").length
+      sentBack: w.promotions.filter((p) => planStanding(p) === "sent_back").length
     }
   };
 }

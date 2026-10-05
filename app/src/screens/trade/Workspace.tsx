@@ -401,12 +401,12 @@ function AgentsForYou({ v }: { v: WorkspaceView }) {
 function Pipeline({ v }: { v: WorkspaceView }) {
   const navigate = useNavigate();
   const [stage, setStage] = useState<StageCount["key"] | null>(null);
-  const rows = stage === null ? v.pipeline.filter((r) => r.promotion.stage !== "closed") : v.pipeline.filter((r) => r.promotion.stage === stage);
+  const rows = stage === null ? v.pipeline.filter((r) => r.stage !== "completed") : v.pipeline.filter((r) => r.stage === stage);
   const selected = v.stages.find((s) => s.key === stage);
   const maxSpend = Math.max(1, ...v.stages.map((s) => s.spend));
   return (
     <div className="space-y-4">
-      <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6 xl:grid-cols-11" aria-label="Promotions by lifecycle stage">
+      <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5 xl:grid-cols-10" aria-label="Activities by spine stage">
         {v.stages.map((s) => (
           <li key={s.key}>
             <button
@@ -423,7 +423,7 @@ function Pipeline({ v }: { v: WorkspaceView }) {
               <span className="text-lg font-semibold tabular-nums">{s.count}</span>
               <span className="text-xs text-muted tabular-nums">{formatAed(s.spend, { compact: true })}</span>
               <span aria-hidden className="mt-1.5 block h-1 w-full rounded-full bg-surface">
-                <span className={cn("block h-full rounded-full", s.key === "closed" ? "bg-chart-5" : "bg-primary")} style={{ width: `${(s.spend / maxSpend) * 100}%` }} />
+                <span className={cn("block h-full rounded-full", s.key === "completed" ? "bg-chart-5" : "bg-primary")} style={{ width: `${(s.spend / maxSpend) * 100}%` }} />
               </span>
             </button>
           </li>
@@ -431,7 +431,7 @@ function Pipeline({ v }: { v: WorkspaceView }) {
       </ul>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted" aria-live="polite">
-          {selected === undefined ? `${rows.length} open promotions, proposal to review. Rejected plans are not in the pipeline.` : `${rows.length} at ${selected.label.toLowerCase()} · ${formatAed(selected.spend)} planned`}
+          {selected === undefined ? `${rows.length} open activities, request to review. Cancelled activities are not in the pipeline.` : `${rows.length} at ${selected.label.toLowerCase()} · ${formatAed(selected.spend)} planned`}
         </p>
         {stage !== null && (
           <Button size="sm" variant="ghost" onClick={() => setStage(null)}>

@@ -1,6 +1,7 @@
 // Start a new promotion from a past one (how planners usually begin: last year's Ramadan, re-dated). The copy keeps
 // the retailer, stores, lines and targets, moves the window to the new start with the same length, and is funded by
 // an approved envelope that covers the brand and the new window, found by code. Nothing is submitted: it opens as a draft.
+import { isInPlanning } from "@/domain/engines";
 import type { Id, World } from "@/domain/types";
 import { DAY_MS, dubaiDayStart, shiftIso } from "@/lib/time";
 import type { DraftInput } from "@/services/contracts";
@@ -21,7 +22,7 @@ export function copyOptions(w: CopySlice): CopyOption[] {
   const partner = new Map(w.retailPartners.map((r) => [r.id, r.name]));
   const withLines = new Set(w.promotionLines.map((l) => l.promotionId));
   return w.promotions
-    .filter((p) => p.status !== "draft" && p.status !== "sent_back" && withLines.has(p.id))
+    .filter((p) => !isInPlanning(p) && withLines.has(p.id))
     .sort((a, b) => b.start.localeCompare(a.start) || a.id.localeCompare(b.id))
     .map((p) => ({ id: p.id, label: `${p.name} · ${partner.get(p.partnerId) ?? p.partnerId} · ${p.id}`, days: days(p.start, p.end) }));
 }
