@@ -1,5 +1,5 @@
 // The four pilot metrics on the Executive cockpit (BRD §11), computed from records only.
-import type { AgentPolicy, Id, Promotion, World } from "@/domain/types";
+import type { AgentPolicy, Claim, Id, Promotion, World } from "@/domain/types";
 import { addDays } from "@/lib/time";
 import { defaultAgentPolicy } from "./agents/policy";
 import { settleOrEscalate } from "./agents/settler";
@@ -111,6 +111,27 @@ export function claimCycle(w: Pick<World, "claims" | "claimLines" | "settlements
   return out;
 }
 
+/** D65: cockpit metrics count live deductions from matching on; a deduction still at intake is not in them yet. */
+export const inCockpitScope = (c: Pick<Claim, "status" | "deduction">): boolean => c.status !== "void" && c.deduction?.stageCode !== "DED.INTAKE";
+
+/**
+ * The claim cycle on the new spine (T3.2-09): from receipt to the last line decision of record (Decided_At: the Settler's
+ * clearing or the analyst's decision, else the dispute's raise time), over deductions in cockpit scope whose every line is
+ * decided. The seed's decision times are the legacy settlement and dispute times, so it reads what claimCycle reads.
+ */
+export function claimCycleFromDecisions(w: Pick<World, "claims" | "claimLines">): ClaimCycle {
+  const out: ClaimCycle = { averageDays: null, claims: [], openClaimIds: [] };
+  for (const c of w.claims.filter(inCockpitScope)) {
+    const lines = w.claimLines.filter((l) => l.claimId === c.id);
+    const times = lines.map((l) => l.match?.decidedAt ?? null);
+    const last = times.every((t): t is string => t !== null) ? [...times].sort().at(-1) : undefined;
+    if (lines.length === 0 || last === undefined) out.openClaimIds.push(c.id);
+    else out.claims.push({ claimId: c.id, days: round(daysBetween(c.receivedAt, last), 2) });
+  }
+  out.averageDays = out.claims.length === 0 ? null : round(sum(out.claims.map((x) => x.days)) / out.claims.length, 1);
+  return out;
+}
+
 export interface EvidenceCoverage {
   /** Claimed value backed by proof ÷ claimed value, over live claims. */
   share: number;
@@ -118,6 +139,9 @@ export interface EvidenceCoverage {
   proven: number;
   held: number;
 }
+
+/** Evidence coverage over the deductions in cockpit scope (D65: a deduction at intake does not count yet). */
+export const evidenceCoverageInScope = (w: MatchWorld): EvidenceCoverage => evidenceCoverage({ ...w, claims: w.claims.filter(inCockpitScope) });
 
 /** "% of spend with evidence": how much of what retail partners claimed is backed by the proof its mechanic needs. */
 export function evidenceCoverage(w: MatchWorld): EvidenceCoverage {

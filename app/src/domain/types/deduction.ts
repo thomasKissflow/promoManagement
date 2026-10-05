@@ -93,8 +93,11 @@ export const DEDUCTION_LABELS = {
  */
 export const DEDUCTION_LIST_VALUES = {
   channel: { statement: "Statement deduction", portal_claim: "Portal claim", email: "Email", manual: "Manual", whatsapp: "WhatsApp" } satisfies Record<DeductionChannel, string>,
-  /** PG Claim Document Intake_Channel (append-only: "Statement" and "Portal claim" added in Phase 3). */
-  documentChannel: { statement: "Statement", portal_claim: "Portal claim", email: "Email", manual: "Manual", whatsapp: "WhatsApp" } satisfies Record<DeductionChannel, string>,
+  /**
+   * PG Claim Document Intake_Channel (PG Intake Channel, append-only: "Statement" and "Portal claim" added in Phase 3). Its
+   * live values for the simulated channels stay "Email (simulated)" and "WhatsApp (simulated)" (D72).
+   */
+  documentChannel: { statement: "Statement", portal_claim: "Portal claim", email: "Email (simulated)", manual: "Manual", whatsapp: "WhatsApp (simulated)" } satisfies Record<DeductionChannel, string>,
   classification: DEDUCTION_LABELS.classification,
   closeOutcome: DEDUCTION_LABELS.closeOutcome,
   matchStatus: DEDUCTION_LABELS.matchStatus
