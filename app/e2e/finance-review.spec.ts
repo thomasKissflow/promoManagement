@@ -4,7 +4,7 @@
 // corrects master data and returns the co-funding, level 2 of record re-approves (marked), the join returns it to
 // finance review.
 import { expect, test } from "@playwright/test";
-import { atDesignInstant, trackErrors } from "./helpers";
+import { atDesignInstant, expectFits, trackErrors } from "./helpers";
 
 test.beforeEach(async ({ page }) => atDesignInstant(page));
 
@@ -49,6 +49,12 @@ test("0145 at finance review: match evidence, the Settler outside its limits, SQ
   const rework = page.getByRole("region", { name: "In the finance rework" });
   await expect(rework.getByText("Master data correction")).toBeVisible();
   await expect(rework.getByText("Returned by finance")).toBeVisible();
+  // The desk with the open arms, and the initiator's record with both arms, fit a phone.
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await expectFits(page)).toEqual({ overflowing: [], mainOverflows: false });
+  await page.goto("/?as=trade#/trade/execution/PRM-2026-0145");
+  await expect(page.getByRole("region", { name: "Returned by finance", exact: true })).toBeVisible();
+  expect(await expectFits(page)).toEqual({ overflowing: [], mainOverflows: false });
   expect(errors).toEqual([]);
 });
 
@@ -85,6 +91,11 @@ test("the arms run in parallel: master data corrected after the Worker's re-chec
   await expect(re).toContainText("60% → 50%");
   await re.getByRole("button", { name: "Re-approve level 2" }).click();
   await expect(page.getByRole("region", { name: "Decision recorded" })).toContainText("Level 2 re-approved");
+
+  // The re-approval decision fits a phone.
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await expectFits(page)).toEqual({ overflowing: [], mainOverflows: false });
+  await page.setViewportSize({ width: 1440, height: 900 });
 
   // The join takes it back to finance review, with the co-funding change shown.
   await page.goto("/?as=claims#/claims/finance-review/PRM-2026-0145");

@@ -16,7 +16,7 @@ import { proofDisputes, PROOF_DISPUTE_KEYS, type ProofDisputeItem } from "./proo
 import { SavedNote } from "./SavedNote";
 import { useWrite } from "./useWrite";
 
-function DisputeCard({ d }: { d: ProofDisputeItem }) {
+function DisputeCard({ d, onSettled }: { d: ProofDisputeItem; onSettled: (text: string) => void }) {
   const [response, setResponse] = useState("");
   const [done, setDone] = useState<string | null>(null);
   const write = useWrite((s, i: { by: string; response: string }) => s.tradeActivities.disputeRespond(d.activity.id, { byPersonId: i.by, response: i.response }));
@@ -56,7 +56,14 @@ function DisputeCard({ d }: { d: ProofDisputeItem }) {
               onClick={() => {
                 const by = d.acting?.personId;
                 if (by === undefined) return;
-                void write.run({ by, response }).then(() => setDone(`Dispute settled: ${d.next.replace(/^Then /, "now ").replace(/\.$/, "")}.`)).catch(() => undefined);
+                void write
+                  .run({ by, response })
+                  .then(() => {
+                    const t = `Dispute settled on ${d.activity.name}: ${d.next.replace(/^Then /, "now ").replace(/\.$/, "")}.`;
+                    setDone(t);
+                    onSettled(t);
+                  })
+                  .catch(() => undefined);
               }}
             >
               Settle the dispute
@@ -70,22 +77,37 @@ function DisputeCard({ d }: { d: ProofDisputeItem }) {
 }
 
 /** The disputes waiting at the given review steps, each with its response form. */
-export function ProofDisputeList({ stages, personId, empty, activityId }: { stages: readonly ActivityStageCode[]; personId: string; empty: string; activityId?: string }) {
+export function ProofDisputeList({ stages, personId, empty, activityId, onSettled }: { stages: readonly ActivityStageCode[]; personId: string; empty: string; activityId?: string; onSettled?: (text: string) => void }) {
+  const [notice, setNotice] = useState<string | null>(null);
   const slice = useWorldSlice(PROOF_DISPUTE_KEYS);
   const items = useMemo(() => (slice.data === undefined ? undefined : proofDisputes(slice.data, stages, personId).filter((d) => activityId === undefined || d.activity.id === activityId)), [slice.data, stages, personId, activityId]);
   return (
     <Loaded slice={{ ...slice, data: items }} label="Principal disputes" skeleton={<Skeleton className="h-24 w-full" />}>
-      {(xs) =>
-        xs.length === 0 ? (
-          <p className="text-sm text-muted">{empty}</p>
-        ) : (
-          <ul className="-mx-4 -my-4 divide-y divide-border">
-            {xs.map((d) => (
-              <DisputeCard key={d.activity.id} d={d} />
-            ))}
-          </ul>
-        )
-      }
+      {(xs) => (
+        <div className="space-y-3">
+          {notice !== null && (
+            <p role="status" className="text-sm text-proof">
+              {notice}
+            </p>
+          )}
+          {xs.length === 0 ? (
+            <p className="text-sm text-muted">{empty}</p>
+          ) : (
+            <ul className="-mx-4 -mb-4 divide-y divide-border border-t border-border">
+              {xs.map((d) => (
+                <DisputeCard
+                  key={d.activity.id}
+                  d={d}
+                  onSettled={(t) => {
+                    setNotice(t);
+                    onSettled?.(t);
+                  }}
+                />
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
     </Loaded>
   );
 }

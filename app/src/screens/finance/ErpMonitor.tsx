@@ -159,7 +159,10 @@ export default function ErpMonitor() {
             </section>
           )}
           <div className="grid items-start gap-6 xl:grid-cols-12">
-            <Panel title="Awaiting ERP references" className="xl:col-span-4" bodyClassName="p-0" actions={<AgentChip name={AGENTS.straight_through_settler.name} kind="rules" />}>
+            <Panel title="Awaiting ERP references" className="xl:col-span-4" bodyClassName="p-0">
+              <p className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2 text-xs text-muted">
+                <AgentChip name={AGENTS.straight_through_settler.name} kind="rules" /> its watch completes ERP posting when the references return
+              </p>
               {v.awaiting.length === 0 ? (
                 <div className="p-4">
                   <EmptyState icon={<Plug />} title="Nothing waits on the ERP" body="An approved posting waits here until its simulated references return." />

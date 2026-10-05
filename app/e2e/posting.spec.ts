@@ -4,7 +4,7 @@
 // Chill's Act 2–4 on the new spine parks Round 2 at 421,400 with the four documents (N11), posts to the Simulated ERP,
 // the Settler's watch completes ERP, Halden accepts the proof and the review closes.
 import { expect, test, type Page } from "@playwright/test";
-import { atDesignInstant, trackErrors } from "./helpers";
+import { atDesignInstant, expectFits, trackErrors } from "./helpers";
 import { raiseAct2Disputes, replyAsRetailer } from "./story";
 
 test.beforeEach(async ({ page }) => atDesignInstant(page));
@@ -140,5 +140,69 @@ test("Summer Chill on the new spine: 468,200 claimed, the link (M1), Insufficien
   const review = page.getByRole("region", { name: "Review on the activity spine" });
   await review.getByRole("button", { name: "Close review" }).click();
   await expect(review).toContainText("Review closed: the activity is completed");
+  expect(errors).toEqual([]);
+});
+
+test("the money records fit at 390px: finance review, posting approval, the ERP monitor, execution and proof", async ({ page }) => {
+  test.setTimeout(60_000);
+  const errors = trackErrors(page);
+  await settle0144(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ["/?as=claims#/claims/finance-review/PRM-2026-0144", "/?as=finance#/finance/posting/PRM-2026-0144", "/?as=finance#/finance/erp", "/?as=trade#/trade/execution/PRM-2026-0149", "/?as=trade#/trade/execution/PRM-2026-0142"]) {
+    await page.goto(path);
+    await expect(page.locator("main h2").first()).toBeVisible();
+    await expect(page.locator('[role="status"][aria-label^="Loading"]')).toHaveCount(0);
+    expect({ path, ...(await expectFits(page)) }).toEqual({ path, overflowing: [], mainOverflows: false });
+  }
+  expect(errors).toEqual([]);
+});
+
+test("after posting, Halden disputes 0147's proof on pricing: routed to the initiator, answered from Execution and proof, then accepted (D59)", async ({ page }) => {
+  test.setTimeout(90_000);
+  const errors = trackErrors(page);
+  await page.goto("/?as=claims#/claims/finance-review");
+  await page.getByRole("button", { name: "Link DF-CLM-0612 to PRM-2026-0147" }).click();
+  await expect(page.getByRole("region", { name: "Link recorded" })).toContainText("DF-CLM-0612 → PRM-2026-0147");
+  await page.getByRole("button", { name: "Link DF-CLM-0615 to PRM-2026-0147" }).click();
+  await expect(page.getByRole("region", { name: "Link recorded" })).toContainText("DF-CLM-0615 → PRM-2026-0147");
+  await page.goto("/?as=claims#/claims/finance-review/PRM-2026-0147");
+  const fr = page.getByRole("region", { name: "Finance review: Chill Back to School" });
+  await fr.getByRole("button", { name: "Record the finance decision" }).click();
+  await expect(fr.getByRole("region", { name: "Decision recorded" })).toContainText("Send to posting · now at Posting approval");
+  await page.goto("/?as=finance#/finance/posting/PRM-2026-0147");
+  const post = page.getByRole("region", { name: "Posting approval: Chill Back to School" });
+  await post.getByRole("button", { name: /^Approve posting/ }).click();
+  await expect(post.getByRole("region", { name: "Decision recorded" })).toBeVisible();
+  await page.goto("/?as=finance#/finance/erp");
+  await page.getByRole("listitem", { name: "Awaiting ERP references: Chill Back to School" }).getByRole("button", { name: "Complete ERP posting" }).click();
+  await expect(page.getByRole("region", { name: "ERP update" })).toBeVisible();
+
+  // Halden disputes on pricing: the route is shown before it is sent.
+  await page.goto("/?as=principal#/principal/proof/PRM-2026-0147");
+  const proof = page.getByRole("region", { name: "Proof acceptance: Chill Back to School" });
+  await proof.getByRole("radio", { name: "Dispute it" }).check();
+  await proof.getByLabel("Reason").selectOption({ label: "Pricing Issue" });
+  await expect(proof.getByText(/^Reviewed by the initiator \(Omar Haddad\), then back to you\./)).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await expectFits(page)).toEqual({ overflowing: [], mainOverflows: false });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await proof.getByLabel("What is disputed (the reviewer reads it)").fill("The Orange 1.5L rate is above the agreement.");
+  await proof.getByRole("button", { name: "Send the dispute" }).click();
+  await expect(proof.getByRole("region", { name: "Decision recorded" })).toContainText("Disputed · now at Principal dispute: initiator review");
+
+  // The initiator answers from Execution and proof (Omar holds it; the demo collapse is said, D30).
+  await page.goto("/?as=trade#/trade/execution/PRM-2026-0147");
+  const card = page.getByRole("listitem", { name: "Principal dispute: Chill Back to School" });
+  await expect(card).toContainText("Pricing Issue");
+  await expect(card).toContainText("The Orange 1.5L rate is above the agreement.");
+  await card.getByLabel("Response (the principal decides again on it)").fill("The rate is the agreed one: clause 3 of the agreement.");
+  await card.getByRole("button", { name: "Settle the dispute" }).click();
+  await expect(page.getByRole("region", { name: "Saved" })).toContainText("Dispute settled on Chill Back to School: now back to the principal, who accepts or disputes again.");
+
+  // Back with Halden, the response shown; it accepts.
+  await page.goto("/?as=principal#/principal/proof/PRM-2026-0147");
+  await expect(proof).toContainText("Response to your dispute: The rate is the agreed one: clause 3 of the agreement.");
+  await proof.getByRole("button", { name: "Accept the proof" }).click();
+  await expect(proof.getByRole("region", { name: "Decision recorded" })).toContainText("Accepted · now at Review");
   expect(errors).toEqual([]);
 });

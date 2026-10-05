@@ -123,8 +123,19 @@ function ArmPanel({ a, v, edits, w, onDone }: { a: ArmTask; v: ProofRecordView; 
   const pct = cofunding.trim() === "" ? null : Number(cofunding);
   const pctOk = pct === null || (Number.isFinite(pct) && pct >= 0 && pct <= 100);
   return (
-    <Panel title={a.label} actions={a.code !== "ACT.FIN_RET" ? <AgentChip name={AGENTS.exception_worker.name} kind="rules" /> : <RulesChip label="Re-approval of record" />}>
+    <Panel title={a.label}>
       <div className="space-y-3 text-sm">
+        <p className="flex flex-wrap items-center gap-2 text-xs text-muted">
+          {a.code !== "ACT.FIN_RET" ? (
+            <>
+              <AgentChip name={AGENTS.exception_worker.name} kind="rules" /> re-checks before the arm returns
+            </>
+          ) : (
+            <>
+              <RulesChip label="Re-approval of record" /> the levels of record re-approve the change
+            </>
+          )}
+        </p>
         {v.financeDecision !== null && (
           <p className="text-muted">
             Finance review decided {v.financeDecision}
@@ -294,7 +305,7 @@ function Body({ v, w }: { v: ProofRecordView; w: ProofRecordSlice }) {
       ))}
       {p.tradeActivity.stageCode === "ACT.P_DISPUTE_INIT" && (
         <Panel title="The principal's dispute, routed to you">
-          <ProofDisputeList stages={INIT} personId={ME} activityId={p.id} empty="No dispute waits on you here." />
+          <ProofDisputeList stages={INIT} personId={ME} activityId={p.id} empty="No dispute waits on you here." onSettled={setDone} />
         </Panel>
       )}
     </div>
