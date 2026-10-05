@@ -12,7 +12,7 @@ import { execFileSync } from "node:child_process";
 import * as T21 from "./rebase-t21-ir.mjs";
 import * as T31 from "./rebase-t31-ir.mjs";
 import { applyExt } from "./workflow-ext.mjs";
-import { mergeAppend, allowedChanges, irGates } from "./apply-rebase-t35.mjs";
+import { mergeAppend, allowedChanges, irGates, repairText } from "./apply-rebase-t35.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..", "..");
@@ -145,11 +145,21 @@ test("the T3.5 runner's offline plan passes (IR gates, base = apply-state, untou
   assert.match(out, /PG Trade Activity: additive 0 problem\(s\), T3\.1-02 audit 0, T2\.1 graph checks 0; permission additions 0/);
   assert.match(out, /PG Deduction graph: 6 steps \(4 user tasks\).*checks: 0 problem\(s\)/);
   assert.match(out, /PG Claim replace plan .*\(Validation, Write-off Approval, Settlement, Closed\); kept ids Intake → Intake;.*0 problem\(s\)/);
-  assert.match(out, /subset build = full build: yes/);
+  assert.match(out, /subset build = full build \(both repaired\): yes; the engine would create PG_Posting_Line_A00\.Description corrupted \(repaired on the live draft in step 4\)/);
   assert.match(out, /offline plan OK/);
   assert.throws(() => execFileSync("node", [join(HERE, "apply-rebase-t35.mjs"), "--offline", "--apply"], { cwd: ROOT, encoding: "utf8", stdio: "pipe" }), (e) => e.status === 2 && /cannot be combined with --apply/.test(String(e.stderr)));
 });
 
 test("PHASE3-FLOWS.md is the current rendering of the IR", () => {
   assert.equal(readFileSync(T31.DOC, "utf8"), T31.renderDoc(spec()) + "\n");
+});
+
+test("repairText on an engine-created draft (fix-1, safety-1): a bare-word role id remapped into a description is put back from the raw build, keyed by the server ids", () => {
+  const draft = { SrvModel01: { Kind: "Model", Name: "PG Posting Line", Description: "One document of a round: customer credit note, RoFake000001 debit note or fund draw" }, Posting_Set: { Kind: "Field", Name: "Posting set" } };
+  const raw = { PG_Posting_Line_A00: { Kind: "Model", Name: "PG Posting Line", Description: "One document of a round: customer credit note, principal debit note or fund draw" }, Posting_Set: { Kind: "Field", Name: "Posting set" } };
+  const genToServer = { PG_Posting_Line_A00: "SrvModel01", principal: "RoFake000001" };
+  const rawByServer = Object.fromEntries(Object.entries(raw).map(([k, v]) => [genToServer[k] || k, v]));
+  assert.deepEqual(repairText(draft, rawByServer, ["RoFake000001"]), ["SrvModel01.Description"]);
+  assert.match(draft.SrvModel01.Description, /principal debit note/);
+  assert.deepEqual(repairText(draft, rawByServer, ["RoFake000001"]), []);
 });

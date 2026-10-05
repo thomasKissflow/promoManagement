@@ -19,13 +19,14 @@
 //      to apply-state.json for every touched flow — PG Claim through 8ded71d^ + the D22 permission-level patch, as T2.1
 //      proved for PG Promotion); PG Trade Activity additive check + the T3.1-02 audit + the T2.1 graph checks; the
 //      deduction graph checks; append-only merges (mergeAppend) for the dataforms and the board; the replace plan
-//      (planReplace) for PG Claim; the new form's subset build equals the full build; text repaired after the gen-id
-//      remap (repairText)
+//      (planReplace) for PG Claim; the new form's subset build equals the full build, both repaired, with what the
+//      engine would create corrupted listed; text repaired after the gen-id remap (repairText)
 //   1. lists: the 8 new PG lists created and written, the 2 appends; each read back (live items must stay a subset)
 //   2. PG Claim Line, PG Settlement (display name PG Posting Set, Claim optional): append-only merge of the LIVE draft,
 //      backup, PUT, publish, read back
 //   3. PG Dispute (board): append-only merge of the live case draft, backup, PUT, publish, read back
-//   4. PG Posting Line: created through the engine (apply-ir.mjs guard: no role PUT, list items already written), read back
+//   4. PG Posting Line: created through the engine (apply-ir.mjs guard: no role PUT, list items already written); text
+//      the engine's remap corrupted repaired on the live draft (backup, PUT, publish), read back
 //   5. PG Claim → PG Deduction: retire gate (no legacy claim in progress unless the graph is already replaced; Reject not
 //      hidden on any legacy step), replace plan on the REAL live draft (0 problems), backup, PUT, fixStepPerms, explicit
 //      publish, PublishedAt after the run start, read back (the 6 DED steps and no legacy step, every field, permission
@@ -271,11 +272,16 @@ export function offlinePlan({ base, next, idMap, manifest }) {
   const rp = planReplace(baseOf(CLAIM_ID), claimNext, { allowedFieldChanges: T31.BLOB_FIELD_CHANGES[CLAIM] });
   out.processPlan = { removed: rp.removed, removedActivities: rp.removedActivities, replacedActivities: rp.replacedActivities, added: rp.added, changedFields: rp.changedFields, foreign: rp.foreign.length, bytes: rp.bytes, baseBytes: rp.liveBytes, problems: rp.problems };
   out.problems.push(...rp.problems.map((p) => `process plan: ${p}`));
-  // the new dataform: the subset build (what the engine will create) equals the full build
+  // the new dataform: the subset build (what the engine will create) equals the full build, both REPAIRED. The engine's
+  // reuse path remaps every gen id with a plain text replace (bare-word role ids included), and repairText never runs
+  // inside it: what it would create corrupted is listed (repairAfterEngine) and step 4 repairs it on the live draft.
   const sub = subsetIR(next, genToServer);
   const sa = subsetBuild(sub).find((a) => a.id === POSTING_LINE_ID);
-  out.newFlow = { id: POSTING_LINE_ID, fields: T31.POSTING_LINE_FORM.fields.length, lists: sub.lists.map((l) => l.name), subsetEqualsFull: !!sa && blobHash(remap(sa.blob, genToServer)) === blobHash(nextOf(POSTING_LINE_ID)) };
-  if (!out.newFlow.subsetEqualsFull) out.problems.push(`${POSTING_LINE_ID}: the subset build differs from the full build`);
+  const subBlob = sa ? remap(sa.blob, genToServer) : null;
+  const engineCorrupts = subBlob ? repairText(subBlob, rawOf(POSTING_LINE_ID), wordIds) : [];
+  const fullRepaired = repaired(POSTING_LINE_ID);
+  out.newFlow = { id: POSTING_LINE_ID, fields: T31.POSTING_LINE_FORM.fields.length, lists: sub.lists.map((l) => l.name), subsetEqualsFull: !!subBlob && blobHash(subBlob) === blobHash(fullRepaired), repairAfterEngine: engineCorrupts, repairedInFull: out.repairs[POSTING_LINE_ID] };
+  if (!out.newFlow.subsetEqualsFull) out.problems.push(`${POSTING_LINE_ID}: the subset build differs from the full build (after repair)`);
   // grants planned
   out.grants = [...T31.GRANT_CHANGES.map((g) => ({ ...g, op: "raise" })), ...T31.GRANT_ADDS.map((g) => ({ ...g, op: "add" }))].map((g) => {
     const form = next.forms.find((f) => f.name === g.model);
@@ -434,7 +440,28 @@ async function online(plan, next, report) {
     }
     if (exists || APPLY) {
       const id = genToServer[POSTING_LINE_ID] || POSTING_LINE_ID;
-      const d = (await get(`/metadata/2/{acc}/form/${id}/draft`)).body || {};
+      const draftPath = `/metadata/2/{acc}/form/${id}/draft`;
+      let d = (await get(draftPath)).body || {};
+      // Text the engine's gen-id remap corrupted (a bare-word role id inside a Name / Description): repaired from the raw
+      // build, keyed by the server ids the draft carries; backed up, PUT, published and read back (fix-1, safety-1).
+      const rawByServer = Object.fromEntries(Object.entries(plan.rawOf(POSTING_LINE_ID)).map(([k, v]) => [genToServer[k] || k, v]));
+      const original = JSON.parse(J(d));
+      const fixed = repairText(d, rawByServer, wordIdsOf(genToServer));
+      row.repaired = fixed;
+      if (fixed.length && !APPLY) say(`${POSTING_LINE_ID}: would repair ${fixed.join(", ")} (gen-id remap) and publish`);
+      if (fixed.length && APPLY) {
+        backup(id, original);
+        const put = await kf.call("PUT", draftPath, d, { retries: 0 });
+        row.repairPut = put.status;
+        if (put.status >= 300) throw new Error(`${id}: repair PUT ${J(errOf(put))}`);
+        const pub = await kf.call("POST", `/metadata/2/{acc}/form/${id}/publish`, {}, { retries: 0 });
+        row.repairPublish = pub.status;
+        if (pub.status >= 300) throw new Error(`${id}: publish after repair ${J(errOf(pub))}`);
+        d = (await get(draftPath)).body || {};
+        const left = repairText(JSON.parse(J(d)), rawByServer, wordIdsOf(genToServer));
+        if (left.length) throw new Error(`${id}: read-back still corrupted at ${left.join(", ")}`);
+        say(`${POSTING_LINE_ID}: repaired ${fixed.join(", ")}, published, read back clean`);
+      }
       const want = T31.POSTING_LINE_FORM.fields.map((f) => f.id);
       row.readBack = { id, missing: want.filter((f) => !(f in d)) };
       if (APPLY && row.readBack.missing.length) throw new Error(`${id}: read-back missing ${row.readBack.missing.join(", ")}`);
@@ -575,7 +602,7 @@ async function main() {
     say(`text repaired after remap: ${Object.entries(plan.repairs).map(([id, r]) => `${id} ${r.length ? r.join(", ") : "none"}`).join("; ")}`);
     for (const [id, d] of Object.entries(plan.dataforms)) say(`${id}: +${d.addedEntities} entities (${d.addedFields.length} fields: ${d.addedFields.join(", ")}); required dropped ${d.requiredDropped.join(", ") || "none"}; changed ${d.changed.length ? d.changed.map((c) => c.slice(0, 90)).join("; ") : "none"}; refused ${d.problems.length}`);
     say(`PG Claim replace plan (base stand-in): remove ${J(plan.processPlan.removed)} (${plan.processPlan.removedActivities.join(", ") || "-"}); kept ids ${plan.processPlan.replacedActivities.join(", ") || "-"}; add ${J(plan.processPlan.added)}; changed fields ${plan.processPlan.changedFields.join("; ")}; ${plan.processPlan.problems.length} problem(s)`);
-    say(`new flow ${plan.newFlow.id}: ${plan.newFlow.fields} fields, lists ${plan.newFlow.lists.join(", ")}; subset build = full build: ${plan.newFlow.subsetEqualsFull ? "yes" : "NO"}`);
+    say(`new flow ${plan.newFlow.id}: ${plan.newFlow.fields} fields, lists ${plan.newFlow.lists.join(", ")}; subset build = full build (both repaired): ${plan.newFlow.subsetEqualsFull ? "yes" : "NO"}; the engine would create ${plan.newFlow.repairAfterEngine.length ? plan.newFlow.repairAfterEngine.join(", ") : "nothing"} corrupted (repaired on the live draft in step 4)`);
     say(`grants planned: ${plan.grants.map((g) => `${g.role} -> ${g.model} ${g.op} ${g.level} (${g.family} ${g.memberRole} ${J(g.permission)})`).join("; ")}`);
     if (plan.problems.length) throw new Error(`offline plan: ${plan.problems.length} problem(s): ${plan.problems.slice(0, 5).join(" | ")}`);
     say("offline plan OK");
