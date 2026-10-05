@@ -56,6 +56,7 @@ export const TOUCHED = [CLAIM, CLAIM_LINE, SETTLEMENT, DISPUTE];
 
 // ── lists ──────────────────────────────────────────────────────────────────────────────────────────────────
 export const NEW_LISTS = [
+  ["PG Deduction Channel", ["Statement deduction", "Portal claim", "Email", "Manual", "WhatsApp"]], // checklist T3.1-04; app DEDUCTION_LIST_VALUES.channel
   ["PG Deduction Classification", ["Matched", "Partially matched", "Unmatched", "Partially claimed", "Unclaimed"]],
   ["PG Close Outcome", ["Dispute", "Charge-back", "Write-off"]],
   ["PG Claim Route", ["Sales unit", "Close"]],
@@ -66,7 +67,7 @@ export const NEW_LISTS = [
   ["PG Posting Document", ["Customer credit note", "Principal debit note", "Fund draw", "Distributor share", "Margin adjustment"]],
 ];
 export const LIST_APPENDS = {
-  "PG Intake Channel": ["Statement", "Portal claim"], // design §2.10; the deduction's own Intake_Channel uses the same list
+  "PG Intake Channel": ["Statement", "Portal claim"], // design §2.10 (PG Claim Document; the deduction has its own list)
   "PG Settlement Route": ["Posting approval"], // Settlement_Route is required on the posting set: Phase 3 rounds carry this value
 };
 
@@ -94,9 +95,9 @@ export const DED_SECTIONS = Object.values(DSEC);
 export const FIELD_ADDS = {
   [CLAIM]: [
     // statement and intake channel (design §2.7 Fields; Customer_Account = the existing Retail_Partner)
-    S("Intake_Channel", DSEC.statement, "PG Intake Channel"), T("Settlement_Account", DSEC.statement), T("Statement_Reference", DSEC.statement), N("Statement_Amount", DSEC.statement),
+    S("Intake_Channel", DSEC.statement, "PG Deduction Channel"), T("Settlement_Account", DSEC.statement), T("Statement_Reference", DSEC.statement), N("Statement_Amount", DSEC.statement),
     D("Statement_Date", DSEC.statement), TA("Deduction_Description", DSEC.statement), R("Principal", DSEC.statement, "PG Principal"), R("Claim_Document", DSEC.statement, "PG Claim Document"),
-    T("Supporting_Document_Ref", DSEC.statement),
+    T("Supporting_Document_Ref", DSEC.statement), S("Pre_Rebase", DSEC.statement, YN),
     // matching, classification and the activity link (Promotion is the linked activity; Duplicate_Amount exists in Validation)
     N("Matched_Amount", DSEC.matching), N("Unmatched_Amount", DSEC.matching), S("Classification", DSEC.matching, "PG Deduction Classification"),
     S("Link_Status", DSEC.matching, "PG Link Status"), DT("Linked_At", DSEC.matching), T("Linked_By_Name", DSEC.matching), TA("Match_Note", DSEC.matching),
@@ -111,10 +112,11 @@ export const FIELD_ADDS = {
   [SETTLEMENT]: [
     S("Source", null, "PG Posting Source"), R("Activity", null, "PG Promotion"), N("Round", null), N("Attempt", null), R("Legal_Entity", null, "PG Legal Entity"), T("Currency", null),
     N("Total_Gross", null), N("Total_Base", null), N("Total_Tax", null), S("Recovery_Method", null, "PG Recovery Method"), S("Fund_Check", null, "PG Fund Check"),
-    S("Park_Status", null, "PG Park Status"), DT("Parked_At", null), T("ERP_Doc_Numbers", null), S("Pre_Rebase", null, YN),
+    S("Park_Status", null, "PG Park Status"), DT("Parked_At", null), T("ERP_Doc_Numbers", null), S("Pre_Rebase", null, YN), DT("Reversed_At", null), T("Posted_By_Person", null),
   ],
   [DISPUTE]: [
     R("Route", null, "PG Dispute Route"), S("Route_To", null, "PG Dispute Route Target"), S("Requires_Extra_Approval", null, YN), MU("Dispute_Owner", null), S("Dispute_Category", null, "PG Dispute Category"),
+    T("Owner_Person_Ids", null), T("Owner_Role", null), TA("Owner_Note", null),
   ],
 };
 /** The only edits to live fields: required → optional (design §2.7 intake gate; §2.10 posting set of an activity). */
@@ -506,24 +508,24 @@ export function renderDoc(ir) {
   L.push("## PG Deduction fields", "");
   L.push("Every new field is **optional in Kissflow**; the UI gates (D22: a step-Mandatory field is refused on the REST update route). Legacy fields are kept (never deleted); the obsolete Settlement section is editable only at Close. `Promotion` and `Retail_Partner` become **optional** (a deduction exists before it is matched; the intake gate asks for a customer account or a settlement account).", "");
   L.push(...fieldTable(claim, new Set(FIELD_ADDS[CLAIM].map((f) => f.id)), (f) => (FIELD_CHANGES[CLAIM][f.id] ? "now optional" : "")));
-  L.push("", "**Design name → field id where they differ:** Customer_Account = `Retail_Partner`; Linked activity = `Promotion` (Reference → PG Promotion = PG Trade Activity); Description = `Deduction_Description` (a field id `Description` would sit beside model properties in the draft); Intake channel / Origin = `Intake_Channel` (list PG Intake Channel, the same list as on PG Claim Document); Suspected_Sales_Units = Textarea of sales-unit codes (D69: PG Sales Unit is a dataform, not a list; Phase 4 only).", "");
+  L.push("", "**Design name → field id where they differ:** Customer_Account = `Retail_Partner`; Linked activity = `Promotion` (Reference → PG Promotion = PG Trade Activity); Description = `Deduction_Description` (a field id `Description` would sit beside model properties in the draft); Intake channel / Origin = `Intake_Channel` (list PG Deduction Channel: Statement deduction, Portal claim, Email, Manual, WhatsApp — the UI labels the simulated channels; PG Claim Document keeps its own list); channel note (e.g. an Excel attachment) = the existing `Claim_Format`; pre-rebase = `Pre_Rebase` (written at Intake when S3 reseeds a decided deduction, D64); Suspected_Sales_Units = Textarea of sales-unit codes (D69: PG Sales Unit is a dataform, not a list; Phase 4 only).", "");
   L.push("## PG Claim Line fields", "");
   L.push(...fieldTable(ir.forms.find((f) => f.name === CLAIM_LINE), new Set(FIELD_ADDS[CLAIM_LINE].map((f) => f.id))));
   L.push("", "**Reused:** activity line = `Promotion_Line` (Reference → PG Promotion Line); invoice no. = `Retailer_Line_Reference`; line decisions = `Accepted_Amount`, `Decided_By` (Agent for the Settler), `Decided_By_Name`, `Decided_At`. `Duplicate_Of_Line` is Text holding the earlier line's business id (`<deduction>-L<n>`), beside the existing `Duplicate_Flag` / `Duplicate_Of_Reference` (D71: a self-reference on the dataform is not probed). `Match_Status` (Matched / Duplicate / Unmatched) is the deduction-line status; the legacy `Claim_Line_Status` stays for decisions.", "");
   L.push("## PG Claim Document", "");
-  L.push(`- \`Intake_Channel\` (list PG Intake Channel): ${esc(ir.lists.find((l) => l.name === "PG Intake Channel").items.join(", "))}. Statement and Portal claim are appended.`);
+  L.push(`- \`Intake_Channel\` (list PG Intake Channel): ${esc(ir.lists.find((l) => l.name === "PG Intake Channel").items.join(", "))}. Statement and Portal claim are appended. The live values for the simulated channels are **\`Email (simulated)\` and \`WhatsApp (simulated)\`** (append-only list, not renamed): the app's document-channel map must write those, not \`Email\` / \`WhatsApp\` (P9).`);
   L.push("- The link to the deduction is the existing `Claim` reference (same flow id). The deduction links back through `Claim_Document`. Retail Partner keeps Editable / my on this form (the portal claim, D36, D65).", "");
   L.push("## PG Posting Set (PG Settlement) fields", "");
   L.push(...fieldTable(ir.forms.find((f) => f.name === SETTLEMENT), new Set(FIELD_ADDS[SETTLEMENT].map((f) => f.id)), (f) => (FIELD_CHANGES[SETTLEMENT][f.id] ? "now optional" : "")));
   L.push("", "- **Rounds (D54):** one posting set per finance-review pass of an activity (`Source = Activity`, `Activity`, `Round`); pre-rebase posted settlements read as posted rounds with `Pre_Rebase = Yes`.");
-  L.push("- **Park and post (D67):** on entry to ACT.POST_APPR the split is parked: `Park_Status = Parked`, `Parked_At`, `Idempotency_Key = <activity>:R<round>:A<attempt>:park`, `ERP_Doc_Numbers` (simulated). Approve posts (`Posted`, `Posted_At`, the existing `ERP_Posting_Status` / `ERP_Posting_Reference`). A send-back reverses the parked set (`Reversed`, the existing `Reversed` = true and `Reversal_Reason`); the next entry writes a new set with the same `Round` and `Attempt` + 1. Posting a Reversed set is refused. Everything is labelled Simulated ERP.");
+  L.push("- **Park and post (D67):** on entry to ACT.POST_APPR the split is parked: `Park_Status = Parked`, `Parked_At`, `Idempotency_Key = <activity>:R<round>:A<attempt>:park`, `ERP_Doc_Numbers` (simulated). Approve posts (`Posted`, the existing `Posted_At`, `ERP_Posting_Status` / `ERP_Posting_Reference`; `Posted_By_Person` = the human Commercial Finance approver's PG Person id, D29). A send-back reverses the parked set (`Park_Status = Reversed`, the existing `Reversed` = true and `Reversal_Reason`, `Reversed_At`); the next entry writes a new set with the same `Round` and `Attempt` + 1. Posting a Reversed set is refused. Everything is labelled Simulated ERP.");
   L.push("- **Required fields kept:** `Settlement_Title`, `Settlement_Amount` (= Total_Gross) and `Settlement_Route` (Phase 3 rounds: `Posting approval`, appended to PG Settlement Route). `Rebate_Settlement` waits for Phase 5; `Source` already has the value Rebate settlement (unused).", "");
   L.push("## PG Posting Line (new dataform)", "");
   L.push(...fieldTable(ir.forms.find((f) => f.name === POSTING_LINE), new Set(POSTING_LINE_FORM.fields.map((f) => f.id))));
   L.push("", "One row per posting document (at most 4 per set: customer credit note; principal debit note **or** fund draw; distributor share; margin adjustment; zero documents omitted). `Doc_Type`, `Posting_Key`, `Tax_Code`, `Tax_Calculated` come from PG Posting Rule; `Account` is the settlement, supplier, fund or GL account. `Posting_Status` uses PG Park Status. Status is named `Posting_Status` (not `Status`) to keep clear of system item properties (D72).", "");
   L.push("## PG Dispute (board) routing fields", "");
   L.push(...fieldTable(ir.forms.find((f) => f.name === DISPUTE), new Set(FIELD_ADDS[DISPUTE].map((f) => f.id))));
-  L.push("", "- **Customer disputes (D59):** the UI copies the route by `Dispute_Reason` from PG Dispute Route: `Route` (reference), `Route_To`, `Requires_Extra_Approval`, `Dispute_Category`, the existing `SLA_Days` / `SLA_Due_Date`; `Dispute_Owner` (MultiUser) is the resolved owner beside the existing `Dispute_Owner_Name`. The Claims Analyst stays the board coordinator. The deduction is the existing `Claim` reference, the activity the existing `Promotion` (required, unchanged).");
+  L.push("", "- **Customer disputes (D59):** the UI copies the route by `Dispute_Reason` from PG Dispute Route: `Route` (reference), `Route_To`, `Requires_Extra_Approval`, `Dispute_Category`, the existing `SLA_Days` / `SLA_Due_Date`; `Dispute_Owner` (MultiUser, Kissflow users from PG Person.Kissflow_User_Id) is the resolved owner beside the existing `Dispute_Owner_Name`; `Owner_Person_Ids` (comma-separated PG Person ids, also for persons without a Kissflow user), `Owner_Role` (the role queue when no person owns it, e.g. Commercial Finance) and `Owner_Note` (the plain sentence: who owns it and why) carry the app's DisputeRouting. The Claims Analyst stays the board coordinator. The deduction is the existing `Claim` reference, the activity the existing `Promotion` (required, unchanged).");
   L.push("- **Principal disputes** are routed on PG Trade Activity (ACT.P_ACCEPT → ACT.P_DISPUTE / _INIT / _L3 (+ _EXTRA)), not on the board.", "");
   L.push("## PG Trade Activity: Phase 3 permission audit (T3.1-02)", "");
   L.push(`The published graph is **not changed**: \`--check\` proves the IR and the built blobs equal the T2.5 IR (${T25_REF}). Every Phase 3 write per step is already permitted:`, "");

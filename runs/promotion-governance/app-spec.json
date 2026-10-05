@@ -2384,6 +2384,16 @@
       ]
     },
     {
+      "name": "PG Deduction Channel",
+      "items": [
+        "Statement deduction",
+        "Portal claim",
+        "Email",
+        "Manual",
+        "WhatsApp"
+      ]
+    },
+    {
       "name": "PG Deduction Classification",
       "items": [
         "Matched",
@@ -8674,7 +8684,7 @@
           "name": "Intake Channel",
           "type": "Select",
           "section": "Statement",
-          "referredList": "PG Intake Channel"
+          "referredList": "PG Deduction Channel"
         },
         {
           "id": "Settlement_Account",
@@ -8739,6 +8749,13 @@
           "name": "Supporting Document Ref",
           "type": "Text",
           "section": "Statement"
+        },
+        {
+          "id": "Pre_Rebase",
+          "name": "Pre Rebase",
+          "type": "Select",
+          "section": "Statement",
+          "referredList": "PG Yes No"
         },
         {
           "id": "Matched_Amount",
@@ -9632,6 +9649,16 @@
           "name": "Pre Rebase",
           "type": "Select",
           "referredList": "PG Yes No"
+        },
+        {
+          "id": "Reversed_At",
+          "name": "Reversed At",
+          "type": "DateTime"
+        },
+        {
+          "id": "Posted_By_Person",
+          "name": "Posted By Person",
+          "type": "Text"
         }
       ],
       "displayName": "PG Posting Set"
@@ -10340,6 +10367,21 @@
           "name": "Dispute Category",
           "type": "Select",
           "referredList": "PG Dispute Category"
+        },
+        {
+          "id": "Owner_Person_Ids",
+          "name": "Owner Person Ids",
+          "type": "Text"
+        },
+        {
+          "id": "Owner_Role",
+          "name": "Owner Role",
+          "type": "Text"
+        },
+        {
+          "id": "Owner_Note",
+          "name": "Owner Note",
+          "type": "Textarea"
         }
       ],
       "statuses": [
