@@ -17,6 +17,7 @@ import {
 } from "@/domain/types";
 import { legacyPairFor } from "../legacyStage";
 import { levelOfStage } from "@/domain/engines/activity";
+import { isStageMoveAction } from "@/domain/engines/activityFlow";
 import { addDays } from "@/lib/time";
 import { stepDef } from "./blueprint";
 import { FLOWS, type FlowKey } from "./flows";
@@ -894,7 +895,7 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean; keepRetire
     const decision = text(row.Principal_Decision);
     const decided = lastAct(id, ["activity.principal_approved", "activity.principal_disputed"]);
     const ended = lastAct(id, ["activity.withdrawn", "activity.retired", "promotion.rejected"]);
-    const moved = activityFor(id, (a) => a.startsWith("activity.") || /^promotion\.(submitted|funds_|authority_|sent_back|advanced|rejected)/.test(a)).at(-1) ?? null;
+    const moved = activityFor(id, isStageMoveAction).at(-1) ?? null;
     const onHold = inv.activityStatus(row.Activity_Status) === "on_hold_by_customer";
     const fd = multi(row.Finance_Decision).map((x) => inv.financeDecision(x)).filter((x): x is FinanceDecision => x !== null);
     // Inside the finance rework Kissflow holds one step per open arm (T3.3).

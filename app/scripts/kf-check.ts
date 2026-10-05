@@ -68,6 +68,16 @@ function report(h: Hydrated, title: string): void {
   console.log(`\nIntegrity errors: ${h.integrity.length}`);
   for (const e of h.integrity.slice(0, 25)) console.log(`  - ${e}`);
   if (h.integrity.length > 25) console.log(`  … ${h.integrity.length - 25} more`);
+  // Controller note 1 (T3.5 gate): live reads stageEnteredAt from the latest moving activity row; after seed-s3 writes the
+  // stage-entry rows it equals the seed's on every seeded activity (an activity moved live since then differs, rightly).
+  const seed = buildSeedWorld();
+  const ages = seed.promotions.flatMap((p) => {
+    const want = p.tradeActivity?.stageEnteredAt ?? null;
+    const got = h.world.promotions.find((x) => x.id === p.id)?.tradeActivity?.stageEnteredAt ?? null;
+    return want === null || got === null || Date.parse(want) === Date.parse(got) ? [] : [`${p.id} at ${p.tradeActivity?.stageCode}: seed ${want}, live ${got}`];
+  });
+  console.log(`\nStage ages vs the seed (stageEnteredAt): ${ages.length} differ`);
+  for (const e of ages.slice(0, 10)) console.log(`  - ${e}`);
   console.log(`\nMapping warnings: ${h.warnings.length}`);
   for (const e of h.warnings.slice(0, 15)) console.log(`  - ${e}`);
   if (h.warnings.length > 15) console.log(`  … ${h.warnings.length - 15} more`);

@@ -13,6 +13,7 @@ import { promotionLines, promotions } from "./promotions";
 import { erpInvoices, sellOut } from "./sellout";
 import { claimPacks, creditNotes, disputes, paymentConfirmations, settlements } from "./settlements";
 import { applySliceS3 } from "./sliceS3";
+import { withStageEntryRows } from "./stageEntries";
 
 const S2_WORLD: World = {
   principals, brands, categories, skus, retailPartners, stores, mechanics, seasonalWindows, authorityRules, policies, agentPolicies, people,
@@ -27,6 +28,8 @@ const S2_WORLD: World = {
 const SEED_WORLD: World = (() => {
   const w = structuredClone(S2_WORLD);
   applySliceS3(w);
+  // Controller note 1: one moving row at every stageEnteredAt, so the live reader reads what Rehearsal holds.
+  withStageEntryRows(w);
   return w;
 })();
 

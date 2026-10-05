@@ -22,7 +22,8 @@
 //                                                     documents updated in place), the 14 settlements made posting sets
 //                                                     with their PG Posting Line rows, the dispute routes, the Settler's
 //                                                     overnight runs re-worded as line clearance (D55), then the
-//                                                     activities (PRM-2026-0145 to finance review) and their line claims;
+//                                                     activities (PRM-2026-0145 to finance review) and their line claims,
+//                                                     and one moving activity-log row at each stageEnteredAt (note 1);
 //                                                     history a later step writes waits in the writer's SOFT set (D64)
 //   npm run kf:rebase -- seed-s3 --apply --fake       the same against the simulated Kissflow seeded with the S2 live
 //                                                     state (open legacy claims already retired), run twice: the second
@@ -317,6 +318,20 @@ async function seedS3(t: KfTransport): Promise<number> {
     writes += await step(t, ids, `${p.id} → ${p.tradeActivity?.stageCode}`, before, after, ["promotions", "promotionLines"]);
     before = after;
   }
+
+  // 6. Controller note 1: one moving activity-log row at each stageEnteredAt (the reader has no stage-entered field), so
+  //    live reads the stage ages Rehearsal holds. Matched by item, action and time; new rows take the next live ids.
+  const key = (a: World["activity"][number]) => `${a.recordRef.id}|${a.action}|${Date.parse(a.at)}`;
+  const have = new Set(before.activity.map(key));
+  const entries = seed.activity.filter((a) => a.action === "activity.stage_entered" && want(a.recordRef.id) && !have.has(key(a)));
+  say(`S3 stage-entry rows: ${entries.length} to write`);
+  if (APPLY && entries.length > 0) {
+    let n = Math.max(0, ...before.activity.map((a) => Number(/^ACT-(\d+)$/.exec(a.id)?.[1] ?? 0)));
+    const rows = entries.map((a) => ({ ...structuredClone(a), id: `ACT-${String(++n).padStart(4, "0")}` }));
+    const after: World = { ...before, activity: [...before.activity, ...rows] };
+    writes += await step(t, ids, "stage-entry rows", before, after, ["activity"]);
+    before = after;
+  } else for (const a of entries) say(`  would log ${a.recordRef.id} ${a.at}: "${a.summary}"`);
   return writes;
 }
 
@@ -380,6 +395,11 @@ async function main(): Promise<number> {
         const fin = h.world.promotions.find((p) => p.id === "PRM-2026-0145")?.tradeActivity;
         say(`first run: ${first} write step(s); second run: ${second} write step(s), ${wrote} write call(s)`);
         const reworded = h.world.agentRuns.filter((r) => r.agent === "straight_through_settler" && r.undo?.kind === "reopen_line").length;
+        // Controller note 1: the stage ages live reads equal Rehearsal's.
+        const seedWorld = buildSeedWorld();
+        const ageDrift = seedWorld.promotions.filter((p) => p.tradeActivity !== undefined).filter((p) => h.world.promotions.find((x) => x.id === p.id)?.tradeActivity?.stageEnteredAt !== p.tradeActivity?.stageEnteredAt && p.tradeActivity?.stageEnteredAt !== null).map((p) => p.id);
+        say(`stageEnteredAt read back = Rehearsal on every activity that has one: ${ageDrift.length === 0 ? "yes" : `no (${ageDrift.join(", ")})`}`);
+        if (ageDrift.length > 0) throw new Error(`stageEnteredAt reads differently live: ${ageDrift.join(", ")}`);
         say(`read back: ${reworded} Settler runs read as line clearance (D55); ${h.world.claims.filter((c) => c.deduction).length} deductions, ${h.world.settlements.filter((s) => s.postingSet).length} posting sets, ${h.world.disputes.filter((d) => d.route).length} routed disputes; DN-PG-2291 at ${sc?.deduction?.stageCode} (${sc?.deduction?.matchedAmount} matched, ${sc?.deduction?.duplicateAmount} duplicate); PRM-2026-0145 at ${fin?.stageCode} (Deduction ${fin?.deduction.deductionId}, Cofunding_Initial ${fin?.cofundingInitial}); integrity ${integrity.length}${integrity.length ? `: ${integrity.slice(0, 3).join("; ")}` : ""}; warnings ${h.warnings.length}`);
         if (second > 0 || wrote > 0) throw new Error("the second run wrote to Kissflow: seed-s3 is not idempotent");
         if (integrity.length > 0) throw new Error("the read-back world breaks integrity");

@@ -155,6 +155,19 @@ export function withLineTotals(ta: TradeActivityFields, plannedSpend: Aed, lines
 
 // ── Entering a stage ────────────────────────────────────────────────────────────────────────────────────────────
 
+/** Activity-log actions that never move a trade activity (a draft edit, line claims saved without a submit). */
+const NON_MOVING_ACTIONS = new Set(["activity.updated", "activity.claim_saved"]);
+
+/**
+ * The activity-log rows that moved a trade activity: the reader takes stageEnteredAt from the latest one (Kissflow keeps
+ * no stage-entered field), and the seed carries one at every stageEnteredAt so Rehearsal and live agree (controller note
+ * 1, T3.5 gate). The legacy promotion moves count for items walked before the rebase.
+ */
+export function isStageMoveAction(action: string): boolean {
+  if (action.startsWith("activity.")) return !NON_MOVING_ACTIONS.has(action);
+  return /^promotion\.(submitted|funds_|authority_|sent_back|advanced|rejected)/.test(action);
+}
+
 /**
  * Moves a trade activity to a stage (mutates it): the stage code and when it was entered (D62/D95: no legacy stage or
  * status is written here; the services' one legacy projection follows the code after the write). Entering execution
