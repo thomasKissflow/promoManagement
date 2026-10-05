@@ -1,3 +1,4 @@
+import type { ActivityLineFields, TradeActivityFields } from "./activity";
 import type { Actor, Aed, Id, IsoDateTime } from "./common";
 
 /** The 10 lifecycle stages in order, as the LifecycleStrip shows them. */
@@ -68,7 +69,15 @@ export interface Promotion {
   createdAt: IsoDateTime;
   /** The Budget Guardian's hold on a plan in progress above the envelope's hold share (2F); submit is refused while it holds. Absent or null = not held. */
   hold?: PromotionHold | null;
+  /**
+   * The PG Trade Activity fields (rebase Phase 2). Absent on records the legacy services create or read before the
+   * Phase 2 writer maps them; engines/stageCompat.ts derives the stage code for those from `stage` / `status`.
+   */
+  tradeActivity?: TradeActivityFields;
 }
+
+/** A promotion carrying its trade-activity fields. */
+export type TradeActivity = Promotion & { tradeActivity: TradeActivityFields };
 
 export interface PromotionHold {
   at: IsoDateTime;
@@ -93,4 +102,6 @@ export interface PromotionLine {
   /** Sell-out target in cases for store lines; null = not set (the bounce predictor flags it). */
   targetQty: number | null;
   note: string | null;
+  /** The PG Activity Line fields (rebase Phase 2); absent on legacy-written lines. */
+  tradeLine?: ActivityLineFields;
 }

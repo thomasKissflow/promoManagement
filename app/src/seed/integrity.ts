@@ -105,10 +105,25 @@ export function integrityErrors(w: World): string[] {
     fk(l, "seasonalWindows", x.seasonalWindowId), fk(l, "nextCycleRecommendations", x.sourceRecommendationId), fks(l, "stores", x.storeIds), fks(l, "mechanics", x.mechanicIds);
     x.approvals.forEach((a) => fk(l, "people", a.byId));
     if (x.hold) actor(l, x.hold.by);
+    // Trade-activity fields (rebase Phase 2): references only. Legacy writes do not maintain these fields yet, so their
+    // values are not checked against the legacy ones here (the compatibility tests cover the seed).
+    const ta = x.tradeActivity;
+    if (ta !== undefined) {
+      fk(l, "legalEntities", ta.legalEntityId), fk(l, "salesUnits", ta.salesUnitId), fk(l, "activityTypes", ta.activityTypeId);
+      if (ta.levels.length !== 4 || ta.levels.some((s, i) => s.level !== i + 1)) errors.push(`${l} needs approver slots for levels 1–4 in order`);
+      ta.levels.forEach((s) => (fks(l, "people", [...s.approverIds, ...s.escalationIds]), fk(l, "people", s.approvedById)));
+      fks(l, "people", [...ta.financeReviewerIds, ...ta.postingApproverIds, ...ta.cancellation.cancelApproverIds]);
+      fk(l, "people", ta.principalDecision?.byId), fk(l, "people", ta.cancellation.cancelRaisedById), fk(l, "people", ta.cancellation.cancelFinalActorId);
+      if (ta.routing !== null) {
+        fks(l, "approvalRules", ta.routing.snapshot.ruleIds);
+        ta.routing.snapshot.levels.forEach((s) => (fks(l, "people", [...s.personIds, ...s.escalationPersonIds]), fks(l, "approverDirectory", s.rowIds)));
+      }
+    }
   });
   w.promotionLines.forEach((x) => {
     const l = `promotion line ${x.id}`;
     fk(l, "promotions", x.promotionId), fk(l, "mechanics", x.mechanicId), fk(l, "skus", x.skuId), fk(l, "stores", x.storeId);
+    if (x.tradeLine !== undefined) fk(l, "brands", x.tradeLine.brandId), fk(l, "categories", x.tradeLine.subCategoryId);
   });
   w.tradeTerms.forEach((x) => (fk(`terms ${x.id}`, "promotions", x.promotionId), fk(`terms ${x.id}`, "retailPartners", x.partnerId), fk(`terms ${x.id}`, "people", x.acceptedById)));
   w.storeReadiness.forEach((x) => (fk(`readiness ${x.id}`, "promotions", x.promotionId), fk(`readiness ${x.id}`, "stores", x.storeId)));

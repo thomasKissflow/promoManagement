@@ -6,8 +6,8 @@
 // Pure: no clock (asOf is passed in), no I/O. authority.ts keeps serving the legacy screens until Phase 2 replaces it.
 import {
   APPROVAL_LEVELS, DIRECTORY_SCOPE_KEYS, POSITIONS, type Aed, type ApprovalLevel, type ApprovalPresetKey, type ApprovalRule, type ConfigWorld, type DirectoryRoleType,
-  type DirectoryRow, type DirectoryScope, type FundsMode, type Id, type IsoDateTime, type LevelMode, type PartnerTier, type Person, type PositionKey, type PrincipalMode,
-  type RuleProcess, type SodMode, type StageMapRow, type World
+  type DirectoryRow, type DirectoryScope, type FundsMode, type Id, type IsoDateTime, type LevelMode, type LevelStatus, type PartnerTier, type Person, type PositionKey, type PrincipalMode,
+  type RoutingSnapshot, type RuleProcess, type SodMode, type StageMapRow, type World
 } from "@/domain/types";
 import { inWindow } from "./common";
 import { settingValue } from "./settings";
@@ -266,7 +266,8 @@ export function resolveApprovers(req: ResolveRequest, data: RoutingData): Resolu
   return { found: false, position, approvers: [], rowIds: [], specificity: null, priority: null, sodExhausted: candidates.length > 0, removed, ignored, explanation };
 }
 
-export type LevelStatus = "assigned" | "skipped" | "blocked" | "off";
+/** The snapshot and level status types live in domain/types (the trade activity stores the snapshot as Routing_JSON). */
+export type { LevelStatus, RoutingSnapshot };
 
 export interface EscalationRouting {
   source: "directory" | "next_level" | "fallback_position" | "admin" | "none";
@@ -288,6 +289,10 @@ export interface LevelRouting {
   rowIds: Id[];
   escalation: EscalationRouting | null;
   explanation: string[];
+  /** Candidates segregation of duties removed at this level (the bounce check names them). */
+  sodRemoved: RemovedCandidate[];
+  /** Candidates existed, but segregation of duties removed every one (the level is blocked or skipped for that reason). */
+  sodExhausted: boolean;
 }
 
 function unitName(data: RoutingData, item: RoutingItem): string {
@@ -314,7 +319,7 @@ function describe(approvers: readonly RoutedApprover[]): string {
 export function resolveLevel(item: RoutingItem, entry: LevelPlanEntry, holders: readonly LevelHolder[], data: RoutingData, asOf: IsoDateTime): LevelRouting {
   const stage = levelStage(data.stageMap, item.process, entry.level);
   const position = stage?.position ?? null;
-  const base = { level: entry.level, mode: entry.mode, stageCode: stage?.stageCode ?? null, label: stage?.label ?? `Level ${entry.level}`, position, escalation: null };
+  const base = { level: entry.level, mode: entry.mode, stageCode: stage?.stageCode ?? null, label: stage?.label ?? `Level ${entry.level}`, position, escalation: null, sodRemoved: [] as RemovedCandidate[], sodExhausted: false };
   const head = `Level ${entry.level}${position === null ? "" : ` · ${positionLabel(position)}`}`;
   if (entry.mode === "off") return { ...base, status: "off", source: null, approvers: [], rowIds: [], explanation: [`${head}: off under the rules.`] };
 
@@ -328,6 +333,7 @@ export function resolveLevel(item: RoutingItem, entry: LevelPlanEntry, holders: 
   }
 
   const r = item.process === "reapproval" ? null : resolveApprovers({ item, level: entry.level, roleType: "primary", asOf, holders }, data);
+  if (r !== null) Object.assign(base, { sodRemoved: r.removed, sodExhausted: r.sodExhausted });
   if (r?.found === true) {
     const rows = r.rowIds.map((id) => data.approverDirectory.find((x) => x.id === id)?.key ?? id).join(", ");
     const how = `${rows}, ${r.specificity === 0 ? "catch-all" : `${r.specificity} scope match${r.specificity === 1 ? "" : "es"}`}, priority ${r.priority}`;
@@ -375,19 +381,6 @@ export function resolveEscalation(item: RoutingItem, level: LevelRouting, all: r
     }
   }
   return { source: "none", approvers: [], rowIds: [], explanation: [...notes, "No escalation approver."] };
-}
-
-/** What Routing_JSON stores and the hash covers: item scope, rule ids, row ids and persons. */
-export interface RoutingSnapshot {
-  itemId: Id;
-  process: RuleProcess;
-  preset: ApprovalPresetKey;
-  scope: DirectoryScope;
-  activityTypeId: Id | null;
-  cofundingPct: number;
-  amount: Aed;
-  ruleIds: Id[];
-  levels: Array<{ level: ApprovalLevel; status: LevelStatus; personIds: Id[]; rowIds: Id[]; escalationPersonIds: Id[] }>;
 }
 
 export interface RoutingResult {

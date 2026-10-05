@@ -2,9 +2,10 @@
 import type { ApprovalEntry, Promotion, PromotionLine, PromotionStage, PromotionStatus } from "@/domain/types";
 import { formatAed } from "@/lib/format";
 import { addDays } from "@/lib/time";
+import { tradeActivityFor, tradeLineFor } from "./activities";
 import { at } from "./constants";
 import { buildLines } from "./lines";
-import { brands } from "./masters";
+import { brands, skus } from "./masters";
 import { storeIdsOf } from "./partners";
 
 /** One promotion. `authority` is the authority-step approver the matrix required (Tariq level 2, Nadia level 1). */
@@ -83,10 +84,10 @@ function brandPrincipal(brandId: string): string {
   return b.principalId;
 }
 
-export const promotionLines: PromotionLine[] = ROWS.flatMap((r) => buildLines(r.id));
+const baseLines: PromotionLine[] = ROWS.flatMap((r) => buildLines(r.id));
 
-export const promotions: Promotion[] = ROWS.map((r) => {
-  const lines = promotionLines.filter((l) => l.promotionId === r.id);
+const basePromotions: Promotion[] = ROWS.map((r) => {
+  const lines = baseLines.filter((l) => l.promotionId === r.id);
   const agentDrafted = r.id === "PRM-2027-0007";
   return {
     id: r.id,
@@ -117,3 +118,12 @@ export const promotions: Promotion[] = ROWS.map((r) => {
     createdAt: agentDrafted ? at("2026-09-24", "02:40") : at(r.created, "09:00")
   };
 });
+
+const skuBrand = (skuId: string): string => skus.find((x) => x.id === skuId)?.brandId ?? "";
+const headerOf = (promotionId: string): Promotion => basePromotions.find((p) => p.id === promotionId) as Promotion;
+
+/** The lines with their PG Activity Line fields (seed slice S2). */
+export const promotionLines: PromotionLine[] = baseLines.map((l) => ({ ...l, tradeLine: tradeLineFor(l, headerOf(l.promotionId), skuBrand) }));
+
+/** The promotions with their PG Trade Activity fields (seed slice S2); legacy fields unchanged. */
+export const promotions: Promotion[] = basePromotions.map((p) => ({ ...p, tradeActivity: tradeActivityFor(p, promotionLines, basePromotions) }));

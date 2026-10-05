@@ -2,10 +2,24 @@
 import type { Id, World } from "@/domain/types";
 import { n } from "./common";
 import { isFreeGoodsMechanic, isSkuMechanic, isStoreTargetedMechanic, mechanicIdsWhere } from "./mechanics";
+import type { LevelRouting } from "./routing";
 
 export type BounceWorld = Pick<World, "promotions" | "promotionLines" | "skus" | "mechanics">;
 
-export type BounceCode = "missing_field" | "store_without_target" | "spend_outlier" | "mechanic_mismatch";
+export type BounceCode =
+  | "missing_field"
+  | "store_without_target"
+  | "spend_outlier"
+  | "mechanic_mismatch"
+  // the trade-activity checks (rebase design v2 §4, Phase 2)
+  | "brand_not_under_principal"
+  | "brand_delisted"
+  | "chain_without_settlement_account"
+  | "missing_principal_reference"
+  | "missing_document_reference"
+  | "cofunding_missing"
+  | "no_directory_match"
+  | "segregation_of_duties";
 
 export interface BounceFlag {
   code: BounceCode;
@@ -78,4 +92,58 @@ export function predictBounce(w: BounceWorld, promotionId: Id): BounceReport {
     if (l.storeId !== null && !p.storeIds.includes(l.storeId)) flags.push({ code: "mechanic_mismatch", severity: "blocking", message: "The line's store is outside the promotion's scope.", refs: [l.id] });
   }
   return { flags, storesWithoutTargets, willBounce: flags.some((f) => f.severity === "blocking") };
+}
+
+export type ActivityBounceWorld = BounceWorld & Pick<World, "brands">;
+
+const blank = (v: string | null): boolean => v === null || v.trim() === "";
+
+/**
+ * The bounce predictor for a trade activity (design v2 §4, at REQ, PRINCIPAL_RET and FIN_MD): the legacy checks, with
+ * the three-party agreement required only when the pre-plan checkpoint runs, plus the new checks: a line brand not under
+ * the header principal or delisted; a chain-level scope without the chain's settlement account; the principal reference
+ * (unless retroactive); the supporting document reference (unless bulk or retroactive); co-funding missing or outside
+ * 0–100; and, from a routing preview, a required level with no directory match or one that segregation of duties
+ * emptied, and (when segregation of duties is off) one person at two levels or the initiator approving.
+ * A record without trade-activity fields gets the legacy report unchanged.
+ */
+export function predictActivityBounce(w: ActivityBounceWorld, promotionId: Id, opts: { routing?: { levels: readonly LevelRouting[] } | null } = {}): BounceReport {
+  const legacy = predictBounce(w, promotionId);
+  const p = w.promotions.find((x) => x.id === promotionId);
+  const ta = p?.tradeActivity;
+  if (p === undefined || ta === undefined) return legacy;
+  const prePlan = ta.principalCheckpoint === "pre_plan" || ta.principalCheckpoint === "both";
+  const flags = legacy.flags.filter((f) => prePlan || !(f.code === "missing_field" && f.refs[0] === "proposalAgreedAt"));
+
+  for (const l of w.promotionLines.filter((x) => x.promotionId === p.id)) {
+    const skuBrand = l.skuId === null ? undefined : w.skus.find((s) => s.id === l.skuId)?.brandId;
+    const brand = w.brands.find((b) => b.id === (l.tradeLine?.brandId ?? skuBrand ?? p.brandId));
+    if (brand === undefined) continue;
+    if (brand.principalId !== p.principalId) flags.push({ code: "brand_not_under_principal", severity: "blocking", message: `${brand.name} is not a brand of this activity's principal.`, refs: [l.id] });
+    if (brand.delisted === true) flags.push({ code: "brand_delisted", severity: "blocking", message: `${brand.name} is delisted and cannot go on a new line.`, refs: [l.id] });
+  }
+  if (ta.accountLevel === "chain" && blank(ta.settlementAccount)) {
+    flags.push({ code: "chain_without_settlement_account", severity: "blocking", message: "This chain has no settlement account: choose a specific account instead.", refs: ["accountLevel"] });
+  }
+  if (ta.activityOrigin !== "retroactive" && blank(ta.principalReference)) flags.push({ code: "missing_principal_reference", severity: "blocking", message: "Add the principal's reference.", refs: ["principalReference"] });
+  if (ta.activityOrigin !== "retroactive" && ta.activityOrigin !== "bulk_import" && blank(ta.supportingDocumentRef)) {
+    flags.push({ code: "missing_document_reference", severity: "blocking", message: "Add the supporting document reference.", refs: ["supportingDocumentRef"] });
+  }
+  if (ta.cofundingPct === null) flags.push({ code: "cofunding_missing", severity: "blocking", message: "Enter the principal's co-funding (0–100%).", refs: ["cofundingPct"] });
+  else if (ta.cofundingPct < 0 || ta.cofundingPct > 100) flags.push({ code: "cofunding_missing", severity: "blocking", message: "Co-funding must be between 0 and 100%.", refs: ["cofundingPct"] });
+
+  const levels = opts.routing?.levels ?? [];
+  for (const l of levels.filter((x) => x.status === "blocked")) {
+    flags.push({ code: l.sodExhausted ? "segregation_of_duties" : "no_directory_match", severity: "blocking", message: l.explanation[l.explanation.length - 1] ?? `Level ${l.level} has no approver.`, refs: [l.stageCode ?? `L${l.level}`] });
+  }
+  const seen = new Map<Id, number>();
+  for (const l of levels.filter((x) => x.status === "assigned")) {
+    for (const a of l.approvers) {
+      const earlier = seen.get(a.personId);
+      if (a.personId === p.ownerId) flags.push({ code: "segregation_of_duties", severity: "advisory", message: `${a.name} is the initiator and approves at level ${l.level} (segregation of duties is off).`, refs: [l.stageCode ?? `L${l.level}`] });
+      else if (earlier !== undefined) flags.push({ code: "segregation_of_duties", severity: "advisory", message: `${a.name} approves at levels ${earlier} and ${l.level} (segregation of duties is off).`, refs: [l.stageCode ?? `L${l.level}`] });
+      else seen.set(a.personId, l.level);
+    }
+  }
+  return { flags, storesWithoutTargets: legacy.storesWithoutTargets, willBounce: flags.some((f) => f.severity === "blocking") };
 }
