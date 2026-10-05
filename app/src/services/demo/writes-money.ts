@@ -1,5 +1,5 @@
 // Demo writes for claims, disputes, settlements and claim packs (BR7, BR8, BR9, BR10).
-import type { Claim, ClaimLine, ClaimPack, Dispute, World } from "@/domain/types";
+import type { Claim, ClaimLine, ClaimPack, Dispute, Settlement, World } from "@/domain/types";
 import { formatAed } from "@/lib/format";
 import { addDays } from "@/lib/time";
 import type { ClaimPacksApi, ClaimsApi, DisputesApi, SettlementsApi } from "../contracts";
@@ -13,7 +13,7 @@ const LIVE_PACK = new Set<ClaimPack["status"]>(["draft", "submitted", "disputed"
 /** Money compared in whole fils, so float noise from sums and differences (168,000 − 122,181.82) never refuses an exact amount. */
 const fils = (x: number) => Math.round(x * 100);
 
-function refreshClaimStatus(w: World, claimId: string): void {
+export function refreshClaimStatus(w: World, claimId: string): void {
   const c = must(w.claims.find((x) => x.id === claimId), `Claim ${claimId}`);
   if (c.status === "void") return;
   const lines = w.claimLines.filter((l) => l.claimId === claimId);
@@ -22,6 +22,19 @@ function refreshClaimStatus(w: World, claimId: string): void {
 
 export function settledAmount(w: World, lineId: string): number {
   return w.settlements.filter((st) => st.status !== "reversed").flatMap((st) => st.allocations).filter((a) => a.lineId === lineId).reduce((sum, a) => sum + a.amount, 0);
+}
+
+/**
+ * The presenter's legacy ERP path (Post to ERP, reverse a queued settlement) is for a settlement without a PG Posting
+ * Set. A posting set posts only at posting approval and is reversed only by a send-back from it; one reversed before
+ * posting is never posted (D67), whatever its legacy projection still reads (D74).
+ */
+export function refuseOnPostingSet(st: Settlement, verb: "posted" | "reversed"): void {
+  const set = st.postingSet;
+  if (set === undefined) return;
+  if (set.parkStatus === "reversed") refuse(`${st.id} was reversed before posting (round ${set.round}); a reversed posting set is never ${verb === "posted" ? "posted" : "reversed again"} (D67).`);
+  if (set.parkStatus === "posted") refuse(`${st.id} is already posted (round ${set.round}, Simulated ERP); reverse it in the ERP.`);
+  refuse(verb === "posted" ? `${st.id} is a posting set: it posts when Commercial Finance approves posting (D67).` : `${st.id} is a posting set: a send-back from posting approval reverses it (D67).`);
 }
 
 export function claimWrites(s: WriteStore): Pick<ClaimsApi, "ingestDocument" | "recordMatch" | "decideLine"> {
@@ -79,6 +92,8 @@ export function claimWrites(s: WriteStore): Pick<ClaimsApi, "ingestDocument" | "
           };
           w.disputes.push(dispute);
         }
+        // The decision of record on the PG Claim Line (Decided_By / Decided_At, D55): the Settler's clearing or a person's decision.
+        if (line.match !== undefined) line.match = { ...line.match, decidedBy: input.by, decidedAt: now };
         refreshClaimStatus(w, claim.id);
         const verb = input.action === "accept" ? "Accepted" : input.action === "write_off" ? "Wrote off" : "Disputed";
         log(w, now, input.by, `claimLine.${input.action}`, { kind: "claimLine", id: line.id }, `${verb} ${formatAed(input.amount)} on ${line.id}`, input.note ?? null);
@@ -174,6 +189,7 @@ export function settlementWrites(s: WriteStore): Omit<SettlementsApi, "list" | "
     markPosted: async (id, by) =>
       s.write(["settlements"], (w) => {
         const st = must(w.settlements.find((x) => x.id === id), `Settlement ${id}`);
+        refuseOnPostingSet(st, "posted");
         if (st.status !== "approved") refuse(`${id} cannot be posted.`);
         st.status = "posted";
         st.erpPosting = "posted";
@@ -183,6 +199,7 @@ export function settlementWrites(s: WriteStore): Omit<SettlementsApi, "list" | "
     reverse: async (id, by) =>
       s.write(["settlements", "creditNotes"], (w) => {
         const st = must(w.settlements.find((x) => x.id === id), `Settlement ${id}`);
+        refuseOnPostingSet(st, "reversed");
         if (st.status !== "approved" || st.erpPosting !== "queued") refuse(`${id} is already posted to the ERP; reverse it there.`);
         st.status = "reversed";
         must(w.creditNotes.find((c) => c.id === st.creditNoteId), `Credit note ${st.creditNoteId}`).status = "void";

@@ -20,7 +20,8 @@
 //                                                     slice S3 through the writer: the 12 deductions created with their
 //                                                     business ids and walked to their stage codes (claim lines and
 //                                                     documents updated in place), the 14 settlements made posting sets
-//                                                     with their PG Posting Line rows, the dispute routes, then the
+//                                                     with their PG Posting Line rows, the dispute routes, the Settler's
+//                                                     overnight runs re-worded as line clearance (D55), then the
 //                                                     activities (PRM-2026-0145 to finance review) and their line claims;
 //                                                     history a later step writes waits in the writer's SOFT set (D64)
 //   npm run kf:rebase -- seed-s3 --apply --fake       the same against the simulated Kissflow seeded with the S2 live
@@ -290,7 +291,19 @@ async function seedS3(t: KfTransport): Promise<number> {
     before = after;
   } else for (const d of routed) say(`  would route ${d.id} → ${d.route?.routeTo} (${d.route?.ownerNote})`);
 
-  // 4. The activities S3 changed (PRM-2026-0145 to finance review) and the line claims S3 added.
+  // 4. The Settler's overnight runs read as line clearance (D55, T3.5 gate): the actions, the lines touched, the undo
+  //    (reopen the cleared lines) and the note the seed carries; the run's other fields stay what Kissflow holds.
+  const RUN_FIELDS = ["actions", "recordsTouched", "undo", "note"] as const;
+  const runPart = (r: World["agentRuns"][number] | undefined) => JSON.stringify(r === undefined ? null : RUN_FIELDS.map((k) => r[k]));
+  const reworded = seed.agentRuns.filter((r) => r.agent === "straight_through_settler" && before.agentRuns.some((x) => x.id === r.id) && runPart(before.agentRuns.find((x) => x.id === r.id)) !== runPart(r));
+  say(`S3 Settler runs to re-word (D55): ${reworded.length}`);
+  if (APPLY && reworded.length > 0) {
+    const after: World = { ...before, agentRuns: before.agentRuns.map((x) => { const r = reworded.find((y) => y.id === x.id); return r === undefined ? x : { ...x, actions: [...r.actions], recordsTouched: structuredClone(r.recordsTouched), undo: structuredClone(r.undo), note: r.note }; }) };
+    writes += await step(t, ids, "Settler runs", before, after, ["agentRuns"]);
+    before = after;
+  } else for (const r of reworded) say(`  would re-word ${r.id}: "${r.note}" (undo ${r.undo?.kind ?? "none"})`);
+
+  // 5. The activities S3 changed (PRM-2026-0145 to finance review) and the line claims S3 added.
   const s2Of = new Map(s2.promotions.map((p) => [p.id, JSON.stringify(p)] as const));
   const s2Lines = new Map(s2.promotionLines.map((l) => [l.id, JSON.stringify(l)] as const));
   const acts = seed.promotions.filter((p) => p.tradeActivity !== undefined && want(p.id) && (s2Of.get(p.id) !== JSON.stringify(p) || seed.promotionLines.some((l) => l.promotionId === p.id && s2Lines.get(l.id) !== JSON.stringify(l))));
@@ -314,7 +327,19 @@ async function seedS3(t: KfTransport): Promise<number> {
  */
 function fakeLiveS2(): FakeKissflow {
   const fake = createFakeKissflow({ d22Applied: true });
-  fake.seedWorld(buildS2World());
+  const s2 = buildS2World();
+  // The live Settler runs were seeded before D55 re-worded them: they still say "Settled …" with a reverse-settlement undo.
+  for (const r of s2.agentRuns.filter((x) => x.agent === "straight_through_settler" && x.undo?.kind === "reopen_line")) {
+    const st = s2.settlements.find((x) => x.claimId === r.inputs.claimId && x.approvedBy.kind === "agent");
+    if (st === undefined) continue;
+    Object.assign(r, {
+      actions: [`Settled ${st.allocations.length} lines`, `Drafted credit note ${st.creditNoteId}`, "Queued the ERP posting"],
+      recordsTouched: [...st.allocations.map((a) => ({ kind: "claimLine", id: a.lineId })), { kind: "settlement", id: st.id }, { kind: "creditNote", id: st.creditNoteId }],
+      undo: { kind: "reverse_settlement", target: { kind: "settlement", id: st.id } },
+      note: `Settled AED ${st.amount.toLocaleString("en-US")} straight through`
+    });
+  }
+  fake.seedWorld(s2);
   const snap = fake.snapshot();
   for (const it of snap.items) if (it.flow === "claim" && it.status === "InProgress") Object.assign(it, { status: "Rejected", notes: [{ Note: NOTE3, Type: "reject" }] });
   fake.restore(snap);
@@ -354,7 +379,8 @@ async function main(): Promise<number> {
         const sc = h.world.claims.find((c) => c.id === "DN-PG-2291");
         const fin = h.world.promotions.find((p) => p.id === "PRM-2026-0145")?.tradeActivity;
         say(`first run: ${first} write step(s); second run: ${second} write step(s), ${wrote} write call(s)`);
-        say(`read back: ${h.world.claims.filter((c) => c.deduction).length} deductions, ${h.world.settlements.filter((s) => s.postingSet).length} posting sets, ${h.world.disputes.filter((d) => d.route).length} routed disputes; DN-PG-2291 at ${sc?.deduction?.stageCode} (${sc?.deduction?.matchedAmount} matched, ${sc?.deduction?.duplicateAmount} duplicate); PRM-2026-0145 at ${fin?.stageCode} (Deduction ${fin?.deduction.deductionId}, Cofunding_Initial ${fin?.cofundingInitial}); integrity ${integrity.length}${integrity.length ? `: ${integrity.slice(0, 3).join("; ")}` : ""}; warnings ${h.warnings.length}`);
+        const reworded = h.world.agentRuns.filter((r) => r.agent === "straight_through_settler" && r.undo?.kind === "reopen_line").length;
+        say(`read back: ${reworded} Settler runs read as line clearance (D55); ${h.world.claims.filter((c) => c.deduction).length} deductions, ${h.world.settlements.filter((s) => s.postingSet).length} posting sets, ${h.world.disputes.filter((d) => d.route).length} routed disputes; DN-PG-2291 at ${sc?.deduction?.stageCode} (${sc?.deduction?.matchedAmount} matched, ${sc?.deduction?.duplicateAmount} duplicate); PRM-2026-0145 at ${fin?.stageCode} (Deduction ${fin?.deduction.deductionId}, Cofunding_Initial ${fin?.cofundingInitial}); integrity ${integrity.length}${integrity.length ? `: ${integrity.slice(0, 3).join("; ")}` : ""}; warnings ${h.warnings.length}`);
         if (second > 0 || wrote > 0) throw new Error("the second run wrote to Kissflow: seed-s3 is not idempotent");
         if (integrity.length > 0) throw new Error("the read-back world breaks integrity");
         return 0;

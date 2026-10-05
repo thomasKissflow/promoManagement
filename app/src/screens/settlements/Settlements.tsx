@@ -13,7 +13,7 @@ import { Loaded } from "../shared/Loaded";
 import { ScreenHeader } from "../shared/ScreenHeader";
 import { StatStrip } from "../shared/StatStrip";
 import { SettlementTable } from "./SettlementTable";
-import { postingSummary, SETTLEMENT_KEYS, settlementRows } from "./settlements.logic";
+import { creditNoteVoid, postingSummary, SETTLEMENT_KEYS, settlementRows } from "./settlements.logic";
 
 /**
  * The Claims Analyst's Settlements and the retail partner's Credit notes (Phase 9 lite): every settlement with its
@@ -47,7 +47,7 @@ export default function Settlements() {
                   { label: "Queued for the ERP", value: String(sum.queued), note: `${formatAed(sum.queuedAmount)} over ${sum.queuedLines} lines` },
                   { label: "Posted to the ERP", value: String(sum.posted), note: formatAed(sum.postedAmount) },
                   { label: "Reversed before posting", value: String(sum.reversed) },
-                  { label: "Credit notes", value: String(rows.filter((r) => r.posting.creditNote?.status === "issued").length), note: "issued, not void" }
+                  { label: "Credit notes", value: String(rows.filter((r) => r.posting.creditNote !== null && !creditNoteVoid(r.posting)).length), note: "issued, not void" }
                 ]}
               />
               <Panel title={external ? "Your credit notes" : "Settlements"} bodyClassName="p-0">

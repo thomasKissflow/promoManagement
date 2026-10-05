@@ -149,7 +149,7 @@ function Page({ w }: { w: IntegrationsSlice }) {
             </p>
           )}
           {erp.queue.length === 0 ? (
-            <p className="text-muted">Nothing waiting: every settlement is posted or was reversed before posting.</p>
+            <p className="text-muted">Nothing waiting: every settlement is posted or was reversed before posting. A posting set posts when Commercial Finance approves posting (Posting approval, then the ERP monitor).</p>
           ) : (
             <div className="rounded-control border border-border">
               <SettlementTable rows={erp.queue} role="admin" showPartner caption="Settlements waiting for the simulated ERP, oldest first" />

@@ -416,7 +416,7 @@ function Body({ v, w, asOf }: { v: ConsoleView; w: ConsoleSlice; asOf: string })
           { label: "Runs, last 24 h", value: String(t.runs24h), note: `${t.escalated24h} escalated` },
           { label: "Acted alone", value: t.successRate === null ? "None yet" : formatPct(t.successRate), note: "Of all decisions" },
           { label: "Undone", value: String(t.undone), note: "Never deleted" },
-          { label: "Settle money", value: `${v.cards.filter((c) => c.about.money === "settles").length} agent`, note: "Rules only" }
+          { label: "Clear money for posting", value: `${v.cards.filter((c) => c.about.money === "settles").length} agent`, note: "Rules only; none posts" }
         ]}
       />
       <Legend />

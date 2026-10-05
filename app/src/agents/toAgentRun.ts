@@ -38,9 +38,10 @@ export type AgentDecisionInput =
       agent: "exception_worker";
       decision: ExceptionDecision;
       /** What the Straight-Through Settler did with a resolved line in the same run (I-2); null when not resolved. */
-      handoff: { outcome: "settled"; amount: number } | { outcome: "escalated" } | { outcome: "settler_off" } | null;
+      handoff: { outcome: "cleared"; amount: number } | { outcome: "escalated" } | { outcome: "settler_off" } | null;
     }
-  | { agent: "straight_through_settler"; decision: SettlerDecision; claimId: Id; settlement: { id: Id; creditNoteId: Id } | null; handedOffBy: "exception_worker" | null }
+  /** `cleared`: the line decision of record the Settler wrote (D55: it clears for posting; it never settles or posts). */
+  | { agent: "straight_through_settler"; decision: SettlerDecision; claimId: Id; cleared: { amount: number; at: string } | null; handedOffBy: "exception_worker" | null }
   | { agent: "principal_reporter"; decision: ReporterDecision; promotionName: string; principalId: Id; claimPackId: Id | null }
   | { agent: "next_cycle_planner"; decision: PlannerDecision; draftId: Id | null }
   | { agent: "budget_guardian"; decision: GuardianDecision; promotionId: Id; hold: "held" | "released" | null }
@@ -234,7 +235,7 @@ export function toAgentRun(input: AgentDecisionInput, ctx: RunContext): NewAgent
       } else if (e.outcome === "done") {
         actions.push(e.resolution === "alternate_key" ? `Re-keyed to ${e.promotionLineIds.join(", ")}` : e.resolution === "widened_tolerance" ? "Resolved within the widened tolerance" : "Every check passes on a re-check");
         const h = input.handoff;
-        if (h?.outcome === "settled") actions.push(`Handed to the Straight-Through Settler, which settled ${formatAed(h.amount, { fils: true })}`);
+        if (h?.outcome === "cleared") actions.push(`Handed to the Straight-Through Settler, which cleared ${formatAed(h.amount, { fils: true })} for posting`);
         else if (h?.outcome === "escalated") actions.push("Handed to the Straight-Through Settler, which escalated it to the Claims Analyst");
         else if (h?.outcome === "settler_off") actions.push("The Straight-Through Settler is switched off, so the line stays with the Claims Analyst");
       }
@@ -245,7 +246,7 @@ export function toAgentRun(input: AgentDecisionInput, ctx: RunContext): NewAgent
         actions,
         recordsTouched: [ref("claimLine", e.claimLineId)],
         confidence: e.confidence,
-        // Reopening a line has no automatic undo yet; a settlement it led to is undone on the Settler's run.
+        // The line the Settler cleared after this hand-off is reopened from the Settler's run.
         undo: null,
         // An escalation keeps the seed's key form, so a line already escalated overnight is not escalated again.
         idempotencyKey: e.outcome === "escalated" ? `exception_worker:${e.claimLineId}` : `exception_worker:${e.claimLineId}:${e.outcome}:${input.handoff?.outcome ?? "none"}`
@@ -253,10 +254,10 @@ export function toAgentRun(input: AgentDecisionInput, ctx: RunContext): NewAgent
     }
     case "straight_through_settler": {
       const s = input.decision;
-      const st = input.settlement;
+      const cl = input.cleared;
       const actions =
-        s.action === "settle" && st !== null
-          ? [`Accepted and settled ${formatAed(s.amount, { fils: true })} on ${s.claimLineId}`, `Drafted credit note ${st.creditNoteId}`, "Queued the ERP posting (simulated)"]
+        s.action === "settle" && cl !== null
+          ? [`Cleared ${formatAed(cl.amount, { fils: true })} on ${s.claimLineId} for posting (the line decision of record)`, "Left posting to finance review and Commercial Finance's posting approval (D29)"]
           : s.action === "escalate" ? [`Escalated ${s.claimLineId} to the Claims Analyst`] : ["Left the line as it is"];
       return {
         ...base,
@@ -264,10 +265,10 @@ export function toAgentRun(input: AgentDecisionInput, ctx: RunContext): NewAgent
         trigger: input.handedOffBy === "exception_worker" ? { kind: "event", event: "exception.resolved" } : ctx.trigger,
         inputs: { claimId: input.claimId, claimLineId: s.claimLineId, amount: s.amount },
         actions,
-        recordsTouched: st === null ? [ref("claimLine", s.claimLineId)] : [ref("claimLine", s.claimLineId), ref("settlement", st.id), ref("creditNote", st.creditNoteId)],
+        recordsTouched: [ref("claimLine", s.claimLineId)],
         confidence: s.confidence,
-        undo: st === null ? null : { kind: "reverse_settlement", target: ref("settlement", st.id) },
-        idempotencyKey: st === null ? `straight_through_settler:${s.claimLineId}` : `straight_through_settler:${s.claimLineId}:${st.id}`
+        undo: cl === null ? null : { kind: "reopen_line", target: ref("claimLine", s.claimLineId) },
+        idempotencyKey: cl === null ? `straight_through_settler:${s.claimLineId}` : `straight_through_settler:${s.claimLineId}:cleared:${cl.at}`
       };
     }
     case "principal_reporter": {

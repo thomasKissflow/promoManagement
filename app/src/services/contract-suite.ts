@@ -361,10 +361,17 @@ describe(`${f.name} services: claims, disputes and settlements`, () => {
     await svc.claims.decideLine({ lineId: "DF-CLM-0620-L1", action: "write_off", amount: 4_000, by: { kind: "human", personId: "ps-arjun" }, note: "Below the recovery threshold" });
     expect((await svc.claims.get("DF-CLM-0620"))?.status).toBe("closed");
     await svc.disputes.attachLetter("DSP-2026-030", "AI-MX-DN-PG-2291-L5", mariam);
-    expect((await svc.settlements.markPosted("STL-2026-0319", mariam)).status).toBe("posted");
-    await refusedWith(svc.settlements.reverse("STL-2026-0319", mariam), "invalid_state");
-    expect((await svc.settlements.reverse("STL-2026-0320", mariam)).status).toBe("reversed");
-    expect((await svc.settlements.creditNotes({ settlementId: "STL-2026-0320" }))[0].status).toBe("void");
+    // The overnight posting sets were reversed before posting (S3, D54): the legacy ERP path refuses them (D67).
+    await refusedWith(svc.settlements.markPosted("STL-2026-0319", mariam), "invalid_state");
+    await refusedWith(svc.settlements.reverse("STL-2026-0320", mariam), "invalid_state");
+    // A legacy settlement (no posting set) still posts and reverses on that path.
+    await svc.claims.decideLine({ lineId: "DN-PG-2291-L4", action: "accept", amount: 100_000, by: mariam });
+    const a = (await svc.settlements.approve({ claimId: "DN-PG-2291", allocations: [{ lineId: "DN-PG-2291-L4", amount: 60_000 }], by: mariam })).settlement;
+    const b = (await svc.settlements.approve({ claimId: "DN-PG-2291", allocations: [{ lineId: "DN-PG-2291-L4", amount: 40_000 }], by: mariam })).settlement;
+    expect((await svc.settlements.markPosted(a.id, mariam)).status).toBe("posted");
+    await refusedWith(svc.settlements.reverse(a.id, mariam), "invalid_state");
+    expect((await svc.settlements.reverse(b.id, mariam)).status).toBe("reversed");
+    expect((await svc.settlements.creditNotes({ settlementId: b.id }))[0].status).toBe("void");
     intact(svc);
   });
 });
@@ -608,8 +615,13 @@ describe(`${f.name} services: claim packs, learning, agents, activity`, () => {
     // Supported: each changes its target and marks the run undone.
     expect((await svc.agents.undo(voidRun.id, { byPersonId: "ps-mariam" })).undoneAt).toBe(DEMO_DESIGN_NOW);
     expect((await svc.claims.get("DF-CLM-0621"))?.status).toBe("void");
+    // D55: the overnight Settler run reopens the three lines it cleared (DN-PG-2291 is unlinked, at matching); nothing else moves.
+    const settlementsBefore = JSON.stringify(svc.debugWorld().settlements);
     await svc.agents.undo("AR-SET-DN-PG-2291", { byPersonId: "ps-mariam" });
-    expect([(await svc.settlements.list({ claimId: "DN-PG-2291" }))[0].status, (await svc.settlements.creditNotes({ settlementId: "STL-2026-0318" }))[0].status]).toEqual(["reversed", "void"]);
+    const reopened = svc.debugWorld().claimLines.filter((l) => ["DN-PG-2291-L1", "DN-PG-2291-L2", "DN-PG-2291-L3"].includes(l.id));
+    expect(reopened.map((l) => [l.acceptedAmount, l.match?.decidedBy ?? null, l.match?.decidedAt ?? null])).toEqual([[0, null, null], [0, null, null], [0, null, null]]);
+    expect(JSON.stringify(svc.debugWorld().settlements)).toBe(settlementsBefore);
+    await refusedWith(svc.agents.undo("AR-SET-DN-PG-2291", { byPersonId: "ps-mariam" }), "invalid_state");
     await svc.agents.undo("AR-NCP-PRM-2026-0142", { byPersonId: "ps-rania" });
     expect((await svc.promotions.get("PRM-2027-0007"))?.status).toBe("withdrawn");
     await svc.agents.undo("AR-PRP-CP-2026-014", { byPersonId: "ps-mariam" });
@@ -620,8 +632,14 @@ describe(`${f.name} services: claim packs, learning, agents, activity`, () => {
     expect((await svc.promotions.get("PRM-2026-0172"))?.hold).toBeNull();
     await refusedWith(svc.agents.undo((await runWith("release_hold", { kind: "promotion", id: "PRM-2026-0172" }, "t-hold-2")).id, { byPersonId: "ps-arjun" }), "invalid_state");
     // Unsupported: refused, and neither the run, the target nor the log changes.
+    // Reopen refuses a line the Settler did not clear, and changes nothing.
+    {
+      const run = await runWith("reopen_line", { kind: "claimLine", id: "DN-PG-2291-L4" }, "t-reopen-l4");
+      const before = svc.debugWorld();
+      await expect(svc.agents.undo(run.id, { byPersonId: "ps-mariam" })).rejects.toMatchObject({ code: "invalid_state", message: "DN-PG-2291-L4 is not the Settler's decision (anymore); decide it on the record." });
+      expect(svc.debugWorld()).toEqual(before);
+    }
     const unsupported: Array<[UndoKind, AgentRun["recordsTouched"][number]]> = [
-      ["reopen_line", { kind: "claimLine", id: "DN-PG-2291-L4" }],
       ["release_hold", { kind: "claim", id: "DN-PG-2291" }],
       ["reopen_window", { kind: "storeReadiness", id: "RD-2026-0153-jvc" }],
       ["discard_draft", { kind: "claim", id: "DN-PG-2291" }]
@@ -634,7 +652,7 @@ describe(`${f.name} services: claim packs, learning, agents, activity`, () => {
       expect(after.agentRuns.find((r) => r.id === run.id)?.undoneAt, kind).toBeNull();
       expect(after, kind).toEqual(before);
     }
-    expect([...SUPPORTED_UNDO_KINDS].sort()).toEqual(["discard_draft", "release_hold", "reverse_settlement", "void_claim"]);
+    expect([...SUPPORTED_UNDO_KINDS].sort()).toEqual(["discard_draft", "release_hold", "reopen_line", "reverse_settlement", "void_claim"]);
     intact(svc);
   });
   it("holds a plan in progress for the Budget Guardian and refuses to submit it until the hold is released (2F)", async () => {

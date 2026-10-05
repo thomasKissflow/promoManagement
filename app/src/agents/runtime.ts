@@ -9,7 +9,7 @@
 import {
   deductionIntakeDecision, isInMarket, isInPlanning, proofDueFacts, proofDueNudge, proofOverdueMove, settingValue,
   activityNotices, budgetGuardian, capturedInWindow, reworkRecheck, settlerFinanceVerdict, openRoundLines, projectLineClaims, RECHECKED_ARMS, type LineClaimEdit, type ReworkArm, type ReworkRecheckDecision, claimIntakeDecision, deadlineShepherd, isTradeActivity, shepherdApprovalSla, shepherdStartConfirm, stageAssignees, defaultAgentPolicy, envelopeWithPlan, evidenceChaser, exceptionQueue, exceptionRecheck, isVerified,
-  lineAnomalies, matchClaimLine, POLICY_DEFAULTS, reallocationCandidates, settleOrEscalate, thresholdsFromPolicy, undecidedAmount, type SettlerDecision
+  lineAnomalies, matchClaimLine, POLICY_DEFAULTS, reallocationCandidates, settleOrEscalate, thresholdsFromPolicy, undecidedAmount
 } from "@/domain/engines";
 import { AGENTS, type Actor, type AgentKey, type AgentPolicy, type AgentRun, type ClaimLine, type Id, type Promotion, type TradeActivity, type World } from "@/domain/types";
 import { formatAed } from "@/lib/format";
@@ -61,7 +61,7 @@ interface Run {
   known: Set<string>;
   logged: AgentRun[];
   checked: number;
-  /** Counts for the report sentence, e.g. { settled: 2 }. */
+  /** Counts for the report sentence, e.g. { linesCleared: 2 }. */
   did: Record<string, number>;
 }
 
@@ -101,9 +101,8 @@ async function log(r: Run, input: AgentDecisionInput): Promise<{ run: AgentRun; 
 // ── Money: the Straight-Through Settler and the Exception Worker's hand-off ──────────────────────────────────────
 
 const liveClaim = (w: Pick<World, "claims">, l: ClaimLine) => w.claims.some((c) => c.id === l.claimId && c.status !== "void");
-const settledOn = (w: Pick<World, "settlements">, lineId: Id) => w.settlements.filter((s) => s.status !== "reversed").flatMap((s) => s.allocations).filter((a) => a.lineId === lineId).reduce((a, x) => a + x.amount, 0);
 const toFils = (x: number) => Math.round(x * 100) / 100;
-const SETTLER_ACCEPT_NOTE = "Accepted straight through by the Straight-Through Settler.";
+const SETTLER_ACCEPT_NOTE = "Cleared for posting straight through by the Straight-Through Settler.";
 
 /** A line already with the Claims Analyst: an escalation on record that nobody undid. */
 function escalatedAlready(w: Pick<World, "agentRuns">, lineId: Id): boolean {
@@ -111,39 +110,23 @@ function escalatedAlready(w: Pick<World, "agentRuns">, lineId: Id): boolean {
 }
 
 /**
- * M5: a Settler run whose accept landed but whose settlement did not (an interrupted run). The accept is on the activity
- * log as the Settler's, and no Settler run names the line yet; a run that was later undone does name it, so an undone
- * settlement is never settled again.
+ * D29, D55: the Settler clears a line for posting by recording the line decision of record (accepted, Decided_By the
+ * agent, Decided_At now). It never settles, issues a credit note or queues a posting: the accepted amount posts in the
+ * activity's next round, after finance review and Commercial Finance's posting approval. One write, so an interrupted run
+ * leaves nothing half done (the M5 resume of the legacy accept-then-settle is gone).
  */
-export function interruptedSettlements(w: Pick<World, "activity" | "agentRuns" | "claimLines" | "claims" | "settlements">): ClaimLine[] {
-  const accepted = new Set(w.activity.filter((a) => a.action === "claimLine.accept" && a.actor.kind === "agent" && a.actor.agent === "straight_through_settler").map((a) => a.recordRef.id));
-  const onRecord = new Set(w.agentRuns.filter((x) => x.agent === "straight_through_settler").flatMap((x) => x.recordsTouched.filter((t) => t.kind === "claimLine").map((t) => t.id)));
-  return w.claimLines.filter((l) => accepted.has(l.id) && !onRecord.has(l.id) && liveClaim(w, l) && toFils(l.acceptedAmount - settledOn(w, l.id)) > 0);
-}
-
-/**
- * Accept-then-approve, safe to retry (M5): the accept is made only for what is still undecided, so a retry after an
- * interrupted run goes straight to the settlement; the settlement covers only what the Settler accepted. `amount` 0
- * resumes an interrupted run: nothing new is accepted, and what the Settler accepted earlier is settled.
- */
-async function settleLine(r: Run, lineId: Id, amount: number): Promise<{ id: Id; creditNoteId: Id; amount: number }> {
+async function clearLine(r: Run, lineId: Id, amount: number): Promise<{ amount: number; at: string }> {
   const by = agentActor("straight_through_settler");
   const before = r.w.claimLines.find((l) => l.id === lineId);
   if (before === undefined) throw new Error(`Claim line ${lineId} was not found.`);
   const accept = toFils(Math.min(amount, undecidedAmount(before)));
-  if (accept > 0) {
-    await r.s.claims.decideLine({ lineId, action: "accept", amount: accept, by, note: SETTLER_ACCEPT_NOTE });
-    await refresh(r);
-  }
-  const line = r.w.claimLines.find((l) => l.id === lineId) ?? before;
-  const room = toFils(line.acceptedAmount - settledOn(r.w, lineId));
-  const settle = accept > 0 ? Math.min(room, amount) : room;
-  if (!(settle > 0)) throw new Error(`${lineId} has nothing accepted left to settle.`);
-  const { settlement, creditNote } = await r.s.settlements.approve({ claimId: line.claimId, allocations: [{ lineId, amount: settle }], by });
+  if (!(accept > 0)) throw new Error(`${lineId} has nothing undecided left to clear.`);
+  await r.s.claims.decideLine({ lineId, action: "accept", amount: accept, by, note: SETTLER_ACCEPT_NOTE });
   await refresh(r);
-  bump(r, "settled");
-  bump(r, "settledAmount", settle);
-  return { id: settlement.id, creditNoteId: creditNote.id, amount: settle };
+  const at = r.w.claimLines.find((l) => l.id === lineId)?.match?.decidedAt ?? r.asOf;
+  bump(r, "linesCleared");
+  bump(r, "linesClearedAmount", accept);
+  return { amount: accept, at };
 }
 
 /** The line's stored decision for the claim record: the newest match result names the run (a re-match adds a record). */
@@ -164,18 +147,6 @@ async function settlerSweep(r: Run): Promise<void> {
 
 async function settlerLineSweep(r: Run): Promise<void> {
   const policy = policyFor(r.w, "straight_through_settler");
-  for (const line of interruptedSettlements(r.w)) {
-    r.checked += 1;
-    const st = await settleLine(r, line.id, 0);
-    const match = matchClaimLine(r.w, line.id);
-    const decision: SettlerDecision = {
-      claimLineId: line.id, action: "settle", amount: st.amount, confidence: match.confidence, outcome: "done", escalatedTo: null,
-      policyApplied: { minConfidence: policy.values.minConfidence ?? POLICY_DEFAULTS.straight_through_settler.minConfidence, valueLimit: policy.values.valueLimit ?? POLICY_DEFAULTS.straight_through_settler.valueLimit, evidenceGate: true },
-      reasons: [`Finished an interrupted settlement: the ${formatAed(st.amount, { fils: true })} the Settler accepted earlier is now settled.`]
-    };
-    const { run, isNew } = await log(r, { agent: "straight_through_settler", decision, claimId: line.claimId, settlement: st, handedOffBy: null });
-    if (isNew) await recordDecision(r, line.id, "straight_through", run);
-  }
   const lineIds = r.w.claimLines.filter((l) => liveClaim(r.w, l) && undecidedAmount(l) > 0).map((l) => l.id);
   r.checked += lineIds.length;
   for (const id of lineIds) {
@@ -183,15 +154,15 @@ async function settlerLineSweep(r: Run): Promise<void> {
     if (line === undefined || !liveClaim(r.w, line) || undecidedAmount(line) <= 0) continue;
     const d = settleOrEscalate({ match: matchClaimLine(r.w, id), anomalies: lineAnomalies(r.w, id), undecidedAmount: undecidedAmount(line), policy });
     if (d.action === "settle") {
-      const st = await settleLine(r, id, d.amount);
-      const { run, isNew } = await log(r, { agent: "straight_through_settler", decision: d, claimId: line.claimId, settlement: st, handedOffBy: null });
+      const cleared = await clearLine(r, id, d.amount);
+      const { run, isNew } = await log(r, { agent: "straight_through_settler", decision: d, claimId: line.claimId, cleared, handedOffBy: null });
       if (isNew) await recordDecision(r, id, "straight_through", run);
     } else if (d.action === "escalate") {
       if (escalatedAlready(r.w, id)) {
         bump(r, "alreadyEscalated");
         continue;
       }
-      const { run, isNew } = await log(r, { agent: "straight_through_settler", decision: d, claimId: line.claimId, settlement: null, handedOffBy: null });
+      const { run, isNew } = await log(r, { agent: "straight_through_settler", decision: d, claimId: line.claimId, cleared: null, handedOffBy: null });
       if (isNew) {
         bump(r, "escalated");
         await recordDecision(r, id, "escalated", run);
@@ -288,14 +259,14 @@ async function exceptionSweep(r: Run): Promise<void> {
     // I-2: "done" means resolved for re-settlement; the Settler decides in the same run, with its own limits.
     const s = settleOrEscalate({ match: d.match, anomalies: d.anomalies, undecidedAmount: undecidedAmount(line), policy: settlerPolicy });
     if (s.action === "settle") {
-      const st = await settleLine(r, id, s.amount);
-      await log(r, { agent: "exception_worker", decision: d, handoff: { outcome: "settled", amount: st.amount } });
-      const { run, isNew } = await log(r, { agent: "straight_through_settler", decision: s, claimId: line.claimId, settlement: st, handedOffBy: "exception_worker" });
+      const cleared = await clearLine(r, id, s.amount);
+      await log(r, { agent: "exception_worker", decision: d, handoff: { outcome: "cleared", amount: cleared.amount } });
+      const { run, isNew } = await log(r, { agent: "straight_through_settler", decision: s, claimId: line.claimId, cleared, handedOffBy: "exception_worker" });
       if (isNew) await recordDecision(r, id, "straight_through", run, d.promotionLineIds.length > 0 ? d.promotionLineIds : undefined);
     } else if (s.action === "escalate") {
       await log(r, { agent: "exception_worker", decision: d, handoff: { outcome: "escalated" } });
       if (!escalatedAlready(r.w, id)) {
-        const { run, isNew } = await log(r, { agent: "straight_through_settler", decision: s, claimId: line.claimId, settlement: null, handedOffBy: "exception_worker" });
+        const { run, isNew } = await log(r, { agent: "straight_through_settler", decision: s, claimId: line.claimId, cleared: null, handedOffBy: "exception_worker" });
         if (isNew) {
           bump(r, "escalated");
           await recordDecision(r, id, "escalated", run);
@@ -620,7 +591,7 @@ function summarise(r: Run): string {
   const [one, many] = CHECKED_NOUN[r.agent];
   const did: string[] = [];
   const n = r.did;
-  if (n.settled) did.push(`settled ${plural(n.settled, "line", "lines")} (${formatAed(n.settledAmount ?? 0, { fils: true })})`);
+  if (n.linesCleared) did.push(`cleared ${plural(n.linesCleared, "line", "lines")} for posting (${formatAed(n.linesClearedAmount ?? 0, { fils: true })})`);
   if (n.cleared) did.push(`completed finance review of ${plural(n.cleared, "activity", "activities")}, ${formatAed(n.clearedAmount ?? 0, { fils: true })} cleared for posting`);
   if (n.erpCompleted) did.push(`completed ERP posting on ${plural(n.erpCompleted, "activity", "activities")} (Simulated ERP)`);
   if (n.recheckedReady) did.push(`cleared ${plural(n.recheckedReady, "rework arm", "rework arms")} to return`);

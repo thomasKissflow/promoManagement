@@ -46,8 +46,9 @@ export function runValue(run: Pick<AgentRun, "recordsTouched">, w: AgentActivity
   if (claim !== undefined) return w.claims.find((c) => c.id === claim.id)?.documentTotal ?? 0;
   const promotion = has("promotion")[0];
   if (promotion !== undefined) return w.promotions.find((p) => p.id === promotion.id)?.plannedSpend ?? 0;
-  const claimLine = has("claimLine")[0];
-  if (claimLine !== undefined) return w.claimLines.find((l) => l.id === claimLine.id)?.claimedAmount ?? 0;
+  // Lines alone (the Settler's clearing touches only the lines it cleared, D55): every touched line counts once.
+  const lines = has("claimLine");
+  if (lines.length > 0) return sum(lines.map((t) => w.claimLines.find((l) => l.id === t.id)?.claimedAmount ?? 0));
   const promotionLine = has("promotionLine")[0];
   if (promotionLine !== undefined) return w.promotionLines.find((l) => l.id === promotionLine.id)?.plannedSpend ?? 0;
   const claimPack = has("claimPack")[0];

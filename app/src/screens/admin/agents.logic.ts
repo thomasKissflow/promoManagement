@@ -1,6 +1,6 @@
 // The Agent console (EXPERIENCE §4.9, ★ side trip): each agent's policy, its recent runs as stored records ("at the time
 // of the run"), success and override rates computed from those runs, and Undo only where the services will do it.
-import { planStanding, thresholdsFromPolicy } from "@/domain/engines";
+import { planStanding, settlerReopen, settlesMoney, thresholdsFromPolicy } from "@/domain/engines";
 import { AGENT_KEYS, AGENTS, type AgentKey, type AgentMeta, type AgentPolicy, type AgentRun, type ClaimLine, type Policy, type RoleKey, type World } from "@/domain/types";
 import { formatAed, formatPct } from "@/lib/format";
 import { DAY_MS } from "@/lib/time";
@@ -30,8 +30,8 @@ export const POLICY_FIELDS: Record<AgentKey, PolicyField[]> = {
   claim_intake: [share("minExtractionConfidence", "Acts alone from read confidence", "Below this, the claim goes to the Claims Analyst.", 0.5)],
   exception_worker: [share("widenedTolerancePct", "Widened amount tolerance", "An over-claim inside this is resolved and handed to the Settler.", 0, 0.1)],
   straight_through_settler: [
-    share("minConfidence", "Settles from match confidence", "Below this, a person decides.", 0.5),
-    { key: "valueLimit", label: "Value limit per line", unit: "aed", min: 0, max: 1_000_000, help: "Above it, a person approves the settlement.", source: "agent" }
+    share("minConfidence", "Clears from match confidence", "Below this, a person decides.", 0.5),
+    { key: "valueLimit", label: "Value limit per line", unit: "aed", min: 0, max: 1_000_000, help: "Above it, a person decides the line.", source: "agent" }
   ],
   principal_reporter: [share("minEvidenceCoverage", "Evidence coverage to submit", "Below it, the draft says the analyst adds proof first.", 0.5)],
   next_cycle_planner: [share("maxEnvelopeShare", "Largest share of an envelope per draft", "A carried-forward mix above it is scaled down.", 0.05)],
@@ -58,8 +58,8 @@ export interface AgentAbout {
 export const AGENT_ABOUT: Record<AgentKey, AgentAbout> = {
   claim_intake: { trigger: "A document arrives: partner upload or the simulated email and WhatsApp inboxes", ai: "Reading the document", money: "never", undo: "Void the claim" },
   exception_worker: { trigger: "A line fails matching", ai: "Writing the reasoned note on an escalation", money: "hands_off", undo: "Reopen the line (no automatic undo yet)" },
-  straight_through_settler: { trigger: "A line is matched, or the Exception Worker resolves one", ai: null, money: "settles", undo: "Reverse the settlement before it posts" },
-  principal_reporter: { trigger: "A promotion's window ends with settled spend", ai: "Writing what the support bought", money: "never", undo: "Discard the draft pack" },
+  straight_through_settler: { trigger: "A line is matched, or the Exception Worker resolves one", ai: null, money: "settles", undo: "Reopen the cleared lines before finance review uses them" },
+  principal_reporter: { trigger: "An activity ends with a posted round", ai: "Writing what the support bought", money: "never", undo: "Discard the draft pack" },
   next_cycle_planner: { trigger: "A review closes", ai: "Writing the rationale for the draft", money: "never", undo: "Discard the draft promotion" },
   budget_guardian: { trigger: "A draft changes an envelope", ai: "Explaining the proposal", money: "never", undo: "Release the hold" },
   evidence_chaser: { trigger: "Daily, and on the presenter's fast-forward", ai: null, money: "never", undo: "None: a nudge is a message" },
@@ -67,7 +67,7 @@ export const AGENT_ABOUT: Record<AgentKey, AgentAbout> = {
 };
 
 export const MONEY_TEXT: Record<AgentAbout["money"], string> = {
-  settles: "Settles money, by rules only",
+  settles: "Clears lines for posting, by rules only; never posts",
   hands_off: "Money only through the Settler",
   never: "Never moves money"
 };
@@ -158,14 +158,19 @@ export function undoState(run: AgentRun, w: Pick<World, "claims" | "claimLines" 
     case "void_claim": {
       const c = w.claims.find((x) => x.id === target.id);
       if (c === undefined || c.status === "void") return no("The claim is already void");
-      if (w.settlements.some((s) => s.claimId === c.id && s.status !== "reversed")) return no("Its lines are settled; reverse the settlements first");
+      if (w.settlements.some((s) => s.claimId === c.id && settlesMoney(s))) return no("Its lines are settled; reverse the settlements first");
       if (w.disputes.some((d) => d.claimId === c.id && OPEN_DISPUTE.has(d.status))) return no("It has an open dispute");
       if (w.claimLines.some((l) => l.claimId === c.id && decided(l))) return no("Its lines already have decisions");
       return { offered: true, why: null };
     }
+    case "reopen_line": {
+      const r = settlerReopen(w, target);
+      return "refused" in r ? no(r.refused.replace(/\.$/, "")) : { offered: true, why: null };
+    }
     case "reverse_settlement": {
       const s = w.settlements.find((x) => x.id === target.id);
-      if (s === undefined || s.status === "reversed") return no("Already reversed");
+      if (s === undefined || s.status === "reversed" || s.postingSet?.parkStatus === "reversed") return no("Already reversed");
+      if (s.postingSet !== undefined) return no(s.postingSet.parkStatus === "posted" ? "Posted to the ERP; reverse it there" : "A posting set: a send-back from posting approval reverses it");
       if (s.status !== "approved" || s.erpPosting !== "queued") return no("Posted to the ERP; reverse it there");
       return { offered: true, why: null };
     }
@@ -185,6 +190,7 @@ export function undoState(run: AgentRun, w: Pick<World, "claims" | "claimLines" 
 
 export const UNDO_LABEL: Record<string, string> = {
   void_claim: "Undo: void the claim",
+  reopen_line: "Undo: reopen the cleared lines",
   reverse_settlement: "Undo: reverse the settlement",
   discard_draft: "Undo: discard the draft",
   release_hold: "Undo: release the hold"

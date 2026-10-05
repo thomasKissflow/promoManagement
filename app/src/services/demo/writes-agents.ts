@@ -2,8 +2,9 @@
 import { AGENTS, RECORD_KIND_COLLECTION, type ClaimLine, type Dispute, type RecordRef, type World } from "@/domain/types";
 import type { ActivityApi, AgentsApi, LearningApi } from "../contracts";
 import { copyOf, human, invalid, log, must, mustIso, nextNumber, refuse } from "./support";
-import { planStanding } from "@/domain/engines";
+import { planStanding, settlerReopen, settlesMoney } from "@/domain/engines";
 import { followLegacyWrite } from "../legacyStage";
+import { refreshClaimStatus, refuseOnPostingSet } from "./writes-money";
 import type { WriteStore } from "./store";
 
 function resolves(w: World, ref: RecordRef): boolean {
@@ -75,7 +76,7 @@ export function agentWrites(s: WriteStore): Pick<AgentsApi, "updatePolicy" | "lo
       });
     },
     undo: async (runId, input) =>
-      s.write(["agentRuns", "claims", "settlements", "creditNotes", "promotions", "claimPacks"], (w) => {
+      s.write(["agentRuns", "claims", "claimLines", "settlements", "creditNotes", "promotions", "claimPacks"], (w) => {
         const run = must(w.agentRuns.find((r) => r.id === runId), `Agent run ${runId}`);
         if (run.undo === null) refuse("This agent action cannot be undone.");
         if (run.undoneAt !== null) refuse("This agent action has already been undone.");
@@ -83,7 +84,7 @@ export function agentWrites(s: WriteStore): Pick<AgentsApi, "updatePolicy" | "lo
         switch (kind) {
           case "void_claim": {
             const claim = must(w.claims.find((c) => c.id === target.id), `Claim ${target.id}`);
-            if (w.settlements.some((st) => st.claimId === claim.id && st.status !== "reversed")) refuse("Reverse the settlements on this claim first.");
+            if (w.settlements.some((st) => st.claimId === claim.id && settlesMoney(st))) refuse("Reverse the settlements on this claim first.");
             if (w.disputes.some((d) => d.claimId === claim.id && OPEN_DISPUTE.has(d.status))) refuse(`${claim.id} has an open dispute. Resolve it before voiding the claim.`);
             const decided = (l: ClaimLine) => l.acceptedAmount + l.disputedAmount + l.recoveredAmount + l.writtenOffAmount > 0;
             if (w.claimLines.some((l) => l.claimId === claim.id && decided(l))) refuse(`${claim.id} already has decisions on its lines, so it cannot be voided.`);
@@ -92,6 +93,7 @@ export function agentWrites(s: WriteStore): Pick<AgentsApi, "updatePolicy" | "lo
           }
           case "reverse_settlement": {
             const st = must(w.settlements.find((x) => x.id === target.id), `Settlement ${target.id}`);
+            refuseOnPostingSet(st, "reversed");
             if (st.status !== "approved" || st.erpPosting !== "queued") refuse(`${st.id} is already posted to the ERP; reverse it there.`);
             st.status = "reversed";
             must(w.creditNotes.find((c) => c.id === st.creditNoteId), `Credit note ${st.creditNoteId}`).status = "void";
@@ -117,7 +119,19 @@ export function agentWrites(s: WriteStore): Pick<AgentsApi, "updatePolicy" | "lo
             p.hold = null;
             break;
           }
-          case "reopen_line":
+          case "reopen_line": {
+            // D55: the Settler's clearing goes back to undecided while nothing downstream has used it.
+            const r = settlerReopen(w, target);
+            if ("refused" in r) refuse(r.refused);
+            for (const id of r.lineIds) {
+              const line = must(w.claimLines.find((l) => l.id === id), `Claim line ${id}`);
+              line.acceptedAmount = 0;
+              if (line.match !== undefined) line.match = { ...line.match, decidedBy: null, decidedAt: null };
+            }
+            const claimId = must(w.claimLines.find((l) => l.id === r.lineIds[0]), `Claim line ${r.lineIds[0]}`).claimId;
+            refreshClaimStatus(w, claimId);
+            break;
+          }
           case "reopen_window":
             return refuse(NO_UNDO);
           default: {

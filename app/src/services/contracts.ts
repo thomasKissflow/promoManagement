@@ -28,7 +28,7 @@ export class ServiceError extends Error {
  * promotion or a claim pack; "release_hold" lifts the Budget Guardian's hold on a plan (2F). Any other kind is refused
  * with "This action has no automatic undo yet." and changes nothing.
  */
-export const SUPPORTED_UNDO_KINDS: ReadonlySet<UndoKind> = new Set<UndoKind>(["void_claim", "reverse_settlement", "discard_draft", "release_hold"]);
+export const SUPPORTED_UNDO_KINDS: ReadonlySet<UndoKind> = new Set<UndoKind>(["void_claim", "reopen_line", "reverse_settlement", "discard_draft", "release_hold"]);
 
 /** Stock readiness (BR12): the retail partner confirms store quantities until 18:00 Dubai on this day after accepting the terms. */
 export const READINESS_WINDOW_DAYS: number = 3;

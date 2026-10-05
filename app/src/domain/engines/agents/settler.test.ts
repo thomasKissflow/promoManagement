@@ -4,7 +4,7 @@ import { buildSeedWorld } from "@/seed/world";
 import { lineAnomalies } from "../anomalies";
 import { undecidedAmount } from "../common";
 import { matchClaimLine } from "../matching";
-import { settleOrEscalate } from "./settler";
+import { settleOrEscalate, settlerReopen } from "./settler";
 
 /** The world as the Settler saw it overnight: DN-PG-2291 read, nothing decided or settled yet. */
 function beforeOvernight(): World {
@@ -61,5 +61,32 @@ describe("settleOrEscalate policy boundaries", () => {
   it("uses the default policy values when the console has none", () => {
     const w = beforeOvernight();
     expect(decide(w, "DN-PG-2291-L1", policy(w, { values: {} })).policyApplied).toEqual({ minConfidence: 0.9, valueLimit: 150_000, evidenceGate: true });
+  });
+});
+
+describe("settlerReopen: undo of the Settler's clearing (D55, reopen_line)", () => {
+  it("reopens DN-PG-2291's three cleared lines while the deduction is unlinked at matching (STL-2026-0318 was reversed before posting)", () => {
+    const w = buildSeedWorld();
+    expect(settlerReopen(w, { kind: "claim", id: "DN-PG-2291" })).toEqual({ lineIds: ["DN-PG-2291-L1", "DN-PG-2291-L2", "DN-PG-2291-L3"] });
+    expect(settlerReopen(w, { kind: "claimLine", id: "DN-PG-2291-L2" })).toEqual({ lineIds: ["DN-PG-2291-L2"] });
+  });
+  it("refuses a line a person decided or never cleared, a linked deduction, a closed one and a line in a live posting round", () => {
+    const w = buildSeedWorld();
+    expect(settlerReopen(w, { kind: "claimLine", id: "DN-PG-2291-L4" })).toEqual({ refused: "DN-PG-2291-L4 is not the Settler's decision (anymore); decide it on the record." });
+    const linked = buildSeedWorld();
+    const d = linked.claims.find((c) => c.id === "DN-PG-2291")?.deduction;
+    if (d !== undefined) d.linkedActivityIds = ["PRM-2026-0142"];
+    expect(settlerReopen(linked, { kind: "claim", id: "DN-PG-2291" })).toEqual({ refused: "DN-PG-2291 is linked to finance review; decide its lines there." });
+    // DN-PG-2244 was cleared before the rebase, linked and posted as Summer Chill's Round 1.
+    expect(settlerReopen(w, { kind: "claim", id: "DN-PG-2244" })).toEqual({ refused: "DN-PG-2244 is linked to finance review; decide its lines there." });
+    const closed = buildSeedWorld();
+    const dc = closed.claims.find((c) => c.id === "DF-CLM-0612")?.deduction;
+    if (dc !== undefined) dc.stageCode = "DED.DONE";
+    expect(settlerReopen(closed, { kind: "claim", id: "DF-CLM-0612" })).toEqual({ refused: "DF-CLM-0612 is closed." });
+    const inRound = buildSeedWorld();
+    const st = inRound.settlements.find((s) => s.id === "STL-2026-0318");
+    if (st?.postingSet !== undefined) st.postingSet.parkStatus = "parked";
+    expect(settlerReopen(inRound, { kind: "claim", id: "DN-PG-2291" })).toEqual({ refused: "Already in a posting round; a send-back from posting approval reverses it." });
+    expect(settlerReopen(w, { kind: "claim", id: "NOPE" })).toEqual({ refused: "NOPE was not found." });
   });
 });

@@ -48,7 +48,7 @@ describe("summarize", () => {
       exceptions: 2,
       openDisputes: 3,
       disputesPastSla: 1,
-      settlementsQueuedForErp: 6,
+      settlementsQueuedForErp: 0,
       claimPacksDraft: 1,
       termsAwaitingPartner: 2,
       readinessAwaitingPartner: 5,

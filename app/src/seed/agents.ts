@@ -40,19 +40,25 @@ const settlerRuns: AgentRun[] = claims
   .map((c) => {
     const s = settlements.find((x) => x.claimId === c.id && x.approvedBy.kind === "agent");
     if (s === undefined) throw new Error(`no agent settlement for ${c.id}`);
+    // D54, D55: the overnight runs (their sets reversed before posting by S3) cleared lines for posting, the line decisions of
+    // record, and posted nothing; the earlier runs' rounds posted before the rebase. Neither is "settled" in the copy.
+    const overnight = s.erpPosting !== "posted";
+    const lines = s.allocations.length;
     return run({
       id: `AR-SET-${c.id}`,
       agent: "straight_through_settler",
       trigger: { kind: "event", event: "line.matched" },
-      inputs: { claimId: c.id, lines: s.allocations.length },
-      actions: [`Settled ${s.allocations.length} lines`, `Drafted credit note ${s.creditNoteId}`, "Queued the ERP posting"],
-      recordsTouched: [...s.allocations.map((a) => ref("claimLine", a.lineId)), ref("settlement", s.id), ref("creditNote", s.creditNoteId)],
+      inputs: { claimId: c.id, lines },
+      actions: overnight
+        ? [`Cleared ${lines} ${lines === 1 ? "line" : "lines"} for posting (the line decisions of record)`, "Left posting to finance review and Commercial Finance's posting approval"]
+        : [`Cleared ${lines} ${lines === 1 ? "line" : "lines"}`, `Posted in a round before the rebase, credit note ${s.creditNoteId}`],
+      recordsTouched: overnight ? s.allocations.map((a) => ref("claimLine", a.lineId)) : [...s.allocations.map((a) => ref("claimLine", a.lineId)), ref("settlement", s.id), ref("creditNote", s.creditNoteId)],
       policyApplied: { minConfidence: 0.9, valueLimit: 150_000, evidenceGate: true },
-      confidence: 1, // what code computes (D18): the lowest 2C match confidence over the lines settled; every settled seed line scores 1.00
+      confidence: 1, // what code computes (D18): the lowest 2C match confidence over the lines cleared; every cleared seed line scores 1.00
       outcome: "done",
-      undo: { kind: "reverse_settlement", target: ref("settlement", s.id) },
+      undo: overnight ? { kind: "reopen_line", target: ref("claim", c.id) } : { kind: "reverse_settlement", target: ref("settlement", s.id) },
       at: s.approvedAt,
-      note: `Settled ${formatAed(s.amount)} straight through`
+      note: overnight ? `Cleared ${formatAed(s.amount)} for posting straight through` : `Cleared ${formatAed(s.amount)} straight through (posted before the rebase)`
     });
   });
 

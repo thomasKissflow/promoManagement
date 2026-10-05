@@ -23,9 +23,18 @@ export function simulatedOrderRef(promotionId: Id): string {
   return `SO-${promotionId.replace(/^PRM-/, "")}`;
 }
 
-/** A settlement's place in the posting queue, from its stored status alone. */
+/**
+ * A settlement's place in the posting queue. A PG Posting Set reads its own Park_Status (D67): reversed before posting
+ * stays reversed and parked waits for posting approval, whatever the legacy projection still says (D74); only a legacy
+ * settlement without a posting set reads its stored status.
+ */
 export function postingOf(s: Settlement, creditNotes: readonly CreditNote[]): ErpPosting {
-  const state = s.status === "reversed" ? "reversed" : s.erpPosting === "posted" ? "posted" : "queued";
+  const set = s.postingSet;
+  const state: ErpPosting["state"] =
+    set !== undefined
+      ? set.parkStatus === "reversed" || s.status === "reversed" ? "reversed" : set.parkStatus === "posted" ? "posted" : "parked"
+      : s.status === "reversed" ? "reversed" : s.erpPosting === "posted" ? "posted" : "queued";
+  // The credit memo's number (the customer credit note's ERP document); a posting set's other documents keep theirs on its lines.
   return { settlement: s, creditNote: creditNotes.find((c) => c.id === s.creditNoteId) ?? null, state, documentNo: state === "posted" ? erpDocumentNo(s.id) : null };
 }
 
@@ -39,7 +48,8 @@ export function simulatedErp(s: Services): ErpAdapter {
       return settlements.map((x) => postingOf(x, creditNotes)).sort((a, b) => b.settlement.approvedAt.localeCompare(a.settlement.approvedAt) || b.settlement.id.localeCompare(a.settlement.id));
     },
     postSettlement: async (settlementId, by) => {
-      // The services refuse anything but an approved, queued settlement (and write the one activity entry).
+      // The services refuse anything but an approved, queued legacy settlement (a posting set posts at posting approval,
+      // D67) and write the one activity entry.
       const settlement = await s.settlements.markPosted(settlementId, by);
       return { settlementId, documentNo: erpDocumentNo(settlementId), settlement };
     },

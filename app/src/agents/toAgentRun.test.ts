@@ -34,18 +34,20 @@ describe("toAgentRun", () => {
     expect(run.idempotencyKey).toBe(w.agentRuns.find((r) => r.id === "AR-EXC-DN-PG-2291-L5")?.idempotencyKey);
     expect(run.note).toBe(decision.reasons.join(" "));
   });
-  it("Straight-Through Settler: the settlement, its credit note and a reverse-settlement undo", () => {
+  it("Straight-Through Settler: the line cleared for posting (the decision of record) and a reopen-line undo; no settlement, no credit note (D29, D55)", () => {
     const decision = settleOrEscalate({ match: matchClaimLine(w, "DN-PG-2291-L4"), anomalies: lineAnomalies(w, "DN-PG-2291-L4"), undecidedAmount: 168_000, policy: policy("straight_through_settler") });
-    const escalated = toAgentRun({ agent: "straight_through_settler", decision, claimId: "DN-PG-2291", settlement: null, handedOffBy: null }, ctx);
+    const escalated = toAgentRun({ agent: "straight_through_settler", decision, claimId: "DN-PG-2291", cleared: null, handedOffBy: null }, ctx);
     expect(escalated).toMatchObject({ outcome: "escalated", confidence: 0.65, undo: null, actions: ["Escalated DN-PG-2291-L4 to the Claims Analyst"], idempotencyKey: "straight_through_settler:DN-PG-2291-L4" });
     expect(escalated.note).toContain("AED 168,000 is above the AED 150,000 limit.");
     const settle = { ...decision, action: "settle" as const, amount: 99_400, outcome: "done" as const, reasons: ["Confidence 1.00, evidence complete, AED 99,400 within the AED 150,000 limit."], escalatedTo: null, confidence: 1 };
-    const settled = toAgentRun({ agent: "straight_through_settler", decision: settle, claimId: "DN-PG-2291", settlement: { id: "STL-2026-0400", creditNoteId: "CN-2026-0500" }, handedOffBy: "exception_worker" }, ctx);
-    expect(settled).toMatchObject({
-      outcome: "done", confidence: 1, trigger: { kind: "event", event: "exception.resolved" }, undo: { kind: "reverse_settlement", target: { kind: "settlement", id: "STL-2026-0400" } },
-      actions: ["Accepted and settled AED 99,400 on DN-PG-2291-L4", "Drafted credit note CN-2026-0500", "Queued the ERP posting (simulated)"],
-      recordsTouched: [{ kind: "claimLine", id: "DN-PG-2291-L4" }, { kind: "settlement", id: "STL-2026-0400" }, { kind: "creditNote", id: "CN-2026-0500" }]
+    const cleared = toAgentRun({ agent: "straight_through_settler", decision: settle, claimId: "DN-PG-2291", cleared: { amount: 99_400, at: "2026-09-24T09:00:00+04:00" }, handedOffBy: "exception_worker" }, ctx);
+    expect(cleared).toMatchObject({
+      outcome: "done", confidence: 1, trigger: { kind: "event", event: "exception.resolved" }, undo: { kind: "reopen_line", target: { kind: "claimLine", id: "DN-PG-2291-L4" } },
+      actions: ["Cleared AED 99,400 on DN-PG-2291-L4 for posting (the line decision of record)", "Left posting to finance review and Commercial Finance's posting approval (D29)"],
+      recordsTouched: [{ kind: "claimLine", id: "DN-PG-2291-L4" }],
+      idempotencyKey: "straight_through_settler:DN-PG-2291-L4:cleared:2026-09-24T09:00:00+04:00"
     });
+    expect(cleared.actions.join(" ")).not.toMatch(/settled|credit note|posted/i);
   });
   it("Principal Reporter: a drafted pack for the Claims Analyst, a discard-draft undo, the narrative as a preview", () => {
     // Rebase T3.4b: the Reporter reads posted rounds (D54). 0144's overnight set was reversed before posting, so 0137 (two posted pre-rebase rounds) is the example.

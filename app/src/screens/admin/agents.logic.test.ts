@@ -33,12 +33,18 @@ describe("agent console", () => {
     expect(agentStats([])).toMatchObject({ successRate: null, overrideRate: null });
   });
   it("offers Undo only where the services will do it: never on a seeded intake whose claim has decisions", () => {
-    expect(undoState(run("AR-INT-DN-PG-2291"), w)).toEqual({ offered: false, why: "Its lines are settled; reverse the settlements first" });
+    // The overnight set STL-2026-0318 was reversed before posting (D54), so it settles nothing; the lines carry decisions.
+    expect(undoState(run("AR-INT-DN-PG-2291"), w)).toEqual({ offered: false, why: "Its lines already have decisions" });
+    // D55: the overnight Settler run reopens the lines it cleared while the deduction is unlinked at matching.
+    expect(run("AR-SET-DN-PG-2291").undo).toEqual({ kind: "reopen_line", target: { kind: "claim", id: "DN-PG-2291" } });
     expect(undoState(run("AR-SET-DN-PG-2291"), w)).toEqual({ offered: true, why: null });
+    // A pre-rebase round posted: reversing it is the ERP's.
+    expect(undoState(run("AR-SET-DN-PG-2244"), w)).toEqual({ offered: false, why: "Posted to the ERP; reverse it there" });
     expect(undoState(run("AR-PRP-CP-2026-014"), w)).toEqual({ offered: true, why: null });
     expect(undoState(run("AR-EXC-DN-PG-2291-L4"), w)).toEqual({ offered: false, why: null });
     expect(undoState({ ...run("AR-SET-DN-PG-2291"), undoneAt: DEMO_DESIGN_NOW }, w)).toEqual({ offered: false, why: null });
-    expect(undoState({ ...run("AR-EXC-DN-PG-2291-L4"), undo: { kind: "reopen_line", target: { kind: "claimLine", id: "DN-PG-2291-L4" } } }, w)).toEqual({ offered: false, why: "No automatic undo yet" });
+    expect(undoState({ ...run("AR-EXC-DN-PG-2291-L4"), undo: { kind: "reopen_line", target: { kind: "claimLine", id: "DN-PG-2291-L4" } } }, w)).toEqual({ offered: false, why: "DN-PG-2291-L4 is not the Settler's decision (anymore); decide it on the record" });
+    expect(undoState({ ...run("AR-EXC-DN-PG-2291-L4"), undo: { kind: "reopen_window", target: { kind: "claimLine", id: "DN-PG-2291-L4" } } }, w)).toEqual({ offered: false, why: "No automatic undo yet" });
     expect(undoState({ ...run("AR-BG-PRM-2027-0007"), undo: { kind: "release_hold", target: { kind: "promotion", id: "PRM-2027-0007" } } }, w)).toEqual({ offered: false, why: "No longer held" });
   });
   it("reads the Guardian's warn and hold from the one Policy record (M3)", () => {
@@ -54,7 +60,7 @@ describe("agent console", () => {
     expect(parsePolicy("budget_guardian", { warnPct: "105", holdPct: "100", maxLineCutShare: "60" }, {}).errors).toEqual({ warnPct: "The warning must come at or before the hold." });
   });
   it("reads a stored run's policy in the console's units", () => {
-    expect(policyText("straight_through_settler", run("AR-SET-DN-PG-2291").policyApplied)).toBe("Settles from match confidence: 90% · Value limit per line: AED 150,000 · Evidence gate: on");
+    expect(policyText("straight_through_settler", run("AR-SET-DN-PG-2291").policyApplied)).toBe("Clears from match confidence: 90% · Value limit per line: AED 150,000 · Evidence gate: on");
     expect(policyText("evidence_chaser", run("AR-EC-PRM-2026-0149").policyApplied)).toBe("Chases from: 5 days · Escalates from: 2 days");
   });
 });

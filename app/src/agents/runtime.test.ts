@@ -10,7 +10,7 @@ import { buildSeedWorld } from "@/seed/world";
 import type { IngestInput, Services } from "@/services/contracts";
 import { createDemoServices, type DemoServices } from "@/services/demo";
 import { SNAPSHOT_KEY } from "@/services/demo/store";
-import { intakeDocument, interruptedSettlements, replanSlot, runAgent, runDueAgents } from "./runtime";
+import { intakeDocument, replanSlot, runAgent, runDueAgents } from "./runtime";
 
 const LINE = "DF-CLM-0615-L1";
 
@@ -31,8 +31,9 @@ function intact(svc: DemoServices): void {
 }
 
 /**
- * DF-CLM-0615 as it arrived overnight, read but not yet decided: the Settler's settlement, its credit note and its run
- * are taken out (and every reference to them), so the Straight-Through Settler has a clean price-off line to settle.
+ * DF-CLM-0615 as it arrived overnight, read but not yet decided: the Settler's legacy settlement, its credit note, its
+ * run and the line decision of record are taken out (and every reference to them), so the Straight-Through Settler has a
+ * clean price-off line to clear for posting.
  */
 function unsettled(w: World): void {
   const stl = w.settlements.filter((s) => s.claimId === "DF-CLM-0615");
@@ -42,7 +43,10 @@ function unsettled(w: World): void {
   w.agentRuns = w.agentRuns.filter((r) => !gone.has(r.id));
   w.activity = w.activity.filter((a) => !gone.has(a.recordRef.id));
   w.matchResults = w.matchResults.map((m) => (m.agentRunId !== null && gone.has(m.agentRunId) ? { ...m, agentRunId: null, agentDecision: null } : m));
-  for (const l of w.claimLines.filter((x) => x.claimId === "DF-CLM-0615")) l.acceptedAmount = 0;
+  for (const l of w.claimLines.filter((x) => x.claimId === "DF-CLM-0615")) {
+    l.acceptedAmount = 0;
+    if (l.match !== undefined) l.match = { ...l.match, decidedBy: null, decidedAt: null };
+  }
   for (const c of w.claims.filter((x) => x.id === "DF-CLM-0615")) c.status = "open";
 }
 
@@ -83,26 +87,26 @@ describe("the runtime on the seed world as it stands", () => {
   });
 });
 
-describe("Straight-Through Settler (Rules): the only agent that settles", () => {
-  it("accepts and settles a clean line through the services, drafts the credit note and logs a run it can undo", async () => {
+describe("Straight-Through Settler (Rules): clears lines for posting, never settles or posts (D29, D55)", () => {
+  it("clears a clean line through the services: the line decision of record, no settlement or credit note, a run it can undo by reopening the line", async () => {
     const { svc, clock } = make({ world: unsettled });
+    const settlements = svc.debugWorld().settlements.length;
+    const creditNotes = svc.debugWorld().creditNotes.length;
     const r = await runAgent("straight_through_settler", svc, clock);
-    expect(r.summary).toBe("Checked 3 undecided lines: settled 1 line (AED 40,800); 2 are already with the Claims Analyst. 1 run logged.");
+    expect(r.summary).toBe("Checked 3 undecided lines: cleared 1 line for posting (AED 40,800); 2 are already with the Claims Analyst. 1 run logged.");
     const [run] = r.logged;
-    expect(run).toMatchObject({ agent: "straight_through_settler", outcome: "done", confidence: 1, escalatedTo: null, policyApplied: { minConfidence: 0.9, valueLimit: 150_000, evidenceGate: true }, note: "Confidence 1.00, evidence complete, AED 40,800 within the AED 150,000 limit." });
-    expect(run.actions[0]).toBe("Accepted and settled AED 40,800 on DF-CLM-0615-L1");
-    expect(line(svc)?.acceptedAmount).toBe(40_800);
-    expect(settledOn(svc).map((a) => a.amount)).toEqual([40_800]);
-    const stl = svc.debugWorld().settlements.find((s) => s.id === run.undo?.target.id);
-    expect(stl).toMatchObject({ approvedBy: { kind: "agent", agent: "straight_through_settler" }, status: "approved", erpPosting: "queued" });
+    expect(run).toMatchObject({ agent: "straight_through_settler", outcome: "done", confidence: 1, escalatedTo: null, policyApplied: { minConfidence: 0.9, valueLimit: 150_000, evidenceGate: true }, note: "Confidence 1.00, evidence complete, AED 40,800 within the AED 150,000 limit.", undo: { kind: "reopen_line", target: { kind: "claimLine", id: LINE } }, recordsTouched: [{ kind: "claimLine", id: LINE }] });
+    expect(run.actions).toEqual(["Cleared AED 40,800 on DF-CLM-0615-L1 for posting (the line decision of record)", "Left posting to finance review and Commercial Finance's posting approval (D29)"]);
+    expect(line(svc)).toMatchObject({ acceptedAmount: 40_800, match: { decidedBy: { kind: "agent", agent: "straight_through_settler" }, decidedAt: DEMO_DESIGN_NOW } });
+    // D29: nothing settled, no credit note, nothing queued for the ERP.
+    expect([svc.debugWorld().settlements.length, svc.debugWorld().creditNotes.length, settledOn(svc)]).toEqual([settlements, creditNotes, []]);
     // The claim record reads the newest match result: the line's stored decision names this run.
     const mr = svc.debugWorld().matchResults.filter((m) => m.claimLineId === LINE).sort((a, b) => b.matchedAt.localeCompare(a.matchedAt) || b.id.localeCompare(a.id))[0];
     expect(mr).toMatchObject({ agentDecision: "straight_through", agentRunId: run.id });
-    // Undo reverses the settlement; running again never settles the line a second time.
+    // Undo reopens the line (undecided, no decision of record); the run is marked undone, nothing is deleted.
     await svc.agents.undo(run.id, { byPersonId: "ps-mariam" });
-    expect(settledOn(svc)).toEqual([]);
-    expect((await runAgent("straight_through_settler", svc, clock)).logged).toEqual([]);
-    expect(settledOn(svc)).toEqual([]);
+    expect(line(svc)).toMatchObject({ acceptedAmount: 0, match: { decidedBy: null, decidedAt: null } });
+    expect(svc.debugWorld().agentRuns.find((x) => x.id === run.id)?.undoneAt).not.toBeNull();
     intact(svc);
   });
   it("escalates above its value limit and settles nothing", async () => {
@@ -125,36 +129,15 @@ describe("Straight-Through Settler (Rules): the only agent that settles", () => 
     expect([svc.debugWorld().agentRuns.length, line(svc)?.acceptedAmount]).toEqual([runs, 0]);
     intact(svc);
   });
-  it("is safe to retry between the accept and the settlement (M5): the second run settles the line exactly once", async () => {
+  it("never calls the legacy settlement path: a services set that refuses every settlement still clears the line (D29)", async () => {
     const { svc, clock } = make({ world: unsettled });
-    let failed = false;
-    const flaky: Services = {
-      ...svc,
-      settlements: {
-        ...svc.settlements,
-        approve: async (input) => {
-          if (!failed) {
-            failed = true;
-            throw new Error("The connection dropped.");
-          }
-          return svc.settlements.approve(input);
-        }
-      }
-    };
-    const first = await runAgent("straight_through_settler", flaky, clock);
-    expect([first.status, first.summary, first.logged]).toEqual(["failed", "Stopped: The connection dropped.", []]);
-    expect([line(svc)?.acceptedAmount, settledOn(svc)]).toEqual([40_800, []]);
-    expect(interruptedSettlements(svc.debugWorld()).map((l) => l.id)).toEqual([LINE]);
-    const retry = await runAgent("straight_through_settler", flaky, clock);
-    expect(retry.logged).toHaveLength(1);
-    expect(retry.logged[0].note).toBe("Finished an interrupted settlement: the AED 40,800 the Settler accepted earlier is now settled.");
-    expect(settledOn(svc).map((a) => a.amount)).toEqual([40_800]);
-    expect(interruptedSettlements(svc.debugWorld())).toEqual([]);
-    expect((await runAgent("straight_through_settler", flaky, clock)).logged).toEqual([]);
-    expect(settledOn(svc)).toHaveLength(1);
+    const noSettling: Services = { ...svc, settlements: { ...svc.settlements, approve: async () => { throw new Error("The Settler must not settle."); } } };
+    const r = await runAgent("straight_through_settler", noSettling, clock);
+    expect([r.status, r.logged.length, line(svc)?.acceptedAmount, settledOn(svc)]).toEqual(["ran", 1, 40_800, []]);
+    expect((await runAgent("straight_through_settler", noSettling, clock)).logged).toEqual([]);
     intact(svc);
   });
-  it("never settles a line on a void claim", async () => {
+  it("never clears a line on a void claim", async () => {
     const { svc, clock } = make({ world: (w) => (unsettled(w), (w.claims.find((c) => c.id === "DF-CLM-0615") ?? { status: "" }).status = "void") });
     const r = await runAgent("straight_through_settler", svc, clock);
     expect([r.checked, r.logged, settledOn(svc)]).toEqual([2, [], []]);
@@ -170,14 +153,14 @@ describe("Exception Queue Worker (Rules + AI explanation): resolves, then hands 
     const c = w.claims.find((x) => x.id === "DF-CLM-0615");
     if (c !== undefined) c.documentTotal = 41_820;
   };
-  it("resolves a line 2.5% over within the widened tolerance, and the Settler settles it", async () => {
+  it("resolves a line 2.5% over within the widened tolerance, and the Settler clears it for posting", async () => {
     const { svc, clock } = make({ world: overBy2_5 });
     const r = await runAgent("exception_worker", svc, clock);
     const [worker, settler] = r.logged;
     expect(worker).toMatchObject({ agent: "exception_worker", outcome: "done", confidence: 1, undo: null, note: "AED 1,020 over is within the widened 3% tolerance." });
-    expect(worker.actions).toEqual(["Resolved within the widened tolerance", "Handed to the Straight-Through Settler, which settled AED 41,820"]);
-    expect(settler).toMatchObject({ agent: "straight_through_settler", outcome: "done", trigger: { kind: "event", event: "exception.resolved" }, undo: { kind: "reverse_settlement" } });
-    expect(settledOn(svc).map((a) => a.amount)).toEqual([41_820]);
+    expect(worker.actions).toEqual(["Resolved within the widened tolerance", "Handed to the Straight-Through Settler, which cleared AED 41,820 for posting"]);
+    expect(settler).toMatchObject({ agent: "straight_through_settler", outcome: "done", trigger: { kind: "event", event: "exception.resolved" }, undo: { kind: "reopen_line" } });
+    expect([line(svc)?.acceptedAmount, settledOn(svc)]).toEqual([41_820, []]);
     expect((await runAgent("exception_worker", svc, clock)).logged).toEqual([]);
     intact(svc);
   });

@@ -5,10 +5,11 @@ import { DataTable, type Column } from "@/ui/DataTable";
 import { StatusChip } from "@/ui/StatusChip";
 import { recordHref } from "../shared/links";
 import { PostToErp } from "./PostToErp";
-import type { SettlementRow } from "./settlements.logic";
+import { creditNoteVoid, type SettlementRow } from "./settlements.logic";
 
 const POSTING = {
   queued: { tone: "attention", label: "Queued · simulated ERP" },
+  parked: { tone: "attention", label: "Parked · posts at posting approval" },
   posted: { tone: "proof", label: "Posted · simulated ERP" },
   reversed: { tone: "critical", label: "Reversed · not posted" }
 } as const;
@@ -36,7 +37,7 @@ export function SettlementTable({ rows, role, showPartner, caption }: { rows: Se
             ) : (
               <span className="whitespace-nowrap font-mono">{cn.id}</span>
             )}
-            <span className="block text-xs text-muted">{cn.status === "void" ? "Void" : "E-invoice style"}</span>
+            <span className="block text-xs text-muted">{creditNoteVoid(r.posting) ? "Void" : "E-invoice style"}</span>
           </span>
         );
       }

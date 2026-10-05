@@ -246,13 +246,18 @@ const CASES: Record<string, Case> = {
     await once(() => svc.settlements.approve({ claimId: "DN-PG-2291", allocations: [{ lineId: "DN-PG-2291-L4", amount: 60_000 }], by: mariam }));
     await never(() => svc.settlements.approve({ claimId: "DN-PG-2291", allocations: [{ lineId: "DN-PG-2291-L4", amount: 20_000 }, { lineId: "DN-PG-2291-L4", amount: 20_000 }], by: mariam }));
   },
+  // The legacy ERP path takes a settlement without a posting set; a set reversed before posting is never posted (D67).
   "settlements.markPosted": async (svc, once, never) => {
-    await once(() => svc.settlements.markPosted("STL-2026-0319", mariam));
-    await never(() => svc.settlements.markPosted("STL-2026-0301", mariam));
+    await svc.claims.decideLine({ lineId: "DN-PG-2291-L4", action: "accept", amount: 100_000, by: mariam });
+    const { settlement } = await svc.settlements.approve({ claimId: "DN-PG-2291", allocations: [{ lineId: "DN-PG-2291-L4", amount: 60_000 }], by: mariam });
+    await once(() => svc.settlements.markPosted(settlement.id, mariam));
+    await never(() => svc.settlements.markPosted("STL-2026-0319", mariam));
   },
   "settlements.reverse": async (svc, once, never) => {
-    await once(() => svc.settlements.reverse("STL-2026-0320", mariam));
-    await never(() => svc.settlements.reverse("STL-2026-0301", mariam));
+    await svc.claims.decideLine({ lineId: "DN-PG-2291-L4", action: "accept", amount: 100_000, by: mariam });
+    const { settlement } = await svc.settlements.approve({ claimId: "DN-PG-2291", allocations: [{ lineId: "DN-PG-2291-L4", amount: 60_000 }], by: mariam });
+    await once(() => svc.settlements.reverse(settlement.id, mariam));
+    await never(() => svc.settlements.reverse("STL-2026-0320", mariam));
   },
   "claimPacks.draft": async (svc, once, never) => {
     await once(() => svc.claimPacks.draft(packInput, { kind: "agent", agent: "principal_reporter" }));

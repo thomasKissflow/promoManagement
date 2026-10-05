@@ -7,11 +7,11 @@ import { calendarTile, erpTile, mapTile, NATIVE_CONNECTORS, STATUS_LABEL, WEATHE
 const w = buildSeedWorld();
 
 describe("Admin · Integrations", () => {
-  it("shows the simulated ERP's queue: the Settler's six overnight settlements, AED 486,000 over 9 lines, oldest first", () => {
+  it("shows the simulated ERP's queue empty: the six overnight sets were reversed before posting (D54, D67), the eight pre-rebase rounds posted", () => {
     const t = erpTile(w, DEMO_DESIGN_NOW);
     expect(t.label).toBe("Simulated ERP");
-    expect(t.summary).toMatchObject({ queued: 6, queuedAmount: 486_000, queuedLines: 9, posted: 8, reversed: 0 });
-    expect(t.queue.map((r) => r.posting.settlement.id)).toEqual(["STL-2026-0318", "STL-2026-0319", "STL-2026-0320", "STL-2026-0321", "STL-2026-0322", "STL-2026-0323"]);
+    expect(t.summary).toMatchObject({ queued: 0, queuedAmount: 0, queuedLines: 0, posted: 8, reversed: 6 });
+    expect(t.queue).toEqual([]);
   });
   it("reads invoices, stock and orders from the records, and names the last exchange", () => {
     const t = erpTile(w, DEMO_DESIGN_NOW);

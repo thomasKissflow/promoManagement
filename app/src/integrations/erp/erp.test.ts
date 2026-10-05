@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Actor } from "@/domain/types";
-import { ServiceError } from "@/services/contracts";
+import { ServiceError, type Services } from "@/services/contracts";
 import { demoFactory, kissflowFactory } from "@/services/factories";
 import { simulatedErpStock, tradeTerms } from "@/seed/execution";
 import { stores } from "@/seed/partners";
@@ -8,6 +8,13 @@ import { erpDocumentNo, postingOf, SIMULATED_ERP, simulatedErp, simulatedOrderRe
 import { ERP_STOCK_BY_TIER, stockFor } from "./stock";
 
 const mariam: Actor = { kind: "human", personId: "ps-mariam" };
+
+/** A legacy settlement (no posting set) the presenter's Post to ERP can still take: a fresh document, accepted and approved. */
+async function legacySettlement(svc: Services): Promise<string> {
+  await svc.claims.ingestDocument({ documentNumber: "DF-CLM-0630", partnerId: "rp-dunefresh", principalId: "pr-halden", promotionId: "PRM-2026-0147", format: "excel_claim", language: "en", channel: "partner_upload", sourceDocumentName: "DF-CLM-0630.xlsx", documentTotal: 4_000, intakeConfidence: 0.97, intakeSource: "ai", lines: [{ promotionLineIds: [], mechanicId: "mech-sampling", skuId: null, storeIds: [], description: "Sampling", retailerRef: "DF-0630-1", periodStart: "2026-08-17T00:00:00+04:00", periodEnd: "2026-09-13T00:00:00+04:00", claimedQty: 3, claimedAmount: 4_000 }] }, { kind: "agent", agent: "claim_intake" });
+  await svc.claims.decideLine({ lineId: "DF-CLM-0630-L1", action: "accept", amount: 4_000, by: mariam });
+  return (await svc.settlements.approve({ claimId: "DF-CLM-0630", allocations: [{ lineId: "DF-CLM-0630-L1", amount: 4_000 }], by: mariam })).settlement.id;
+}
 
 describe("simulated ERP numbering", () => {
   it("numbers a posted credit memo from its settlement, the same on every read", () => {
@@ -41,25 +48,37 @@ for (const f of [demoFactory(), kissflowFactory()]) {
       expect(simulatedErp(f.make()).system).toEqual(SIMULATED_ERP);
       expect(SIMULATED_ERP).toEqual({ kind: "simulated", label: "Simulated ERP" });
     });
-    it("queues the Settler's overnight settlements: AED 486,000 over 9 lines", async () => {
-      const queued = (await simulatedErp(f.make()).postings()).filter((p) => p.state === "queued");
-      expect(queued.map((p) => p.settlement.id).sort()).toEqual(["STL-2026-0318", "STL-2026-0319", "STL-2026-0320", "STL-2026-0321", "STL-2026-0322", "STL-2026-0323"]);
-      expect(queued.reduce((a, p) => a + p.settlement.amount, 0)).toBe(486_000);
-      expect(queued.reduce((a, p) => a + p.settlement.allocations.length, 0)).toBe(9);
-      expect(queued.every((p) => p.documentNo === null && p.creditNote !== null)).toBe(true);
+    it("never queues the overnight sets the rebase reversed before posting (D54, D67): AED 486,000 over 9 lines, credit notes void", async () => {
+      const postings = await simulatedErp(f.make()).postings();
+      expect(postings.filter((p) => p.state === "queued" || p.state === "parked")).toEqual([]);
+      const reversed = postings.filter((p) => p.state === "reversed");
+      expect(reversed.map((p) => p.settlement.id).sort()).toEqual(["STL-2026-0318", "STL-2026-0319", "STL-2026-0320", "STL-2026-0321", "STL-2026-0322", "STL-2026-0323"]);
+      expect(reversed.reduce((a, p) => a + p.settlement.amount, 0)).toBe(486_000);
+      expect(reversed.reduce((a, p) => a + p.settlement.allocations.length, 0)).toBe(9);
+      expect(reversed.every((p) => p.documentNo === null && p.creditNote !== null)).toBe(true);
     });
-    it("posts a queued settlement through the services: posted, numbered, one activity entry", async () => {
+    it("refuses to post or reverse a posting set on the legacy path: reversed before posting is never posted (D67)", async () => {
       const svc = f.make();
       const erp = simulatedErp(svc);
       const before = (await svc.activity.list()).length;
-      const r = await erp.postSettlement("STL-2026-0319", mariam);
-      expect(r).toMatchObject({ settlementId: "STL-2026-0319", documentNo: "SIM-CM-2026-0319", settlement: { status: "posted", erpPosting: "posted" } });
+      await expect(erp.postSettlement("STL-2026-0319", mariam)).rejects.toMatchObject({ code: "invalid_state", message: expect.stringContaining("reversed before posting") });
+      await expect(svc.settlements.reverse("STL-2026-0320", mariam)).rejects.toMatchObject({ code: "invalid_state" });
+      expect((await svc.activity.list()).length).toBe(before);
+      expect((await erp.postings()).find((p) => p.settlement.id === "STL-2026-0319")?.state).toBe("reversed");
+    });
+    it("posts a queued legacy settlement through the services: posted, numbered, one activity entry", async () => {
+      const svc = f.make();
+      const erp = simulatedErp(svc);
+      const settlementId = await legacySettlement(svc);
+      expect((await erp.postings()).find((p) => p.settlement.id === settlementId)?.state).toBe("queued");
+      const before = (await svc.activity.list()).length;
+      const r = await erp.postSettlement(settlementId, mariam);
+      expect(r).toMatchObject({ settlementId, documentNo: erpDocumentNo(settlementId), settlement: { status: "posted", erpPosting: "posted" } });
       const after = await svc.activity.list();
       expect(after.length).toBe(before + 1);
-      expect(after[0]).toMatchObject({ action: "settlement.posted", recordRef: { kind: "settlement", id: "STL-2026-0319" } });
-      const posting = (await erp.postings()).find((p) => p.settlement.id === "STL-2026-0319");
-      expect(posting).toMatchObject({ state: "posted", documentNo: "SIM-CM-2026-0319" });
-      expect((await erp.postings()).filter((p) => p.state === "queued")).toHaveLength(5);
+      expect(after[0]).toMatchObject({ action: "settlement.posted", recordRef: { kind: "settlement", id: settlementId } });
+      expect((await erp.postings()).find((p) => p.settlement.id === settlementId)).toMatchObject({ state: "posted", documentNo: erpDocumentNo(settlementId) });
+      expect((await erp.postings()).filter((p) => p.state === "queued")).toHaveLength(0);
     });
     it("refuses a settlement the ERP already holds", async () => {
       const p = simulatedErp(f.make()).postSettlement("STL-2026-0301", mariam);

@@ -73,7 +73,7 @@ function QrPlaceholder() {
 }
 
 const STATUS = { issued: { tone: "proof", label: "Issued" }, void: { tone: "critical", label: "Void" } } as const;
-const POSTING = { queued: "ERP posting queued (simulated)", posted: "Posted to ERP (simulated)", reversed: "Not posted: reversed" } as const;
+const POSTING = { queued: "ERP posting queued (simulated)", parked: "Parked: posts at posting approval (Simulated ERP)", posted: "Posted to ERP (simulated)", reversed: "Not posted: reversed before posting" } as const;
 
 /**
  * The credit note in an e-invoice style layout: seller and buyer with their TRN (a demo placeholder), the settled lines,

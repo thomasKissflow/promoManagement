@@ -45,6 +45,9 @@ export function settlementRows(w: SettlementSlice, scope: { partnerId?: string }
     .sort((a, b) => b.posting.settlement.approvedAt.localeCompare(a.posting.settlement.approvedAt) || b.posting.settlement.id.localeCompare(a.posting.settlement.id));
 }
 
+/** A credit note is void when it was voided, or when its settlement never posts (reversed, incl. a posting set reversed before posting, D54). */
+export const creditNoteVoid = (p: ErpPosting): boolean => p.creditNote?.status === "void" || p.state === "reversed";
+
 export interface PostingSummary {
   queued: number;
   queuedAmount: number;
@@ -123,7 +126,7 @@ export function creditNoteDoc(w: SettlementSlice, id: Id, scope: { partnerId?: s
   const promotionIds = [...new Set(s.allocations.map((a) => w.claimLines.find((x) => x.id === a.lineId)?.promotionId).filter((x): x is string => typeof x === "string"))];
   return {
     id: cn.id,
-    status: cn.status,
+    status: creditNoteVoid(postingOf(s, w.creditNotes)) ? "void" : cn.status,
     issuedAt: cn.issuedAt,
     posting: postingOf(s, w.creditNotes),
     seller: { name: SELLER_NAME, trn: TRN_PLACEHOLDER },

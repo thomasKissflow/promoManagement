@@ -29,9 +29,14 @@ export interface ErpSystem {
 export interface ErpPosting {
   settlement: Settlement;
   creditNote: CreditNote | null;
-  /** queued: waiting for the ERP; posted: the ERP holds it; reversed: voided before posting, never sent. */
-  state: "queued" | "posted" | "reversed";
-  /** The ERP's document number once posted; null while queued or reversed. */
+  /**
+   * queued: a legacy settlement waiting for the ERP (the presenter's Post to ERP); parked: a PG Posting Set parked at
+   * posting approval, which posts only when Commercial Finance approves it (D67); posted: the ERP holds it; reversed:
+   * voided before posting, never sent (a posting set reversed before posting reads reversed whatever its legacy
+   * projection says, D54, D74).
+   */
+  state: "queued" | "parked" | "posted" | "reversed";
+  /** The ERP's document number once posted; null while queued, parked or reversed. */
   documentNo: string | null;
 }
 
