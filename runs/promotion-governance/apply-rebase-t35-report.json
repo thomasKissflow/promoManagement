@@ -1,0 +1,648 @@
+{
+ "mode": "dry-run (read-only GETs)",
+ "startedAt": "2026-10-05T18:36:20.150Z",
+ "app": "Promotion_Management_POC_A00",
+ "baseRef": "46b3bdc",
+ "gap": 2000,
+ "ok": true,
+ "offline": {
+  "problems": [],
+  "irGates": [],
+  "validate": {
+   "errors": [],
+   "warnings": 29,
+   "knownFalsePositives": 29,
+   "otherWarnings": []
+  },
+  "otherFlowsUnchanged": true,
+  "baseProof": {
+   "PG_Claim_A00": {
+    "manifest": "71533a6601a64774",
+    "baseRebuild": "a76a16ac1e0dc8d8",
+    "manifestRef": "8ded71d^",
+    "manifestRefRebuild": "71533a6601a64774",
+    "equal": true,
+    "delta": [
+     "Permission_noe3xk.Permission: \"Mandatory\" → \"Editable\""
+    ]
+   },
+   "PG_Claim_Line_A00": {
+    "manifest": "de0a4e502c89a705",
+    "baseRebuild": "de0a4e502c89a705",
+    "equal": true
+   },
+   "PG_Settlement_A00": {
+    "manifest": "1c58b4c0ffca7ac2",
+    "baseRebuild": "1c58b4c0ffca7ac2",
+    "equal": true
+   },
+   "PG_Dispute_A00": {
+    "manifest": "6c197f402c089c96",
+    "baseRebuild": "6c197f402c089c96",
+    "equal": true
+   }
+  },
+  "tradeActivity": {
+   "additive": [],
+   "audit": [],
+   "graph": [],
+   "additions": 0
+  },
+  "deductionGraph": [],
+  "deductionSummary": {
+   "steps": 6,
+   "userTasks": 4,
+   "gotos": 0,
+   "fields": 54,
+   "entities": {
+    "Model": 1,
+    "Row": 43,
+    "Column": 65,
+    "Field": 54,
+    "Property": 3,
+    "Expression": 4,
+    "Node": 22,
+    "QueryDefinition": 5,
+    "ProcessDef": 1,
+    "Permission": 376,
+    "Activity": 6,
+    "Resource": 4,
+    "Appearance": 1,
+    "Style": 1,
+    "SendBackActivity": 1
+   },
+   "bytes": 105919,
+   "ext": {
+    "functionsRehomed": 6,
+    "comparisonsRehomed": 3,
+    "permissionBackrefs": 364
+   }
+  },
+  "repairs": {
+   "PG_Claim_Line_A00": [],
+   "PG_Settlement_A00": [],
+   "PG_Dispute_A00": [
+    "PG_Dispute_A00.Description"
+   ],
+   "PG_Claim_A00": []
+  },
+  "dataforms": {
+   "PG_Claim_Line_A00": {
+    "requiredDropped": [],
+    "addedEntities": 11,
+    "addedFields": [
+     "Match_Status",
+     "Match_Reason",
+     "Duplicate_Of_Line",
+     "Brand"
+    ],
+    "changed": [
+     "Model PG_Claim_Line_A00: Model::Field",
+     "Column Column_1sqkk31: Column::Row"
+    ],
+    "problems": []
+   },
+   "PG_Settlement_A00": {
+    "requiredDropped": [
+     "Claim.Required"
+    ],
+    "addedEntities": 40,
+    "addedFields": [
+     "Source",
+     "Activity",
+     "Round",
+     "Attempt",
+     "Legal_Entity",
+     "Currency",
+     "Total_Gross",
+     "Total_Base",
+     "Total_Tax",
+     "Recovery_Method",
+     "Fund_Check",
+     "Park_Status",
+     "Parked_At",
+     "ERP_Doc_Numbers",
+     "Pre_Rebase"
+    ],
+    "changed": [
+     "Model PG_Settlement_A00: Name=\"PG Posting Set\", Description=\"Posting set (display name PG Posting Set; id kept): one per settled activity round (rebate settlements in Phase 5), park and post status, totals, idempotency key; documents in PG Posting Line. Simulated ERP.\", Model::Field",
+     "Column Column_nm69wl: Column::Row"
+    ],
+    "problems": []
+   },
+   "PG_Dispute_A00": {
+    "requiredDropped": [],
+    "addedEntities": 15,
+    "addedFields": [
+     "Route",
+     "Route_To",
+     "Requires_Extra_Approval",
+     "Dispute_Owner",
+     "Dispute_Category"
+    ],
+    "changed": [
+     "Model PG_Dispute_A00: Description=\"Disputes over a claim line (retail partner) or a claim pack (principal), with SLA due date and evidence.\", Model::Field",
+     "Column Column_3dswou: Column::Row"
+    ],
+    "problems": []
+   }
+  },
+  "processPlan": {
+   "removed": {
+    "Permission": 132,
+    "Resource": 3,
+    "Activity": 4,
+    "Expression": 1,
+    "Node": 3
+   },
+   "removedActivities": [
+    "Validation",
+    "Write-off Approval",
+    "Settlement",
+    "Closed"
+   ],
+   "replacedActivities": [
+    "Intake → Intake"
+   ],
+   "added": {
+    "Row": 20,
+    "Column": 31,
+    "Field": 24,
+    "QueryDefinition": 3,
+    "Permission": 342,
+    "Resource": 4,
+    "Activity": 5,
+    "Expression": 3,
+    "Node": 21,
+    "SendBackActivity": 1
+   },
+   "changedFields": [
+    "Promotion: Required true → undefined",
+    "Retail_Partner: Required true → undefined"
+   ],
+   "foreign": 0,
+   "bytes": 105909,
+   "baseBytes": 45334,
+   "problems": []
+  },
+  "newFlow": {
+   "id": "PG_Posting_Line_A00",
+   "fields": 15,
+   "lists": [
+    "PG Yes No",
+    "PG Park Status",
+    "PG Posting Document"
+   ],
+   "subsetEqualsFull": true
+  },
+  "grants": [
+   {
+    "role": "Claims Analyst",
+    "model": "PG Promotion Line",
+    "flow": "PG_Promotion_Line_A00",
+    "op": "raise",
+    "level": "Editable",
+    "family": "form",
+    "memberRole": "Member",
+    "permission": [
+     "Delete"
+    ]
+   },
+   {
+    "role": "Commercial Finance",
+    "model": "PG Settlement",
+    "flow": "PG_Settlement_A00",
+    "op": "raise",
+    "level": "Editable",
+    "family": "form",
+    "memberRole": "Member",
+    "permission": [
+     "Delete"
+    ]
+   },
+   {
+    "role": "Principal",
+    "model": "PG Settlement",
+    "flow": "PG_Settlement_A00",
+    "op": "add",
+    "level": "ReadOnly",
+    "family": "form",
+    "memberRole": "Viewer",
+    "permission": []
+   },
+   {
+    "role": "Claims Analyst",
+    "model": "PG Posting Line",
+    "flow": "PG_Posting_Line_A00",
+    "op": "add",
+    "level": "Editable",
+    "family": "form",
+    "memberRole": "Member",
+    "permission": [
+     "Delete"
+    ]
+   },
+   {
+    "role": "Commercial Finance",
+    "model": "PG Posting Line",
+    "flow": "PG_Posting_Line_A00",
+    "op": "add",
+    "level": "Editable",
+    "family": "form",
+    "memberRole": "Member",
+    "permission": [
+     "Delete"
+    ]
+   },
+   {
+    "role": "Trade Marketing",
+    "model": "PG Posting Line",
+    "flow": "PG_Posting_Line_A00",
+    "op": "add",
+    "level": "ReadOnly",
+    "family": "form",
+    "memberRole": "Viewer",
+    "permission": []
+   },
+   {
+    "role": "Executive",
+    "model": "PG Posting Line",
+    "flow": "PG_Posting_Line_A00",
+    "op": "add",
+    "level": "ReadOnly",
+    "family": "form",
+    "memberRole": "Viewer",
+    "permission": []
+   },
+   {
+    "role": "Principal",
+    "model": "PG Posting Line",
+    "flow": "PG_Posting_Line_A00",
+    "op": "add",
+    "level": "ReadOnly",
+    "family": "form",
+    "memberRole": "Viewer",
+    "permission": []
+   },
+   {
+    "role": "Retail Partner",
+    "model": "PG Posting Line",
+    "flow": "PG_Posting_Line_A00",
+    "op": "add",
+    "level": "ReadOnly",
+    "family": "form",
+    "memberRole": "Viewer",
+    "permission": []
+   }
+  ]
+ },
+ "steps": {
+  "lists": [
+   {
+    "list": "PG Deduction Classification",
+    "op": "create",
+    "id": "PG_Deduction_Classification_A00",
+    "action": "would create, then write 5 items"
+   },
+   {
+    "list": "PG Close Outcome",
+    "op": "create",
+    "id": "PG_Close_Outcome_A00",
+    "action": "would create, then write 3 items"
+   },
+   {
+    "list": "PG Claim Route",
+    "op": "create",
+    "id": "PG_Claim_Route_A00",
+    "action": "would create, then write 2 items"
+   },
+   {
+    "list": "PG Link Status",
+    "op": "create",
+    "id": "PG_Link_Status_A00",
+    "action": "would create, then write 3 items"
+   },
+   {
+    "list": "PG Match Status",
+    "op": "create",
+    "id": "PG_Match_Status_A00",
+    "action": "would create, then write 3 items"
+   },
+   {
+    "list": "PG Posting Source",
+    "op": "create",
+    "id": "PG_Posting_Source_A00",
+    "action": "would create, then write 2 items"
+   },
+   {
+    "list": "PG Park Status",
+    "op": "create",
+    "id": "PG_Park_Status_A00",
+    "action": "would create, then write 5 items"
+   },
+   {
+    "list": "PG Posting Document",
+    "op": "create",
+    "id": "PG_Posting_Document_A00",
+    "action": "would create, then write 5 items"
+   },
+   {
+    "list": "PG Intake Channel",
+    "op": "append",
+    "id": "PG_Intake_Channel_A00",
+    "action": "would write 6 items (live 4: Partner Upload, Email (simulated), WhatsApp (simulated), Manual)"
+   },
+   {
+    "list": "PG Settlement Route",
+    "op": "append",
+    "id": "PG_Settlement_Route_A00",
+    "action": "would write 4 items (live 3: Straight-Through, Analyst Approved, Dispute Resolution)"
+   }
+  ],
+  "dataforms": [
+   {
+    "flow": "PG_Claim_Line_A00",
+    "family": "form",
+    "drift": {
+     "liveFields": 37,
+     "baseFields": 37,
+     "missingLive": []
+    },
+    "repaired": [],
+    "shell": {
+     "name": "PG Claim Line",
+     "status": "Live"
+    },
+    "newFields": [
+     "Match_Status",
+     "Match_Reason",
+     "Duplicate_Of_Line",
+     "Brand"
+    ],
+    "problems": [],
+    "already": false
+   },
+   {
+    "flow": "PG_Settlement_A00",
+    "family": "form",
+    "drift": {
+     "liveFields": 21,
+     "baseFields": 21,
+     "missingLive": []
+    },
+    "repaired": [],
+    "shell": {
+     "name": "PG Settlement",
+     "status": "Live"
+    },
+    "newFields": [
+     "Source",
+     "Activity",
+     "Round",
+     "Attempt",
+     "Legal_Entity",
+     "Currency",
+     "Total_Gross",
+     "Total_Base",
+     "Total_Tax",
+     "Recovery_Method",
+     "Fund_Check",
+     "Park_Status",
+     "Parked_At",
+     "ERP_Doc_Numbers",
+     "Pre_Rebase"
+    ],
+    "problems": [],
+    "already": false
+   },
+   {
+    "flow": "PG_Dispute_A00",
+    "family": "case",
+    "drift": {
+     "liveFields": 33,
+     "baseFields": 30,
+     "missingLive": []
+    },
+    "repaired": [
+     "PG_Dispute_A00.Description"
+    ],
+    "shell": {
+     "name": "PG Dispute",
+     "status": "Live"
+    },
+    "newFields": [
+     "Route",
+     "Route_To",
+     "Requires_Extra_Approval",
+     "Dispute_Owner",
+     "Dispute_Category"
+    ],
+    "problems": [],
+    "already": false
+   }
+  ],
+  "newFlow": {
+   "flow": "PG_Posting_Line_A00",
+   "before": "absent (GET 404)",
+   "action": "would create through the engine (apply-ir.mjs guard)"
+  },
+  "process": {
+   "live": {
+    "shell": "PG Claim",
+    "status": "Live",
+    "activities": [
+     "Intake",
+     "Validation",
+     "Write-off Approval",
+     "Settlement",
+     "Closed",
+     null
+    ],
+    "graphAlreadyReplaced": false,
+    "entities": 281
+   },
+   "legacyRejectHidden": [],
+   "openItems": {
+    "inProgress": 3,
+    "byStep": {
+     "Validation": 1,
+     "Settlement": 2
+    },
+    "references": [
+     "DN-PG-2291",
+     "SQ-DN-3290",
+     "DN-PG-2263"
+    ]
+   },
+   "plan": {
+    "removed": {
+     "Permission": 132,
+     "Resource": 3,
+     "Activity": 5,
+     "Expression": 1,
+     "Node": 3
+    },
+    "removedActivities": [
+     "Validation",
+     "Write-off Approval",
+     "Settlement",
+     "Closed",
+     null
+    ],
+    "replacedActivities": [
+     "Intake → Intake"
+    ],
+    "added": {
+     "Row": 20,
+     "Column": 31,
+     "Field": 24,
+     "QueryDefinition": 3,
+     "Permission": 342,
+     "Resource": 4,
+     "Activity": 5,
+     "Expression": 3,
+     "Node": 21,
+     "SendBackActivity": 1
+    },
+    "changedFields": [
+     "Promotion: Required true → undefined",
+     "Retail_Partner: Required true → undefined"
+    ],
+    "foreign": [
+     "(meta) PublishedAt",
+     "User PublishedBy",
+     "(meta) _meta_version"
+    ],
+    "bytes": 106097,
+    "liveBytes": 49842,
+    "problems": []
+   }
+  },
+  "grants": [
+   {
+    "role": "Claims Analyst",
+    "flow": "PG_Promotion_Line_A00",
+    "op": "raise",
+    "want": "Member [\"Delete\"]",
+    "have": "Viewer []",
+    "action": "would grant"
+   },
+   {
+    "role": "Commercial Finance",
+    "flow": "PG_Settlement_A00",
+    "op": "raise",
+    "want": "Member [\"Delete\"]",
+    "have": "Viewer []",
+    "action": "would grant"
+   },
+   {
+    "role": "Principal",
+    "flow": "PG_Settlement_A00",
+    "op": "add",
+    "want": "Viewer []",
+    "have": "none",
+    "action": "would grant"
+   },
+   {
+    "role": "Claims Analyst",
+    "flow": "PG_Posting_Line_A00",
+    "op": "add",
+    "want": "Member [\"Delete\"]",
+    "have": "members GET 404",
+    "action": "would grant (flow not live yet)"
+   },
+   {
+    "role": "Commercial Finance",
+    "flow": "PG_Posting_Line_A00",
+    "op": "add",
+    "want": "Member [\"Delete\"]",
+    "have": "members GET 404",
+    "action": "would grant (flow not live yet)"
+   },
+   {
+    "role": "Trade Marketing",
+    "flow": "PG_Posting_Line_A00",
+    "op": "add",
+    "want": "Viewer []",
+    "have": "members GET 404",
+    "action": "would grant (flow not live yet)"
+   },
+   {
+    "role": "Executive",
+    "flow": "PG_Posting_Line_A00",
+    "op": "add",
+    "want": "Viewer []",
+    "have": "members GET 404",
+    "action": "would grant (flow not live yet)"
+   },
+   {
+    "role": "Principal",
+    "flow": "PG_Posting_Line_A00",
+    "op": "add",
+    "want": "Viewer []",
+    "have": "members GET 404",
+    "action": "would grant (flow not live yet)"
+   },
+   {
+    "role": "Retail Partner",
+    "flow": "PG_Posting_Line_A00",
+    "op": "add",
+    "want": "Viewer []",
+    "have": "members GET 404",
+    "action": "would grant (flow not live yet)"
+   }
+  ],
+  "names": [
+   {
+    "name": "PG Deduction",
+    "state": "free"
+   },
+   {
+    "name": "PG Posting Set",
+    "state": "free"
+   },
+   {
+    "name": "PG Posting Line",
+    "state": "free"
+   },
+   {
+    "name": "PG Deduction Classification",
+    "state": "free"
+   },
+   {
+    "name": "PG Close Outcome",
+    "state": "free"
+   },
+   {
+    "name": "PG Claim Route",
+    "state": "free"
+   },
+   {
+    "name": "PG Link Status",
+    "state": "free"
+   },
+   {
+    "name": "PG Match Status",
+    "state": "free"
+   },
+   {
+    "name": "PG Posting Source",
+    "state": "free"
+   },
+   {
+    "name": "PG Park Status",
+    "state": "free"
+   },
+   {
+    "name": "PG Posting Document",
+    "state": "free"
+   }
+  ]
+ },
+ "pacing": {
+  "requests": 52,
+  "writes": 0,
+  "held429": 0
+ },
+ "finishedAt": "2026-10-05T18:38:06.379Z"
+}
