@@ -31,7 +31,7 @@ import { createServer as createNetServer } from "node:net";
 import path from "node:path";
 import { createServer } from "vite";
 import type { Promotion, PromotionLine, World } from "../src/domain/types";
-import { legacyStageStatus } from "../src/domain/engines/stageCompat";
+import { legacyPairFor } from "../src/services/legacyStage";
 import { buildS2World, buildSeedWorld } from "../src/seed/world";
 import { integrityErrors } from "../src/seed/integrity";
 import type { FakeKissflow } from "../src/services/kissflow/fakeTransport";
@@ -143,7 +143,7 @@ function hopsOf(p: Promotion): Promotion[] {
   const ta = atFunds.tradeActivity!;
   ta.stageCode = "ACT.FUNDS";
   ta.cancellation = { ...ta.cancellation, activityCancelled: false, cancellationReason: null };
-  Object.assign(atFunds, legacyStageStatus("ACT.FUNDS"));
+  Object.assign(atFunds, legacyPairFor("ACT.FUNDS"));
   return [atFunds, p];
 }
 

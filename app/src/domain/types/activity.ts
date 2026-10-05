@@ -1,7 +1,8 @@
 // The trade activity and its lines (rebase design v2 §2.2–2.4): PG Promotion becomes PG Trade Activity (the flow id is
 // kept), PG Promotion Line becomes PG Activity Line. The new fields hang off the legacy records as `tradeActivity` and
-// `tradeLine`, so every legacy screen and engine keeps reading `stage` / `status` unchanged: the compatibility map
-// (STAGE_COMPAT, engines/stageCompat.ts) says which legacy stage and status each stage code stands for. Plain data only.
+// `tradeLine`. Screens, engines and agents read where an activity stands from its stage code (engines/stagePredicates.ts,
+// D62 as amended by D95); the legacy `stage` / `status` survive only as a projection kept by services/legacyStage.ts for
+// the legacy write paths and the Kissflow legacy-row reader. Plain data only.
 // Phase 3 (finance, deduction link, line claims, principal acceptance) fields are filled from seed slice S3 on; Phase 4
 // (cancellation) fields stay empty until then.
 import type { Aed, Id, IsoDateTime } from "./common";
@@ -9,7 +10,6 @@ import type {
   ActivityClass, ApprovalLevel, ApprovalPresetKey, CustomerGroup, DirectoryScope, FundCheck, OutletClass, PostingClass, PrincipalOrigin, RecoveryMethod, RuleProcess
 } from "./config";
 import type { PartnerTier } from "./master";
-import type { PromotionStage, PromotionStatus } from "./promotion";
 
 // ── Stage codes (design §2.4, the activity rows of the Phase 1 stage map) ──────────────────────────────────────────
 
@@ -32,65 +32,11 @@ export const LEVEL_STAGE_CODES: Record<ApprovalLevel, { primary: ActivityStageCo
   4: { primary: "ACT.L4", overdue: "ACT.L4_OD" }
 };
 
-/** The stages Phase 2 builds and seeds (request to execution). Later stages exist in the graph and the map. */
-export const PHASE_2_STAGE_CODES: readonly ActivityStageCode[] = [
-  "ACT.REQ", "ACT.UPLOAD", "ACT.PRE", "ACT.FUNDS", "ACT.L1", "ACT.L1_OD", "ACT.L2", "ACT.L2_OD", "ACT.L3", "ACT.L3_OD", "ACT.L4", "ACT.L4_OD",
-  "ACT.PRINCIPAL", "ACT.PRINCIPAL_RET", "ACT.APPROVED", "ACT.ACCEPT", "ACT.READY", "ACT.HOLD", "ACT.EXEC"
-];
-
 /** The stages Phase 3 builds: proof, finance review and its arms, re-approval, posting, ERP, principal acceptance, review. */
 export const PHASE_3_STAGE_CODES: readonly ActivityStageCode[] = [
   "ACT.EXEC", "ACT.EXEC_LATE", "ACT.FIN", "ACT.FIN_PROOF", "ACT.FIN_MD", "ACT.FIN_RET", "ACT.R1", "ACT.R2", "ACT.R3", "ACT.R4", "ACT.POST_APPR", "ACT.ERP",
   "ACT.P_ACCEPT", "ACT.P_DISPUTE", "ACT.P_DISPUTE_INIT", "ACT.P_DISPUTE_L3", "ACT.P_DISPUTE_EXTRA", "ACT.REVIEW", "ACT.DONE"
 ];
-
-// ── Compatibility map: stage code → the legacy stage and status unrebuilt screens and engines read ──────────────────
-
-/**
- * For each stage code, the legacy statuses and stages it may stand for; the first of each list is the default. A
- * record that already holds an allowed legacy value keeps it (legacy "claim" vs "settle" is a finer split than one
- * Kissflow step, as it was before the rebase). The envelope, cockpit and every legacy screen therefore read exactly what
- * they read before. Phase 2 keeps finance-era items at ACT.EXEC: ACT.FIN and later are built in Phase 3.
- */
-export interface StageCompat {
-  statuses: readonly PromotionStatus[];
-  stages: readonly PromotionStage[];
-}
-
-const DRAFTING: readonly PromotionStage[] = ["proposal", "budget", "build"];
-const ALL_STAGES: readonly PromotionStage[] = ["approve", "proposal", "budget", "build", "publish", "readiness", "execute", "claim", "settle", "review", "closed"];
-const LEVEL: StageCompat = { statuses: ["pending_authority"], stages: ["approve"] };
-const IN_MARKET: StageCompat = { statuses: ["approved"], stages: ["execute", "claim", "settle"] };
-const FINANCE: StageCompat = { statuses: ["approved"], stages: ["claim", "settle"] };
-const SETTLING: StageCompat = { statuses: ["approved"], stages: ["settle"] };
-
-export const STAGE_COMPAT: Record<ActivityStageCode, StageCompat> = {
-  "ACT.REQ": { statuses: ["draft", "sent_back"], stages: DRAFTING },
-  // A marker, never a resting stage: an item being routed is still a draft.
-  "ACT.ROUTE": { statuses: ["draft"], stages: ["build"] },
-  "ACT.UPLOAD": { statuses: ["draft"], stages: ["build", "proposal", "budget"] },
-  "ACT.PRE": { statuses: ["draft"], stages: ["proposal"] },
-  "ACT.FUNDS": { statuses: ["pending_funds"], stages: ["approve"] },
-  "ACT.L1": LEVEL, "ACT.L1_OD": LEVEL, "ACT.L2": LEVEL, "ACT.L2_OD": LEVEL, "ACT.L3": LEVEL, "ACT.L3_OD": LEVEL, "ACT.L4": LEVEL, "ACT.L4_OD": LEVEL,
-  "ACT.PRINCIPAL": LEVEL,
-  // Back with the initiator to edit and resubmit, like a legacy send-back (a never-submitted legacy draft keeps "draft").
-  "ACT.PRINCIPAL_RET": { statuses: ["sent_back", "draft"], stages: ["build", "proposal", "budget"] },
-  "ACT.APPROVED": { statuses: ["approved"], stages: ["publish"] },
-  "ACT.ACCEPT": { statuses: ["approved"], stages: ["publish"] },
-  "ACT.READY": { statuses: ["approved"], stages: ["readiness"] },
-  "ACT.HOLD": { statuses: ["approved"], stages: ["publish", "readiness"] },
-  "ACT.EXEC": IN_MARKET, "ACT.EXEC_LATE": IN_MARKET,
-  "ACT.FIN": FINANCE, "ACT.FIN_PROOF": FINANCE, "ACT.FIN_MD": FINANCE, "ACT.FIN_RET": FINANCE, "ACT.R1": FINANCE, "ACT.R2": FINANCE, "ACT.R3": FINANCE, "ACT.R4": FINANCE,
-  "ACT.POST_APPR": SETTLING, "ACT.ERP": SETTLING,
-  "ACT.P_ACCEPT": SETTLING, "ACT.P_DISPUTE": SETTLING, "ACT.P_DISPUTE_INIT": SETTLING, "ACT.P_DISPUTE_L3": SETTLING, "ACT.P_DISPUTE_EXTRA": SETTLING,
-  "ACT.REVIEW": { statuses: ["approved"], stages: ["review"] },
-  "ACT.DONE": { statuses: ["closed"], stages: ["closed"] },
-  // A cancellation in approval: the activity is still live for the legacy screens.
-  "ACT.CXL_FIN": { statuses: ["approved"], stages: ["execute", "publish", "readiness", "claim", "settle", "review"] },
-  "ACT.CXL_L3": { statuses: ["approved"], stages: ["execute", "publish", "readiness", "claim", "settle", "review"] },
-  // Ends natively Rejected (P7): the legacy screens read it as off, at whatever stage it stopped.
-  "ACT.CANCELLED": { statuses: ["rejected", "withdrawn"], stages: ALL_STAGES }
-};
 
 // ── Field value sets ────────────────────────────────────────────────────────────────────────────────────────────
 

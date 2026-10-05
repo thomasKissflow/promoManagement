@@ -1,5 +1,6 @@
 // Pure read model behind WorldSummary. Any Services implementation can compute it from a World.
-import { COLLECTION_KEYS, PROMOTION_STAGES, PROMOTION_STATUSES, type ClaimLine, type CollectionKey, type MatchResult, type PromotionStage, type PromotionStatus, type World } from "@/domain/types";
+import { isOnSpine, isTradeActivity, planStanding, type PlanStanding } from "@/domain/engines";
+import { COLLECTION_KEYS, SPINE_STAGES, type ClaimLine, type CollectionKey, type MatchResult, type SpineStage, type World } from "@/domain/types";
 import type { SummaryScope, WorldSummary } from "./contracts";
 
 const OPEN_DISPUTE = new Set(["raised", "with_retailer", "responded"]);
@@ -38,12 +39,16 @@ export function summarize(w: World, nowIso: string, scope: SummaryScope = {}): W
   const today = nowIso.slice(0, 10);
   const recentRuns = scoped ? [] : w.agentRuns.filter((r) => Date.parse(r.at) <= now && Date.parse(r.at) > now - 86_400_000);
 
-  const byStage = Object.fromEntries([...PROMOTION_STAGES.map((s) => s.key), "closed"].map((k) => [k, 0])) as Record<PromotionStage, number>;
-  const byStatus = Object.fromEntries(PROMOTION_STATUSES.map((k) => [k, 0])) as Record<PromotionStatus, number>;
+  // By spine stage (PG Stage Map) and by standing, from the stage code (D62/D95). A cancelled activity or a retired legacy
+  // row is at no stage of the spine (2B final review, M6).
+  const byStage = Object.fromEntries(SPINE_STAGES.map((s) => [s.key, 0])) as Record<SpineStage, number>;
+  const byStatus: Record<PlanStanding, number> = { draft: 0, sent_back: 0, pending_funds: 0, pending_authority: 0, approved: 0, closed: 0, cancelled: 0, retired: 0 };
   for (const p of promotions) {
-    // A rejected or withdrawn promotion is no longer at a stage of the lifecycle (2B final review, M6).
-    if (p.status !== "rejected" && p.status !== "withdrawn") byStage[p.stage] += 1;
-    byStatus[p.status] += 1;
+    if (isOnSpine(p) && isTradeActivity(p)) {
+      const spine = w.stageMap.find((r) => r.stageCode === p.tradeActivity.stageCode)?.spineStage;
+      if (spine !== undefined) byStage[spine] += 1;
+    }
+    byStatus[planStanding(p)] += 1;
   }
 
   return {

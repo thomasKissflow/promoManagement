@@ -1,10 +1,11 @@
 // Demo writes for envelopes and promotions. Rules that need maths (authority routing, envelope headroom) are
 // decided by the 2C engines and passed in; these writes only enforce state transitions and plain data rules.
-import { buildTradeActivity, buildTradeLine, envelopeWithPlan, routeActivity, stageAfter, taxRateFor, withLineTotals, withRouting, enterStage, type TradeLineHint } from "@/domain/engines";
+import { buildTradeActivity, buildTradeLine, envelopeWithPlan, routeActivity, stageAfter, taxRateFor, withLineTotals, withRouting, type TradeLineHint } from "@/domain/engines";
 import type { Actor, ApprovalEntry, Promotion, PromotionLine, PromotionStage, TradeActivity, World } from "@/domain/types";
 import { formatAed } from "@/lib/format";
 import type { DraftInput, EnvelopesApi, LineInput, PromotionsApi } from "../contracts";
 import { copyOf, human, invalid, log, must, mustIso, nextNumber, refuse } from "./support";
+import { enterStage, followLegacyWrite } from "../legacyStage";
 import type { WriteStore } from "./store";
 
 const AFTER_APPROVAL: PromotionStage[] = ["publish", "readiness", "execute", "claim", "settle", "review", "closed"];
@@ -150,6 +151,8 @@ export function promotionWrites(s: WriteStore): Omit<PromotionsApi, "list" | "ge
     const p = find(w, id);
     p.approvals.push({ ...entry, at: s.nowIso() });
     Object.assign(p, next);
+    // A legacy write on a trade activity: the stage code follows (services/legacyStage.ts, D95).
+    followLegacyWrite(p, s.nowIso());
     log(w, s.nowIso(), human(entry.byId), action, { kind: "promotion", id }, summary, entry.note);
     return copyOf(p);
   };
@@ -276,6 +279,7 @@ export function promotionWrites(s: WriteStore): Omit<PromotionsApi, "list" | "ge
         if (AFTER_APPROVAL.indexOf(to) <= AFTER_APPROVAL.indexOf(p.stage)) refuse(`${p.name} is already past ${to}.`);
         p.stage = to;
         if (to === "closed") p.status = "closed";
+        followLegacyWrite(p, s.nowIso());
         log(w, s.nowIso(), by, "promotion.advanced", { kind: "promotion", id }, `Moved ${p.name} to ${to}`);
         return copyOf(p);
       })

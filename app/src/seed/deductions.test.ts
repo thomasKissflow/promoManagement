@@ -97,7 +97,7 @@ describe("seed slice S3: PRM-2026-0145 at finance review", () => {
     expect(a.tradeActivity).toMatchObject({ stageCode: "ACT.FIN", stageEnteredAt: "2026-09-22T12:05:00+04:00", cofundingInitial: 60 });
     expect(a.tradeActivity.deduction).toMatchObject({ claimSource: "deduction", deductionId: "SQ-DN-3290", statementAmount: 96_000, deductionClaimAmount: 96_000, deductionInvoiceNo: "SQ-3290-1" });
     expect(a.tradeActivity.finance).toMatchObject({ claimTotalGross: 96_000, claimBase: 91_428.57, claimTax: 4_571.43, principalOrigin: "foreign", financeDecision: [] });
-    // The legacy screens still read it in market (the compatibility map allows "settle" for ACT.FIN).
+    // The legacy pair agrees with ACT.FIN (services/legacyStage.ts); no screen reads it (D62/D95).
     expect([a.stage, a.status]).toEqual(["settle", "approved"]);
   });
   it("carries the deduction claim on its free-goods line; the open over-claim dispute (DSP-2026-030) keeps the review with the analyst", () => {

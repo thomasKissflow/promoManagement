@@ -57,8 +57,11 @@ describe("summarize", () => {
       agentRunsLast24h: 20,
       escalationsLast24h: 3
     });
-    expect(s.promotionsByStage.approve).toBe(4);
-    expect(s.promotionsByStatus.draft).toBe(3);
+    // By spine stage and standing, from the stage codes (D62): FUNDS ×2, L2, L2_OD at approval; REQ ×2 drafts (0174, 0007).
+    expect(s.promotionsByStage.approval).toBe(4);
+    expect(s.promotionsByStatus.draft).toBe(2);
+    expect(s.promotionsByStatus.sent_back).toBe(2);
+    expect(s.promotionsByStatus.cancelled).toBe(1);
     expect(s.counts.promotions).toBe(24);
   });
   it("scopes to one retail partner", () => {

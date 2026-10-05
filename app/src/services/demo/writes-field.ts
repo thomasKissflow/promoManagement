@@ -5,6 +5,12 @@ import { addDays, dubaiDayStart, shiftIso } from "@/lib/time";
 import { READINESS_TIER_QTY, simulatedErpStock } from "@/seed/execution";
 import { READINESS_WINDOW_DAYS, type ExecutionApi } from "../contracts";
 import { copyOf, human, invalid, log, must, mustIso, nextNumber, refuse } from "./support";
+import { planStanding } from "@/domain/engines";
+import type { ActivityStageCode } from "@/domain/types";
+import { followLegacyWrite } from "../legacyStage";
+
+/** Where trade terms are generated (stage codes, D62/D95): approved, the agreement or the acceptance to come, or on hold. */
+const TERMS_STAGES: readonly ActivityStageCode[] = ["ACT.APPROVED", "ACT.ACCEPT", "ACT.HOLD"];
 import type { WriteStore } from "./store";
 
 const wholeQty = (q: number) => {
@@ -54,7 +60,7 @@ export function executionWrites(s: WriteStore): Omit<ExecutionApi, "terms" | "re
     generateTerms: async (promotionId, by) =>
       s.write(["tradeTerms"], (w) => {
         const p = must(w.promotions.find((x) => x.id === promotionId), `Promotion ${promotionId}`);
-        if (p.status !== "approved" || p.stage !== "publish") refuse(`${p.name} must be approved and at publish before its trade terms are generated.`);
+        if (!(p.tradeActivity !== undefined && TERMS_STAGES.includes(p.tradeActivity.stageCode))) refuse(`${p.name} must be approved, before readiness and execution, when its trade terms are generated.`);
         if (w.tradeTerms.some((t) => t.promotionId === p.id)) refuse(`${p.name} already has trade terms.`);
         const partner = must(w.retailPartners.find((r) => r.id === p.partnerId), `Retail partner ${p.partnerId}`);
         const t = { id: `TT-${p.id.slice(4)}`, promotionId: p.id, partnerId: p.partnerId, language: "en+ar" as const, status: "draft" as const, generatedAt: s.nowIso(), sentAt: null, acceptedAt: null, acceptedById: null, slotsCommitted: null, erpOrderRef: null };
@@ -82,6 +88,8 @@ export function executionWrites(s: WriteStore): Omit<ExecutionApi, "terms" | "re
         Object.assign(t, { status: "accepted", acceptedAt: s.nowIso(), acceptedById: input.byPersonId, slotsCommitted: slots, erpOrderRef: simulatedOrderRef(p.id) });
         p.partnerCommitment = slots;
         if (p.stage === "publish") p.stage = "readiness";
+        // The legacy terms path (D46, notify-only customers): the stage code follows (services/legacyStage.ts, D95).
+        followLegacyWrite(p, s.nowIso());
         const opened = openReadiness(w, p, s.nowIso());
         const readiness = opened > 0 ? `; store quantities for ${opened} stores open for confirmation` : "";
         log(w, s.nowIso(), human(input.byPersonId), "terms.accepted", { kind: "tradeTerms", id }, `Accepted terms for ${p.name}; order ${t.erpOrderRef} recorded to the simulated ERP${readiness}`);
@@ -114,7 +122,7 @@ export function executionWrites(s: WriteStore): Omit<ExecutionApi, "terms" | "re
         const p = must(w.promotions.find((x) => x.id === input.promotionId), `Promotion ${input.promotionId}`);
         const st = must(w.stores.find((x) => x.id === input.storeId), `Store ${input.storeId}`);
         const rep = must(w.people.find((x) => x.id === input.merchandiserId), `Person ${input.merchandiserId}`);
-        if (p.status !== "approved") refuse(`Visits are planned only for approved promotions; ${p.name} is not approved.`);
+        if (planStanding(p) !== "approved") refuse(`Visits are planned only for approved activities not yet completed; ${p.name} is not.`);
         if (!p.storeIds.includes(st.id)) invalid(`${st.name} is not in the scope of ${p.name}.`);
         if (rep.role !== "field") invalid(`${rep.name} is not a field merchandiser.`);
         mustIso(input.scheduledFor, "visit time");

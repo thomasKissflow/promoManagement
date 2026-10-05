@@ -4,10 +4,10 @@
 //
 // Every write: the actor must hold the current step (stageAssignees: the assignee fields, or the role queue in scope;
 // no REST "my tasks" list exists, P7), the activity moves to the stage the graph gives (engines/activity.ts stageAfter),
-// the legacy stage and status follow the compatibility map (enterStage), the notification rules' notices go to the
+// the legacy pair follows the code (services/legacyStage.ts enterStage, D95), the notification rules' notices go to the
 // outbox in the same write, and one activity entry is appended (BR14). A refusal changes nothing.
 import {
-  activityNotices, approvalSla, changedSinceRouting, enterStage, levelOfStage, routeActivity, routingRefusal, sendBackTargets, stageAfter, stageAssignees, verifyApproval, withRouting, type NoticeContext
+  activityNotices, approvalSla, changedSinceRouting, levelOfStage, routeActivity, routingRefusal, sendBackTargets, stageAfter, stageAssignees, verifyApproval, withRouting, type NoticeContext
 } from "@/domain/engines";
 import { settingValue } from "@/domain/engines/settings";
 import {
@@ -16,6 +16,7 @@ import {
 import { formatAed } from "@/lib/format";
 import type { ActivityOptions, ActivityPatch, TradeActivitiesApi } from "../contracts";
 import { copyOf, human, invalid, log, must, mustIso, nextNumber, refuse } from "./support";
+import { enterStage } from "../legacyStage";
 import type { WriteStore } from "./store";
 import { applyLines, buildLines, checkEnvelope, createDraftIn, utilisationPct } from "./writes-plan";
 import { reverseParkedSet, tradeActivityFinanceWrites } from "./writes-finance";

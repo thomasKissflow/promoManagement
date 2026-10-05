@@ -4,7 +4,7 @@
 // and the link that moves an activity to finance review. Shared by the demo store and the Kissflow store. The deduction
 // hangs off the legacy claim (D74); the Kissflow writer walks the PG Deduction graph to its stage code.
 import {
-  claimFeedsActivity, classifyDeduction, cofundingInitialOnEntry, customerDisputeRouting, deductionLinkPatch, enterStage, linkRefusal, stageAssignees, undecidedAmount
+  claimFeedsActivity, classifyDeduction, cofundingInitialOnEntry, customerDisputeRouting, deductionLinkPatch, linkRefusal, stageAssignees, undecidedAmount
 } from "@/domain/engines";
 import { settingValue } from "@/domain/engines/settings";
 import {
@@ -14,6 +14,7 @@ import { formatAed } from "@/lib/format";
 import { addDays } from "@/lib/time";
 import type { ClaimsApi } from "../contracts";
 import { copyOf, human, invalid, log, must, mustIso, mustSlaDays, nextNumber, refuse, roundMoney } from "./support";
+import { enterStage } from "../legacyStage";
 import type { WriteStore } from "./store";
 
 type DeductionWrites = Pick<ClaimsApi, "intakeDeduction" | "matchDeduction" | "closeDeduction" | "linkDeduction" | "applyLink">;

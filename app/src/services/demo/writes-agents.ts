@@ -2,6 +2,8 @@
 import { AGENTS, RECORD_KIND_COLLECTION, type ClaimLine, type Dispute, type RecordRef, type World } from "@/domain/types";
 import type { ActivityApi, AgentsApi, LearningApi } from "../contracts";
 import { copyOf, human, invalid, log, must, mustIso, nextNumber, refuse } from "./support";
+import { planStanding } from "@/domain/engines";
+import { followLegacyWrite } from "../legacyStage";
 import type { WriteStore } from "./store";
 
 function resolves(w: World, ref: RecordRef): boolean {
@@ -98,8 +100,9 @@ export function agentWrites(s: WriteStore): Pick<AgentsApi, "updatePolicy" | "lo
           case "discard_draft": {
             if (target.kind === "promotion") {
               const p = must(w.promotions.find((x) => x.id === target.id), `Promotion ${target.id}`);
-              if (p.status !== "draft") refuse(`${p.name} is no longer a draft.`);
+              if (planStanding(p) !== "draft") refuse(`${p.name} is no longer a draft.`);
               p.status = "withdrawn";
+              followLegacyWrite(p, s.nowIso());
             } else if (target.kind === "claimPack") {
               const pack = must(w.claimPacks.find((x) => x.id === target.id), `Claim pack ${target.id}`);
               if (pack.status !== "draft") refuse(`${pack.id} is no longer a draft.`);

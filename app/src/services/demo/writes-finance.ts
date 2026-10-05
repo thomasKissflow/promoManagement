@@ -8,7 +8,7 @@
 // activity entry is appended (BR14). A refusal changes nothing. Posting approval stays human (D29); every ERP number is
 // simulated and says so; the Settler clears for posting, it never posts (D55).
 import {
-  acceptanceAtErp, activityNotices, activityProofGate, agentMayActAt, AGENT_AT_POSTING_APPROVAL, checkFinanceDecision, claimTotals, cofundingInitialOnEntry, disputeRouteFor, enterStage,
+  acceptanceAtErp, activityNotices, activityProofGate, agentMayActAt, AGENT_AT_POSTING_APPROVAL, checkFinanceDecision, claimTotals, cofundingInitialOnEntry, disputeRouteFor,
   financeCommentsRequired, financeRouting, fundPosition, lineClaimFrom, matchClaimLine, nextPostingRound, openRoundLines, parkDecision, postDecision, postingSetFrom, previewRound,
   principalDisputePlan, reapprovalFlags, reapprovalSteps, reverseDecision, settlerMayCompleteFinanceReview, stageAfterAcceptance, stageAfterDisputeStep, stageAfterErp,
   stageAssigneesAt, verifyApproval, type NoticeContext
@@ -23,6 +23,7 @@ import { formatAed } from "@/lib/format";
 import { addDays } from "@/lib/time";
 import type { LineClaimInput, TradeActivitiesApi } from "../contracts";
 import { copyOf, human, invalid, log, must, mustIso, nextNumber, refuse, roundMoney } from "./support";
+import { enterStage } from "../legacyStage";
 import type { WriteStore } from "./store";
 import { applyLines, buildLines } from "./writes-plan";
 

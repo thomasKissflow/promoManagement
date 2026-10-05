@@ -3,8 +3,8 @@
 // a principal return, funds review, a level pending past its deadline, a level in its overdue twin, approved, customer
 // acceptance, readiness, a customer hold, execution, review, completed and cancelled.
 //
-// Every legacy stage and status stays exactly as it was: each stage code is one the compatibility map allows for it
-// (domain/types/activity.ts STAGE_COMPAT), so Acts 1–5 and 9 read what they read before.
+// Every legacy stage and status stays as it was and agrees with its stage code (services/legacyStage.ts pairAgrees,
+// tested): screens read the stage code (D62/D95); the pair is kept only for the legacy write paths and Kissflow.
 //
 // Routing is code-true: the routing engine resolves every submitted activity from the directory at its submit time.
 // Activities submitted before the rebase were routed under the Lean preset (today's amount tiers, which is how the
@@ -40,7 +40,7 @@ type Row = {
   noReferences?: boolean;
 };
 
-/** Where each activity stands on the new spine. Each code is one the compatibility map allows for its legacy stage and status. */
+/** Where each activity stands on the new spine. Each code agrees with its legacy stage and status (services/legacyStage.ts). */
 const ROWS: Record<string, Row> = {
   "PRM-2026-0131": { type: "at-off-shelf", stage: "ACT.DONE" },
   "PRM-2026-0133": { type: "at-off-shelf", stage: "ACT.DONE" },

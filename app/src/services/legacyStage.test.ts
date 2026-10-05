@@ -1,0 +1,40 @@
+import { describe, expect, it } from "vitest";
+import { ACTIVITY_STAGE_CODES, type Promotion } from "@/domain/types";
+import { DEMO_DESIGN_NOW } from "@/seed/constants";
+import { buildSeedWorld } from "@/seed/world";
+import { followLegacyWrite, legacyPairFor, pairAgrees, projectLegacy } from "./legacyStage";
+
+const w = buildSeedWorld();
+const get = (id: string): Promotion => {
+  const p = w.promotions.find((x) => x.id === id);
+  if (p === undefined) throw new Error(`missing ${id}`);
+  return structuredClone(p);
+};
+
+describe("the legacy pair, a projection of the stage code in one place (D62 as amended by D95)", () => {
+  it("projects a pair for every stage code, and every seed activity agrees with its code", () => {
+    for (const code of ACTIVITY_STAGE_CODES) expect(typeof legacyPairFor(code).status).toBe("string");
+    expect(w.promotions.every(pairAgrees)).toBe(true);
+    expect([legacyPairFor("ACT.FUNDS"), legacyPairFor("ACT.REQ", undefined, { sendBackCount: 1 }), legacyPairFor("ACT.DONE")]).toEqual([
+      { stage: "approve", status: "pending_funds" }, { stage: "build", status: "sent_back" }, { stage: "closed", status: "closed" }
+    ]);
+    // An allowed current value is kept (the finer legacy split).
+    expect(legacyPairFor("ACT.EXEC", { stage: "settle", status: "approved" })).toEqual({ stage: "settle", status: "approved" });
+  });
+  it("after a new-spine move the pair follows the code", () => {
+    const p = get("PRM-2026-0163");
+    if (p.tradeActivity === undefined) throw new Error("not an activity");
+    p.tradeActivity.stageCode = "ACT.L1";
+    projectLegacy(p);
+    expect([p.stage, p.status]).toEqual(["approve", "pending_authority"]);
+  });
+  it("after a legacy write the code follows the pair: pending authority is the first level that runs; a legacy review turns review on", () => {
+    const p = get("PRM-2026-0163");
+    p.status = "pending_authority";
+    expect(followLegacyWrite(p, DEMO_DESIGN_NOW)).toBe("ACT.L2");
+    const q = get("PRM-2026-0161");
+    q.stage = "review";
+    expect([followLegacyWrite(q, DEMO_DESIGN_NOW), q.tradeActivity?.reviewRequired]).toEqual(["ACT.REVIEW", true]);
+    expect(followLegacyWrite(get("PRM-2026-0142"), DEMO_DESIGN_NOW)).toBeNull();
+  });
+});

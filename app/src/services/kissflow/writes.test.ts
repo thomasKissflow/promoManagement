@@ -53,7 +53,7 @@ describe("Kissflow writes: dates", () => {
 
 describe("Kissflow writes: process walks", () => {
   // Rebase T2.3: PG Promotion is PG Trade Activity on the T2.1 graph. The legacy writes still work on it: their stage code
-  // follows the legacy stage (activityFlow.syncLegacyStage) and the writer walks the native steps to it.
+  // follows the legacy pair (services/legacyStage.ts followLegacyWrite, D95) and the writer walks the native steps to it.
   it("walks Act 7's legacy path on the trade-activity graph: Request, Funds review, the level the Lean routing names, Approved", async () => {
     const { svc, fake } = setup({ d22Applied: true });
     const from = fake.calls.length;

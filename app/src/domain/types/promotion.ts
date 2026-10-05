@@ -70,8 +70,9 @@ export interface Promotion {
   /** The Budget Guardian's hold on a plan in progress above the envelope's hold share (2F); submit is refused while it holds. Absent or null = not held. */
   hold?: PromotionHold | null;
   /**
-   * The PG Trade Activity fields (rebase Phase 2). Absent on records the legacy services create or read before the
-   * Phase 2 writer maps them; engines/stageCompat.ts derives the stage code for those from `stage` / `status`.
+   * The PG Trade Activity fields (rebase Phase 2). Absent only on a legacy record off the spine (the reader leaves retired
+   * legacy rows out, D50); screens, engines and agents read where an activity stands from `tradeActivity.stageCode`
+   * (engines/stagePredicates.ts, D62/D95), never from `stage` / `status`, which services/legacyStage.ts projects.
    */
   tradeActivity?: TradeActivityFields;
 }

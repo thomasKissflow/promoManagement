@@ -6,7 +6,6 @@ export * from "./envelope";
 export * from "./authority";
 export * from "./settings";
 export * from "./routing";
-export * from "./stageCompat";
 export * from "./activity";
 export * from "./activityFlow";
 export * from "./stagePredicates";

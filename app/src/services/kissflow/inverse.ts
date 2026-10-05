@@ -15,7 +15,7 @@ import {
   type ActivityLevelSlot, type ActivityRouting, type ActivityStageCode, type FinanceDecision, type RoutingSnapshot, type RoutingTrigger, type TradeActivityFields,
   DEDUCTION_LIST_VALUES, DEDUCTION_STAGE_CODES, POSTING_LABELS, type ActivityAcceptance, type DeductionFields, type DeductionStageCode, type DisputeRouting, type PostingLine, type PostingSetFields
 } from "@/domain/types";
-import { legacyStageStatus } from "@/domain/engines/stageCompat";
+import { legacyPairFor } from "../legacyStage";
 import { levelOfStage } from "@/domain/engines/activity";
 import { addDays } from "@/lib/time";
 import { stepDef } from "./blueprint";
@@ -969,7 +969,7 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean; keepRetire
     const isActivity = hasActivityFields(row);
     const code = isActivity ? activityCode(row, state, step) : null;
     if (code !== null) {
-      // The legacy stage and status the compatibility map gives the stage code, keeping the finer legacy split where
+      // The legacy pair projected from the stage code (services/legacyStage.ts, D95), keeping the finer legacy split where
       // Kissflow's state says it (agreed or not, sent back or not, claims decided or not).
       const sendBacks = num(row.Send_Back_Count) ?? 0;
       const submittedOnce = activityFor(id, (a) => a === "promotion.submitted" || a === "activity.submitted").length > 0;
@@ -983,7 +983,7 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean; keepRetire
             : code === "ACT.CANCELLED"
               ? { stage: submittedOnce ? "approve" : "proposal", status: state === "rejected" || lastAct(id, ["promotion.rejected", "activity.withdrawn", "activity.retired"])?.action === "promotion.rejected" ? "rejected" : "withdrawn" }
               : { stage: "approve", status: "approved" };
-      ({ stage, status } = legacyStageStatus(code, guess, { sendBackCount: sendBacks }));
+      ({ stage, status } = legacyPairFor(code, guess, { sendBackCount: sendBacks }));
     } else if (state === "completed") [stage, status] = ["closed", "closed"];
     else if (state === "rejected" || state === "withdrawn") [stage, status] = step === "Proposal" || state === "withdrawn" ? ["proposal", "withdrawn"] : ["approve", "rejected"];
     else

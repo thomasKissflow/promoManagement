@@ -7,8 +7,9 @@ import type {
   PromotionStage, PromotionStatus, RecordRef, RetailPartner, RoleKey, Scorecard, SeasonalWindow, SellOutWeek, Settlement, Sku, Store,
   StoreReadiness, StoreVisit, SupportEnvelope, TradeBudget, TradeTerms, UndoKind, VisitUpdate, ConfigCollectionKey, ConfigRow, ConfigWorld,
   NotificationLogEntry, PolicyKey, PolicySetting, PolicyValues, ActivityStageCode, ActivityStatusFlag, TradeActivity, AccountLevel, ActivityOrigin, ActivityLineType,
-  DeductionChannel, DisputeRouteReason, FinanceDecision, MatchStatus
+  DeductionChannel, DisputeRouteReason, FinanceDecision, MatchStatus, SpineStage
 } from "@/domain/types";
+import type { PlanStanding } from "@/domain/engines";
 
 export type ServiceErrorCode = "not_found" | "invalid_state" | "invalid_input";
 
@@ -48,8 +49,10 @@ export interface SummaryScope {
 export interface WorldSummary {
   nowIso: string;
   counts: Record<CollectionKey, number>;
-  promotionsByStage: Record<PromotionStage, number>;
-  promotionsByStatus: Record<PromotionStatus, number>;
+  /** Activities by PG Stage Map spine stage (D62); cancelled and retired ones are at none. */
+  promotionsByStage: Record<SpineStage, number>;
+  /** Activities by standing, from the stage code (engines/stagePredicates.ts planStanding). */
+  promotionsByStatus: Record<PlanStanding, number>;
   openClaims: number;
   claimLinesAwaitingDecision: number;
   exceptions: number;
@@ -320,7 +323,7 @@ export type ActivityPatch = Omit<DraftPatch, "agreeProposal" | "agreedAt"> & { a
 /**
  * The trade activity on the Phase 2 graph (rebase design v2 §2.4–2.5, PG Trade Activity). Every write checks that the
  * actor holds the current step (the assignee fields, or the role queue in scope), moves the activity to the stage the
- * graph gives, keeps the legacy stage and status in step (compatibility map), writes the notices of the notification
+ * graph gives, keeps the legacy pair in step (services/legacyStage.ts, D95), writes the notices of the notification
  * rules to the outbox in the same write, and appends one activity entry. Routing runs in the acting session at submit,
  * at resubmit after a send-back or a principal return, and on a level-1 scope edit; every approval re-verifies it.
  */

@@ -1,6 +1,6 @@
 // Seed slice S2 (rebase Phase 2): the 24 trade activities, their lines, and the Act 6–8 numbers on the new spine.
 import { describe, expect, it } from "vitest";
-import { PHASE_2_STAGE_CODES, type TradeActivity, type World } from "@/domain/types";
+import { PHASE_3_STAGE_CODES, type TradeActivity, type World } from "@/domain/types";
 import {
   budgetGuardian, envelopeWithPlan, isTradeActivity, reallocationCandidates, reallocationEffect, stageAfter, taxLines
 } from "@/domain/engines";
@@ -28,8 +28,8 @@ describe("seed slice S2: the 24 promotions as trade activities", () => {
       "PRM-2026-0163": "ACT.FUNDS", "PRM-2026-0166": "ACT.L2_OD", "PRM-2026-0168": "ACT.CANCELLED", "PRM-2026-0170": "ACT.FUNDS", "PRM-2026-0172": "ACT.PRINCIPAL_RET",
       "PRM-2026-0174": "ACT.REQ", "PRM-2027-0007": "ACT.REQ"
     });
-    const phase2 = new Set(w.promotions.map((p) => p.tradeActivity?.stageCode).filter((c) => c !== undefined && PHASE_2_STAGE_CODES.includes(c)));
-    expect(phase2).toEqual(new Set(["ACT.REQ", "ACT.FUNDS", "ACT.L2", "ACT.L2_OD", "ACT.PRINCIPAL_RET", "ACT.APPROVED", "ACT.ACCEPT", "ACT.READY", "ACT.HOLD", "ACT.EXEC"]));
+    const beforeFinance = new Set(w.promotions.map((p) => p.tradeActivity?.stageCode).filter((c) => c !== undefined && !PHASE_3_STAGE_CODES.includes(c) && c !== "ACT.CANCELLED"));
+    expect(beforeFinance).toEqual(new Set(["ACT.REQ", "ACT.FUNDS", "ACT.L2", "ACT.L2_OD", "ACT.PRINCIPAL_RET", "ACT.APPROVED", "ACT.ACCEPT", "ACT.READY", "ACT.HOLD"]));
   });
 
   it("has one overdue twin, one principal return, one customer hold, one send-back and one cancellation, each with its facts", () => {

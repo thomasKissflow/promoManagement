@@ -1,10 +1,9 @@
 // The trade activity on the move (rebase design v2 §2.4, Phase 2): the fields a new activity starts with, entering a
-// stage (stage code, entry time, and the legacy stage and status the compatibility map gives), keeping the stage code in
-// step when a legacy write moves the legacy stage, who the current assignees are (Kissflow has no REST "my tasks" list,
+// stage (stage code and entry time; the compatibility map is gone, D62/D95), who the current assignees are (Kissflow has no REST "my tasks" list,
 // probe P7: the services filter by the assignee fields themselves), and the notices the notification rules send on each
 // move. Pure: the time is passed in, nothing is read from a clock or written anywhere.
 import {
-  APPROVAL_LEVELS, EMPTY_ACTIVITY_FINANCE, EMPTY_CANCELLATION, EMPTY_DEDUCTION_LINK, EMPTY_LINE_CLAIM, LEVEL_STAGE_CODES, type AccountLevel, type ActivityLevelSlot, type ActivityLineFields, type ActivityLineType,
+  APPROVAL_LEVELS, EMPTY_ACTIVITY_FINANCE, EMPTY_CANCELLATION, EMPTY_DEDUCTION_LINK, EMPTY_LINE_CLAIM, type AccountLevel, type ActivityLevelSlot, type ActivityLineFields, type ActivityLineType,
   type ActivityOrigin, type ActivityStageCode, type Aed, type Id, type IsoDateTime, type NotificationEvent, type NotificationLogEntry, type NotificationRecipient, type Promotion,
   type PromotionLine, type RoleKey, type TradeActivity, type TradeActivityFields, type World
 } from "@/domain/types";
@@ -12,7 +11,7 @@ import { addDays } from "@/lib/time";
 import { levelOfStage } from "./activity";
 import { levelStage, positionLabel } from "./routing";
 import { settingValue } from "./settings";
-import { legacyMatchesStage, legacyStageStatus } from "./stageCompat";
+import { isCompleted, isOnSpine } from "./stagePredicates";
 import { lineTaxClass, taxRateFor } from "./tax";
 
 const round2 = (x: number): number => Math.round(x * 100) / 100;
@@ -157,63 +156,15 @@ export function withLineTotals(ta: TradeActivityFields, plannedSpend: Aed, lines
 // ── Entering a stage ────────────────────────────────────────────────────────────────────────────────────────────
 
 /**
- * Moves a trade activity to a stage (mutates it): the stage code, when it was entered, and the legacy stage and status
- * the compatibility map gives for it (a legacy value the code allows is kept). Entering execution sets the proof due
- * date (end date + proof.graceDays) when none is set.
+ * Moves a trade activity to a stage (mutates it): the stage code and when it was entered (D62/D95: no legacy stage or
+ * status is written here; the services' one legacy projection follows the code after the write). Entering execution
+ * sets the proof due date (end date + proof.graceDays) when none is set.
  */
 export function enterStage(p: TradeActivity, code: ActivityStageCode, at: IsoDateTime, graceDays?: number): void {
   const ta = p.tradeActivity;
-  const legacy = legacyStageStatus(code, { stage: p.stage, status: p.status }, { sendBackCount: ta.sendBackCount });
   ta.stageCode = code;
   ta.stageEnteredAt = at;
-  p.stage = legacy.stage;
-  p.status = legacy.status;
   if (code === "ACT.EXEC" && ta.proofDueAt === null && graceDays !== undefined) ta.proofDueAt = addDays(p.end, graceDays);
-}
-
-const firstLevelThatRuns = (ta: TradeActivityFields): ActivityStageCode | null => {
-  const l = APPROVAL_LEVELS.find((n) => (ta.levels[n - 1]?.approverIds.length ?? 0) > 0);
-  return l === undefined ? null : LEVEL_STAGE_CODES[l].primary;
-};
-
-/**
- * A legacy write (submit, approveFunds, approveAuthority, sendBack, reject, advance, acceptTerms, an agent's undo)
- * moved the legacy stage or status of a trade activity: the stage code follows, so the Kissflow writer walks the native
- * graph to the matching step (T2.2's open point). Pending authority is the first level that runs; a legacy readiness or
- * review turns the matching checkpoint on, because the native graph runs those steps only when it is on. Returns the new
- * code, or null when the record already agrees with its code.
- */
-export function syncLegacyStage(p: Promotion, at: IsoDateTime): ActivityStageCode | null {
-  if (p.tradeActivity === undefined || legacyMatchesStage(p)) return null;
-  const ta = p.tradeActivity;
-  let code: ActivityStageCode;
-  switch (p.status) {
-    case "draft":
-    case "sent_back":
-      code = "ACT.REQ";
-      break;
-    case "pending_funds":
-      code = "ACT.FUNDS";
-      break;
-    case "pending_authority":
-      code = firstLevelThatRuns(ta) ?? "ACT.L1";
-      break;
-    case "rejected":
-    case "withdrawn":
-      code = "ACT.CANCELLED";
-      break;
-    case "closed":
-      code = "ACT.DONE";
-      break;
-    case "approved":
-      code = p.stage === "readiness" ? "ACT.READY" : p.stage === "review" ? "ACT.REVIEW" : p.stage === "execute" || p.stage === "claim" || p.stage === "settle" ? "ACT.EXEC" : "ACT.APPROVED";
-      break;
-  }
-  if (code === "ACT.READY") ta.readinessRequired = true;
-  if (code === "ACT.REVIEW") ta.reviewRequired = true;
-  ta.stageCode = code;
-  ta.stageEnteredAt = at;
-  return code;
 }
 
 // ── Assignees and "my tasks" ────────────────────────────────────────────────────────────────────────────────────
@@ -306,7 +257,7 @@ export function stageAssigneesAt(p: TradeActivity, code: ActivityStageCode, w: P
 
 /** The open activities a person holds the current step of: the services' "my tasks" (no REST list exists, P7). */
 export function myActivityTasks(w: Pick<World, "promotions" | "people">, personId: Id): TradeActivity[] {
-  return w.promotions.filter((p): p is TradeActivity => p.tradeActivity !== undefined && p.status !== "rejected" && p.status !== "withdrawn" && p.status !== "closed").filter((p) => stageAssignees(p, w).personIds.includes(personId));
+  return w.promotions.filter((p): p is TradeActivity => p.tradeActivity !== undefined && isOnSpine(p) && !isCompleted(p)).filter((p) => stageAssignees(p, w).personIds.includes(personId));
 }
 
 // ── Notices (design §3.8): rules × recipients × templates, into the outbox ────────────────────────────────────────

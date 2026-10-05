@@ -1,10 +1,10 @@
 // The trade activity on the move, with the seed's real values (seed slice S2).
 import { describe, expect, it } from "vitest";
-import type { Promotion, TradeActivity } from "@/domain/types";
+import type { TradeActivity } from "@/domain/types";
 import { addDays } from "@/lib/time";
 import { DEMO_DESIGN_NOW } from "@/seed/constants";
 import { buildSeedWorld } from "@/seed/world";
-import { activityNotices, buildTradeActivity, buildTradeLine, enterStage, myActivityTasks, stageAssignees, syncLegacyStage } from "./activityFlow";
+import { activityNotices, buildTradeActivity, buildTradeLine, enterStage, myActivityTasks, stageAssignees } from "./activityFlow";
 
 const w = buildSeedWorld();
 const get = (id: string) => structuredClone(w.promotions.find((p) => p.id === id)) as TradeActivity;
@@ -27,24 +27,17 @@ describe("who holds the current step (no REST my-tasks list, P7)", () => {
   });
 });
 
-describe("entering a stage and keeping legacy writes in step", () => {
-  it("sets the code, the entry time and the legacy stage and status the compatibility map gives", () => {
+describe("entering a stage (D62/D95: the stage code only)", () => {
+  it("sets the code and the entry time, and leaves the legacy pair alone (the services' one projection follows the code)", () => {
     const p = get("PRM-2026-0157");
+    const before = { stage: p.stage, status: p.status };
     enterStage(p, "ACT.REQ", DEMO_DESIGN_NOW);
-    expect([p.tradeActivity.stageCode, p.tradeActivity.stageEnteredAt, p.stage, p.status]).toEqual(["ACT.REQ", DEMO_DESIGN_NOW, "proposal", "draft"]);
+    expect([p.tradeActivity.stageCode, p.tradeActivity.stageEnteredAt, { stage: p.stage, status: p.status }]).toEqual(["ACT.REQ", DEMO_DESIGN_NOW, before]);
+  });
+  it("entering execution sets the proof due date from the end date and the grace days", () => {
     const exec = get("PRM-2026-0161");
     enterStage(exec, "ACT.EXEC", DEMO_DESIGN_NOW, 5);
-    expect([exec.stage, exec.tradeActivity.proofDueAt]).toEqual(["execute", addDays(exec.end, 5)]);
-  });
-
-  it("moves the stage code when a legacy write moved the legacy status: pending authority is the first level that runs", () => {
-    const p = get("PRM-2026-0163") as Promotion;
-    p.status = "pending_authority";
-    expect(syncLegacyStage(p, DEMO_DESIGN_NOW)).toBe("ACT.L2");
-    const q = get("PRM-2026-0161") as Promotion;
-    q.stage = "review";
-    expect([syncLegacyStage(q, DEMO_DESIGN_NOW), q.tradeActivity?.reviewRequired]).toEqual(["ACT.REVIEW", true]);
-    expect(syncLegacyStage(get("PRM-2026-0142"), DEMO_DESIGN_NOW)).toBeNull();
+    expect([exec.tradeActivity.stageCode, exec.tradeActivity.proofDueAt]).toEqual(["ACT.EXEC", addDays(exec.end, 5)]);
   });
 });
 
