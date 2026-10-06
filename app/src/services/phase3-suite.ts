@@ -58,6 +58,35 @@ async function toPostingApproval(svc: TestServices): Promise<TradeActivity> {
   return svc.tradeActivities.reworkProof(SC, { byPersonId: "ps-rania", note: "Motor City photo attached" });
 }
 
+const must = <T>(x: T | null | undefined): T => {
+  expect(x).toBeDefined();
+  expect(x).not.toBeNull();
+  return x as T;
+};
+
+/** Act 3's retail reply: Faisal answers Motor City with a photo, and DSP-…'s 24,000 concedes Silicon Oasis and Al Qusais. */
+async function concedeTwoStores(svc: TestServices): Promise<void> {
+  const missing = (await svc.disputes.list()).find((d) => d.claimId === DN && d.reason === "missing_evidence" && d.status === "raised");
+  const faisal = human("ps-faisal");
+  const ev = await svc.execution.addEvidence({
+    visitId: null, promotionId: SC, storeId: "st-pg-motor-city", capturedBy: { kind: "retailer", personId: "ps-faisal" }, capturedAt: "2026-08-12T12:00:00+04:00", lat: 0, lng: 0, geofence: "unknown",
+    photo: { kind: "illustration", seed: "motor-city-gondola.jpg", display: true, priceTag: "promo", brandHue: 40 }, verdicts: [{ check: "display", state: "warn", label: "Display not yet checked" }], source: "rules", aiConfidence: null
+  }, faisal);
+  await svc.disputes.respond(missing?.id ?? "", { by: faisal, body: "Photo from our staff for Palmgate Motor City.", evidenceId: ev.id });
+  await svc.disputes.resolve(missing?.id ?? "", { byPersonId: "ps-mariam", recovered: 24_000, accepted: 12_000, writtenOff: 0 });
+}
+
+/** Walks the re-approval arm with the levels of record (Khalid at level 2, Tariq at levels 3 and 4) until it joins. */
+async function reapproveAll(svc: TestServices): Promise<void> {
+  const by = new Map([["ACT.R2", "ps-khalid"], ["ACT.R3", "ps-tariq"], ["ACT.R4", "ps-tariq"]]);
+  for (let i = 0; i < 4; i++) {
+    const arms: readonly string[] = ta(await svc.tradeActivities.get(SC)).finance.openArms ?? [];
+    const person = arms.map((a) => by.get(a)).find((x) => x !== undefined);
+    if (person === undefined) return;
+    await svc.tradeActivities.reapprove(SC, { byPersonId: person });
+  }
+}
+
 export function phase3Contract(f: ServicesFactory): void {
   describe(`Phase 3 services (T3.3), ${f.name}`, () => {
     it("Act 2–3: link (M1), close with dispute, Insufficient proof + Send to posting, the proof arm closes, round 2 parked at 421,400", async () => {
@@ -405,6 +434,88 @@ export function phase3Contract(f: ServicesFactory): void {
       const again = await f.reopen(svc, DEMO_DESIGN_NOW);
       expect(ta(await again.tradeActivities.get(SC)).finance.claimTotalGross).toBe(444_200);
       expect((await again.promotions.lines(SC)).filter((l) => l.storeId === "st-pg-al-qusais").map((l) => l.tradeLine?.claim.claimAmountGross ?? 0)).toEqual([0]);
+    });
+
+    it("a claim change re-approved back at finance review survives a dispute that then concedes stores: only the untouched conceded store goes to 0 (close-fixA a)", async () => {
+      const svc = f.make();
+      await act2(svc);
+      await svc.tradeActivities.financeDecide(SC, { by: mariam, decision: ["claim_change"], comments: "Orange and Silicon Oasis are over-claimed" });
+      const linked = await svc.promotions.lines(SC);
+      const orange = must(linked.find((l) => l.id === `${SC}-L1`));
+      const silicon = must(linked.find((l) => l.storeId === "st-pg-silicon-oasis"));
+      const orangeGross = must(orange.tradeLine?.claim.claimAmountGross);
+      await svc.tradeActivities.financeReturn(SC, { byPersonId: "ps-rania", lines: [{ lineId: orange.id, claimAmountGross: orangeGross - 5_000 }, { lineId: silicon.id, claimAmountGross: 6_000 }], note: "Claim corrected" });
+      expect(ta(await svc.tradeActivities.get(SC)).finance.openArms?.some((a) => /^ACT\.R\d$/.test(a))).toBe(true);
+      await reapproveAll(svc);
+      expect(ta(await svc.tradeActivities.get(SC)).stageCode).toBe("ACT.FIN");
+      const changed = await svc.promotions.lines(SC);
+      await concedeTwoStores(svc);
+      const after = await svc.promotions.lines(SC);
+      const claimOf = (lines: typeof after, pick: (l: (typeof after)[number]) => boolean) => lines.find(pick)?.tradeLine?.claim;
+      // The finance change is kept, amount and every other field: the dispute does not undo the re-approved claim.
+      expect(claimOf(after, (l) => l.id === orange.id)).toEqual(claimOf(changed, (l) => l.id === orange.id));
+      expect(claimOf(after, (l) => l.id === silicon.id)).toEqual(claimOf(changed, (l) => l.id === silicon.id));
+      expect(claimOf(after, (l) => l.id === orange.id)?.claimAmountGross).toBe(orangeGross - 5_000);
+      expect(claimOf(after, (l) => l.id === silicon.id)?.claimAmountGross).toBe(6_000);
+      // Al Qusais, conceded and untouched since the link, follows the concession; its proof fields stay as they were.
+      const qusaisBefore = claimOf(changed, (l) => l.storeId === "st-pg-al-qusais");
+      expect(claimOf(after, (l) => l.storeId === "st-pg-al-qusais")).toMatchObject({ claimAmountGross: 0, proofRef: qusaisBefore?.proofRef, proofStatus: qusaisBefore?.proofStatus, customerInvoiceNo: qusaisBefore?.customerInvoiceNo });
+      // Every other line is as finance left it, and the header is the sum of the lines.
+      for (const l of after.filter((x) => x.storeId !== "st-pg-al-qusais")) expect(l.tradeLine?.claim, l.id).toEqual(claimOf(changed, (x) => x.id === l.id));
+      const sum = Math.round(after.reduce((x, l) => x + (l.tradeLine?.claim.claimAmountGross ?? 0), 0) * 100) / 100;
+      expect(ta(await svc.tradeActivities.get(SC)).finance.claimTotalGross).toBe(sum);
+      const again = await f.reopen(svc, DEMO_DESIGN_NOW);
+      expect((await again.promotions.lines(SC)).find((l) => l.id === silicon.id)?.tradeLine?.claim.claimAmountGross).toBe(6_000);
+    });
+
+    it("proof re-attached in the proof rework survives a dispute that then concedes stores: Proof_Ref and its status kept, only the amount follows (close-fixA b)", async () => {
+      const svc = f.make();
+      // Act 2 with the two stores disputed as an over-claim (not missing evidence, so the proof arm can return first).
+      await svc.claims.decideLine({ lineId: `${DN}-L4`, action: "accept", amount: 144_000, by: mariam });
+      await svc.claims.decideLine({ lineId: `${DN}-L4`, action: "dispute", amount: 24_000, by: mariam, dispute: { reason: "over_claim", storeIds: ["st-pg-silicon-oasis", "st-pg-al-qusais"], slaDays: 10 } });
+      await svc.claims.decideLine({ lineId: `${DN}-L5`, action: "dispute", amount: 22_800, by: mariam, dispute: { reason: "duplicate", slaDays: 10 } });
+      await svc.claims.linkDeduction(DN, { by: mariam, activityId: SC });
+      await svc.claims.closeDeduction(DN, { byPersonId: "ps-mariam", outcome: "dispute", note: "Duplicate of DN-PG-2244-L1 already disputed" });
+      await svc.tradeActivities.financeDecide(SC, { by: mariam, decision: ["insufficient_proof"], comments: "Re-attach the store photos" });
+      expect(ta(await svc.tradeActivities.get(SC)).stageCode).toBe("ACT.FIN_PROOF");
+      const linked = await svc.promotions.lines(SC);
+      const silicon = must(linked.find((l) => l.storeId === "st-pg-silicon-oasis"));
+      const motor = must(linked.find((l) => l.storeId === "st-pg-motor-city"));
+      const gross = (l: typeof silicon) => must(l.tradeLine?.claim.claimAmountGross);
+      const back = await svc.tradeActivities.reworkProof(SC, {
+        byPersonId: "ps-rania", note: "Store photos re-attached",
+        lines: [{ lineId: silicon.id, claimAmountGross: gross(silicon), proofRef: "PG-SILICON-OASIS-PHOTO.jpg" }, { lineId: motor.id, claimAmountGross: gross(motor), proofRef: "PG-MOTOR-CITY-PHOTO.jpg" }]
+      });
+      expect(ta(back).stageCode).toBe("ACT.FIN");
+      const reattached = await svc.promotions.lines(SC);
+      const over = (await svc.disputes.list()).find((d) => d.claimId === DN && d.reason === "over_claim" && d.status === "raised");
+      await svc.disputes.resolve(over?.id ?? "", { byPersonId: "ps-mariam", recovered: 24_000, accepted: 0, writtenOff: 0, note: "Both stores conceded" });
+      const after = await svc.promotions.lines(SC);
+      const claimOf = (lines: typeof after, id: string) => lines.find((l) => l.id === id)?.tradeLine?.claim;
+      expect(claimOf(after, silicon.id)).toMatchObject({ claimAmountGross: 0, proofRef: "PG-SILICON-OASIS-PHOTO.jpg", proofStatus: claimOf(reattached, silicon.id)?.proofStatus });
+      expect(claimOf(after, motor.id)).toEqual(claimOf(reattached, motor.id));
+      expect(claimOf(after, motor.id)?.proofRef).toBe("PG-MOTOR-CITY-PHOTO.jpg");
+      expect(after.find((l) => l.storeId === "st-pg-al-qusais")?.tradeLine?.claim.claimAmountGross).toBe(0);
+      const sum = Math.round(after.reduce((x, l) => x + (l.tradeLine?.claim.claimAmountGross ?? 0), 0) * 100) / 100;
+      expect(sum).toBe(444_200);
+      expect(ta(await svc.tradeActivities.get(SC)).finance.claimTotalGross).toBe(444_200);
+      const again = await f.reopen(svc, DEMO_DESIGN_NOW);
+      expect((await again.promotions.lines(SC)).find((l) => l.id === silicon.id)?.tradeLine?.claim).toMatchObject({ claimAmountGross: 0, proofRef: "PG-SILICON-OASIS-PHOTO.jpg" });
+    });
+
+    it("a resolution that concedes no store spreads nothing again: every line claim and the header stay as they were (close-fixA c)", async () => {
+      const svc = f.make();
+      await act2(svc);
+      const linked = await svc.promotions.lines(SC);
+      const header = ta(await svc.tradeActivities.get(SC)).finance;
+      const disputes = (await svc.disputes.list()).filter((d) => d.claimId === DN && d.status === "raised");
+      // No photo in the thread: the 24,000 recovered names no store, so none is conceded; the duplicate names none either.
+      await svc.disputes.resolve(disputes.find((d) => d.reason === "missing_evidence")?.id ?? "", { byPersonId: "ps-mariam", recovered: 24_000, accepted: 12_000, writtenOff: 0 });
+      await svc.disputes.resolve(disputes.find((d) => d.reason === "duplicate")?.id ?? "", { byPersonId: "ps-mariam", recovered: 22_800, accepted: 0, writtenOff: 0 });
+      expect((await svc.promotions.lines(SC)).map((l) => [l.id, l.tradeLine?.claim])).toEqual(linked.map((l) => [l.id, l.tradeLine?.claim]));
+      const now = ta(await svc.tradeActivities.get(SC)).finance;
+      expect([now.claimTotalGross, now.claimBase, now.claimTax]).toEqual([header.claimTotalGross, header.claimBase, header.claimTax]);
+      expect(svc.debugWorld().activity.filter((e) => e.action.startsWith("dispute.") && /spread again/.test(e.summary))).toEqual([]);
     });
 
     it("Act 2's disputes on the deduction lines take their PG Dispute Route, owner and SLA shown, the analyst's SLA kept (D59)", async () => {

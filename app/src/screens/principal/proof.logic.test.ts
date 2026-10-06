@@ -20,10 +20,13 @@ describe("proofView · the principal's proof acceptance", () => {
     const s = v.selected;
     expect(s?.atAcceptance).toBe(true);
     expect(s?.posted).toBe(444_200);
-    // The line claims follow the concession: when DSP-2026-031 resolves (24,000 recovered) the services spread the
-    // display line again, so the lines read what posted, 444,200 (D88 closed in fix-1).
+    // The line claims follow the concession: when DSP-2026-031 resolves (24,000 recovered, Motor City answered with
+    // Faisal's photo) Silicon Oasis and Al Qusais claim 0, so the lines read what posted, 444,200 (D88 closed in fix-1).
+    // The two conceded stores claim nothing and are not listed: 3 product lines + 12 display stores (close-fixA, D112).
     expect(s?.claimed).toBe(444_200);
-    expect(s?.lines.length).toBe(17);
+    expect(s?.lines.length).toBe(15);
+    const storeOf = (id: string) => svc.debugWorld().promotionLines.find((l) => l.id === id)?.storeId;
+    expect(s?.lines.filter((l) => ["st-pg-silicon-oasis", "st-pg-al-qusais"].includes(storeOf(l.lineId) ?? ""))).toEqual([]);
     expect(s?.documents.map((d) => [d.round, d.label, d.amount, d.preRebase])).toEqual([
       ["Round 1", "Customer credit note", 22_800, true], ["Round 1", "Principal debit note", expect.any(Number), true],
       ["Round 2 · attempt 2", "Customer credit note", 421_400, false], ["Round 2 · attempt 2", "Fund draw", 216_720, false]

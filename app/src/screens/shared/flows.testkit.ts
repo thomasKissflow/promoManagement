@@ -18,10 +18,21 @@ export async function act2(svc: TestServices): Promise<void> {
   await svc.claims.linkDeduction(DN, { by: mariam, activityId: SC });
 }
 
-/** Act 2's decision and Act 3 up to posting approval: Insufficient proof + Send to posting, the disputes resolve, the proof arm closes. */
+/** Act 3's retail reply (story-act3.spec.ts): Faisal answers DSP-2026-031 with Motor City's photo, so the 24,000 recovered concedes Silicon Oasis and Al Qusais. */
+export async function faisalRepliesWithPhoto(svc: TestServices): Promise<void> {
+  const faisal: Actor = { kind: "human", personId: "ps-faisal" };
+  const ev = await svc.execution.addEvidence({
+    visitId: null, promotionId: SC, storeId: "st-pg-motor-city", capturedBy: { kind: "retailer", personId: "ps-faisal" }, capturedAt: "2026-08-12T12:00:00+04:00", lat: 0, lng: 0, geofence: "unknown",
+    photo: { kind: "illustration", seed: "motor-city-gondola.jpg", display: true, priceTag: "promo", brandHue: 40 }, verdicts: [{ check: "display", state: "warn", label: "Display not yet checked" }], source: "rules", aiConfidence: null
+  }, faisal);
+  await svc.disputes.respond("DSP-2026-031", { by: faisal, body: "Photo from our staff for Palmgate Motor City.", evidenceId: ev.id });
+}
+
+/** Act 2's decision and Act 3 up to posting approval: Insufficient proof + Send to posting, Faisal's photo, the disputes resolve, the proof arm closes. */
 export async function toPostingApproval(svc: TestServices): Promise<TradeActivity> {
   await act2(svc);
   await svc.tradeActivities.financeDecide(SC, { by: mariam, decision: ["insufficient_proof", "send_to_posting"], comments: "Motor City has no photo yet; the rest is cleared." });
+  await faisalRepliesWithPhoto(svc);
   await svc.disputes.resolve("DSP-2026-031", { byPersonId: "ps-mariam", recovered: 24_000, accepted: 12_000, writtenOff: 0 });
   await svc.disputes.resolve("DSP-2026-032", { byPersonId: "ps-mariam", recovered: 22_800, accepted: 0, writtenOff: 0 });
   return svc.tradeActivities.reworkProof(SC, { byPersonId: "ps-rania", note: "Motor City photo attached" });

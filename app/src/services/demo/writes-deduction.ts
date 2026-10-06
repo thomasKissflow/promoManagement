@@ -4,7 +4,7 @@
 // and the link that moves an activity to finance review. Shared by the demo store and the Kissflow store. The deduction
 // hangs off the legacy claim (D74); the Kissflow writer walks the PG Deduction graph to its stage code.
 import {
-  claimTotals, classifyDeduction, cofundingInitialOnEntry, customerDisputeRouting, executionClaimedLines, linkedClaimPatch, linkRefusal, stageAssignees, undecidedAmount
+  claimTotals, classifyDeduction, cofundingInitialOnEntry, concededStoreIds, customerDisputeRouting, executionClaimedLines, lineClaimFrom, linkedClaimPatch, linkRefusal, stageAssignees, undecidedAmount
 } from "@/domain/engines";
 import { settingValue } from "@/domain/engines/settings";
 import {
@@ -36,7 +36,7 @@ const LINE_CLAIM_STAGES: ReadonlySet<ActivityStageCode> = new Set<ActivityStageC
 /**
  * Writes the activity's line claims from every deduction linked to it (linkedClaimPatch: cumulative, conceded stores at
  * 0), keeping a verified proof status, and the header totals over every line of the activity, so Claim_Total_Gross is
- * always the sum of its lines. The link calls it, and so does a dispute resolving on a linked deduction line (D88).
+ * always the sum of its lines. The link calls it; a dispute resolving on a linked deduction line writes only the amounts (respreadAfterDispute).
  */
 export function writeLinkedLineClaims(w: World, a: TradeActivity, deduction: Parameters<typeof linkedClaimPatch>[2]): ReturnType<typeof linkedClaimPatch> {
   const patch = linkedClaimPatch(w, a, deduction);
@@ -50,22 +50,68 @@ export function writeLinkedLineClaims(w: World, a: TradeActivity, deduction: Par
   return { ...patch, totals };
 }
 
-/**
- * After a dispute on a deduction line resolves: every activity the deduction is linked to gets its line claims spread
- * again, the stores the dispute conceded at 0 (Act 3: Summer Chill's display line, 12 stores × 12,000 and 2 at 0;
- * lines and header 444,200). Only where the Line Claim section is still writable; past finance review the posted
- * rounds hold the money. Returns the activities written.
- */
-export function respreadAfterDispute(w: World, claimLineId: string): TradeActivity[] {
+/** The activities a deduction line feeds whose Line Claim section is still writable, with the deduction input for linkedClaimPatch. */
+function linkedWritable(w: World, claimLineId: string): Array<{ a: TradeActivity; deduction: Parameters<typeof linkedClaimPatch>[2] }> {
   const line = w.claimLines.find((l) => l.id === claimLineId);
   const c = line === undefined ? undefined : w.claims.find((x) => x.id === line.claimId);
   if (c?.deduction === undefined || c.status === "void") return [];
-  const out: TradeActivity[] = [];
-  for (const id of c.deduction.linkedActivityIds) {
+  const d = c.deduction;
+  return d.linkedActivityIds.flatMap((id) => {
     const a = w.promotions.find((p) => p.id === id) as TradeActivity | undefined;
-    if (a?.tradeActivity === undefined || !LINE_CLAIM_STAGES.has(a.tradeActivity.stageCode)) continue;
+    if (a?.tradeActivity === undefined || !LINE_CLAIM_STAGES.has(a.tradeActivity.stageCode)) return [];
     const td = a.tradeActivity.deduction;
-    writeLinkedLineClaims(w, a, { id: td.deductionId ?? c.id, statementReference: td.statementReference ?? c.deduction.statementReference, statementAmount: td.statementAmount ?? c.deduction.statementAmount, documentName: td.deductionProofRef ?? c.deduction.claimDocument.documentName });
+    return [{ a, deduction: { id: td.deductionId ?? c.id, statementReference: td.statementReference ?? d.statementReference, statementAmount: td.statementAmount ?? d.statementAmount, documentName: td.deductionProofRef ?? d.claimDocument.documentName } }];
+  });
+}
+
+/** What the deductions spread on each activity line (activity id → line id → gross), before a dispute resolves. */
+export interface DisputeSpreadSnapshot {
+  claimLineId: string;
+  conceded: readonly string[];
+  spread: ReadonlyMap<string, ReadonlyMap<string, number>>;
+}
+
+const spreadOf = (w: World, a: TradeActivity, deduction: Parameters<typeof linkedClaimPatch>[2]): Map<string, number> =>
+  new Map(Object.entries(linkedClaimPatch(w, a, deduction).lineClaims).map(([id, c]) => [id, c.claimAmountGross ?? 0]));
+const fils = (x: number | null | undefined) => Math.round((x ?? 0) * 100);
+
+/** Taken before a dispute on a deduction line resolves, so respreadAfterDispute can tell what the resolution changed. */
+export function spreadBeforeDispute(w: World, claimLineId: string): DisputeSpreadSnapshot {
+  return { claimLineId, conceded: concededStoreIds(w, claimLineId), spread: new Map(linkedWritable(w, claimLineId).map(({ a, deduction }) => [a.id, spreadOf(w, a, deduction)])) };
+}
+
+/**
+ * After a dispute on a deduction line resolves (D88, close-fixA / D112): only when the resolution changed the stores
+ * that line concedes, the activity lines whose spread changed take the new amount (Act 3: Summer Chill's display line,
+ * Silicon Oasis and Al Qusais at 0, the 12 others still 12,000; lines and header 444,200). Only the claim amount is
+ * written: invoice no., Proof_Ref and proof status stay as they are, and a line whose claim no longer reads what the
+ * deductions spread (a finance claim change re-approved, a proof rework that changed it) is left as finance wrote it.
+ * A resolution that concedes no store spreads nothing again. Only where the Line Claim section is still writable; past
+ * finance review the posted rounds hold the money. Returns the activities written.
+ */
+export function respreadAfterDispute(w: World, before: DisputeSpreadSnapshot): TradeActivity[] {
+  const conceded = concededStoreIds(w, before.claimLineId);
+  if (conceded.length === before.conceded.length && conceded.every((x, i) => x === before.conceded[i])) return [];
+  const out: TradeActivity[] = [];
+  for (const { a, deduction } of linkedWritable(w, before.claimLineId)) {
+    const was = before.spread.get(a.id);
+    if (was === undefined) continue;
+    const next = spreadOf(w, a, deduction);
+    const activityLines = w.promotionLines.filter((l) => l.promotionId === a.id);
+    let wrote = false;
+    for (const l of activityLines) {
+      const from = was.get(l.id);
+      const to = next.get(l.id);
+      if (l.tradeLine === undefined || from === undefined || to === undefined || fils(from) === fils(to)) continue;
+      const claim = l.tradeLine.claim;
+      if (fils(claim.claimAmountGross) !== fils(from)) continue;
+      // lineClaimFrom keeps every other field of the claim (invoice no., contract no., Proof_Ref, proof status and time).
+      l.tradeLine.claim = lineClaimFrom(to, l.tradeLine.taxRatePct, claim);
+      wrote = true;
+    }
+    if (!wrote) continue;
+    const totals = claimTotals(activityLines.map((l) => l.tradeLine?.claim ?? { claimAmountGross: null, claimBase: null, claimTax: null }));
+    Object.assign(a.tradeActivity.finance, { claimTotalGross: totals.gross, claimBase: totals.base, claimTax: totals.tax });
     out.push(a);
   }
   return out;
