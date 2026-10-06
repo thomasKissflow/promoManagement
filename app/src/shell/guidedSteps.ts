@@ -177,7 +177,7 @@ export const GUIDED_SCENES: GuidedScene[] = [
     beats: [
       {
         id: "act-9-joel", name: "Joel at the shelf", target: { kind: "page", role: "field", page: "today" }, action: "act9-fast-forward",
-        talkingPoint: "Go moves the demo clock into the Ramadan window, labelled on screen: readiness is confirmed on the start date for the initiator (recorded and labelled), so Ramadan is in execution, with simulated field activity. At Palmgate Al Barsha Joel photographs the gondola end (display present, 4 of 5 SKUs, old price tag) and logs the price issue.",
+        talkingPoint: "Go moves the demo clock into the Ramadan window, labelled on screen: readiness is confirmed on the start date for the step's holder, the customer (recorded and labelled), so Ramadan is in execution, with simulated field activity. At Palmgate Al Barsha Joel photographs the gondola end (display present, 4 of 5 SKUs, old price tag) and logs the price issue.",
         note: "In a demo room keep the demo location: do not press \"Use this phone's location\"."
       },
       {
