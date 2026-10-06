@@ -1,4 +1,4 @@
-// The decision at an approval step: pick approve, approve with note, send back (or reject at the authority step), write
+// The decision at an approval step: pick approve, approve with note or send back, write
 // the note where one is needed, confirm. The parent runs the services write; this form only collects the decision.
 import { useId, useState, type ReactNode } from "react";
 import { Check, CornerUpLeft, NotebookPen } from "lucide-react";

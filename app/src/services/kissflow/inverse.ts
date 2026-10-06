@@ -18,6 +18,7 @@ import {
 import { legacyPairFor } from "../legacyStage";
 import { levelOfStage } from "@/domain/engines/activity";
 import { isStageMoveAction } from "@/domain/engines/activityFlow";
+import { proofPhaseFrom } from "@/domain/engines/decisionRecord";
 import { addDays } from "@/lib/time";
 import { stepDef } from "./blueprint";
 import { FLOWS, type FlowKey } from "./flows";
@@ -911,7 +912,12 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean; keepRetire
     const typeId = ref(row.Activity_Type, "activityType") ?? "";
     const type = w.activityTypes.find((t) => t.id === typeId);
     const decision = text(row.Principal_Decision);
-    const decided = lastAct(id, ["activity.principal_approved", "activity.principal_disputed"]);
+    // The principal's plan decision comes before the money moves; a principal row from the first ERP completion on is the
+    // proof acceptance (proofPhaseFrom), read into `acceptance` below.
+    const proofFrom = proofPhaseFrom(activityFor(id, (a) => a === "activity.erp_completed"));
+    const inProof = (e: ActivityEntry) => proofFrom !== null && Date.parse(e.at) >= proofFrom;
+    const decided = activityFor(id, (a) => a === "activity.principal_approved" || a === "activity.principal_disputed").filter((e) => !inProof(e)).at(-1) ?? null;
+    const accepted = activityFor(id, (a) => a === "activity.principal_accepted" || a === "activity.principal_disputed").filter((e) => e.action === "activity.principal_accepted" || inProof(e)).at(-1) ?? null;
     const ended = lastAct(id, ["activity.withdrawn", "activity.retired", "promotion.rejected"]);
     const moved = activityFor(id, isStageMoveAction).at(-1) ?? null;
     const onHold = inv.activityStatus(row.Activity_Status) === "on_hold_by_customer";
@@ -926,7 +932,7 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean; keepRetire
             required: yes(row.Principal_Acceptance_Required), disputeApproverIds: personsFor(usersOf(row.Dispute_Approver), []), disputeExtraApproverIds: personsFor(usersOf(row.Dispute_Extra_Approver), []),
             outcome: inv.principalAcceptance(row.Principal_Acceptance), disputeReason: sel(inv.c_disputeReason, row.Dispute_Reason, what), disputeRouteTo: inv.disputeRouteTo(row.Dispute_Route_To),
             requiresExtraApproval: yes(row.Requires_Extra_Approval), disputeSlaDays: num(row.Dispute_SLA_Days), disputeResponse: text(row.Dispute_Response),
-            decidedById: humanOf(lastAct(id, ["activity.principal_accepted", "activity.principal_disputed"])), decidedAt: lastAct(id, ["activity.principal_accepted", "activity.principal_disputed"])?.at ?? null
+            decidedById: humanOf(accepted), decidedAt: accepted?.at ?? null
           };
     const reviewClosed = lastAct(id, ["activity.review_closed"]);
     return {

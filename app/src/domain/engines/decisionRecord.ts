@@ -55,6 +55,16 @@ export const APPROVAL_PHASE_STEPS: ReadonlySet<DecisionStep> = new Set(["funds",
 export type DecisionLog = Pick<World, "activity">;
 
 const sameInstant = (a: IsoDateTime, b: IsoDateTime): boolean => Date.parse(a) === Date.parse(b);
+
+/**
+ * The instant the proof phase began: the activity's first ERP completion (activity.erp_completed, ACT.ERP → P_ACCEPT).
+ * A principal row at or after it is the proof acceptance (accepted, or a proof dispute), never the plan approval at
+ * ACT.PRINCIPAL, which only ever comes before the money moves. Null while nothing has posted.
+ */
+export function proofPhaseFrom(rows: ReadonlyArray<{ action: string; at: IsoDateTime }>): number | null {
+  const erp = rows.filter((r) => r.action === "activity.erp_completed").map((r) => Date.parse(r.at));
+  return erp.length === 0 ? null : Math.min(...erp);
+}
 const actorId = (a: Actor | null): Id | null => (a?.kind === "human" ? a.personId : null);
 
 /**
@@ -68,10 +78,14 @@ export function approvalDecisionsOfRecord(p: Promotion, w: DecisionLog): Decisio
   const ta = p.tradeActivity;
   const out: DecisionOfRecord[] = p.approvals.filter((a) => a.step === "funds").map(legacy);
   const rows = w.activity.filter((e) => e.recordRef.kind === "promotion" && e.recordRef.id === p.id);
+  const proofFrom = proofPhaseFrom(rows);
+  const acc = ta.acceptance;
+  // A proof dispute logs activity.principal_disputed too: it is the acceptance decision (decisionsOfRecord), not the plan's.
+  const isProofRow = (e: { at: IsoDateTime }) => (proofFrom !== null && Date.parse(e.at) >= proofFrom) || (acc?.decidedAt != null && sameInstant(e.at, acc.decidedAt));
   for (const e of rows) {
     const lv = /^activity\.l([1-4])_approved$/.exec(e.action);
     if (lv !== null) out.push({ step: "level", level: Number(lv[1]), outcome: "approved", by: e.actor, at: e.at, note: e.note, detail: null, ref: null, round: null, preRebase: false });
-    else if (e.action === "activity.principal_approved" || e.action === "activity.principal_disputed")
+    else if ((e.action === "activity.principal_approved" || e.action === "activity.principal_disputed") && !isProofRow(e))
       out.push({ step: "principal", level: null, outcome: e.action === "activity.principal_approved" ? "approved" : "disputed", by: e.actor, at: e.at, note: e.note, detail: null, ref: null, round: null, preRebase: false });
   }
   const recorded = (step: DecisionStep, level: number | null, personId: Id, at: IsoDateTime) => out.some((d) => d.step === step && d.level === level && actorId(d.by) === personId && sameInstant(d.at, at));
