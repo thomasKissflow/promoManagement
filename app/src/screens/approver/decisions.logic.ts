@@ -2,7 +2,7 @@
 // with its reasons and the approval brief. The verdict and every figure are computed by the 2C engines; the brief's text is
 // an illustrative text written by code from those facts, the fallback when the model is not used (Phase 7 writes it live) (F4: the model may only
 // recommend a verdict consistent with the rules verdict, and both are shown).
-import { authorityForPromotion, pendingStep, planStanding } from "@/domain/engines";
+import { authorityDecisionsBy, authorityForPromotion, pendingStep, planStanding } from "@/domain/engines";
 import type { Id, Promotion, World } from "@/domain/types";
 import { formatAed } from "@/lib/format";
 import { approvalFacts, atApproval, briefForecast, inProgress, meanDays, routeView, waitingSince, type ApprovalFacts, type ApprovalSlice, type BriefForecast } from "../shared/approval.logic";
@@ -79,14 +79,17 @@ export function decisionQueue(w: ApprovalSlice, level: number): DecisionQueue {
   return { mine: out.mine.sort(byValue), coming: out.coming.sort((a, b) => stage(a) - stage(b) || byValue(a, b)), other: out.other.sort(byValue) };
 }
 
-/** Funds approval to this person's authority decision, over every authority decision they made (days, one decimal). */
+/**
+ * How long this person's authority decisions took (days, one decimal), over every one they made: from the step reaching
+ * them to their decision. On the spine that is each level they approved, from the decision before it in the chain
+ * (funds review for the first level, the level below for the next); off the spine, the legacy authority step from the
+ * funds approval (engines/decisionRecord.ts, D113). A decision with no start on record (no funds review ran and no
+ * level below) is counted as decided but not timed.
+ */
 export function averageAuthorityDecisionDays(w: Pick<World, "promotions">, personId: Id): { days: number | null; count: number } {
-  const pairs = w.promotions.flatMap((p) => {
-    const step = p.approvals.find((a) => a.step === "authority" && a.byId === personId);
-    const funds = p.approvals.find((a) => a.step === "funds" && a.decision !== "sent_back" && a.decision !== "rejected");
-    return step === undefined || funds === undefined ? [] : [[funds.at, step.at] as const];
-  });
-  return { days: meanDays(pairs), count: pairs.length };
+  const decided = w.promotions.flatMap((p) => authorityDecisionsBy(p, personId));
+  const pairs = decided.flatMap((x) => (x.since === null ? [] : [[x.since, x.decision.at] as const]));
+  return { days: meanDays(pairs), count: decided.length };
 }
 
 /**

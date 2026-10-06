@@ -5,6 +5,7 @@ import { defaultAgentPolicy } from "./agents/policy";
 import { settleOrEscalate } from "./agents/settler";
 import { lineAnomalies } from "./anomalies";
 import { daysBetween, round, sum, undecidedAmount } from "./common";
+import { finalApprovalAt } from "./decisionRecord";
 import { matchClaimLine, type LineMatch, type MatchWorld } from "./matching";
 import { hasApproval } from "./stagePredicates";
 
@@ -183,8 +184,6 @@ export interface ReviewedBeforeNext {
   due: Array<{ promotionId: Id; nextId: Id; nextApprovedAt: string; reviewedAt: string | null; inTime: boolean }>;
 }
 
-const finalApprovalAt = (p: Promotion): string | null => (hasApproval(p) ? ([...p.approvals].map((a) => a.at).sort().at(-1) ?? null) : null);
-
 /**
  * BR11 as a metric: for each promotion that has ended, its next cycle is the first later proposal for the same retail
  * partner sharing a mechanic, created after its last day and since approved. It counts as reviewed in time when its
@@ -196,6 +195,7 @@ export function reviewedBeforeNext(w: Pick<World, "promotions" | "scorecards">, 
   for (const p of ended) {
     const next = w.promotions
       .filter((q) => q.id !== p.id && q.partnerId === p.partnerId && q.createdAt >= addDays(p.end, 1) && q.mechanicIds.some((m) => p.mechanicIds.includes(m)))
+      // The next cycle's approval is its last approval-phase decision of record: on the spine the principal's approval or its last level (D113).
       .map((q) => ({ q, at: finalApprovalAt(q) }))
       .filter((x): x is { q: Promotion; at: string } => x.at !== null && x.at <= asOf)
       .sort((a, b) => a.at.localeCompare(b.at))[0];

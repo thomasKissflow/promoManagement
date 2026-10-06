@@ -2,7 +2,7 @@
 // execution for promotions in market and the seasonal windows ahead. Envelope position, the bounce check, execution
 // status and the evidence gate are computed by the 2C engines now; the Next-Cycle Planner's draft, send-backs,
 // disputes, scorecards and agent runs are stored records, shown as records.
-import { envelopeWithPlan, evidenceGate, executionStatus, isCompleted, isInPlanning, isPhotoMechanic, isTradeActivity, mechanicIdsWhere, pendingStep, planStanding, predictActivityBounce, predictBounce, verifiedStoreIds, type EnvelopePosition, type EvidenceGateResult, type ExecutionStatus } from "@/domain/engines";
+import { envelopeWithPlan, evidenceGate, executionStatus, finalApprovalAt, isCompleted, isInPlanning, isPhotoMechanic, isTradeActivity, mechanicIdsWhere, pendingStep, planStanding, predictActivityBounce, predictBounce, verifiedStoreIds, type EnvelopePosition, type EvidenceGateResult, type ExecutionStatus } from "@/domain/engines";
 import { AGENTS, SPINE_STAGES, type AgentRun, type AiOutput, type Dispute, type Id, type NextCycleRecommendation, type Promotion, type SeasonalWindow, type SpineStage, type World } from "@/domain/types";
 import { addDays } from "@/lib/time";
 import { overnightSince } from "../shared/agentActivity.logic";
@@ -296,7 +296,8 @@ export function workspaceView(w: WorkspaceSlice, asOf: string): WorkspaceView {
     .flatMap((p): TermsToSend[] => {
       const terms = w.tradeTerms.find((t) => t.promotionId === p.id);
       if (terms !== undefined && terms.status !== "draft") return [];
-      const approvedAt = p.approvals[p.approvals.length - 1]?.at ?? p.createdAt;
+      // Approved when the last approval-phase decision of record was taken (the principal's approval or the last level, D113).
+      const approvedAt = finalApprovalAt(p) ?? p.approvals[p.approvals.length - 1]?.at ?? p.createdAt;
       return [{ promotion: p, partnerName: partner(p.partnerId), next: terms === undefined ? "generate" : "send", since: terms?.generatedAt ?? approvedAt }];
     })
     .sort((a, b) => b.since.localeCompare(a.since));

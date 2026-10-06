@@ -15,6 +15,19 @@ describe("promotion360View", () => {
     expect(v.mix.map((m) => [m.mechanicId, m.spend])).toEqual([["mech-price-off", 252_000], ["mech-display", 168_000]]);
     expect(v.lines).toHaveLength(17);
   });
+  it("lists Summer Chill's decisions of record in time order: funds, the levels of record, the principal, then each round's finance review and posting (D113)", () => {
+    expect(v.approvals.map((a) => [a.label, a.decision, a.byName, a.at])).toEqual([
+      ["Funds step", "Approved with note", "Arjun Menon", "2026-05-15T10:30:00+04:00"],
+      ["Level 2 · Sales Manager", "Approved", "Khalid Nasser", "2026-05-16T14:00:00+04:00"],
+      ["Level 4 · Commercial Director", "Approved", "Tariq Al Mansoori", "2026-05-17T16:00:00+04:00"],
+      ["Principal approval", "Approved", "Daniel Brooks", "2026-05-18T12:00:00+04:00"],
+      // Pre-rebase rounds: the settlement is their finance review of record; posting approval has no approver on record.
+      ["Finance review · round 1", "Sent to posting", "Straight-Through Settler", "2026-08-12T02:15:00+04:00"],
+      ["Posting approval · round 1", "Approved and posted", "an approver not on record (pre-rebase)", "2026-08-12T03:15:00+04:00"],
+      ["Finance review · round 2", "Sent to posting", "Straight-Through Settler", "2026-09-24T02:05:00+04:00"]
+    ]);
+    expect(v.approvals.at(-1)?.note).toMatch(/^Round reversed: /);
+  });
   it("computes the envelope, execution and review with the 2C engines", () => {
     expect(v.budget).toEqual(envelopeWithPlan(v.promotion, w.supportEnvelopes, w));
     expect(v.execution).toEqual(executionStatus(v.promotion, w.evidence, w.storeVisits));

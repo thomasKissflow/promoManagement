@@ -42,6 +42,11 @@ describe("pilot metrics on the design-instant seed", () => {
       ["PRM-2026-0135", "PRM-2026-0158", true],
       ["PRM-2026-0137", "PRM-2026-0161", false]
     ]);
+    // D113: the next cycle's approval is its last approval-phase decision of record, the principal's approval (until fix-B
+    // the legacy authority time, 20 hours earlier). The share does not move: every review was final days before either.
+    expect(r.due.map((d) => [d.nextId, d.nextApprovedAt])).toEqual([
+      ["PRM-2026-0158", "2026-09-07T12:00:00+04:00"], ["PRM-2026-0152", "2026-08-23T12:00:00+04:00"], ["PRM-2026-0158", "2026-09-07T12:00:00+04:00"], ["PRM-2026-0161", "2026-09-08T12:00:00+04:00"]
+    ]);
   });
   it("puts the four numbers together with their targets", () => {
     expect(pilotMetrics(w, NOW)).toEqual({ claimCycleDays: 4.2, evidenceCoverage: 0.9693, caughtBeforePayment: 19_600, reviewedBeforeNext: 0.75, recovered: 8_000 });

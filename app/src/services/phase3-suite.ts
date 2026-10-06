@@ -5,7 +5,7 @@
 // (kissflow/services.contract.test.ts), where every write is walked through the native steps and read back. Real seed
 // values throughout: the Act 2–4 story numbers are asserted as computed.
 import { describe, expect, it } from "vitest";
-import { postedRoundFigures } from "@/domain/engines";
+import { APPROVAL_PHASE_STEPS, decisionsOfRecord, postedRoundFigures, type DecisionOfRecord } from "@/domain/engines";
 import type { Actor, Claim, TradeActivity } from "@/domain/types";
 import { DEMO_DESIGN_NOW } from "@/seed/constants";
 import { ServiceError } from "./contracts";
@@ -129,6 +129,31 @@ export function phase3Contract(f: ServicesFactory): void {
       expect(notices).toEqual(expect.arrayContaining(["finance_returned"]));
     });
 
+    it("the decisions of record after Act 3–4: round 2's finance review by Mariam, its posting approval by Arjun, the principal's acceptance, after a fresh read (close fix-B, D113)", async () => {
+      const svc = f.make();
+      await toPostingApproval(svc);
+      await svc.tradeActivities.approvePosting(SC, { by: arjun });
+      await svc.tradeActivities.completeErp(SC, { by: settler });
+      await svc.tradeActivities.principalAccept(SC, { byPersonId: "ps-daniel" });
+      const w = (await f.reopen(svc, DEMO_DESIGN_NOW)).debugWorld();
+      const p = must(w.promotions.find((x) => x.id === SC));
+      const who = (d: DecisionOfRecord) => (d.by === null ? null : d.by.kind === "human" ? d.by.personId : d.by.agent);
+      const all = decisionsOfRecord(p, w);
+      // The approval phase from the seed (the levels of record, not the legacy authority entry), then the finance era.
+      expect(all.filter((d) => APPROVAL_PHASE_STEPS.has(d.step)).map((d) => [d.step, d.level, who(d)])).toEqual([["funds", null, "ps-arjun"], ["level", 2, "ps-khalid"], ["level", 4, "ps-tariq"], ["principal", null, "ps-daniel"]]);
+      // Finance review is Mariam's decision row (the set itself was parked when Rania closed the proof arm).
+      const act3 = all.filter((d) => d.at === DEMO_DESIGN_NOW && !APPROVAL_PHASE_STEPS.has(d.step)).map((d) => [d.step, d.round, d.detail, who(d), d.note]);
+      expect(act3).toEqual([
+        ["finance_review", null, "Insufficient proof + Send to posting", "ps-mariam", "Motor City has no photo yet; the rest is cleared."],
+        ["posting", 2, null, "ps-arjun", null],
+        ["acceptance", null, null, "ps-daniel", null]
+      ]);
+      const set = must(w.settlements.find((s) => s.id === all.find((d) => d.step === "posting" && d.round === 2)?.ref));
+      expect([set.amount, set.postingSet?.attempt, set.postingSet?.postedById]).toEqual([421_400, 2, "ps-arjun"]);
+      // The overnight round 2 attempt 1, reversed before Act 3, keeps its finance review with the reversal said on it.
+      expect(all.filter((d) => d.step === "finance_review" && d.round === 2 && d.ref !== set.id).map((d) => [who(d), d.note?.startsWith("Round reversed")])).toEqual([["straight_through_settler", true]]);
+    });
+
     it("park twice and post twice: the same key and numbers, nothing parked or posted again (D67)", async () => {
       const svc = f.make();
       await toPostingApproval(svc);
@@ -187,6 +212,10 @@ export function phase3Contract(f: ServicesFactory): void {
       expect(ta(md).stageCode).toBe("ACT.FIN");
       expect(ta(md).cofundingPct).toBe(50);
       expect(ta(md).cofundingInitial).toBe(60);
+      // The re-approvals are decisions of record from their activity rows, after a fresh read too (D113).
+      const w = (await f.reopen(svc, DEMO_DESIGN_NOW)).debugWorld();
+      const re = decisionsOfRecord(must(w.promotions.find((x) => x.id === SC)), w).filter((x) => x.step === "reapproval");
+      expect(re.map((x) => [x.level, x.by?.kind === "human" ? x.by.personId : null, x.at])).toEqual([[2, "ps-khalid", DEMO_DESIGN_NOW], [4, "ps-tariq", DEMO_DESIGN_NOW]]);
     });
 
     it("principal disputes follow their route: missing evidence → level 3, pricing → initiator, over-claim → finance + extra approval, duplicate → finance", async () => {

@@ -9,6 +9,7 @@ export * from "./routing";
 export * from "./activity";
 export * from "./activityFlow";
 export * from "./stagePredicates";
+export * from "./decisionRecord";
 export * from "./tax";
 export * from "./posting";
 export * from "./postingRound";

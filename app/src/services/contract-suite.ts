@@ -2,7 +2,7 @@
 // Kissflow services over the simulated Kissflow (kissflow/services.contract.test.ts), so both implementations keep the
 // same rules, messages and results. Each factory starts from the seed world at the design instant.
 import { describe, expect, it } from "vitest";
-import { coverageReport, simulateRouting } from "@/domain/engines";
+import { authorityDecisionsBy, coverageReport, decisionsOfRecord, finalApprovalAt, simulateRouting, type DecisionOfRecord } from "@/domain/engines";
 import type { Actor, AgentRun, DirectoryRow, UndoKind } from "@/domain/types";
 import { addDays } from "@/lib/time";
 import { DEMO_DESIGN_NOW } from "@/seed/constants";
@@ -757,6 +757,37 @@ describe(`${f.name} services: the trade activity on the Phase 2 graph (rebase T2
     expect(notices).toEqual([["level_pending", "ps-farah"], ["level_pending", "ps-khalid"], ["level_pending", "ps-nadia"], ["level_pending", "ps-tariq"], ["principal_approval_needed", "ps-daniel"]]);
     expect((await svc.activity.list({ recordRef: { kind: "promotion", id: RH }, limit: 3 })).map((a) => a.action)).toEqual(["activity.principal_approved", "activity.l4_approved", "activity.l3_approved"]);
     intact(svc);
+  });
+
+  it("reads Act 7's decisions of record from the levels, the funds review and the principal, timed, after a fresh read (close fix-B, D113)", async () => {
+    // Each decision on its own instant: funds review at the design instant, then a level every half day, the principal last.
+    const t = (days: number) => addDays(DEMO_DESIGN_NOW, days);
+    let svc = make();
+    await svc.tradeActivities.submit(RH, by("ps-rania"));
+    await svc.tradeActivities.approve(RH, by("ps-arjun"));
+    const steps = [["ps-farah", 0.5], ["ps-khalid", 1], ["ps-nadia", 1.5], ["ps-tariq", 2.5]] as const;
+    for (const [approver, day] of steps) {
+      svc = await f.reopen(svc, t(day));
+      await svc.tradeActivities.approve(RH, by(approver));
+    }
+    svc = await f.reopen(svc, t(3));
+    await svc.tradeActivities.principalDecide(RH, { byPersonId: "ps-daniel", decision: "approve" });
+    const w = (await f.reopen(svc, t(3))).debugWorld();
+    const p = w.promotions.find((x) => x.id === RH);
+    if (p === undefined) throw new Error(RH);
+    const who = (d: DecisionOfRecord) => (d.by?.kind === "human" ? d.by.personId : null);
+    expect(decisionsOfRecord(p, w).map((d) => [d.step, d.level, d.outcome, who(d), d.at])).toEqual([
+      ["funds", null, "approved", "ps-arjun", t(0)],
+      ["level", 1, "approved", "ps-farah", t(0.5)],
+      ["level", 2, "approved", "ps-khalid", t(1)],
+      ["level", 3, "approved", "ps-nadia", t(1.5)],
+      ["level", 4, "approved", "ps-tariq", t(2.5)],
+      ["principal", null, "approved", "ps-daniel", t(3)]
+    ]);
+    // Tariq's level-4 decision reached him when level 3 approved: one day; the plan was approved by the principal.
+    expect(authorityDecisionsBy(p, "ps-tariq").map((x) => [x.decision.level, x.since, x.decision.at])).toEqual([[4, t(1.5), t(2.5)]]);
+    expect(authorityDecisionsBy(p, "ps-farah").map((x) => [x.decision.level, x.since])).toEqual([[1, t(0)]]);
+    expect(finalApprovalAt(p)).toBe(t(3));
   });
 
   it("takes a stated line type and a line tax class override, and refuses a class the entity's country does not have (design §2.3)", async () => {

@@ -4,6 +4,7 @@ import { memoryStore } from "@/lib/storage";
 import { DEMO_DESIGN_NOW } from "@/seed/constants";
 import { buildSeedWorld } from "@/seed/world";
 import { createDemoServices, type DemoServices } from "@/services/demo";
+import { authorityDecisionsBy } from "@/domain/engines";
 import { averageAuthorityDecisionDays, decisionQueue, decisionsView, illustrativeBrief } from "./decisions.logic";
 import { approveThrough } from "@/services/approvals.testkit";
 
@@ -33,12 +34,20 @@ describe("decisionQueue on the seed (the presenter jumps straight to Act 7)", ()
     expect(q.other.map((i) => [i.id, i.where])).toEqual([["PRM-2026-0166", "With Nadia Khoury"], ["PRM-2026-0157", "With Nadia Khoury"]]);
     expect(decisionQueue(w, 1).mine.map((i) => i.id)).toEqual(["PRM-2026-0166", "PRM-2026-0157"]);
   });
-  it("opens the first plan coming, read-only, and averages Tariq's six past decisions at 2.2 days", () => {
+  it("opens the first plan coming, read-only, and averages Tariq's seven level decisions of record at 1.2 days (D113)", () => {
     const v = decisionsView(w, undefined, "ps-tariq", NOW);
     expect([v.me.name, v.me.level, v.selectedId, v.selected?.group]).toEqual(["Tariq Al Mansoori", 2, RH, "coming"]);
     expect(v.selected?.notYours).toBe("Rania Aziz is still building this plan (draft); it reaches you after submission and the funds step.");
-    expect(averageAuthorityDecisionDays(w, "ps-tariq")).toEqual({ days: 2.2, count: 6 });
-    expect(v.stats).toMatchObject({ awaiting: 0, value: 0, avgDays: 2.2, decided: 6, coming: 3, comingValue: 1_040_000, other: 2, otherWith: "Nadia Khoury" });
+    // D113: the levels of record, not the legacy authority entries. Tariq approved level 4 of 0133, 0142, 0149, 0152, 0153
+    // and 0161 (the six legacy decisions) and of 0172 (returned by the principal since, so it has no legacy entry): 7.
+    // Each is timed from the step reaching him: Khalid's level 2 the day before at 14:00 (1.08 days, six of them), and on
+    // 0161, where level 4 runs alone, Arjun's funds review (2.23 days): (6 × 1.083 + 2.229) / 7 = 1.25 → 1.2. The legacy
+    // reading timed every decision from funds review (2.2 over six), counting Khalid's level-2 time as Tariq's.
+    expect(averageAuthorityDecisionDays(w, "ps-tariq")).toEqual({ days: 1.2, count: 7 });
+    const p133 = w.promotions.find((p) => p.id === "PRM-2026-0133");
+    if (p133 === undefined) throw new Error("PRM-2026-0133");
+    expect(authorityDecisionsBy(p133, "ps-tariq").map((x) => [x.decision.level, x.since, x.decision.at])).toEqual([[4, "2026-05-10T14:00:00+04:00", "2026-05-11T16:00:00+04:00"]]);
+    expect(v.stats).toMatchObject({ awaiting: 0, value: 0, avgDays: 1.2, decided: 7, coming: 3, comingValue: 1_040_000, other: 2, otherWith: "Nadia Khoury" });
     expect(decisionsView(w, "PRM-2026-0166", "ps-tariq", NOW).selected?.notYours).toBe("The authority matrix routes this to Nadia Khoury (Head of Sales): AED 150K–500K.");
   });
 });
@@ -85,11 +94,20 @@ describe("Act 7 at Decisions: Ramadan after the funds step", () => {
     expect([v.selected?.group, v.selected?.notYours, v.selected?.facts.trail.map((t) => [t.step, t.decision, t.byName])]).toEqual([
       null,
       "Approved: there is no decision to make here.",
-      // The levels' decisions are their stamps on the activity (the spine panel); the legacy trail keeps the funds decision of record.
-      [["Funds", "Approved with note", "Arjun Menon"]]
+      // D113: the trail reads the decisions of record: funds review (the legacy funds entry stays its record), each level's
+      // approver of record and the principal's approval (until fix-B it showed the funds decision only).
+      [
+        ["Funds step", "Approved with note", "Arjun Menon"],
+        ["Level 1 · Key Account Lead", "Approved", "Farah Mansour"],
+        ["Level 2 · Sales Manager", "Approved", "Khalid Nasser"],
+        ["Level 3 · Sales Unit Head", "Approved", "Nadia Khoury"],
+        ["Level 4 · Commercial Director", "Approved", "Tariq Al Mansoori"],
+        ["Principal approval", "Approved", "Daniel Brooks"]
+      ]
     ]);
     expect(p?.tradeActivity?.stageCode).toBe("ACT.APPROVED");
-    // The average reads the authority decisions of record in the trail; the levels' stamps on the spine do not add to it.
-    expect(averageAuthorityDecisionDays(after, "ps-tariq").count).toBe(6);
+    // D113: Tariq's level-4 approval of Ramadan counts: seven on the seed, eight now (until fix-B it stayed 6). The demo
+    // clock does not move here, so Ramadan's decision took 0 days: (8.729 + 0) / 8 = 1.09 → 1.1.
+    expect(averageAuthorityDecisionDays(after, "ps-tariq")).toEqual({ days: 1.1, count: 8 });
   });
 });

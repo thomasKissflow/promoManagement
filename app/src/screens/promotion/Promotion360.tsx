@@ -34,7 +34,6 @@ import { PROMOTION_KEYS, promotion360View, tabsFor, type Promotion360View, type 
 import { TermsPanel } from "./TermsPanel";
 
 const TAB_LABEL: Record<TabKey, string> = { plan: "Plan", budget: "Budget", approvals: "Approvals", terms: "Terms", readiness: "Readiness", execution: "Execution", claims: "Claims", review: "Review", activity: "Activity" };
-const DECISION = { approved: "Approved", approved_with_note: "Approved with note", sent_back: "Sent back", rejected: "Rejected" } as const;
 
 function LivePack({ v }: { v: Promotion360View }) {
   const { role } = useSession();
@@ -259,7 +258,7 @@ function Body({ v, people, x }: { v: Promotion360View; people: Parameters<typeof
               <ol className="space-y-2 text-sm">
                 {v.approvals.map((a, i) => (
                   <li key={i} className="rounded-panel border border-border p-3">
-                    <span className="font-medium">{a.label}</span> · {DECISION[a.decision]} by {a.byName} · <span className="tabular-nums">{formatDateTime(a.at)}</span>
+                    <span className="font-medium">{a.label}</span> · {a.decision} by {a.byName} · <span className="tabular-nums">{formatDateTime(a.at)}</span>
                     {a.note !== null && <p className="mt-1 text-muted">{a.note}</p>}
                   </li>
                 ))}

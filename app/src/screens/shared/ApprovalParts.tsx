@@ -294,10 +294,10 @@ export function Trail({ trail, empty }: { trail: TrailEntry[]; empty: string }) 
     <ol aria-label="Approval trail" className="space-y-2">
       {trail.map((t, i) => (
         <li key={`${t.step}-${t.at}-${i}`} className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 text-sm">
-          {t.decision.startsWith("Approved") ? <CircleCheck className="mt-0.5 size-4 text-proof" aria-hidden /> : <CircleAlert className="mt-0.5 size-4 text-critical-ink" aria-hidden />}
+          {!["Sent back", "Rejected", "Disputed"].includes(t.decision) ? <CircleCheck className="mt-0.5 size-4 text-proof" aria-hidden /> : <CircleAlert className="mt-0.5 size-4 text-critical-ink" aria-hidden />}
           <span className="min-w-0">
             <span className="font-medium">
-              {t.step} step · {t.decision}
+              {t.step} · {t.decision}
             </span>{" "}
             <span className="text-muted">
               by {t.byName} · {formatDateTime(t.at)} · {relativeTime(t.at, now)}

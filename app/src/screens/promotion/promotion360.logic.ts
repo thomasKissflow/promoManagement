@@ -3,14 +3,15 @@
 // its lines), its posting rounds (posting sets: posted, parked, reversed before posting; Simulated ERP) and principal
 // acceptance are read as records; envelope position, execution status, evidence, the two-sided ledger and the uplift
 // review are computed by the 2C engines now; approvals, terms, the review verdict and the activity log are stored.
-import { activityGroup, capturedInWindow, envelopeWithPlan, executionStatus, isTradeActivity, STAGE_GROUP_LABEL, isVerified, readinessPosition, reviewablePromotionIds, upliftReview, type EnvelopePosition, type ExecutionStatus, type ReadinessPosition, type UpliftReview } from "@/domain/engines";
-import { CONFIG_LABELS, DEDUCTION_LABELS, POSTING_LABELS, type ActivityEntry, type AiOutput, type ApprovalEntry, type Claim, type ClaimPack, type DisputeRouteReason, type Evidence, type Promotion, type PromotionLine, type Scorecard, type SpineStage, type StoreReadiness, type TradeTerms, type World } from "@/domain/types";
+import { activityGroup, capturedInWindow, decisionsOfRecord, envelopeWithPlan, executionStatus, isTradeActivity, STAGE_GROUP_LABEL, isVerified, readinessPosition, reviewablePromotionIds, upliftReview, type EnvelopePosition, type ExecutionStatus, type ReadinessPosition, type UpliftReview } from "@/domain/engines";
+import { CONFIG_LABELS, DEDUCTION_LABELS, POSTING_LABELS, type ActivityEntry, type AiOutput, type Claim, type ClaimPack, type DisputeRouteReason, type Evidence, type Promotion, type PromotionLine, type Scorecard, type SpineStage, type StoreReadiness, type TradeTerms, type World } from "@/domain/types";
 import type { StageFlag } from "@/ui/signature/geometry";
 import { formatAed } from "@/lib/format";
 import { OPEN_DISPUTE } from "../claims/desk.logic";
 import { roundState } from "../claims/claimRecord.logic";
 import { livePackFor } from "../packs/claimPack.logic";
 import { spineOf, type SpineStep } from "../shared/activity.logic";
+import { decidedBy, decisionOutcomeLabel, decisionStepLabel } from "../shared/approval.logic";
 import { personName } from "../shared/people";
 import { PRINCIPAL_VISIBLE_DOCUMENTS } from "../principal/proof.logic";
 
@@ -29,21 +30,14 @@ export interface Ledger {
 }
 
 /**
- * The decision notes of a promotion. A trade activity's level decisions come from its approvers of record; the legacy
- * authority entries (written by the pre-rebase process, with the legacy approver) are left out so the names agree with
- * the route on the spine (review finding 12).
+ * The decision notes of a promotion: its decisions of record in time order (engines/decisionRecord.ts, D113). A trade
+ * activity's level decisions come from its approvers of record (the legacy authority entries, written by the
+ * pre-rebase process with the legacy approver, are left out so the names agree with the route on the spine, review
+ * finding 12), then the principal's decision, each round's finance review and posting approval, and the principal's
+ * acceptance.
  */
-function decisionsOfRecord(w: Pick<World, "people" | "stageMap">, p: Promotion): Promotion360View["approvals"] {
-  const funds = p.approvals.filter((a) => p.tradeActivity === undefined || a.step === "funds");
-  const legacy = funds.map((a) => ({ label: a.step === "funds" ? "Funds step" : "Authority step", decision: a.decision, byName: personName(w.people, a.byId), at: a.at, note: a.note }));
-  if (p.tradeActivity === undefined) return legacy;
-  const levels = p.tradeActivity.levels
-    .filter((l) => l.approvedById !== null && l.approvedAt !== null)
-    .map((l) => ({
-      label: `Level ${l.level} · ${w.stageMap.find((r) => r.process === "activity" && r.approvalLevel === l.level && r.overdueTwinOf === null)?.label ?? "approval"}`,
-      decision: "approved" as const, byName: personName(w.people, l.approvedById as string), at: l.approvedAt as string, note: null
-    }));
-  return [...legacy, ...levels].sort((a, b) => a.at.localeCompare(b.at));
+function decisionNotes(w: Pick<World, "people" | "stageMap" | "settlements" | "activity">, p: Promotion): Promotion360View["approvals"] {
+  return decisionsOfRecord(p, w).map((d) => ({ label: decisionStepLabel(w, d), decision: decisionOutcomeLabel(d), byName: decidedBy(w, d), at: d.at, note: d.note }));
 }
 
 /** A spine stage with what the records say about it (a warning, a note). */
@@ -79,8 +73,9 @@ export interface Promotion360View {
   lines: Array<{ line: PromotionLine; mechanicName: string; item: string }>;
   mix: Array<{ mechanicId: string; name: string; spend: number }>;
   budget: EnvelopePosition;
-  /** Decisions of record. A trade activity shows funds review and its level decisions (the routing of record), not the legacy authority trail. */
-  approvals: Array<Pick<ApprovalEntry, "decision" | "at" | "note"> & { label: string; byName: string }>;
+  /** Decisions of record (D113). A trade activity shows funds review, its level decisions (the routing of record, not the legacy authority trail), the principal's decision, finance review and posting approval per round, and the principal's acceptance. */
+  /** The outcome in words ("Approved with note", "Disputed", "Sent to posting"). */
+  approvals: Array<{ label: string; decision: string; byName: string; at: string; note: string | null }>;
   terms: TradeTerms | null;
   readiness: Array<{ record: StoreReadiness; storeName: string; position: ReadinessPosition }>;
   execution: ExecutionStatus;
@@ -207,7 +202,7 @@ export function promotion360View(w: PromotionSlice, id: string, asOf: string, vi
     lines: lines.map((l) => ({ line: l, mechanicName: mechanicName(l.mechanicId), item: l.skuId !== null ? (w.skus.find((s) => s.id === l.skuId)?.name ?? l.skuId) : l.storeId !== null ? storeName(l.storeId) : (l.note ?? "Partner-wide") })),
     mix,
     budget,
-    approvals: decisionsOfRecord(w, p),
+    approvals: decisionNotes(w, p),
     terms,
     readiness,
     execution,

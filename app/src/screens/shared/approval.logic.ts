@@ -2,16 +2,16 @@
 // score and its parts, the authority route, the bounce check, the rules verdict and the Budget Guardian's proposal. All of it
 // is computed by the 2C engines at render time; approvals, the stored Guardian run and AI texts are records, shown as such.
 import {
-  authorityForPromotion, budgetGuardian, defaultAgentPolicy, disputeRate, envelopeWithPlan, forecastPromotion, FUNDS_RISK_WEIGHTS, fundsRiskForPromotion, hasApproval, isInPlanning, isTradeActivity, pendingStep, predictActivityBounce, predictBounce,
+  authorityForPromotion, budgetGuardian, decisionsOfRecord, defaultAgentPolicy, disputeRate, envelopeWithPlan, forecastPromotion, FUNDS_RISK_WEIGHTS, fundsRiskForPromotion, hasApproval, isInPlanning, isTradeActivity, pendingStep, predictActivityBounce, predictBounce,
   reallocationCandidates, reallocationEffect, requestHistory, rulesVerdict, thresholdsFromPolicy, type AuthorityDecision, type EnvelopePosition, type FundsRisk, type GuardianDecision,
-  type RiskBand, type RulesVerdictResult
+  type DecisionOfRecord, type RiskBand, type RulesVerdictResult
 } from "@/domain/engines";
 import type { AgentRun, AiOutput, ApprovalEntry, EnvelopeTone, Id, Promotion, World } from "@/domain/types";
 import { formatAed, formatDate, formatPct } from "@/lib/format";
 import { amountInText, bannerOf, belowPct, listText } from "../trade/builder.logic";
 import { statusLabelOf } from "../trade/calendar.logic";
-import { spineOf, type SpineStep } from "./activity.logic";
-import { personName } from "./people";
+import { levelTitle, spineOf, type SpineStep } from "./activity.logic";
+import { actorName, personName } from "./people";
 
 export const APPROVAL_KEYS = [
   "promotions", "promotionLines", "mechanics", "skus", "categories", "brands", "retailPartners", "principals", "people", "stores", "supportEnvelopes", "claims", "claimLines",
@@ -107,7 +107,8 @@ export interface GuardianView {
 }
 
 export interface TrailEntry {
-  step: "Funds" | "Authority";
+  /** The step decided: "Funds step", "Authority step" (off the spine), "Level 2 · Sales Manager", "Principal approval", "Finance review · round 1", … */
+  step: string;
   decision: string;
   byName: string;
   at: string;
@@ -135,7 +136,7 @@ export interface ApprovalFacts {
   verdict: RulesVerdictResult;
   guardian: GuardianView;
   trail: TrailEntry[];
-  /** When the current approval step started: submission for funds, the funds approval for authority; null otherwise. */
+  /** When the current approval step started: submission for funds; on the spine, when the activity entered its level or the principal's step; null otherwise. */
   waitingSince: string | null;
 }
 
@@ -282,15 +283,48 @@ function bounceOf(w: ApprovalSlice, p: Promotion, banner: string): ApprovalFacts
   return { blocking: report.flags.filter((f) => f.severity === "blocking").map(say), advisory: report.flags.filter((f) => f.severity === "advisory").map(say) };
 }
 
-export function trailOf(w: Pick<World, "people">, p: Promotion): TrailEntry[] {
-  return p.approvals.map((a) => ({ step: a.step === "funds" ? "Funds" : "Authority", decision: DECISION_LABEL[a.decision], byName: personName(w.people, a.byId), at: a.at, note: a.note }));
+export const OUTCOME_LABEL: Record<DecisionOfRecord["outcome"], string> = { ...DECISION_LABEL, disputed: "Disputed" };
+
+/** The step a decision of record was taken at, for people ("Level 2 · Sales Manager", "Posting approval · round 1"). */
+export function decisionStepLabel(w: Pick<World, "stageMap">, d: DecisionOfRecord): string {
+  const round = d.round === null ? "" : ` · round ${d.round}`;
+  switch (d.step) {
+    case "funds": return "Funds step";
+    case "authority": return "Authority step";
+    case "level": return `Level ${d.level} · ${levelTitle(w, d.level as 1 | 2 | 3 | 4)}`;
+    case "principal": return "Principal approval";
+    case "finance_review": return `Finance review${round}`;
+    case "reapproval": return `Re-approval · level ${d.level} · ${levelTitle(w, d.level as 1 | 2 | 3 | 4)}`;
+    case "posting": return `Posting approval${round}`;
+    case "acceptance": return "Principal acceptance";
+  }
 }
 
-/** When the current approval step started. */
+/** The decision's outcome in words: a finance review reads its outcomes ("Insufficient proof + Send to posting"; a pre-rebase round "Sent to posting"), an acceptance "Accepted". */
+export function decisionOutcomeLabel(d: DecisionOfRecord): string {
+  if (d.step === "finance_review") return d.detail ?? "Sent to posting";
+  if (d.step === "posting") return "Approved and posted";
+  if (d.step === "acceptance") return d.outcome === "disputed" ? "Disputed" : "Accepted";
+  return OUTCOME_LABEL[d.outcome];
+}
+
+/** Who decided; a pre-rebase posting round has no posting approver of record. */
+export const decidedBy = (w: Pick<World, "people">, d: DecisionOfRecord): string => (d.by !== null ? actorName(w.people, d.by) : d.preRebase ? "an approver not on record (pre-rebase)" : "an approver not on record");
+
+/**
+ * The approval trail: every decision of record in time order (engines/decisionRecord.ts, D113). On the spine that is
+ * funds review, each level's approver of record, the principal's decision and, once the activity is in finance, the
+ * finance review and posting approval of each round and the principal's acceptance, on either store.
+ */
+export function trailOf(w: Pick<World, "people" | "stageMap" | "settlements" | "activity">, p: Promotion): TrailEntry[] {
+  return decisionsOfRecord(p, w).map((d) => ({ step: decisionStepLabel(w, d), decision: decisionOutcomeLabel(d), byName: decidedBy(w, d), at: d.at, note: d.note }));
+}
+
+/** When the current approval step started: submission for funds review; on the spine, when the activity entered its level or the principal's step. */
 export function waitingSince(p: Promotion): string | null {
   const step = pendingStep(p);
   if (step === "funds") return p.submittedAt;
-  if (step === "authority") return [...p.approvals].reverse().find((a) => a.step === "funds")?.at ?? p.submittedAt;
+  if (step === "authority") return (isTradeActivity(p) ? p.tradeActivity.stageEnteredAt : null) ?? [...p.approvals].reverse().find((a) => a.step === "funds")?.at ?? p.submittedAt;
   return null;
 }
 

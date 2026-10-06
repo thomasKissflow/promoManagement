@@ -70,8 +70,8 @@ export const RECONSTRUCTED: readonly string[] = [
   "postingRules.debitNoteRequired / taxCalculated on a rule kind that does not use them: blank unless Kissflow holds Yes",
   "principals / retailPartners / brands / skus / people rebase fields: left out when Kissflow has no value, so the engines' defaults apply",
   "promotions.tradeActivity.stageCode: from the Kissflow step through PG Stage Map (completed = ACT.DONE; rejected, withdrawn or a [RETIRED] draft = ACT.CANCELLED); Stage_Code is a text copy read only as a last resort",
-  "promotions.tradeActivity.levels approvers: a User that is one person's Kissflow user is that person; the shared demo user stands for the persons of record without one (D30); approvedById / approvedAt: the activity.l<n>_approved row since the routing, else the stamp fields",
-  "promotions.tradeActivity.stageEnteredAt: the latest activity row that moved the item; principalDecision.byId / at: the activity.principal_* row, else the principal's contact and the routing time",
+  "promotions.tradeActivity.levels approvers: a User that is one person's Kissflow user is that person; the shared demo user stands for the persons of record without one (D30); approvedById / approvedAt: the activity.l<n>_approved row since the routing, else the stamp fields unless a resubmit, a send-back or a level-n row superseded them (D113)",
+  "promotions.tradeActivity.stageEnteredAt: the latest activity row that moved the item; principalDecision.byId / at: the activity.principal_* row, else the principal's contact and the last level decided (else the routing time; Kissflow keeps no decision date, D113)",
   "promotions.tradeActivity.customerChain: the account's chain code; cofundingInitial, revisionScope, the Phase 3 finance and Phase 4 cancellation groups beyond the flags: blank",
   "promotionLines.tradeLine.lineStatus / changeRequestId: active, none (Phase 4 writes them); claim.proofAt / invoiceDate: blank (not stored)",
   "claims.deduction (rebase T3.3): stageEnteredAt from the latest deduction.* activity row; channelNote blank (the channel note is the claim format); claimDocument.uploadedBy from the deduction.received row, else Claim Intake; linkedActivityIds: the one Promotion of an Applied link; proposedActivityId only while Proposed; the M2 request from Link_Status Proposed with \"(M2\" in Match_Note; legacy status: closed once every line is decided with nothing disputed (D74)",
@@ -148,6 +148,11 @@ const inv = {
 };
 
 /** Process item state: `_status` (Draft, InProgress, Completed, Rejected, Withdrawn) and `_current_step`. */
+/** The principal decides after the internal levels: without its own activity row, its time is the last level decided (else the routing). */
+function principalFallbackAt(levels: readonly ActivityLevelSlot[], routedAt: string): string {
+  return levels.map((l) => l.approvedAt).filter((x): x is string => x !== null).sort().at(-1) ?? routedAt;
+}
+
 function processState(row: KfRow): { state: "draft" | "inprogress" | "completed" | "rejected" | "withdrawn"; step: string | null } {
   const s = (text(row._status) ?? "").toLowerCase().replace(/[^a-z]/g, "");
   const step = text(row._current_step);
@@ -885,8 +890,11 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean; keepRetire
       const cut = cutFor(n);
       const row1 = history.filter((e, i) => e.action === `activity.l${n}_approved` && i > cut).at(-1) ?? null;
       const day = date(row[`Level_${n}_Approved_On`]);
-      // Without any activity row for the item (a decision taken in the native form, or a seeded item), the stamps are read.
-      const fresh = day !== null && day.slice(0, 10) >= routedDay && !history.some((e) => e.action.startsWith("activity."));
+      // Without an activity row that runs the level again (a resubmit, a send-back) or decides it (a decision taken in the
+      // native form, or a seeded item), the stamps are read. Other activity rows (finance review, the link, posting) do
+      // not supersede them: a seeded activity keeps its levels of record through Act 2–4 on a fresh read (close fix-B, D113).
+      const rerun = history.some((e) => e.action === "activity.submitted" || e.action === "activity.sent_back" || e.action === `activity.l${n}_approved`);
+      const fresh = day !== null && day.slice(0, 10) >= routedDay && !rerun;
       const approvedById = row1 !== null ? humanOf(row1) : fresh ? (personsFor(usersOf(row[`Level_${n}_Approved_By`]), approverIds)[0] ?? null) : null;
       return { level: n, approverIds, escalationIds, slaBreached: yes(row[`SLA_Breached_L${n}`]), approvedById, approvedAt: row1 !== null ? row1.at : fresh && approvedById !== null ? day : null };
     });
@@ -925,7 +933,7 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean; keepRetire
       principalDecision:
         decision === null
           ? null
-          : { outcome: decision === "Dispute" ? "disputed" : "approved", reason: text(row.Principal_Decision_Reason), byId: humanOf(decided) ?? w.principals.find((x) => x.id === principalId)?.contactId ?? "", at: decided?.at ?? routing?.routedAt ?? "" },
+          : { outcome: decision === "Dispute" ? "disputed" : "approved", reason: text(row.Principal_Decision_Reason), byId: humanOf(decided) ?? w.principals.find((x) => x.id === principalId)?.contactId ?? "", at: decided?.at ?? principalFallbackAt(levels, routing?.routedAt ?? "") },
       stageCode: code, stageEnteredAt: moved?.at ?? null, activityStatus: inv.activityStatus(row.Activity_Status), holdReason: onHold ? text(row.Hold_Reason) : null,
       sendBackCount: num(row.Send_Back_Count) ?? 0, revisionRound: num(row.Revision_Round) ?? 0, revisionScope: null, agreementIssued: yes(row.Agreement_Issued), proofDueAt: date(row.Proof_Due_Date),
       ...(yes(row.Proof_Overdue) ? { proofOverdue: true } : {}),

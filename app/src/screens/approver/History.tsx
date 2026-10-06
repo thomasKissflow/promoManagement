@@ -27,7 +27,7 @@ function HistoryTable({ v }: { v: HistoryView }) {
     <DataTable<HistoryRow>
       caption="Your authority decisions, newest first"
       rows={v.rows}
-      rowKey={(r) => `${r.promotionId}:${r.at}`}
+      rowKey={(r) => `${r.promotionId}:${r.reapproval ? "r" : "l"}${r.level ?? "a"}:${r.at}`}
       onRowClick={(r) => navigate(promotionLink(r.promotionId))}
       rowLabel={(r) => `Open ${r.name}`}
       columns={[
@@ -59,7 +59,7 @@ export default function History() {
     <div className="space-y-6 p-4 sm:p-6">
       <ScreenHeader
         title="Your decisions at the authority step"
-        meta="Every promotion you have approved, sent back or rejected, from the approval trail on record"
+        meta="Every promotion you have approved, sent back or rejected: the approval levels you decided as the approver of record, and the authority step before the rebase"
         chips={<RulesChip label="Stored decisions" />}
       />
       <Loaded slice={state} label="Decision history figures" skeleton={<Skeleton className="h-16 w-full" />}>
