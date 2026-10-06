@@ -94,7 +94,9 @@ async function check(page: Page, mode: Mode, where: string, errors: string[], fi
   const alerts = await page.locator('main [role="alert"]').allInnerTexts();
   for (const a of alerts) findings.push({ mode, where, problem: `error state: ${a.replace(/\s+/g, " ").slice(0, 160)}` });
   const text = await page.locator("main").first().innerText().catch(() => "");
-  for (const n of STORY[where] ?? []) if (!text.includes(n)) findings.push({ mode, where, problem: `story number missing: ${n}` });
+  // innerText breaks a line between elements ("Cleared 3 lines for posting ·" / "AED 277,400"): match on collapsed whitespace.
+  const flat = text.replace(/\s+/g, " ");
+  for (const n of STORY[where] ?? []) if (!flat.includes(n)) findings.push({ mode, where, problem: `story number missing: ${n}` });
   if (/could not load|couldn't load/i.test(text)) findings.push({ mode, where, problem: "a 'could not load' state" });
   if (/That page doesn't exist/.test(text)) findings.push({ mode, where, problem: "not found" });
   const fit = await expectFits(page);
