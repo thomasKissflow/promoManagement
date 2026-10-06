@@ -13,7 +13,7 @@ export interface AuthorityDecision {
   steps: ApprovalStep[];
   /** The Number 0/1 the Kissflow condition `Authority_Required = 1` reads (never blank). */
   authorityRequired: 0 | 1;
-  /** What `promotions.approveFunds` takes as `next`. */
+  /** Whether an authority step follows the funds step (the legacy matrix; on the spine the routing of record decides). */
   next: "authority" | "none";
   matchedRuleIds: Id[];
   label: string;

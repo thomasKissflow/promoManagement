@@ -44,7 +44,7 @@ export function historyRows(w: ApproverHistorySlice, personId: Id): HistoryRow[]
         return { promotionId: p.id, name: p.name, partnerName: partnerName(p.partnerId), at: d.at, value: p.plannedSpend, decision, outcome, note: d.note, level: d.level, reapproval };
       };
       const mine = (d: DecisionOfRecord) => d.by?.kind === "human" && d.by.personId === personId;
-      return [...authorityDecisionsBy(p, personId).map(({ decision: d }) => row(d, false)), ...reapprovalDecisions(p, w).filter(mine).map((d) => row(d, true))];
+      return [...authorityDecisionsBy(p, personId, w).map(({ decision: d }) => row(d, false)), ...reapprovalDecisions(p, w).filter(mine).map((d) => row(d, true))];
     })
     .sort((a, b) => b.at.localeCompare(a.at) || a.promotionId.localeCompare(b.promotionId));
 }

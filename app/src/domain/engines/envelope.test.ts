@@ -33,24 +33,28 @@ describe("envelopePosition", () => {
     expect(previewAmount(at("PRM-2027-0007"))).toBe(at("PRM-2027-0007").plannedSpend);
     expect(previewAmount(at("PRM-2026-0142"))).toBe(0);
   });
-  it("derives Halden FY26 H2 from the seed: committed 1,220,000, claimed 907,100, settled 710,300", () => {
+  // story-01: settled counts only what settles money (settlesMoney). The four Halden overnight sets reversed before posting
+  // (STL-2026-0318 277,400, 0319 48,300, 0321 54,400, 0323 40,800 = 420,900) keep status "approved" (D62) and used to
+  // count: settled was 710,300, above what was claimed after Act 3.
+  it("derives Halden FY26 H2 from the seed: committed 1,220,000, claimed 907,100, settled 289,400 (sets reversed before posting settle nothing)", () => {
     const w = buildSeedWorld();
     const pos = envelopePosition(envelope(w, "env-hal-fy26h2"), w);
-    expect(pos).toMatchObject({ cap: 1_800_000, committed: 1_220_000, claimed: 907_100, settled: 710_300, available: 580_000, preview: 0, tone: "normal" });
+    expect(pos).toMatchObject({ cap: 1_800_000, committed: 1_220_000, claimed: 907_100, settled: 289_400, available: 580_000, preview: 0, tone: "normal" });
+    expect(pos.settled).toBeLessThanOrEqual(pos.claimed);
     expect(pos.committingPromotionIds).toEqual(["PRM-2026-0131", "PRM-2026-0142", "PRM-2026-0145", "PRM-2026-0147", "PRM-2026-0152"]);
   });
   it("nets conceded amounts out of claimed and ignores void claims and reversed settlements", () => {
     const w = buildSeedWorld();
     const line = w.claimLines.find((l) => l.id === "DN-PG-2291-L5");
     const claim = w.claims.find((c) => c.id === "DF-CLM-0612");
-    const stl = w.settlements.find((s) => s.id === "STL-2026-0321");
+    const stl = w.settlements.find((s) => s.id === "STL-2026-0314");
     if (line === undefined || claim === undefined || stl === undefined) throw new Error("seed");
     line.recoveredAmount = 22_800;
     claim.status = "void";
     stl.status = "reversed";
     const pos = envelopePosition(envelope(w, "env-hal-fy26h2"), w);
     expect(pos.claimed).toBe(907_100 - 22_800 - 48_300);
-    expect(pos.settled).toBe(710_300 - 48_300 - 54_400);
+    expect(pos.settled).toBe(289_400 - 90_000);
   });
   it("previews Ramadan Hydration: Halden FY27 H1 goes from 1,720,000 (72%) to 2,330,000 of 2,400,000 (97%)", () => {
     const w = buildSeedWorld();

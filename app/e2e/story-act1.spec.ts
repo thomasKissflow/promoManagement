@@ -2,6 +2,7 @@
 // words (the Settler clears lines for posting; a person approves the posting, D29), and the over-claim drill lands on
 // Palmgate's Summer Chill deduction, its cleared lines and the money trail's postings by round (pre-rebase rounds labelled).
 import { expect, test } from "@playwright/test";
+import { formatAed } from "../src/lib/format";
 import { atDesignInstant, trackErrors } from "./helpers";
 
 test.beforeEach(async ({ page }) => atDesignInstant(page));
@@ -39,5 +40,12 @@ test("Act 1 · Where's the money? Hessa's cockpit, 9 lines cleared for posting o
   await expect(posted).toContainText("Pre-rebase");
   await expect(posted).toContainText("Posted (Simulated ERP)");
   await expect(posted).toContainText("AED 22,800");
+  // story-01: the trail's last stage is what credit notes posted, the postings panel's posted total (734,650), not the
+  // 1.2M that counted the six overnight sets reversed before posting.
+  const figures = page.getByRole("region", { name: "Money trail figures" });
+  await expect(figures).toContainText("Posted");
+  await expect(figures).toContainText(formatAed(734_650, { compact: true }));
+  await expect(figures).toContainText("Credit note posted (Simulated ERP)");
+  await expect(page.getByText(`${formatAed(734_650, { fils: true })} posted`)).toBeVisible();
   expect(errors).toEqual([]);
 });

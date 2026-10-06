@@ -26,7 +26,7 @@ import { ActingAsNote, ActivitySpine, RouteList, SlaChip } from "../shared/Activ
 import { approvalBriefSpec } from "../shared/aiFacts.logic";
 import { APPROVAL_KEYS } from "../shared/approval.logic";
 import { BAND_TONE, Emphasised, ENVELOPE_TONE, PromotionRef, VerdictBlock } from "../shared/ApprovalParts";
-import type { DecisionChoice, DecisionKind } from "../shared/decision.logic";
+import { decisionWrite, type DecisionChoice, type DecisionKind } from "../shared/decision.logic";
 import { DecisionForm } from "../shared/DecisionForm";
 import { LiveAiCard } from "../shared/LiveAiCard";
 import { Loaded } from "../shared/Loaded";
@@ -395,7 +395,7 @@ function FastForwardLevels({ s }: { s: LevelSelection }) {
 
 function useLevelWrite() {
   return useWrite((s, i: { id: string; kind: DecisionKind; note: string; by: string; to: ActivityStageCode | null }) =>
-    i.kind === "send_back" ? s.tradeActivities.sendBack(i.id, { byPersonId: i.by, note: i.note, to: i.to ?? "ACT.REQ" }) : s.tradeActivities.approve(i.id, { byPersonId: i.by, note: i.kind === "approve_with_note" ? i.note : null })
+    decisionWrite(i.kind) === "send_back" ? s.tradeActivities.sendBack(i.id, { byPersonId: i.by, note: i.note, to: i.to ?? "ACT.REQ" }) : s.tradeActivities.approve(i.id, { byPersonId: i.by, note: i.kind === "approve_with_note" ? i.note : null })
   );
 }
 

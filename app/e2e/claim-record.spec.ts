@@ -54,6 +54,10 @@ test("the Executive reads the same deduction from Money trail, view only", async
   await expect(page.getByText("View only")).toBeVisible();
   await expect(page.getByRole("button", { name: /^Link DN-PG-2291/ })).toHaveCount(0);
   await expect(page.getByRole("button", { name: /^Record the match/ })).toHaveCount(0);
+  // story-06: the M1/M2 sentence addresses the person who can link; a view-only reader is told who links it.
+  const link = page.getByRole("region", { name: "Link to the activity" });
+  await expect(link).toContainText("The Claims Analyst links it (M1 in the one-account demo, D30).");
+  await expect(link).not.toContainText("because you are also the current assignee");
 });
 
 test("an encoded record id round-trips through the hash route to the record screen", async ({ page }) => {
@@ -69,5 +73,12 @@ for (const width of [1280, 390]) {
     await page.goto("/?as=claims#/claims/inbox/DN-PG-2291");
     await expect(page.getByText("AED 36,000 held for 3 stores")).toBeVisible();
     expect(await expectFits(page)).toEqual({ overflowing: [], mainOverflows: false });
+    // story-03: the header's action takes its own row on a narrow screen; it never covers the heading.
+    const heading = await page.getByRole("heading", { level: 2, name: /DN-PG-2291 · Palmgate Hypermarkets/ }).boundingBox();
+    const action = await page.locator("header").filter({ has: page.getByRole("heading", { level: 2 }) }).getByRole("button", { name: /^Draft dispute/ }).boundingBox();
+    if (heading === null || action === null) throw new Error("heading or action not laid out");
+    const overlaps = heading.x < action.x + action.width && action.x < heading.x + heading.width && heading.y < action.y + action.height && action.y < heading.y + heading.height;
+    expect(overlaps).toBe(false);
+    expect(heading.height).toBeLessThan(60);
   });
 }

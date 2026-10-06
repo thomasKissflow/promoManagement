@@ -36,10 +36,12 @@ import { createServer as createNetServer } from "node:net";
 import path from "node:path";
 import { createServer } from "vite";
 import type { Promotion, PromotionLine, World } from "../src/domain/types";
+import { formatAed } from "../src/lib/format";
 import { legacyPairFor } from "../src/services/legacyStage";
 import { buildS2World, buildSeedWorld } from "../src/seed/world";
+import { approvalDecisionsOfRecord } from "../src/domain/engines";
 import { integrityErrors } from "../src/seed/integrity";
-import type { FakeKissflow } from "../src/services/kissflow/fakeTransport";
+import type { FakeKissflow, FakeOptions } from "../src/services/kissflow/fakeTransport";
 import { createFakeKissflow } from "../src/services/kissflow/fakeTransport";
 import { FLOWS } from "../src/services/kissflow/flows";
 import { hydrate, noSeriesCache } from "../src/services/kissflow/hydrate";
@@ -332,18 +334,26 @@ async function seedS3(t: KfTransport): Promise<number> {
   }
 
   // 6. Controller note 1: one moving activity-log row at each stageEnteredAt (the reader has no stage-entered field), so
-  //    live reads the stage ages Rehearsal holds. Matched by item, action and time; new rows take the next live ids.
+  //    live reads the stage ages Rehearsal holds. Close fix (regress-02, live-01, D114): one row per seeded level and
+  //    principal decision too, so a resubmit keeps it on record and live reads its instant (the reader prefers the row
+  //    to the Date stamp). Matched by item, action and time. New rows take ids above every PG Activity Log row, the
+  //    [TEST] / [RETIRED] rows the read leaves out included (live-03: a kf:contract run's rows sit above the last
+  //    non-test id).
   const key = (a: World["activity"][number]) => `${a.recordRef.id}|${a.action}|${Date.parse(a.at)}`;
-  const have = new Set(before.activity.map(key));
-  const entries = seed.activity.filter((a) => a.action === "activity.stage_entered" && want(a.recordRef.id) && !have.has(key(a)));
-  say(`S3 stage-entry rows: ${entries.length} to write`);
-  if (APPLY && entries.length > 0) {
-    let n = Math.max(0, ...before.activity.map((a) => Number(/^ACT-(\d+)$/.exec(a.id)?.[1] ?? 0)));
-    const rows = entries.map((a) => ({ ...structuredClone(a), id: `ACT-${String(++n).padStart(4, "0")}` }));
-    const after: World = { ...before, activity: [...before.activity, ...rows] };
-    writes += await step(t, ids, "stage-entry rows", before, after, ["activity"]);
-    before = after;
-  } else for (const a of entries) say(`  would log ${a.recordRef.id} ${a.at}: "${a.summary}"`);
+  let have = new Set(before.activity.map(key));
+  let floor = Math.max(h.activityIdFloor ?? 0, ...before.activity.map((a) => Number(/^ACT-(\d+)$/.exec(a.id)?.[1] ?? 0)));
+  const DECISION = /^activity\.(l[1-4]_approved|principal_approved|principal_disputed)$/;
+  for (const [what, pick] of [["stage-entry rows", (a: World["activity"][number]) => a.action === "activity.stage_entered"], ["decision rows", (a: World["activity"][number]) => DECISION.test(a.action)]] as const) {
+    const entries = seed.activity.filter((a) => pick(a) && want(a.recordRef.id) && !have.has(key(a)));
+    say(`S3 ${what}: ${entries.length} to write`);
+    if (APPLY && entries.length > 0) {
+      const rows = entries.map((a) => ({ ...structuredClone(a), id: `ACT-${String(++floor).padStart(4, "0")}` }));
+      const after: World = { ...before, activity: [...before.activity, ...rows] };
+      writes += await step(t, ids, what, before, after, ["activity"]);
+      before = after;
+      have = new Set(before.activity.map(key));
+    } else for (const a of entries) say(`  would log ${a.recordRef.id} ${a.at}: "${a.summary}"`);
+  }
   return writes;
 }
 
@@ -364,21 +374,26 @@ function s3DeductionGap(live: World, c: World["claims"][number], seedClaim: Worl
  * settlements and disputes) on the published graphs, the open legacy claims already rejected "[RETIRED] rebase phase 3"
  * (retire-claims runs on the legacy claim graph, before the PG Deduction graph replaces it).
  */
-function fakeLiveS2(): FakeKissflow {
-  const fake = createFakeKissflow({ d22Applied: true });
+function fakeLiveS2(failWhen?: FakeOptions["failWhen"]): FakeKissflow {
+  const fake = createFakeKissflow({ d22Applied: true, ...(failWhen !== undefined ? { failWhen } : {}) });
   const s2 = buildS2World();
-  // The live Settler runs were seeded before D55 re-worded them: they still say "Settled …" with a reverse-settlement undo.
-  for (const r of s2.agentRuns.filter((x) => x.agent === "straight_through_settler" && x.undo?.kind === "reopen_line")) {
+  // The live Settler runs were seeded before D55 re-worded them (1f5eb9f): all ten, the overnight runs and the four whose
+  // rounds posted before the rebase, still say "Settled …" with a reverse-settlement undo (live-02).
+  for (const r of s2.agentRuns.filter((x) => x.agent === "straight_through_settler")) {
     const st = s2.settlements.find((x) => x.claimId === r.inputs.claimId && x.approvedBy.kind === "agent");
     if (st === undefined) continue;
     Object.assign(r, {
       actions: [`Settled ${st.allocations.length} lines`, `Drafted credit note ${st.creditNoteId}`, "Queued the ERP posting"],
       recordsTouched: [...st.allocations.map((a) => ({ kind: "claimLine", id: a.lineId })), { kind: "settlement", id: st.id }, { kind: "creditNote", id: st.creditNoteId }],
       undo: { kind: "reverse_settlement", target: { kind: "settlement", id: st.id } },
-      note: `Settled AED ${st.amount.toLocaleString("en-US")} straight through`
+      note: `Settled ${formatAed(st.amount)} straight through`
     });
   }
   fake.seedWorld(s2);
+  // Earlier kf:contract runs left [TEST] PG Activity Log rows above the last non-test id (live-03): the rows seed-s3 adds
+  // must take ids above them, which the read (without [TEST] rows) does not show.
+  const top = Math.max(...s2.activity.map((a) => Number(/^ACT-(\d+)$/.exec(a.id)?.[1] ?? 0)));
+  fake.seedRows({ [FLOWS.activityLog.id]: Array.from({ length: 15 }, (_, i) => ({ _id: `test-log-${i + 1}`, Log_Title: `ACT-${String(top + 1 + i).padStart(4, "0")} · Logged a notice: [TEST] Contract notice ${i + 1}` })) });
   const snap = fake.snapshot();
   for (const it of snap.items) if (it.flow === "claim" && it.status === "InProgress") Object.assign(it, { status: "Rejected", notes: [{ Note: NOTE3, Type: "reject" }] });
   fake.restore(snap);
@@ -444,6 +459,16 @@ async function main(): Promise<number> {
         const ageDrift = seedWorld.promotions.filter((p) => p.tradeActivity !== undefined).filter((p) => h.world.promotions.find((x) => x.id === p.id)?.tradeActivity?.stageEnteredAt !== p.tradeActivity?.stageEnteredAt && p.tradeActivity?.stageEnteredAt !== null).map((p) => p.id);
         say(`stageEnteredAt read back = Rehearsal on every activity that has one: ${ageDrift.length === 0 ? "yes" : `no (${ageDrift.join(", ")})`}`);
         if (ageDrift.length > 0) throw new Error(`stageEnteredAt reads differently live: ${ageDrift.join(", ")}`);
+        // Close fix (regress-02, live-01): the decisions of record read back at Rehearsal's instants (their rows).
+        const dec = (p: Promotion, w: World) => JSON.stringify(approvalDecisionsOfRecord(p, w).map((d) => [d.step, d.level, d.outcome, d.by?.kind === "human" ? d.by.personId : null, Date.parse(d.at)]));
+        const decDrift = seedWorld.promotions.filter((p) => p.tradeActivity !== undefined).filter((p) => { const q = h.world.promotions.find((x) => x.id === p.id); return q === undefined || dec(p, seedWorld) !== dec(q, h.world); }).map((p) => p.id);
+        say(`decisions of record read back = Rehearsal (instants): ${decDrift.length === 0 ? "yes" : `no (${decDrift.join(", ")})`}`);
+        if (decDrift.length > 0) throw new Error(`decisions of record read differently live: ${decDrift.join(", ")}`);
+        // live-03: no ACT id is used twice over every PG Activity Log row, the [TEST] rows included.
+        const titles = fake.rows("activityLog").map((r) => /ACT-\d+/.exec(String(r.Log_Title ?? ""))?.[0]).filter((x): x is string => x !== undefined);
+        const dup = titles.filter((x, i) => titles.indexOf(x) !== i);
+        say(`PG Activity Log ids unique, [TEST] rows included: ${dup.length === 0 ? `yes (${titles.length} rows)` : `no (${dup.slice(0, 5).join(", ")})`}`);
+        if (dup.length > 0) throw new Error(`activity ids used twice: ${dup.slice(0, 5).join(", ")}`);
         say(`read back: ${reworded} Settler runs read as line clearance (D55); ${h.world.claims.filter((c) => c.deduction).length} deductions, ${h.world.settlements.filter((s) => s.postingSet).length} posting sets, ${h.world.disputes.filter((d) => d.route).length} routed disputes; DN-PG-2291 at ${sc?.deduction?.stageCode} (${sc?.deduction?.matchedAmount} matched, ${sc?.deduction?.duplicateAmount} duplicate); PRM-2026-0145 at ${fin?.stageCode} (Deduction ${fin?.deduction.deductionId}, Cofunding_Initial ${fin?.cofundingInitial}); integrity ${integrity.length}${integrity.length ? `: ${integrity.slice(0, 3).join("; ")}` : ""}; warnings ${h.warnings.length}`);
         if (second > 0 || wrote > 0) throw new Error("the second run wrote to Kissflow: seed-s3 is not idempotent");
         if (integrity.length > 0) throw new Error("the read-back world breaks integrity");
@@ -467,6 +492,21 @@ async function main(): Promise<number> {
         if (sq?.deduction?.stageCode !== "DED.DONE" || sqLines.some((x) => x !== "matched")) throw new Error("the re-run did not walk the stuck deduction on to its stage");
         if (count(stuck) !== stuckCount) throw new Error("the re-run created the stuck deduction again");
         if (third > 0 || wrote3 > 0) throw new Error("the run after the resume wrote to Kissflow");
+        // live-04: the answer to a deduction's create is lost (a 502 that did not commit, the Cloudflare-fronted tenant).
+        // The writer must not adopt the retired legacy claim with the same Claim_Reference: the run fails on the 502
+        // itself, and a re-run creates the deduction.
+        say("lost-create rehearsal: the third PG Claim create answers 502 and does not commit:");
+        let creates = 0;
+        const lost = fakeLiveS2((c) => (c.method === "POST" && c.path.split("?")[0]?.split("/").filter(Boolean).length === 4 && c.path.includes(`/${FLOWS.claim.id}`) && ++creates === 3 ? { status: 502, message: "Bad gateway (simulated)" } : undefined));
+        let failed = "";
+        try { await seedS3(lost); } catch (e) { failed = e instanceof Error ? e.message : String(e); }
+        say(`  first run: ${failed === "" ? "no failure" : `failed: ${failed.slice(0, 160)}`}`);
+        if (failed === "" || /read back different values|created at Intake/.test(failed)) throw new Error("the lost create was not refused cleanly (the writer adopted another item)");
+        const healed = await seedS3(lost);
+        const hl = await hydrate(lost, { offsetMs: 0, cache: noSeriesCache });
+        const lostIntegrity = integrityErrors(hl.world);
+        say(`  re-run: ${healed} write step(s); ${hl.world.claims.filter((c) => c.deduction).length} deductions; integrity ${lostIntegrity.length}`);
+        if (hl.world.claims.filter((c) => c.deduction).length !== 12 || lostIntegrity.length > 0) throw new Error("the re-run after a lost create did not heal");
         return 0;
       } catch (e) {
         console.error(`FAILED: ${e instanceof Error ? e.message : String(e)}`);

@@ -1,13 +1,13 @@
 // The decision at an approval step: pick approve, approve with note, send back (or reject at the authority step), write
 // the note where one is needed, confirm. The parent runs the services write; this form only collects the decision.
 import { useId, useState, type ReactNode } from "react";
-import { Check, CornerUpLeft, NotebookPen, X } from "lucide-react";
+import { Check, CornerUpLeft, NotebookPen } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Button } from "@/ui/Button";
 import { decisionReady, type DecisionChoice, type DecisionKind } from "./decision.logic";
 import { SavedNote } from "./SavedNote";
 
-const ICON: Record<DecisionKind, ReactNode> = { approve: <Check aria-hidden />, approve_with_note: <NotebookPen aria-hidden />, send_back: <CornerUpLeft aria-hidden />, reject: <X aria-hidden /> };
+const ICON: Record<DecisionKind, ReactNode> = { approve: <Check aria-hidden />, approve_with_note: <NotebookPen aria-hidden />, send_back: <CornerUpLeft aria-hidden /> };
 
 export function DecisionForm({
   choices,

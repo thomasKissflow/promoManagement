@@ -35,7 +35,7 @@ export interface AgentRunReport {
   error: string | null;
 }
 
-/** "Run all": the order a real event chain takes (read, settle, re-check, report, plan, guard, chase, shepherd). */
+/** "Run all": the order a real event chain takes (read, clear for posting, re-check, report, plan, guard, chase, shepherd; D55). */
 export const RUN_ORDER: readonly AgentKey[] = ["claim_intake", "straight_through_settler", "exception_worker", "principal_reporter", "next_cycle_planner", "budget_guardian", "evidence_chaser", "deadline_shepherd"];
 
 const STATIC_KEYS = ["sellOut", "erpInvoices", "mechanics", "stores", "people", "retailPartners", "brands", "skus", "categories", "principals"] as const;

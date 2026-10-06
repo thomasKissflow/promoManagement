@@ -10,7 +10,7 @@
 // export-seed.mjs computed them for the seed. They are marked `derived`: when a process step does not let one be
 // written, it is left for the step that does (seeding's accepted step-scope drops), never refused.
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { activityGroup, authorityForPromotion, claimPackFigures, envelopePosition, executionStatus, hasApproval, matchClaimLine, pendingStep, planStanding, thresholdsFromPolicy, upliftReview } from "@/domain/engines";
+import { activityGroup, authorityForPromotion, claimPackFigures, envelopePosition, executionStatus, hasApproval, matchClaimLine, pendingStep, planStanding, settlesMoney, thresholdsFromPolicy, upliftReview } from "@/domain/engines";
 import type { CollectionKey, World } from "@/domain/types";
 import { shiftWorld } from "@/seed/shift";
 import { stepByCode } from "./blueprint";
@@ -268,7 +268,7 @@ const recordFields = (getRef: (r: Rec, c: View) => Rec) => ({
 
 // ── derived statuses (mapping.mjs) ───────────────────────────────────────────────────────────────────────────────
 export function claimLineStatus(l: Rec, c: View): string {
-  const settled = sum(c.all("settlements").filter((s: Rec) => s.status !== "reversed").flatMap((s: Rec) => s.allocations).filter((a: Rec) => a.lineId === l.id).map((a: Rec) => a.amount));
+  const settled = sum(c.all("settlements").filter((s: Rec) => settlesMoney(s)).flatMap((s: Rec) => s.allocations).filter((a: Rec) => a.lineId === l.id).map((a: Rec) => a.amount));
   const decided = l.acceptedAmount + l.disputedAmount + l.recoveredAmount + l.writtenOffAmount;
   const m = c.all("matchResults").find((x: Rec) => x.claimLineId === l.id);
   if (l.disputedAmount > 0) return "Disputed";
@@ -309,7 +309,7 @@ function promoLineSums(pid: string, c: View): { claimed?: number; settled?: numb
   const ids = new Set(lines.map((l: Rec) => l.id));
   return {
     claimed: sum(lines.map((l: Rec) => l.claimedAmount)),
-    settled: sum(c.all("settlements").filter((s: Rec) => s.status !== "reversed").flatMap((s: Rec) => s.allocations).filter((a: Rec) => ids.has(a.lineId)).map((a: Rec) => a.amount)),
+    settled: sum(c.all("settlements").filter((s: Rec) => settlesMoney(s)).flatMap((s: Rec) => s.allocations).filter((a: Rec) => ids.has(a.lineId)).map((a: Rec) => a.amount)),
     recovered: sum(lines.map((l: Rec) => l.recoveredAmount)),
     writtenOff: sum(lines.map((l: Rec) => l.writtenOffAmount))
   };
@@ -737,7 +737,7 @@ const MAP: Partial<Record<CollectionKey | "requestedEnvelopes" | "claimDocuments
       // A deduction's Duplicate_Amount is its own (written at matching, before the Close condition reads it).
       Duplicate_Amount: derived(aed((r, c) => (r.deduction ? r.deduction.duplicateAmount : sum(c.all("claimLines").filter((l: Rec) => l.claimId === r.id && c.d.match(l.id)?.duplicateOfLineId).map((l: Rec) => l.claimedAmount))))),
       Write_off_Amount: derived(aed((r, c) => claimSums(r.id, c).writtenOff)),
-      Settled_Amount: derived(aed((r, c) => sum(c.all("settlements").filter((s: Rec) => s.claimId === r.id && s.status !== "reversed").map((s: Rec) => s.amount)))),
+      Settled_Amount: derived(aed((r, c) => sum(c.all("settlements").filter((s: Rec) => s.claimId === r.id && settlesMoney(s)).map((s: Rec) => s.amount)))),
       Recovered_Amount: derived(aed((r, c) => claimSums(r.id, c).recovered)), Written_Off_Amount: derived(aed((r, c) => claimSums(r.id, c).writtenOff)),
       Settlement_Completed_On: derived(date((r, c) => (r.status === "closed" ? c.all("settlements").filter((s: Rec) => s.claimId === r.id).map((s: Rec) => s.approvedAt).sort().at(-1) : undefined))),
       // PG Deduction (rebase T3.1 fields, PHASE3-FLOWS.md): Statement (at Intake), Matching, Close. The document links to the

@@ -785,9 +785,29 @@ describe(`${f.name} services: the trade activity on the Phase 2 graph (rebase T2
       ["principal", null, "approved", "ps-daniel", t(3)]
     ]);
     // Tariq's level-4 decision reached him when level 3 approved: one day; the plan was approved by the principal.
-    expect(authorityDecisionsBy(p, "ps-tariq").map((x) => [x.decision.level, x.since, x.decision.at])).toEqual([[4, t(1.5), t(2.5)]]);
-    expect(authorityDecisionsBy(p, "ps-farah").map((x) => [x.decision.level, x.since])).toEqual([[1, t(0)]]);
-    expect(finalApprovalAt(p)).toBe(t(3));
+    expect(authorityDecisionsBy(p, "ps-tariq", w).map((x) => [x.decision.level, x.since, x.decision.at])).toEqual([[4, t(1.5), t(2.5)]]);
+    expect(authorityDecisionsBy(p, "ps-farah", w).map((x) => [x.decision.level, x.since])).toEqual([[1, t(0)]]);
+    expect(finalApprovalAt(p, w)).toBe(t(3));
+  });
+
+  it("keeps a decision of record through a resubmit, after a fresh read: 0172's level 4 and the principal's dispute stay on record (regress-02, D114)", async () => {
+    const decided = (w: ReturnType<TestServices["debugWorld"]>) => w.promotions.flatMap((p) => authorityDecisionsBy(p, "ps-tariq", w)).map((x) => [x.decision.level, x.decision.at]).sort();
+    let svc = make();
+    const before = decided(svc.debugWorld());
+    expect(before).toHaveLength(7);
+    await svc.tradeActivities.submit("PRM-2026-0172", by("ps-rania"));
+    svc = await f.reopen(svc, DEMO_DESIGN_NOW);
+    const w = svc.debugWorld();
+    expect(decided(w)).toEqual(before);
+    const p = w.promotions.find((x) => x.id === "PRM-2026-0172");
+    if (p === undefined) throw new Error("PRM-2026-0172");
+    expect(p.tradeActivity?.levels.every((l) => l.approvedAt === null)).toBe(true);
+    const who = (d: DecisionOfRecord) => (d.by?.kind === "human" ? d.by.personId : null);
+    expect(decisionsOfRecord(p, w).map((d) => [d.step, d.level, d.outcome, who(d), d.at])).toEqual([
+      ["level", 2, "approved", "ps-khalid", "2026-09-21T14:00:00+04:00"],
+      ["level", 4, "approved", "ps-tariq", "2026-09-22T16:00:00+04:00"],
+      ["principal", null, "disputed", "ps-claire", "2026-09-23T12:00:00+04:00"]
+    ]);
   });
 
   it("takes a stated line type and a line tax class override, and refuses a class the entity's country does not have (design §2.3)", async () => {
@@ -867,9 +887,45 @@ describe(`${f.name} services: the trade activity on the Phase 2 graph (rebase T2
     intact(svc);
   });
 
+  it("takes the terms only at the steps Kissflow takes them (regress-01, D115): sent at Approved, accepted at Customer acceptance by its holder, never for a notify-only customer", async () => {
+    const svc = make();
+    const rania = { kind: "human" as const, personId: "ps-rania" };
+    // Confirm before send: 0161 (Palmgate, portal) with draft terms is not moved on to Customer acceptance.
+    await refusedWith(svc.tradeActivities.confirm("PRM-2026-0161", by("ps-rania")), "invalid_state");
+    expect((await svc.tradeActivities.get("PRM-2026-0161"))?.tradeActivity.stageCode).toBe("ACT.APPROVED");
+    // Sent terms are not accepted at Approved: the customer accepts once the agreement is issued.
+    await svc.execution.sendTerms("TT-2026-0161", rania);
+    await refusedWith(svc.execution.acceptTerms("TT-2026-0161", { byPersonId: "ps-faisal", slotsCommitted: "Gondola ends" }), "invalid_state");
+    expect((await svc.tradeActivities.confirm("PRM-2026-0161", by("ps-rania"))).tradeActivity.stageCode).toBe("ACT.ACCEPT");
+    // At Customer acceptance only its holder (the customer account) accepts.
+    await refusedWith(svc.execution.acceptTerms("TT-2026-0161", { byPersonId: "ps-rania", slotsCommitted: "Gondola ends" }), "invalid_state");
+    expect(await svc.execution.acceptTerms("TT-2026-0161", { byPersonId: "ps-faisal", slotsCommitted: "Gondola ends" })).toMatchObject({ status: "accepted" });
+    // On hold: TT-2026-0158 (Dunefresh, sent) waits at On hold; it is not accepted there.
+    await refusedWith(svc.execution.acceptTerms("TT-2026-0158", { byPersonId: svc.debugWorld().retailPartners.find((r) => r.id === "rp-dunefresh")?.contactId ?? "", slotsCommitted: "Aisle 4" }), "invalid_state");
+    // Notify-only: 0161 made a Souqline-style notify-only activity records no acceptance, and its terms are sent at Approved only.
+    const notify = f.makeWith((w) => {
+      const p = w.promotions.find((x) => x.id === "PRM-2026-0161");
+      if (p?.tradeActivity !== undefined) p.tradeActivity.customerEngagement = "notify_only";
+    });
+    await notify.execution.sendTerms("TT-2026-0161", rania);
+    await expect(notify.execution.acceptTerms("TT-2026-0161", { byPersonId: "ps-faisal", slotsCommitted: "Gondola ends" })).rejects.toMatchObject({ message: expect.stringContaining("notify-only customer") });
+    const moved = await notify.tradeActivities.confirm("PRM-2026-0161", by("ps-rania"));
+    expect(moved.tradeActivity.stageCode).not.toBe("ACT.ACCEPT");
+    await refusedWith(notify.execution.acceptTerms("TT-2026-0161", { byPersonId: "ps-faisal", slotsCommitted: "Gondola ends" }), "invalid_state");
+    // A draft left behind Approved can no longer be sent (Kissflow refuses Terms_Published_On there).
+    const late = make();
+    await late.execution.sendTerms("TT-2026-0161", rania);
+    await late.tradeActivities.confirm("PRM-2026-0161", by("ps-rania"));
+    await refusedWith(late.execution.sendTerms("TT-2026-0161", rania), "invalid_state");
+    intact(svc);
+  });
+
   it("issues the agreement, then runs the optional acceptance and readiness, the customer's hold and resume, into execution", async () => {
     const svc = make();
     await svc.tradeActivities.hold("PRM-2026-0161", { byPersonId: "ps-rania", reason: "Store refit in the first week" });
+    // regress-01 (D115): its terms are still a draft, and Kissflow takes them at Approved only: they are sent first.
+    await refusedWith(svc.tradeActivities.confirm("PRM-2026-0161", by("ps-rania")), "invalid_state");
+    await svc.execution.sendTerms("TT-2026-0161", { kind: "human", personId: "ps-rania" });
     const confirmed = await svc.tradeActivities.confirm("PRM-2026-0161", by("ps-rania"));
     expect([confirmed.tradeActivity.stageCode, confirmed.tradeActivity.agreementIssued, confirmed.tradeActivity.activityStatus]).toEqual(["ACT.ACCEPT", true, "on_hold_by_customer"]);
     const contact = svc.debugWorld().people.find((x) => x.role === "retail" && x.orgId === confirmed.partnerId)?.id ?? "";

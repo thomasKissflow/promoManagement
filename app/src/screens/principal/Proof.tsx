@@ -9,7 +9,7 @@ import { Check, ClipboardCheck, Gavel } from "lucide-react";
 import { ROLE_PERSON, scopeFor } from "@/app/identity";
 import { recordPath } from "@/app/roles";
 import { useSession } from "@/app/session";
-import type { DisputeRouteReason } from "@/domain/types";
+import type { DisputeRouteReason, Evidence } from "@/domain/types";
 import { cn } from "@/lib/cn";
 import { formatAed, relativeTime } from "@/lib/format";
 import { useNow } from "@/services/clock-context";
@@ -213,7 +213,7 @@ function Detail({ v, decided, onDecided, stageName }: { v: ProofView; decided: {
           {s.photos.length === 0 ? (
             <p className="text-sm text-muted">No verified photo on this activity: its proof is by sell-out, invoices or documents.</p>
           ) : (
-            <PhotoMosaic items={s.photos.map((x) => ({ evidence: x.evidence, storeName: x.storeName, promotionName: p.name }))} />
+            <ProofPhotos photos={s.photos} promotionName={p.name} />
           )}
         </Panel>
       </div>
@@ -241,6 +241,27 @@ function Detail({ v, decided, onDecided, stageName }: { v: ProofView; decided: {
 }
 
 /** Proof acceptance (Act 4): the posted activities waiting on this principal, and the one open at /principal/proof/:id. */
+/** The verified photos: the first nine, then all of them on request (the count is always said; story-05). */
+function ProofPhotos({ photos, promotionName }: { photos: Array<{ evidence: Evidence; storeName: string }>; promotionName: string }) {
+  const [all, setAll] = useState(false);
+  const shown = all ? photos : photos.slice(0, PHOTOS_SHOWN);
+  return (
+    <div className="space-y-2">
+      <p className="text-xs text-muted">
+        {photos.length} verified photo{photos.length === 1 ? "" : "s"}
+        {shown.length < photos.length ? `; showing ${shown.length}` : ""}
+      </p>
+      <PhotoMosaic items={shown.map((x) => ({ evidence: x.evidence, storeName: x.storeName, promotionName }))} />
+      {photos.length > PHOTOS_SHOWN && (
+        <button type="button" onClick={() => setAll((x) => !x)} className="text-sm text-primary hover:underline">
+          {all ? `Show the first ${PHOTOS_SHOWN} only` : `Show all ${photos.length} verified photos`}
+        </button>
+      )}
+    </div>
+  );
+}
+const PHOTOS_SHOWN = 9;
+
 export default function Proof({ id }: { id?: string }) {
   const dataSource = useDataSourceLabel();
   const { role } = useSession();

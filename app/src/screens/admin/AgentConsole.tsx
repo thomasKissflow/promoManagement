@@ -370,7 +370,7 @@ function RunAll() {
         Run all agents
       </Button>
       {m.data === undefined ? (
-        <p className="min-w-0 flex-1 text-sm text-muted">In the order a day&apos;s events take them: read, settle, re-check, report, plan, guard the envelopes, chase evidence, shepherd deadlines. A switched-off agent is skipped.</p>
+        <p className="min-w-0 flex-1 text-sm text-muted">In the order a day&apos;s events take them: read, clear for posting, re-check, report, plan, guard the envelopes, chase evidence, shepherd deadlines. A switched-off agent is skipped.</p>
       ) : (
         <p role="status" className="min-w-0 flex-1 text-sm tabular-nums">
           {m.data.reduce((a, r) => a + r.logged.length, 0)} new runs from {m.data.filter((r) => r.status === "ran").length} agents

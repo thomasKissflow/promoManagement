@@ -28,7 +28,7 @@ import { ServiceError } from "../contracts";
 import { buttonShown, fieldType, gotoFrom, listItems, listName, NEVER_WRITTEN, permAt, phaseOf, phases, stepDef, stepRuns, type StepDef } from "./blueprint";
 import { FLOW_KEYS, FLOWS, type FlowKey } from "./flows";
 import { designView, disputeStatusName, forwardRecord, isKfUsers, MERGED_INTO, PROCESS_COLLECTION, processTarget, type FwdRow, type KfUsers, type KfValue, type StepTarget, type View } from "./forward";
-import { businessIdOf, type KfIdMap } from "./inverse";
+import { businessIdOf, isDeductionRow, type KfIdMap } from "./inverse";
 import { KfCallError, kfError, rowsOf, type KfRow, type KfTransport } from "./transport";
 import { bool, num, refId, text } from "./values";
 
@@ -525,10 +525,16 @@ export async function persistChange(deps: WriterDeps, before: World, after: Worl
     return { out, sent };
   };
 
-  async function findByKey(flow: FlowKey, key: string): Promise<KfRow | undefined> {
+  async function findByKey(flow: FlowKey, key: string, created?: RowChange): Promise<KfRow | undefined> {
     const rows = await transport.listAll(FLOWS[flow], { pageSize: 200 });
+    // After a create whose answer was lost, only the item that create may have made counts (live-04, D118): never an item
+    // the writer already knew (the retired legacy claim beside a new deduction carries the same Claim_Reference), never
+    // a row marked retired, and for a PG Claim only a row of the same kind (a deduction is created as a deduction).
+    const mayBe = (r: KfRow) =>
+      created === undefined ||
+      (!ids.byItemId.has(r._id) && !(text(r[FLOWS[flow].businessKey]) ?? "").startsWith("[RETIRED") && (flow !== "claim" || isDeductionRow(r) === (created.after?.fields.Intake_Channel !== undefined || created.after?.fields.Statement_Reference !== undefined)));
     // The newest row with the key: an older one may be a left-out row with the same title (a kf:contract [TEST] card).
-    const hit = rows.filter((r) => businessIdOf(flow, r) === key).sort((a, b) => String(b._created_at ?? "").localeCompare(String(a._created_at ?? "")))[0];
+    const hit = rows.filter((r) => businessIdOf(flow, r) === key && mayBe(r)).sort((a, b) => String(b._created_at ?? "").localeCompare(String(a._created_at ?? "")))[0];
     const aiid = hit === undefined ? null : text(hit._activity_instance_id);
     if (hit !== undefined && aiid !== null) ids.activityInstance.set(hit._id, aiid);
     return hit;
@@ -541,11 +547,11 @@ export async function persistChange(deps: WriterDeps, before: World, after: Worl
     } catch (e) {
       const k = e instanceof KfCallError ? e : kfError(null, e);
       if (k.status !== null && k.status < 500) throw e;
-      const hit = await findByKey(ch.flow, ch.key).catch(() => undefined);
+      const hit = await findByKey(ch.flow, ch.key, ch).catch(() => undefined);
       if (hit !== undefined) return hit._id;
       throw e;
     }
-    const hit = await findByKey(ch.flow, ch.key);
+    const hit = await findByKey(ch.flow, ch.key, ch);
     if (hit !== undefined) return hit._id;
     throw new ServiceError("invalid_state", `Kissflow answered the create of ${ch.label} without an id, and no such item is in Kissflow.${progress.tail()}`);
   }

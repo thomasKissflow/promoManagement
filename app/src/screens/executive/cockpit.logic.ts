@@ -13,7 +13,7 @@ import { mechanicReturns, type MechanicReturnRow } from "../shared/returns.logic
 
 export const COCKPIT_KEYS = [
   "promotions", "promotionLines", "mechanics", "evidence", "sellOut", "erpInvoices", "claims", "claimLines", "policies", "settlements", "disputes", "scorecards",
-  "skus", "categories", "supportEnvelopes", "principals", "retailPartners", "agentRuns"
+  "skus", "categories", "supportEnvelopes", "principals", "retailPartners", "agentRuns", "activity"
 ] as const;
 export type CockpitSlice = Pick<World, (typeof COCKPIT_KEYS)[number]>;
 
@@ -60,7 +60,7 @@ export function lastMonths(asOf: string, n: number): string[] {
   return out;
 }
 
-function instruments(w: CockpitWorld, realAsOf: string, queueValue: number): InstrumentView[] {
+function instruments(w: CockpitWorld & Pick<World, "activity">, realAsOf: string, queueValue: number): InstrumentView[] {
   // T3.2-09: the claim cycle reads the line decisions of record (Decided_At), as the Desk does; a live clearing counts at once.
   const cycle = claimCycleFromDecisions(w);
   const coverage = evidenceCoverage(w);

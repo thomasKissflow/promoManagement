@@ -6,7 +6,7 @@ import { DEMO_DESIGN_NOW } from "@/seed/constants";
 import { buildSeedWorld } from "@/seed/world";
 import { createDemoServices, type DemoServices } from "@/services/demo";
 import { approvalFacts, briefForecast, envelopeShortName, meanDays, routeView, waitingSince, type ApprovalFacts } from "./approval.logic";
-import { decisionChoices, decisionReady, noteRequired } from "./decision.logic";
+import { decisionChoices, decisionReady, decisionWrite, noteRequired } from "./decision.logic";
 
 const NOW = DEMO_DESIGN_NOW;
 const RH = "PRM-2027-0007";
@@ -97,16 +97,20 @@ describe("approvalFacts on the seed", () => {
 });
 
 describe("decision choices", () => {
-  it("offers approve, approve with note and send back at the funds step; the authority step adds reject", () => {
-    const funds = decisionChoices({ step: "funds", amount: 610_000, ownerName: "Rania Aziz", nextApprover: "Tariq Al Mansoori, General Manager" });
+  it("offers approve, approve with note and send back at funds review (no reject on the spine, D101)", () => {
+    const funds = decisionChoices({ amount: 610_000, ownerName: "Rania Aziz", nextApprover: "Tariq Al Mansoori, General Manager" });
     expect(funds.map((c) => c.button)).toEqual(["Approve funds · AED 610,000", "Approve with note · AED 610,000", "Send back to Rania Aziz"]);
     expect(funds[0].effect).toBe("It goes to Tariq Al Mansoori, General Manager next.");
-    const authority = decisionChoices({ step: "authority", amount: 610_000, ownerName: "Rania Aziz", nextApprover: null });
-    expect(authority.map((c) => c.kind)).toEqual(["approve", "approve_with_note", "send_back", "reject"]);
-    expect(authority[0]).toMatchObject({ button: "Approve · AED 610,000", effect: "The plan is approved and locked, and moves to publish." });
+    const last = decisionChoices({ amount: 610_000, ownerName: "Rania Aziz", nextApprover: null });
+    expect(last.map((c) => c.kind)).toEqual(["approve", "approve_with_note", "send_back"]);
+    expect(last[0]).toMatchObject({ button: "Approve funds · AED 610,000", effect: "It is approved next and the agreement is issued." });
+  });
+  it("maps each decision to its write exhaustively; an unknown kind refuses instead of approving (regress-03)", () => {
+    expect([decisionWrite("approve"), decisionWrite("approve_with_note"), decisionWrite("send_back")]).toEqual(["approve", "approve", "send_back"]);
+    expect(() => decisionWrite("reject" as never)).toThrow("Unknown decision reject: nothing was written.");
   });
   it("needs a note for everything but a plain approve", () => {
-    expect([noteRequired("approve"), noteRequired("approve_with_note"), noteRequired("send_back"), noteRequired("reject")]).toEqual([false, true, true, true]);
+    expect([noteRequired("approve"), noteRequired("approve_with_note"), noteRequired("send_back")]).toEqual([false, true, true]);
     expect([decisionReady("approve", ""), decisionReady("approve_with_note", "  "), decisionReady("send_back", "Too deep a discount")]).toEqual([true, false, true]);
   });
 });

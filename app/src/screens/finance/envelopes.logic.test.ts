@@ -12,7 +12,8 @@ describe("envelopesView · Commercial Finance's Envelopes on the seed", () => {
   });
 
   it("computes the totals across approved and requested envelopes", () => {
-    expect([v.stats.cap, v.stats.committed, v.stats.spent, v.stats.available]).toEqual([8_700_000, 4_770_000, 1_220_650, 3_930_000]);
+    // story-01: spent counts what settles money; the six overnight sets reversed before posting (486,000) no longer count (was 1,220,650).
+    expect([v.stats.cap, v.stats.committed, v.stats.spent, v.stats.available]).toEqual([8_700_000, 4_770_000, 734_650, 3_930_000]);
   });
 
   it("finds Halden FY27 H1 with its short name, period and utilisation", () => {

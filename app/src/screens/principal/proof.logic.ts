@@ -149,7 +149,8 @@ export function proofView(w: ProofSlice, principalId: Id, id: Id | undefined, se
       atAcceptance: ta.stageCode === "ACT.P_ACCEPT",
       spine: spineOf(p, w),
       lines,
-      photos: evidence.slice(0, 9).map((e) => ({ evidence: e, storeName: storeName(e.storeId) })),
+      // Every verified photo (story-05): the screen shows the first nine and a "Show all" control, never a silent cap.
+      photos: evidence.map((e) => ({ evidence: e, storeName: storeName(e.storeId) })),
       claimed: Math.round(lines.reduce((a, l) => a + l.claimed, 0) * 100) / 100,
       posted: postedGross(w, p.id),
       documents: principalDocuments(sets),

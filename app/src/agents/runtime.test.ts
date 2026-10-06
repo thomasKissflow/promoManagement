@@ -409,8 +409,19 @@ describe("Deadline Shepherd on the new spine (rebase T2.4): the approval SLA and
     intact(svc);
   });
 
+  it("leaves a portal activity whose terms are still a draft at Approved on its start date, and says why (regress-01, D115)", async () => {
+    const { svc, clock } = make({ at: "2027-04-01T09:00:00+04:00" });
+    const report = await runAgent("deadline_shepherd", svc, clock);
+    expect(svc.debugWorld().promotions.find((x) => x.id === "PRM-2026-0161")?.tradeActivity?.stageCode).toBe("ACT.APPROVED");
+    const run = report.logged.find((x) => x.idempotencyKey === "deadline_shepherd:PRM-2026-0161:start_confirm:refused");
+    expect(run?.actions[0]).toContain("trade terms are still a draft: send them at Approved first");
+    intact(svc);
+  });
+
   it("confirms an approved activity on its start date for the step's holder: Spring Water Multipack goes on to Palmgate's acceptance", async () => {
     const { svc, clock } = make({ at: "2027-04-01T09:00:00+04:00" });
+    // Its terms are sent at Approved first (regress-01, D115): Kissflow takes them at that step only.
+    await svc.execution.sendTerms("TT-2026-0161", { kind: "human", personId: "ps-rania" });
     const report = await runAgent("deadline_shepherd", svc, clock);
     const p = svc.debugWorld().promotions.find((x) => x.id === "PRM-2026-0161");
     expect([p?.tradeActivity?.stageCode, p?.tradeActivity?.activityStatus, p?.tradeActivity?.agreementIssued]).toEqual(["ACT.ACCEPT", "confirmed_in_progress", true]);
@@ -423,6 +434,7 @@ describe("Deadline Shepherd on the new spine (rebase T2.4): the approval SLA and
   it("keeps a customer hold placed at Approved when it confirms on the start date (review finding 4)", async () => {
     const { svc, clock } = make({ at: "2027-04-01T09:00:00+04:00" });
     await svc.tradeActivities.hold("PRM-2026-0161", { byPersonId: "ps-rania", reason: "Palmgate is refitting the aisle" });
+    await svc.execution.sendTerms("TT-2026-0161", { kind: "human", personId: "ps-rania" });
     const report = await runAgent("deadline_shepherd", svc, clock);
     const p = svc.debugWorld().promotions.find((x) => x.id === "PRM-2026-0161");
     // Palmgate is a portal customer, so acceptance comes first; the hold rides along and Execution waits behind On hold.

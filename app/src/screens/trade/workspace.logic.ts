@@ -161,8 +161,8 @@ export interface WorkspaceView {
 }
 
 const sum = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);
-/** Approved, the agreement still to issue or the customer still to accept (or on hold): the terms work of Act 8. */
-const TERMS_STAGES: readonly string[] = ["ACT.APPROVED", "ACT.ACCEPT", "ACT.HOLD"];
+/** Approved, the agreement still to issue: the terms work of Act 8 (terms are generated and sent there only; regress-01, D115). */
+const TERMS_STAGES: readonly string[] = ["ACT.APPROVED"];
 const PROOF_LABEL = { photo: "store photo", sell_out: "sell-out", erp_invoice: "ERP invoice", document: "document" } as const;
 
 function agentDraft(w: WorkspaceSlice): AgentDraft | null {
@@ -297,7 +297,7 @@ export function workspaceView(w: WorkspaceSlice, asOf: string): WorkspaceView {
       const terms = w.tradeTerms.find((t) => t.promotionId === p.id);
       if (terms !== undefined && terms.status !== "draft") return [];
       // Approved when the last approval-phase decision of record was taken (the principal's approval or the last level, D113).
-      const approvedAt = finalApprovalAt(p) ?? p.approvals[p.approvals.length - 1]?.at ?? p.createdAt;
+      const approvedAt = finalApprovalAt(p, w) ?? p.approvals[p.approvals.length - 1]?.at ?? p.createdAt;
       return [{ promotion: p, partnerName: partner(p.partnerId), next: terms === undefined ? "generate" : "send", since: terms?.generatedAt ?? approvedAt }];
     })
     .sort((a, b) => b.since.localeCompare(a.since));

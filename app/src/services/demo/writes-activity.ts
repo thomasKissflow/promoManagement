@@ -314,6 +314,11 @@ function phase2Writes(s: WriteStore): Omit<TradeActivitiesApi, "list" | "get" | 
         ta.activityStatus = status;
         ta.holdReason = status === "on_hold_by_customer" ? reason : null;
         const next = stageAfter(p, "ACT.APPROVED") ?? "ACT.EXEC";
+        // regress-01 (D115): Kissflow takes the terms at Approved only, so a portal activity whose terms are generated is
+        // confirmed on to Customer acceptance once they are sent; confirmed with them still a draft, they could never be
+        // sent, and never accepted. (An activity with no terms is accepted on its own step, tradeActivities.accept.)
+        if (next === "ACT.ACCEPT" && w.tradeTerms.some((t) => t.promotionId === p.id && t.status === "draft"))
+          refuse(`${p.name}'s trade terms are still a draft: send them at Approved first (Kissflow takes them at that step only); the customer accepts them at Customer acceptance.`);
         enterStage(p, next, s.nowIso(), graceDays(w));
         const by: Actor = input.agent === undefined ? human(input.byPersonId) : { kind: "agent", agent: input.agent };
         notify(w, "activity_approved", p, { actorName: actorName(w, by) });

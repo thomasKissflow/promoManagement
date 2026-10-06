@@ -13,8 +13,10 @@ describe("claimPackFigures", () => {
     }
     expect(claimPackFigures(w, "CP-2026-012").byMechanic).toEqual([{ mechanicId: "mech-price-off", amount: 119_700 }, { mechanicId: "mech-display", amount: 104_000 }, { mechanicId: "mech-flyer", amount: 8_000 }]);
   });
-  it("gives the Summer Chill draft a live AED 300,200 (price-off settled so far), fully evidenced", () => {
-    expect(claimPackFigures(w, "CP-2026-014")).toEqual({ claimPackId: "CP-2026-014", amount: 300_200, byMechanic: [{ mechanicId: "mech-price-off", amount: 300_200 }], evidenceCoverage: 1, meetsCoveragePolicy: true, settlementIds: ["STL-2026-0306", "STL-2026-0318"] });
+  // story-01: the overnight set STL-2026-0318 (277,400) was reversed before posting, so it settles nothing (D67/D74),
+  // whatever its legacy status still reads; only the August round (22,800) counts. Was 300,200 with STL-2026-0318.
+  it("gives the Summer Chill draft a live AED 22,800 (price-off settled so far; the set reversed before posting settles nothing), fully evidenced", () => {
+    expect(claimPackFigures(w, "CP-2026-014")).toEqual({ claimPackId: "CP-2026-014", amount: 22_800, byMechanic: [{ mechanicId: "mech-price-off", amount: 22_800 }], evidenceCoverage: 1, meetsCoveragePolicy: true, settlementIds: ["STL-2026-0306"] });
   });
   it("rounds the pack amount to the fils", () => {
     const w2 = buildSeedWorld();
@@ -31,15 +33,23 @@ describe("claimPackFigures", () => {
     w2.claims.push({ ...structuredClone(claim), id: "PG-VOID-1", status: "void" });
     w2.claimLines.push({ ...structuredClone(line), id: "PG-VOID-1-L1", claimId: "PG-VOID-1", acceptedAmount: 5_000 });
     w2.settlements.push({ id: "STL-V", claimId: "PG-VOID-1", allocations: [{ lineId: "PG-VOID-1-L1", amount: 5_000 }], amount: 5_000, approvedBy: { kind: "human", personId: "ps-mariam" }, approvedAt: NOW_ISO, status: "approved", erpPosting: "queued", creditNoteId: "CN-V" });
-    expect(claimPackFigures(w2, "CP-2026-014")).toMatchObject({ amount: 300_200, settlementIds: ["STL-2026-0306", "STL-2026-0318"] });
+    expect(claimPackFigures(w2, "CP-2026-014")).toMatchObject({ amount: 22_800, settlementIds: ["STL-2026-0306"] });
   });
   it("counts only the evidenced part of a settled line", () => {
     const w2 = buildSeedWorld();
-    w2.settlements.push({ id: "STL-T", claimId: "DN-PG-2291", allocations: [{ lineId: "DN-PG-2291-L4", amount: 168_000 }], amount: 168_000, approvedBy: { kind: "human", personId: "ps-mariam" }, approvedAt: NOW_ISO, status: "approved", erpPosting: "queued", creditNoteId: "CN-T" });
+    // L1–L3 (277,400) settle again with all of L4 (168,000), as a round would after the overnight set's reversal.
+    const lines = [{ lineId: "DN-PG-2291-L1", amount: 99_400 }, { lineId: "DN-PG-2291-L2", amount: 78_000 }, { lineId: "DN-PG-2291-L3", amount: 100_000 }, { lineId: "DN-PG-2291-L4", amount: 168_000 }];
+    w2.settlements.push({ id: "STL-T", claimId: "DN-PG-2291", allocations: lines, amount: 445_400, approvedBy: { kind: "human", personId: "ps-mariam" }, approvedAt: NOW_ISO, status: "approved", erpPosting: "queued", creditNoteId: "CN-T" });
     const f = claimPackFigures(w2, "CP-2026-014");
     expect(f.amount).toBe(468_200);
     expect(f.evidenceCoverage).toBe(0.9231);
     expect(f.meetsCoveragePolicy).toBe(true);
     expect(claimPackFigures(w2, "CP-2026-014", 0.95).meetsCoveragePolicy).toBe(false);
+  });
+  it("never counts a posting set reversed before posting, whatever its legacy status reads (story-01, D74)", () => {
+    const w2 = buildSeedWorld();
+    const set = w2.settlements.find((s) => s.id === "STL-2026-0318");
+    expect([set?.status, set?.postingSet?.parkStatus]).toEqual(["approved", "reversed"]);
+    expect(claimPackFigures(w2, "CP-2026-014").settlementIds).not.toContain("STL-2026-0318");
   });
 });

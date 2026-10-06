@@ -1,6 +1,6 @@
 // Commercial Finance's Approvals, the funds step (EXPERIENCE §4.4, Act 7): the promotions waiting on the funds step,
 // largest first, and for the one open its amount, envelope impact, funds risk with its parts, the Budget Guardian's
-// proposal and where it goes next. Approving calls promotions.approveFunds with `next` from the authority engine.
+// proposal and where it goes next from the routing of record. Approving calls tradeActivities.approve at ACT.FUNDS (D101).
 import type { Id, World } from "@/domain/types";
 import { formatAed } from "@/lib/format";
 import { isTradeActivity, pendingStep, planStanding } from "@/domain/engines";

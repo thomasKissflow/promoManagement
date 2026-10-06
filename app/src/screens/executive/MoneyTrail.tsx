@@ -26,11 +26,11 @@ function Funnel({ v }: { v: MoneyTrailView }) {
     <div className="space-y-3">
       <p className="text-base font-medium">{moneyTrailHeadline(v)}</p>
       <BarList
-        label="Committed to settled, by stage"
+        label="Committed to posted, by stage"
         emphasisKey="committed"
         data={v.stages.map((s) => ({ key: s.key, label: s.label, value: s.amount, display: formatAed(s.amount, { compact: true }), note: s.note }))}
       />
-      <p className="text-xs text-muted">Each stage is computed now from the records: committed envelope budgets, retailer claims received, the amounts accepted or currently disputed, and settlements not reversed. Stages are not subsets of one another (a claim can be validated and settled in the same period).</p>
+      <p className="text-xs text-muted">Each stage is computed now from the records: committed envelope budgets, retailer claims received, the amounts accepted or currently disputed, and the credit notes posted (a round reversed before posting, or still parked at posting approval, is not counted). Stages are not subsets of one another (a claim can be validated and posted in the same period).</p>
     </div>
   );
 }
@@ -106,7 +106,7 @@ function Postings({ t }: { t: PostingTrail }) {
   );
 }
 
-/** Executive · Money trail (analytics, depth): where the trade money went, committed to settled, computed by rules. */
+/** Executive · Money trail (analytics, depth): where the trade money went, committed to posted, computed by rules. */
 export default function MoneyTrail() {
   const dataSource = useDataSourceLabel();
   const slice = useWorldSlice(MONEY_TRAIL_KEYS);
@@ -117,7 +117,7 @@ export default function MoneyTrail() {
     <div className="space-y-6 p-4 sm:p-6">
       <ScreenHeader
         title="Where did the trade money go?"
-        meta="Committed budgets through to what was claimed, validated, disputed or caught, and settled"
+        meta="Committed budgets through to what was claimed, validated, disputed or caught, and posted"
         chips={
           <>
             <StatusChip>{dataSource}</StatusChip>
@@ -133,7 +133,7 @@ export default function MoneyTrail() {
           />
         )}
       </Loaded>
-      <Panel title="Committed to settled" actions={<RulesChip label="Envelope and claim engines" />}>
+      <Panel title="Committed to posted" actions={<RulesChip label="Envelope and claim engines" />}>
         <Loaded slice={state} label="The money trail" skeleton={<Skeleton className="h-40 w-full" />}>
           {(v) => <Funnel v={v} />}
         </Loaded>

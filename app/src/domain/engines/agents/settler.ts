@@ -4,7 +4,7 @@ import { AGENTS, type AgentPolicy, type ClaimLine, type Id, type RecordRef, type
 import type { Anomaly } from "../anomalies";
 import { n } from "../common";
 import type { LineMatch } from "../matching";
-import { settlesMoney } from "../postingRound";
+import { settlesMoney } from "../envelope";
 import { POLICY_DEFAULTS, policyValue, SWITCHED_OFF, type DecisionBase } from "./policy";
 
 export interface SettlerInput {

@@ -116,6 +116,9 @@ const CASES: Record<string, Case> = {
     await once(() => svc.tradeActivities.principalDecide("PRM-2026-0166", { byPersonId: contact, decision: "dispute", reason: "Split the bulk weeks" }));
   },
   "tradeActivities.confirm": async (svc, once, never) => {
+    // regress-01 (D115): 0161's draft terms are sent at Approved first (a confirm with them still a draft is refused:
+    // contract-suite, "takes the terms only at the steps Kissflow takes them").
+    await svc.execution.sendTerms("TT-2026-0161", rania);
     await once(() => svc.tradeActivities.confirm("PRM-2026-0161", { byPersonId: "ps-rania" }));
     await never(() => svc.tradeActivities.confirm("PRM-2026-0142", { byPersonId: "ps-rania" }));
   },

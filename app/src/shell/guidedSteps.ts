@@ -63,7 +63,7 @@ export const GUIDED_SCENES: GuidedScene[] = [
       },
       {
         id: "act-2-finance", name: "Finance review", target: { kind: "page", role: "claims", page: "finance-review", record: SC },
-        talkingPoint: "The link moved Summer Chill to finance review; with 3 stores short of proof it is outside the Settler's limits, so Mariam records Insufficient proof + Send to posting. The proof rework opens with Rania, and the clean lines post once it closes."
+        talkingPoint: "The link moved Summer Chill to finance review; with 3 stores short of proof it is outside the Settler's limits, so the line decisions suggest Insufficient proof + Send to posting and Mariam records it. The proof rework opens with Rania, and the clean lines post once it closes."
       }
     ]
   },

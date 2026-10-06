@@ -71,6 +71,10 @@ export async function linkAndCloseAct2(page: Page): Promise<void> {
 export async function decideAct2AtFinance(page: Page, { navigate = true }: From = {}): Promise<void> {
   if (navigate) await page.goto("/?as=claims#/claims/finance-review/PRM-2026-0142");
   const fr = page.getByRole("region", { name: "Finance review: Summer Chill" });
+  // story-04: the rules suggest what the beat says (36,000 of the disputed 58,800 is for missing proof); Mariam records it.
+  await expect(fr).toContainText("The line decisions suggest: Send to posting + Insufficient proof");
+  await expect(fr).toContainText("AED 36,000 of it for missing proof");
+  await expect(fr.getByRole("checkbox", { name: "Insufficient proof" })).toBeChecked();
   await fr.getByRole("checkbox", { name: "Insufficient proof" }).check();
   await fr.getByLabel(/Finance comments/).fill("Motor City has no photo yet; the rest is cleared.");
   await fr.getByRole("button", { name: "Record the finance decision" }).click();
@@ -133,6 +137,14 @@ export async function acceptProofAsPrincipal(page: Page, { navigate = true }: Fr
   if (navigate) await page.goto("/?as=principal#/principal/proof/PRM-2026-0142");
   const proof = page.getByRole("region", { name: "Proof acceptance: Summer Chill" });
   await expect(proof.getByText("posted AED 444,200", { exact: false })).toBeVisible();
+  // story-05: the pack says how many verified photos there are and shows all of them on request, never a silent nine.
+  const photos = page.getByRole("list", { name: "Verified shelf photos" });
+  // On the story's path Faisal's Motor City photo is verified too: 12, as Execution & proof says.
+  await expect(page.getByText("12 verified photos; showing 9")).toBeVisible();
+  await expect(photos.getByRole("listitem")).toHaveCount(9);
+  await page.getByRole("button", { name: "Show all 12 verified photos" }).click();
+  await expect(photos.getByRole("listitem")).toHaveCount(12);
+  for (const store of ["Palmgate Motor City", "Palmgate Al Ain", "Palmgate Ras Al Khaimah"]) await expect(photos).toContainText(store);
   await proof.getByRole("button", { name: "Accept the proof" }).click();
   await expect(proof.getByRole("region", { name: "Decision recorded" })).toContainText("Accepted · now at Review");
 }

@@ -86,8 +86,8 @@ export function decisionQueue(w: ApprovalSlice, level: number): DecisionQueue {
  * funds approval (engines/decisionRecord.ts, D113). A decision with no start on record (no funds review ran and no
  * level below) is counted as decided but not timed.
  */
-export function averageAuthorityDecisionDays(w: Pick<World, "promotions">, personId: Id): { days: number | null; count: number } {
-  const decided = w.promotions.flatMap((p) => authorityDecisionsBy(p, personId));
+export function averageAuthorityDecisionDays(w: Pick<World, "promotions" | "activity">, personId: Id): { days: number | null; count: number } {
+  const decided = w.promotions.flatMap((p) => authorityDecisionsBy(p, personId, w));
   const pairs = decided.flatMap((x) => (x.since === null ? [] : [[x.since, x.decision.at] as const]));
   return { days: meanDays(pairs), count: decided.length };
 }

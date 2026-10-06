@@ -98,9 +98,14 @@ function LinkBlock({ v, role }: { v: ClaimRecordView; role: RoleKey }) {
       )}
       {l.proposedBy !== null && <p className="text-muted">{l.state === "requested" ? `Recorded by ${l.proposedBy}; it waits for ${l.holders} (M2, D30).` : `Proposed by ${l.proposedBy}: the Claims Analyst applies it (D55).`}</p>}
       {l.state === "applied" && d.matchNote !== null && <p className="text-muted">{d.matchNote}</p>}
-      {l.state !== "applied" && l.modeNote !== null && l.refusal === null && (
+      {l.state !== "applied" && l.modeNote !== null && l.refusal === null && role === "claims" && (
         <p className="rounded-control border border-border bg-surface px-3 py-2 text-xs">
           With {l.holders} holding the step, a link now is <span className="font-medium">{l.modeNote}</span>
+        </p>
+      )}
+      {l.state !== "applied" && l.modeNote !== null && l.refusal === null && role !== "claims" && (
+        <p className="text-xs text-muted">
+          The Claims Analyst links it{l.mode !== null ? ` (${l.mode} in the one-account demo, D30)` : ""}.
         </p>
       )}
       {l.state !== "applied" && l.refusal !== null && <p className="text-muted">{l.refusal}</p>}

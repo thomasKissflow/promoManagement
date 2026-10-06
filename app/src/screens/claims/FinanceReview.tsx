@@ -389,6 +389,7 @@ function Detail({ v, decided, onDecided, onLinked }: { v: FinanceReviewView; dec
             <div>
               <dt className="text-xs text-muted">Disputed</dt>
               <dd className="text-lg font-semibold tabular-nums">{formatAed(s.totals.disputed)}</dd>
+              {s.totals.proofDisputed > 0 && <dd className="text-xs text-muted">{formatAed(s.totals.proofDisputed)} of it for missing proof</dd>}
             </div>
           </dl>
         </div>
@@ -507,7 +508,7 @@ export default function FinanceReview({ id }: { id?: string }) {
             <div className="min-w-0 xl:col-span-4">
               <Queue v={v} onLinked={setLinked} />
               <p className="mt-2 text-xs text-muted">
-                Deductions and their match evidence: <Link to={pagePath("claims", "inbox")} className="text-primary hover:underline">Inbox</Link>.
+                Deductions and their match evidence: <Link to={pagePath("claims", "inbox")} className="text-primary hover:underline">Deductions</Link>.
               </p>
             </div>
             <div className="min-w-0 space-y-4 xl:col-span-8">

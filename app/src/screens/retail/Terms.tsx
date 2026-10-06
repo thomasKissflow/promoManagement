@@ -22,7 +22,7 @@ import { SavedNote } from "../shared/SavedNote";
 import { ScreenHeader } from "../shared/ScreenHeader";
 import { SpineNote } from "../shared/SpineNote";
 import { TermsDocument } from "../shared/TermsDocument";
-import { partnerTermsView, TERMS_KEYS, type PartnerTermsView, type TermsDocument as Doc } from "../shared/terms.logic";
+import { acceptableNow, partnerTermsView, TERMS_KEYS, type PartnerTermsView, type TermsDocument as Doc } from "../shared/terms.logic";
 import { useWrite } from "../shared/useWrite";
 
 const KEYS = [...TERMS_KEYS, "storeReadiness", "agentPolicies"] as const;
@@ -46,7 +46,7 @@ function TermsList({ v }: { v: PartnerTermsView }) {
                   <span className="font-mono">{i.terms.id}</span> · {i.when}
                 </span>
               </span>
-              <StatusChip tone={i.status === "sent" ? "attention" : "proof"}>{i.status === "sent" ? "To accept" : "Accepted"}</StatusChip>
+              <StatusChip tone={i.acceptable ? "attention" : i.status === "sent" ? "neutral" : "proof"}>{i.acceptable ? "To accept" : i.status === "sent" ? "Sent" : "Accepted"}</StatusChip>
             </Link>
           </li>
         );
@@ -125,7 +125,14 @@ function Accepted({ doc, window }: { doc: Doc; window: PartnerWindow | undefined
 function Selected({ doc, windows }: { doc: Doc; windows: PartnerWindow[] }) {
   return (
     <div className="space-y-4">
-      {doc.status === "sent" && <AcceptForm key={doc.reference} doc={doc} />}
+      {doc.terms !== null && acceptableNow(doc.promotion, doc.terms) && <AcceptForm key={doc.reference} doc={doc} />}
+      {doc.status === "sent" && doc.terms !== null && !acceptableNow(doc.promotion, doc.terms) && (
+        <p className="rounded-panel border border-border bg-surface p-3 text-sm text-muted">
+          {doc.promotion.tradeActivity?.stageCode === "ACT.HOLD"
+            ? "This activity is on hold at your request: you accept the terms once it resumes."
+            : "You can accept these terms once the distributor issues the agreement."}
+        </p>
+      )}
       {doc.status === "accepted" && <Accepted doc={doc} window={windows.find((x) => x.promotionId === doc.promotion.id)} />}
       <SpineNote promotionId={doc.promotion.id} role="retail" />
       <TermsDocument doc={doc} />

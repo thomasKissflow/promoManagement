@@ -13,6 +13,7 @@ import { promotionLines, promotions } from "./promotions";
 import { erpInvoices, sellOut } from "./sellout";
 import { claimPacks, creditNotes, disputes, paymentConfirmations, settlements } from "./settlements";
 import { applySliceS3 } from "./sliceS3";
+import { withDecisionRows } from "./decisionRows";
 import { withStageEntryRows } from "./stageEntries";
 
 const S2_WORLD: World = {
@@ -30,6 +31,9 @@ const SEED_WORLD: World = (() => {
   applySliceS3(w);
   // Controller note 1: one moving row at every stageEnteredAt, so the live reader reads what Rehearsal holds.
   withStageEntryRows(w);
+  // Close fix (regress-02, live-01): the seeded level and principal decisions get their activity rows, so a resubmit
+  // keeps them on record and live reads their instants.
+  withDecisionRows(w);
   return w;
 })();
 

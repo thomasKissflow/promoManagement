@@ -3,13 +3,14 @@
 import type { Id, World } from "@/domain/types";
 import { POLICY_DEFAULTS } from "./agents/policy";
 import { round, sum } from "./common";
+import { settlesMoney } from "./envelope";
 import { matchClaimLine, type MatchWorld } from "./matching";
 
 export type ClaimPackWorld = MatchWorld & Pick<World, "claimPacks" | "settlements">;
 
 export interface ClaimPackFigures {
   claimPackId: Id;
-  /** Settled (not reversed) on the pack's promotions' claim lines (live claims) whose period overlaps the pack period; 2 dp. */
+  /** Settled (settlesMoney: not reversed, not a set reversed before posting) on the pack's promotions' claim lines (live claims) whose period overlaps the pack period; 2 dp. */
   amount: number;
   byMechanic: Array<{ mechanicId: Id; amount: number }>;
   /** Settled amount backed by proof ÷ settled amount (1 when nothing is settled yet). */
@@ -24,7 +25,7 @@ export function claimPackFigures(w: ClaimPackWorld, claimPackId: Id, minEvidence
   if (pack === undefined) throw new Error(`claim pack ${claimPackId} not found`);
   const liveClaims = new Set(w.claims.filter((c) => c.status !== "void").map((c) => c.id));
   const lines = w.claimLines.filter((l) => liveClaims.has(l.claimId) && l.promotionId !== null && pack.promotionIds.includes(l.promotionId) && l.periodStart <= pack.periodEnd && l.periodEnd >= pack.periodStart);
-  const live = w.settlements.filter((s) => s.status !== "reversed");
+  const live = w.settlements.filter(settlesMoney);
   const settledOn = (lineId: Id) => sum(live.flatMap((s) => s.allocations).filter((a) => a.lineId === lineId).map((a) => a.amount));
   const settled = lines.map((l) => ({ line: l, amount: settledOn(l.id) })).filter((x) => x.amount > 0);
   const total = sum(settled.map((x) => x.amount));

@@ -1,5 +1,5 @@
 // Demo writes for claims, disputes, settlements and claim packs (BR7, BR8, BR9, BR10).
-import { customerDisputeRouting } from "@/domain/engines";
+import { customerDisputeRouting, settlesMoney } from "@/domain/engines";
 import type { Claim, ClaimLine, ClaimPack, Dispute, Settlement, TradeActivity, World } from "@/domain/types";
 import { formatAed } from "@/lib/format";
 import { addDays } from "@/lib/time";
@@ -23,7 +23,7 @@ export function refreshClaimStatus(w: World, claimId: string): void {
 }
 
 export function settledAmount(w: World, lineId: string): number {
-  return w.settlements.filter((st) => st.status !== "reversed").flatMap((st) => st.allocations).filter((a) => a.lineId === lineId).reduce((sum, a) => sum + a.amount, 0);
+  return w.settlements.filter(settlesMoney).flatMap((st) => st.allocations).filter((a) => a.lineId === lineId).reduce((sum, a) => sum + a.amount, 0);
 }
 
 /**

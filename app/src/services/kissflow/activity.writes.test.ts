@@ -100,6 +100,8 @@ describe("Kissflow writes: the trade activity on the T2.1 graph", () => {
   it("issues the agreement at Approved and walks acceptance, the customer hold and execution", async () => {
     const { svc, fake } = setup();
     await svc.tradeActivities.hold("PRM-2026-0161", { byPersonId: "ps-rania", reason: "Store refit in the first week" });
+    // regress-01 (D115): the draft terms are sent at Approved first (Kissflow takes them at that step only).
+    await svc.execution.sendTerms("TT-2026-0161", { kind: "human", personId: "ps-rania" });
     await svc.tradeActivities.confirm("PRM-2026-0161", by("ps-rania"));
     expect(fake.item("promotion", "PRM-2026-0161")).toMatchObject({ _current_step: "Customer acceptance", Agreement_Issued: "Yes", Activity_Status: "On Hold By Customer", Hold_Reason: "Store refit in the first week" });
     const contact = svc.debugWorld().people.find((x) => x.role === "retail" && x.orgId === svc.debugWorld().promotions.find((p) => p.id === "PRM-2026-0161")?.partnerId)?.id ?? "";

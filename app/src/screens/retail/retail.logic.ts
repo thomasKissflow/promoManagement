@@ -1,5 +1,6 @@
 // The Retail Partner's view (Faisal, Palmgate): only their own records. The partner comes from the session scope
 // (scopeFor in app/identity.ts); Phase 6 takes it from the Kissflow identity.
+import { acceptableNow } from "../shared/terms.logic";
 import type { Claim, Dispute, World } from "@/domain/types";
 import { OPEN_DISPUTE, undecidedAmount } from "../claims/desk.logic";
 import { DISPUTE_KEYS } from "../shared/disputeView.logic";
@@ -54,8 +55,9 @@ export function retailDeskView(w: RetailSlice, asOf: string, partnerId: string):
     partnerName: w.retailPartners.find((p) => p.id === partnerId)?.name ?? partnerId,
     disputes,
     awaiting: disputes.filter((d) => d.awaitingReply),
+    // Offered only where the customer can accept now: the activity at Customer acceptance (regress-01, D115).
     termsToAccept: w.tradeTerms
-      .filter((t) => t.partnerId === partnerId && t.status === "sent")
+      .filter((t) => t.partnerId === partnerId && acceptableNow(promos.find((p) => p.id === t.promotionId) ?? { tradeActivity: undefined }, t))
       .sort((a, b) => (b.sentAt ?? "").localeCompare(a.sentAt ?? ""))
       .map((t) => ({ id: t.id, promotionName: name(t.promotionId) })),
     readiness: partnerWindows(w, partnerId, asOf)

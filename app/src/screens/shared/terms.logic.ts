@@ -3,8 +3,16 @@
 // translation (Phase 7) is a separate, flagged card, so no text here comes from a model.
 import type { ActivityStageCode, Id, Mechanic, Promotion, PromotionLine, TradeTerms, World } from "@/domain/types";
 
-/** Approved, the agreement to issue or the customer to accept (or on hold): where terms are generated (D62). */
-const TERMS_STAGES: readonly ActivityStageCode[] = ["ACT.APPROVED", "ACT.ACCEPT", "ACT.HOLD"];
+/** Where terms are generated and sent: Approved only, where Kissflow takes the Terms section (regress-01, D115). */
+const TERMS_STAGES: readonly ActivityStageCode[] = ["ACT.APPROVED"];
+
+/**
+ * Sent terms the customer can accept now: the activity waits at Customer acceptance (where Kissflow takes the Acceptance
+ * section; regress-01, D115). A legacy promotion off the spine keeps the old rule (sent is enough).
+ */
+export function acceptableNow(p: Pick<Promotion, "tradeActivity">, t: Pick<TradeTerms, "status">): boolean {
+  return t.status === "sent" && (p.tradeActivity === undefined || p.tradeActivity.stageCode === "ACT.ACCEPT");
+}
 import { formatDate, formatDateAr, formatDateTime } from "@/lib/format";
 import { READINESS_WINDOW_DAYS } from "@/services/contracts";
 import { personName } from "./people";
@@ -253,9 +261,13 @@ export function termsStep(w: TermsSlice, promotionId: Id): TermsStep | null {
   const contact = partner !== undefined ? personName(w.people, partner.contactId) : partnerName;
   if (terms === null) {
     if (p.tradeActivity !== undefined && TERMS_STAGES.includes(p.tradeActivity.stageCode)) return { kind: "generate", note: `${p.name} is approved. Generate its terms in ${partnerName}'s format, English and Arabic, filled from the locked plan.` };
-    return { kind: "not_ready", note: "Terms are generated once the activity is approved and before execution." };
+    return { kind: "not_ready", note: "Terms are generated and sent at Approved, before the agreement is issued." };
   }
+  if (terms.status === "draft" && p.tradeActivity !== undefined && !TERMS_STAGES.includes(p.tradeActivity.stageCode))
+    return { kind: "not_ready", note: "These terms are still a draft, and the activity has moved on from Approved, where Kissflow takes them: they can no longer be sent." };
   if (terms.status === "draft") return { kind: "send", note: `Generated ${formatDateTime(terms.generatedAt)}. Check the document, then send it to ${contact} at ${partnerName}.` };
+  if (terms.status === "sent" && p.tradeActivity !== undefined && p.tradeActivity.customerEngagement !== "portal")
+    return { kind: "awaiting", note: `Sent ${terms.sentAt !== null ? formatDateTime(terms.sentAt) : ""}: ${partnerName} is notified (notify-only customer); no acceptance is recorded, and the activity moves on its own steps.` };
   if (terms.status === "sent") return { kind: "awaiting", note: `Sent ${terms.sentAt !== null ? formatDateTime(terms.sentAt) : ""}: waiting on ${contact} at ${partnerName} to accept and commit the slots.` };
   if (terms.status === "accepted") return { kind: "accepted", note: `Accepted by ${personName(w.people, terms.acceptedById)}${terms.acceptedAt !== null ? ` on ${formatDate(terms.acceptedAt)}` : ""}; order ${terms.erpOrderRef ?? ""} recorded to the simulated ERP.` };
   return { kind: "not_ready", note: "These terms were declined." };
@@ -264,6 +276,8 @@ export function termsStep(w: TermsSlice, promotionId: Id): TermsStep | null {
 // ── The retail partner's Terms page ──────────────────────────────────────────────
 export interface PartnerTermsItem {
   terms: TradeTerms;
+  /** The customer can accept it now (the activity waits at Customer acceptance). */
+  acceptable: boolean;
   promotionName: string;
   status: TermsStatus;
   when: string;
@@ -285,11 +299,11 @@ export function partnerTermsView(w: TermsSlice, partnerId: Id, selectedId?: Id):
   const at = (t: TradeTerms) => (t.status === "sent" ? (t.sentAt ?? t.generatedAt) : (t.acceptedAt ?? t.sentAt ?? t.generatedAt));
   const items = [...visible]
     .sort((a, b) => rank(a) - rank(b) || at(b).localeCompare(at(a)) || b.id.localeCompare(a.id))
-    .map((t) => ({ terms: t, promotionName: name(t.promotionId), status: t.status, when: t.status === "sent" ? `Sent ${formatDate(at(t))}` : t.status === "accepted" ? `Accepted ${formatDate(at(t))}` : TERMS_STATUS_LABEL[t.status] }));
+    .map((t) => ({ terms: t, acceptable: acceptableNow(w.promotions.find((p) => p.id === t.promotionId) ?? { tradeActivity: undefined }, t), promotionName: name(t.promotionId), status: t.status, when: t.status === "sent" ? `Sent ${formatDate(at(t))}` : t.status === "accepted" ? `Accepted ${formatDate(at(t))}` : TERMS_STATUS_LABEL[t.status] }));
   const chosen = selectedId === undefined ? items[0] : items.find((i) => i.terms.id === selectedId);
   return {
     items,
-    toAccept: items.filter((i) => i.status === "sent").length,
+    toAccept: items.filter((i) => i.acceptable).length,
     accepted: items.filter((i) => i.status === "accepted").length,
     selectedId: chosen?.terms.id ?? null,
     selected: chosen === undefined ? null : termsDocument(w, chosen.terms.promotionId)

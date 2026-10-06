@@ -3,11 +3,13 @@
 // notes, the cockpit's "reviewed before next" and the terms queue) reads them from here, so a level approval on the
 // new spine counts wherever a legacy authority decision used to.
 //
-// A trade activity's decisions are its fields of record, the same on both stores (the Kissflow reader maps them from
-// Level_n_Approved_By / _On, Principal_Decision, the PG Posting Set and the activity rows):
+// A trade activity's decisions are its records, the same on both stores (the Kissflow reader maps them from the
+// activity rows, Level_n_Approved_By / _On, Principal_Decision and the PG Posting Set):
 //   funds review         the legacy funds entry (Funds_Approved_On / Funds_Decision_Note stay the funds decision of record)
-//   level n              levels[n].approvedById / approvedAt
-//   principal approval   principalDecision (approved or disputed)
+//   level n              each activity.l<n>_approved row (never cleared: a resubmit or a send-back that runs the level
+//                        again keeps the earlier pass on record, regress-02); a stamp levels[n].approvedById / approvedAt
+//                        with no row of its own (a decision taken in the native form) is read as well
+//   principal approval   each activity.principal_approved / _disputed row; principalDecision when it has no row
 //   finance review       the activity's finance review rows (activity.finance_decided: who, when, the outcomes and
 //                        the comments); a round from before the rebase has none, so its settlement (approvedBy /
 //                        approvedAt) is its finance review of record. A set parked when a rework arm joins is parked
@@ -50,23 +52,40 @@ const human = (personId: Id): Actor => ({ kind: "human", personId });
 /** The approval-phase steps: funds review, authority (legacy), the levels and the principal's approval. */
 export const APPROVAL_PHASE_STEPS: ReadonlySet<DecisionStep> = new Set(["funds", "authority", "level", "principal"]);
 
-/** The approval phase of record: funds review, the levels (or the legacy authority step off the spine) and the principal. */
-export function approvalDecisionsOfRecord(p: Promotion): DecisionOfRecord[] {
+export type DecisionLog = Pick<World, "activity">;
+
+const sameInstant = (a: IsoDateTime, b: IsoDateTime): boolean => Date.parse(a) === Date.parse(b);
+const actorId = (a: Actor | null): Id | null => (a?.kind === "human" ? a.personId : null);
+
+/**
+ * The approval phase of record: funds review, the levels (or the legacy authority step off the spine) and the principal.
+ * Levels and the principal come from their activity rows, which neither a resubmit nor a send-back clears, so every pass
+ * stays on record; a stamp is read only when no row records that same decision (the same level, person and instant).
+ */
+export function approvalDecisionsOfRecord(p: Promotion, w: DecisionLog): DecisionOfRecord[] {
   const legacy = (a: ApprovalEntry): DecisionOfRecord => ({ step: a.step, level: null, outcome: a.decision, by: human(a.byId), at: a.at, note: a.note, detail: null, ref: null, round: null, preRebase: false });
   if (!isTradeActivity(p)) return p.approvals.map(legacy).sort(byTime);
   const ta = p.tradeActivity;
   const out: DecisionOfRecord[] = p.approvals.filter((a) => a.step === "funds").map(legacy);
+  const rows = w.activity.filter((e) => e.recordRef.kind === "promotion" && e.recordRef.id === p.id);
+  for (const e of rows) {
+    const lv = /^activity\.l([1-4])_approved$/.exec(e.action);
+    if (lv !== null) out.push({ step: "level", level: Number(lv[1]), outcome: "approved", by: e.actor, at: e.at, note: e.note, detail: null, ref: null, round: null, preRebase: false });
+    else if (e.action === "activity.principal_approved" || e.action === "activity.principal_disputed")
+      out.push({ step: "principal", level: null, outcome: e.action === "activity.principal_approved" ? "approved" : "disputed", by: e.actor, at: e.at, note: e.note, detail: null, ref: null, round: null, preRebase: false });
+  }
+  const recorded = (step: DecisionStep, level: number | null, personId: Id, at: IsoDateTime) => out.some((d) => d.step === step && d.level === level && actorId(d.by) === personId && sameInstant(d.at, at));
   for (const slot of ta.levels) {
-    if (slot.approvedById === null || slot.approvedAt === null) continue;
+    if (slot.approvedById === null || slot.approvedAt === null || recorded("level", slot.level, slot.approvedById, slot.approvedAt)) continue;
     out.push({ step: "level", level: slot.level, outcome: "approved", by: human(slot.approvedById), at: slot.approvedAt, note: null, detail: null, ref: null, round: null, preRebase: false });
   }
   const pd = ta.principalDecision;
-  if (pd !== null) out.push({ step: "principal", level: null, outcome: pd.outcome, by: human(pd.byId), at: pd.at, note: pd.reason, detail: null, ref: null, round: null, preRebase: false });
+  if (pd !== null && !recorded("principal", null, pd.byId, pd.at)) out.push({ step: "principal", level: null, outcome: pd.outcome, by: human(pd.byId), at: pd.at, note: pd.reason, detail: null, ref: null, round: null, preRebase: false });
   return out.sort(byTime);
 }
 
 export function decisionsOfRecord(p: Promotion, w: Pick<World, "settlements" | "activity">): DecisionOfRecord[] {
-  const out = approvalDecisionsOfRecord(p);
+  const out = approvalDecisionsOfRecord(p, w);
   if (!isTradeActivity(p)) return out;
   const ta = p.tradeActivity;
   const prefix = `Finance review of ${p.name}: `;
@@ -111,8 +130,8 @@ const approving = (d: DecisionOfRecord): boolean => d.outcome === "approved" || 
  * it in the approval chain was taken: funds review for the first level (as the legacy authority step counted from the
  * funds decision), the level below for the next one; with neither on record (no funds review ran) it has no start.
  */
-export function authorityDecisionsBy(p: Promotion, personId: Id): Array<{ decision: DecisionOfRecord; since: IsoDateTime | null }> {
-  const all = approvalDecisionsOfRecord(p);
+export function authorityDecisionsBy(p: Promotion, personId: Id, w: DecisionLog): Array<{ decision: DecisionOfRecord; since: IsoDateTime | null }> {
+  const all = approvalDecisionsOfRecord(p, w);
   const funds = [...all].reverse().find((d) => d.step === "funds" && approving(d)) ?? null;
   return all
     .filter((d) => (d.step === "level" || d.step === "authority") && d.by?.kind === "human" && d.by.personId === personId)
@@ -127,7 +146,7 @@ export function authorityDecisionsBy(p: Promotion, personId: Id): Array<{ decisi
  * When the plan was finally approved: the last approving decision of the approval phase (the principal's approval, the
  * last level, else funds review). Null until the plan is approved.
  */
-export function finalApprovalAt(p: Promotion): IsoDateTime | null {
+export function finalApprovalAt(p: Promotion, w: DecisionLog): IsoDateTime | null {
   if (!hasApproval(p)) return null;
-  return approvalDecisionsOfRecord(p).filter(approving).map((d) => d.at).sort().at(-1) ?? null;
+  return approvalDecisionsOfRecord(p, w).filter(approving).map((d) => d.at).sort().at(-1) ?? null;
 }

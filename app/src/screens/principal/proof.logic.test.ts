@@ -34,7 +34,9 @@ describe("proofView · the principal's proof acceptance", () => {
     // The distributor's own share and margin are not shown to the principal.
     expect(s?.documents.some((d) => d.label === "Distributor share" || d.label === "Margin adjustment")).toBe(false);
     expect(s?.acting).toMatchObject({ personId: "ps-daniel", self: true, holds: "Principal" });
-    expect(s?.photos.length).toBeGreaterThan(0);
+    // story-05: every verified photo is in the pack (the screen shows nine and "Show all"). The testkit's Motor City reply
+    // photo is "Display not yet checked", so it is not verified here (on the story's screen path it is: 12).
+    expect(s?.photos.length).toBe(11);
   });
 
   it("shows where each dispute reason goes before it is sent (D59): level 3 for missing evidence, the initiator for pricing, Finance plus the extra approval for over-claims", async () => {

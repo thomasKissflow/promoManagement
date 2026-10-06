@@ -46,7 +46,7 @@ describe("decisionQueue on the seed (the presenter jumps straight to Act 7)", ()
     expect(averageAuthorityDecisionDays(w, "ps-tariq")).toEqual({ days: 1.2, count: 7 });
     const p133 = w.promotions.find((p) => p.id === "PRM-2026-0133");
     if (p133 === undefined) throw new Error("PRM-2026-0133");
-    expect(authorityDecisionsBy(p133, "ps-tariq").map((x) => [x.decision.level, x.since, x.decision.at])).toEqual([[4, "2026-05-10T14:00:00+04:00", "2026-05-11T16:00:00+04:00"]]);
+    expect(authorityDecisionsBy(p133, "ps-tariq", w).map((x) => [x.decision.level, x.since, x.decision.at])).toEqual([[4, "2026-05-10T14:00:00+04:00", "2026-05-11T16:00:00+04:00"]]);
     expect(v.stats).toMatchObject({ awaiting: 0, value: 0, avgDays: 1.2, decided: 7, coming: 3, comingValue: 1_040_000, other: 2, otherWith: "Nadia Khoury" });
     expect(decisionsView(w, "PRM-2026-0166", "ps-tariq", NOW).selected?.notYours).toBe("The authority matrix routes this to Nadia Khoury (Head of Sales): AED 150K–500K.");
   });

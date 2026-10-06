@@ -189,14 +189,14 @@ export interface ReviewedBeforeNext {
  * partner sharing a mechanic, created after its last day and since approved. It counts as reviewed in time when its
  * scorecard was finalised no later than that approval.
  */
-export function reviewedBeforeNext(w: Pick<World, "promotions" | "scorecards">, asOf: string): ReviewedBeforeNext {
+export function reviewedBeforeNext(w: Pick<World, "promotions" | "scorecards" | "activity">, asOf: string): ReviewedBeforeNext {
   const ended = w.promotions.filter((p) => hasApproval(p) && daysBetween(p.end, asOf) >= 1);
   const due: ReviewedBeforeNext["due"] = [];
   for (const p of ended) {
     const next = w.promotions
       .filter((q) => q.id !== p.id && q.partnerId === p.partnerId && q.createdAt >= addDays(p.end, 1) && q.mechanicIds.some((m) => p.mechanicIds.includes(m)))
       // The next cycle's approval is its last approval-phase decision of record: on the spine the principal's approval or its last level (D113).
-      .map((q) => ({ q, at: finalApprovalAt(q) }))
+      .map((q) => ({ q, at: finalApprovalAt(q, w) }))
       .filter((x): x is { q: Promotion; at: string } => x.at !== null && x.at <= asOf)
       .sort((a, b) => a.at.localeCompare(b.at))[0];
     if (next === undefined) continue;
@@ -215,7 +215,7 @@ export interface PilotMetrics {
   recovered: number;
 }
 
-export function pilotMetrics(w: CockpitWorld, asOf: string): PilotMetrics {
+export function pilotMetrics(w: CockpitWorld & Pick<World, "activity">, asOf: string): PilotMetrics {
   const caught = caughtBeforePayment(w);
   return { claimCycleDays: claimCycleFromDecisions(w).averageDays, evidenceCoverage: evidenceCoverageInScope(w).share, caughtBeforePayment: caught.caught, reviewedBeforeNext: reviewedBeforeNext(w, asOf).share, recovered: caught.recovered };
 }

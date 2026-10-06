@@ -77,6 +77,20 @@ export interface WriteLog {
   error?: string;
 }
 
+/**
+ * New activity rows take numbers above every row Kissflow holds, the [TEST] and [RETIRED] rows the world leaves out
+ * included (live-03, D118): the shared writes number from the rows they see, so a row they add at or below the floor is
+ * renumbered from the floor up (in place, in order). Nothing else refers to a row added in the same write.
+ */
+export function renumberNewActivity(before: World["activity"], after: World["activity"], floor: number): void {
+  const old = new Set(before.map((a) => a.id));
+  const added = after.filter((a) => !old.has(a.id));
+  const num = (id: string) => Number(/^ACT-(\d+)$/.exec(id)?.[1] ?? 0);
+  if (added.length === 0 || added.every((a) => num(a.id) > floor)) return;
+  let n = Math.max(floor, ...before.map((a) => num(a.id)));
+  for (const a of added) a.id = `ACT-${String(++n).padStart(4, "0")}`;
+}
+
 export function createKissflowServices(opts: {
   transport: KfTransport;
   hydrated: Hydrated;
@@ -103,6 +117,7 @@ export function createKissflowServices(opts: {
         const draft = { ...before } as World;
         for (const k of touched) (draft as unknown as Record<string, unknown>)[k] = structuredClone(before[k]);
         const result = fn(draft); // the shared rules: a refusal throws here and nothing is sent
+        renumberNewActivity(before.activity, draft.activity, hydrated.activityIdFloor ?? 0);
         if (touched.includes("promotions")) keepStagesInStep(draft, nowIso());
         // The integrity check on the would-be world. While seeding is partial Kissflow may already hold a broken
         // record (hydrated.integrity): only a problem this write would add refuses it.

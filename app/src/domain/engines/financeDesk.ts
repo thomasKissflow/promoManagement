@@ -66,9 +66,11 @@ export function financeLinesOf(w: FinanceDeskWorld, activity: TradeActivity): Fi
         const anomalies = deductionLineAnomalies(w, l.id).map((a) => ({ kind: a.kind, message: a.message, amount: a.amount }));
         const held = Math.max(0, fils(l.claimedAmount - l.acceptedAmount - l.disputedAmount - l.recoveredAmount - l.writtenOffAmount));
         const duplicate = l.match?.matchStatus === "duplicate";
+        const open = w.disputes.filter((d) => d.claimLineId === l.id && OPEN_DISPUTE_STATUSES.has(d.status));
         const facts: FinanceLineFacts = {
           lineId: l.id, claimed: l.claimedAmount, accepted: l.acceptedAmount, held, disputed: l.disputedAmount, duplicate, claimChange: false,
-          anomaly: anomalies.some((a) => a.kind !== "duplicate") && held > 0
+          anomaly: anomalies.some((a) => a.kind !== "duplicate") && held > 0,
+          proofDisputed: fils(sum(open.filter((d) => d.reason === "missing_evidence").map((d) => d.amount)))
         };
         return {
           ...facts,
@@ -85,7 +87,7 @@ export function financeLinesOf(w: FinanceDeskWorld, activity: TradeActivity): Fi
           duplicateOfLineId: l.match?.duplicateOfLineId ?? m.duplicateOfLineId,
           provenAmount: m.gate.provenAmount,
           anomalies,
-          openDisputeIds: w.disputes.filter((d) => d.claimLineId === l.id && OPEN_DISPUTE_STATUSES.has(d.status)).map((d) => d.id),
+          openDisputeIds: open.map((d) => d.id),
           proofRef: null,
           proofStatus: null,
           state: financeLineState(facts)
@@ -114,6 +116,8 @@ export interface FinanceLineTotals {
   accepted: number;
   held: number;
   disputed: number;
+  /** Of `disputed`, the amount in open missing-evidence disputes (proof still awaited; story-04). */
+  proofDisputed: number;
   recovered: number;
   /** Lines in each state. */
   byState: Record<FinanceLineState, number>;
@@ -124,7 +128,7 @@ export function financeLineTotals(rows: readonly FinanceLineRow[]): FinanceLineT
   for (const r of rows) byState[r.state] += 1;
   return {
     claimed: fils(sum(rows.map((r) => r.claimed))), accepted: fils(sum(rows.map((r) => r.accepted))), held: fils(sum(rows.map((r) => r.held))),
-    disputed: fils(sum(rows.map((r) => r.disputed))), recovered: fils(sum(rows.map((r) => r.recovered))), byState
+    disputed: fils(sum(rows.map((r) => r.disputed))), proofDisputed: fils(sum(rows.map((r) => r.proofDisputed ?? 0))), recovered: fils(sum(rows.map((r) => r.recovered))), byState
   };
 }
 

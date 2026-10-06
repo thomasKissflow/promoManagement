@@ -9,7 +9,7 @@ import type {
 import { ACTIVITY_STAGE_CODES } from "@/domain/types";
 import { POLICY_DEFAULTS } from "./agents/policy";
 import { round, sum } from "./common";
-import { envelopePosition, type EnvelopeWorld } from "./envelope";
+import { envelopePosition, settlesMoney, type EnvelopeWorld } from "./envelope";
 import { matchClaimLine, type MatchWorld } from "./matching";
 import { postingSplit, principalMarginFor, type PostingConfig, type PostingInput, type PostingPreview } from "./posting";
 import { lineTaxClass } from "./tax";
@@ -286,8 +286,6 @@ export function claimFeedsActivity(c: Pick<Claim, "status" | "promotionId" | "de
   return c.deduction === undefined ? c.promotionId === activityId : c.deduction.linkedActivityIds.includes(activityId);
 }
 
-/** A settlement that settles money: not reversed, and not a posting set reversed before posting (D67, whatever its legacy projection reads, D74). */
-export const settlesMoney = (s: Pick<Settlement, "status" | "postingSet">): boolean => s.status !== "reversed" && s.postingSet?.parkStatus !== "reversed";
 
 /** What is already settled on a line (a claim line, or an activity line for an execution round). */
 export function settledOnLine(settlements: readonly Settlement[], lineId: Id): number {

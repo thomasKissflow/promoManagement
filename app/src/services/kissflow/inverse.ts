@@ -44,6 +44,16 @@ export interface InverseResult {
   ids: KfIdMap;
   /** Rows skipped or values that could not be read, one line each (shown on /dev/kf). */
   warnings: string[];
+  /**
+   * The highest ACT number over every PG Activity Log row, the [TEST] and [RETIRED] rows the world leaves out included:
+   * a new row takes a number above it, so it never repeats an id a left-out row already holds (live-03).
+   */
+  activityIdFloor: number;
+}
+
+/** The highest ACT-n over every PG Activity Log row's title (left-out rows included); 0 when there is none. */
+export function activityIdFloorOf(rows: readonly KfRow[]): number {
+  return rows.reduce((m, r) => Math.max(m, Number(/ACT-(\d+)/.exec(typeof r.Log_Title === "string" ? r.Log_Title : "")?.[1] ?? 0)), 0);
 }
 
 /** World fields Kissflow does not hold, and how the reader fills them (the report and /dev/kf list these). */
@@ -264,7 +274,7 @@ interface LeftOut {
  * activity instead of being lost; a retired row with no replacement takes its children with it.
  */
 /** A PG Claim row that carries the PG Deduction fields (rebase T3.1); without them it is a legacy claim. */
-const isDeductionRow = (row: KfRow): boolean => text(row.Intake_Channel) !== null || text(row.Statement_Reference) !== null;
+export const isDeductionRow = (row: KfRow): boolean => text(row.Intake_Channel) !== null || text(row.Statement_Reference) !== null;
 /** A legacy claim the retire procedure ended (D53): rejected with a "[RETIRED]" note, or titled "[RETIRED] …". */
 export function isRetiredLegacyClaim(row: KfRow): boolean {
   if (isDeductionRow(row)) return false;
@@ -1390,5 +1400,5 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean; keepRetire
 
   for (const x of activityRefs) x.entry.recordRef = resolveRef(x.type, x.number, `activity ${x.entry.id}`);
   w.activity = byOrder(activity, (e) => e.id);
-  return { world: w, ids, warnings };
+  return { world: w, ids, warnings, activityIdFloor: activityIdFloorOf(raw.activityLog ?? []) };
 }

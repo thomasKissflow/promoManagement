@@ -23,6 +23,9 @@ import { supportEnvelopes } from "./money";
 import { retailPartners } from "./partners";
 import { people } from "./people";
 
+/** Stage codes past finance review (the same set the forward map writes Send to posting at, forward.ts PAST_FINANCE). */
+const PAST_FINANCE_STAGES: ReadonlySet<string> = new Set(["ACT.POST_APPR", "ACT.ERP", "ACT.P_ACCEPT", "ACT.P_DISPUTE", "ACT.P_DISPUTE_INIT", "ACT.P_DISPUTE_L3", "ACT.P_DISPUTE_EXTRA", "ACT.REVIEW", "ACT.DONE"]);
+
 const CONFIG = buildSeedConfig();
 const DATA: ActivityRoutingData = { ...CONFIG, people, retailPartners, principals };
 
@@ -200,7 +203,9 @@ export function tradeActivityFor(p: Promotion, lines: readonly PromotionLine[], 
     revisionScope: null,
     agreementIssued: APPROVED_ON.includes(row.stage),
     proofDueAt: null,
-    finance: { ...EMPTY_ACTIVITY_FINANCE, financeDecision: [] },
+    // live-05 (D118): an activity seeded past finance review went to posting, and the live walk through Finance review recorded
+    // Send to posting (Kissflow moves on only with a decision; forward.ts PAST_FINANCE): Rehearsal holds the same.
+    finance: { ...EMPTY_ACTIVITY_FINANCE, financeDecision: PAST_FINANCE_STAGES.has(row.stage) ? ["send_to_posting"] : [] },
     deduction: { ...EMPTY_DEDUCTION_LINK },
     cancellation: { ...EMPTY_CANCELLATION, cancelApproverIds: [] }
   };

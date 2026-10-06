@@ -78,7 +78,9 @@ export function TermsPanel({ doc, step }: { doc: Doc; step: TermsStep }) {
   // On the new spine, sending the terms to a portal customer is the agreement being issued (design §2.4 ACT.APPROVED):
   // the activity moves on to the customer's acceptance, as the initiator or level 1 of record (D30 in the one-account
   // demo). The customer's acceptance of the terms on the portal is then that step (execution.acceptTerms moves it, D62).
-  // A notify-only customer has no acceptance step: the terms are recorded and the initiator confirms on the activity.
+  // A notify-only customer has no acceptance step: the terms are sent, no acceptance is recorded, and the initiator
+  // confirms on the activity (regress-01, D115). Sending and confirming are two writes: if the confirm is refused, the
+  // terms stay sent at Approved and "Issue the agreement" below confirms again (the customer accepts only after it).
   const p = doc.promotion;
   const issues = p.tradeActivity?.stageCode === "ACT.APPROVED" && p.tradeActivity.customerEngagement === "portal";
   const issuer = p.tradeActivity === undefined ? p.ownerId : [p.ownerId, ...(p.tradeActivity.levels[0]?.approverIds ?? [])].includes(ROLE_PERSON[role]) ? ROLE_PERSON[role] : p.ownerId;
@@ -87,6 +89,7 @@ export function TermsPanel({ doc, step }: { doc: Doc; step: TermsStep }) {
     if (issues) await s.tradeActivities.confirm(p.id, { byPersonId: issuer });
     return t;
   });
+  const confirm = useWrite((s, id: string) => s.tradeActivities.confirm(id, { byPersonId: issuer }));
   const icon = step.kind === "accepted" ? <CalendarCheck aria-hidden /> : step.kind === "awaiting" ? <Hourglass aria-hidden /> : null;
   return (
     <Panel title="Trade terms" actions={<StatusChip tone={TONE[doc.status]}>{doc.status === "accepted" && promotionStatusLabel(doc.promotion) === "Scheduled" ? "Accepted · Scheduled" : TERMS_STATUS_LABEL[doc.status]}</StatusChip>}>
@@ -107,7 +110,12 @@ export function TermsPanel({ doc, step }: { doc: Doc; step: TermsStep }) {
               Send to {doc.partnerName}
             </Button>
           )}
-          <SavedNote saved={send.saved ?? generate.saved} error={send.error ?? generate.error} />
+          {canAct && step.kind === "awaiting" && issues && doc.terms?.status === "sent" && (
+            <Button variant="primary" icon={<Send aria-hidden />} loading={confirm.pending} onClick={() => void confirm.run(p.id).catch(() => undefined)}>
+              Issue the agreement
+            </Button>
+          )}
+          <SavedNote saved={send.saved ?? generate.saved ?? confirm.saved} error={send.error ?? generate.error ?? confirm.error} />
         </div>
         {step.kind !== "not_ready" && <TermsDocument doc={doc} />}
         {step.kind !== "not_ready" && role !== "retail" && <TermsTranslation doc={doc} role={role} />}

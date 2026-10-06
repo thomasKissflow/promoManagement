@@ -23,7 +23,9 @@ describe("stage-entry rows (controller note 1)", () => {
     expect(added.find((a) => a.recordRef.id === "PRM-2026-0145")).toMatchObject({ at: "2026-09-22T12:05:00+04:00", actor: { kind: "human", personId: "ps-mariam" } });
     // In time order; nothing renumbered; a second pass adds nothing.
     expect(w.activity.map((a) => a.at)).toEqual([...w.activity.map((a) => a.at)].sort());
-    expect(w.activity.filter((a) => a.action !== "activity.stage_entered").map((a) => a.id)).toEqual(Array.from({ length: 118 }, (_, i) => `ACT-${String(i + 1).padStart(4, "0")}`));
+    // The seeded decision rows (decisionRows.ts) come after the stage-entry rows: ids from ACT-0134.
+    const decision = (a: { action: string }) => /^activity\.(l[1-4]_approved|principal_approved|principal_disputed)$/.test(a.action);
+    expect(w.activity.filter((a) => a.action !== "activity.stage_entered" && !decision(a)).map((a) => a.id)).toEqual(Array.from({ length: 118 }, (_, i) => `ACT-${String(i + 1).padStart(4, "0")}`));
     const again = buildSeedWorld();
     withStageEntryRows(again);
     expect(again.activity.length).toBe(w.activity.length);

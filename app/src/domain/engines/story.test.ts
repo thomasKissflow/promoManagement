@@ -46,7 +46,10 @@ function afterAct3(): World {
   const motorCity = find(w.stores, "st-pg-motor-city");
   const template = find(w.evidence, "EV-2026-0142-al-barsha");
   w.evidence.push({ ...structuredClone(template), id: "EV-N-0001", visitId: null, storeId: motorCity.id, capturedAt: "2026-08-12T10:00:00+04:00", capturedBy: { kind: "retailer", personId: "ps-faisal" }, lat: motorCity.lat, lng: motorCity.lng, geofence: "inside" });
-  w.settlements.push({ id: "STL-2026-0324", claimId: "DN-PG-2291", allocations: [{ lineId: "DN-PG-2291-L4", amount: 144_000 }], amount: 144_000, approvedBy: mariam, approvedAt: "2026-09-24T15:00:00+04:00", status: "approved", erpPosting: "queued", creditNoteId: "CN-2026-0424" });
+  // The overnight set (STL-2026-0318, 277,400) was reversed before posting (D67): it settles nothing (story-01), so the
+  // round that settles Summer Chill's deduction carries L1–L3 again with L4's 144,000, as Round 2 does (421,400).
+  const round2 = [{ lineId: "DN-PG-2291-L1", amount: 99_400 }, { lineId: "DN-PG-2291-L2", amount: 78_000 }, { lineId: "DN-PG-2291-L3", amount: 100_000 }, { lineId: "DN-PG-2291-L4", amount: 144_000 }];
+  w.settlements.push({ id: "STL-2026-0324", claimId: "DN-PG-2291", allocations: round2, amount: 421_400, approvedBy: mariam, approvedAt: "2026-09-24T15:00:00+04:00", status: "approved", erpPosting: "queued", creditNoteId: "CN-2026-0424" });
   return w;
 }
 

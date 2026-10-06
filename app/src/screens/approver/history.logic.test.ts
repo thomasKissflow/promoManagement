@@ -53,3 +53,20 @@ describe("historyView after Act 7 (D113): Tariq's level-4 approval of Ramadan jo
     expect(["ps-farah", "ps-khalid", "ps-nadia"].map((id) => historyView(svc.debugWorld(), id).rows.find((r) => r.promotionId === RH)?.level)).toEqual([1, 2, 3]);
   });
 });
+
+describe("historyView through a resubmit (regress-02, D114): a decision of record is never lost", () => {
+  it("keeps 0172's level-4 approval in Tariq's history and average after the principal-return resubmit (7 decisions, 1.2 days)", async () => {
+    const { averageAuthorityDecisionDays } = await import("./decisions.logic");
+    const svc = createDemoServices({ clock: { now: () => Date.parse(DEMO_DESIGN_NOW), worldOffsetMs: 0 }, storage: memoryStore() });
+    const before = historyView(svc.debugWorld(), ME);
+    expect(averageAuthorityDecisionDays(svc.debugWorld(), ME)).toEqual({ days: 1.2, count: 7 });
+    await svc.tradeActivities.submit("PRM-2026-0172", { byPersonId: "ps-rania" });
+    const w = svc.debugWorld();
+    // The resubmit re-routed 0172 and cleared its level stamps; the activity row keeps the first pass on record.
+    expect(w.promotions.find((p) => p.id === "PRM-2026-0172")?.tradeActivity?.levels.every((l) => l.approvedAt === null)).toBe(true);
+    const after = historyView(w, ME);
+    expect(after.rows.map((r) => [r.promotionId, r.at])).toEqual(before.rows.map((r) => [r.promotionId, r.at]));
+    expect(after.stats.decided).toBe(7);
+    expect(averageAuthorityDecisionDays(w, ME)).toEqual({ days: 1.2, count: 7 });
+  });
+});

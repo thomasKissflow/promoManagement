@@ -222,6 +222,16 @@ test("the storyline: Acts 1 to 9 and the Close, in order, from the guided demo",
   await showAllSteps(page);
   await expect(guidePanel(page)).toContainText("Shows: The loop closed: Summer Chill's proof and lessons became Ramadan's plan.");
   await expect(page.getByRole("region", { name: "Halden Beverages" })).toContainText("97% of AED 2.4M");
+  // story-01: settled counts only what settles money (the six overnight sets reversed before posting never do), so it
+  // stays within what retailers claimed.
+  const spend = page.getByRole("list", { name: "Trade spend, planned to recovered" });
+  const compactAed = async (label: string): Promise<number> => {
+    const text = (await spend.getByRole("listitem").filter({ hasText: label }).innerText()).replace(label, "");
+    const m = /AED\s*([\d.]+)([KM]?)/.exec(text);
+    if (m === null) throw new Error(`no amount for ${label}: ${text}`);
+    return Number(m[1]) * (m[2] === "M" ? 1e6 : m[2] === "K" ? 1e3 : 1);
+  };
+  expect(await compactAed("Settled")).toBeLessThanOrEqual(await compactAed("Claimed by retailers"));
   await expect(caught).not.toHaveText(caughtBefore);
   await expect(page.getByRole("region", { name: "Overnight agent work" })).toContainText("Claim Intake read 6 deductions");
   expect(await expectFits(page)).toEqual(FITS);

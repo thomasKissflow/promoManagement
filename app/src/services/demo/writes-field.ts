@@ -10,8 +10,12 @@ import { settingValue } from "@/domain/engines/settings";
 import type { ActivityStageCode, TradeActivity } from "@/domain/types";
 import { enterStage } from "../legacyStage";
 
-/** Where trade terms are generated (stage codes, D62/D95): approved, the agreement or the acceptance to come, or on hold. */
-const TERMS_STAGES: readonly ActivityStageCode[] = ["ACT.APPROVED", "ACT.ACCEPT", "ACT.HOLD"];
+/**
+ * Where trade terms are generated and sent: at Approved only (regress-01, D115). Kissflow's Terms section (Terms_Language,
+ * Terms_Generated_At, Terms_Published_On) is editable at that step alone, and the Acceptance section (Terms_Accepted_On,
+ * Accepted_By_Name, Committed_Slots, ERP_Order_Reference) at Customer acceptance alone; both stores follow those rights.
+ */
+const TERMS_STAGES: readonly ActivityStageCode[] = ["ACT.APPROVED"];
 import type { WriteStore } from "./store";
 
 /**
@@ -84,7 +88,7 @@ export function executionWrites(s: WriteStore): Omit<ExecutionApi, "terms" | "re
     generateTerms: async (promotionId, by) =>
       s.write(["tradeTerms"], (w) => {
         const p = must(w.promotions.find((x) => x.id === promotionId), `Promotion ${promotionId}`);
-        if (!(p.tradeActivity !== undefined && TERMS_STAGES.includes(p.tradeActivity.stageCode))) refuse(`${p.name} must be approved, before readiness and execution, when its trade terms are generated.`);
+        if (!(p.tradeActivity !== undefined && TERMS_STAGES.includes(p.tradeActivity.stageCode))) refuse(`${p.name} must be at Approved when its trade terms are generated (Kissflow takes the terms at that step only).`);
         if (w.tradeTerms.some((t) => t.promotionId === p.id)) refuse(`${p.name} already has trade terms.`);
         const partner = must(w.retailPartners.find((r) => r.id === p.partnerId), `Retail partner ${p.partnerId}`);
         const t = { id: `TT-${p.id.slice(4)}`, promotionId: p.id, partnerId: p.partnerId, language: "en+ar" as const, status: "draft" as const, generatedAt: s.nowIso(), sentAt: null, acceptedAt: null, acceptedById: null, slotsCommitted: null, erpOrderRef: null };
@@ -97,6 +101,8 @@ export function executionWrites(s: WriteStore): Omit<ExecutionApi, "terms" | "re
         const t = must(w.tradeTerms.find((x) => x.id === id), `Trade terms ${id}`);
         if (t.status !== "draft") refuse("Only draft terms can be sent.");
         const p = must(w.promotions.find((x) => x.id === t.promotionId), `Promotion ${t.promotionId}`);
+        if (p.tradeActivity !== undefined && !TERMS_STAGES.includes(p.tradeActivity.stageCode))
+          refuse(`${p.name} is at ${w.stageMap.find((r) => r.stageCode === p.tradeActivity?.stageCode)?.label ?? p.tradeActivity.stageCode}: its terms are sent at Approved only (Kissflow takes the terms at that step).`);
         const partner = must(w.retailPartners.find((r) => r.id === t.partnerId), `Retail partner ${t.partnerId}`);
         Object.assign(t, { status: "sent", sentAt: s.nowIso() });
         log(w, s.nowIso(), by, "terms.sent", { kind: "tradeTerms", id }, `Sent trade terms for ${p.name} to ${partner.name}`);
@@ -108,19 +114,25 @@ export function executionWrites(s: WriteStore): Omit<ExecutionApi, "terms" | "re
         if (t.status !== "sent") refuse("Only terms that were sent can be accepted.");
         if (input.slotsCommitted.trim() === "") invalid("Say which slots are committed.");
         const p = must(w.promotions.find((x) => x.id === t.promotionId), `Promotion ${t.promotionId}`);
+        // regress-01 (D115, correcting D101): the acceptance is recorded only at Customer acceptance, by the person who
+        // holds that step (Kissflow takes the Acceptance section there alone). Accepting the terms IS that step: the
+        // activity moves as tradeActivities.accept moves it. A notify-only customer never reaches that step, so no
+        // acceptance is recorded for one: its terms are sent and the activity moves on its own steps.
+        const ta = p.tradeActivity;
+        const stageName = (code: string) => w.stageMap.find((r) => r.stageCode === code)?.label ?? code;
+        if (ta !== undefined) {
+          if (ta.customerEngagement !== "portal") refuse(`${p.name} is for a notify-only customer: the customer is notified of the terms, and no acceptance is recorded (Kissflow takes it at Customer acceptance, a step a notify-only activity does not run).`);
+          if (ta.stageCode !== "ACT.ACCEPT") refuse(`${p.name} is at ${stageName(ta.stageCode)}: the terms are accepted at Customer acceptance only.`);
+          if (!stageAssignees(p as TradeActivity, w).personIds.includes(input.byPersonId)) refuse(`${p.name} waits on the customer account that holds Customer acceptance; this person does not hold it.`);
+        }
         const slots = input.slotsCommitted.trim();
         Object.assign(t, { status: "accepted", acceptedAt: s.nowIso(), acceptedById: input.byPersonId, slotsCommitted: slots, erpOrderRef: simulatedOrderRef(p.id) });
         p.partnerCommitment = slots;
-        // No legacy move (D62, fix-1): when the activity waits at the customer's acceptance and the person accepting
-        // holds that step (a portal customer), accepting the terms IS that step: the activity moves as
-        // tradeActivities.accept moves it (stageAfter). Otherwise (a notify-only customer) the terms are recorded and
-        // the activity stays where its own steps put it.
         let moved = "";
-        const ta = p.tradeActivity;
-        if (ta !== undefined && ta.stageCode === "ACT.ACCEPT" && stageAssignees(p as TradeActivity, w).personIds.includes(input.byPersonId)) {
+        if (ta !== undefined) {
           const next = stageAfter(p as TradeActivity, "ACT.ACCEPT") ?? "ACT.EXEC";
           enterStage(p as TradeActivity, next, s.nowIso(), settingValue(w.policySettings, "proof.graceDays"));
-          moved = `; the customer's acceptance: now at ${w.stageMap.find((r) => r.stageCode === next)?.label ?? next}`;
+          moved = `; the customer's acceptance: now at ${stageName(next)}`;
         }
         const opened = openReadiness(w, p, s.nowIso());
         const readiness = opened > 0 ? `; store quantities for ${opened} stores open for confirmation` : "";

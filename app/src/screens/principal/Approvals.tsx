@@ -17,7 +17,7 @@ import { PageSkeleton } from "@/ui/Skeleton";
 import { StatusChip } from "@/ui/StatusChip";
 import { RulesChip } from "@/ui/signature/Chips";
 import { ActingAsNote, ActivitySpine, RouteList } from "../shared/ActivityParts";
-import type { DecisionChoice, DecisionKind } from "../shared/decision.logic";
+import { decisionWrite, type DecisionChoice, type DecisionKind } from "../shared/decision.logic";
 import { DecisionForm } from "../shared/DecisionForm";
 import { Loaded } from "../shared/Loaded";
 import { recordHref } from "../shared/links";
@@ -82,10 +82,10 @@ const choices = (s: PrincipalSelection): DecisionChoice[] => {
 function Detail({ s, decided, onDecided }: { s: PrincipalSelection | null; decided: string | null; onDecided: (id: string) => void }) {
   const write = useWrite((svc, i: { id: string; kind: DecisionKind; note: string; by: string; prePlan: boolean }) =>
     i.prePlan
-      ? i.kind === "send_back"
+      ? decisionWrite(i.kind) === "send_back"
         ? svc.tradeActivities.sendBack(i.id, { byPersonId: i.by, note: i.note, to: "ACT.REQ" })
         : svc.tradeActivities.approve(i.id, { byPersonId: i.by })
-      : svc.tradeActivities.principalDecide(i.id, { byPersonId: i.by, decision: i.kind === "send_back" ? "dispute" : "approve", reason: i.kind === "send_back" ? i.note : null })
+      : svc.tradeActivities.principalDecide(i.id, { byPersonId: i.by, decision: decisionWrite(i.kind) === "send_back" ? "dispute" : "approve", reason: i.kind === "send_back" ? i.note : null })
   );
   if (s === null) return <EmptyState icon={<Stamp />} title="Nothing waits on you" body="Activities you co-fund come here after the distributor's internal levels approve them." />;
   const p = s.activity;

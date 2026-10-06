@@ -1,7 +1,7 @@
 // Executive's Money trail (analytics, EXPERIENCE §4.1 depth): where the trade money went, from what brand owners
 // committed to what was claimed, validated, disputed or caught, and settled. Every figure is computed now from the
 // records by the 2C envelope engine and the claim lines' own decided amounts (BR8); nothing here is stored.
-import { envelopePosition } from "@/domain/engines";
+import { envelopePosition, settlesMoney } from "@/domain/engines";
 import { POSTING_LABELS, type Id, type ParkStatus, type PostingSetFields, type Settlement, type World } from "@/domain/types";
 import { formatAed } from "@/lib/format";
 import { DOCUMENT_ORDER, parkLabel, roundLabel } from "../shared/postingDocs.logic";
@@ -55,7 +55,10 @@ export function moneyTrailView(w: MoneyTrailSlice): MoneyTrailView {
   const claimed = sum(liveLines.map((l) => l.claimedAmount));
   const validated = sum(liveLines.map((l) => l.acceptedAmount));
   const caught = sum(liveLines.map((l) => l.disputedAmount + l.recoveredAmount + l.writtenOffAmount));
-  const settled = sum(w.settlements.filter((s) => s.status !== "reversed").map((s) => s.amount));
+  // Posted: the money a credit note posted (Simulated ERP). A posting set counts once posted (one reversed before posting
+  // never posts, D67/D74; one parked waits at posting approval); a settlement without a set, unless reversed. It equals
+  // the postings panel's posted total when every settlement is a posting set (story-01).
+  const settled = sum(w.settlements.filter((s) => settlesMoney(s) && (s.postingSet === undefined || s.postingSet.parkStatus === "posted")).map((s) => s.amount));
 
   const partnerName = (id: Id) => w.retailPartners.find((r) => r.id === id)?.name ?? id;
   const claims: MoneyTrailClaimRow[] = w.claims
@@ -79,7 +82,7 @@ export function moneyTrailView(w: MoneyTrailSlice): MoneyTrailView {
     { key: "claimed", label: "Claimed", amount: claimed, note: "Retailer debit notes and claims received" },
     { key: "validated", label: "Validated", amount: validated, note: "Accepted as legitimate, by rules or a person" },
     { key: "caught", label: "Disputed or caught", amount: caught, note: "Currently disputed, recovered or written off" },
-    { key: "settled", label: "Settled", amount: settled, note: "Paid to the retailer, credit note issued" }
+    { key: "settled", label: "Posted", amount: settled, note: "Credit note posted (Simulated ERP)" }
   ];
 
   return { stages, claims, totals: { committed, claimed, validated, caught, settled } };

@@ -28,6 +28,14 @@ describe("financeReviewView · the finance review desk on the seed", () => {
     expect(s?.acting).toMatchObject({ personId: "ps-mariam", self: true, holds: "Claims Analyst" });
   });
 
+  it("story-04: after Act 2 the line decisions suggest Insufficient proof + Send to posting for Summer Chill: 36,000 of the 58,800 disputed is for missing proof (three stores)", async () => {
+    const svc = freshServices();
+    await act2(svc);
+    const s = financeReviewView(svc.debugWorld(), SC, ME).selected;
+    expect(s?.suggested).toEqual(["insufficient_proof", "send_to_posting"]);
+    expect(s?.totals).toMatchObject({ held: 0, disputed: 58_800, proofDisputed: 36_000 });
+  });
+
   it("0145 after SQ-DN-3307 links: a 54,400 round with all four documents (Halden, foreign, fund check Yes)", async () => {
     const svc = freshServices();
     await svc.claims.linkDeduction("SQ-DN-3307", { by: mariam, activityId: "PRM-2026-0145" });

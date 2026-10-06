@@ -88,6 +88,9 @@ describe("Act 8 on Faisal's desk: the Deadline Shepherd's countdown and reminder
     await approveThrough(svc, RH, { funds: "With the reallocation" });
     await svc.execution.generateTerms(RH, rania);
     await svc.execution.sendTerms("TT-2027-0007", rania);
+    // regress-01 (D115): sent terms are offered once the activity waits at Customer acceptance (the agreement issued).
+    expect(retailDeskView(svc.debugWorld(), DEMO_DESIGN_NOW, "rp-palmgate").termsToAccept.map((t) => t.id)).toEqual(["TT-2026-0152"]);
+    await svc.tradeActivities.confirm(RH, { byPersonId: "ps-rania" });
     expect(retailDeskView(svc.debugWorld(), DEMO_DESIGN_NOW, "rp-palmgate").termsToAccept.map((t) => t.id)).toEqual(["TT-2027-0007", "TT-2026-0152"]);
     await svc.execution.acceptTerms("TT-2027-0007", { byPersonId: "ps-faisal", slotsCommitted: "Gondola ends in all 14 stores" });
     const desk = retailDeskView(svc.debugWorld(), DEMO_DESIGN_NOW, "rp-palmgate");

@@ -39,6 +39,8 @@ export interface Hydrated {
   /** Wall time of the whole load, in ms. */
   ms: number;
   loadedAt: string;
+  /** The highest ACT number Kissflow holds, left-out [TEST] / [RETIRED] rows included (live-03); absent on an old copy. */
+  activityIdFloor?: number;
 }
 
 /** The session cache for the large simulated series: in memory, mirrored to sessionStorage when it fits. */
@@ -135,7 +137,7 @@ export async function hydrate(
     while (next < flows.length) await load(next++);
   }));
 
-  const { world, ids, warnings } = inverse(raw, { includeTest: opts.includeTest, keepRetiredLegacyClaims: opts.keepRetiredLegacyClaims });
+  const { world, ids, warnings, activityIdFloor } = inverse(raw, { includeTest: opts.includeTest, keepRetiredLegacyClaims: opts.keepRetiredLegacyClaims });
   const shifted = shiftWorld(world, opts.offsetMs);
-  return { world: shifted, ids, flows: loads, warnings, integrity: integrityErrors(shifted), offsetMs: opts.offsetMs, ms: now() - started, loadedAt: new Date(now()).toISOString() };
+  return { world: shifted, ids, flows: loads, warnings, integrity: integrityErrors(shifted), offsetMs: opts.offsetMs, ms: now() - started, loadedAt: new Date(now()).toISOString(), activityIdFloor };
 }

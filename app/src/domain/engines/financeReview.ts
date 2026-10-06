@@ -30,6 +30,8 @@ export interface FinanceLineFacts {
   anomaly: boolean;
   /** A dispute on the line is still open (raised, with the retailer or responded). */
   openDispute?: boolean;
+  /** Of `disputed`, the amount in open missing-evidence disputes: the stores whose proof is still awaited (story-04). */
+  proofDisputed?: number;
 }
 
 export type FinanceLineState = "accepted" | "held" | "disputed" | "changed" | "open";
@@ -55,12 +57,14 @@ export interface FinanceDecisionInput {
 /**
  * The decision the line decisions imply (the analyst may edit it before submit): accepted lines go to posting, held
  * lines need proof, proposed amounts and a co-funding change go back for re-approval, master data issues to the
- * initiator. Duplicates and disputed lines add no arm: they are excluded and disputed.
+ * initiator. Duplicates and disputed lines add no arm: they are excluded and disputed. A line with an open
+ * missing-evidence dispute still needs proof (the proof rework is where the retailer's answer comes back), so it
+ * suggests Insufficient proof too (story-04, D117: Summer Chill's 36,000 for three stores).
  */
 export function financeDecisionFor(i: FinanceDecisionInput): FinanceDecision[] {
   const states = i.lines.map(financeLineState);
   const out: FinanceDecision[] = [];
-  if (states.includes("held")) out.push("insufficient_proof");
+  if (states.includes("held") || i.lines.some((l) => (l.proofDisputed ?? 0) > 0)) out.push("insufficient_proof");
   if ((i.masterDataIssues ?? []).length > 0) out.push("master_data_correction");
   if (states.includes("changed")) out.push("claim_change");
   if (i.cofundingChange === true) out.push("cofunding_change");
