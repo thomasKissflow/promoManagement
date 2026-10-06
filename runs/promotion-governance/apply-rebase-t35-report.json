@@ -1,6 +1,6 @@
 {
- "mode": "dry-run (read-only GETs)",
- "startedAt": "2026-10-05T22:12:02.617Z",
+ "mode": "apply",
+ "startedAt": "2026-10-06T00:19:13.210Z",
  "app": "Promotion_Management_POC_A00",
  "baseRef": "46b3bdc",
  "gap": 2000,
@@ -84,7 +84,10 @@
    "PG_Dispute_A00": [
     "PG_Dispute_A00.Description"
    ],
-   "PG_Claim_A00": []
+   "PG_Claim_A00": [],
+   "PG_Posting_Line_A00": [
+    "PG_Posting_Line_A00.Description"
+   ]
   },
   "dataforms": {
    "PG_Claim_Line_A00": {
@@ -198,7 +201,13 @@
     "PG Park Status",
     "PG Posting Document"
    ],
-   "subsetEqualsFull": true
+   "subsetEqualsFull": true,
+   "repairAfterEngine": [
+    "PG_Posting_Line_A00.Description"
+   ],
+   "repairedInFull": [
+    "PG_Posting_Line_A00.Description"
+   ]
   },
   "grants": [
    {
@@ -307,67 +316,98 @@
     "list": "PG Deduction Channel",
     "op": "create",
     "id": "PG_Deduction_Channel_A00",
-    "action": "would create, then write 5 items"
+    "created": 200,
+    "action": "written",
+    "post": 200,
+    "readBack": 5
    },
    {
     "list": "PG Deduction Classification",
     "op": "create",
     "id": "PG_Deduction_Classification_A00",
-    "action": "would create, then write 5 items"
+    "created": 200,
+    "action": "written",
+    "post": 200,
+    "readBack": 5
    },
    {
     "list": "PG Close Outcome",
     "op": "create",
     "id": "PG_Close_Outcome_A00",
-    "action": "would create, then write 3 items"
+    "created": 200,
+    "action": "written",
+    "post": 200,
+    "readBack": 3
    },
    {
     "list": "PG Claim Route",
     "op": "create",
     "id": "PG_Claim_Route_A00",
-    "action": "would create, then write 2 items"
+    "created": 200,
+    "action": "written",
+    "post": 200,
+    "readBack": 2
    },
    {
     "list": "PG Link Status",
     "op": "create",
     "id": "PG_Link_Status_A00",
-    "action": "would create, then write 3 items"
+    "created": 200,
+    "action": "written",
+    "post": 200,
+    "readBack": 3
    },
    {
     "list": "PG Match Status",
     "op": "create",
     "id": "PG_Match_Status_A00",
-    "action": "would create, then write 3 items"
+    "created": 200,
+    "action": "written",
+    "post": 200,
+    "readBack": 3
    },
    {
     "list": "PG Posting Source",
     "op": "create",
     "id": "PG_Posting_Source_A00",
-    "action": "would create, then write 2 items"
+    "created": 200,
+    "action": "written",
+    "post": 200,
+    "readBack": 2
    },
    {
     "list": "PG Park Status",
     "op": "create",
     "id": "PG_Park_Status_A00",
-    "action": "would create, then write 5 items"
+    "created": 200,
+    "action": "written",
+    "post": 200,
+    "readBack": 5
    },
    {
     "list": "PG Posting Document",
     "op": "create",
     "id": "PG_Posting_Document_A00",
-    "action": "would create, then write 5 items"
+    "created": 200,
+    "action": "written",
+    "post": 200,
+    "readBack": 5
    },
    {
     "list": "PG Intake Channel",
     "op": "append",
     "id": "PG_Intake_Channel_A00",
-    "action": "would write 6 items (live 4: Partner Upload, Email (simulated), WhatsApp (simulated), Manual)"
+    "action": "written",
+    "post": 200,
+    "readBack": 6
    },
    {
     "list": "PG Settlement Route",
     "op": "append",
     "id": "PG_Settlement_Route_A00",
-    "action": "would write 4 items (live 3: Straight-Through, Analyst Approved, Dispute Resolution)"
+    "action": "written",
+    "post": 200,
+    "readBack": 4
    }
   ],
   "dataforms": [
@@ -391,7 +431,13 @@
      "Brand"
     ],
     "problems": [],
-    "already": false
+    "already": false,
+    "put": 200,
+    "publish": 200,
+    "readBack": {
+     "missing": [],
+     "modelName": "PG Claim Line"
+    }
    },
    {
     "flow": "PG_Settlement_A00",
@@ -426,7 +472,14 @@
      "Posted_By_Person"
     ],
     "problems": [],
-    "already": false
+    "already": false,
+    "put": 200,
+    "publish": 200,
+    "readBack": {
+     "missing": [],
+     "modelName": "PG Posting Set",
+     "shellName": "PG Settlement"
+    }
    },
    {
     "flow": "PG_Dispute_A00",
@@ -454,13 +507,45 @@
      "Owner_Note"
     ],
     "problems": [],
-    "already": false
+    "already": false,
+    "put": 200,
+    "publish": 200,
+    "readBack": {
+     "missing": [],
+     "modelName": "PG Dispute"
+    }
    }
   ],
   "newFlow": {
    "flow": "PG_Posting_Line_A00",
    "before": "absent (GET 404)",
-   "action": "would create through the engine (apply-ir.mjs guard)"
+   "engine": {
+    "created": [
+     {
+      "type": "form",
+      "gen": "PG_Posting_Line_A00",
+      "server": "PG_Posting_Line_A00"
+     }
+    ],
+    "published": [
+     "PG_Posting_Line_A00"
+    ],
+    "errors": [],
+    "blocked": [
+     "list items PG_Yes_No_A00 (already written + read back by caller)",
+     "list items PG_Park_Status_A00 (already written + read back by caller)",
+     "list items PG_Posting_Document_A00 (already written + read back by caller)"
+    ]
+   },
+   "repaired": [
+    "PG_Posting_Line_A00.Description"
+   ],
+   "repairPut": 200,
+   "repairPublish": 200,
+   "readBack": {
+    "id": "PG_Posting_Line_A00",
+    "missing": []
+   }
   },
   "process": {
    "live": {
@@ -479,16 +564,9 @@
    },
    "legacyRejectHidden": [],
    "openItems": {
-    "inProgress": 3,
-    "byStep": {
-     "Validation": 1,
-     "Settlement": 2
-    },
-    "references": [
-     "DN-PG-2291",
-     "SQ-DN-3290",
-     "DN-PG-2263"
-    ]
+    "inProgress": 0,
+    "byStep": {},
+    "references": []
    },
    "plan": {
     "removed": {
@@ -532,6 +610,48 @@
     "bytes": 107587,
     "liveBytes": 49842,
     "problems": []
+   },
+   "put": 200,
+   "fixStepPerms": {
+    "processId": "PG_Claim_A00",
+    "permissions": 382,
+    "added": 0,
+    "cmpFixed": 0,
+    "fnFixed": 0,
+    "put": "skipped (already linked)"
+   },
+   "publish": 200,
+   "readBack": {
+    "activities": [
+     "Intake",
+     "Matching",
+     "Sales unit review and claim",
+     "Close",
+     "Write-off approval",
+     "Completed",
+     null
+    ],
+    "missingSteps": [],
+    "legacyLeft": [],
+    "missingFields": [],
+    "perms": {
+     "processId": "PG_Claim_A00",
+     "status": 200,
+     "permissions": 382,
+     "backrefs": 382,
+     "booleanComparisons": 0,
+     "unfixedFunctions": 0,
+     "conditions": [
+      "Sales unit review and claim: AND(Unmatched_Amount > 0, AND(Claim_Route = \"Sales unit\", NOT(ISBLANK(Claimers))))",
+      "Close: OR(Unmatched_Amount > 0, Duplicate_Amount > 0)",
+      "Write-off approval: HAS(Close_Outcome, \"Write-off\")"
+     ],
+     "mandatory": 0
+    },
+    "publishedAt": "2026-10-06T00:22:20Z",
+    "shellName": "PG Claim",
+    "status": "Live",
+    "modelName": "PG Deduction"
    }
   },
   "grants": [
@@ -541,7 +661,8 @@
     "op": "raise",
     "want": "Member [\"Delete\"]",
     "have": "Viewer []",
-    "action": "would grant"
+    "action": "granted 200",
+    "audit": "Member [\"Delete\"]"
    },
    {
     "role": "Commercial Finance",
@@ -549,7 +670,8 @@
     "op": "raise",
     "want": "Member [\"Delete\"]",
     "have": "Viewer []",
-    "action": "would grant"
+    "action": "granted 200",
+    "audit": "Member [\"Delete\"]"
    },
    {
     "role": "Principal",
@@ -557,112 +679,69 @@
     "op": "add",
     "want": "Viewer []",
     "have": "none",
-    "action": "would grant"
+    "action": "granted 200",
+    "audit": "Viewer []"
    },
    {
     "role": "Claims Analyst",
     "flow": "PG_Posting_Line_A00",
     "op": "add",
     "want": "Member [\"Delete\"]",
-    "have": "members GET 404",
-    "action": "would grant (flow not live yet)"
+    "have": "none",
+    "action": "granted 200",
+    "audit": "Member [\"Delete\"]"
    },
    {
     "role": "Commercial Finance",
     "flow": "PG_Posting_Line_A00",
     "op": "add",
     "want": "Member [\"Delete\"]",
-    "have": "members GET 404",
-    "action": "would grant (flow not live yet)"
+    "have": "none",
+    "action": "granted 200",
+    "audit": "Member [\"Delete\"]"
    },
    {
     "role": "Trade Marketing",
     "flow": "PG_Posting_Line_A00",
     "op": "add",
     "want": "Viewer []",
-    "have": "members GET 404",
-    "action": "would grant (flow not live yet)"
+    "have": "none",
+    "action": "granted 200",
+    "audit": "Viewer []"
    },
    {
     "role": "Executive",
     "flow": "PG_Posting_Line_A00",
     "op": "add",
     "want": "Viewer []",
-    "have": "members GET 404",
-    "action": "would grant (flow not live yet)"
+    "have": "none",
+    "action": "granted 200",
+    "audit": "Viewer []"
    },
    {
     "role": "Principal",
     "flow": "PG_Posting_Line_A00",
     "op": "add",
     "want": "Viewer []",
-    "have": "members GET 404",
-    "action": "would grant (flow not live yet)"
+    "have": "none",
+    "action": "granted 200",
+    "audit": "Viewer []"
    },
    {
     "role": "Retail Partner",
     "flow": "PG_Posting_Line_A00",
     "op": "add",
     "want": "Viewer []",
-    "have": "members GET 404",
-    "action": "would grant (flow not live yet)"
-   }
-  ],
-  "names": [
-   {
-    "name": "PG Deduction",
-    "state": "free"
-   },
-   {
-    "name": "PG Posting Set",
-    "state": "free"
-   },
-   {
-    "name": "PG Posting Line",
-    "state": "free"
-   },
-   {
-    "name": "PG Deduction Channel",
-    "state": "free"
-   },
-   {
-    "name": "PG Deduction Classification",
-    "state": "free"
-   },
-   {
-    "name": "PG Close Outcome",
-    "state": "free"
-   },
-   {
-    "name": "PG Claim Route",
-    "state": "free"
-   },
-   {
-    "name": "PG Link Status",
-    "state": "free"
-   },
-   {
-    "name": "PG Match Status",
-    "state": "free"
-   },
-   {
-    "name": "PG Posting Source",
-    "state": "free"
-   },
-   {
-    "name": "PG Park Status",
-    "state": "free"
-   },
-   {
-    "name": "PG Posting Document",
-    "state": "free"
+    "have": "none",
+    "action": "granted 200",
+    "audit": "Viewer []"
    }
   ]
  },
  "pacing": {
-  "requests": 53,
-  "writes": 0,
+  "requests": 119,
+  "writes": 42,
   "held429": 0
  },
- "finishedAt": "2026-10-05T22:14:25.162Z"
+ "finishedAt": "2026-10-06T00:23:22.935Z"
 }

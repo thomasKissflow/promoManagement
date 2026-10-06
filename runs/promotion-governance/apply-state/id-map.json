@@ -173,6 +173,16 @@
   "PG_Claim_Source_A00": "PG_Claim_Source_A00",
   "PG_Finance_Decision_A00": "PG_Finance_Decision_A00",
   "PG_Line_Type_A00": "PG_Line_Type_A00",
-  "PG_Proof_Status_A00": "PG_Proof_Status_A00"
+  "PG_Proof_Status_A00": "PG_Proof_Status_A00",
+  "PG_Deduction_Channel_A00": "PG_Deduction_Channel_A00",
+  "PG_Deduction_Classification_A00": "PG_Deduction_Classification_A00",
+  "PG_Close_Outcome_A00": "PG_Close_Outcome_A00",
+  "PG_Claim_Route_A00": "PG_Claim_Route_A00",
+  "PG_Link_Status_A00": "PG_Link_Status_A00",
+  "PG_Match_Status_A00": "PG_Match_Status_A00",
+  "PG_Posting_Source_A00": "PG_Posting_Source_A00",
+  "PG_Park_Status_A00": "PG_Park_Status_A00",
+  "PG_Posting_Document_A00": "PG_Posting_Document_A00",
+  "PG_Posting_Line_A00": "PG_Posting_Line_A00"
  }
 }
