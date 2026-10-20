@@ -8,16 +8,17 @@
 //   (three bands, whole amount at the band rate, shared 60% principal). June to August accrued: 4 rows a month, 12 in all
 //   (the bands the sales miss are kept at 0). Settlements: June completed (posted), July at posting approval (parked),
 //   August at finance review (opened by the Rebate Accruer on the 1 September catch-up).
-// - AGR-ORC-DUN-001 Orchardline Snacks × Dunefresh Supermarkets (chain, South), 1 Jul 2026 – 30 Jun 2027, at approval
-//   level 2 (Salma Rashed approved level 1; Tariq Al Mansoori next; the principal approves after, Orchardline has
-//   workspace access): Promotional flyer (fixed AED 48,000, monthly, distributor-funded), the Volume rebate slab (two
-//   bands, principal-funded) and the New listing fee (fixed AED 30,000, yearly, shared 50%). The side trip approves it,
-//   runs the Accruer (July and August fall due at once) and settles August.
+// - AGR-HAL-DUN-001 Halden Beverages × Dunefresh Supermarkets (chain, South), 1 Jul 2026 – 30 Jun 2027, at approval
+//   level 2 (Salma Rashed approved level 1; Tariq Al Mansoori next; then the principal, who has workspace access):
+//   Promotional flyer (fixed AED 48,000, monthly, distributor-funded), the Volume rebate slab (two bands, principal-
+//   funded) and the New listing fee (fixed AED 30,000, yearly, shared 50%). The side trip approves it, runs the Accruer
+//   (July and August fall due at once: July in band 1, August in band 2) and settles August. Both agreements are
+//   Halden's, so the principal's session (Daniel Brooks) approves it and reads both on its rebate statement.
 import type { Agreement, AgreementAnnexure, AgreementElement, AgreementTerm, Id, IsoDateTime, RebateAccrual, RebateSettlement, World } from "@/domain/types";
 import { comboKeyOf, nextAccrualDate, periodsBetween, rebatePostingSet, rebateSplit, rebateTaxRate, routeAgreement, accrueTerm, salesFor, settlementFigures, settlementKeyOf } from "@/domain/engines";
 import { at } from "./constants";
 
-export const S5_AGREEMENT_IDS = ["AGR-HAL-PAL-001", "AGR-ORC-DUN-001"] as const;
+export const S5_AGREEMENT_IDS = ["AGR-HAL-PAL-001", "AGR-HAL-DUN-001"] as const;
 
 type El = [code: string, name: string, family: AgreementElement["family"], sales: boolean, slab: boolean, freq: AgreementElement["defaultFrequency"]];
 const ELEMENTS: El[] = [
@@ -96,8 +97,8 @@ const HAL_PAL: Header = {
   id: "AGR-HAL-PAL-001", title: "Halden × Palmgate trade agreement 2026–27", principalId: "pr-halden", customerAccountId: "rp-palmgate", salesUnitId: "su-central", settlementAccount: "STA-2001",
   start: at("2026-06-01"), end: at("2027-05-31"), createdAt: at("2026-05-18", "10:30"), submittedAt: at("2026-05-19", "09:15")
 };
-const ORC_DUN: Header = {
-  id: "AGR-ORC-DUN-001", title: "Orchardline × Dunefresh trade agreement 2026–27", principalId: "pr-orchardline", customerAccountId: "rp-dunefresh", salesUnitId: "su-south", settlementAccount: "STA-2004",
+const HAL_DUN: Header = {
+  id: "AGR-HAL-DUN-001", title: "Halden × Dunefresh trade agreement 2026–27", principalId: "pr-halden", customerAccountId: "rp-dunefresh", salesUnitId: "su-south", settlementAccount: "STA-2004",
   start: at("2026-07-01"), end: at("2027-06-30"), createdAt: at("2026-09-17", "14:00"), submittedAt: at("2026-09-18", "09:40")
 };
 
@@ -137,16 +138,16 @@ export function applySliceS5(w: World): void {
     principalDecision: hal.principalApprovalRequired ? { outcome: "approved", reason: "Agreed as negotiated in May.", byId: contact, at: at("2026-05-22", "10:05") } : null
   } satisfies Partial<Agreement>);
 
-  // ── AGR-ORC-DUN-001, at approval level 2 ──
-  const orcTerms = termsOf(ORC_DUN.id, [
+  // ── AGR-HAL-DUN-001, at approval level 2 ──
+  const orcTerms = termsOf(HAL_DUN.id, [
     fixed("EL-ADV-FLYER", "Promotional flyer", 48_000, "monthly", "distributor"),
-    band("EL-REB-VOLUME", "Volume rebate", 0, 1_000_000, 1, "principal"),
-    band("EL-REB-VOLUME", "Volume rebate", 1_000_000, null, 2, "principal"),
+    band("EL-REB-VOLUME", "Volume rebate", 0, 1_300_000, 1, "principal"),
+    band("EL-REB-VOLUME", "Volume rebate", 1_300_000, null, 2, "principal"),
     fixed("EL-LST-LISTING", "New listing fee", 30_000, "yearly", "shared", 50)
   ]);
-  const orc = agreementOf(w, ORC_DUN, orcTerms, annexureOf(ORC_DUN.id, orcTerms, [
+  const orc = agreementOf(w, HAL_DUN, orcTerms, annexureOf(HAL_DUN.id, orcTerms, [
     {
-      term: 1, termId: null, title: "Promotional flyer · execution", guidelines: "Orchardline snacks on the Dunefresh weekend flyer, one half page a month.", fixtureDimension: "Half page", numberOfDisplays: null,
+      term: 1, termId: null, title: "Promotional flyer · execution", guidelines: "Halden juices on the Dunefresh weekend flyer, one half page a month.", fixtureDimension: "Half page", numberOfDisplays: null,
       numberOfFlyers: 12, duration: "12 issues", regionBranch: "All 9 Dunefresh supermarkets", supplementaryRemarks: "Artwork approved by the principal two weeks before print."
     }
   ]));

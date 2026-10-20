@@ -32,20 +32,20 @@ export function phase5Contract(f: ServicesFactory): void {
   describe(`Phase 5 services (T5.2), ${f.name}`, () => {
     it("agreement → monthly accrual: Tariq approves level 2, the principal approves, the Accruer accrues July and August once; a fresh read agrees", async () => {
       const svc = f.make();
-      await refused(svc.agreements.approve("AGR-ORC-DUN-001", { byPersonId: "ps-nadia" }), /does not hold level 2 .* Tariq Al Mansoori does/);
-      const l2 = await svc.agreements.approve("AGR-ORC-DUN-001", { byPersonId: "ps-tariq" });
+      await refused(svc.agreements.approve("AGR-HAL-DUN-001", { byPersonId: "ps-nadia" }), /does not hold level 2 .* Tariq Al Mansoori does/);
+      const l2 = await svc.agreements.approve("AGR-HAL-DUN-001", { byPersonId: "ps-tariq" });
       expect([l2.stageCode, l2.levels[1]?.approvedById]).toEqual(["AGR.PRINCIPAL", "ps-tariq"]);
-      await refused(svc.agreements.principalDecide("AGR-ORC-DUN-001", { byPersonId: "ps-daniel", decision: "approve" }), /only Orchardline Snacks decides its own agreements/);
-      const on = await svc.agreements.principalDecide("AGR-ORC-DUN-001", { byPersonId: "ps-claire", decision: "approve" });
+      await refused(svc.agreements.principalDecide("AGR-HAL-DUN-001", { byPersonId: "ps-claire", decision: "approve" }), /only Halden Beverages decides its own agreements/);
+      const on = await svc.agreements.principalDecide("AGR-HAL-DUN-001", { byPersonId: "ps-daniel", decision: "approve" });
       expect([on.stageCode, on.terms.map((t) => t.nextAccrualDate?.slice(0, 10))]).toEqual(["AGR.ACTIVE", ["2026-08-01", "2026-08-01", "2026-08-01", "2027-01-01"]]);
       const run = await svc.agreements.runAccruer({ byPersonId: "ps-arjun", trigger: "run_now" });
-      expect([run.ran, run.accruals.length, run.settlements.map((x) => [x.periodKey, x.stageCode, x.totalBase])]).toEqual([true, 6, [["2026-07", "REB.FIN", 12_226.96], ["2026-08", "REB.FIN", 28_074.88]]]);
-      expect(run.accruals.filter((r) => r.basis === "sales").map((r) => r.amountBase)).toEqual([8_226.96, 0, 0, 24_074.88]);
+      expect([run.ran, run.accruals.length, run.settlements.map((x) => [x.periodKey, x.stageCode, x.totalBase])]).toEqual([true, 6, [["2026-07", "REB.FIN", 15_962.28], ["2026-08", "REB.FIN", 32_876.68]]]);
+      expect(run.accruals.filter((r) => r.basis === "sales").map((r) => r.amountBase)).toEqual([11_962.28, 0, 0, 28_876.68]);
       expect((await svc.agreements.runAccruer({ byPersonId: "ps-arjun", trigger: "catch_up" })).ran).toBe(false);
       const again = await f.reopen(svc, DEMO_DESIGN_NOW);
-      expect((await again.agreements.get("AGR-ORC-DUN-001"))?.stageCode).toBe("AGR.ACTIVE");
-      expect((await again.agreements.settlements({ agreementId: "AGR-ORC-DUN-001" })).map((x) => [x.settlementKey, x.accrualIds.length])).toEqual([["AGR-ORC-DUN-001:2026-07", 3], ["AGR-ORC-DUN-001:2026-08", 3]]);
-      expect((await again.agreements.accruals({ agreementId: "AGR-ORC-DUN-001" })).length).toBe(6);
+      expect((await again.agreements.get("AGR-HAL-DUN-001"))?.stageCode).toBe("AGR.ACTIVE");
+      expect((await again.agreements.settlements({ agreementId: "AGR-HAL-DUN-001" })).map((x) => [x.settlementKey, x.accrualIds.length])).toEqual([["AGR-HAL-DUN-001:2026-07", 3], ["AGR-HAL-DUN-001:2026-08", 3]]);
+      expect((await again.agreements.accruals({ agreementId: "AGR-HAL-DUN-001" })).length).toBe(6);
     });
 
     it("rebate settlement: finance review parks the split, a send-back reverses it, a person posts it, the ERP references complete it; a fresh read agrees", async () => {

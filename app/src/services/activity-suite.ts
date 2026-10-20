@@ -38,7 +38,7 @@ const agreementInput: AgreementInput = {
   routingSalesUnitId: "su-central", start: T("2026-10-01"), end: T("2027-09-30"), rebateBase: "net_excl_excise", vatBasis: "excluding", annexure: [],
   terms: [{ title: "Loyalty rebate", elementId: "EL-REB-LOYALTY", calcType: "slab", slabFrom: 0, slabTo: null, ratePct: 1, fixedAnnualAmount: null, fundedBy: "principal", sharedPrincipalPct: null, frequency: "monthly" }]
 };
-const ORC = "AGR-ORC-DUN-001";
+const DUN = "AGR-HAL-DUN-001";
 
 type Step = (call: () => Promise<unknown>) => Promise<void>;
 /** Set up what the write needs, then pass the one successful call to `once` and the one refused call to `never`. */
@@ -464,25 +464,25 @@ const CASES: Record<string, Case> = {
     await once(() => svc.agreements.submit(a.id, { byPersonId: "ps-arjun" }));
   },
   "agreements.approve": async (svc, once, never) => {
-    await never(() => svc.agreements.approve(ORC, { byPersonId: "ps-nadia" }));
-    await once(() => svc.agreements.approve(ORC, { byPersonId: "ps-tariq" }));
+    await never(() => svc.agreements.approve(DUN, { byPersonId: "ps-nadia" }));
+    await once(() => svc.agreements.approve(DUN, { byPersonId: "ps-tariq" }));
   },
   "agreements.sendBack": async (svc, once, never) => {
-    await never(() => svc.agreements.sendBack(ORC, { byPersonId: "ps-tariq", note: "" }));
-    await once(() => svc.agreements.sendBack(ORC, { byPersonId: "ps-tariq", note: "Split the listing fee by store." }));
+    await never(() => svc.agreements.sendBack(DUN, { byPersonId: "ps-tariq", note: "" }));
+    await once(() => svc.agreements.sendBack(DUN, { byPersonId: "ps-tariq", note: "Split the listing fee by store." }));
   },
   "agreements.principalDecide": async (svc, once, never) => {
-    await svc.agreements.approve(ORC, { byPersonId: "ps-tariq" });
-    await never(() => svc.agreements.principalDecide(ORC, { byPersonId: "ps-daniel", decision: "approve" }));
-    await once(() => svc.agreements.principalDecide(ORC, { byPersonId: "ps-claire", decision: "approve" }));
+    await svc.agreements.approve(DUN, { byPersonId: "ps-tariq" });
+    await never(() => svc.agreements.principalDecide(DUN, { byPersonId: "ps-claire", decision: "approve" }));
+    await once(() => svc.agreements.principalDecide(DUN, { byPersonId: "ps-daniel", decision: "approve" }));
   },
   "agreements.terminate": async (svc, once, never) => {
     await never(() => svc.agreements.terminate("AGR-HAL-PAL-001", { byPersonId: "ps-arjun", date: T("2026-11-30"), reason: "" }));
     await once(() => svc.agreements.terminate("AGR-HAL-PAL-001", { byPersonId: "ps-arjun", date: T("2026-11-30"), reason: "Range moved to another supplier" }));
   },
   "agreements.runAccruer": async (svc, once, never) => {
-    await svc.agreements.approve(ORC, { byPersonId: "ps-tariq" });
-    await svc.agreements.principalDecide(ORC, { byPersonId: "ps-claire", decision: "approve" });
+    await svc.agreements.approve(DUN, { byPersonId: "ps-tariq" });
+    await svc.agreements.principalDecide(DUN, { byPersonId: "ps-daniel", decision: "approve" });
     await never(() => svc.agreements.runAccruer({ byPersonId: "ps-nobody", trigger: "run_now" }));
     await once(() => svc.agreements.runAccruer({ byPersonId: "ps-arjun", trigger: "run_now" }));
   },
