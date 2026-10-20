@@ -1,6 +1,6 @@
 {
  "mode": "dry-run (read-only GETs)",
- "startedAt": "2026-10-20T06:56:38.969Z",
+ "startedAt": "2026-10-20T09:38:25.718Z",
  "app": "Promotion_Management_POC_A00",
  "baseRef": "1aa91aa",
  "gap": 2000,
@@ -21,11 +21,11 @@
     "tasks": 1,
     "gotos": 0,
     "fields": 15,
-    "bytes": 20476,
+    "bytes": 21043,
     "ext": {
      "functionsRehomed": 0,
      "comparisonsRehomed": 0,
-     "permissionBackrefs": 48
+     "permissionBackrefs": 51
     },
     "problems": []
    },
@@ -930,5 +930,5 @@
   "writes": 0,
   "held429": 0
  },
- "finishedAt": "2026-10-20T06:58:04.079Z"
+ "finishedAt": "2026-10-20T09:40:36.763Z"
 }
