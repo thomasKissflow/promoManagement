@@ -138,7 +138,7 @@ export function buildErpInvoices(sellOut: SellOutWeek[]): ErpInvoice[] {
       const own = skus.filter((s) => brands.find((b) => b.id === s.brandId)?.principalId === principalId);
       for (const month of months) {
         const lines = own.map((s) => ({ skuId: s.id, qty: Math.ceil(((sold.get(`${s.id}|${partner.id}|${month}`) ?? 0) * 1.03) / 10) * 10, unitPrice: s.listPrice }));
-        out.push({ id: `INV-${month.replace("-", "")}-${partner.id.slice(3, 6).toUpperCase()}-${principalId.slice(3, 6).toUpperCase()}`, partnerId: partner.id, principalId, invoiceDate: at(`${month}-01`, "08:00"), lines });
+        out.push({ id: `INV-${month.replace("-", "")}-${partner.id.slice(3, 6).toUpperCase()}-${principalId.slice(3, 6).toUpperCase()}`, partnerId: partner.id, principalId, invoiceDate: at(`${month}-01`, "08:00"), salesMonth: month, lines });
       }
     }
   return out;

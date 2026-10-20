@@ -48,8 +48,9 @@ export type SalesData = Pick<World, "erpInvoices">;
 /** The period's sales of the principal to the customer (simulated ERP sell-in invoices dated inside the calendar period). Units bases count cases. */
 export function salesFor(a: Pick<Agreement, "principalId" | "customerAccountId" | "rebateBase">, p: Pick<RebatePeriod, "calendarStart" | "calendarNext">, invoices: readonly ErpInvoice[]): number {
   const units = a.rebateBase === "units_incl_free" || a.rebateBase === "units_excl_free";
-  const from = Date.parse(p.calendarStart), to = Date.parse(p.calendarNext);
-  const hits = invoices.filter((i) => i.principalId === a.principalId && i.partnerId === a.customerAccountId && Date.parse(i.invoiceDate) >= from && Date.parse(i.invoiceDate) < to);
+  // By the month the sell-in is for (D144): the seed world moves its rebate periods by calendar months, its invoice dates by days.
+  const from = p.calendarStart.slice(0, 7), to = p.calendarNext.slice(0, 7);
+  const hits = invoices.filter((i) => i.principalId === a.principalId && i.partnerId === a.customerAccountId && i.salesMonth >= from && i.salesMonth < to);
   return round(sum(hits.flatMap((i) => i.lines.map((l) => (units ? l.qty : l.qty * l.unitPrice)))), 2);
 }
 

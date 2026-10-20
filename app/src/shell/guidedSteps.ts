@@ -362,11 +362,11 @@ export const GUIDED_SCENES: GuidedScene[] = [
       },
       {
         id: "side-agreement-accrue", name: "The Rebate Accruer runs", target: { kind: "page", role: "finance", page: "rebates" },
-        talkingPoint: "Run the Accruer now (it also runs on the first catch-up of each month): July and August have ended, so it accrues each term once — the flyer at AED 48,000 ÷ 12, the volume slab on Halden's sell-in to Dunefresh at the band the month falls in, zero rows kept — and opens one settlement per month at finance review."
+        talkingPoint: "Run the Accruer now (it also runs on the first catch-up of each month): every month since the agreement started that has ended falls due (the two before this one), so it accrues each term once — the flyer at AED 48,000 ÷ 12, the volume slab on Halden's sell-in to Dunefresh at the band the month falls in, zero rows kept — and opens one settlement per month at finance review."
       },
       {
-        id: "side-agreement-review", name: "Mariam reviews August", target: { kind: "page", role: "claims", page: "rebates" },
-        talkingPoint: "Open the August settlement: each accrual row is split like an activity with its own co-funding and Halden's margin. Send to posting approval parks the documents with simulated ERP numbers."
+        id: "side-agreement-review", name: "Mariam reviews the later month", target: { kind: "page", role: "claims", page: "rebates" },
+        talkingPoint: "Open the later month's settlement (the volume slab in band 2): each accrual row is split like an activity with its own co-funding and Halden's margin. Send to posting approval parks the documents with simulated ERP numbers."
       },
       {
         id: "side-agreement-post", name: "Arjun posts it", target: { kind: "page", role: "finance", page: "posting" },

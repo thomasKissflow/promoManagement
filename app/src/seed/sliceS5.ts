@@ -14,6 +14,10 @@
 //   funded) and the New listing fee (fixed AED 30,000, yearly, shared 50%). The side trip approves it, runs the Accruer
 //   (July and August fall due at once: July in band 1, August in band 2) and settles August. Both agreements are
 //   Halden's, so the principal's session (Daniel Brooks) approves it and reads both on its rebate statement.
+// The months named here are at the design instant. On load the world moves onto today and this period data moves by
+// whole calendar months (seed/shift.ts, D144), so on any day the three accrued months are the three before this one and
+// Dunefresh starts two months back: its Run now always opens the two ended months, the earlier in band 1, the later in band 2.
+// Free text in this slice names no month for that reason.
 import type { Agreement, AgreementAnnexure, AgreementElement, AgreementTerm, Id, IsoDateTime, RebateAccrual, RebateSettlement, World } from "@/domain/types";
 import { comboKeyOf, nextAccrualDate, periodsBetween, rebatePostingSet, rebateSplit, rebateTaxRate, routeAgreement, accrueTerm, salesFor, settlementFigures, settlementKeyOf } from "@/domain/engines";
 import { at } from "./constants";
@@ -179,11 +183,11 @@ export function applySliceS5(w: World): void {
     if (i === 0) {
       // June: reviewed, parked, posted by Commercial Finance and completed when the simulated ERP references came back.
       const set = rebatePostingSet(preview, { setId: `STL-${sid}-A1`, settlement: base, attempt: 1, parkStatus: "posted", parkedAt: at("2026-07-02", "10:20"), postedAt: at("2026-07-03", "09:40"), postedById: "ps-arjun", customerAccount: hal.settlementAccount });
-      settlements.push({ ...base, stageCode: "REB.DONE", stageEnteredAt: at("2026-07-03", "18:00"), financeComments: "Gondola photos on file; the loyalty band checked against the June sell-in.", reviewedById: "ps-mariam", reviewedAt: at("2026-07-02", "10:20"), postingSets: [set], erpDocNumbers: set.erpDocNumbers, postedAt: set.postedAt });
+      settlements.push({ ...base, stageCode: "REB.DONE", stageEnteredAt: at("2026-07-03", "18:00"), financeComments: "Gondola photos on file; the loyalty band checked against the month's sell-in.", reviewedById: "ps-mariam", reviewedAt: at("2026-07-02", "10:20"), postingSets: [set], erpDocNumbers: set.erpDocNumbers, postedAt: set.postedAt });
     } else if (i === 1) {
       // July: reviewed and parked on entry to posting approval; Commercial Finance has not decided yet.
       const set = rebatePostingSet(preview, { setId: `STL-${sid}-A1`, settlement: base, attempt: 1, parkStatus: "parked", parkedAt: at("2026-08-03", "11:45"), postedAt: null, postedById: null, customerAccount: hal.settlementAccount });
-      settlements.push({ ...base, stageCode: "REB.POST_APPR", stageEnteredAt: at("2026-08-03", "11:45"), financeComments: "Band 2 on the July sell-in; gondola proof complete.", reviewedById: "ps-mariam", reviewedAt: at("2026-08-03", "11:45"), postingSets: [set] });
+      settlements.push({ ...base, stageCode: "REB.POST_APPR", stageEnteredAt: at("2026-08-03", "11:45"), financeComments: "Band 2 on the month's sell-in; gondola proof complete.", reviewedById: "ps-mariam", reviewedAt: at("2026-08-03", "11:45"), postingSets: [set] });
     } else settlements.push(base);
   });
   // Next_Accrual_Date per term: the day after the next period to accrue ends (September → 1 October).

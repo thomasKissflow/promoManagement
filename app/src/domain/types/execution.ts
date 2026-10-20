@@ -113,5 +113,10 @@ export interface ErpInvoice {
   partnerId: Id;
   principalId: Id;
   invoiceDate: IsoDateTime;
+  /**
+   * YYYY-MM: the month the invoice's sell-in is for (the rebate period it counts toward). The invoice date's month in the
+   * seed and on Kissflow (derived on read, not stored); it moves by calendar months with the rebate periods (D144).
+   */
+  salesMonth: string;
   lines: Array<{ skuId: Id; qty: number; unitPrice: Aed }>;
 }

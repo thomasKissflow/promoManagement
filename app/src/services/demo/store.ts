@@ -74,7 +74,7 @@ export function createDemoStore(opts: { storage: KeyValueStore; offsetMs: number
       const snap = JSON.parse(raw) as Partial<Snapshot> | null;
       if (snap === null || typeof snap !== "object" || snap.version !== SEED_VERSION) throw new Error("snapshot from another seed");
       if (typeof snap.offsetMs !== "number" || snap.collections === null || typeof snap.collections !== "object") throw new Error("snapshot has no collections");
-      const saved = shiftWorld(snap.collections, offsetMs - snap.offsetMs) as Record<string, unknown>;
+      const saved = shiftWorld(snap.collections, offsetMs - snap.offsetMs, snap.offsetMs) as Record<string, unknown>;
       const w = fresh();
       const dirty = new Set<CollectionKey>();
       for (const [k, v] of Object.entries(saved)) {

@@ -65,7 +65,7 @@ export function designView(world: World, offsetMs: number): View {
   const all = (c: CollectionKey): Rec[] => {
     let v = cache.get(c);
     if (v === undefined) {
-      v = offsetMs === 0 ? (world[c] as Rec[]) : shiftWorld(world[c] as Rec[], -offsetMs);
+      v = offsetMs === 0 ? (world[c] as Rec[]) : (shiftWorld({ [c]: world[c] as Rec[] }, -offsetMs, offsetMs)[c] as Rec[]);
       cache.set(c, v);
     }
     return v;

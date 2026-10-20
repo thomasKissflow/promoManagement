@@ -1151,7 +1151,8 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean; keepRetire
   const invoices = new Map<string, ErpInvoice>();
   for (const { id, row } of all("erpInvoice")) {
     const skuId = ref(row.SKU, "sku") ?? "";
-    const inv0 = invoices.get(id) ?? { id, partnerId: ref(row.Retail_Partner, "retailPartner") ?? "", principalId: skuPrincipal.get(skuId) ?? "", invoiceDate: date(row.Invoice_Date) ?? "", lines: [] };
+    const invoiceDate = date(row.Invoice_Date) ?? "";
+    const inv0 = invoices.get(id) ?? { id, partnerId: ref(row.Retail_Partner, "retailPartner") ?? "", principalId: skuPrincipal.get(skuId) ?? "", invoiceDate, salesMonth: invoiceDate.slice(0, 7), lines: [] };
     inv0.lines.push({ skuId, qty: num(row.Quantity) ?? 0, unitPrice: aed(row.Unit_Price) ?? 0 });
     invoices.set(id, inv0);
   }
