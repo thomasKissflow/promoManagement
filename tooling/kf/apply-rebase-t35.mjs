@@ -10,6 +10,8 @@
 //                                                    (every non-GET is refused in-process); report → apply-rebase-t35-report.json
 //   node tooling/kf/apply-rebase-t35.mjs --apply     write (the controller, T3.5), then read everything back
 //   options  --gap <ms> request spacing for every request of the process (default 2000, never < 1500)
+//            --next-ref <git ref> read the IR from git instead of the working file (T3.1 is applied as 1aa91aa; since
+//                       rebase T4.1/T5.1 the working file also adds new flows, lists and grants, which the T3.1 gates refuse)
 //            --allow-open  replace the claim graph with legacy claim items still in progress (never for the demo app)
 //
 // Order and gates (any failure stops; nothing is ever deleted; every write is read back):
@@ -586,7 +588,8 @@ async function online(plan, next, report) {
 async function main() {
   const report = { mode: APPLY ? "apply" : OFFLINE ? "offline" : "dry-run (read-only GETs)", startedAt: new Date().toISOString(), app: T31.APP_ID, baseRef: BASE_REF, gap: GAP_MS, ok: false };
   try {
-    const next = readJson(IR_PATH);
+    const NEXT_REF = flag("--next-ref");
+    const next = NEXT_REF ? gitIr(NEXT_REF) : readJson(IR_PATH);
     const base = gitIr(BASE_REF);
     const idMap = readJson(join(STATE, "id-map.json"));
     // the base proof reads the manifest as committed at the base ref (a resumed --apply has already rewritten the file)

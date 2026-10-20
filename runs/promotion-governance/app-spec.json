@@ -2460,6 +2460,99 @@
         "Distributor share",
         "Margin adjustment"
       ]
+    },
+    {
+      "name": "PG Change Request Type",
+      "items": [
+        "Revise",
+        "Cancel"
+      ]
+    },
+    {
+      "name": "PG Apply Mode",
+      "items": [
+        "M1",
+        "M2",
+        "M3"
+      ]
+    },
+    {
+      "name": "PG Agreement Kind",
+      "items": [
+        "New",
+        "Renewal"
+      ]
+    },
+    {
+      "name": "PG Rebate Base",
+      "items": [
+        "Net sales excluding excise",
+        "Net sales including excise",
+        "Gross revenue including excise",
+        "Gross revenue excluding excise",
+        "Units sold including free goods",
+        "Units sold excluding free goods"
+      ]
+    },
+    {
+      "name": "PG VAT Basis",
+      "items": [
+        "Excluding VAT",
+        "Including VAT"
+      ]
+    },
+    {
+      "name": "PG Element Family",
+      "items": [
+        "Visibility and space",
+        "Rebates and loyalty",
+        "Data and participation",
+        "Listing and fees",
+        "Logistics and channel",
+        "Events",
+        "Advertising"
+      ]
+    },
+    {
+      "name": "PG Calc Type",
+      "items": [
+        "Slab on sales",
+        "Fixed annual"
+      ]
+    },
+    {
+      "name": "PG Funded By",
+      "items": [
+        "Distributor",
+        "Principal",
+        "Shared"
+      ]
+    },
+    {
+      "name": "PG Rebate Frequency",
+      "items": [
+        "Monthly",
+        "Quarterly",
+        "Half-yearly",
+        "Yearly",
+        "On actuals"
+      ]
+    },
+    {
+      "name": "PG Accrual Basis",
+      "items": [
+        "Sales",
+        "Fixed"
+      ]
+    },
+    {
+      "name": "PG Accrual Status",
+      "items": [
+        "Pending",
+        "In settlement",
+        "Settled",
+        "Void"
+      ]
     }
   ],
   "forms": [
@@ -12458,6 +12551,1284 @@
           "type": "Boolean"
         }
       ]
+    },
+    {
+      "name": "PG Agreement Element",
+      "flowType": "Form",
+      "description": "Agreement element catalogue: family, sales-based or not, slab allowed (sales-based only), default frequency.",
+      "from_entity": [],
+      "rationale": "Rebase T5.1 (design v2 \u00a72.8): the catalogue; customer variants are an element plus the agreement's scope, not new rows.",
+      "fields": [
+        {
+          "id": "Element_Name",
+          "name": "Element Name",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Element_Code",
+          "name": "Element Code",
+          "type": "Text"
+        },
+        {
+          "id": "Family",
+          "name": "Family",
+          "type": "Select",
+          "referredList": "PG Element Family"
+        },
+        {
+          "id": "Is_Sales_Based",
+          "name": "Is Sales Based",
+          "type": "Select",
+          "referredList": "PG Yes No"
+        },
+        {
+          "id": "Slab_Allowed",
+          "name": "Slab Allowed",
+          "type": "Select",
+          "referredList": "PG Yes No"
+        },
+        {
+          "id": "Default_Frequency",
+          "name": "Default Frequency",
+          "type": "Select",
+          "referredList": "PG Rebate Frequency"
+        },
+        {
+          "id": "Config_Status",
+          "name": "Config Status",
+          "type": "Select",
+          "referredList": "PG Config Status"
+        }
+      ]
+    },
+    {
+      "name": "PG Trade Agreement",
+      "flowType": "Process",
+      "description": "Annual Principal x customer trade agreement (rebase Phase 5): draft, approvals at levels 1-2, optional Principal approval, active, expired, closed. Terms, annexure and accruals are dataforms. Contract: PHASE45-FLOWS.md.",
+      "from_entity": [],
+      "rationale": "Rebase T5.1 (design v2 \u00a72.8): a new process; terms, annexure and accruals are dataforms because process child tables fail over the API (D15).",
+      "fields": [
+        {
+          "id": "Agreement_Title",
+          "name": "Agreement Title",
+          "type": "Text",
+          "section": "Agreement",
+          "required": true
+        },
+        {
+          "id": "Agreement_Reference",
+          "name": "Agreement Reference",
+          "type": "Text",
+          "section": "Agreement"
+        },
+        {
+          "id": "Agreement_Kind",
+          "name": "Agreement Kind",
+          "type": "Select",
+          "section": "Agreement",
+          "referredList": "PG Agreement Kind"
+        },
+        {
+          "id": "Legal_Entity",
+          "name": "Legal Entity",
+          "type": "Reference",
+          "section": "Agreement",
+          "ref": "PG Legal Entity",
+          "lookup": [
+            {
+              "name": "Entity Name",
+              "id": "Entity_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Principal",
+          "name": "Principal",
+          "type": "Reference",
+          "section": "Agreement",
+          "ref": "PG Principal",
+          "lookup": [
+            {
+              "name": "Principal Name",
+              "id": "Principal_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Account_Level",
+          "name": "Account Level",
+          "type": "Select",
+          "section": "Agreement",
+          "referredList": "PG Account Level"
+        },
+        {
+          "id": "Customer_Account",
+          "name": "Customer Account",
+          "type": "Reference",
+          "section": "Agreement",
+          "ref": "PG Retail Partner",
+          "lookup": [
+            {
+              "name": "Retail Partner Name",
+              "id": "Retail_Partner_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Settlement_Account",
+          "name": "Settlement Account",
+          "type": "Text",
+          "section": "Agreement"
+        },
+        {
+          "id": "Sales_Units",
+          "name": "Sales Units",
+          "type": "Textarea",
+          "section": "Agreement"
+        },
+        {
+          "id": "Routing_Sales_Unit",
+          "name": "Routing Sales Unit",
+          "type": "Reference",
+          "section": "Agreement",
+          "ref": "PG Sales Unit",
+          "lookup": [
+            {
+              "name": "Unit Name",
+              "id": "Unit_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Brand",
+          "name": "Brand",
+          "type": "Reference",
+          "section": "Agreement",
+          "ref": "PG Brand",
+          "lookup": [
+            {
+              "name": "Brand Name",
+              "id": "Brand_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Category",
+          "name": "Category",
+          "type": "Reference",
+          "section": "Agreement",
+          "ref": "PG Category",
+          "lookup": [
+            {
+              "name": "Category Name",
+              "id": "Category_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Start_Date",
+          "name": "Start Date",
+          "type": "Date",
+          "section": "Agreement"
+        },
+        {
+          "id": "End_Date",
+          "name": "End Date",
+          "type": "Date",
+          "section": "Agreement"
+        },
+        {
+          "id": "Rebate_Base",
+          "name": "Rebate Base",
+          "type": "Select",
+          "section": "Agreement",
+          "referredList": "PG Rebate Base"
+        },
+        {
+          "id": "VAT_Basis",
+          "name": "VAT Basis",
+          "type": "Select",
+          "section": "Agreement",
+          "referredList": "PG VAT Basis"
+        },
+        {
+          "id": "Combo_Key",
+          "name": "Combo Key",
+          "type": "Text",
+          "section": "Agreement"
+        },
+        {
+          "id": "Supersedes",
+          "name": "Supersedes",
+          "type": "Text",
+          "section": "Agreement"
+        },
+        {
+          "id": "Level_1_Approver",
+          "name": "Level 1 Approver",
+          "type": "MultiUser",
+          "section": "Routing"
+        },
+        {
+          "id": "Level_2_Approver",
+          "name": "Level 2 Approver",
+          "type": "MultiUser",
+          "section": "Routing"
+        },
+        {
+          "id": "Principal_Approval_Required",
+          "name": "Principal Approval Required",
+          "type": "Select",
+          "section": "Routing",
+          "referredList": "PG Yes No"
+        },
+        {
+          "id": "Level_1_Approved_By",
+          "name": "Level 1 Approved By",
+          "type": "User",
+          "section": "Approval Record"
+        },
+        {
+          "id": "Level_1_Approved_On",
+          "name": "Level 1 Approved On",
+          "type": "Date",
+          "section": "Approval Record"
+        },
+        {
+          "id": "Level_2_Approved_By",
+          "name": "Level 2 Approved By",
+          "type": "User",
+          "section": "Approval Record"
+        },
+        {
+          "id": "Level_2_Approved_On",
+          "name": "Level 2 Approved On",
+          "type": "Date",
+          "section": "Approval Record"
+        },
+        {
+          "id": "Send_Back_Count",
+          "name": "Send Back Count",
+          "type": "Number",
+          "section": "Approval Record"
+        },
+        {
+          "id": "Principal_Decision",
+          "name": "Principal Decision",
+          "type": "Select",
+          "section": "Principal Approval",
+          "referredList": "PG Principal Decision"
+        },
+        {
+          "id": "Principal_Decision_Reason",
+          "name": "Principal Decision Reason",
+          "type": "Textarea",
+          "section": "Principal Approval"
+        },
+        {
+          "id": "Terminated",
+          "name": "Terminated",
+          "type": "Select",
+          "section": "Lifecycle",
+          "referredList": "PG Yes No"
+        },
+        {
+          "id": "Terminate_Date",
+          "name": "Terminate Date",
+          "type": "Date",
+          "section": "Lifecycle"
+        },
+        {
+          "id": "Superseded",
+          "name": "Superseded",
+          "type": "Select",
+          "section": "Lifecycle",
+          "referredList": "PG Yes No"
+        },
+        {
+          "id": "Superseded_By",
+          "name": "Superseded By",
+          "type": "Text",
+          "section": "Lifecycle"
+        },
+        {
+          "id": "Agreement_Document_Ref",
+          "name": "Agreement Document Ref",
+          "type": "Text",
+          "section": "Lifecycle"
+        },
+        {
+          "id": "Remarks",
+          "name": "Remarks",
+          "type": "Textarea",
+          "section": "Comments"
+        }
+      ],
+      "workflow": {
+        "steps": [
+          {
+            "stage_code": "AGR.DRAFT",
+            "name": "Draft",
+            "actor": "Commercial Finance",
+            "decision": [
+              "Submit"
+            ],
+            "field_permissions": {
+              "Agreement": "Editable",
+              "Routing": "Editable",
+              "Approval Record": "ReadOnly",
+              "Principal Approval": "ReadOnly",
+              "Lifecycle": "ReadOnly",
+              "Comments": "Editable"
+            },
+            "note": "StartEvent (the agreement owner, Commercial Finance). The UI gate checks dates (end \u2265 start), at least one term (PG Agreement Term), bands contiguous and non-overlapping, rate \u2264 100. Routing at submit (in the owner's session) writes Level_1_Approver / Level_2_Approver from the stage map positions (Sales Unit Head, Commercial Director) and Principal_Approval_Required (agreement.principalApproval)."
+          },
+          {
+            "send_back_to": [
+              "Draft"
+            ],
+            "withdraw_hidden": true,
+            "stage_code": "AGR.L1",
+            "name": "Approval level 1",
+            "assignee_fields": [
+              "Level_1_Approver"
+            ],
+            "condition": "NOT(ISBLANK(Level_1_Approver))",
+            "decision": [
+              "Approve",
+              "Send back"
+            ],
+            "note": "Remarks only plus this level's stamp (Level_1_Approved_By / _On) and Send_Back_Count. No native SLA and no overdue twin (decision 24; D123).",
+            "field_permissions": {
+              "Agreement": "ReadOnly",
+              "Routing": "ReadOnly",
+              "Approval Record": "ReadOnly",
+              "Principal Approval": "ReadOnly",
+              "Lifecycle": "ReadOnly",
+              "Comments": "Editable",
+              "Level 1 Approved By": "Editable",
+              "Level 1 Approved On": "Editable",
+              "Send Back Count": "Editable"
+            }
+          },
+          {
+            "send_back_to": [
+              "Approval level 1",
+              "Draft"
+            ],
+            "withdraw_hidden": true,
+            "stage_code": "AGR.L2",
+            "name": "Approval level 2",
+            "assignee_fields": [
+              "Level_2_Approver"
+            ],
+            "condition": "NOT(ISBLANK(Level_2_Approver))",
+            "decision": [
+              "Approve",
+              "Send back"
+            ],
+            "note": "As level 1, with its own stamp.",
+            "field_permissions": {
+              "Agreement": "ReadOnly",
+              "Routing": "ReadOnly",
+              "Approval Record": "ReadOnly",
+              "Principal Approval": "ReadOnly",
+              "Lifecycle": "ReadOnly",
+              "Comments": "Editable",
+              "Level 2 Approved By": "Editable",
+              "Level 2 Approved On": "Editable",
+              "Send Back Count": "Editable"
+            }
+          },
+          {
+            "send_back_to": "Hidden",
+            "withdraw_hidden": true,
+            "stage_code": "AGR.PRINCIPAL",
+            "name": "Principal approval",
+            "actor": "Principal",
+            "condition": "Principal_Approval_Required = \"Yes\"",
+            "decision": [
+              "Approve",
+              "Dispute"
+            ],
+            "note": "Runs when routing wrote Principal_Approval_Required = Yes. The UI filters the Principal queue to the user's own principal. Dispute = Principal_Decision Dispute with a reason \u2192 Returned by principal.",
+            "field_permissions": {
+              "Agreement": "ReadOnly",
+              "Routing": "Hidden",
+              "Approval Record": "Hidden",
+              "Principal Approval": "Editable",
+              "Lifecycle": "ReadOnly",
+              "Comments": "Editable"
+            }
+          },
+          {
+            "send_back_to": "Hidden",
+            "withdraw_hidden": true,
+            "stage_code": "AGR.PRINCIPAL_RET",
+            "name": "Returned by principal",
+            "assignee_fields": [
+              "_created_by"
+            ],
+            "condition": "AND(Principal_Approval_Required = \"Yes\", Principal_Decision = \"Dispute\")",
+            "decision": [
+              "Resubmit"
+            ],
+            "note": "Owned by the creator. Resubmit re-runs routing; the goto sends the agreement back to level 1 (the full chain re-runs); the next Principal approval overwrites Principal_Decision.",
+            "field_permissions": {
+              "Agreement": "Editable",
+              "Routing": "Editable",
+              "Approval Record": "ReadOnly",
+              "Principal Approval": "ReadOnly",
+              "Lifecycle": "ReadOnly",
+              "Comments": "Editable",
+              "Send Back Count": "Editable"
+            }
+          },
+          {
+            "send_back_to": "Hidden",
+            "withdraw_hidden": true,
+            "stage_code": "AGR.ACTIVE",
+            "name": "Active",
+            "actor": "Commercial Finance",
+            "decision": [
+              "Expire (Deadline Shepherd) / Close"
+            ],
+            "note": "On entry (in the session that completed the last approval, M1): Agreement_Document_Ref (F5 terms if any), Next_Accrual_Date per term, a notification, and supersede: every other agreement with the same Combo_Key at Active or Expired gets Superseded = Yes, Superseded_By = this Agreement_Reference and is submitted (Active \u2192 Closed, Expired skipped; Expired \u2192 Closed). The Rebate Accruer accrues while here. Terminate writes Terminated = Yes and Terminate_Date.",
+            "field_permissions": {
+              "Agreement": "ReadOnly",
+              "Routing": "ReadOnly",
+              "Approval Record": "ReadOnly",
+              "Principal Approval": "ReadOnly",
+              "Lifecycle": "Editable",
+              "Comments": "Editable"
+            }
+          },
+          {
+            "send_back_to": "Hidden",
+            "withdraw_hidden": true,
+            "stage_code": "AGR.EXPIRED",
+            "name": "Expired",
+            "actor": "Commercial Finance",
+            "condition": "NOT(Superseded = \"Yes\")",
+            "decision": [
+              "Close"
+            ],
+            "note": "The Deadline Shepherd submits Active at End_Date (or Terminate_Date). The final period still accrues and settles; the owner closes it. Skipped for a superseded agreement.",
+            "field_permissions": {
+              "Agreement": "ReadOnly",
+              "Routing": "ReadOnly",
+              "Approval Record": "ReadOnly",
+              "Principal Approval": "ReadOnly",
+              "Lifecycle": "Editable",
+              "Comments": "Editable"
+            }
+          },
+          {
+            "stage_code": "AGR.CLOSED",
+            "name": "Closed",
+            "note": "EndEvent: after the final settlement, by the owner, or superseded."
+          }
+        ],
+        "gotos": [
+          {
+            "name": "Back to approval level 1 after principal return",
+            "after": "Returned by principal",
+            "target": "Approval level 1",
+            "condition": "AND(Principal_Approval_Required = \"Yes\", Principal_Decision = \"Dispute\")",
+            "stage_note": "AGR.PRINCIPAL_RET \u2192 AGR.L1 (full chain)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PG Agreement Term",
+      "flowType": "Form",
+      "description": "One term (one slab band, or one fixed term) of a trade agreement: element, calc type, band, rate or fixed annual amount, funding, frequency.",
+      "from_entity": [],
+      "rationale": "Rebase T5.1 (design v2 \u00a72.8): one row per term; bands are rows of the same element.",
+      "fields": [
+        {
+          "id": "Term_Title",
+          "name": "Term Title",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Agreement",
+          "name": "Agreement",
+          "type": "Reference",
+          "ref": "PG Trade Agreement",
+          "lookup": [
+            {
+              "name": "Agreement Title",
+              "id": "Agreement_Title",
+              "type": "Text"
+            },
+            {
+              "name": "Agreement Reference",
+              "id": "Agreement_Reference",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Term_Order",
+          "name": "Term Order",
+          "type": "Number"
+        },
+        {
+          "id": "Element",
+          "name": "Element",
+          "type": "Reference",
+          "ref": "PG Agreement Element",
+          "lookup": [
+            {
+              "name": "Element Name",
+              "id": "Element_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Element_Family",
+          "name": "Element Family",
+          "type": "Select",
+          "referredList": "PG Element Family"
+        },
+        {
+          "id": "Is_Sales_Based",
+          "name": "Is Sales Based",
+          "type": "Select",
+          "referredList": "PG Yes No"
+        },
+        {
+          "id": "Calc_Type",
+          "name": "Calc Type",
+          "type": "Select",
+          "referredList": "PG Calc Type"
+        },
+        {
+          "id": "Slab_From",
+          "name": "Slab From",
+          "type": "Number"
+        },
+        {
+          "id": "Slab_To",
+          "name": "Slab To",
+          "type": "Number"
+        },
+        {
+          "id": "Rate_Pct",
+          "name": "Rate Pct",
+          "type": "Number"
+        },
+        {
+          "id": "Fixed_Annual_Amount",
+          "name": "Fixed Annual Amount",
+          "type": "Number"
+        },
+        {
+          "id": "Funded_By",
+          "name": "Funded By",
+          "type": "Select",
+          "referredList": "PG Funded By"
+        },
+        {
+          "id": "Shared_Principal_Pct",
+          "name": "Shared Principal Pct",
+          "type": "Number"
+        },
+        {
+          "id": "Frequency",
+          "name": "Frequency",
+          "type": "Select",
+          "referredList": "PG Rebate Frequency"
+        },
+        {
+          "id": "Rebate_Base_Override",
+          "name": "Rebate Base Override",
+          "type": "Select",
+          "referredList": "PG Rebate Base"
+        },
+        {
+          "id": "Next_Accrual_Date",
+          "name": "Next Accrual Date",
+          "type": "Date"
+        },
+        {
+          "id": "Customer_Scope_Note",
+          "name": "Customer Scope Note",
+          "type": "Text"
+        },
+        {
+          "id": "Remarks",
+          "name": "Remarks",
+          "type": "Textarea"
+        }
+      ]
+    },
+    {
+      "name": "PG Agreement Annexure",
+      "flowType": "Form",
+      "description": "Execution detail per agreement element (annexure): guidelines, fixture size, displays, flyers, duration, region or branch.",
+      "from_entity": [],
+      "rationale": "Rebase T5.1 (design v2 \u00a72.8): the annexure as rows.",
+      "fields": [
+        {
+          "id": "Annexure_Title",
+          "name": "Annexure Title",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Agreement",
+          "name": "Agreement",
+          "type": "Reference",
+          "ref": "PG Trade Agreement",
+          "lookup": [
+            {
+              "name": "Agreement Title",
+              "id": "Agreement_Title",
+              "type": "Text"
+            },
+            {
+              "name": "Agreement Reference",
+              "id": "Agreement_Reference",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Term",
+          "name": "Term",
+          "type": "Reference",
+          "ref": "PG Agreement Term",
+          "lookup": [
+            {
+              "name": "Term Title",
+              "id": "Term_Title",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Element",
+          "name": "Element",
+          "type": "Reference",
+          "ref": "PG Agreement Element",
+          "lookup": [
+            {
+              "name": "Element Name",
+              "id": "Element_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Guidelines",
+          "name": "Guidelines",
+          "type": "Textarea"
+        },
+        {
+          "id": "Fixture_Dimension",
+          "name": "Fixture Dimension",
+          "type": "Text"
+        },
+        {
+          "id": "Number_Of_Displays",
+          "name": "Number Of Displays",
+          "type": "Number"
+        },
+        {
+          "id": "Number_Of_Flyers",
+          "name": "Number Of Flyers",
+          "type": "Number"
+        },
+        {
+          "id": "Duration",
+          "name": "Duration",
+          "type": "Text"
+        },
+        {
+          "id": "Region_Branch",
+          "name": "Region Branch",
+          "type": "Text"
+        },
+        {
+          "id": "Supplementary_Remarks",
+          "name": "Supplementary Remarks",
+          "type": "Textarea"
+        }
+      ]
+    },
+    {
+      "name": "PG Rebate Settlement",
+      "flowType": "Process",
+      "description": "Rebate settlement per agreement x period (rebase Phase 5): finance review, posting approval (a person), ERP posting (simulated), completed. Documents in PG Settlement (PG Posting Set) and PG Posting Line.",
+      "from_entity": [],
+      "rationale": "Rebase T5.1 (design v2 \u00a72.9): a new process harmonised with the activity's posting (parked on entry to posting approval, posted on approval).",
+      "fields": [
+        {
+          "id": "Settlement_Title",
+          "name": "Settlement Title",
+          "type": "Text",
+          "section": "Settlement",
+          "required": true
+        },
+        {
+          "id": "Settlement_Reference",
+          "name": "Settlement Reference",
+          "type": "Text",
+          "section": "Settlement"
+        },
+        {
+          "id": "Agreement",
+          "name": "Agreement",
+          "type": "Reference",
+          "section": "Settlement",
+          "ref": "PG Trade Agreement",
+          "lookup": [
+            {
+              "name": "Agreement Title",
+              "id": "Agreement_Title",
+              "type": "Text"
+            },
+            {
+              "name": "Agreement Reference",
+              "id": "Agreement_Reference",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Principal",
+          "name": "Principal",
+          "type": "Reference",
+          "section": "Settlement",
+          "ref": "PG Principal",
+          "lookup": [
+            {
+              "name": "Principal Name",
+              "id": "Principal_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Customer_Account",
+          "name": "Customer Account",
+          "type": "Reference",
+          "section": "Settlement",
+          "ref": "PG Retail Partner",
+          "lookup": [
+            {
+              "name": "Retail Partner Name",
+              "id": "Retail_Partner_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Legal_Entity",
+          "name": "Legal Entity",
+          "type": "Reference",
+          "section": "Settlement",
+          "ref": "PG Legal Entity",
+          "lookup": [
+            {
+              "name": "Entity Name",
+              "id": "Entity_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Period_Key",
+          "name": "Period Key",
+          "type": "Text",
+          "section": "Settlement"
+        },
+        {
+          "id": "Period_Start",
+          "name": "Period Start",
+          "type": "Date",
+          "section": "Settlement"
+        },
+        {
+          "id": "Period_End",
+          "name": "Period End",
+          "type": "Date",
+          "section": "Settlement"
+        },
+        {
+          "id": "Settlement_Key",
+          "name": "Settlement Key",
+          "type": "Text",
+          "section": "Settlement"
+        },
+        {
+          "id": "Accrual_Count",
+          "name": "Accrual Count",
+          "type": "Number",
+          "section": "Settlement"
+        },
+        {
+          "id": "Total_Gross",
+          "name": "Total Gross",
+          "type": "Number",
+          "section": "Settlement"
+        },
+        {
+          "id": "Total_Base",
+          "name": "Total Base",
+          "type": "Number",
+          "section": "Settlement"
+        },
+        {
+          "id": "Total_Tax",
+          "name": "Total Tax",
+          "type": "Number",
+          "section": "Settlement"
+        },
+        {
+          "id": "Principal_Share",
+          "name": "Principal Share",
+          "type": "Number",
+          "section": "Settlement"
+        },
+        {
+          "id": "Distributor_Share",
+          "name": "Distributor Share",
+          "type": "Number",
+          "section": "Settlement"
+        },
+        {
+          "id": "Finance_Comments",
+          "name": "Finance Comments",
+          "type": "Textarea",
+          "section": "Finance"
+        },
+        {
+          "id": "Reviewed_By_Person",
+          "name": "Reviewed By Person",
+          "type": "Text",
+          "section": "Finance"
+        },
+        {
+          "id": "Reviewed_At",
+          "name": "Reviewed At",
+          "type": "DateTime",
+          "section": "Finance"
+        },
+        {
+          "id": "Posting_Set",
+          "name": "Posting Set",
+          "type": "Reference",
+          "section": "Posting",
+          "ref": "PG Settlement",
+          "lookup": [
+            {
+              "name": "Settlement Title",
+              "id": "Settlement_Title",
+              "type": "Text"
+            },
+            {
+              "name": "Credit Note Reference",
+              "id": "Credit_Note_Reference",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "ERP_Doc_Numbers",
+          "name": "ERP Doc Numbers",
+          "type": "Text",
+          "section": "Posting"
+        },
+        {
+          "id": "Posted_At",
+          "name": "Posted At",
+          "type": "DateTime",
+          "section": "Posting"
+        },
+        {
+          "id": "Remarks",
+          "name": "Remarks",
+          "type": "Textarea",
+          "section": "Comments"
+        }
+      ],
+      "workflow": {
+        "steps": [
+          {
+            "stage_code": "REB.FIN",
+            "name": "Finance review",
+            "actor": "Claims Analyst",
+            "decision": [
+              "Submit"
+            ],
+            "field_permissions": {
+              "Settlement": "Editable",
+              "Finance": "Editable",
+              "Posting": "ReadOnly",
+              "Comments": "Editable",
+              "Posting Set": "Editable"
+            },
+            "note": "StartEvent (D124): the Rebate Accruer creates one per agreement \u00d7 period (Settlement_Key unique; a duplicate key is refused) in a session holding Claims Analyst (M1), with the accruals linked (PG Rebate Accrual.Settlement, Accrual_Status In settlement). The analyst reviews the split (per accrual row: co-funding 1 for Principal, 0 for Distributor, the shared fraction; the activity posting split with the principal margin), writes the posting set (PG Settlement, Source = Rebate settlement) and its PG Posting Line rows, links Posting_Set and submits."
+          },
+          {
+            "send_back_to": [
+              "Finance review"
+            ],
+            "withdraw_hidden": true,
+            "stage_code": "REB.POST_APPR",
+            "name": "Posting approval",
+            "actor": "Commercial Finance",
+            "decision": [
+              "Approve",
+              "Send back"
+            ],
+            "note": "Person only (D29: no agent approves a posting). The documents are parked on entry (posting set Park_Status Parked, simulated ERP numbers) and posted on approval (posting set Posted, Posted_By_Person = the approver's PG Person id). Send back reverses the parked set; the next entry writes a new attempt.",
+            "field_permissions": {
+              "Settlement": "ReadOnly",
+              "Finance": "ReadOnly",
+              "Posting": "ReadOnly",
+              "Comments": "Editable"
+            }
+          },
+          {
+            "send_back_to": "Hidden",
+            "withdraw_hidden": true,
+            "stage_code": "REB.ERP",
+            "name": "ERP posting",
+            "actor": "Commercial Finance",
+            "decision": [
+              "Complete"
+            ],
+            "note": "Completed by the Settler watch (M1) when the simulated ERP references return: ERP_Doc_Numbers, Posted_At; the accruals go to Settled.",
+            "field_permissions": {
+              "Settlement": "ReadOnly",
+              "Finance": "ReadOnly",
+              "Posting": "Editable",
+              "Comments": "Editable"
+            }
+          },
+          {
+            "stage_code": "REB.DONE",
+            "name": "Completed",
+            "note": "EndEvent."
+          }
+        ],
+        "gotos": []
+      }
+    },
+    {
+      "name": "PG Rebate Accrual",
+      "flowType": "Form",
+      "description": "One rebate accrual per agreement x term x period (unique Accrual_Key), written by the Rebate Accruer (Rules). Zero rows kept for the audit trail.",
+      "from_entity": [],
+      "rationale": "Rebase T5.1 (design v2 \u00a72.9): the accrual ledger; the key carries the year so a month never matches across years.",
+      "fields": [
+        {
+          "id": "Accrual_Title",
+          "name": "Accrual Title",
+          "type": "Text",
+          "required": true
+        },
+        {
+          "id": "Accrual_Key",
+          "name": "Accrual Key",
+          "type": "Text"
+        },
+        {
+          "id": "Agreement",
+          "name": "Agreement",
+          "type": "Reference",
+          "ref": "PG Trade Agreement",
+          "lookup": [
+            {
+              "name": "Agreement Title",
+              "id": "Agreement_Title",
+              "type": "Text"
+            },
+            {
+              "name": "Agreement Reference",
+              "id": "Agreement_Reference",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Term",
+          "name": "Term",
+          "type": "Reference",
+          "ref": "PG Agreement Term",
+          "lookup": [
+            {
+              "name": "Term Title",
+              "id": "Term_Title",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Period_Key",
+          "name": "Period Key",
+          "type": "Text"
+        },
+        {
+          "id": "Period_Start",
+          "name": "Period Start",
+          "type": "Date"
+        },
+        {
+          "id": "Period_End",
+          "name": "Period End",
+          "type": "Date"
+        },
+        {
+          "id": "Basis",
+          "name": "Basis",
+          "type": "Select",
+          "referredList": "PG Accrual Basis"
+        },
+        {
+          "id": "Sales_Amount",
+          "name": "Sales Amount",
+          "type": "Number"
+        },
+        {
+          "id": "Rate_Pct",
+          "name": "Rate Pct",
+          "type": "Number"
+        },
+        {
+          "id": "Amount_Gross",
+          "name": "Amount Gross",
+          "type": "Number"
+        },
+        {
+          "id": "Amount_Base",
+          "name": "Amount Base",
+          "type": "Number"
+        },
+        {
+          "id": "Amount_Tax",
+          "name": "Amount Tax",
+          "type": "Number"
+        },
+        {
+          "id": "Funded_By",
+          "name": "Funded By",
+          "type": "Select",
+          "referredList": "PG Funded By"
+        },
+        {
+          "id": "Cofunding_Pct",
+          "name": "Cofunding Pct",
+          "type": "Number"
+        },
+        {
+          "id": "Accrual_Status",
+          "name": "Accrual Status",
+          "type": "Select",
+          "referredList": "PG Accrual Status"
+        },
+        {
+          "id": "Settlement",
+          "name": "Settlement",
+          "type": "Reference",
+          "ref": "PG Rebate Settlement",
+          "lookup": [
+            {
+              "name": "Settlement Title",
+              "id": "Settlement_Title",
+              "type": "Text"
+            },
+            {
+              "name": "Settlement Reference",
+              "id": "Settlement_Reference",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Accrued_At",
+          "name": "Accrued At",
+          "type": "DateTime"
+        }
+      ]
+    },
+    {
+      "name": "PG Change Request",
+      "flowType": "Process",
+      "description": "Revise or cancel a trade activity (rebase Phase 4). Submit completes at once; approvals run on the activity. Eligibility is checked by the app before submit. Contract: PHASE45-FLOWS.md.",
+      "from_entity": [],
+      "rationale": "Rebase T4.1 (design v2 \u00a72.6): a new process; the published PG Plan Change graph is not reshaped (additive only, D119).",
+      "fields": [
+        {
+          "id": "Change_Title",
+          "name": "Change Title",
+          "type": "Text",
+          "section": "Request",
+          "required": true
+        },
+        {
+          "id": "Change_Reference",
+          "name": "Change Reference",
+          "type": "Text",
+          "section": "Request"
+        },
+        {
+          "id": "Change_Type",
+          "name": "Change Type",
+          "type": "Select",
+          "section": "Request",
+          "referredList": "PG Change Request Type"
+        },
+        {
+          "id": "Target_Activity",
+          "name": "Target Activity",
+          "type": "Reference",
+          "section": "Request",
+          "ref": "PG Promotion",
+          "lookup": [
+            {
+              "name": "Promotion Title",
+              "id": "Promotion_Title",
+              "type": "Text"
+            },
+            {
+              "name": "Promotion Reference",
+              "id": "Promotion_Reference",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Requester_Person",
+          "name": "Requester Person",
+          "type": "Text",
+          "section": "Request"
+        },
+        {
+          "id": "Requester_Name",
+          "name": "Requester Name",
+          "type": "Text",
+          "section": "Request"
+        },
+        {
+          "id": "Requested_At",
+          "name": "Requested At",
+          "type": "DateTime",
+          "section": "Request"
+        },
+        {
+          "id": "Apply_Mode",
+          "name": "Apply Mode",
+          "type": "Select",
+          "section": "Request",
+          "referredList": "PG Apply Mode"
+        },
+        {
+          "id": "Eligibility_Result",
+          "name": "Eligibility Result",
+          "type": "Textarea",
+          "section": "Request"
+        },
+        {
+          "id": "Reason_To_Revise",
+          "name": "Reason To Revise",
+          "type": "Textarea",
+          "section": "Revise"
+        },
+        {
+          "id": "New_Start",
+          "name": "New Start",
+          "type": "Date",
+          "section": "Revise"
+        },
+        {
+          "id": "New_End",
+          "name": "New End",
+          "type": "Date",
+          "section": "Revise"
+        },
+        {
+          "id": "New_Sub_Type",
+          "name": "New Sub Type",
+          "type": "Reference",
+          "section": "Revise",
+          "ref": "PG Activity Type",
+          "lookup": [
+            {
+              "name": "Type Name",
+              "id": "Type_Name",
+              "type": "Text"
+            }
+          ]
+        },
+        {
+          "id": "Line_Changes",
+          "name": "Line Changes",
+          "type": "Textarea",
+          "section": "Revise"
+        },
+        {
+          "id": "Cancel_Reason",
+          "name": "Cancel Reason",
+          "type": "Textarea",
+          "section": "Cancel"
+        }
+      ],
+      "workflow": {
+        "steps": [
+          {
+            "stage_code": "CHG.REQ",
+            "name": "Request",
+            "initiators": [
+              "Trade Marketing",
+              "Approver",
+              "Claims Analyst",
+              "Commercial Finance"
+            ],
+            "decision": [
+              "Submit"
+            ],
+            "note": "StartEvent. The app checks eligibility before submit (\u00a72.6: revise window \u00b1change.windowDays, dates-only \u2192 level 1 only, same posting class; cancel timing, during-campaign level-2 person, no principal step, no proof or deduction link, one live cancel) and writes Eligibility_Result. Submit \u2192 Completed at once; the approvals run in the activity's own graph."
+          },
+          {
+            "send_back_to": "Hidden",
+            "withdraw_hidden": true,
+            "stage_code": null,
+            "name": "Production apply",
+            "actor": "Commercial Finance",
+            "condition": "Apply_Mode = \"M3\"",
+            "decision": [
+              "Submit"
+            ],
+            "note": "Guard step, never entered in the POC (D120): only a production integration (M3) would write Apply_Mode = M3; the app writes M1 or M2. It keeps the proven shape Start \u2192 skipped conditional task \u2192 End (a process with no task is not proven; the reference change process is the same shape).",
+            "field_permissions": {
+              "Request": "ReadOnly",
+              "Revise": "ReadOnly",
+              "Cancel": "ReadOnly"
+            }
+          },
+          {
+            "stage_code": "CHG.DONE",
+            "name": "Completed",
+            "note": "EndEvent. Whether the change was applied is read from the activity (Revise_Requested / Revision_Round, Activity_Cancelled and its stage)."
+          }
+        ],
+        "gotos": []
+      }
     }
   ],
   "childTables": [],
@@ -14398,6 +15769,251 @@
       "level": "ReadOnly",
       "scope": "my",
       "intent": "T3.1: the customer's own credit notes; UI filters (D66)"
+    },
+    {
+      "role": "Trade Marketing",
+      "model": "PG Change Request",
+      "level": "Editable",
+      "scope": "my-team",
+      "intent": "T4.1/T5.1: raises revise and cancel on own activities (initiator of record)"
+    },
+    {
+      "role": "Approver",
+      "model": "PG Change Request",
+      "level": "Editable",
+      "scope": "all",
+      "intent": "T4.1/T5.1: level approvers of record raise a revise (L1) or a cancel (the during-campaign level-2 person)"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Change Request",
+      "level": "Editable",
+      "scope": "all",
+      "intent": "T4.1/T5.1: the finance reviewer of record may raise a cancel"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Change Request",
+      "level": "Editable",
+      "scope": "all",
+      "intent": "T4.1/T5.1: the posting approver of record may raise a cancel; the guard step's role"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Change Request",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T4.1/T5.1: the finance controller (ACT.CXL_FIN) reads the request"
+    },
+    {
+      "role": "Approver",
+      "model": "PG Claim",
+      "level": "Editable",
+      "scope": "all",
+      "intent": "T4.1/T5.1: claimers (directory persons of levels 1-3) act at DED.UNIT_CLAIM: step actors must be members"
+    },
+    {
+      "role": "Approver",
+      "model": "PG Claim Line",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T4.1/T5.1: claimers read the deduction lines they claim"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Trade Agreement",
+      "level": "Editable",
+      "scope": "all",
+      "intent": "T4.1/T5.1: agreement owner: drafts, holds Active and Expired"
+    },
+    {
+      "role": "Approver",
+      "model": "PG Trade Agreement",
+      "level": "Editable",
+      "scope": "all",
+      "intent": "T4.1/T5.1: Level_1/2_Approver persons act at AGR.L1 / AGR.L2"
+    },
+    {
+      "role": "Principal",
+      "model": "PG Trade Agreement",
+      "level": "Editable",
+      "scope": "my",
+      "intent": "T4.1/T5.1: step actor at AGR.PRINCIPAL; the UI filters to the user's own principal"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Trade Agreement",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T4.1/T5.1: Rebate review reads the agreement"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Trade Agreement",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T4.1/T5.1: cockpit (rebates accrued)"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Agreement Term",
+      "level": "Editable",
+      "scope": "all",
+      "intent": "T4.1/T5.1: the agreement builder writes terms and annexure"
+    },
+    {
+      "role": "Approver",
+      "model": "PG Agreement Term",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T4.1/T5.1: approvers read what they approve"
+    },
+    {
+      "role": "Principal",
+      "model": "PG Agreement Term",
+      "level": "ReadOnly",
+      "scope": "my",
+      "intent": "T4.1/T5.1: the principal reads its agreement; UI filters"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Agreement Term",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T4.1/T5.1: Rebate review"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Agreement Term",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T4.1/T5.1: read"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Agreement Annexure",
+      "level": "Editable",
+      "scope": "all",
+      "intent": "T4.1/T5.1: the agreement builder writes terms and annexure"
+    },
+    {
+      "role": "Approver",
+      "model": "PG Agreement Annexure",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T4.1/T5.1: approvers read what they approve"
+    },
+    {
+      "role": "Principal",
+      "model": "PG Agreement Annexure",
+      "level": "ReadOnly",
+      "scope": "my",
+      "intent": "T4.1/T5.1: the principal reads its agreement; UI filters"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Agreement Annexure",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T4.1/T5.1: Rebate review"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Agreement Annexure",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T4.1/T5.1: read"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Agreement Element",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T4.1/T5.1: catalogue (seeded, like the configuration dataforms)"
+    },
+    {
+      "role": "Approver",
+      "model": "PG Agreement Element",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T4.1/T5.1: catalogue (seeded, like the configuration dataforms)"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Agreement Element",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T4.1/T5.1: catalogue (seeded, like the configuration dataforms)"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Agreement Element",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T4.1/T5.1: catalogue (seeded, like the configuration dataforms)"
+    },
+    {
+      "role": "Principal",
+      "model": "PG Agreement Element",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T4.1/T5.1: catalogue (seeded, like the configuration dataforms)"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Rebate Accrual",
+      "level": "Editable",
+      "scope": "all",
+      "intent": "T4.1/T5.1: the Rebate Accruer writes accruals in the analyst's session; settlement links them"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Rebate Accrual",
+      "level": "Editable",
+      "scope": "all",
+      "intent": "T4.1/T5.1: Run accrual now (Agreements and rebates)"
+    },
+    {
+      "role": "Principal",
+      "model": "PG Rebate Accrual",
+      "level": "ReadOnly",
+      "scope": "my",
+      "intent": "T4.1/T5.1: the principal's rebate statement; UI filters"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Rebate Accrual",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T4.1/T5.1: cockpit"
+    },
+    {
+      "role": "Claims Analyst",
+      "model": "PG Rebate Settlement",
+      "level": "Editable",
+      "scope": "all",
+      "intent": "T4.1/T5.1: initiator and actor at REB.FIN"
+    },
+    {
+      "role": "Commercial Finance",
+      "model": "PG Rebate Settlement",
+      "level": "Editable",
+      "scope": "all",
+      "intent": "T4.1/T5.1: step actor at REB.POST_APPR and REB.ERP"
+    },
+    {
+      "role": "Principal",
+      "model": "PG Rebate Settlement",
+      "level": "ReadOnly",
+      "scope": "my",
+      "intent": "T4.1/T5.1: the principal's rebate statement; UI filters"
+    },
+    {
+      "role": "Executive",
+      "model": "PG Rebate Settlement",
+      "level": "ReadOnly",
+      "scope": "all",
+      "intent": "T4.1/T5.1: cockpit and money trail"
     }
   ],
   "pages": [],
@@ -17495,6 +19111,13 @@
       "contract": "runs/promotion-governance/PHASE3-FLOWS.md",
       "ir": "tooling/kf/rebase-t31-ir.mjs",
       "plan": "tooling/kf/apply-rebase-t35.mjs (offline plan + read-only dry run; --apply is the controller's T3.5 step after the legacy claims are retired)"
+    },
+    "rebase_t45": {
+      "date": "2026-10-20",
+      "summary": "Phase 4: new process PG Change Request (Request \u2192 guard \u2192 Completed); PG Trade Activity, PG Deduction and PG Activity Line unchanged (Phase 4 audit). Phase 5: new process PG Trade Agreement, dataforms PG Agreement Term / Annexure / Element and PG Rebate Accrual, process PG Rebate Settlement. 11 new lists, new grant rows only.",
+      "contract": "runs/promotion-governance/PHASE45-FLOWS.md",
+      "ir": "tooling/kf/rebase-t45-ir.mjs",
+      "plan": "tooling/kf/apply-rebase-t45.mjs (offline plan + read-only dry run; --apply is the controller's gate step)"
     }
   },
   "workflow_meta": {
@@ -17554,6 +19177,25 @@
         "Principal Confirmation",
         "Statement of Account",
         "Payment"
+      ],
+      "PG Change Request": [
+        "Request",
+        "Revise",
+        "Cancel"
+      ],
+      "PG Trade Agreement": [
+        "Agreement",
+        "Routing",
+        "Approval Record",
+        "Principal Approval",
+        "Lifecycle",
+        "Comments"
+      ],
+      "PG Rebate Settlement": [
+        "Settlement",
+        "Finance",
+        "Posting",
+        "Comments"
       ]
     },
     "helper_fields_requested": [
@@ -17640,6 +19282,24 @@
         "step": "(all PG Deduction steps)",
         "condition": "see runs/promotion-governance/PHASE3-FLOWS.md",
         "why": "rebase T3.1: binary AND/OR, NOT(ISBLANK()) on the Claimers field assignee, HAS() on Close_Outcome; applied with the workflow-ext function-category fix"
+      },
+      {
+        "flow": "PG Change Request",
+        "step": "(all PG Change Request steps)",
+        "condition": "see runs/promotion-governance/PHASE45-FLOWS.md",
+        "why": "rebase T4.1/T5.1: binary AND, NOT(ISBLANK()) on every field assignee, NOT(x = \"Yes\") on flags; applied with the workflow-ext function-category fix"
+      },
+      {
+        "flow": "PG Trade Agreement",
+        "step": "(all PG Trade Agreement steps)",
+        "condition": "see runs/promotion-governance/PHASE45-FLOWS.md",
+        "why": "rebase T4.1/T5.1: binary AND, NOT(ISBLANK()) on every field assignee, NOT(x = \"Yes\") on flags; applied with the workflow-ext function-category fix"
+      },
+      {
+        "flow": "PG Rebate Settlement",
+        "step": "(all PG Rebate Settlement steps)",
+        "condition": "see runs/promotion-governance/PHASE45-FLOWS.md",
+        "why": "rebase T4.1/T5.1: binary AND, NOT(ISBLANK()) on every field assignee, NOT(x = \"Yes\") on flags; applied with the workflow-ext function-category fix"
       }
     ],
     "slas": [
@@ -18132,7 +19792,8 @@
         "Commercial Finance": "Editable (step actor; co-initiator by platform)",
         "Trade Marketing": "ReadOnly",
         "Executive": "ReadOnly",
-        "Retail Partner": "ReadOnly"
+        "Retail Partner": "ReadOnly",
+        "Approver": "Editable (T4.1/T5.1)"
       },
       "PG Claim Line": {
         "flowType": "Form",
@@ -18140,7 +19801,8 @@
         "Commercial Finance": "ReadOnly",
         "Trade Marketing": "ReadOnly",
         "Executive": "ReadOnly",
-        "Retail Partner": "ReadOnly"
+        "Retail Partner": "ReadOnly",
+        "Approver": "ReadOnly (T4.1/T5.1)"
       },
       "PG Match Result": {
         "flowType": "Form",
@@ -18386,6 +20048,60 @@
         "Executive": "ReadOnly (T3.1: D66)",
         "Principal": "ReadOnly (T3.1: D66)",
         "Retail Partner": "ReadOnly (T3.1: D66)"
+      },
+      "PG Change Request": {
+        "flowType": "Process",
+        "Trade Marketing": "Editable (T4.1/T5.1)",
+        "Approver": "Editable (T4.1/T5.1)",
+        "Claims Analyst": "Editable (T4.1/T5.1)",
+        "Commercial Finance": "Editable (T4.1/T5.1)",
+        "Executive": "ReadOnly (T4.1/T5.1)"
+      },
+      "PG Trade Agreement": {
+        "flowType": "Process",
+        "Commercial Finance": "Editable (T4.1/T5.1)",
+        "Approver": "Editable (T4.1/T5.1)",
+        "Principal": "Editable (T4.1/T5.1)",
+        "Claims Analyst": "ReadOnly (T4.1/T5.1)",
+        "Executive": "ReadOnly (T4.1/T5.1)"
+      },
+      "PG Agreement Term": {
+        "flowType": "Form",
+        "Commercial Finance": "Editable (T4.1/T5.1)",
+        "Approver": "ReadOnly (T4.1/T5.1)",
+        "Principal": "ReadOnly (T4.1/T5.1)",
+        "Claims Analyst": "ReadOnly (T4.1/T5.1)",
+        "Executive": "ReadOnly (T4.1/T5.1)"
+      },
+      "PG Agreement Annexure": {
+        "flowType": "Form",
+        "Commercial Finance": "Editable (T4.1/T5.1)",
+        "Approver": "ReadOnly (T4.1/T5.1)",
+        "Principal": "ReadOnly (T4.1/T5.1)",
+        "Claims Analyst": "ReadOnly (T4.1/T5.1)",
+        "Executive": "ReadOnly (T4.1/T5.1)"
+      },
+      "PG Agreement Element": {
+        "flowType": "Form",
+        "Commercial Finance": "ReadOnly (T4.1/T5.1)",
+        "Approver": "ReadOnly (T4.1/T5.1)",
+        "Claims Analyst": "ReadOnly (T4.1/T5.1)",
+        "Executive": "ReadOnly (T4.1/T5.1)",
+        "Principal": "ReadOnly (T4.1/T5.1)"
+      },
+      "PG Rebate Accrual": {
+        "flowType": "Form",
+        "Claims Analyst": "Editable (T4.1/T5.1)",
+        "Commercial Finance": "Editable (T4.1/T5.1)",
+        "Principal": "ReadOnly (T4.1/T5.1)",
+        "Executive": "ReadOnly (T4.1/T5.1)"
+      },
+      "PG Rebate Settlement": {
+        "flowType": "Process",
+        "Claims Analyst": "Editable (T4.1/T5.1)",
+        "Commercial Finance": "Editable (T4.1/T5.1)",
+        "Principal": "ReadOnly (T4.1/T5.1)",
+        "Executive": "ReadOnly (T4.1/T5.1)"
       }
     },
     "initiators": {

@@ -47,8 +47,11 @@ test("app-spec.json carries the whole T3.1 patch (re-running it changes nothing)
   assert.deepEqual(ir.lists.find((l) => l.name === "PG Intake Channel").items.slice(-2), ["Statement", "Portal claim"]);
 });
 
+// the T3.1 IR as applied by T3.5 (1aa91aa): since rebase T4.1/T5.1 the working app-spec.json also adds the Phase 4 and 5
+// flows, lists and grants, which the T3.1 gates refuse by design
+const t31Applied = () => JSON.parse(execFileSync("git", ["show", "1aa91aa:runs/promotion-governance/app-spec.json"], { cwd: ROOT, maxBuffer: 64 << 20 }).toString());
 test("IR gates: only the T3.1 flows change, lists append-only, grants exactly D66, never above Editable", () => {
-  const base = t25(), next = spec();
+  const base = t25(), next = t31Applied();
   assert.deepEqual(irGates(base, next), []);
   const adds = next.permissions.filter((p) => !base.permissions.some((b) => b.role === p.role && b.model === p.model));
   assert.equal(adds.length, T31.GRANT_ADDS.length);
@@ -139,7 +142,7 @@ test("mergeAppend (T3.5 dataform path): appends, sets only the listed scalars, d
 });
 
 test("the T3.5 runner's offline plan passes (IR gates, base = apply-state, untouched flows, graphs, merges, replace plan, new flow); --apply with --offline is refused", () => {
-  const out = execFileSync("node", [join(HERE, "apply-rebase-t35.mjs"), "--offline"], { cwd: ROOT, encoding: "utf8" });
+  const out = execFileSync("node", [join(HERE, "apply-rebase-t35.mjs"), "--offline", "--next-ref", "1aa91aa"], { cwd: ROOT, encoding: "utf8" });
   assert.match(out, /IR gates: 0 problem\(s\); validateIR 0 error\(s\)/);
   assert.match(out, /other flows unchanged: yes; base = apply-state \(46b3bdc\): PG_Claim_A00 yes .*PG_Claim_Line_A00 yes, PG_Settlement_A00 yes, PG_Dispute_A00 yes/);
   assert.match(out, /PG Trade Activity: additive 0 problem\(s\), T3\.1-02 audit 0, T2\.1 graph checks 0; permission additions 0/);
