@@ -4,6 +4,8 @@ import { FileSearch, Gavel } from "lucide-react";
 import { pagePath } from "@/app/roles";
 import { useSession } from "@/app/session";
 import { ROLE_PERSON } from "@/app/identity";
+import { claimRemainder } from "@/domain/engines";
+import { DEDUCTION_LABELS } from "@/domain/types";
 import { formatAed, formatDateTime } from "@/lib/format";
 import { useAsOf } from "@/services/clock-context";
 import { useWorldSlice } from "@/services/hooks";
@@ -33,10 +35,13 @@ function Body({ v, w }: { v: ClaimRecordView; w: ClaimSlice }) {
   const [open, setOpen] = useState<DisputeDraft | null>(null);
   const [prefill, setPrefill] = useState<string[] | undefined>(undefined);
   const [params, setParams] = useSearchParams();
+  // A deduction in the claim loop is decided by the claim and its Close outcome, not line by line (D131, D142): no
+  // line dispute composer and no "undecided" line amounts there.
+  const loop = v.claim.deduction?.claimRoute != null ? v.claim.deduction : null;
   const draft = useMemo(() => {
     const me = w.people.find((p) => p.id === ROLE_PERSON.claims);
-    return role === "claims" && me !== undefined ? draftDispute(w, v.claim.id, asOf, { name: me.name, title: me.title }) : null;
-  }, [w, v.claim.id, asOf, role]);
+    return role === "claims" && me !== undefined && loop === null ? draftDispute(w, v.claim.id, asOf, { name: me.name, title: me.title }) : null;
+  }, [w, v.claim.id, asOf, role, loop]);
   const openComposer = (lineIds?: string[]) => {
     setPrefill(lineIds);
     setOpen(draft);
@@ -100,7 +105,18 @@ function Body({ v, w }: { v: ClaimRecordView; w: ClaimSlice }) {
           { label: "Accepted", value: formatAed(v.totals.accepted), note: `${formatAed(v.totals.settled)} posted` },
           { label: "Disputed", value: formatAed(v.totals.disputed), note: "Open with the retailer" },
           { label: "Recovered", value: formatAed(v.totals.recovered), note: `${formatAed(v.totals.writtenOff)} written off` },
-          { label: "Undecided", value: formatAed(v.totals.undecided), note: v.totals.undecided > 0 ? "Awaiting a decision" : "Every line decided" }
+          loop !== null
+            ? {
+                label: "Left to close",
+                value: formatAed(loop.stageCode === "DED.DONE" ? 0 : claimRemainder(loop)),
+                note:
+                  loop.stageCode === "DED.DONE"
+                    ? `Closed${loop.closeOutcome != null ? ` · ${DEDUCTION_LABELS.closeOutcome[loop.closeOutcome]}` : ""}`
+                    : loop.claimedAmount > 0
+                      ? `${formatAed(loop.claimedAmount)} claimed by the sales unit`
+                      : "Waiting for the sales unit claim"
+              }
+            : { label: "Undecided", value: formatAed(v.totals.undecided), note: v.totals.undecided > 0 ? "Awaiting a decision" : "Every line decided" }
         ]}
       />
       {open !== null && (

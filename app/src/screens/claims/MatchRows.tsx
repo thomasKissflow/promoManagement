@@ -67,7 +67,7 @@ function MatchTrail({ l }: { l: LineView }) {
   );
 }
 
-function Amounts({ l, role }: { l: LineView; role: RoleKey }) {
+function Amounts({ l, role, claimLoop }: { l: LineView; role: RoleKey; claimLoop: boolean }) {
   const a = l.amounts;
   return (
     <div className="flex flex-wrap gap-1.5">
@@ -76,7 +76,7 @@ function Amounts({ l, role }: { l: LineView; role: RoleKey }) {
       {a.disputed > 0 && <StatusChip tone="critical">Disputed {formatAed(a.disputed)}</StatusChip>}
       {a.recovered > 0 && <StatusChip tone="proof">Recovered {formatAed(a.recovered)}</StatusChip>}
       {a.writtenOff > 0 && <StatusChip>Written off {formatAed(a.writtenOff)}</StatusChip>}
-      {a.undecided > 0 && <StatusChip tone="attention">Undecided {formatAed(a.undecided)}</StatusChip>}
+      {a.undecided > 0 && !claimLoop && <StatusChip tone="attention">Undecided {formatAed(a.undecided)}</StatusChip>}
       {l.disputes.map((d) => {
         const href = recordHref(role, "dispute", d.id);
         return href === null ? (
@@ -188,7 +188,7 @@ export function MatchRows({ v, role, disputeAction }: { v: ClaimRecordView; role
               decision={
                 <div className="space-y-2">
                   <MatchOfRecord l={l} />
-                  <Amounts l={l} role={role} />
+                  <Amounts l={l} role={role} claimLoop={v.claim.deduction?.claimRoute != null} />
                   {role === "claims" && l.amounts.undecided > 0 && (isClean(l) && l.recorded?.matchStatus !== "unmatched" && l.recorded?.matchStatus !== "duplicate" ? <AcceptLine l={l} /> : disputeAction?.(l))}
                 </div>
               }

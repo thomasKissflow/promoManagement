@@ -35,7 +35,7 @@ function RunAccruer({ role, plan, onDone }: { role: RoleKey; plan: string; onDon
   return (
     <section aria-label="Rebate Accruer" className="flex flex-wrap items-center gap-3 rounded-panel border border-border bg-surface px-4 py-3 text-sm">
       <AgentChip name="Rebate Accruer" kind="rules" />
-      <span className="min-w-0 flex-1">
+      <span className="min-w-0 flex-1 basis-64">
         <span className="block">{result ?? plan}</span>
         <span className="block text-xs text-muted">Runs on the first catch-up of each month; fixed terms accrue annual ÷ 12 × months, sales terms the whole amount at the band the period's sales fall in.</span>
       </span>

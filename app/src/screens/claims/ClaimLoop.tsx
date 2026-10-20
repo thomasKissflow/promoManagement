@@ -100,7 +100,7 @@ export function ClaimLoop({ claim, role }: { claim: Claim & { deduction: Deducti
           ) : (
             <span className="space-y-0.5">
               <span className="flex flex-wrap items-center gap-1.5">
-                <StatusChip tone={c.kind === "retroactive" ? "primary" : "neutral"}>{DEDUCTION_LABELS.claimKind[c.kind]}</StatusChip>
+                <StatusChip tone={c.kind === "retroactive" ? "primary" : "neutral"} className="h-auto min-h-5 whitespace-normal">{DEDUCTION_LABELS.claimKind[c.kind]}</StatusChip>
                 <span className="font-medium tabular-nums">{formatAed(c.amount)}</span> by {nameOf(w, c.claimerId)}
                 {target !== undefined && target !== null && (recordHref(role, "promotion", target.id) !== null ? (
                   <Link to={recordHref(role, "promotion", target.id) as string} className="text-primary hover:underline">
