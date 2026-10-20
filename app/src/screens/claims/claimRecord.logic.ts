@@ -232,9 +232,12 @@ export function readByLabel(c: Pick<Claim, "intakeSource" | "intakeConfidence"> 
 }
 
 const STEPS: DeductionStageCode[] = ["DED.INTAKE", "DED.MATCH", "DED.CLOSE", "DED.DONE"];
-export function deductionSteps(code: DeductionStageCode): DeductionStep[] {
-  const at = STEPS.indexOf(code === "DED.CLASSIFY" ? "DED.MATCH" : code);
-  return STEPS.map((c, i) => ({ code: c, label: DEDUCTION_LABELS.stage[c], state: code === "DED.DONE" || i < at ? "done" : i === at ? "current" : "next" }));
+/** Phase 4: the sales unit claim between matching and Close; the write-off approval when the close wrote one off. */
+const LOOP_STEPS: DeductionStageCode[] = ["DED.INTAKE", "DED.MATCH", "DED.UNIT_CLAIM", "DED.CLOSE", "DED.DONE"];
+export function deductionSteps(code: DeductionStageCode, loop = false, writeOff = false): DeductionStep[] {
+  const steps = loop ? (writeOff ? [...LOOP_STEPS.slice(0, 4), "DED.WRITEOFF", "DED.DONE"] as DeductionStageCode[] : LOOP_STEPS) : STEPS;
+  const at = steps.indexOf(code === "DED.CLASSIFY" ? "DED.MATCH" : code);
+  return steps.map((c, i) => ({ code: c, label: DEDUCTION_LABELS.stage[c], state: code === "DED.DONE" || i < at ? "done" : i === at ? "current" : "next" }));
 }
 
 const ROUND_LABEL: Record<RoundView["state"], string> = { posted: "Posted (Simulated ERP)", parked: "Parked (Simulated ERP)", reversed: "Reversed before posting", legacy: "Settled before the rebase" };
@@ -361,7 +364,7 @@ export function claimRecordView(w: ClaimSlice, claimId: string): ClaimRecordView
     activityId = link.activity?.id ?? claim.promotionId;
     const up = d.claimDocument.uploadedBy;
     deduction = {
-      stageCode: d.stageCode, stageLabel: DEDUCTION_LABELS.stage[d.stageCode], steps: deductionSteps(d.stageCode), channel: DEDUCTION_LABELS.channel[d.channel], simulated: d.channel === "email" || d.channel === "whatsapp",
+      stageCode: d.stageCode, stageLabel: DEDUCTION_LABELS.stage[d.stageCode], steps: deductionSteps(d.stageCode, d.claimRoute != null, d.closeOutcome === "write_off" || d.stageCode === "DED.WRITEOFF"), channel: DEDUCTION_LABELS.channel[d.channel], simulated: d.channel === "email" || d.channel === "whatsapp",
       uploadedBy: d.channel === "portal_claim" && up.kind === "human" ? nameOf(w, up.personId) : null, readBy: readByLabel(claim),
       classification: d.classification === null ? null : DEDUCTION_LABELS.classification[d.classification], statementReference: d.statementReference, statementAmount: d.statementAmount, statementDate: d.statementDate,
       matchedAmount: d.matchedAmount, duplicateAmount: d.duplicateAmount, unmatchedAmount: d.unmatchedAmount, preRebase: d.preRebase, matchNote: d.matchNote ?? null, closeNote: d.closeNote ?? null, closedAt: d.closedAt ?? null,

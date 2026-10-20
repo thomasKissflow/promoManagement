@@ -1,13 +1,14 @@
 // The deduction's own panel on its record (rebase T3.4, design v2 §2.7; D30, D58, D63): its steps on the PG Deduction
 // graph, the channel and who read it, the classification, and the three things the Claims Analyst does here: record the
 // match the rules found, link the matched lines to the activity (M1 or M2, said before and after), and close the remainder
-// with a dispute. Charge-back and write-off are Phase 4 and say so; no control stands for them.
+// with a dispute. Phase 4: an unmatched remainder goes to the sales unit claim, and a deduction in that loop closes with
+// Dispute, Charge-back or Write-off (ClaimLoop.tsx).
 import { useId, useState } from "react";
 import { Link } from "react-router-dom";
 import { Gavel, Link2, ListChecks } from "lucide-react";
 import { actorFor, ROLE_PERSON } from "@/app/identity";
 import { recordPath } from "@/app/roles";
-import { DEDUCTION_LABELS, type RoleKey } from "@/domain/types";
+import { DEDUCTION_LABELS, type Claim, type DeductionFields, type RoleKey } from "@/domain/types";
 import { cn } from "@/lib/cn";
 import { formatAed, formatDate, formatDateTime } from "@/lib/format";
 import { Button } from "@/ui/Button";
@@ -16,6 +17,7 @@ import { StatusChip } from "@/ui/StatusChip";
 import { RulesChip } from "@/ui/signature/Chips";
 import { SavedNote } from "../shared/SavedNote";
 import { useWrite } from "../shared/useWrite";
+import { ClaimLoop, RouteToClaim } from "./ClaimLoop";
 import { matchInputFrom, matchSummary, matchWouldChange, type ClaimRecordView, type DeductionView } from "./claimRecord.logic";
 
 const ME = ROLE_PERSON.claims;
@@ -188,7 +190,7 @@ function CloseBlock({ v, role }: { v: ClaimRecordView; role: RoleKey }) {
           ))}
         </ul>
       )}
-      <p className="text-xs text-muted">In Phase 3 a remainder closes with a dispute. Charge-back and write-off close a deduction in Phase 4.</p>
+      <p className="text-xs text-muted">Here the remainder closes with a dispute. A remainder nothing matched can go to the sales unit claim first; after the claim, Close also offers Charge-back and Write-off.</p>
       {role === "claims" && (
         <>
           <label htmlFor={noteId} className="block text-xs text-muted">
@@ -252,7 +254,14 @@ export function DeductionPanel({ v, role }: { v: ClaimRecordView; role: RoleKey 
         </dl>
         <MatchBlock v={v} role={role} />
         <LinkBlock v={v} role={role} />
-        <CloseBlock v={v} role={role} />
+        {v.claim.deduction?.claimRoute != null ? (
+          <ClaimLoop claim={v.claim as Claim & { deduction: DeductionFields }} role={role} />
+        ) : (
+          <>
+            <RouteToClaim claim={v.claim as Claim & { deduction: DeductionFields }} role={role} allowed={d.close.allowed} />
+            <CloseBlock v={v} role={role} />
+          </>
+        )}
       </div>
     </Panel>
   );

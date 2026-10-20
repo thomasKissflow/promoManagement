@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { WriteOffApprovals } from "./WriteOffApprovals";
 import { Link } from "react-router-dom";
 import { ArrowRight, ClipboardCheck, Route } from "lucide-react";
 import { actorFor, ROLE_PERSON } from "@/app/identity";
@@ -284,6 +285,7 @@ export default function Approvals({ id }: { id?: string }) {
               )}
             </div>
           </div>
+          <WriteOffApprovals />
         </div>
       )}
     </Loaded>

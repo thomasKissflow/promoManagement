@@ -40,6 +40,7 @@ import type { BriefSection } from "./decisions.logic";
 import { changeLine, coauthorPatch, coauthorSummary, levelDecisionsView, type CoauthorEdits, type CoauthorLine, type LevelDecisionsView, type LevelSelection } from "./levels.logic";
 import { reapprovalQueue, reapprovalSelection, type ReapprovalItem, type ReapprovalSelection } from "./reapproval.logic";
 import { ReapprovalDecision, ReapprovalQueue } from "./Reapprovals";
+import { Phase4Decisions } from "./Phase4Decisions";
 
 const ME = ROLE_PERSON.approver;
 const decisionLink = (id: string) => recordHref("approver", "decision", id) ?? pagePath("approver", "decisions");
@@ -579,6 +580,7 @@ export default function Decisions({ id }: { id?: string }) {
               />
             </div>
           </div>
+          <Phase4Decisions />
         </div>
       )}
     </Loaded>

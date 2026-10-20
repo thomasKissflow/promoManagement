@@ -282,6 +282,71 @@ export const GUIDED_SCENES: GuidedScene[] = [
       }
     ]
   },
+  // ── Phase 4 (rebase T4.2): change requests and the claim loop ──
+  {
+    id: "side-cancel-during", kind: "side", label: "Side trip", title: "Cancel during the campaign", time: null, optional: true,
+    shows: "A cancel in market needs the level-2 person, waits for the step holder, and closes on the cancellation approver's decision.",
+    beats: [
+      {
+        id: "side-cancel-during", name: "Omar applies Khalid's cancel", target: { kind: "page", role: "trade", page: "promotions", record: "PRM-2026-0150", query: "tab=approvals" },
+        talkingPoint: "Crisps Bulk Rebate is in market, so only Khalid, the level-2 person from the directory, could cancel; his request waits for Omar, who holds the step (M2). Apply it as Omar: the agreement was issued, so it goes to Salma at level 3 and Souqline is notified."
+      },
+      {
+        id: "side-cancel-during-l3", name: "Salma cancels at level 3", target: { kind: "page", role: "approver", page: "decisions" },
+        talkingPoint: "Salma approves under Cancellation approvals: the activity is cancelled and rejected in the same session with the reason. Try raising a cancel as Rania first: the refusal names Khalid."
+      }
+    ]
+  },
+  {
+    id: "side-cancel-after", kind: "side", label: "Side trip", title: "Cancel after the end", time: null, optional: true,
+    shows: "After the end the finance controller decides first, then level 3; a cancellation can be reversed.",
+    beats: [
+      {
+        id: "side-cancel-after", name: "Omar applies Grace's cancel", target: { kind: "page", role: "trade", page: "promotions", record: "PRM-2026-0144", query: "tab=approvals" },
+        talkingPoint: "Bars Back to School ended on 10 Sep with no line proof, so any actor of record may cancel; Grace raised it and Omar applies it. It goes to the finance controller first."
+      },
+      {
+        id: "side-cancel-after-approvals", name: "Hessa, then Salma", target: { kind: "page", role: "approver", page: "decisions" },
+        talkingPoint: "Approve as Hessa (finance controller), then as Salma at level 3, or reverse with a note to send it back to execution with the flag off."
+      }
+    ]
+  },
+  {
+    id: "side-revise", kind: "side", label: "Side trip", title: "Revise within the window", time: null, optional: true,
+    shows: "A dates-only change inside 15 days re-approves at the first level of record only.",
+    beats: [
+      {
+        id: "side-revise", name: "Rania submits the revise", target: { kind: "page", role: "trade", page: "promotions", record: "PRM-2026-0161", query: "tab=approvals" },
+        talkingPoint: "Palmgate moved its spring catalogue a week: Rania's draft moves Spring Water Multipack to 8 Apr – 7 May, dates only. She holds Approved, so it applies at once (M1) and goes back to level 4, the first level of record."
+      },
+      {
+        id: "side-revise-l4", name: "Tariq re-approves", target: { kind: "page", role: "approver", page: "decisions", record: "PRM-2026-0161" },
+        talkingPoint: "Only Tariq re-approves; the principal step does not run for a dates-only revise, and the activity is back at Approved on its new dates."
+      }
+    ]
+  },
+  {
+    id: "side-claim", kind: "side", label: "Side trip", title: "Unclaimed, claimed, retroactive", time: null, optional: true,
+    shows: "What nothing matched goes to the sales unit to claim; a claim can create a retroactive activity straight to finance review, and the rest closes on a rule.",
+    beats: [
+      {
+        id: "side-claim", name: "Meera claims DF-CLM-0607", target: { kind: "page", role: "approver", page: "decisions" },
+        talkingPoint: "Dunefresh's AED 9,800 tasting line matched nothing, so it waits for the South claimers; claim it as Meera as a retroactive activity for Halden Spring. The over-claim guard refuses anything above AED 9,800, and the new activity lands straight at finance review."
+      },
+      {
+        id: "side-claim-record", name: "The deduction closes matched", target: { kind: "page", role: "claims", page: "inbox", record: "DF-CLM-0607" },
+        talkingPoint: "The whole remainder was claimed, so DF-CLM-0607 closes as Matched and points at the retroactive activity."
+      },
+      {
+        id: "side-claim-close", name: "Close SQ-DN-3296 with a write-off", target: { kind: "page", role: "claims", page: "inbox", record: "SQ-DN-3296" },
+        talkingPoint: "Khalid claimed AED 12,000 of Souqline's deduction to Soap Bulk Deal; AED 6,600 is left. Mariam picks Dispute, Charge-back or Write-off, and a write-off waits for Commercial Finance."
+      },
+      {
+        id: "side-claim-writeoff", name: "Arjun approves the write-off", target: { kind: "page", role: "finance", page: "approvals" },
+        talkingPoint: "Arjun approves the AED 6,600 write-off with a note on record, and the deduction completes."
+      }
+    ]
+  },
   {
     id: "side-data", kind: "side", label: "Side trip", title: "Demo data", time: null, optional: true,
     shows: "The demo world is anchored to today and resets to its starting state.",

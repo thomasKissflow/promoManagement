@@ -29,6 +29,7 @@ import { ProofMark } from "../shared/ProofMark";
 import { ScreenHeader } from "../shared/ScreenHeader";
 import { StatStrip } from "../shared/StatStrip";
 import { ActivityStatus } from "./ActivityStatus";
+import { ChangeRequests } from "./ChangeRequests";
 import { SpineStrip } from "./SpineStrip";
 import { PROMOTION_KEYS, promotion360View, tabsFor, type Promotion360View, type TabKey } from "./promotion360.logic";
 import { TermsPanel } from "./TermsPanel";
@@ -251,6 +252,7 @@ function Body({ v, people, x }: { v: Promotion360View; people: Parameters<typeof
         </TabsContent>
         <TabsContent value="approvals" className="space-y-6">
           <ActivityStatus id={p.id} />
+          <ChangeRequests id={p.id} />
           <Panel title="Decision notes">
             {v.approvals.length === 0 ? (
               <p className="text-sm text-muted">Not submitted for approval yet.</p>

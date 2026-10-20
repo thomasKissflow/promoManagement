@@ -64,7 +64,9 @@ export function changeWrites(s: WriteStore): ChangeWrites {
     notify(w, "cancel_requested", p, { actorName, reason: cr.reason });
     if (ok.plan.notifyCustomer) notify(w, "cancelled_during_campaign", p, { actorName, reason: cr.reason });
     log(w, s.nowIso(), human(applierId), "activity.cancel_applied", { kind: "promotion", id: p.id }, `Applied ${cr.id}: ${p.name} moved from ${stageLabel(w, was)} to ${stageLabel(w, next)}`, cr.reason);
-    return `${p.name} moved to ${stageLabel(w, next)}: ${ok.plan.approver?.note ?? "the finance controller"} decides.`;
+    return next === "ACT.CXL_FIN"
+      ? `${p.name} moved to ${stageLabel(w, next)}: the finance controller decides first, then ${ok.plan.approver?.note ?? "level 3"}.`
+      : `${p.name} moved to ${stageLabel(w, next)}: ${ok.plan.approver?.note ?? "the cancellation approver"} decides.`;
   };
 
   /** Applies a revise at Approved: the change, Revise_Requested and the round; back to the first approval step of the revision. */

@@ -20,7 +20,7 @@ import { ScreenHeader } from "../shared/ScreenHeader";
 import { DeductionIntake } from "./DeductionIntake";
 import { DEDUCTIONS_KEYS, deductionCounts, deductionRows, FILTER_LABEL, type DeductionFilter, type DeductionRow } from "./deductions.logic";
 
-const FILTERS: DeductionFilter[] = ["open", "intake", "matching", "closed", "all"];
+const FILTERS: DeductionFilter[] = ["open", "claim", "intake", "matching", "closed", "all"];
 const STAGE_TONE: Record<string, "attention" | "primary" | "proof" | "neutral"> = { "DED.INTAKE": "attention", "DED.MATCH": "primary", "DED.CLOSE": "primary", "DED.DONE": "proof" };
 const LINK_WORD = { linked: "Linked", requested: "Link requested (M2)", proposed: "Proposed" } as const;
 

@@ -190,7 +190,8 @@ export function integrityErrors(w: World): string[] {
     const ps = x.postingSet;
     if (ps !== undefined) {
       fk(l, "promotions", ps.activityId), fk(l, "legalEntities", ps.legalEntityId), fk(l, "people", ps.postedById);
-      if (w.promotions.find((p) => p.id === ps.activityId)?.tradeActivity?.stageCode === "ACT.CANCELLED") errors.push(`${l} posts for a cancelled activity`);
+      // A set reversed before posting posts nothing (D67), so it may stay on an activity cancelled later (D132).
+      if (ps.parkStatus !== "reversed" && w.promotions.find((p) => p.id === ps.activityId)?.tradeActivity?.stageCode === "ACT.CANCELLED") errors.push(`${l} posts for a cancelled activity`);
       if (fils(ps.totalBase + ps.totalTax) !== fils(ps.totalGross)) errors.push(`${l} posting set base and tax do not add up to its gross`);
       ps.lines.forEach((pl) => {
         if (pl.postingSetId !== x.id) errors.push(`${l} carries posting line ${pl.id} of another set`);
