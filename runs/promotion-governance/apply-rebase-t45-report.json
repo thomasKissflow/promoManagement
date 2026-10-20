@@ -1,0 +1,906 @@
+{
+ "mode": "dry-run (read-only GETs)",
+ "startedAt": "2026-10-20T06:44:01.691Z",
+ "app": "Promotion_Management_POC_A00",
+ "baseRef": "1aa91aa",
+ "gap": 2000,
+ "ok": true,
+ "offline": {
+  "problems": [],
+  "irGates": [],
+  "validate": {
+   "errors": [],
+   "warnings": 33,
+   "knownFalsePositives": 33,
+   "otherWarnings": []
+  },
+  "liveFlowsUnchanged": true,
+  "graphs": {
+   "PG Change Request": {
+    "steps": 3,
+    "tasks": 1,
+    "gotos": 0,
+    "fields": 15,
+    "bytes": 20476,
+    "ext": {
+     "functionsRehomed": 0,
+     "comparisonsRehomed": 0,
+     "permissionBackrefs": 48
+    },
+    "problems": []
+   },
+   "PG Trade Agreement": {
+    "steps": 8,
+    "tasks": 6,
+    "gotos": 1,
+    "fields": 34,
+    "bytes": 93268,
+    "ext": {
+     "functionsRehomed": 7,
+     "comparisonsRehomed": 0,
+     "permissionBackrefs": 314
+    },
+    "problems": []
+   },
+   "PG Rebate Settlement": {
+    "steps": 4,
+    "tasks": 2,
+    "gotos": 0,
+    "fields": 23,
+    "bytes": 36041,
+    "ext": {
+     "functionsRehomed": 0,
+     "comparisonsRehomed": 0,
+     "permissionBackrefs": 104
+    },
+    "problems": []
+   }
+  },
+  "phase4Audit": [],
+  "newFlows": {
+   "PG_Agreement_Element_A00": {
+    "name": "PG Agreement Element",
+    "type": "form",
+    "fields": 7,
+    "subsetEqualsFull": true,
+    "remapCorrupts": [],
+    "repairedInFull": []
+   },
+   "PG_Trade_Agreement_A00": {
+    "name": "PG Trade Agreement",
+    "type": "process",
+    "fields": 34,
+    "subsetEqualsFull": true,
+    "remapCorrupts": [
+     "Activity_1pkqz2a.Name"
+    ],
+    "repairedInFull": [
+     "Activity_1pkqz2a.Name",
+     "Activity_1xs6x39.Name"
+    ]
+   },
+   "PG_Agreement_Term_A00": {
+    "name": "PG Agreement Term",
+    "type": "form",
+    "fields": 18,
+    "subsetEqualsFull": true,
+    "remapCorrupts": [],
+    "repairedInFull": []
+   },
+   "PG_Agreement_Annexure_A00": {
+    "name": "PG Agreement Annexure",
+    "type": "form",
+    "fields": 11,
+    "subsetEqualsFull": true,
+    "remapCorrupts": [],
+    "repairedInFull": []
+   },
+   "PG_Rebate_Settlement_A00": {
+    "name": "PG Rebate Settlement",
+    "type": "process",
+    "fields": 23,
+    "subsetEqualsFull": true,
+    "remapCorrupts": [],
+    "repairedInFull": []
+   },
+   "PG_Rebate_Accrual_A00": {
+    "name": "PG Rebate Accrual",
+    "type": "form",
+    "fields": 18,
+    "subsetEqualsFull": true,
+    "remapCorrupts": [],
+    "repairedInFull": []
+   },
+   "PG_Change_Request_A00": {
+    "name": "PG Change Request",
+    "type": "process",
+    "fields": 15,
+    "subsetEqualsFull": true,
+    "remapCorrupts": [
+     "QueryDefinition_1khn3w6.FlowType"
+    ],
+    "repairedInFull": []
+   }
+  },
+  "subset": {
+   "forms": 7,
+   "roles": [
+    "Commercial Finance",
+    "Claims Analyst",
+    "Principal"
+   ],
+   "lists": [
+    "PG Config Status",
+    "PG Account Level",
+    "PG Yes No",
+    "PG Principal Decision",
+    "PG Change Request Type",
+    "PG Apply Mode",
+    "PG Agreement Kind",
+    "PG Rebate Base",
+    "PG VAT Basis",
+    "PG Element Family",
+    "PG Calc Type",
+    "PG Funded By",
+    "PG Rebate Frequency",
+    "PG Accrual Basis",
+    "PG Accrual Status"
+   ]
+  },
+  "grants": [
+   {
+    "role": "Trade Marketing",
+    "model": "PG Change Request",
+    "flow": "PG_Change_Request_A00",
+    "level": "Editable",
+    "family": "process",
+    "memberRole": "Member",
+    "permission": [
+     "InitiateItems"
+    ]
+   },
+   {
+    "role": "Approver",
+    "model": "PG Change Request",
+    "flow": "PG_Change_Request_A00",
+    "level": "Editable",
+    "family": "process",
+    "memberRole": "Member",
+    "permission": [
+     "InitiateItems"
+    ]
+   },
+   {
+    "role": "Claims Analyst",
+    "model": "PG Change Request",
+    "flow": "PG_Change_Request_A00",
+    "level": "Editable",
+    "family": "process",
+    "memberRole": "Member",
+    "permission": [
+     "InitiateItems"
+    ]
+   },
+   {
+    "role": "Commercial Finance",
+    "model": "PG Change Request",
+    "flow": "PG_Change_Request_A00",
+    "level": "Editable",
+    "family": "process",
+    "memberRole": "Member",
+    "permission": [
+     "InitiateItems"
+    ]
+   },
+   {
+    "role": "Executive",
+    "model": "PG Change Request",
+    "flow": "PG_Change_Request_A00",
+    "level": "ReadOnly",
+    "family": "process",
+    "memberRole": "Member",
+    "permission": [
+     "View"
+    ]
+   },
+   {
+    "role": "Approver",
+    "model": "PG Claim",
+    "flow": "PG_Claim_A00",
+    "level": "Editable",
+    "family": "process",
+    "memberRole": "Member",
+    "permission": [
+     "InitiateItems"
+    ]
+   },
+   {
+    "role": "Approver",
+    "model": "PG Claim Line",
+    "flow": "PG_Claim_Line_A00",
+    "level": "ReadOnly",
+    "family": "form",
+    "memberRole": "Viewer",
+    "permission": []
+   },
+   {
+    "role": "Commercial Finance",
+    "model": "PG Trade Agreement",
+    "flow": "PG_Trade_Agreement_A00",
+    "level": "Editable",
+    "family": "process",
+    "memberRole": "Member",
+    "permission": [
+     "InitiateItems"
+    ]
+   },
+   {
+    "role": "Approver",
+    "model": "PG Trade Agreement",
+    "flow": "PG_Trade_Agreement_A00",
+    "level": "Editable",
+    "family": "process",
+    "memberRole": "Member",
+    "permission": [
+     "InitiateItems"
+    ]
+   },
+   {
+    "role": "Principal",
+    "model": "PG Trade Agreement",
+    "flow": "PG_Trade_Agreement_A00",
+    "level": "Editable",
+    "family": "process",
+    "memberRole": "Member",
+    "permission": [
+     "InitiateItems"
+    ]
+   },
+   {
+    "role": "Claims Analyst",
+    "model": "PG Trade Agreement",
+    "flow": "PG_Trade_Agreement_A00",
+    "level": "ReadOnly",
+    "family": "process",
+    "memberRole": "Member",
+    "permission": [
+     "View"
+    ]
+   },
+   {
+    "role": "Executive",
+    "model": "PG Trade Agreement",
+    "flow": "PG_Trade_Agreement_A00",
+    "level": "ReadOnly",
+    "family": "process",
+    "memberRole": "Member",
+    "permission": [
+     "View"
+    ]
+   },
+   {
+    "role": "Commercial Finance",
+    "model": "PG Agreement Term",
+    "flow": "PG_Agreement_Term_A00",
+    "level": "Editable",
+    "family": "form",
+    "memberRole": "Member",
+    "permission": [
+     "Delete"
+    ]
+   },
+   {
+    "role": "Approver",
+    "model": "PG Agreement Term",
+    "flow": "PG_Agreement_Term_A00",
+    "level": "ReadOnly",
+    "family": "form",
+    "memberRole": "Viewer",
+    "permission": []
+   },
+   {
+    "role": "Principal",
+    "model": "PG Agreement Term",
+    "flow": "PG_Agreement_Term_A00",
+    "level": "ReadOnly",
+    "family": "form",
+    "memberRole": "Viewer",
+    "permission": []
+   },
+   {
+    "role": "Claims Analyst",
+    "model": "PG Agreement Term",
+    "flow": "PG_Agreement_Term_A00",
+    "level": "ReadOnly",
+    "family": "form",
+    "memberRole": "Viewer",
+    "permission": []
+   },
+   {
+    "role": "Executive",
+    "model": "PG Agreement Term",
+    "flow": "PG_Agreement_Term_A00",
+    "level": "ReadOnly",
+    "family": "form",
+    "memberRole": "Viewer",
+    "permission": []
+   },
+   {
+    "role": "Commercial Finance",
+    "model": "PG Agreement Annexure",
+    "flow": "PG_Agreement_Annexure_A00",
+    "level": "Editable",
+    "family": "form",
+    "memberRole": "Member",
+    "permission": [
+     "Delete"
+    ]
+   },
+   {
+    "role": "Approver",
+    "model": "PG Agreement Annexure",
+    "flow": "PG_Agreement_Annexure_A00",
+    "level": "ReadOnly",
+    "family": "form",
+    "memberRole": "Viewer",
+    "permission": []
+   },
+   {
+    "role": "Principal",
+    "model": "PG Agreement Annexure",
+    "flow": "PG_Agreement_Annexure_A00",
+    "level": "ReadOnly",
+    "family": "form",
+    "memberRole": "Viewer",
+    "permission": []
+   },
+   {
+    "role": "Claims Analyst",
+    "model": "PG Agreement Annexure",
+    "flow": "PG_Agreement_Annexure_A00",
+    "level": "ReadOnly",
+    "family": "form",
+    "memberRole": "Viewer",
+    "permission": []
+   },
+   {
+    "role": "Executive",
+    "model": "PG Agreement Annexure",
+    "flow": "PG_Agreement_Annexure_A00",
+    "level": "ReadOnly",
+    "family": "form",
+    "memberRole": "Viewer",
+    "permission": []
+   },
+   {
+    "role": "Commercial Finance",
+    "model": "PG Agreement Element",
+    "flow": "PG_Agreement_Element_A00",
+    "level": "ReadOnly",
+    "family": "form",
+    "memberRole": "Viewer",
+    "permission": []
+   },
+   {
+    "role": "Approver",
+    "model": "PG Agreement Element",
+    "flow": "PG_Agreement_Element_A00",
+    "level": "ReadOnly",
+    "family": "form",
+    "memberRole": "Viewer",
+    "permission": []
+   },
+   {
+    "role": "Claims Analyst",
+    "model": "PG Agreement Element",
+    "flow": "PG_Agreement_Element_A00",
+    "level": "ReadOnly",
+    "family": "form",
+    "memberRole": "Viewer",
+    "permission": []
+   },
+   {
+    "role": "Executive",
+    "model": "PG Agreement Element",
+    "flow": "PG_Agreement_Element_A00",
+    "level": "ReadOnly",
+    "family": "form",
+    "memberRole": "Viewer",
+    "permission": []
+   },
+   {
+    "role": "Principal",
+    "model": "PG Agreement Element",
+    "flow": "PG_Agreement_Element_A00",
+    "level": "ReadOnly",
+    "family": "form",
+    "memberRole": "Viewer",
+    "permission": []
+   },
+   {
+    "role": "Claims Analyst",
+    "model": "PG Rebate Accrual",
+    "flow": "PG_Rebate_Accrual_A00",
+    "level": "Editable",
+    "family": "form",
+    "memberRole": "Member",
+    "permission": [
+     "Delete"
+    ]
+   },
+   {
+    "role": "Commercial Finance",
+    "model": "PG Rebate Accrual",
+    "flow": "PG_Rebate_Accrual_A00",
+    "level": "Editable",
+    "family": "form",
+    "memberRole": "Member",
+    "permission": [
+     "Delete"
+    ]
+   },
+   {
+    "role": "Principal",
+    "model": "PG Rebate Accrual",
+    "flow": "PG_Rebate_Accrual_A00",
+    "level": "ReadOnly",
+    "family": "form",
+    "memberRole": "Viewer",
+    "permission": []
+   },
+   {
+    "role": "Executive",
+    "model": "PG Rebate Accrual",
+    "flow": "PG_Rebate_Accrual_A00",
+    "level": "ReadOnly",
+    "family": "form",
+    "memberRole": "Viewer",
+    "permission": []
+   },
+   {
+    "role": "Claims Analyst",
+    "model": "PG Rebate Settlement",
+    "flow": "PG_Rebate_Settlement_A00",
+    "level": "Editable",
+    "family": "process",
+    "memberRole": "Member",
+    "permission": [
+     "InitiateItems"
+    ]
+   },
+   {
+    "role": "Commercial Finance",
+    "model": "PG Rebate Settlement",
+    "flow": "PG_Rebate_Settlement_A00",
+    "level": "Editable",
+    "family": "process",
+    "memberRole": "Member",
+    "permission": [
+     "InitiateItems"
+    ]
+   },
+   {
+    "role": "Principal",
+    "model": "PG Rebate Settlement",
+    "flow": "PG_Rebate_Settlement_A00",
+    "level": "ReadOnly",
+    "family": "process",
+    "memberRole": "Member",
+    "permission": [
+     "View"
+    ]
+   },
+   {
+    "role": "Executive",
+    "model": "PG Rebate Settlement",
+    "flow": "PG_Rebate_Settlement_A00",
+    "level": "ReadOnly",
+    "family": "process",
+    "memberRole": "Member",
+    "permission": [
+     "View"
+    ]
+   }
+  ]
+ },
+ "steps": {
+  "roles": {
+   "live": 12,
+   "missing": []
+  },
+  "lists": [
+   {
+    "list": "PG Change Request Type",
+    "id": "PG_Change_Request_Type_A00",
+    "action": "would create, then write 2 items"
+   },
+   {
+    "list": "PG Apply Mode",
+    "id": "PG_Apply_Mode_A00",
+    "action": "would create, then write 3 items"
+   },
+   {
+    "list": "PG Agreement Kind",
+    "id": "PG_Agreement_Kind_A00",
+    "action": "would create, then write 2 items"
+   },
+   {
+    "list": "PG Rebate Base",
+    "id": "PG_Rebate_Base_A00",
+    "action": "would create, then write 6 items"
+   },
+   {
+    "list": "PG VAT Basis",
+    "id": "PG_VAT_Basis_A00",
+    "action": "would create, then write 2 items"
+   },
+   {
+    "list": "PG Element Family",
+    "id": "PG_Element_Family_A00",
+    "action": "would create, then write 7 items"
+   },
+   {
+    "list": "PG Calc Type",
+    "id": "PG_Calc_Type_A00",
+    "action": "would create, then write 2 items"
+   },
+   {
+    "list": "PG Funded By",
+    "id": "PG_Funded_By_A00",
+    "action": "would create, then write 3 items"
+   },
+   {
+    "list": "PG Rebate Frequency",
+    "id": "PG_Rebate_Frequency_A00",
+    "action": "would create, then write 5 items"
+   },
+   {
+    "list": "PG Accrual Basis",
+    "id": "PG_Accrual_Basis_A00",
+    "action": "would create, then write 2 items"
+   },
+   {
+    "list": "PG Accrual Status",
+    "id": "PG_Accrual_Status_A00",
+    "action": "would create, then write 4 items"
+   }
+  ],
+  "newFlows": {
+   "before": {
+    "PG_Agreement_Element_A00": "absent (GET 404)",
+    "PG_Trade_Agreement_A00": "absent (GET 404)",
+    "PG_Agreement_Term_A00": "absent (GET 404)",
+    "PG_Agreement_Annexure_A00": "absent (GET 404)",
+    "PG_Rebate_Settlement_A00": "absent (GET 404)",
+    "PG_Rebate_Accrual_A00": "absent (GET 404)",
+    "PG_Change_Request_A00": "absent (GET 404)"
+   },
+   "action": "would create 7 through the engine (apply-ir.mjs guard, extFor in the draft PUT)"
+  },
+  "readBack": {},
+  "grants": [
+   {
+    "role": "Trade Marketing",
+    "flow": "PG_Change_Request_A00",
+    "want": "Member [\"InitiateItems\"]",
+    "action": "would grant (flow not live yet)"
+   },
+   {
+    "role": "Approver",
+    "flow": "PG_Change_Request_A00",
+    "want": "Member [\"InitiateItems\"]",
+    "action": "would grant (flow not live yet)"
+   },
+   {
+    "role": "Claims Analyst",
+    "flow": "PG_Change_Request_A00",
+    "want": "Member [\"InitiateItems\"]",
+    "action": "would grant (flow not live yet)"
+   },
+   {
+    "role": "Commercial Finance",
+    "flow": "PG_Change_Request_A00",
+    "want": "Member [\"InitiateItems\"]",
+    "action": "would grant (flow not live yet)"
+   },
+   {
+    "role": "Executive",
+    "flow": "PG_Change_Request_A00",
+    "want": "Member [\"View\"]",
+    "action": "would grant (flow not live yet)"
+   },
+   {
+    "role": "Approver",
+    "flow": "PG_Claim_A00",
+    "want": "Member [\"InitiateItems\"]",
+    "have": "none",
+    "action": "would grant"
+   },
+   {
+    "role": "Approver",
+    "flow": "PG_Claim_Line_A00",
+    "want": "Viewer []",
+    "have": "none",
+    "action": "would grant"
+   },
+   {
+    "role": "Commercial Finance",
+    "flow": "PG_Trade_Agreement_A00",
+    "want": "Member [\"InitiateItems\"]",
+    "action": "would grant (flow not live yet)"
+   },
+   {
+    "role": "Approver",
+    "flow": "PG_Trade_Agreement_A00",
+    "want": "Member [\"InitiateItems\"]",
+    "action": "would grant (flow not live yet)"
+   },
+   {
+    "role": "Principal",
+    "flow": "PG_Trade_Agreement_A00",
+    "want": "Member [\"InitiateItems\"]",
+    "action": "would grant (flow not live yet)"
+   },
+   {
+    "role": "Claims Analyst",
+    "flow": "PG_Trade_Agreement_A00",
+    "want": "Member [\"View\"]",
+    "action": "would grant (flow not live yet)"
+   },
+   {
+    "role": "Executive",
+    "flow": "PG_Trade_Agreement_A00",
+    "want": "Member [\"View\"]",
+    "action": "would grant (flow not live yet)"
+   },
+   {
+    "role": "Commercial Finance",
+    "flow": "PG_Agreement_Term_A00",
+    "want": "Member [\"Delete\"]",
+    "action": "would grant (flow not live yet)"
+   },
+   {
+    "role": "Approver",
+    "flow": "PG_Agreement_Term_A00",
+    "want": "Viewer []",
+    "action": "would grant (flow not live yet)"
+   },
+   {
+    "role": "Principal",
+    "flow": "PG_Agreement_Term_A00",
+    "want": "Viewer []",
+    "action": "would grant (flow not live yet)"
+   },
+   {
+    "role": "Claims Analyst",
+    "flow": "PG_Agreement_Term_A00",
+    "want": "Viewer []",
+    "action": "would grant (flow not live yet)"
+   },
+   {
+    "role": "Executive",
+    "flow": "PG_Agreement_Term_A00",
+    "want": "Viewer []",
+    "action": "would grant (flow not live yet)"
+   },
+   {
+    "role": "Commercial Finance",
+    "flow": "PG_Agreement_Annexure_A00",
+    "want": "Member [\"Delete\"]",
+    "action": "would grant (flow not live yet)"
+   },
+   {
+    "role": "Approver",
+    "flow": "PG_Agreement_Annexure_A00",
+    "want": "Viewer []",
+    "action": "would grant (flow not live yet)"
+   },
+   {
+    "role": "Principal",
+    "flow": "PG_Agreement_Annexure_A00",
+    "want": "Viewer []",
+    "action": "would grant (flow not live yet)"
+   },
+   {
+    "role": "Claims Analyst",
+    "flow": "PG_Agreement_Annexure_A00",
+    "want": "Viewer []",
+    "action": "would grant (flow not live yet)"
+   },
+   {
+    "role": "Executive",
+    "flow": "PG_Agreement_Annexure_A00",
+    "want": "Viewer []",
+    "action": "would grant (flow not live yet)"
+   },
+   {
+    "role": "Commercial Finance",
+    "flow": "PG_Agreement_Element_A00",
+    "want": "Viewer []",
+    "action": "would grant (flow not live yet)"
+   },
+   {
+    "role": "Approver",
+    "flow": "PG_Agreement_Element_A00",
+    "want": "Viewer []",
+    "action": "would grant (flow not live yet)"
+   },
+   {
+    "role": "Claims Analyst",
+    "flow": "PG_Agreement_Element_A00",
+    "want": "Viewer []",
+    "action": "would grant (flow not live yet)"
+   },
+   {
+    "role": "Executive",
+    "flow": "PG_Agreement_Element_A00",
+    "want": "Viewer []",
+    "action": "would grant (flow not live yet)"
+   },
+   {
+    "role": "Principal",
+    "flow": "PG_Agreement_Element_A00",
+    "want": "Viewer []",
+    "action": "would grant (flow not live yet)"
+   },
+   {
+    "role": "Claims Analyst",
+    "flow": "PG_Rebate_Accrual_A00",
+    "want": "Member [\"Delete\"]",
+    "action": "would grant (flow not live yet)"
+   },
+   {
+    "role": "Commercial Finance",
+    "flow": "PG_Rebate_Accrual_A00",
+    "want": "Member [\"Delete\"]",
+    "action": "would grant (flow not live yet)"
+   },
+   {
+    "role": "Principal",
+    "flow": "PG_Rebate_Accrual_A00",
+    "want": "Viewer []",
+    "action": "would grant (flow not live yet)"
+   },
+   {
+    "role": "Executive",
+    "flow": "PG_Rebate_Accrual_A00",
+    "want": "Viewer []",
+    "action": "would grant (flow not live yet)"
+   },
+   {
+    "role": "Claims Analyst",
+    "flow": "PG_Rebate_Settlement_A00",
+    "want": "Member [\"InitiateItems\"]",
+    "action": "would grant (flow not live yet)"
+   },
+   {
+    "role": "Commercial Finance",
+    "flow": "PG_Rebate_Settlement_A00",
+    "want": "Member [\"InitiateItems\"]",
+    "action": "would grant (flow not live yet)"
+   },
+   {
+    "role": "Principal",
+    "flow": "PG_Rebate_Settlement_A00",
+    "want": "Member [\"View\"]",
+    "action": "would grant (flow not live yet)"
+   },
+   {
+    "role": "Executive",
+    "flow": "PG_Rebate_Settlement_A00",
+    "want": "Member [\"View\"]",
+    "action": "would grant (flow not live yet)"
+   }
+  ],
+  "names": [
+   {
+    "name": "PG Agreement Element",
+    "state": "free"
+   },
+   {
+    "name": "PG Trade Agreement",
+    "state": "free"
+   },
+   {
+    "name": "PG Agreement Term",
+    "state": "free"
+   },
+   {
+    "name": "PG Agreement Annexure",
+    "state": "free"
+   },
+   {
+    "name": "PG Rebate Settlement",
+    "state": "free"
+   },
+   {
+    "name": "PG Rebate Accrual",
+    "state": "free"
+   },
+   {
+    "name": "PG Change Request",
+    "state": "free"
+   },
+   {
+    "name": "PG Change Request Type",
+    "state": "free"
+   },
+   {
+    "name": "PG Apply Mode",
+    "state": "free"
+   },
+   {
+    "name": "PG Agreement Kind",
+    "state": "free"
+   },
+   {
+    "name": "PG Rebate Base",
+    "state": "free"
+   },
+   {
+    "name": "PG VAT Basis",
+    "state": "free"
+   },
+   {
+    "name": "PG Element Family",
+    "state": "free"
+   },
+   {
+    "name": "PG Calc Type",
+    "state": "free"
+   },
+   {
+    "name": "PG Funded By",
+    "state": "free"
+   },
+   {
+    "name": "PG Rebate Frequency",
+    "state": "free"
+   },
+   {
+    "name": "PG Accrual Basis",
+    "state": "free"
+   },
+   {
+    "name": "PG Accrual Status",
+    "state": "free"
+   }
+  ],
+  "flowIds": [
+   {
+    "id": "PG_Agreement_Element_A00",
+    "state": "free"
+   },
+   {
+    "id": "PG_Trade_Agreement_A00",
+    "state": "free"
+   },
+   {
+    "id": "PG_Agreement_Term_A00",
+    "state": "free"
+   },
+   {
+    "id": "PG_Agreement_Annexure_A00",
+    "state": "free"
+   },
+   {
+    "id": "PG_Rebate_Settlement_A00",
+    "state": "free"
+   },
+   {
+    "id": "PG_Rebate_Accrual_A00",
+    "state": "free"
+   },
+   {
+    "id": "PG_Change_Request_A00",
+    "state": "free"
+   }
+  ]
+ },
+ "pacing": {
+  "requests": 41,
+  "writes": 0,
+  "held429": 0
+ },
+ "finishedAt": "2026-10-20T06:45:24.298Z"
+}

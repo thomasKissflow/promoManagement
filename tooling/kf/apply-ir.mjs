@@ -45,7 +45,9 @@ export function fixDraftNodes(blob) {
  *  blob's Root, generated or server id) has an entry in `ext`, then both runtime fixes. Idempotent, so the PUT of
  *  PASS 2 and a later fixStepPerms PUT can both run it. Returns { ext: log | null, comparisons, functions }. */
 export function draftTransform(blob, ext = null) {
-  const spec = ext && blob?.Root ? ext[blob.Root] : null;
+  // `ext` may also be a function (blob) => spec | null (rebase T4.1/T5.1: a NEW flow's server id is known only after
+  // PASS 1, so the caller picks the spec by the model's Name; the function may repair the blob's text first)
+  const spec = ext && blob?.Root ? (typeof ext === "function" ? ext(blob) : ext[blob.Root]) : null;
   const log = spec ? applyExt(blob, spec) : null;
   return { ext: log, ...fixDraftNodes(blob) };
 }
