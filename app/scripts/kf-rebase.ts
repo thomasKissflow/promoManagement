@@ -39,6 +39,16 @@
 //                                                     existing record changes. Idempotent: what is live already is skipped.
 //   npm run kf:rebase -- seed-s4 --apply --fake       the same against the simulated Kissflow seeded with the S3 world,
 //                                                     run twice (the second must write nothing), then read back
+// Rebase T5.2 (Phase 5, D136–D141):
+//   npm run kf:rebase -- seed-s5 [--apply] [--gap 2000]
+//                                                     slice S5 through the writer: the element catalogue (PG Agreement
+//                                                     Element rows), the two agreements created at Draft with their term and
+//                                                     annexure rows and walked to their stage codes (levels stamped at their
+//                                                     steps, the principal's decision at Principal approval), then each rebate
+//                                                     settlement with its accruals and posting set (walked to Completed,
+//                                                     Posting approval or left at Finance review). Idempotent.
+//   npm run kf:rebase -- seed-s5 --apply --fake       the same against the simulated Kissflow seeded with the S4 world,
+//                                                     run twice (the second must write nothing), then read back
 // A re-run resumes: a deduction already live is skipped only when its stage and its lines' match equal S3's; one a
 // failed run left short is walked on from where it stands and its lines updated in place (fix-1, safety-3).
 // Nothing is ever deleted. Requests are spaced (default 2000 ms; the tenant sits behind Cloudflare).
@@ -48,7 +58,7 @@ import { createServer } from "vite";
 import type { Promotion, PromotionLine, World } from "../src/domain/types";
 import { formatAed } from "../src/lib/format";
 import { legacyPairFor } from "../src/services/legacyStage";
-import { buildS2World, buildS3World, buildSeedWorld } from "../src/seed/world";
+import { buildS2World, buildS3World, buildS4World, buildSeedWorld } from "../src/seed/world";
 import { S4_CHANGE_IDS, S4_DEDUCTION_IDS } from "../src/seed/sliceS4";
 import { approvalDecisionsOfRecord } from "../src/domain/engines";
 import { integrityErrors } from "../src/seed/integrity";
@@ -409,6 +419,55 @@ async function seedS4(t: KfTransport): Promise<number> {
 }
 
 /**
+ * Seed slice S5 live (Phase 5), idempotent: the catalogue, then each agreement (its terms and annexure ride on it), then
+ * each settlement with its accruals and posting sets in one write (the writer creates parents first: the posting set, the
+ * settlement, its accruals). A record already live is skipped when it stands where S5 puts it; otherwise the run stops.
+ */
+async function seedS5(t: KfTransport): Promise<number> {
+  const seed = buildSeedWorld();
+  const h = await hydrate(t, { offsetMs: 0, cache: noSeriesCache });
+  say(`live hydrated in ${(h.ms / 1000).toFixed(1)} s: ${h.world.agreementElements.length} elements, ${h.world.agreements.length} agreements, ${h.world.rebateAccruals.length} accruals, ${h.world.rebateSettlements.length} rebate settlements; warnings ${h.warnings.length}`);
+  const ids: KfIdMap = h.ids;
+  let before: World = structuredClone(h.world);
+  let writes = 0;
+  const missing = seed.agreementElements.filter((e) => !before.agreementElements.some((x) => x.id === e.id));
+  if (missing.length === 0) say("  elements: all live, skipped");
+  else if (!APPLY) say(`  would create ${missing.length} PG Agreement Element rows (${missing.map((e) => e.code).join(", ")})`);
+  else {
+    const after: World = { ...before, agreementElements: [...before.agreementElements, ...structuredClone(missing)] };
+    writes += await step(t, ids, `${missing.length} elements`, before, after, ["agreementElements"]);
+    before = after;
+  }
+  for (const a of seed.agreements) {
+    const live = before.agreements.find((x) => x.id === a.id);
+    if (live !== undefined) {
+      if (live.stageCode !== a.stageCode) throw new Error(`${a.id} is live at ${live.stageCode}, not ${a.stageCode}: look at it before re-running`);
+      say(`  ${a.id}: already live at ${a.stageCode}, skipped`);
+      continue;
+    }
+    if (!APPLY) { say(`  would create ${a.id} (${a.terms.length} terms, ${a.annexure.length} annexure rows) and walk it to ${a.stageCode}`); continue; }
+    const after: World = { ...before, agreements: [...before.agreements, structuredClone(a)] };
+    writes += await step(t, ids, `${a.id} → ${a.stageCode}`, before, after, ["agreements"]);
+    before = after;
+  }
+  for (const x of seed.rebateSettlements) {
+    const live = before.rebateSettlements.find((y) => y.id === x.id);
+    if (live !== undefined) {
+      if (live.stageCode !== x.stageCode) throw new Error(`${x.id} is live at ${live.stageCode}, not ${x.stageCode}: look at it before re-running`);
+      say(`  ${x.id}: already live at ${x.stageCode}, skipped`);
+      continue;
+    }
+    const rows = seed.rebateAccruals.filter((r) => r.settlementId === x.id);
+    if (!before.agreements.some((a) => a.id === x.agreementId)) throw new Error(`${x.agreementId} is not live: its settlement ${x.id} waits`);
+    if (!APPLY) { say(`  would create ${x.id} (${x.periodKey}, ${formatAed(x.totalGross)}, ${rows.length} accruals, ${x.postingSets.length} posting set) and walk it to ${x.stageCode}`); continue; }
+    const after: World = { ...before, rebateSettlements: [...before.rebateSettlements, structuredClone(x)], rebateAccruals: [...before.rebateAccruals.filter((r) => !rows.some((y) => y.id === r.id)), ...structuredClone(rows)] };
+    writes += await step(t, ids, `${x.id} ${x.periodKey} → ${x.stageCode}`, before, after, ["rebateSettlements", "rebateAccruals"]);
+    before = after;
+  }
+  return writes;
+}
+
+/**
  * Where a live deduction falls short of S3 (null when it stands where S3 puts it): its stage code, then each line's match
  * (status, the line it duplicates, the activity lines it claims against). A run that failed partway leaves exactly this.
  */
@@ -480,8 +539,8 @@ function fakeLive(): KfTransport {
 }
 
 async function main(): Promise<number> {
-  if (!["plan", "retire", "seed-s2", "retire-claims", "seed-s3", "seed-s4"].includes(CMD)) {
-    console.error("usage: npm run kf:rebase -- plan | retire [--apply] | seed-s2 [--apply] [--only PRM-…] | retire-claims [--apply] | seed-s3 [--apply] [--only …] [--gap ms] [--fake] | seed-s4 [--apply] [--fake]");
+  if (!["plan", "retire", "seed-s2", "retire-claims", "seed-s3", "seed-s4", "seed-s5"].includes(CMD)) {
+    console.error("usage: npm run kf:rebase -- plan | retire [--apply] | seed-s2 [--apply] [--only PRM-…] | retire-claims [--apply] | seed-s3 [--apply] [--only …] [--gap ms] [--fake] | seed-s4 [--apply] [--fake] | seed-s5 [--apply] [--fake]");
     return 2;
   }
   if (FAKE) {
@@ -593,7 +652,38 @@ async function main(): Promise<number> {
         return 1;
       }
     }
-    console.error("--fake rehearses seed-s2, seed-s3 and seed-s4 (retire-claims runs on the legacy claim graph, which the simulated Kissflow no longer has)");
+    if (CMD === "seed-s5") {
+      say(`seed-s5 ${APPLY ? "(APPLY)" : "(dry run)"} against the simulated Kissflow (the S4 world live, Phase 5 flows published)`);
+      try {
+        const fake = createFakeKissflow({ d22Applied: true });
+        fake.seedWorld(buildS4World());
+        const first = await seedS5(fake);
+        if (!APPLY) return 0;
+        const calls = fake.calls.length;
+        say("second run (idempotency):");
+        const second = await seedS5(fake);
+        const wrote = fake.calls.slice(calls).filter((c) => c.method !== "GET" && !/\/allitems\/list|\/myitems\//.test(c.path)).length;
+        const h = await hydrate(fake, { offsetMs: 0, cache: noSeriesCache });
+        const integrity = integrityErrors(h.world);
+        const seed = buildSeedWorld();
+        say(`first run: ${first} write step(s); second run: ${second} write step(s), ${wrote} write call(s)`);
+        const agr = h.world.agreements.map((a) => `${a.id} at ${a.stageCode} (${a.terms.length} terms, ${a.annexure.length} annexure, L1 ${a.levels[0]?.approverIds.join("/")}${a.levels[0]?.approvedById ? " approved" : ""}, L2 ${a.levels[1]?.approverIds.join("/")}${a.levels[1]?.approvedById ? " approved" : ""})`);
+        const reb = h.world.rebateSettlements.map((x) => `${x.id} ${x.periodKey} ${x.stageCode} ${formatAed(x.totalGross)} [${x.postingSets.map((p) => p.parkStatus).join(", ") || "no set"}]`);
+        say(`read back: ${h.world.agreementElements.length} elements; ${agr.join("; ")}; ${h.world.rebateAccruals.length} accruals; ${reb.join("; ")}; integrity ${integrity.length}${integrity.length ? `: ${integrity.slice(0, 3).join("; ")}` : ""}; warnings ${h.warnings.length}`);
+        const sameAgr = seed.agreements.every((a) => { const x = h.world.agreements.find((y) => y.id === a.id); return x !== undefined && x.stageCode === a.stageCode && x.terms.length === a.terms.length && x.annexure.length === a.annexure.length && JSON.stringify(x.levels.map((l) => [l.approverIds, l.approvedById])) === JSON.stringify(a.levels.map((l) => [l.approverIds, l.approvedById])) && x.principalApprovalRequired === a.principalApprovalRequired && x.comboKey === a.comboKey && JSON.stringify(x.terms.map((t) => [t.id, t.slabFrom, t.slabTo, t.ratePct, t.fixedAnnualAmount, t.fundedBy, t.nextAccrualDate])) === JSON.stringify(a.terms.map((t) => [t.id, t.slabFrom, t.slabTo, t.ratePct, t.fixedAnnualAmount, t.fundedBy, t.nextAccrualDate])); });
+        const sameAcr = seed.rebateAccruals.every((r) => { const x = h.world.rebateAccruals.find((y) => y.id === r.id); return x !== undefined && x.accrualKey === r.accrualKey && x.amountGross === r.amountGross && x.status === r.status && x.settlementId === r.settlementId; });
+        const sameReb = seed.rebateSettlements.every((r) => { const x = h.world.rebateSettlements.find((y) => y.id === r.id); return x !== undefined && x.stageCode === r.stageCode && x.totalGross === r.totalGross && JSON.stringify(x.accrualIds) === JSON.stringify(r.accrualIds) && JSON.stringify(x.postingSets.map((p) => [p.id, p.parkStatus, p.erpDocNumbers, p.lines.length])) === JSON.stringify(r.postingSets.map((p) => [p.id, p.parkStatus, p.erpDocNumbers, p.lines.length])); });
+        say(`read back equal to the seed: agreements ${sameAgr ? "yes" : "no"}, accruals ${sameAcr ? "yes" : "no"}, settlements ${sameReb ? "yes" : "no"}`);
+        if (second > 0 || wrote > 0) throw new Error("the second run wrote to Kissflow: seed-s5 is not idempotent");
+        if (integrity.length > 0) throw new Error("the read-back world breaks integrity");
+        if (!sameAgr || !sameAcr || !sameReb || h.world.agreementElements.length !== seed.agreementElements.length) throw new Error("the read-back S5 records differ from the seed");
+        return 0;
+      } catch (e) {
+        console.error(`FAILED: ${e instanceof Error ? e.message : String(e)}`);
+        return 1;
+      }
+    }
+    console.error("--fake rehearses seed-s2, seed-s3, seed-s4 and seed-s5 (retire-claims runs on the legacy claim graph, which the simulated Kissflow no longer has)");
     return 2;
   }
   const port = await freePort();
@@ -608,6 +698,7 @@ async function main(): Promise<number> {
     if (CMD === "retire-claims" || CMD === "plan") await retireClaims(t);
     if (CMD === "seed-s3" || CMD === "plan") await seedS3(t);
     if (CMD === "seed-s4") await seedS4(t);
+    if (CMD === "seed-s5") await seedS5(t);
     return 0;
   } catch (e) {
     console.error(`FAILED: ${e instanceof Error ? e.message : String(e)}`);
