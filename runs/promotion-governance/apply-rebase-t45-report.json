@@ -1,6 +1,6 @@
 {
- "mode": "dry-run (read-only GETs)",
- "startedAt": "2026-10-20T09:38:25.718Z",
+ "mode": "apply",
+ "startedAt": "2026-10-20T11:51:40.054Z",
  "app": "Promotion_Management_POC_A00",
  "baseRef": "1aa91aa",
  "gap": 2000,
@@ -527,72 +527,202 @@
    {
     "list": "PG Change Request Type",
     "id": "PG_Change_Request_Type_A00",
-    "action": "would create, then write 2 items"
+    "action": "already"
    },
    {
     "list": "PG Apply Mode",
     "id": "PG_Apply_Mode_A00",
-    "action": "would create, then write 3 items"
+    "action": "already"
    },
    {
     "list": "PG Agreement Kind",
     "id": "PG_Agreement_Kind_A00",
-    "action": "would create, then write 2 items"
+    "action": "already"
    },
    {
     "list": "PG Rebate Base",
     "id": "PG_Rebate_Base_A00",
-    "action": "would create, then write 6 items"
+    "action": "already"
    },
    {
     "list": "PG VAT Basis",
     "id": "PG_VAT_Basis_A00",
-    "action": "would create, then write 2 items"
+    "action": "already"
    },
    {
     "list": "PG Element Family",
     "id": "PG_Element_Family_A00",
-    "action": "would create, then write 7 items"
+    "action": "already"
    },
    {
     "list": "PG Calc Type",
     "id": "PG_Calc_Type_A00",
-    "action": "would create, then write 2 items"
+    "action": "already"
    },
    {
     "list": "PG Funded By",
     "id": "PG_Funded_By_A00",
-    "action": "would create, then write 3 items"
+    "action": "already"
    },
    {
     "list": "PG Rebate Frequency",
     "id": "PG_Rebate_Frequency_A00",
-    "action": "would create, then write 5 items"
+    "action": "already"
    },
    {
     "list": "PG Accrual Basis",
     "id": "PG_Accrual_Basis_A00",
-    "action": "would create, then write 2 items"
+    "action": "already"
    },
    {
     "list": "PG Accrual Status",
     "id": "PG_Accrual_Status_A00",
-    "action": "would create, then write 4 items"
+    "action": "already"
    }
   ],
   "newFlows": {
    "before": {
-    "PG_Agreement_Element_A00": "absent (GET 404)",
-    "PG_Trade_Agreement_A00": "absent (GET 404)",
-    "PG_Agreement_Term_A00": "absent (GET 404)",
-    "PG_Agreement_Annexure_A00": "absent (GET 404)",
-    "PG_Rebate_Settlement_A00": "absent (GET 404)",
-    "PG_Rebate_Accrual_A00": "absent (GET 404)",
-    "PG_Change_Request_A00": "absent (GET 404)"
-   },
-   "action": "would create 7 through the engine (apply-ir.mjs guard, extFor in the draft PUT)"
+    "PG_Agreement_Element_A00": "exists (Live)",
+    "PG_Trade_Agreement_A00": "exists (Live)",
+    "PG_Agreement_Term_A00": "exists (Live)",
+    "PG_Agreement_Annexure_A00": "exists (Live)",
+    "PG_Rebate_Settlement_A00": "exists (Live)",
+    "PG_Rebate_Accrual_A00": "exists (Live)",
+    "PG_Change_Request_A00": "exists (Live)"
+   }
   },
-  "readBack": {},
+  "readBack": {
+   "PG_Agreement_Element_A00": {
+    "id": "PG_Agreement_Element_A00",
+    "repairNeeded": [],
+    "extNeeded": false,
+    "missingFields": [],
+    "textLeft": [],
+    "modelName": "PG Agreement Element"
+   },
+   "PG_Trade_Agreement_A00": {
+    "id": "PG_Trade_Agreement_A00",
+    "repairNeeded": [],
+    "extNeeded": false,
+    "fixStepPerms": {
+     "processId": "PG_Trade_Agreement_A00",
+     "permissions": 332,
+     "added": 0,
+     "cmpFixed": 0,
+     "fnFixed": 0,
+     "put": "skipped (already linked)"
+    },
+    "publish": 200,
+    "missingFields": [],
+    "textLeft": [],
+    "modelName": "PG Trade Agreement",
+    "graph": [],
+    "perms": {
+     "processId": "PG_Trade_Agreement_A00",
+     "status": 200,
+     "permissions": 332,
+     "backrefs": 332,
+     "booleanComparisons": 0,
+     "unfixedFunctions": 0,
+     "conditions": [
+      "Approval level 1: NOT(ISBLANK(Level_1_Approver))",
+      "Approval level 2: NOT(ISBLANK(Level_2_Approver))",
+      "Principal approval: Principal_Approval_Required = \"Yes\"",
+      "Returned by principal: AND(Principal_Approval_Required = \"Yes\", Principal_Decision = \"Dispute\")",
+      "Expired: NOT(Superseded = \"Yes\")",
+      "Back to approval level 1 after principal return: AND(Principal_Approval_Required = \"Yes\", Principal_Decision = \"Dispute\")"
+     ],
+     "mandatory": 0
+    },
+    "publishedAt": "2026-10-20T11:52:51Z"
+   },
+   "PG_Agreement_Term_A00": {
+    "id": "PG_Agreement_Term_A00",
+    "repairNeeded": [],
+    "extNeeded": false,
+    "missingFields": [],
+    "textLeft": [],
+    "modelName": "PG Agreement Term"
+   },
+   "PG_Agreement_Annexure_A00": {
+    "id": "PG_Agreement_Annexure_A00",
+    "repairNeeded": [],
+    "extNeeded": false,
+    "missingFields": [],
+    "textLeft": [],
+    "modelName": "PG Agreement Annexure"
+   },
+   "PG_Rebate_Settlement_A00": {
+    "id": "PG_Rebate_Settlement_A00",
+    "repairNeeded": [],
+    "extNeeded": true,
+    "put": 200,
+    "fixStepPerms": {
+     "processId": "PG_Rebate_Settlement_A00",
+     "permissions": 110,
+     "added": 0,
+     "cmpFixed": 0,
+     "fnFixed": 0,
+     "put": "skipped (already linked)"
+    },
+    "publish": 200,
+    "missingFields": [],
+    "textLeft": [],
+    "modelName": "PG Rebate Settlement",
+    "graph": [],
+    "perms": {
+     "processId": "PG_Rebate_Settlement_A00",
+     "status": 200,
+     "permissions": 110,
+     "backrefs": 110,
+     "booleanComparisons": 0,
+     "unfixedFunctions": 0,
+     "conditions": [],
+     "mandatory": 0
+    },
+    "publishedAt": "2026-10-20T11:53:11Z"
+   },
+   "PG_Rebate_Accrual_A00": {
+    "id": "PG_Rebate_Accrual_A00",
+    "repairNeeded": [],
+    "extNeeded": false,
+    "missingFields": [],
+    "textLeft": [],
+    "modelName": "PG Rebate Accrual"
+   },
+   "PG_Change_Request_A00": {
+    "id": "PG_Change_Request_A00",
+    "repairNeeded": [],
+    "extNeeded": true,
+    "put": 200,
+    "fixStepPerms": {
+     "processId": "PG_Change_Request_A00",
+     "permissions": 54,
+     "added": 0,
+     "cmpFixed": 0,
+     "fnFixed": 0,
+     "put": "skipped (already linked)"
+    },
+    "publish": 200,
+    "missingFields": [],
+    "textLeft": [],
+    "modelName": "PG Change Request",
+    "graph": [],
+    "perms": {
+     "processId": "PG_Change_Request_A00",
+     "status": 200,
+     "permissions": 54,
+     "backrefs": 54,
+     "booleanComparisons": 0,
+     "unfixedFunctions": 0,
+     "conditions": [
+      "Production apply: Apply_Mode = \"M3\""
+     ],
+     "mandatory": 0
+    },
+    "publishedAt": "2026-10-20T11:53:27Z"
+   }
+  },
   "taGate": {
    "changed": [
     "ACT.L2",
@@ -604,331 +734,363 @@
     "ACT.PRINCIPAL"
    ],
    "drift": [],
-   "otherUnchanged": true
+   "otherUnchanged": true,
+   "put": 200,
+   "fixStepPerms": {
+    "processId": "PG_Promotion_A00",
+    "permissions": 8673,
+    "added": 0,
+    "cmpFixed": 0,
+    "fnFixed": 0,
+    "put": "skipped (already linked)"
+   },
+   "publish": 200,
+   "readBack": {
+    "changedLeft": [],
+    "drift": [],
+    "publishedAt": "2026-10-20T11:53:39Z",
+    "perms": {
+     "processId": "PG_Promotion_A00",
+     "status": 200,
+     "permissions": 8673,
+     "backrefs": 8673,
+     "booleanComparisons": 0,
+     "unfixedFunctions": 0,
+     "conditions": [
+      "Bulk upload: AND(NOT(Activity_Cancelled = \"Yes\"), Origin = \"Bulk Import\")",
+      "Principal pre-agreement: AND(NOT(Activity_Cancelled = \"Yes\"), OR(Principal_Checkpoint = \"Pre-plan\", Principal_Checkpoint = \"Both\"))",
+      "Funds review: AND(NOT(Activity_Cancelled = \"Yes\"), Funds_Review_Required = \"Yes\")",
+      "Approval level 1: AND(NOT(Activity_Cancelled = \"Yes\"), NOT(ISBLANK(Level_1_Approver)))",
+      "Approval level 1 – overdue: AND(NOT(Activity_Cancelled = \"Yes\"), AND(SLA_Breached_L1 = \"Yes\", NOT(ISBLANK(Level_1_Approver))))",
+      "Approval level 2: AND(AND(NOT(Activity_Cancelled = \"Yes\"), NOT(ISBLANK(Level_2_Approver))), OR(NOT(AND(Revise_Requested = \"Yes\", Revision_Scope = \"Dates only\")), ISBLANK(Level_1_Approver)))",
+      "Approval level 2 – overdue: AND(AND(NOT(Activity_Cancelled = \"Yes\"), AND(SLA_Breached_L2 = \"Yes\", NOT(ISBLANK(Level_2_Approver)))), OR(NOT(AND(Revise_Requested = \"Yes\", Revision_Scope = \"Dates only\")), ISBLANK(Level_1_Approver)))",
+      "Approval level 3: AND(AND(NOT(Activity_Cancelled = \"Yes\"), NOT(ISBLANK(Level_3_Approver))), OR(NOT(AND(Revise_Requested = \"Yes\", Revision_Scope = \"Dates only\")), AND(ISBLANK(Level_1_Approver), ISBLANK(Level_2_Approver))))",
+      "Approval level 3 – overdue: AND(AND(NOT(Activity_Cancelled = \"Yes\"), AND(SLA_Breached_L3 = \"Yes\", NOT(ISBLANK(Level_3_Approver)))), OR(NOT(AND(Revise_Requested = \"Yes\", Revision_Scope = \"Dates only\")), AND(ISBLANK(Level_1_Approver), ISBLANK(Level_2_Approver))))",
+      "Approval level 4: AND(AND(NOT(Activity_Cancelled = \"Yes\"), NOT(ISBLANK(Level_4_Approver))), OR(NOT(AND(Revise_Requested = \"Yes\", Revision_Scope = \"Dates only\")), AND(ISBLANK(Level_1_Approver), AND(ISBLANK(Level_2_Approver), ISBLANK(Level_3_Approver)))))",
+      "Approval level 4 – overdue: AND(AND(NOT(Activity_Cancelled = \"Yes\"), AND(SLA_Breached_L4 = \"Yes\", NOT(ISBLANK(Level_4_Approver)))), OR(NOT(AND(Revise_Requested = \"Yes\", Revision_Scope = \"Dates only\")), AND(ISBLANK(Level_1_Approver), AND(ISBLANK(Level_2_Approver), ISBLANK(Level_3_Approver)))))",
+      "Principal approval: AND(AND(NOT(Activity_Cancelled = \"Yes\"), Principal_Approval_Required = \"Yes\"), NOT(AND(Revise_Requested = \"Yes\", Revision_Scope = \"Dates only\")))",
+      "Returned by principal: AND(NOT(Activity_Cancelled = \"Yes\"), AND(Principal_Approval_Required = \"Yes\", Principal_Decision = \"Dispute\"))",
+      "Approved: AND(NOT(Activity_Cancelled = \"Yes\"), NOT(Origin = \"Retroactive\"))",
+      "Customer acceptance: AND(NOT(Activity_Cancelled = \"Yes\"), AND(NOT(Claim_Source = \"Deduction\"), Customer_Engagement = \"Portal\"))",
+      "Readiness: AND(NOT(Activity_Cancelled = \"Yes\"), AND(NOT(Claim_Source = \"Deduction\"), Readiness_Required = \"Yes\"))",
+      "On hold: AND(NOT(Activity_Cancelled = \"Yes\"), AND(NOT(Claim_Source = \"Deduction\"), Activity_Status = \"On Hold By Customer\"))",
+      "Execution: AND(NOT(Activity_Cancelled = \"Yes\"), NOT(Claim_Source = \"Deduction\"))",
+      "Execution – proof overdue: AND(NOT(Activity_Cancelled = \"Yes\"), AND(NOT(Claim_Source = \"Deduction\"), Proof_Overdue = \"Yes\"))",
+      "Finance review: NOT(Activity_Cancelled = \"Yes\")",
+      "Proof rework: AND(NOT(Activity_Cancelled = \"Yes\"), HAS(Finance_Decision, \"Insufficient proof\"))",
+      "Master data rework: AND(NOT(Activity_Cancelled = \"Yes\"), HAS(Finance_Decision, \"Master data correction\"))",
+      "Finance return: AND(NOT(Activity_Cancelled = \"Yes\"), OR(HAS(Finance_Decision, \"Claim change\"), HAS(Finance_Decision, \"Co-funding change\")))",
+      "Re-approval 1: AND(NOT(Activity_Cancelled = \"Yes\"), AND(OR(HAS(Finance_Decision, \"Claim change\"), HAS(Finance_Decision, \"Co-funding change\")), NOT(ISBLANK(Level_1_Approver))))",
+      "Re-approval 2: AND(NOT(Activity_Cancelled = \"Yes\"), AND(OR(HAS(Finance_Decision, \"Claim change\"), HAS(Finance_Decision, \"Co-funding change\")), NOT(ISBLANK(Level_2_Approver))))",
+      "Re-approval 3: AND(NOT(Activity_Cancelled = \"Yes\"), AND(OR(HAS(Finance_Decision, \"Claim change\"), HAS(Finance_Decision, \"Co-funding change\")), AND(Reapproval_R3_Required = \"Yes\", NOT(ISBLANK(Level_3_Approver)))))",
+      "Re-approval 4: AND(NOT(Activity_Cancelled = \"Yes\"), AND(OR(HAS(Finance_Decision, \"Claim change\"), HAS(Finance_Decision, \"Co-funding change\")), AND(Reapproval_R4_Required = \"Yes\", NOT(ISBLANK(Level_4_Approver)))))",
+      "Posting approval: NOT(Activity_Cancelled = \"Yes\")",
+      "ERP posting: NOT(Activity_Cancelled = \"Yes\")",
+      "Principal acceptance: AND(NOT(Activity_Cancelled = \"Yes\"), Principal_Acceptance_Required = \"Yes\")",
+      "Dispute review – finance: AND(NOT(Activity_Cancelled = \"Yes\"), AND(Principal_Acceptance = \"Dispute\", Dispute_Route_To = \"Finance\"))",
+      "Dispute review – initiator: AND(NOT(Activity_Cancelled = \"Yes\"), AND(Principal_Acceptance = \"Dispute\", Dispute_Route_To = \"Initiator\"))",
+      "Dispute review – level 3: AND(NOT(Activity_Cancelled = \"Yes\"), AND(Principal_Acceptance = \"Dispute\", AND(Dispute_Route_To = \"Level 3\", NOT(ISBLANK(Dispute_Approver)))))",
+      "Dispute extra approval: AND(NOT(Activity_Cancelled = \"Yes\"), AND(Principal_Acceptance = \"Dispute\", AND(Requires_Extra_Approval = \"Yes\", NOT(ISBLANK(Dispute_Extra_Approver)))))",
+      "Review: AND(NOT(Activity_Cancelled = \"Yes\"), Review_Required = \"Yes\")",
+      "Cancellation – finance controller: AND(Activity_Cancelled = \"Yes\", AND(Agreement_Issued = \"Yes\", Cancel_Phase = \"After end\"))",
+      "Cancellation – level 3: AND(Activity_Cancelled = \"Yes\", AND(Agreement_Issued = \"Yes\", NOT(ISBLANK(Cancel_Approver))))",
+      "Cancelled: AND(Activity_Cancelled = \"Yes\", NOT(ISBLANK(Cancel_Final_Actor)))",
+      "Back to approval level 1 after principal return: AND(NOT(Activity_Cancelled = \"Yes\"), AND(Principal_Approval_Required = \"Yes\", Principal_Decision = \"Dispute\"))",
+      "Back to approval level 1 for revision: AND(NOT(Activity_Cancelled = \"Yes\"), Revise_Requested = \"Yes\")",
+      "Back to finance review: AND(NOT(Activity_Cancelled = \"Yes\"), NOT(HAS(Finance_Decision, \"Send to posting\")))",
+      "Back to principal acceptance: AND(NOT(Activity_Cancelled = \"Yes\"), AND(Principal_Acceptance_Required = \"Yes\", Principal_Acceptance = \"Dispute\"))"
+     ],
+     "mandatory": 0
+    }
+   }
   },
   "grants": [
    {
     "role": "Trade Marketing",
     "flow": "PG_Change_Request_A00",
     "want": "Member [\"InitiateItems\"]",
-    "action": "would grant (flow not live yet)"
+    "have": "none",
+    "action": "granted 200",
+    "audit": "Member [\"InitiateItems\"]"
    },
    {
     "role": "Approver",
     "flow": "PG_Change_Request_A00",
     "want": "Member [\"InitiateItems\"]",
-    "action": "would grant (flow not live yet)"
+    "have": "none",
+    "action": "granted 200",
+    "audit": "Member [\"InitiateItems\"]"
    },
    {
     "role": "Claims Analyst",
     "flow": "PG_Change_Request_A00",
     "want": "Member [\"InitiateItems\"]",
-    "action": "would grant (flow not live yet)"
+    "have": "none",
+    "action": "granted 200",
+    "audit": "Member [\"InitiateItems\"]"
    },
    {
     "role": "Commercial Finance",
     "flow": "PG_Change_Request_A00",
     "want": "Member [\"InitiateItems\"]",
-    "action": "would grant (flow not live yet)"
+    "have": "none",
+    "action": "granted 200",
+    "audit": "Member [\"InitiateItems\"]"
    },
    {
     "role": "Executive",
     "flow": "PG_Change_Request_A00",
     "want": "Member [\"View\"]",
-    "action": "would grant (flow not live yet)"
+    "have": "none",
+    "action": "granted 200",
+    "audit": "Member [\"View\"]"
    },
    {
     "role": "Approver",
     "flow": "PG_Claim_A00",
     "want": "Member [\"InitiateItems\"]",
     "have": "none",
-    "action": "would grant"
+    "action": "granted 200",
+    "audit": "Member [\"InitiateItems\"]"
    },
    {
     "role": "Approver",
     "flow": "PG_Claim_Line_A00",
     "want": "Viewer []",
     "have": "none",
-    "action": "would grant"
+    "action": "granted 200",
+    "audit": "Viewer []"
    },
    {
     "role": "Commercial Finance",
     "flow": "PG_Trade_Agreement_A00",
     "want": "Member [\"InitiateItems\"]",
-    "action": "would grant (flow not live yet)"
+    "have": "none",
+    "action": "granted 200",
+    "audit": "Member [\"InitiateItems\"]"
    },
    {
     "role": "Approver",
     "flow": "PG_Trade_Agreement_A00",
     "want": "Member [\"InitiateItems\"]",
-    "action": "would grant (flow not live yet)"
+    "have": "none",
+    "action": "granted 200",
+    "audit": "Member [\"InitiateItems\"]"
    },
    {
     "role": "Principal",
     "flow": "PG_Trade_Agreement_A00",
     "want": "Member [\"InitiateItems\"]",
-    "action": "would grant (flow not live yet)"
+    "have": "none",
+    "action": "granted 200",
+    "audit": "Member [\"InitiateItems\"]"
    },
    {
     "role": "Claims Analyst",
     "flow": "PG_Trade_Agreement_A00",
     "want": "Member [\"View\"]",
-    "action": "would grant (flow not live yet)"
+    "have": "none",
+    "action": "granted 200",
+    "audit": "Member [\"View\"]"
    },
    {
     "role": "Executive",
     "flow": "PG_Trade_Agreement_A00",
     "want": "Member [\"View\"]",
-    "action": "would grant (flow not live yet)"
+    "have": "none",
+    "action": "granted 200",
+    "audit": "Member [\"View\"]"
    },
    {
     "role": "Commercial Finance",
     "flow": "PG_Agreement_Term_A00",
     "want": "Member [\"Delete\"]",
-    "action": "would grant (flow not live yet)"
+    "have": "none",
+    "action": "granted 200",
+    "audit": "Member [\"Delete\"]"
    },
    {
     "role": "Approver",
     "flow": "PG_Agreement_Term_A00",
     "want": "Viewer []",
-    "action": "would grant (flow not live yet)"
+    "have": "none",
+    "action": "granted 200",
+    "audit": "Viewer []"
    },
    {
     "role": "Principal",
     "flow": "PG_Agreement_Term_A00",
     "want": "Viewer []",
-    "action": "would grant (flow not live yet)"
+    "have": "none",
+    "action": "granted 200",
+    "audit": "Viewer []"
    },
    {
     "role": "Claims Analyst",
     "flow": "PG_Agreement_Term_A00",
     "want": "Viewer []",
-    "action": "would grant (flow not live yet)"
+    "have": "none",
+    "action": "granted 200",
+    "audit": "Viewer []"
    },
    {
     "role": "Executive",
     "flow": "PG_Agreement_Term_A00",
     "want": "Viewer []",
-    "action": "would grant (flow not live yet)"
+    "have": "none",
+    "action": "granted 200",
+    "audit": "Viewer []"
    },
    {
     "role": "Commercial Finance",
     "flow": "PG_Agreement_Annexure_A00",
     "want": "Member [\"Delete\"]",
-    "action": "would grant (flow not live yet)"
+    "have": "none",
+    "action": "granted 200",
+    "audit": "Member [\"Delete\"]"
    },
    {
     "role": "Approver",
     "flow": "PG_Agreement_Annexure_A00",
     "want": "Viewer []",
-    "action": "would grant (flow not live yet)"
+    "have": "none",
+    "action": "granted 200",
+    "audit": "Viewer []"
    },
    {
     "role": "Principal",
     "flow": "PG_Agreement_Annexure_A00",
     "want": "Viewer []",
-    "action": "would grant (flow not live yet)"
+    "have": "none",
+    "action": "granted 200",
+    "audit": "Viewer []"
    },
    {
     "role": "Claims Analyst",
     "flow": "PG_Agreement_Annexure_A00",
     "want": "Viewer []",
-    "action": "would grant (flow not live yet)"
+    "have": "none",
+    "action": "granted 200",
+    "audit": "Viewer []"
    },
    {
     "role": "Executive",
     "flow": "PG_Agreement_Annexure_A00",
     "want": "Viewer []",
-    "action": "would grant (flow not live yet)"
+    "have": "none",
+    "action": "granted 200",
+    "audit": "Viewer []"
    },
    {
     "role": "Commercial Finance",
     "flow": "PG_Agreement_Element_A00",
     "want": "Viewer []",
-    "action": "would grant (flow not live yet)"
+    "have": "none",
+    "action": "granted 200",
+    "audit": "Viewer []"
    },
    {
     "role": "Approver",
     "flow": "PG_Agreement_Element_A00",
     "want": "Viewer []",
-    "action": "would grant (flow not live yet)"
+    "have": "none",
+    "action": "granted 200",
+    "audit": "Viewer []"
    },
    {
     "role": "Claims Analyst",
     "flow": "PG_Agreement_Element_A00",
     "want": "Viewer []",
-    "action": "would grant (flow not live yet)"
+    "have": "none",
+    "action": "granted 200",
+    "audit": "Viewer []"
    },
    {
     "role": "Executive",
     "flow": "PG_Agreement_Element_A00",
     "want": "Viewer []",
-    "action": "would grant (flow not live yet)"
+    "have": "none",
+    "action": "granted 200",
+    "audit": "Viewer []"
    },
    {
     "role": "Principal",
     "flow": "PG_Agreement_Element_A00",
     "want": "Viewer []",
-    "action": "would grant (flow not live yet)"
+    "have": "none",
+    "action": "granted 200",
+    "audit": "Viewer []"
    },
    {
     "role": "Claims Analyst",
     "flow": "PG_Rebate_Accrual_A00",
     "want": "Member [\"Delete\"]",
-    "action": "would grant (flow not live yet)"
+    "have": "none",
+    "action": "granted 200",
+    "audit": "Member [\"Delete\"]"
    },
    {
     "role": "Commercial Finance",
     "flow": "PG_Rebate_Accrual_A00",
     "want": "Member [\"Delete\"]",
-    "action": "would grant (flow not live yet)"
+    "have": "none",
+    "action": "granted 200",
+    "audit": "Member [\"Delete\"]"
    },
    {
     "role": "Principal",
     "flow": "PG_Rebate_Accrual_A00",
     "want": "Viewer []",
-    "action": "would grant (flow not live yet)"
+    "have": "none",
+    "action": "granted 200",
+    "audit": "Viewer []"
    },
    {
     "role": "Executive",
     "flow": "PG_Rebate_Accrual_A00",
     "want": "Viewer []",
-    "action": "would grant (flow not live yet)"
+    "have": "none",
+    "action": "granted 200",
+    "audit": "Viewer []"
    },
    {
     "role": "Claims Analyst",
     "flow": "PG_Rebate_Settlement_A00",
     "want": "Member [\"InitiateItems\"]",
-    "action": "would grant (flow not live yet)"
+    "have": "none",
+    "action": "granted 200",
+    "audit": "Member [\"InitiateItems\"]"
    },
    {
     "role": "Commercial Finance",
     "flow": "PG_Rebate_Settlement_A00",
     "want": "Member [\"InitiateItems\"]",
-    "action": "would grant (flow not live yet)"
+    "have": "none",
+    "action": "granted 200",
+    "audit": "Member [\"InitiateItems\"]"
    },
    {
     "role": "Principal",
     "flow": "PG_Rebate_Settlement_A00",
     "want": "Member [\"View\"]",
-    "action": "would grant (flow not live yet)"
+    "have": "none",
+    "action": "granted 200",
+    "audit": "Member [\"View\"]"
    },
    {
     "role": "Executive",
     "flow": "PG_Rebate_Settlement_A00",
     "want": "Member [\"View\"]",
-    "action": "would grant (flow not live yet)"
-   }
-  ],
-  "names": [
-   {
-    "name": "PG Agreement Element",
-    "state": "free"
-   },
-   {
-    "name": "PG Trade Agreement",
-    "state": "free"
-   },
-   {
-    "name": "PG Agreement Term",
-    "state": "free"
-   },
-   {
-    "name": "PG Agreement Annexure",
-    "state": "free"
-   },
-   {
-    "name": "PG Rebate Settlement",
-    "state": "free"
-   },
-   {
-    "name": "PG Rebate Accrual",
-    "state": "free"
-   },
-   {
-    "name": "PG Change Request",
-    "state": "free"
-   },
-   {
-    "name": "PG Change Request Type",
-    "state": "free"
-   },
-   {
-    "name": "PG Apply Mode",
-    "state": "free"
-   },
-   {
-    "name": "PG Agreement Kind",
-    "state": "free"
-   },
-   {
-    "name": "PG Rebate Base",
-    "state": "free"
-   },
-   {
-    "name": "PG VAT Basis",
-    "state": "free"
-   },
-   {
-    "name": "PG Element Family",
-    "state": "free"
-   },
-   {
-    "name": "PG Calc Type",
-    "state": "free"
-   },
-   {
-    "name": "PG Funded By",
-    "state": "free"
-   },
-   {
-    "name": "PG Rebate Frequency",
-    "state": "free"
-   },
-   {
-    "name": "PG Accrual Basis",
-    "state": "free"
-   },
-   {
-    "name": "PG Accrual Status",
-    "state": "free"
-   }
-  ],
-  "flowIds": [
-   {
-    "id": "PG_Agreement_Element_A00",
-    "state": "free"
-   },
-   {
-    "id": "PG_Trade_Agreement_A00",
-    "state": "free"
-   },
-   {
-    "id": "PG_Agreement_Term_A00",
-    "state": "free"
-   },
-   {
-    "id": "PG_Agreement_Annexure_A00",
-    "state": "free"
-   },
-   {
-    "id": "PG_Rebate_Settlement_A00",
-    "state": "free"
-   },
-   {
-    "id": "PG_Rebate_Accrual_A00",
-    "state": "free"
-   },
-   {
-    "id": "PG_Change_Request_A00",
-    "state": "free"
+    "have": "none",
+    "action": "granted 200",
+    "audit": "Member [\"View\"]"
    }
   ]
  },
  "pacing": {
-  "requests": 42,
-  "writes": 0,
+  "requests": 166,
+  "writes": 42,
   "held429": 0
  },
- "finishedAt": "2026-10-20T09:40:36.763Z"
+ "finishedAt": "2026-10-20T11:57:13.677Z"
 }

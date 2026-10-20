@@ -13,7 +13,7 @@
  "PG_Trade_Budget_A00": "bc7efc731b9f8800",
  "PG_Support_Envelope_A00": "61cbecbef9e834be",
  "PG_Envelope_Allocation_A00": "53e9e68dffe713ba",
- "PG_Promotion_A00": "a0b59ddf507a87d9",
+ "PG_Promotion_A00": "d7203f3cf91dfaa7",
  "PG_Promotion_Line_A00": "e05d32704a7552a2",
  "PG_Plan_Change_A00": "81ffc4544c654004",
  "PG_Envelope_Request_A00": "338ab6dee79fdcb3",
@@ -49,5 +49,12 @@
  "PG_Posting_Rule_A00": "43cda81c37664508",
  "PG_Principal_Margin_A00": "232539deb9614d65",
  "PG_Dispute_Route_A00": "d84f43e15124576c",
- "PG_Posting_Line_A00": "3b6a93a02b9fc6b3"
+ "PG_Posting_Line_A00": "3b6a93a02b9fc6b3",
+ "PG_Agreement_Element_A00": "673b40774324d427",
+ "PG_Trade_Agreement_A00": "f357928ce9b85a27",
+ "PG_Agreement_Term_A00": "9fd66ba7dd572873",
+ "PG_Agreement_Annexure_A00": "f67497fb167a5426",
+ "PG_Rebate_Settlement_A00": "90ce452fbee2a460",
+ "PG_Rebate_Accrual_A00": "a8280c8c7c0fff8f",
+ "PG_Change_Request_A00": "0a19c6270ca0ebbe"
 }

@@ -469,7 +469,9 @@ export function checkProcessGraph(blob, form) {
   const fieldsById = new Map(vals(blob).filter((f) => f.Kind === "Field").map((f) => [f.Id, f]));
   const staged = Object.fromEntries(steps.filter((s) => s.stage_code).map((s) => [s.stage_code, s.name]));
   if (J(staged) !== J(EXPECTED[name])) problems.push(`steps ${J(staged)} are not the stage map's rows`);
-  if (acts.filter((a) => a.NodeType !== "GotoTask").length !== steps.length) problems.push(`${acts.length} activities for ${steps.length} steps`);
+  // Not steps: GotoTask loops, and the SendBackToInitiator node Kissflow adds itself when send-back is shown (live, 20 Oct)
+  const stepActs = acts.filter((a) => a.NodeType !== "GotoTask" && a.NodeType !== "SendBackToInitiator");
+  if (stepActs.length !== steps.length) problems.push(`${stepActs.length} step activities for ${steps.length} steps`);
   if (byName.get(steps[0].name)?.NodeType !== "StartEvent") problems.push("first step is not the StartEvent");
   if (byName.get(steps.at(-1).name)?.NodeType !== "EndEvent") problems.push("last step is not the EndEvent");
   if (!tasks.length) problems.push("no task step (a Start → End process is not proven, D125)");

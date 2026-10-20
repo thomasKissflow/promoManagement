@@ -183,6 +183,24 @@
   "PG_Posting_Source_A00": "PG_Posting_Source_A00",
   "PG_Park_Status_A00": "PG_Park_Status_A00",
   "PG_Posting_Document_A00": "PG_Posting_Document_A00",
-  "PG_Posting_Line_A00": "PG_Posting_Line_A00"
+  "PG_Posting_Line_A00": "PG_Posting_Line_A00",
+  "PG_Change_Request_Type_A00": "PG_Change_Request_Type_A00",
+  "PG_Apply_Mode_A00": "PG_Apply_Mode_A00",
+  "PG_Agreement_Kind_A00": "PG_Agreement_Kind_A00",
+  "PG_Rebate_Base_A00": "PG_Rebate_Base_A00",
+  "PG_VAT_Basis_A00": "PG_VAT_Basis_A00",
+  "PG_Element_Family_A00": "PG_Element_Family_A00",
+  "PG_Calc_Type_A00": "PG_Calc_Type_A00",
+  "PG_Funded_By_A00": "PG_Funded_By_A00",
+  "PG_Rebate_Frequency_A00": "PG_Rebate_Frequency_A00",
+  "PG_Accrual_Basis_A00": "PG_Accrual_Basis_A00",
+  "PG_Accrual_Status_A00": "PG_Accrual_Status_A00",
+  "PG_Agreement_Element_A00": "PG_Agreement_Element_A00",
+  "PG_Trade_Agreement_A00": "PG_Trade_Agreement_A00",
+  "PG_Agreement_Term_A00": "PG_Agreement_Term_A00",
+  "PG_Agreement_Annexure_A00": "PG_Agreement_Annexure_A00",
+  "PG_Rebate_Settlement_A00": "PG_Rebate_Settlement_A00",
+  "PG_Rebate_Accrual_A00": "PG_Rebate_Accrual_A00",
+  "PG_Change_Request_A00": "PG_Change_Request_A00"
  }
 }
