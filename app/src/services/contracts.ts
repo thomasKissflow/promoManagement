@@ -745,8 +745,8 @@ export interface AgreementsApi {
   principalDecide(id: string, input: { byPersonId: string; decision: "approve" | "dispute"; reason?: string | null }): Promise<Agreement>;
   /** Active: Terminated + Terminate_Date (accruals stop after it; the Accruer expires it the day after). */
   terminate(id: string, input: { byPersonId: string; date: string; reason: string }): Promise<Agreement>;
-  /** The Rebate Accruer (Rules): every ended period not yet accrued, one settlement per agreement × period; expiry. */
-  runAccruer(input: { byPersonId: string; trigger: "run_now" | "catch_up" }): Promise<AccruerReport>;
+  /** The Rebate Accruer (Rules): every ended period not yet accrued, one settlement per agreement × period; expiry. One agreement only when named. */
+  runAccruer(input: { byPersonId: string; trigger: "run_now" | "catch_up"; agreementId?: string }): Promise<AccruerReport>;
   /** Finance review (Claims Analyst): the split per accrual row, parked on entry to posting approval. */
   reviewSettlement(id: string, input: { byPersonId: string; comments?: string | null }): Promise<RebateSettlement>;
   /** Posting approval (a Commercial Finance person, never an agent, D29): approve posts; send back reverses the parked set. */

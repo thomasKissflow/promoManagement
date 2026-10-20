@@ -186,14 +186,15 @@ export function agreementWrites(s: WriteStore): AgreementWrites {
         return copyOf(a);
       }),
 
-    runAccruer: async ({ byPersonId, trigger }) => {
+    runAccruer: async ({ byPersonId, trigger, agreementId }) => {
       const now = s.nowIso();
-      const peek = rebateAccruerPlan(s.world(), now);
-      const expiring = s.world().agreements.filter((a) => expiryDue(a, now));
+      const peek = rebateAccruerPlan(s.world(), now, agreementId);
+      const inScope = (a: Agreement) => agreementId === undefined || a.id === agreementId;
+      const expiring = s.world().agreements.filter((a) => inScope(a) && expiryDue(a, now));
       if (peek.settlements.length === 0 && expiring.length === 0) return { ran: false, accruals: [], settlements: [], expired: [], summary: peek.summary } satisfies AccruerReport;
       return s.write([...REBATE_COLLECTIONS], (w): AccruerReport => {
         person(w, byPersonId);
-        const plan = rebateAccruerPlan(w, now);
+        const plan = rebateAccruerPlan(w, now, agreementId);
         const year = now.slice(0, 4);
         const made: RebateAccrual[] = [];
         const opened: RebateSettlement[] = [];
@@ -220,7 +221,7 @@ export function agreementWrites(s: WriteStore): AgreementWrites {
           a.terms = a.terms.map((t) => ({ ...t, nextAccrualDate: nextAccrualDate(a, t, keysOf(t)) }));
         }
         // Expiry at End_Date or Terminate_Date, after the final period accrued (the Deadline Shepherd's move in the design).
-        const expired = w.agreements.filter((a) => expiryDue(a, now));
+        const expired = w.agreements.filter((a) => inScope(a) && expiryDue(a, now));
         for (const a of expired) enter(a, "AGR.EXPIRED");
         const summary = [
           opened.length === 0 ? null : `Rebate Accruer (Rules) accrued ${made.length} row${made.length === 1 ? "" : "s"} (${formatAed(made.reduce((x, r) => x + r.amountGross, 0))}) and opened ${opened.map((o) => `${o.id} for ${o.agreementId} ${periodLabel(o.periodKey)}`).join(", ")} at Finance review.`,

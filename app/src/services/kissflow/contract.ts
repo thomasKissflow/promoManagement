@@ -674,6 +674,94 @@ export const CONTRACT_STEPS: Step[] = [
   { write: "claims.decideWriteOff", needs: ["ded4"], async run(c) {
     const r = await c.svc.claims.decideWriteOff(c.v.ded4 as string, { byPersonId: person(c.w, "finance"), note: "[TEST] approved by the contract run" });
     return `now at ${r.deduction?.stageCode}`;
+  } },
+  // ── Phase 5 (rebase T5.2): a [TEST] agreement on a principal × customer with no agreement (so supersede closes nothing
+  // real), for September 2025 (the simulated ERP invoices cover it): drafted, submitted, sent back, resubmitted, approved
+  // at levels 1 and 2, disputed by the principal, resubmitted, approved through to Active, terminated on the 20th; the
+  // Rebate Accruer runs for it alone (real agreements are never accrued by the run), accrues September and expires it
+  // (it stays at Expired: Reject is hidden on the agreement graph). Its settlement is reviewed (parked), sent back
+  // (reversed), reviewed again, posted by Commercial Finance and completed.
+  { write: "agreements.create", needs: [], async run(c) {
+    const w = c.svc.debugWorld();
+    const taken = new Set(w.agreements.map((a) => `${a.principalId}|${a.customerAccountId}`));
+    const pair = w.principals.flatMap((p) => w.retailPartners.filter((r) => r.salesUnitId != null && r.legalEntityId != null).map((r) => [p, r] as const)).find(([p, r]) => !taken.has(`${p.id}|${r.id}`));
+    const fixedEl = w.agreementElements.find((e) => e.status === "active" && !e.isSalesBased);
+    const slabEl = w.agreementElements.find((e) => e.status === "active" && e.slabAllowed);
+    if (pair === undefined || fixedEl === undefined || slabEl === undefined) throw new Error("no free principal × customer pair, or no catalogue elements");
+    const [principal, partner] = pair;
+    const a = await c.svc.agreements.create({
+      byPersonId: person(c.w, "finance"), title: `[TEST] Contract agreement ${c.stamp}`, kind: "new", principalId: principal.id, customerAccountId: partner.id, accountLevel: "chain", settlementAccount: "[TEST]",
+      salesUnitIds: [partner.salesUnitId as string], routingSalesUnitId: partner.salesUnitId as string, start: "2025-09-01T00:00:00+04:00", end: "2025-09-30T00:00:00+04:00", rebateBase: "net_excl_excise", vatBasis: "excluding",
+      terms: [
+        { title: "[TEST] fixed", elementId: fixedEl.id, calcType: "fixed", slabFrom: null, slabTo: null, ratePct: null, fixedAnnualAmount: 1_200, fundedBy: "principal", sharedPrincipalPct: null, frequency: "monthly" },
+        { title: "[TEST] slab", elementId: slabEl.id, calcType: "slab", slabFrom: 0, slabTo: null, ratePct: 0.01, fixedAnnualAmount: null, fundedBy: "shared", sharedPrincipalPct: 50, frequency: "monthly" }
+      ],
+      annexure: [{ termIndex: 0, elementId: fixedEl.id, title: "[TEST] annexure", guidelines: "[TEST] kf:contract run" }]
+    });
+    c.v.agr = a.id;
+    return `${a.id} drafted (${a.terms.length} terms, ${a.annexure.length} annexure row)`;
+  } },
+  { write: "agreements.submit", needs: ["agr"], async run(c) {
+    const a = await c.svc.agreements.submit(c.v.agr as string, { byPersonId: person(c.w, "finance") });
+    return `now at ${a.stageCode}; levels ${a.levels.map((l) => l.approverIds.join("/") || "-").join(", ")}; principal ${a.principalApprovalRequired ? "runs" : "does not run"}`;
+  } },
+  { write: "agreements.sendBack", needs: ["agr"], async run(c) {
+    const a0 = await c.svc.agreements.get(c.v.agr as string);
+    const a = await c.svc.agreements.sendBack(c.v.agr as string, { byPersonId: a0?.levels[0]?.approverIds[0] ?? "", note: "[TEST] sent back by the contract run" });
+    const again = await c.svc.agreements.submit(a.id, { byPersonId: person(c.w, "finance") });
+    return `sent back to ${a.stageCode} (${a.sendBackCount}); resubmitted to ${again.stageCode}`;
+  } },
+  { write: "agreements.approve", needs: ["agr"], async run(c) {
+    const done: string[] = [];
+    for (let guard = 0; guard < 2; guard++) {
+      const a = await c.svc.agreements.get(c.v.agr as string);
+      if (a === null || (a.stageCode !== "AGR.L1" && a.stageCode !== "AGR.L2")) break;
+      const slot = a.levels[a.stageCode === "AGR.L1" ? 0 : 1];
+      await c.svc.agreements.approve(a.id, { byPersonId: slot?.approverIds[0] ?? "", note: "[TEST] approved by the contract run" });
+      done.push(a.stageCode);
+    }
+    return `approved at ${done.join(", ")}; now at ${(await c.svc.agreements.get(c.v.agr as string))?.stageCode}`;
+  } },
+  { write: "agreements.principalDecide", needs: ["agr"], async run(c) {
+    const a = await c.svc.agreements.get(c.v.agr as string);
+    if (a?.stageCode !== "AGR.PRINCIPAL") return `skipped: the principal step does not run (${a?.stageCode})`;
+    const contact = c.svc.debugWorld().people.find((p) => p.role === "principal" && p.orgId === a.principalId)?.id ?? "";
+    const d = await c.svc.agreements.principalDecide(a.id, { byPersonId: contact, decision: "dispute", reason: "[TEST] disputed by the contract run" });
+    await c.svc.agreements.submit(a.id, { byPersonId: person(c.w, "finance") });
+    for (let guard = 0; guard < 2; guard++) {
+      const x = await c.svc.agreements.get(a.id);
+      if (x === null || (x.stageCode !== "AGR.L1" && x.stageCode !== "AGR.L2")) break;
+      await c.svc.agreements.approve(x.id, { byPersonId: x.levels[x.stageCode === "AGR.L1" ? 0 : 1]?.approverIds[0] ?? "" });
+    }
+    const on = await c.svc.agreements.principalDecide(a.id, { byPersonId: contact, decision: "approve" });
+    return `disputed to ${d.stageCode}; resubmitted, re-approved and approved: now at ${on.stageCode}`;
+  } },
+  { write: "agreements.terminate", needs: ["agr"], async run(c) {
+    const a = await c.svc.agreements.get(c.v.agr as string);
+    if (a?.stageCode !== "AGR.ACTIVE") throw new Error(`${c.v.agr as string} is at ${a?.stageCode}, not Active`);
+    const t = await c.svc.agreements.terminate(a.id, { byPersonId: person(c.w, "finance"), date: "2025-09-20T00:00:00+04:00", reason: "[TEST] terminated by the contract run" });
+    return `terminated from ${t.terminateDate?.slice(0, 10)}`;
+  } },
+  { write: "agreements.runAccruer", needs: ["agr"], async run(c) {
+    const r = await c.svc.agreements.runAccruer({ byPersonId: person(c.w, "finance"), trigger: "run_now", agreementId: c.v.agr as string });
+    const st = r.settlements[0];
+    if (st === undefined) throw new Error(`the Accruer opened no settlement: ${r.summary}`);
+    c.v.reb = st.id;
+    return `${r.accruals.length} accruals, ${st.id} at ${st.stageCode}; expired ${r.expired.join(", ") || "none"}`;
+  } },
+  { write: "agreements.reviewSettlement", needs: ["reb"], async run(c) {
+    const x = await c.svc.agreements.reviewSettlement(c.v.reb as string, { byPersonId: person(c.w, "claims"), comments: "[TEST] reviewed by the contract run" });
+    return `now at ${x.stageCode}; ${x.postingSets.at(-1)?.lines.length ?? 0} documents ${x.postingSets.at(-1)?.parkStatus}`;
+  } },
+  { write: "agreements.decideSettlement", needs: ["reb"], async run(c) {
+    const back = await c.svc.agreements.decideSettlement(c.v.reb as string, { byPersonId: person(c.w, "finance"), decision: "send_back", note: "[TEST] sent back by the contract run" });
+    await c.svc.agreements.reviewSettlement(back.id, { byPersonId: person(c.w, "claims"), comments: "[TEST] reviewed again" });
+    const x = await c.svc.agreements.decideSettlement(back.id, { byPersonId: person(c.w, "finance"), decision: "approve" });
+    return `sent back to ${back.stageCode}; reviewed again; posted: now at ${x.stageCode}`;
+  } },
+  { write: "agreements.completeSettlement", needs: ["reb"], async run(c) {
+    const x = await c.svc.agreements.completeSettlement(c.v.reb as string, { byPersonId: person(c.w, "finance") });
+    return `now at ${x.stageCode}`;
   } }
 ];
 
@@ -769,6 +857,8 @@ export async function runContract(transport: KfTransport, opts: { offsetMs: numb
     ...fresh.world.settlements.filter((x) => x.postingSet !== undefined && ours.has(x.postingSet.activityId)).map((x) => x.id),
     ...fresh.world.scorecards.filter((x) => ours.has(x.id)).map((x) => x.id),
     ...fresh.world.changeRequests.filter((x) => ours.has(x.targetActivityId)).map((x) => x.id),
+    ...fresh.world.agreements.filter((x) => x.id === c.v.agr && x.title.includes("[TEST]")).map((x) => x.id),
+    ...fresh.world.rebateSettlements.filter((x) => x.agreementId === c.v.agr && fresh.world.agreements.every((a) => a.id !== x.agreementId || a.title.includes("[TEST]"))).map((x) => x.id),
     ...fresh.world.activity.filter((a) => a.summary.includes("[TEST]")).map((a) => a.id),
     ...fresh.world.legalEntities.filter((x) => x.id === c.v.le || x.name.includes("[TEST]")).map((x) => x.id),
     ...fresh.world.notificationLog.filter((x) => x.subject.includes("[TEST]")).map((x) => x.id)

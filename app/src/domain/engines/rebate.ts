@@ -108,14 +108,14 @@ export function rebateTaxRate(a: Pick<Agreement, "legalEntityId">, w: Pick<World
 }
 
 /** What the Accruer would write now: every due period of every term not yet accrued, grouped one settlement per agreement × period. */
-export function rebateAccruerPlan(w: AccruerWorld, asOf: IsoDateTime): AccruerPlan {
+export function rebateAccruerPlan(w: AccruerWorld, asOf: IsoDateTime, onlyAgreementId?: Id): AccruerPlan {
   const keys = new Set(w.rebateAccruals.filter((x) => x.status !== "void").map((x) => x.accrualKey));
   const settlementKeys = new Set(w.rebateSettlements.map((s) => s.settlementKey));
   const refusedKeys: string[] = [];
   const out = new Map<string, AccruerSettlementPlan>();
   const checked: Id[] = [];
   for (const a of w.agreements) {
-    if (a.stageCode !== "AGR.ACTIVE" && a.stageCode !== "AGR.EXPIRED") continue;
+    if ((a.stageCode !== "AGR.ACTIVE" && a.stageCode !== "AGR.EXPIRED") || (onlyAgreementId !== undefined && a.id !== onlyAgreementId)) continue;
     checked.push(a.id);
     const rate = rebateTaxRate(a, w);
     for (const t of a.terms) {

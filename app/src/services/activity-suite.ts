@@ -16,6 +16,8 @@ import { claimPackWrites, claimWrites, disputeWrites, settlementWrites } from ".
 import { deductionWrites } from "./demo/writes-deduction";
 import { tradeActivityWrites } from "./demo/writes-activity";
 import { envelopeWrites, promotionWrites } from "./demo/writes-plan";
+import { agreementWrites } from "./demo/writes-agreement";
+import type { AgreementInput } from "./contracts";
 import type { ServicesFactory, TestServices } from "./factories";
 import { approveThrough } from "./approvals.testkit";
 
@@ -30,6 +32,13 @@ const mariam: Actor = { kind: "human", personId: "ps-mariam" };
 const faisal: Actor = { kind: "human", personId: "ps-faisal" };
 const arjun: Actor = { kind: "human", personId: "ps-arjun" };
 const T = (date: string) => `${date}T00:00:00+04:00`;
+/** A Halden × Palmgate renewal from the agreement builder (Phase 5). */
+const agreementInput: AgreementInput = {
+  byPersonId: "ps-arjun", title: "Halden × Palmgate renewal", kind: "renewal", principalId: "pr-halden", customerAccountId: "rp-palmgate", accountLevel: "chain", settlementAccount: "STA-2001", salesUnitIds: ["su-central"],
+  routingSalesUnitId: "su-central", start: T("2026-10-01"), end: T("2027-09-30"), rebateBase: "net_excl_excise", vatBasis: "excluding", annexure: [],
+  terms: [{ title: "Loyalty rebate", elementId: "EL-REB-LOYALTY", calcType: "slab", slabFrom: 0, slabTo: null, ratePct: 1, fixedAnnualAmount: null, fundedBy: "principal", sharedPrincipalPct: null, frequency: "monthly" }]
+};
+const ORC = "AGR-ORC-DUN-001";
 
 type Step = (call: () => Promise<unknown>) => Promise<void>;
 /** Set up what the write needs, then pass the one successful call to `once` and the one refused call to `never`. */
@@ -444,6 +453,52 @@ const CASES: Record<string, Case> = {
     await never(() => svc.claims.decideWriteOff("SQ-DN-3296", { byPersonId: "ps-mariam", note: "Agreed" }));
     await once(() => svc.claims.decideWriteOff("SQ-DN-3296", { byPersonId: "ps-arjun", note: "Agreed: below the dispute threshold" }));
   },
+  // ── Phase 5: agreements and rebates ──
+  "agreements.create": async (svc, once, never) => {
+    await never(() => svc.agreements.create({ ...agreementInput, terms: [{ ...agreementInput.terms[0]!, ratePct: 120 }] }));
+    await once(() => svc.agreements.create(agreementInput));
+  },
+  "agreements.submit": async (svc, once, never) => {
+    const a = await svc.agreements.create(agreementInput);
+    await never(() => svc.agreements.submit(a.id, { byPersonId: "ps-nadia" }));
+    await once(() => svc.agreements.submit(a.id, { byPersonId: "ps-arjun" }));
+  },
+  "agreements.approve": async (svc, once, never) => {
+    await never(() => svc.agreements.approve(ORC, { byPersonId: "ps-nadia" }));
+    await once(() => svc.agreements.approve(ORC, { byPersonId: "ps-tariq" }));
+  },
+  "agreements.sendBack": async (svc, once, never) => {
+    await never(() => svc.agreements.sendBack(ORC, { byPersonId: "ps-tariq", note: "" }));
+    await once(() => svc.agreements.sendBack(ORC, { byPersonId: "ps-tariq", note: "Split the listing fee by store." }));
+  },
+  "agreements.principalDecide": async (svc, once, never) => {
+    await svc.agreements.approve(ORC, { byPersonId: "ps-tariq" });
+    await never(() => svc.agreements.principalDecide(ORC, { byPersonId: "ps-daniel", decision: "approve" }));
+    await once(() => svc.agreements.principalDecide(ORC, { byPersonId: "ps-claire", decision: "approve" }));
+  },
+  "agreements.terminate": async (svc, once, never) => {
+    await never(() => svc.agreements.terminate("AGR-HAL-PAL-001", { byPersonId: "ps-arjun", date: T("2026-11-30"), reason: "" }));
+    await once(() => svc.agreements.terminate("AGR-HAL-PAL-001", { byPersonId: "ps-arjun", date: T("2026-11-30"), reason: "Range moved to another supplier" }));
+  },
+  "agreements.runAccruer": async (svc, once, never) => {
+    await svc.agreements.approve(ORC, { byPersonId: "ps-tariq" });
+    await svc.agreements.principalDecide(ORC, { byPersonId: "ps-claire", decision: "approve" });
+    await never(() => svc.agreements.runAccruer({ byPersonId: "ps-nobody", trigger: "run_now" }));
+    await once(() => svc.agreements.runAccruer({ byPersonId: "ps-arjun", trigger: "run_now" }));
+  },
+  "agreements.reviewSettlement": async (svc, once, never) => {
+    await never(() => svc.agreements.reviewSettlement("REB-2026-0003", { byPersonId: "ps-arjun" }));
+    await once(() => svc.agreements.reviewSettlement("REB-2026-0003", { byPersonId: "ps-mariam", comments: "Band 3" }));
+  },
+  "agreements.decideSettlement": async (svc, once, never) => {
+    await never(() => svc.agreements.decideSettlement("REB-2026-0002", { byPersonId: "ps-mariam", decision: "approve" }));
+    await once(() => svc.agreements.decideSettlement("REB-2026-0002", { byPersonId: "ps-arjun", decision: "approve" }));
+  },
+  "agreements.completeSettlement": async (svc, once, never) => {
+    await svc.agreements.decideSettlement("REB-2026-0002", { byPersonId: "ps-arjun", decision: "approve" });
+    await never(() => svc.agreements.completeSettlement("REB-2026-0002", { byPersonId: "ps-mariam" }));
+    await once(() => svc.agreements.completeSettlement("REB-2026-0002", { byPersonId: "ps-arjun" }));
+  },
   "activity.append": async (svc, once, never) => {
     await once(() => svc.activity.append({ actor: rania, action: "note.added", recordRef: { kind: "promotion", id: "PRM-2026-0142" }, summary: "Called Faisal", note: null }));
     await never(() => svc.activity.append({ actor: rania, action: "note.added", recordRef: { kind: "promotion", id: "PRM-2026-9999" }, summary: "Nowhere", note: null }));
@@ -456,7 +511,7 @@ export function writeNames(): string[] {
   const groups: Array<[string, object]> = [
     ["envelopes", envelopeWrites(s)], ["promotions", promotionWrites(s)], ["tradeActivities", tradeActivityWrites(s)], ["execution", executionWrites(s)], ["claims", { ...claimWrites(s), ...deductionWrites(s) }], ["disputes", disputeWrites(s)],
     ["settlements", settlementWrites(s)], ["claimPacks", claimPackWrites(s)], ["learning", learningWrites(s)], ["agents", agentWrites(s)], ["activity", activityWrites(s)],
-    ["config", configWrites(s)], ["masters", mastersWrites(s)]
+    ["config", configWrites(s)], ["masters", mastersWrites(s)], ["agreements", agreementWrites(s)]
   ];
   return groups.flatMap(([api, writes]) => Object.keys(writes).map((m) => `${api}.${m}`)).sort();
 }
@@ -465,7 +520,7 @@ export function activityContract(f: ServicesFactory): void {
   describe(`activity log, write by write (BR14), ${f.name} services`, () => {
     it("covers every write", () => {
       expect(Object.keys(CASES).sort()).toEqual(writeNames());
-      expect(writeNames()).toHaveLength(84);
+      expect(writeNames()).toHaveLength(94);
     });
     for (const [name, run] of Object.entries(CASES)) {
       it(`${name}: one entry on success, none on refusal`, async () => {

@@ -57,6 +57,14 @@ describe("the kf:contract run, on the simulated Kissflow", () => {
     expect(fake.rows("changeRequest").filter((r) => String(r.Change_Title).includes("[TEST] Contract Phase 4 activity")).map((r) => [r.Change_Type, r.Apply_Mode, r._status])).toEqual([["Revise", "M1", "Completed"], ["Cancel", "M2", "Completed"]]);
     expect(fake.rows("claim").find((r) => String(r.Claim_Reference).startsWith("[TEST]-DED4-"))).toMatchObject({ _status: "Completed", Claim_Route: "Sales unit", Claimed_Amount: 200, Close_Outcome: ["Write-off"], Classification: "Partially claimed" });
     expect(fake.rows("promotion").find((r) => r.Origin === "Retroactive" && r.Claim_Source === "Deduction")).toMatchObject({ _current_step: "Finance review" });
+    // Phase 5 (T5.2): the [TEST] agreement walked the chain (send-back, the principal's dispute and the resubmit) to Active,
+    // was terminated, accrued for itself alone and expired; its settlement was reviewed, sent back, reviewed, posted, completed.
+    expect(detail("agreements.principalDecide")).toBe("disputed to AGR.PRINCIPAL_RET; resubmitted, re-approved and approved: now at AGR.ACTIVE");
+    expect(detail("agreements.runAccruer")).toMatch(/^2 accruals, REB-\d{4}-\d{4} at REB\.FIN; expired AGR-/);
+    expect(detail("agreements.completeSettlement")).toBe("now at REB.DONE");
+    expect(fake.rows("agreement").find((r) => String(r.Agreement_Title).startsWith("[TEST] Contract agreement"))).toMatchObject({ _current_step: "Expired", Terminated: "Yes", Principal_Decision: "Approve", Send_Back_Count: 1 });
+    expect(fake.rows("rebateSettlement").find((r) => String(r.Settlement_Title).includes("[TEST] Contract agreement"))).toMatchObject({ _status: "Completed", Accrual_Count: 2 });
+    expect(fake.rows("settlement").filter((r) => r.Source === "Rebate settlement" && String(r.Settlement_Title).includes(String(fake.rows("rebateSettlement").find((x) => String(x.Settlement_Title).includes("[TEST] Contract agreement"))?.Settlement_Reference))).map((r) => r.Park_Status)).toEqual(["Reversed", "Posted"]);
   });
 
   it("ends a [TEST] activity left at Customer acceptance: walks it on to a step where the Cancellation section is editable first (review finding 7)", async () => {

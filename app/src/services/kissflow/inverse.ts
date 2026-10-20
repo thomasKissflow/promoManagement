@@ -241,7 +241,7 @@ export function businessIdOf(flow: FlowKey, row: KfRow): string | null {
  * retired instead of deleting ("[RETIRED] …", a promotion line dropped by a plan edit), and every row that points at one
  * of those (a [TEST] promotion's lines, claims and activity rows). Nothing in Kissflow is deleted.
  */
-const TITLE_FIELD: Partial<Record<FlowKey, string>> = { promotion: "Promotion_Title", claim: "Claim_Title", claimPack: "Pack_Title", envelopeRequest: "Request_Title" };
+const TITLE_FIELD: Partial<Record<FlowKey, string>> = { promotion: "Promotion_Title", claim: "Claim_Title", claimPack: "Pack_Title", envelopeRequest: "Request_Title", agreement: "Agreement_Title" };
 const isTestRow = (flow: FlowKey, row: KfRow): boolean => {
   const key = text(row[FLOWS[flow].businessKey]) ?? "";
   const title = TITLE_FIELD[flow] !== undefined ? (text(row[TITLE_FIELD[flow] as string]) ?? "") : "";
