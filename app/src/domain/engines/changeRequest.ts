@@ -273,6 +273,28 @@ export function cancelApplyPatch(p: TradeActivity, cr: ChangeRequest, plan: Canc
   };
 }
 
+/**
+ * Where a cancel can be applied (D126): Kissflow lets the Cancellation section be written only at these steps, so a
+ * cancel elsewhere is refused naming the step (the app's wider rule, D121, is the eligibility; this is the graph's).
+ */
+export const CANCEL_WRITABLE_STEPS: readonly ActivityStageCode[] = ["ACT.PRINCIPAL_RET", "ACT.APPROVED", "ACT.HOLD", "ACT.EXEC", "ACT.EXEC_LATE"];
+
+/** Null when a cancel can be applied at the activity's step; else why not, in words. */
+export function cancelStepRefusalAt(p: TradeActivity, data: Pick<ActivityRoutingData, "stageMap">): string | null {
+  const code = p.tradeActivity.stageCode;
+  if (CANCEL_WRITABLE_STEPS.includes(code)) return null;
+  return `A cancel is applied at ${CANCEL_WRITABLE_STEPS.map((c) => stageLabel(data, c)).join(", ")}; ${p.name} is at ${stageLabel(data, code)}, where Kissflow does not take the cancellation fields (D126).`;
+}
+
+/** cancelEligibility plus the graph's step rule (D126): what the services and the screen check before a cancel is raised. */
+export function cancelEligibilityOnGraph(i: ChangeCheckInput): CancelEligibility {
+  const ok = cancelEligibility(i);
+  const step = cancelStepRefusalAt(i.activity, i.data);
+  if (step === null || ok.reasons.includes(step)) return ok;
+  const reasons = [...ok.reasons, step];
+  return { ...ok, eligible: false, reasons, plan: null, applyMode: null, summary: `Refused: ${reasons.join(" ")}` };
+}
+
 /** Who may act at a cancellation step, with the reason when the person may not. */
 export function cancelStepRefusal(p: TradeActivity, personId: Id, w: Pick<World, "people">): string | null {
   const ta = p.tradeActivity;

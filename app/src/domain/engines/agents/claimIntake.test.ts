@@ -12,7 +12,8 @@ const policy = (patch: Partial<AgentPolicy> = {}): AgentPolicy => {
 
 describe("claimIntakeDecision", () => {
   it("creates every seeded claim alone: confidence at or above 0.85, promotion identified, totals agree", () => {
-    for (const c of w.claims) {
+    // S4's two claim-loop deductions were typed by hand (no intake read, no promotion): Claim Intake never decided them.
+    for (const c of w.claims.filter((x) => x.intakeSource !== "manual")) {
       const d = claimIntakeDecision({ intakeConfidence: c.intakeConfidence, promotionId: c.promotionId, documentTotal: c.documentTotal, lineAmounts: w.claimLines.filter((l) => l.claimId === c.id).map((l) => l.claimedAmount), policy: policy() });
       expect(d.action, c.id).toBe("create");
     }

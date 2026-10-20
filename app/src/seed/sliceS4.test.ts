@@ -6,7 +6,7 @@ import { cancelEligibility, changeRequestStatus, reviseEligibility } from "@/dom
 import { COLLECTION_KEYS } from "@/domain/types";
 import { DEMO_DESIGN_NOW } from "./constants";
 import { applySliceS4, S4_DEDUCTION_IDS } from "./sliceS4";
-import { buildSeedWorld } from "./world";
+import { buildS3World as buildSeedWorld } from "./world";
 
 const act = (w: World, id: string) => w.promotions.find((p) => p.id === id) as TradeActivity;
 

@@ -7,7 +7,7 @@ import type {
   PromotionStage, PromotionStatus, RecordRef, RetailPartner, RoleKey, Scorecard, SeasonalWindow, SellOutWeek, Settlement, Sku, Store,
   StoreReadiness, StoreVisit, SupportEnvelope, TradeBudget, TradeTerms, UndoKind, VisitUpdate, ConfigCollectionKey, ConfigRow, ConfigWorld,
   NotificationLogEntry, PolicyKey, PolicySetting, PolicyValues, ActivityStageCode, ActivityStatusFlag, TradeActivity, AccountLevel, ActivityOrigin, ActivityLineType,
-  DeductionChannel, DisputeRouteReason, FinanceDecision, MatchStatus, SpineStage
+  DeductionChannel, DisputeRouteReason, FinanceDecision, MatchStatus, SpineStage, ChangeRequest, ChangeType, DeductionClaimKind, ProposedLineChange
 } from "@/domain/types";
 import type { PlanStanding } from "@/domain/engines";
 
@@ -422,6 +422,62 @@ export interface TradeActivitiesApi {
   disputeRespond(id: string, input: { byPersonId: string; response: string }): Promise<TradeActivity>;
   /** Closes the review at ACT.REVIEW (Reviewed_On, the next-cycle draft link): the activity is completed. */
   closeReview(id: string, input: { byPersonId: string; note?: string | null }): Promise<TradeActivity>;
+
+  // ── Change requests (rebase Phase 4; design §2.6, D119–D121, D125–D126) ──
+  /** Every change request (PG Change Request), oldest first, optionally for one activity. */
+  changeRequests(f?: { activityId?: string }): Promise<ChangeRequest[]>;
+  /**
+   * Raises a Revise or a Cancel on an activity. Eligibility is checked first (a refusal gives the reasons and, for a
+   * cancel, who may cancel now) and written as Eligibility_Result. A draft stays at CHG.REQ; otherwise it is submitted
+   * (CHG.REQ → CHG.DONE) and, when the requester holds the activity's current step, applied in the same write (M1);
+   * else it waits for the step holder (M2), whose applyChange applies it.
+   */
+  raiseChange(input: ChangeRequestInput): Promise<ChangeResult>;
+  /** Submits a draft request (its requester): eligibility re-checked, then M1 or M2 as for raiseChange. */
+  submitChange(id: string, input: { byPersonId: string }): Promise<ChangeResult>;
+  /** The holder of the activity's step applies a request waiting for them (M2). */
+  applyChange(id: string, input: { byPersonId: string }): Promise<ChangeResult>;
+  /**
+   * The cancellation approvals (ACT.CXL_FIN, ACT.CXL_L3), by the step's holder. Approve: the finance controller passes it
+   * to level 3; level 3 cancels it (Cancel_Final_Actor), and the activity is rejected in the same session with the
+   * reason. Reverse: the flag goes back to No and the activity returns to the step it was cancelled from.
+   */
+  cancelDecide(id: string, input: { byPersonId: string; decision: "approve" | "reverse"; note?: string | null }): Promise<TradeActivity>;
+}
+
+/** A Revise or a Cancel to raise (design §2.6). Revise: new dates, a sub-type of the same posting class or line changes; Cancel: the reason. */
+export interface ChangeRequestInput {
+  changeType: ChangeType;
+  activityId: string;
+  byPersonId: string;
+  reason?: string | null;
+  reasonToRevise?: string | null;
+  newStart?: string | null;
+  newEnd?: string | null;
+  newSubTypeId?: string | null;
+  lineChanges?: ProposedLineChange[];
+  /** Keep it as a draft (CHG.REQ) instead of submitting it. */
+  draft?: boolean;
+}
+
+export interface ChangeResult {
+  request: ChangeRequest;
+  activity: TradeActivity;
+  /** M1 applied now, M2 waiting for the step holder, draft not submitted, applied (an M2 request applied by the holder). */
+  mode: "M1" | "M2" | "draft" | "applied";
+  note: string;
+}
+
+/** A claim at the sales unit claim (DED.UNIT_CLAIM): link an activity of the account, or propose a retroactive one (D122). */
+export interface DeductionClaimInput {
+  kind: DeductionClaimKind;
+  amount: number;
+  description: string;
+  activityId?: string | null;
+  principalId?: string | null;
+  brandId?: string | null;
+  activityTypeId?: string | null;
+  cofundingPct?: number | null;
 }
 
 export interface ExecutionApi {
@@ -479,9 +535,9 @@ export interface ClaimsApi {
    */
   matchDeduction(id: string, input: { by: Actor; lines: DeductionLineMatchInput[]; proposedActivityId?: string | null; note?: string | null }): Promise<Claim>;
   /**
-   * Finishes matching: with a remainder (unmatched or duplicate) the deduction goes to DED.CLOSE, where Phase 3's only
-   * outcome is Dispute (a PG Dispute card per remainder line not yet disputed, routed per D59); charge-back and
-   * write-off are refused ("Phase 4"); with nothing left it is completed.
+   * Finishes matching or the claim: with a remainder (unmatched or duplicate) the deduction is closed with an outcome:
+   * Dispute (a PG Dispute card per remainder line not yet disputed, routed per D59), Charge-back, or Write-off (which
+   * waits for Commercial Finance's approval, DED.WRITEOFF); duplicates are always disputed; with nothing left it completes.
    */
   closeDeduction(id: string, input: { byPersonId: string; outcome?: "dispute" | "charge_back" | "write_off"; note?: string | null; letterId?: string | null; slaDays?: number }): Promise<{ claim: Claim; disputes: Dispute[] }>;
   /**
@@ -495,6 +551,19 @@ export interface ClaimsApi {
   linkDeduction(id: string, input: { by: Actor; activityId: string }): Promise<{ claim: Claim; activity: TradeActivity; mode: "M1" | "M2" | "proposed"; note: string }>;
   /** The activity's assignee applies a link an analyst recorded (the M2 hand-off, D30). */
   applyLink(id: string, input: { byPersonId: string }): Promise<{ claim: Claim; activity: TradeActivity }>;
+
+  // ── The claim loop and close outcomes (rebase Phase 4; design §2.7 steps 3–6, D122–D123) ──
+  /** From matching, an unmatched remainder goes to the sales unit claim: suspected units, the directory's claimers, Claim_Route Sales unit. */
+  routeToClaim(id: string, input: { byPersonId: string; note?: string | null }): Promise<Claim>;
+  /**
+   * A claimer claims (one round): a link to an activity of the account is recorded for the analyst (Link_Status
+   * Proposed); a retroactive claim creates the activity in the claimer's session (Origin Retroactive, Claim_Source
+   * Deduction) and sends it straight to finance review. Over-claim guard: the claim stays within what is left to claim.
+   * The deduction is classified (Matched / Partially claimed / Unclaimed) and goes to Close, or completes.
+   */
+  claimDeduction(id: string, input: { byPersonId: string; claim: DeductionClaimInput }): Promise<{ claim: Claim; activity: TradeActivity | null }>;
+  /** Commercial Finance approves the write-off at DED.WRITEOFF: the deduction completes. */
+  decideWriteOff(id: string, input: { byPersonId: string; note: string }): Promise<Claim>;
 }
 
 export interface DisputesApi {

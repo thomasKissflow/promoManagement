@@ -10,7 +10,8 @@ describe("deductionRows · Deductions by stage and channel", () => {
   const w = buildSeedWorld();
   it("lists every deduction newest first, with its stage, channel, the reader said honestly and the activity proposed", () => {
     const all = deductionRows(w, "all");
-    expect(all).toHaveLength(12);
+    // S3's 12 and S4's two in the Phase 4 claim loop (D124, D131).
+    expect(all).toHaveLength(14);
     expect(all[0].claim.id).toBe("DF-CLM-0615");
     expect(all.every((r, i) => i === 0 || all[i - 1].claim.receivedAt >= r.claim.receivedAt)).toBe(true);
     expect(all.find((r) => r.claim.id === "DN-PG-2291")).toMatchObject({
@@ -23,8 +24,10 @@ describe("deductionRows · Deductions by stage and channel", () => {
     expect(deductionRows(w, "open").map((r) => r.claim.id)).toEqual(["DF-CLM-0615", "DF-CLM-0614", "SQ-DN-3307", "DF-CLM-0613", "DF-CLM-0612", "DN-PG-2291"]);
     expect(deductionRows(w, "intake")).toEqual([]);
     const c = deductionCounts(w);
-    expect(c.byFilter).toEqual({ open: 6, intake: 0, matching: 6, closed: 6, all: 12 });
-    expect(c.byChannel.map((x) => [x.label, x.count])).toEqual([["Statement deduction", 1], ["Portal claim", 0], ["Email (simulated)", 9], ["Manual", 0], ["WhatsApp (simulated)", 2]]);
+    // S4's two deductions are in the sales unit claim loop (D131): their own tab, not "Needs work".
+    expect(c.byFilter).toEqual({ open: 6, claim: 2, intake: 0, matching: 6, closed: 6, all: 14 });
+    expect(deductionRows(w, "claim").map((r) => r.claim.id)).toEqual(["DF-CLM-0607", "SQ-DN-3296"]);
+    expect(c.byChannel.map((x) => [x.label, x.count])).toEqual([["Statement deduction", 1], ["Portal claim", 0], ["Email (simulated)", 10], ["Manual", 0], ["WhatsApp (simulated)", 3]]);
     expect(c.openAmount).toBe(468_200 + 48_300 + 30_600 + 54_400 + 34_500 + 40_800);
   });
   it("shows the Retail Partner's portal claim at Intake once Claim Intake has read it (D36, D65), not matched yet", async () => {

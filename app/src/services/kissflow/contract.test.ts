@@ -49,6 +49,14 @@ describe("the kf:contract run, on the simulated Kissflow", () => {
     const set = fake.rows("settlement").find((r) => String(r.Settlement_Title).includes("[TEST]-DED-"));
     expect(set).toMatchObject({ Park_Status: "Posted", Settlement_Route: "Posting approval" });
     expect(fake.rows("postingLine").filter((r) => (r.Posting_Set as { _id?: string } | undefined)?._id === set?._id).length).toBeGreaterThan(0);
+    // Phase 4 (T4.2): the revise (dates only, M1) went back to the first level of record and was re-approved; the M2 cancel
+    // was applied by the holder, approved at level 3 and rejected at Cancelled with its reason; both requests Completed.
+    expect(detail("tradeActivities.submitChange")).toMatch(/^M1: back to ACT\.L\d; re-approved .*; now at ACT\.APPROVED$/);
+    expect(detail("tradeActivities.cancelDecide")).toMatch(/now at ACT\.CANCELLED$/);
+    expect(fake.rows("promotion").find((r) => String(r.Promotion_Title).startsWith("[TEST] Contract Phase 4 activity"))).toMatchObject({ _status: "Rejected", Activity_Cancelled: "Yes", Revise_Requested: "No", Revision_Scope: "Dates only", Cancel_Phase: "Before start" });
+    expect(fake.rows("changeRequest").filter((r) => String(r.Change_Title).includes("[TEST] Contract Phase 4 activity")).map((r) => [r.Change_Type, r.Apply_Mode, r._status])).toEqual([["Revise", "M1", "Completed"], ["Cancel", "M2", "Completed"]]);
+    expect(fake.rows("claim").find((r) => String(r.Claim_Reference).startsWith("[TEST]-DED4-"))).toMatchObject({ _status: "Completed", Claim_Route: "Sales unit", Claimed_Amount: 200, Close_Outcome: ["Write-off"], Classification: "Partially claimed" });
+    expect(fake.rows("promotion").find((r) => r.Origin === "Retroactive" && r.Claim_Source === "Deduction")).toMatchObject({ _current_step: "Finance review" });
   });
 
   it("ends a [TEST] activity left at Customer acceptance: walks it on to a step where the Cancellation section is editable first (review finding 7)", async () => {

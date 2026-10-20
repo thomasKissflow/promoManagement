@@ -20,6 +20,12 @@ import type { ServicesFactory, TestServices } from "./factories";
 import { approveThrough } from "./approvals.testkit";
 
 const rania: Actor = { kind: "human", personId: "ps-rania" };
+/** A Dunefresh deduction nothing matches (Phase 4's claim loop starts from it). */
+const retroInput = {
+  documentNumber: "DF-CLM-0701", channel: "email" as const, partnerId: "rp-dunefresh", principalId: "pr-halden", statementAmount: 4_200, format: "excel_claim" as const, language: "en" as const, documentName: "DF-CLM-0701.xlsx",
+  uploadedBy: { kind: "human" as const, personId: "ps-mariam" }, intakeConfidence: null, intakeSource: "manual" as const,
+  lines: [{ promotionLineIds: [], mechanicId: "mech-sampling", skuId: null, storeIds: [], description: "Tasting stand", retailerRef: "DF-0701-1", periodStart: "2026-09-15T00:00:00+04:00", periodEnd: "2026-09-20T00:00:00+04:00", claimedQty: 2, claimedAmount: 4_200 }]
+};
 const mariam: Actor = { kind: "human", personId: "ps-mariam" };
 const faisal: Actor = { kind: "human", personId: "ps-faisal" };
 const arjun: Actor = { kind: "human", personId: "ps-arjun" };
@@ -403,6 +409,41 @@ const CASES: Record<string, Case> = {
     await never(() => svc.claims.applyLink("DF-CLM-0613", { byPersonId: "ps-mariam" }));
     await once(() => svc.claims.applyLink("DF-CLM-0613", { byPersonId: "ps-omar" }));
   },
+  // ── Phase 4 (T4.2): change requests, the claim loop, the close outcomes ──
+  "tradeActivities.raiseChange": async (svc, once, never) => {
+    // Back to School Hair Care is in market: only the level-2 person (Khalid, from the directory) may cancel; Rania holds the step (M2).
+    await never(() => svc.tradeActivities.raiseChange({ changeType: "cancel", activityId: "PRM-2026-0149", byPersonId: "ps-rania", reason: "Store refit" }));
+    await once(() => svc.tradeActivities.raiseChange({ changeType: "cancel", activityId: "PRM-2026-0149", byPersonId: "ps-khalid", reason: "Store refit" }));
+  },
+  "tradeActivities.submitChange": async (svc, once, never) => {
+    await never(() => svc.tradeActivities.submitChange("CHG-2026-0004", { byPersonId: "ps-omar" }));
+    await once(() => svc.tradeActivities.submitChange("CHG-2026-0004", { byPersonId: "ps-rania" }));
+  },
+  "tradeActivities.applyChange": async (svc, once, never) => {
+    await never(() => svc.tradeActivities.applyChange("CHG-2026-0001", { byPersonId: "ps-mariam" }));
+    await once(() => svc.tradeActivities.applyChange("CHG-2026-0001", { byPersonId: "ps-omar" }));
+  },
+  "tradeActivities.cancelDecide": async (svc, once, never) => {
+    await svc.tradeActivities.applyChange("CHG-2026-0001", { byPersonId: "ps-omar" });
+    await never(() => svc.tradeActivities.cancelDecide("PRM-2026-0158", { byPersonId: "ps-tariq", decision: "approve" }));
+    await once(() => svc.tradeActivities.cancelDecide("PRM-2026-0158", { byPersonId: "ps-salma", decision: "approve" }));
+  },
+  "claims.routeToClaim": async (svc, once, never) => {
+    await svc.claims.intakeDeduction(retroInput, mariam);
+    await svc.claims.matchDeduction("DF-CLM-0701", { by: mariam, lines: [{ lineId: "DF-CLM-0701-L1", status: "unmatched", reason: "No activity of Dunefresh covers this tasting" }] });
+    await never(() => svc.claims.routeToClaim("DF-CLM-0701", { byPersonId: "ps-omar" }));
+    await once(() => svc.claims.routeToClaim("DF-CLM-0701", { byPersonId: "ps-mariam" }));
+  },
+  "claims.claimDeduction": async (svc, once, never) => {
+    const claim = { kind: "retroactive" as const, amount: 9_800, description: "Weekend tasting stand, Halden Spring", principalId: "pr-halden", brandId: "br-halden-spring", activityTypeId: "at-in-store", cofundingPct: 60 };
+    await never(() => svc.claims.claimDeduction("DF-CLM-0607", { byPersonId: "ps-omar", claim }));
+    await once(() => svc.claims.claimDeduction("DF-CLM-0607", { byPersonId: "ps-meera", claim }));
+  },
+  "claims.decideWriteOff": async (svc, once, never) => {
+    await svc.claims.closeDeduction("SQ-DN-3296", { byPersonId: "ps-mariam", outcome: "write_off", note: "Pallet rental below the dispute threshold" });
+    await never(() => svc.claims.decideWriteOff("SQ-DN-3296", { byPersonId: "ps-mariam", note: "Agreed" }));
+    await once(() => svc.claims.decideWriteOff("SQ-DN-3296", { byPersonId: "ps-arjun", note: "Agreed: below the dispute threshold" }));
+  },
   "activity.append": async (svc, once, never) => {
     await once(() => svc.activity.append({ actor: rania, action: "note.added", recordRef: { kind: "promotion", id: "PRM-2026-0142" }, summary: "Called Faisal", note: null }));
     await never(() => svc.activity.append({ actor: rania, action: "note.added", recordRef: { kind: "promotion", id: "PRM-2026-9999" }, summary: "Nowhere", note: null }));
@@ -424,7 +465,7 @@ export function activityContract(f: ServicesFactory): void {
   describe(`activity log, write by write (BR14), ${f.name} services`, () => {
     it("covers every write", () => {
       expect(Object.keys(CASES).sort()).toEqual(writeNames());
-      expect(writeNames()).toHaveLength(77);
+      expect(writeNames()).toHaveLength(84);
     });
     for (const [name, run] of Object.entries(CASES)) {
       it(`${name}: one entry on success, none on refusal`, async () => {

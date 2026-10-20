@@ -8,7 +8,7 @@
 // config.setPolicy re-saves a configuration policy key with its own value; their activity rows are the real rows a run
 // adds. Everything else lives on records created by the run (configuration: a [TEST] legal entity, saved, edited,
 // retired and brought back, and a [TEST] notice in the outbox).
-import { authorityForPromotion, levelOfStage, stageAssignees, verifyApproval } from "@/domain/engines";
+import { actorsOfRecord, authorityForPromotion, deductionClaimers, levelOfStage, stageAssignees, verifyApproval } from "@/domain/engines";
 import type { ActivityStageCode, Actor, Promotion, TradeActivity, World } from "@/domain/types";
 import { addDays } from "@/lib/time";
 import { FLOWS, type FlowKey } from "./flows";
@@ -564,6 +564,116 @@ export const CONTRACT_STEPS: Step[] = [
     const p = (await c.svc.tradeActivities.get(c.v.a4 as string)) as TradeActivity;
     if (p.tradeActivity.stageCode !== "ACT.REVIEW") return `skipped: ${p.id} is at ${p.tradeActivity.stageCode}`;
     return `now at ${(await c.svc.tradeActivities.closeReview(p.id, { byPersonId: p.ownerId, note: "[TEST] review closed by the contract run" })).tradeActivity.stageCode}`;
+  } },
+  // ── Phase 4 (rebase T4.2): A5 is approved, revised (a [TEST] change request: dates only, M1, back to the first level of
+  // record and re-approved), taken into execution, cancelled by an actor of record who does not hold the step (M2),
+  // applied by the holder into the cancellation branch and approved at level 3: Cancelled, rejected there with the
+  // reason. A second [TEST] deduction nothing matches goes to the sales unit claim, a claimer claims part of it as a
+  // retroactive activity (created straight at finance review), the rest is written off and Commercial Finance approves.
+  { write: "tradeActivities.raiseChange", needs: [], async run(c) {
+    const owner = person(c.w, "trade");
+    const a5 = await c.svc.tradeActivities.create(activityPlanFor(c, "Contract Phase 4 activity"), human(owner));
+    c.v.a5 = a5.id;
+    c.items.push({ flow: "promotion", key: a5.id });
+    await c.svc.tradeActivities.submit(a5.id, { byPersonId: owner });
+    await approveThrough(c, a5.id);
+    if ((await codeOf(c, a5.id)) === "ACT.PRINCIPAL") {
+      const p = (await c.svc.tradeActivities.get(a5.id)) as TradeActivity;
+      await c.svc.tradeActivities.principalDecide(a5.id, { byPersonId: stageAssignees(p, c.svc.debugWorld()).personIds[0] ?? "", decision: "approve" });
+    }
+    const p = (await c.svc.tradeActivities.get(a5.id)) as TradeActivity;
+    if (p.tradeActivity.stageCode !== "ACT.APPROVED") throw new Error(`${a5.id} stopped at ${p.tradeActivity.stageCode}, not Approved`);
+    const r = await c.svc.tradeActivities.raiseChange({ changeType: "revise", activityId: a5.id, byPersonId: owner, reasonToRevise: "[TEST] dates moved by the contract run", newStart: addDays(p.start, 2), newEnd: addDays(p.end, 2), draft: true });
+    c.v.chg1 = r.request.id;
+    c.items.push({ flow: "changeRequest", key: r.request.id });
+    return `${r.request.id} (draft): ${r.request.eligibilityResult}`;
+  } },
+  { write: "tradeActivities.submitChange", needs: ["chg1"], async run(c) {
+    const r = await c.svc.tradeActivities.submitChange(c.v.chg1 as string, { byPersonId: person(c.w, "trade") });
+    const at = r.activity.tradeActivity.stageCode;
+    const passed = await approveThrough(c, c.v.a5 as string);
+    const back = await codeOf(c, c.v.a5 as string);
+    if (back !== "ACT.APPROVED") throw new Error(`the revision of ${c.v.a5 as string} ended at ${back ?? "?"}, not Approved`);
+    c.v.a5back = "1";
+    return `${r.mode}: back to ${at}; re-approved ${passed.join(", ")}; now at ${back}`;
+  } },
+  { write: "tradeActivities.raiseChange (cancel, M2)", needs: ["a5back"], async run(c) {
+    const id = c.v.a5 as string;
+    const owner = person(c.w, "trade");
+    for (let guard = 0; guard < 6; guard++) {
+      const p = (await c.svc.tradeActivities.get(id)) as TradeActivity;
+      const code = p.tradeActivity.stageCode;
+      const holder = stageAssignees(p, c.svc.debugWorld()).personIds[0] ?? owner;
+      if (code === "ACT.EXEC" || code === "ACT.HOLD") break;
+      if (code === "ACT.APPROVED") await c.svc.tradeActivities.confirm(id, { byPersonId: owner });
+      else if (code === "ACT.ACCEPT") await c.svc.tradeActivities.accept(id, { byPersonId: holder });
+      else if (code === "ACT.READY") await c.svc.tradeActivities.confirmReady(id, { byPersonId: owner });
+      else throw new Error(`${id} stopped at ${code} on its way to execution`);
+    }
+    const p = (await c.svc.tradeActivities.get(id)) as TradeActivity;
+    const w = c.svc.debugWorld();
+    const holders = stageAssignees(p, w).personIds;
+    const requester = actorsOfRecord(p).find((x) => !holders.includes(x)) ?? owner;
+    const r = await c.svc.tradeActivities.raiseChange({ changeType: "cancel", activityId: id, byPersonId: requester, reason: "[TEST] cancelled by the contract run" });
+    c.items.push({ flow: "changeRequest", key: r.request.id });
+    if (r.mode === "M2") c.v.chg2 = r.request.id;
+    else c.v.a5cxl = "1";
+    return `${r.request.id}: ${r.note}`;
+  } },
+  { write: "tradeActivities.applyChange", needs: ["a5back"], async run(c) {
+    if (c.v.chg2 === undefined) return "skipped: every actor of record holds the step, so the cancel applied at once (M1)";
+    const p = (await c.svc.tradeActivities.get(c.v.a5 as string)) as TradeActivity;
+    const holder = stageAssignees(p, c.svc.debugWorld()).personIds[0] ?? "";
+    const r = await c.svc.tradeActivities.applyChange(c.v.chg2, { byPersonId: holder });
+    c.v.a5cxl = "1";
+    return `now at ${r.activity.tradeActivity.stageCode}`;
+  } },
+  { write: "tradeActivities.cancelDecide", needs: ["a5cxl"], async run(c) {
+    const done: string[] = [];
+    for (let guard = 0; guard < 3; guard++) {
+      const p = (await c.svc.tradeActivities.get(c.v.a5 as string)) as TradeActivity;
+      const code = p.tradeActivity.stageCode;
+      if (code !== "ACT.CXL_FIN" && code !== "ACT.CXL_L3") break;
+      const who = stageAssignees(p, c.svc.debugWorld()).personIds[0] ?? "";
+      await c.svc.tradeActivities.cancelDecide(p.id, { byPersonId: who, decision: "approve", note: "[TEST] approved by the contract run" });
+      done.push(code);
+    }
+    return `approved at ${done.join(", ") || "no step (no agreement issued)"}; now at ${(await codeOf(c, c.v.a5 as string)) ?? "?"}`;
+  } },
+  { write: "claims.routeToClaim", needs: ["a5"], async run(c) {
+    const a5 = (await c.svc.tradeActivities.get(c.v.a5 as string)) as TradeActivity;
+    const w = c.svc.debugWorld();
+    const partner = w.retailPartners.find((r) => r.salesUnitId !== null && r.salesUnitId !== undefined && deductionClaimers({ suspectedSalesUnitIds: [r.salesUnitId] }, a5.principalId, w, c.nowIso).personIds.length > 0);
+    if (partner === undefined) throw new Error("no customer account whose sales unit has claimers in the directory");
+    const analyst = human(person(c.w, "claims"));
+    const d = await c.svc.claims.intakeDeduction({
+      documentNumber: `[TEST]-DED4-${c.stamp}`, channel: "manual", partnerId: partner.id, principalId: a5.principalId, statementAmount: 300, format: "pdf_deduction_note", language: "en", documentName: "[TEST] deduction 4.pdf",
+      uploadedBy: analyst, intakeConfidence: null, intakeSource: "manual",
+      lines: [{ promotionLineIds: [], mechanicId: "mech-display", skuId: null, storeIds: [], description: "[TEST] unplanned display", retailerRef: `[TEST]-DED4-${c.stamp}-1`, periodStart: a5.start, periodEnd: a5.end, claimedQty: 1, claimedAmount: 300 }]
+    }, analyst);
+    c.v.ded4 = d.id;
+    c.items.push({ flow: "claim", key: d.id });
+    await c.svc.claims.matchDeduction(d.id, { by: analyst, lines: [{ lineId: `${d.id}-L1`, status: "unmatched", reason: "[TEST] no activity covers it" }] });
+    const r = await c.svc.claims.routeToClaim(d.id, { byPersonId: person(c.w, "claims") });
+    return `now at ${r.deduction?.stageCode}; claimers ${r.deduction?.claimerIds.join(", ")}`;
+  } },
+  { write: "claims.claimDeduction", needs: ["ded4"], async run(c) {
+    const a5 = (await c.svc.tradeActivities.get(c.v.a5 as string)) as TradeActivity;
+    const d = (await c.svc.claims.get(c.v.ded4 as string)) as NonNullable<Awaited<ReturnType<KissflowServices["claims"]["get"]>>>;
+    const claimer = d.deduction?.claimerIds[0] ?? "";
+    const r = await c.svc.claims.claimDeduction(d.id, { byPersonId: claimer, claim: { kind: "retroactive", amount: 200, description: "[TEST] retroactive claim by the contract run", principalId: a5.principalId, brandId: a5.brandId, activityTypeId: a5.tradeActivity.activityTypeId, cofundingPct: 50 } });
+    // The retroactive activity stays at finance review as a [TEST] item the reader leaves out (it points at the [TEST]
+    // deduction); Reject is hidden there (P7) and nothing is deleted.
+    c.v.retro = r.activity?.id ?? "";
+    return `${r.claim.deduction?.classification}; ${r.activity?.id} created at ${r.activity?.tradeActivity.stageCode}; deduction now at ${r.claim.deduction?.stageCode}`;
+  } },
+  { write: "claims.closeDeduction (Phase 4 write-off)", needs: ["ded4"], async run(c) {
+    const r = await c.svc.claims.closeDeduction(c.v.ded4 as string, { byPersonId: person(c.w, "claims"), outcome: "write_off", note: "[TEST] written off by the contract run" });
+    return `now at ${r.claim.deduction?.stageCode}; write-off ${r.claim.deduction?.writeOffAmount ?? 0}`;
+  } },
+  { write: "claims.decideWriteOff", needs: ["ded4"], async run(c) {
+    const r = await c.svc.claims.decideWriteOff(c.v.ded4 as string, { byPersonId: person(c.w, "finance"), note: "[TEST] approved by the contract run" });
+    return `now at ${r.deduction?.stageCode}`;
   } }
 ];
 
@@ -649,7 +759,7 @@ export async function runContract(transport: KfTransport, opts: { offsetMs: numb
   }
   // The app's own read must not see the run.
   const fresh = await hydrate(transport, { offsetMs: opts.offsetMs, cache: noSeriesCache });
-  const ours = new Set([c.v.p1, c.v.p2, c.v.p3, c.v.a1, c.v.a2, c.v.a3, c.v.a4, c.v.claim, c.v.ded, c.v.pack, c.v.er, c.v.dsp, c.v.sc].filter((x): x is string => x !== undefined));
+  const ours = new Set([c.v.p1, c.v.p2, c.v.p3, c.v.a1, c.v.a2, c.v.a3, c.v.a4, c.v.a5, c.v.retro, c.v.claim, c.v.ded, c.v.ded4, c.v.pack, c.v.er, c.v.dsp, c.v.sc].filter((x): x is string => x !== undefined && x !== ""));
   const leaked = [
     ...fresh.world.promotions.filter((p) => ours.has(p.id)).map((p) => p.id),
     ...fresh.world.claims.filter((x) => ours.has(x.id)).map((x) => x.id),
@@ -658,6 +768,7 @@ export async function runContract(transport: KfTransport, opts: { offsetMs: numb
     ...fresh.world.disputes.filter((x) => ours.has(x.id)).map((x) => x.id),
     ...fresh.world.settlements.filter((x) => x.postingSet !== undefined && ours.has(x.postingSet.activityId)).map((x) => x.id),
     ...fresh.world.scorecards.filter((x) => ours.has(x.id)).map((x) => x.id),
+    ...fresh.world.changeRequests.filter((x) => ours.has(x.targetActivityId)).map((x) => x.id),
     ...fresh.world.activity.filter((a) => a.summary.includes("[TEST]")).map((a) => a.id),
     ...fresh.world.legalEntities.filter((x) => x.id === c.v.le || x.name.includes("[TEST]")).map((x) => x.id),
     ...fresh.world.notificationLog.filter((x) => x.subject.includes("[TEST]")).map((x) => x.id)

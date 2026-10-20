@@ -17,7 +17,7 @@ describe("domain types", () => {
     const exhaustive: Exact<(typeof COLLECTION_KEYS)[number], keyof World> = true;
     expect(exhaustive).toBe(true);
     expect(new Set(COLLECTION_KEYS).size).toBe(COLLECTION_KEYS.length);
-    expect(COLLECTION_KEYS).toHaveLength(53);
+    expect(COLLECTION_KEYS).toHaveLength(54);
   });
   it("map every record kind to a real collection", () => {
     for (const c of Object.values(RECORD_KIND_COLLECTION)) expect(COLLECTION_KEYS).toContain(c);

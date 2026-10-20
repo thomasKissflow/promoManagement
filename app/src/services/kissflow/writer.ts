@@ -441,8 +441,11 @@ export async function persistChange(deps: WriterDeps, before: World, after: Worl
     const t = ch.target ?? { step: "", action: "stay" as const };
     const closed = st !== null && (st.status === "Completed" || st.status === "Rejected");
     let action: Action = t.action === "reject" || t.action === "withdraw" ? t.action : t.action === "stay" && st !== null ? "stay" : "stop";
-    let to = action === "stop" ? landingPhase(ch.flow, t) : from;
-    if (action === "stop" && to < 0) to = from;
+    // A reject may name the step it happens at (Phase 4: a cancel walks the cancellation branch to Cancelled, then the final
+    // actor rejects it there in the same session); the walk to it is planned like a stop.
+    const walkThenReject = action === "reject" && t.step !== "" && st !== null && !(st.status === "Completed" || st.status === "Rejected") && landingPhase(ch.flow, t) > from;
+    let to = action === "stop" || walkThenReject ? landingPhase(ch.flow, t) : from;
+    if ((action === "stop" || walkThenReject) && to < 0) to = from;
     let loop: Plan["loop"];
     if (action === "stop" && to < from) {
       // Back to an earlier step: through a GotoTask after the current step when its condition will hold (the principal
@@ -464,7 +467,7 @@ export async function persistChange(deps: WriterDeps, before: World, after: Worl
     if (action === "reject" && st?.status === "Draft")
       throw new ServiceError("invalid_state", `Kissflow cannot reject ${ch.label}: it is a draft that was never submitted, and Kissflow ends such a draft only by discarding (deleting) it, which this app never does. Nothing was sent.`);
     // The buttons the graph hides are refused by Kissflow over REST too (P7: a Hidden Reject answers 400 050312).
-    const here = st?.contexts[0]?.step ?? null;
+    const here = walkThenReject ? t.step : (st?.contexts[0]?.step ?? null);
     if (here !== null && st?.status === "InProgress") {
       if (action === "reject" && !buttonShown(ch.flow, here, "reject"))
         throw new ServiceError("invalid_state", `Kissflow hides Reject at the ${here} step of ${ch.label} (business steps end Completed or Cancelled, never Rejected); nothing was sent.`);
@@ -479,7 +482,7 @@ export async function persistChange(deps: WriterDeps, before: World, after: Worl
     }
     const plan: Plan = { from, to, action, ...(loop !== undefined ? { loop } : {}) };
     plans.set(ch, plan);
-    const path = pathPhases(plan);
+    const path = walkThenReject ? pathPhases({ ...plan, action: "stop" }) : pathPhases(plan);
     const blocked: string[] = [];
     for (const f of ch.changed) {
       if (NEVER_WRITTEN.has(fieldType(ch.flow, f) ?? "")) continue;
@@ -730,6 +733,23 @@ export async function persistChange(deps: WriterDeps, before: World, after: Worl
         return;
       }
       if (plan.action === "reject") {
+        if (plan.to > st.phase) {
+          // Walk forward to the step the reject happens at (each skipped step left to Kissflow), as a stop plan walks.
+          for (let guard = 0; st.phase < plan.to && st.status === "InProgress" && guard < ph.length + 2; guard++) {
+            const was = st.phase;
+            for (const ctx of open()) {
+              await fill(ctx, true);
+              stepName = ctx.step;
+              sentNow = [];
+              await call("POST", `/process/2/{acc}/${P}/${itemId}/${ctx.aiid}/submit`, {});
+              progress.note(`${ch.label} submitted at ${ctx.step}`);
+            }
+            st = await readProcess(ch.flow, itemId);
+            const skipped = ph.slice(was + 1, st.phase).every((p) => p.every((s) => !stepRuns(s, st?.fields ?? {})));
+            if (st.status !== "InProgress" || !(st.phase > was && st.phase <= plan.to) || !skipped)
+              throw new ServiceError("invalid_state", `Kissflow moved ${ch.label} to ${st.contexts.map((c) => c.step).join(" and ") || st.status}, not towards ${((ph[plan.to] as StepDef[])[0] as StepDef).name}; it was not rejected.${progress.tail()}`);
+          }
+        }
         for (const ctx of open()) await fill(ctx, false);
         const ctx = open()[0];
         if (ctx === undefined) return;

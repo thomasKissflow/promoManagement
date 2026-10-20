@@ -48,7 +48,8 @@ function committedTotal(w: MoneyTrailSlice): number {
 }
 
 export function moneyTrailView(w: MoneyTrailSlice): MoneyTrailView {
-  const live = w.claims.filter((c) => c.status !== "void");
+  // Deductions in the Phase 4 claim loop count once their claim and close outcome decide them (D131), not line by line.
+  const live = w.claims.filter((c) => c.status !== "void" && c.deduction?.claimRoute == null);
   const liveIds = new Set(live.map((c) => c.id));
   const liveLines = w.claimLines.filter((l) => liveIds.has(l.claimId));
   const committed = committedTotal(w);

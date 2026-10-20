@@ -100,7 +100,8 @@ async function log(r: Run, input: AgentDecisionInput): Promise<{ run: AgentRun; 
 
 // ── Money: the Straight-Through Settler and the Exception Worker's hand-off ──────────────────────────────────────
 
-const liveClaim = (w: Pick<World, "claims">, l: ClaimLine) => w.claims.some((c) => c.id === l.claimId && c.status !== "void");
+// A deduction in the Phase 4 claim loop is decided by its claim, not line by line (D131).
+const liveClaim = (w: Pick<World, "claims">, l: ClaimLine) => w.claims.some((c) => c.id === l.claimId && c.status !== "void" && c.deduction?.claimRoute == null);
 const toFils = (x: number) => Math.round(x * 100) / 100;
 const SETTLER_ACCEPT_NOTE = "Cleared for posting straight through by the Straight-Through Settler.";
 

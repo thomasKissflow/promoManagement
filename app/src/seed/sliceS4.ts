@@ -140,7 +140,9 @@ function addDeduction(w: World, row: DeductionRow): void {
   const issues = checkDeductionClaim({ deduction: { id: claim.id, partnerId: claim.partnerId, deduction: base }, claim: c, target, targetLines: w.promotionLines.filter((l) => l.promotionId === target.id), world: w });
   if (issues.length > 0) throw new Error(`slice S4: the claim on ${row.id} is refused: ${issues.join(" ")}`);
   const { next, ...outcome } = claimOutcome(base, c, { forced: false });
-  claim.deduction = { ...base, ...outcome, stageCode: next, stageEnteredAt: row.claim.at };
+  // As claimDeduction records it: the claimer's link is a proposal on the deduction for the analyst (Link_Status Proposed).
+  claim.promotionId = target.id;
+  claim.deduction = { ...base, ...outcome, stageCode: next, stageEnteredAt: row.claim.at, proposedActivityId: target.id, linkStatus: "proposed", linkedById: row.claim.claimerId };
 }
 
 /** Applies slice S4 to the assembled S3 world in place (two deductions and their lines) and returns its four change requests. */

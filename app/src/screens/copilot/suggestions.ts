@@ -27,7 +27,7 @@ export function suggestionsFor(role: RoleKey, world: CopilotSlice, ctx: ToolCont
   const mechanics = s("mechanics", "Which mechanics return most per dirham?", "top_mechanics_by_return", { limit: 5 });
   const envelopes = s("envelopes", role === "principal" ? "Where do my envelopes stand?" : "Where do the envelopes stand?", "envelope_position");
   // The claim with the most value at risk, else the latest open claim the role can see.
-  const atRisk = exceptionQueue(w)[0]?.claimId ?? [...w.claims].filter((c) => c.status === "open").sort((a, b) => b.receivedAt.localeCompare(a.receivedAt))[0]?.id;
+  const atRisk = exceptionQueue(w)[0]?.claimId ?? [...w.claims].filter((c) => c.status === "open" && c.deduction?.claimRoute == null).sort((a, b) => b.receivedAt.localeCompare(a.receivedAt))[0]?.id;
   const claim = atRisk === undefined ? [] : [s("claim", `Where does claim ${atRisk} stand?`, "claim_status", { claim: atRisk })];
   // The latest reviewed promotion (Act 5), and the first plan waiting for a decision (Act 7).
   const reviewed = reviewablePromotionIds(w, ctx.asOf).map((id) => w.promotions.find((p) => p.id === id)).filter((p) => p !== undefined).sort((a, b) => b.end.localeCompare(a.end) || a.id.localeCompare(b.id))[0];

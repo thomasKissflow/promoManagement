@@ -54,7 +54,7 @@ describe("the D62 gate: stage codes everywhere, the legacy pair in one place (D9
     const all = [...sources(SRC), ...sources(path.join(APP, "scripts"))];
     const importers = all.filter((f) => /from\s+["'](?:\.\.?\/)+(?:src\/services\/)?legacyStage["']/.test(readFileSync(f, "utf8"))).map(rel).sort();
     expect(importers).toEqual([
-      "scripts/kf-rebase.ts", "src/services/demo/store.ts", "src/services/demo/writes-activity.ts", "src/services/demo/writes-agents.ts", "src/services/demo/writes-deduction.ts",
+      "scripts/kf-rebase.ts", "src/services/demo/store.ts", "src/services/demo/writes-activity.ts", "src/services/demo/writes-agents.ts", "src/services/demo/writes-change.ts", "src/services/demo/writes-deduction.ts",
       "src/services/demo/writes-field.ts", "src/services/demo/writes-finance.ts", "src/services/kissflow/inverse.ts"
     ]);
   });

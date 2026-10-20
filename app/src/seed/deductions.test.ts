@@ -7,8 +7,9 @@ import {
 } from "@/domain/engines";
 import { integrityErrors } from "./integrity";
 import { applySliceS3, PORTAL_CLAIM_ID, S3_DEDUCTIONS, withPortalClaim } from "./sliceS3";
-import { buildSeedWorld } from "./world";
+import { buildS3World as buildSeedWorld } from "./world";
 
+// S3's own facts, on the S3 world (slice S4 adds two deductions in the Phase 4 claim loop on top, D124/D131).
 const w = buildSeedWorld();
 const OVERNIGHT = ["DN-PG-2291", "DF-CLM-0612", "DF-CLM-0613", "SQ-DN-3307", "DF-CLM-0614", "DF-CLM-0615"];
 

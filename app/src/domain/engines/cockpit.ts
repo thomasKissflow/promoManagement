@@ -97,7 +97,7 @@ export interface ClaimCycle {
 export function claimCycle(w: Pick<World, "claims" | "claimLines" | "settlements" | "disputes">): ClaimCycle {
   const live = w.settlements.filter((s) => s.status !== "reversed");
   const out: ClaimCycle = { averageDays: null, claims: [], openClaimIds: [] };
-  for (const c of w.claims.filter((x) => x.status !== "void")) {
+  for (const c of w.claims.filter((x) => x.status !== "void" && !inClaimLoop(x))) {
     const lines = w.claimLines.filter((l) => l.claimId === c.id);
     const times: string[] = [];
     let open = lines.length === 0;
@@ -114,8 +114,15 @@ export function claimCycle(w: Pick<World, "claims" | "claimLines" | "settlements
   return out;
 }
 
-/** D65: cockpit metrics count live deductions from matching on; a deduction still at intake is not in them yet. */
-export const inCockpitScope = (c: Pick<Claim, "status" | "deduction">): boolean => c.status !== "void" && c.deduction?.stageCode !== "DED.INTAKE";
+/**
+ * A deduction routed to the sales unit claim (Phase 4, Claim_Route Sales unit) is decided by its claim and its close
+ * outcome, not line by line: it stays out of the line-decision metrics (the Settler's sweep, exceptions, awaiting, the
+ * cockpit, the desk and the money trail), as a deduction at intake does (D65); it has its own queues (D131).
+ */
+export const inClaimLoop = (c: Pick<Claim, "deduction">): boolean => c.deduction?.claimRoute != null;
+
+/** D65: cockpit metrics count live deductions from matching on; a deduction still at intake is not in them yet (nor one in the claim loop, D131). */
+export const inCockpitScope = (c: Pick<Claim, "status" | "deduction">): boolean => c.status !== "void" && c.deduction?.stageCode !== "DED.INTAKE" && !inClaimLoop(c);
 
 /**
  * The claim cycle on the new spine (T3.2-09): from receipt to the last line decision of record (Decided_At: the Settler's
@@ -148,7 +155,7 @@ export const evidenceCoverageInScope = (w: MatchWorld): EvidenceCoverage => evid
 
 /** "% of spend with evidence": how much of what retail partners claimed is backed by the proof its mechanic needs. */
 export function evidenceCoverage(w: MatchWorld): EvidenceCoverage {
-  const live = new Set(w.claims.filter((c) => c.status !== "void").map((c) => c.id));
+  const live = new Set(w.claims.filter((c) => c.status !== "void" && !inClaimLoop(c)).map((c) => c.id));
   const matches = w.claimLines.filter((l) => live.has(l.claimId)).map((l) => matchClaimLine(w, l.id));
   const claimed = sum(w.claimLines.filter((l) => live.has(l.claimId)).map((l) => l.claimedAmount));
   const held = round(sum(matches.map((m) => m.gate.heldAmount)), 2);

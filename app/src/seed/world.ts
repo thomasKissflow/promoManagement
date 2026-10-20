@@ -13,6 +13,7 @@ import { promotionLines, promotions } from "./promotions";
 import { erpInvoices, sellOut } from "./sellout";
 import { claimPacks, creditNotes, disputes, paymentConfirmations, settlements } from "./settlements";
 import { applySliceS3 } from "./sliceS3";
+import { applySliceS4, S4_DEDUCTION_IDS } from "./sliceS4";
 import { withDecisionRows } from "./decisionRows";
 import { withStageEntryRows } from "./stageEntries";
 
@@ -20,7 +21,7 @@ const S2_WORLD: World = {
   principals, brands, categories, skus, retailPartners, stores, mechanics, seasonalWindows, authorityRules, policies, agentPolicies, people,
   tradeBudgets, supportEnvelopes, envelopeRequests, promotions, promotionLines, tradeTerms, storeReadiness, storeVisits, evidence, sellOut,
   erpInvoices, claims, claimLines, matchResults, disputes, settlements, creditNotes, claimPacks, paymentConfirmations, scorecards,
-  nextCycleRecommendations, agentRuns, aiOutputs, activity, aiConversations: [], aiSettings,
+  nextCycleRecommendations, agentRuns, aiOutputs, activity, aiConversations: [], aiSettings, changeRequests: [],
   // The configuration layer (rebase design v2 §3): generic defaults, Governed preset active.
   ...buildSeedConfig()
 };
@@ -34,8 +35,20 @@ const SEED_WORLD: World = (() => {
   // Close fix (regress-02, live-01): the seeded level and principal decisions get their activity rows, so a resubmit
   // keeps them on record and live reads their instants.
   withDecisionRows(w);
+  // Slice S4 (rebase Phase 4): four change requests and two deductions in the claim loop; no existing record changes.
+  w.changeRequests = applySliceS4(w);
   return w;
 })();
+
+/** The S3 world before slice S4 (kf:rebase seed-s4 --fake seeds the simulated Kissflow with it; S3's own tests read it). */
+export function buildS3World(): World {
+  const w = structuredClone(SEED_WORLD);
+  const s4 = new Set<string>(S4_DEDUCTION_IDS);
+  w.claims = w.claims.filter((c) => !s4.has(c.id));
+  w.claimLines = w.claimLines.filter((l) => !s4.has(l.claimId));
+  w.changeRequests = [];
+  return w;
+}
 
 /** Slice S2 as it stands live before Phase 3 (kf:rebase seed-s3 --fake seeds the simulated Kissflow with it). */
 export function buildS2World(): World {

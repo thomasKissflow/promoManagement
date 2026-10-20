@@ -30,7 +30,8 @@ export function summarize(w: World, nowIso: string, scope: SummaryScope = {}): W
   const claims = w.claims.filter((c) => okParty(c.principalId, c.partnerId));
   const claimIds = new Set(claims.map((c) => c.id));
   const lines = w.claimLines.filter((l) => claimIds.has(l.claimId));
-  const voidClaimIds = new Set(claims.filter((c) => c.status === "void").map((c) => c.id));
+  // Void claims, and deductions in the Phase 4 claim loop (decided by the claim, D131), wait on no line decision.
+  const voidClaimIds = new Set(claims.filter((c) => c.status === "void" || c.deduction?.claimRoute != null).map((c) => c.id));
   // Lines still waiting on someone: not fully decided, and not on a void claim.
   const awaiting = lines.filter((l) => !voidClaimIds.has(l.claimId) && undecidedAmount(l) > 0);
   const awaitingIds = new Set(awaiting.map((l) => l.id));
@@ -56,7 +57,7 @@ export function summarize(w: World, nowIso: string, scope: SummaryScope = {}): W
     counts: Object.fromEntries(COLLECTION_KEYS.map((k) => [k, w[k].length])) as Record<CollectionKey, number>,
     promotionsByStage: byStage,
     promotionsByStatus: byStatus,
-    openClaims: claims.filter((c) => c.status === "open").length,
+    openClaims: claims.filter((c) => c.status === "open" && c.deduction?.claimRoute == null).length,
     claimLinesAwaitingDecision: awaiting.length,
     exceptions: [...latestMatchByLine(w.matchResults).values()].filter((m) => m.agentDecision === "escalated" && awaitingIds.has(m.claimLineId)).length,
     openDisputes: openDisputes.length,

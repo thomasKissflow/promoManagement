@@ -77,7 +77,8 @@ export function deskView(w: DeskSlice, asOf: string, realAsOf: string): DeskView
     const run = latest?.agentDecision === "escalated" ? latest.agentRunId : null;
     return { ...x, partnerName: partner(x.partnerId), description: w.claimLines.find((l) => l.id === x.claimLineId)?.description ?? x.claimLineId, escalation: w.agentRuns.find((r) => r.id === run) ?? null };
   });
-  const live = w.claims.filter((c) => c.status !== "void");
+  // The Phase 4 claim loop has its own queue on Deductions (D131): its deductions are not the desk's line work.
+  const live = w.claims.filter((c) => c.status !== "void" && c.deduction?.claimRoute == null);
   const liveIds = new Set(live.map((c) => c.id));
   const open = live.filter((c) => c.deduction !== undefined && c.deduction.stageCode !== "DED.DONE" && c.deduction.stageCode !== "DED.WRITEOFF");
   const lines = w.claimLines.filter((l) => liveIds.has(l.claimId));

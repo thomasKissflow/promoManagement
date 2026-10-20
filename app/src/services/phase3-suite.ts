@@ -4,6 +4,7 @@
 // demo services (demo/services.test.ts) and on the Kissflow services over the simulated Kissflow
 // (kissflow/services.contract.test.ts), where every write is walked through the native steps and read back. Real seed
 // values throughout: the Act 2–4 story numbers are asserted as computed.
+import { S4_DEDUCTION_IDS } from "@/seed/sliceS4";
 import { describe, expect, it } from "vitest";
 import { APPROVAL_PHASE_STEPS, decisionsOfRecord, postedRoundFigures, type DecisionOfRecord } from "@/domain/engines";
 import type { Actor, Claim, TradeActivity } from "@/domain/types";
@@ -319,7 +320,8 @@ export function phase3Contract(f: ServicesFactory): void {
         lines: [{ lineId: "PC-PG-3101-L1", status: "matched", reason: "Display line Al Barsha", promotionLineIds: ["PRM-2026-0149-L3"] }, { lineId: "PC-PG-3101-L2", status: "unmatched", reason: "Mirdif not in the claim window" }]
       });
       expect(m.deduction).toMatchObject({ stageCode: "DED.MATCH", matchedAmount: 10_500, unmatchedAmount: 10_500, classification: "partially_matched", proposedActivityId: "PRM-2026-0149", linkStatus: "proposed" });
-      await refused(svc.claims.closeDeduction("PC-PG-3101", { byPersonId: "ps-mariam", outcome: "write_off" }), /Phase 4/);
+      // Phase 4 adds Charge-back and Write-off (D122); D91 still asks for the link first, whatever the outcome.
+      await refused(svc.claims.closeDeduction("PC-PG-3101", { byPersonId: "ps-mariam", outcome: "write_off" }), /Link the matched lines of PC-PG-3101 to .* first/);
       // D91: the matched line links to 0149 first; a closed deduction cannot link any more.
       await refused(svc.claims.closeDeduction("PC-PG-3101", { byPersonId: "ps-mariam", outcome: "dispute" }), /Link the matched lines of PC-PG-3101 to .* first/);
       await svc.claims.linkDeduction("PC-PG-3101", { by: mariam, activityId: "PRM-2026-0149" });
@@ -585,7 +587,8 @@ export function phase3Contract(f: ServicesFactory): void {
     it("no Phase 3 service writes the Phase 4 claim-loop fields (Claim_Route, Claimers, Force_Submitted)", async () => {
       const svc = f.make();
       await toPostingApproval(svc);
-      for (const c of svc.debugWorld().claims) if (c.deduction !== undefined) expect([c.deduction.claimRoute, c.deduction.claimerIds, c.deduction.forceSubmitted], c.id).toEqual([null, [], false]);
+      // S4's two deductions are seeded in the Phase 4 claim loop (D124); every Phase 3 deduction stays out of it.
+      for (const c of svc.debugWorld().claims) if (c.deduction !== undefined && !(S4_DEDUCTION_IDS as readonly string[]).includes(c.id)) expect([c.deduction.claimRoute, c.deduction.claimerIds, c.deduction.forceSubmitted], c.id).toEqual([null, [], false]);
     });
   });
 }

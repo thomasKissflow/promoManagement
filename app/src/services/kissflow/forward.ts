@@ -15,7 +15,7 @@ import type { CollectionKey, World } from "@/domain/types";
 import { shiftWorld } from "@/seed/shift";
 import { stepByCode } from "./blueprint";
 import { FLOWS, type FlowKey } from "./flows";
-import { ACTIVITY_LABELS, ACTIVITY_LIST_VALUES, DEDUCTION_LIST_VALUES, POSTING_LABELS } from "@/domain/types";
+import { ACTIVITY_LABELS, ACTIVITY_LIST_VALUES, CHANGE_LABELS, CHANGE_LIST_VALUES, DEDUCTION_LIST_VALUES, POSTING_LABELS } from "@/domain/types";
 import { DISTRIBUTOR_NAME, V } from "./vocab";
 
 type Rec = any;
@@ -399,6 +399,14 @@ const TRADE_ACTIVITY_FIELDS: Record<string, Spec> = {
   // Cancellation (Phase 4 writes the branch; Agreement_Issued is set at ACT.APPROVED)
   Activity_Cancelled: derived(yesOnly(ta((t) => t.cancellation.activityCancelled))), Cancellation_Reason: derived(text(ta((t) => (t.cancellation.activityCancelled ? t.cancellation.cancellationReason : undefined)))),
   Cancel_Final_Actor: derived(users(ta((t) => t.cancellation.cancelFinalActorId), true)), Agreement_Issued: derived(yesOnly(ta((t) => t.agreementIssued))),
+  // Phase 4: a cancel applied through a change request (Cancel_Raised_Stage set; the request itself is the link, D125:
+  // Cancel_Request stays blank) and the revise flag and scope (written at Approved; the goto takes the item back to level 1).
+  Cancel_Raised_By: users(ta((t) => (t.cancellation.cancelRaisedStage ? t.cancellation.cancelRaisedById : undefined)), true),
+  Cancel_Raised_On: date(ta((t) => (t.cancellation.cancelRaisedStage ? t.cancellation.cancelRaisedAt : undefined))),
+  Cancel_Raised_Stage: text(ta((t) => t.cancellation.cancelRaisedStage ?? undefined)),
+  Cancel_Phase: list(ta((t) => (t.cancellation.cancelRaisedStage ? t.cancellation.cancelPhase : undefined)), AL.cancelPhase),
+  Cancel_Approver: users(ta((t) => (t.cancellation.cancelRaisedStage && t.cancellation.cancelApproverIds.length > 0 ? t.cancellation.cancelApproverIds : undefined))),
+  Revise_Requested: yn(ta((t) => t.reviseRequested)), Revision_Scope: list(ta((t) => (t.reviseRequested === undefined ? undefined : t.revisionScope)), AL.revisionScope),
   // Deduction link and finance (Phase 3); past finance review the compatibility walk records Send to posting
   Claim_Source: list(ta((t) => t.deduction.claimSource), AL.claimSource),
   Finance_Decision: derived(multi(ta((t) => (t.finance.financeDecision.length > 0 ? t.finance.financeDecision : PAST_FINANCE.has(t.stageCode) ? ["send_to_posting"] : undefined)), FINANCE_DECISION)),
@@ -408,7 +416,7 @@ const TRADE_ACTIVITY_FIELDS: Record<string, Spec> = {
   Claim_Total_Gross: aed(ta((t) => t.finance.claimTotalGross)), Claim_Base: aed(ta((t) => t.finance.claimBase)), Claim_Tax: aed(ta((t) => t.finance.claimTax)),
   Deduction: ref("claim", ta((t) => t.deduction.deductionId)), Statement_Reference: text(ta((t) => t.deduction.statementReference)), Statement_Amount: aed(ta((t) => t.deduction.statementAmount)),
   Deduction_Claim_Amount: aed(ta((t) => t.deduction.deductionClaimAmount)), Deduction_Proof_Ref: text(ta((t) => t.deduction.deductionProofRef)), Deduction_Invoice_No: text(ta((t) => t.deduction.deductionInvoiceNo)),
-  Deduction_Contract_No: text(ta((t) => t.deduction.deductionContractNo)),
+  Deduction_Contract_No: text(ta((t) => t.deduction.deductionContractNo)), Unrecognised_Description: text(ta((t) => t.deduction.unrecognisedDescription)),
   Cofunding_Initial: num(ta((t) => t.cofundingInitial)), Finance_Comments: text(ta((t) => t.finance.financeComments)), Comments_For_Principal: text(ta((t) => t.finance.commentsForPrincipal)),
   Principal_Origin: list(ta((t) => t.finance.principalOrigin), C.principalOrigin), Fund_Check: list(ta((t) => t.finance.fundCheck), C.fundCheck), Fund_Available_At_Check: aed(ta((t) => t.finance.fundAvailableAtCheck)),
   Recovery_Method: list(ta((t) => t.finance.recoveryMethod), C.recoveryMethod), Principal_Tax_Calculated: yn(ta((t) => t.finance.principalTaxCalculated)), Margin_Pct: num(ta((t) => t.finance.marginPct)),
@@ -720,6 +728,18 @@ const MAP: Partial<Record<CollectionKey | "requestedEnvelopes" | "claimDocuments
       SKU: ref("sku", (x) => x.l.skuId), Quantity: num((x) => x.l.qty), Unit_Price: aed((x) => x.l.unitPrice), Data_Source: constant(list(() => 0), "Distributor ERP (simulated)"), Is_Simulated: constant(bool(() => 0), true)
     }
   },
+  changeRequests: {
+    flow: "changeRequest",
+    fields: {
+      Change_Title: text((r, c) => `${r.id} · ${CHANGE_LABELS.changeType[r.changeType as "cancel"]} ${c.get("promotions", r.targetActivityId)?.name ?? r.targetActivityId}`), Change_Reference: text("id"),
+      Change_Type: list("changeType", CHANGE_LIST_VALUES.changeType), Target_Activity: ref("promotion", "targetActivityId"), Requester_Person: text("requesterId"),
+      Requester_Name: text((r, c) => c.get("people", r.requesterId)?.name), Requested_At: dt((r) => r.submittedAt ?? r.createdAt), Apply_Mode: list("applyMode", CHANGE_LIST_VALUES.applyMode),
+      Eligibility_Result: text("eligibilityResult"), Reason_To_Revise: text("reasonToRevise"), New_Start: date("newStart"), New_End: date("newEnd"), New_Sub_Type: ref("activityType", "newSubTypeId"),
+      // JSON text (PHASE45-FLOWS.md): the activity line, quantity, rate (the per-unit discount) or amount; never a line added or removed.
+      Line_Changes: text((r) => (r.lineChanges.length > 0 ? JSON.stringify(r.lineChanges.map((l: Rec) => ({ line: l.lineId, quantity: l.plannedQty, rate: l.unitRate, amount: l.amount }))) : undefined)),
+      Cancel_Reason: text("reason")
+    }
+  },
   claims: {
     flow: "claim",
     fields: {
@@ -745,11 +765,17 @@ const MAP: Partial<Record<CollectionKey | "requestedEnvelopes" | "claimDocuments
       Intake_Channel: list(dd((d) => d.channel), DEDUCTION_LIST_VALUES.channel), Settlement_Account: text(dd((d) => d.settlementAccount)), Statement_Reference: text(dd((d) => d.statementReference)),
       Statement_Amount: aed(dd((d) => d.statementAmount)), Statement_Date: date(dd((d) => d.statementDate)), Deduction_Description: text(dd((d) => d.description)), Principal: ref("principal", dd((_d, r) => r.principalId)),
       Supporting_Document_Ref: text(dd((d) => d.supportingDocumentRef)), Pre_Rebase: yesOnly(dd((d) => d.preRebase)),
-      Matched_Amount: aed(dd((d) => (d.stageCode === "DED.INTAKE" ? undefined : d.matchedAmount))), Unmatched_Amount: aed(dd((d) => (d.stageCode === "DED.INTAKE" ? undefined : d.unmatchedAmount))),
+      Matched_Amount: aed(dd((d) => (d.stageCode === "DED.INTAKE" ? undefined : d.matchedAmount))), Unmatched_Amount: aed(dd((d) => (d.stageCode === "DED.INTAKE" ? undefined : Math.round((d.unmatchedAmount - (d.claimedAmount ?? 0)) * 100) / 100))),
       Classification: list(dd((d) => d.classification), DEDUCTION_LIST_VALUES.classification), Link_Status: list(dd((d) => d.linkStatus ?? (d.linkedActivityIds.length > 0 ? "applied" : d.proposedActivityId ? "proposed" : undefined)), LINK_STATUS), Linked_At: dt(dd((d) => d.linkedAt ?? d.pendingLink?.requestedAt)),
       Linked_By_Name: text(dd((d, _r, c) => (d.linkedById ? c.get("people", d.linkedById)?.name : undefined))),
       Match_Note: text((r) => (r.status === "void" ? `${VOID_MARK} Voided: the claim intake was undone.` : r.deduction?.matchNote)),
-      Close_Outcome: multi(dd((d) => (d.closeOutcome ? [d.closeOutcome] : undefined)), DEDUCTION_LIST_VALUES.closeOutcome), Close_Note: text(dd((d) => d.closeNote)), Closed_At: dt(dd((d) => d.closedAt))
+      Close_Outcome: multi(dd((d) => (d.closeOutcome ? [d.closeOutcome] : undefined)), DEDUCTION_LIST_VALUES.closeOutcome), Close_Note: text(dd((d) => d.closeNote)), Closed_At: dt(dd((d) => d.closedAt)),
+      // Phase 4 (D122, D131): the route to the sales unit claim (written at Matching), the claim (at the claim step) and the
+      // write-off approval. The claim's activity is the Promotion above; the claimer and their words are the deduction.claimed row.
+      Suspected_Sales_Units: text(dd((d, _r, c) => (d.suspectedSalesUnitIds.length > 0 ? d.suspectedSalesUnitIds.map((u: string) => c.get("salesUnits", u)?.code ?? u).join(", ") : undefined))),
+      Claim_Route: list(dd((d) => d.claimRoute ?? undefined)), Claimers: users(dd((d) => (d.claimRoute && d.claimerIds.length > 0 ? d.claimerIds : undefined))),
+      Claimed_Amount: aed(dd((d) => (d.claimedAmount > 0 ? d.claimedAmount : undefined))),
+      Write_off_Decision_Note: text(dd((d) => d.writeOffDecisionNote)), Write_off_Approved_On: date(dd((d) => d.writeOffApprovedAt))
     }
   },
   claimDocuments: {
@@ -1102,7 +1128,12 @@ export interface StepTarget {
 export function activityTarget(r: Rec): StepTarget {
   const code = r.tradeActivity.stageCode as string;
   if (code === "ACT.DONE") return { step: "Closed", action: "stop" };
-  if (code === "ACT.CANCELLED") return isRetiredDraft(r) ? { step: "Request", action: "stay" } : { step: "", action: "withdraw" };
+  if (code === "ACT.CANCELLED") {
+    if (isRetiredDraft(r)) return { step: "Request", action: "stay" };
+    // Phase 4: a cancel through a change request walks the cancellation branch to Cancelled, where the final actor rejects
+    // it in the same session with the reason (PHASE45-FLOWS.md); before approval an activity is withdrawn as before.
+    return r.tradeActivity.cancellation?.activityCancelled === true && r.tradeActivity.cancellation.cancelRaisedStage ? { step: "Cancelled", action: "reject" } : { step: "", action: "withdraw" };
+  }
   const arms: string[] = r.tradeActivity.finance?.openArms ?? [];
   if (arms.length > 1) return { step: stepByCode("promotion", arms[0])?.name ?? arms[0], steps: arms.map((a) => stepByCode("promotion", a)?.name ?? a), action: "stop" };
   return { step: stepByCode("promotion", code)?.name ?? code, action: "stop" };
@@ -1149,6 +1180,9 @@ export function processTarget(collection: CollectionKey, r: Rec, c: View): StepT
       return ({ draft: { step: "Request", action: "stop" }, pending: { step: "Principal Approval", action: "stop" }, approved: { step: "Closed", action: "stop" }, rejected: { step: "", action: "reject" } } as Record<string, StepTarget>)[r.status] ?? null;
     case "claims":
       return deductionTarget(r);
+    case "changeRequests":
+      // Submit completes at once (the guard step runs only for M3, which the POC never writes, D125).
+      return r.stageCode === "CHG.DONE" ? { step: "Closed", action: "stop" } : { step: "Request", action: "stay" };
     case "claimPacks":
       return ({
         draft: { step: "Prepare", action: "stop" }, submitted: { step: "Principal Confirmation", action: "stop" }, disputed: { step: "Principal Confirmation", action: "stop" }, paid: { step: "Closed", action: "stop" },
@@ -1163,5 +1197,5 @@ export function processTarget(collection: CollectionKey, r: Rec, c: View): StepT
 export const disputeStatusName = (r: Rec): string => (V.disputeStatus as Rec)[r.status];
 
 /** The process flows and the World collection that holds each item. */
-export const PROCESS_COLLECTION: Partial<Record<FlowKey, CollectionKey>> = { promotion: "promotions", envelopeRequest: "envelopeRequests", claim: "claims", claimPack: "claimPacks" };
+export const PROCESS_COLLECTION: Partial<Record<FlowKey, CollectionKey>> = { promotion: "promotions", envelopeRequest: "envelopeRequests", claim: "claims", claimPack: "claimPacks", changeRequest: "changeRequests" };
 export const isProcessFlow = (f: FlowKey): boolean => FLOWS[f].family === "process";

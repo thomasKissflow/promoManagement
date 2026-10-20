@@ -86,6 +86,9 @@ export interface DeductionFields {
   disputedAmount?: Aed;
   writeOffAmount?: Aed;
   chargeBackAmount?: Aed;
+  /** DED.WRITEOFF: Commercial Finance's approval (Write_off_Decision_Note, Write_off_Approved_On). */
+  writeOffDecisionNote?: string | null;
+  writeOffApprovedAt?: IsoDateTime | null;
 }
 
 /** What a claimer says the unmatched remainder (or part of it) is: an existing activity, or a retroactive one to create. */

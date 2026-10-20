@@ -69,7 +69,7 @@ export function promotionReads(s: WorldReader): Pick<PromotionsApi, "list" | "ge
 }
 
 /** Trade activities (rebase Phase 2): the promotions that carry trade-activity fields, and "my tasks" by the assignee fields. */
-export function tradeActivityReads(s: WorldReader): Pick<TradeActivitiesApi, "list" | "get" | "myTasks"> {
+export function tradeActivityReads(s: WorldReader): Pick<TradeActivitiesApi, "list" | "get" | "myTasks" | "changeRequests"> {
   const w = () => s.world();
   const all = () => w().promotions.filter((p): p is TradeActivity => p.tradeActivity !== undefined);
   return {
@@ -82,7 +82,8 @@ export function tradeActivityReads(s: WorldReader): Pick<TradeActivitiesApi, "li
         )
       ),
     get: (id) => copy(all().find((p) => p.id === id) ?? null),
-    myTasks: (personId) => copy(myActivityTasks(w(), personId))
+    myTasks: (personId) => copy(myActivityTasks(w(), personId)),
+    changeRequests: (f = {}) => copy(w().changeRequests.filter((r) => eq(r.targetActivityId, f.activityId)))
   };
 }
 

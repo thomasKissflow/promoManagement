@@ -13,8 +13,11 @@ import {
   type TradeTerms, type World, CONFIG_ID_FROM_KEY, CONFIG_POLICY_DEFAULTS, LOCKED_POLICY_KEYS, type ApprovalLevel, type ApprovalRule, type ConfigStatus, type DirectoryRow, type LevelMode, type PolicyKey,
   type PolicySetting, type PostingRule, type StageMapRow, ACTIVITY_LABELS, ACTIVITY_LIST_VALUES, ACTIVITY_STAGE_CODES, EMPTY_ACTIVITY_FINANCE, EMPTY_CANCELLATION, EMPTY_DEDUCTION_LINK, EMPTY_LINE_CLAIM,
   type ActivityLevelSlot, type ActivityRouting, type ActivityStageCode, type FinanceDecision, type RoutingSnapshot, type RoutingTrigger, type TradeActivityFields,
-  DEDUCTION_LIST_VALUES, DEDUCTION_STAGE_CODES, POSTING_LABELS, type ActivityAcceptance, type DeductionFields, type DeductionStageCode, type DisputeRouting, type PostingLine, type PostingSetFields
+  DEDUCTION_LIST_VALUES, DEDUCTION_STAGE_CODES, POSTING_LABELS, type ActivityAcceptance, type DeductionFields, type DeductionStageCode, type DisputeRouting, type PostingLine, type PostingSetFields,
+  CHANGE_LIST_VALUES, type ChangeRequest, type DeductionClaim, type TradeActivity
 } from "@/domain/types";
+import { cancelApproverChain, cancelPhaseOf } from "@/domain/engines/changeRequest";
+import { claimDueAt as claimDueAtOf, deductionClaimers } from "@/domain/engines/deductionClaim";
 import { legacyPairFor } from "../legacyStage";
 import { levelOfStage } from "@/domain/engines/activity";
 import { isStageMoveAction } from "@/domain/engines/activityFlow";
@@ -154,6 +157,11 @@ const inv = {
   parkStatus: invert(POSTING_LABELS.parkStatus),
   postingSource: invert(POSTING_LABELS.source),
   postingDocument: invert(POSTING_LABELS.document),
+  // Phase 4 (T4.2)
+  changeType: invert(CHANGE_LIST_VALUES.changeType),
+  applyMode: invert(CHANGE_LIST_VALUES.applyMode),
+  cancelPhase: invert(ACTIVITY_LABELS.cancelPhase),
+  revisionScope: invert(ACTIVITY_LABELS.revisionScope),
   // the configuration lists (rebase T1.1)
   ...(Object.fromEntries(Object.entries(V.config).map(([k, labels]) => [`c_${k}`, invert(labels as Record<string, string>)])) as { [K in keyof typeof V.config as `c_${K}`]: (v: unknown) => keyof (typeof V.config)[K] | null })
 };
@@ -951,7 +959,8 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean; keepRetire
           ? null
           : { outcome: decision === "Dispute" ? "disputed" : "approved", reason: text(row.Principal_Decision_Reason), byId: humanOf(decided) ?? w.principals.find((x) => x.id === principalId)?.contactId ?? "", at: decided?.at ?? principalFallbackAt(levels, routing?.routedAt ?? "") },
       stageCode: code, stageEnteredAt: moved?.at ?? null, activityStatus: inv.activityStatus(row.Activity_Status), holdReason: onHold ? text(row.Hold_Reason) : null,
-      sendBackCount: num(row.Send_Back_Count) ?? 0, revisionRound: num(row.Revision_Round) ?? 0, revisionScope: null, agreementIssued: yes(row.Agreement_Issued), proofDueAt: date(row.Proof_Due_Date),
+      sendBackCount: num(row.Send_Back_Count) ?? 0, revisionRound: num(row.Revision_Round) ?? 0, revisionScope: inv.revisionScope(row.Revision_Scope), agreementIssued: yes(row.Agreement_Issued), proofDueAt: date(row.Proof_Due_Date),
+      ...(text(row.Revise_Requested) !== null ? { reviseRequested: yes(row.Revise_Requested) } : {}),
       ...(yes(row.Proof_Overdue) ? { proofOverdue: true } : {}),
       ...(reviewClosed !== null ? { reviewClosedAt: reviewClosed.at, reviewClosedById: humanOf(reviewClosed) } : {}),
       finance: {
@@ -963,12 +972,18 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean; keepRetire
       },
       deduction: {
         ...EMPTY_DEDUCTION_LINK, claimSource: inv.claimSource(row.Claim_Source) ?? "execution", deductionId: ref(row.Deduction, "claim", true), statementReference: text(row.Statement_Reference), statementAmount: aed(row.Statement_Amount),
-        deductionClaimAmount: aed(row.Deduction_Claim_Amount), deductionProofRef: text(row.Deduction_Proof_Ref), deductionInvoiceNo: text(row.Deduction_Invoice_No), deductionContractNo: text(row.Deduction_Contract_No)
+        deductionClaimAmount: aed(row.Deduction_Claim_Amount), deductionProofRef: text(row.Deduction_Proof_Ref), deductionInvoiceNo: text(row.Deduction_Invoice_No), deductionContractNo: text(row.Deduction_Contract_No),
+        unrecognisedDescription: text(row.Unrecognised_Description)
       },
       ...(acceptance !== undefined ? { acceptance } : {}),
       cancellation: {
         ...EMPTY_CANCELLATION, cancelApproverIds: [], activityCancelled: yes(row.Activity_Cancelled), cancellationReason: text(row.Cancellation_Reason) ?? (code === "ACT.CANCELLED" ? (ended?.note ?? null) : null),
-        cancelFinalActorId: personsFor(usersOf(row.Cancel_Final_Actor), [ownerId])[0] ?? null
+        cancelFinalActorId: personsFor(usersOf(row.Cancel_Final_Actor), [ownerId])[0] ?? null,
+        // Phase 4: a cancel through a change request (the request, the raiser and the approvers are resolved once the
+        // change requests are read, below).
+        ...(text(row.Cancel_Raised_Stage) !== null
+          ? { cancelRaisedStage: text(row.Cancel_Raised_Stage) as ActivityStageCode, cancelRaisedAt: date(row.Cancel_Raised_On), cancelPhase: inv.cancelPhase(row.Cancel_Phase) }
+          : {})
       }
     };
   };
@@ -1156,13 +1171,44 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean; keepRetire
     const m2 = linkStatus === "proposed" && note !== null && note.includes("(M2");
     const received = firstAct(id, ["deduction.received", "claim.received"]);
     const linkedBy = text(row.Linked_By_Name) === null ? null : person(row.Linked_By_Name, what) || null;
+    // Phase 4 (D122, D131): the route to the sales unit claim, the claim and the close outcomes. Claimers are the directory's
+    // for the suspected units (the one-account demo stands one user in for all of them, D30); the claimer and their words
+    // are the deduction.claimed row; the claim's activity is the Promotion reference.
+    const claimRoute = text(row.Claim_Route);
+    const principalId = ref(row.Principal, "principal", true) ?? promotion(promotionRef)?.principalId ?? null;
+    const suspected = (text(row.Suspected_Sales_Units) ?? "").split(",").map((x) => x.trim()).filter((x) => x !== "").map((code) => w.salesUnits.find((u) => u.code === code)?.id ?? code);
+    const routed = lastAct(id, ["deduction.to_claim"]);
+    const claimedAmount = aed(row.Claimed_Amount) ?? 0;
+    const claimed = lastAct(id, ["deduction.claimed"]);
+    const target = promotion(promotionRef) as TradeActivity | undefined;
+    const retro = target?.tradeActivity?.activityOrigin === "retroactive" && target.tradeActivity.deduction.deductionId === id;
+    const claim: DeductionClaim | null =
+      claimedAmount > 0 && promotionRef !== null
+        ? {
+            kind: retro ? "retroactive" : "link", claimerId: humanOf(claimed) ?? linkedBy ?? "", amount: claimedAmount, activityId: promotionRef,
+            description: claimed?.note ?? (retro ? (target?.tradeActivity.deduction.unrecognisedDescription ?? "") : ""), principalId: retro ? (target?.principalId ?? null) : null,
+            brandId: retro ? (target?.brandId ?? null) : null, activityTypeId: retro ? (target?.tradeActivity.activityTypeId ?? null) : null, cofundingPct: retro ? (target?.tradeActivity.cofundingPct ?? null) : null,
+            at: claimed?.at ?? ""
+          }
+        : null;
+    const outcome = inv.closeOutcome(multi(row.Close_Outcome)[0]);
+    // Kissflow's Unmatched_Amount is what is still unmatched after the claim (the Close condition reads it, D131).
+    const left = Math.max(0, aed(row.Unmatched_Amount) ?? 0);
+    const loop = claimRoute === null
+      ? {}
+      : {
+          claim, ...(routed !== null ? { claimDueAt: claimDueAtOf(routed.at, w.policySettings) } : {}),
+          ...(outcome === "write_off" ? { writeOffAmount: left } : outcome === "charge_back" ? { chargeBackAmount: left } : {}),
+          ...(text(row.Write_off_Decision_Note) !== null ? { writeOffDecisionNote: text(row.Write_off_Decision_Note), writeOffApprovedAt: lastAct(id, ["deduction.write_off_approved"])?.at ?? date(row.Write_off_Approved_On) } : {})
+        };
     return {
       stageCode: dedStage(state, step), stageEnteredAt: activityFor(id, (a) => a.startsWith("deduction.")).at(-1)?.at ?? null, channel, channelNote: null, settlementAccount: text(row.Settlement_Account),
       statementReference: text(row.Statement_Reference) ?? id, statementAmount: aed(row.Statement_Amount) ?? aed(row.Claimed_Total) ?? 0, statementDate: date(row.Statement_Date) ?? date(row.Claim_Date) ?? "",
-      description: text(row.Deduction_Description), suspectedSalesUnitIds: [],
+      description: text(row.Deduction_Description), suspectedSalesUnitIds: suspected,
       claimDocument: { id: `CD-${id}`, channel, documentName: text(doc?.Document_Title) ?? id, receivedAt: dateTime(doc?.Received_At) ?? date(row.Claim_Date) ?? "", uploadedBy: received?.actor ?? { kind: "agent", agent: "claim_intake" } },
-      supportingDocumentRef: text(row.Supporting_Document_Ref), matchedAmount: aed(row.Matched_Amount) ?? 0, duplicateAmount: aed(row.Duplicate_Amount) ?? 0, unmatchedAmount: aed(row.Unmatched_Amount) ?? 0,
-      claimedAmount: 0, claimerIds: [], forceSubmitted: false, claimRoute: null, classification: inv.classification(row.Classification), closeOutcome: inv.closeOutcome(multi(row.Close_Outcome)[0]),
+      supportingDocumentRef: text(row.Supporting_Document_Ref), matchedAmount: aed(row.Matched_Amount) ?? 0, duplicateAmount: aed(row.Duplicate_Amount) ?? 0, unmatchedAmount: Math.round(((aed(row.Unmatched_Amount) ?? 0) + claimedAmount) * 100) / 100,
+      claimedAmount, claimerIds: claimRoute === null ? [] : personsFor(usersOf(row.Claimers), deductionClaimers({ suspectedSalesUnitIds: suspected }, principalId, w, routed?.at ?? dateTime(row._created_at) ?? "").personIds),
+      forceSubmitted: yes(row.Force_Submitted), claimRoute, classification: inv.classification(row.Classification), closeOutcome: outcome, ...loop,
       linkedActivityIds: linkStatus === "applied" && promotionRef !== null ? [promotionRef] : [], linkedAt: linkStatus === "applied" ? dateTime(row.Linked_At) : null,
       proposedActivityId: linkStatus === "proposed" ? promotionRef : null, preRebase: yes(row.Pre_Rebase),
       ...(linkStatus !== null ? { linkStatus } : {}), linkedById: linkedBy, matchNote: note,
@@ -1177,7 +1223,7 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean; keepRetire
     const deduction = deductionOf(id, row, doc, state, step);
     const voided = (text(row.Match_Note) ?? "").startsWith("[VOID]");
     w.claims.push({
-      id, partnerId: ref(row.Retail_Partner, "retailPartner") ?? "", principalId: promotion(promotionId)?.principalId ?? "", promotionId, format: inv.claimFormat(row.Claim_Format) ?? "pdf_deduction_note",
+      id, partnerId: ref(row.Retail_Partner, "retailPartner") ?? "", principalId: (deduction !== undefined ? ref(row.Principal, "principal", true) : null) ?? promotion(promotionId)?.principalId ?? "", promotionId, format: inv.claimFormat(row.Claim_Format) ?? "pdf_deduction_note",
       language: inv.language(row.Claim_Language) ?? "en", channel: inv.intakeChannel(doc?.Intake_Channel) ?? "partner_upload", sourceDocumentName: text(doc?.Document_Title) ?? id,
       receivedAt: dateTime(doc?.Received_At) ?? date(row.Claim_Date) ?? "", documentTotal: aed(row.Claimed_Total) ?? 0, intakeConfidence: num(row.Intake_Confidence) ?? num(doc?.Extraction_Confidence),
       intakeSource: inv.intakeBy(row.Intake_By) ?? inv.extractionSource(doc?.Extraction_Source) ?? "manual",
@@ -1402,6 +1448,54 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean; keepRetire
       id, promotionId, status: final ? "final" : "draft", createdAt: activityFor(id, () => true)[0]?.at ?? firstAiOn({ kind: "scorecard", id }) ?? promotion(promotionId)?.end ?? "", finalisedAt: final ? (finalised?.at ?? reviewedOn) : null,
       finalisedById: final ? (humanOf(finalised) ?? promotion(promotionId)?.ownerId ?? null) : null, verdictId: aiOutputFor("review_verdict", { kind: "scorecard", id })?.id ?? null
     } satisfies Scorecard);
+  }
+
+  // ── change requests (rebase Phase 4, D119, D125) ──────────────────────────────────────────────────────────────
+  // Submit completes the item at once, so Requested_At is when it was raised and submitted; the cancel timing is worked out
+  // from the activity's dates at that time, the revise scope from what the request changes.
+  for (const { id, row } of all("changeRequest")) {
+    const { state } = processState(row);
+    const at = dateTime(row.Requested_At) ?? dateTime(row._created_at) ?? "";
+    const changeType = inv.changeType(row.Change_Type) ?? "cancel";
+    const targetActivityId = ref(row.Target_Activity, "promotion") ?? "";
+    const target = promotion(targetActivityId);
+    const lines = (json<Array<{ line?: string; quantity?: number | null; rate?: number | null; amount?: number | null }>>(row.Line_Changes) ?? []).map((l) => ({
+      lineId: String(l.line ?? ""), plannedQty: l.quantity ?? null, unitRate: l.rate ?? null, amount: l.amount ?? null
+    }));
+    const newSubTypeId = ref(row.New_Sub_Type, "activityType", true);
+    w.changeRequests.push({
+      id, stageCode: state === "completed" ? "CHG.DONE" : "CHG.REQ", changeType, targetActivityId, requesterId: text(row.Requester_Person) ?? "", createdAt: at, submittedAt: state === "completed" ? at : null,
+      reason: text(row.Cancel_Reason), reasonToRevise: text(row.Reason_To_Revise), newStart: date(row.New_Start), newEnd: date(row.New_End), newSubTypeId, lineChanges: lines,
+      eligibilityResult: text(row.Eligibility_Result) ?? "", applyMode: inv.applyMode(row.Apply_Mode), cancelPhase: changeType === "cancel" && target !== undefined && at !== "" ? cancelPhaseOf(target, at) : null,
+      revisionScope: changeType === "revise" ? (newSubTypeId === null && lines.length === 0 ? "dates_only" : "amount") : null
+    } satisfies ChangeRequest);
+  }
+  w.changeRequests = byOrder(w.changeRequests, (r) => r.id);
+  // An applied revise's dates are the activity's: on an activity whose first level of record is not level 1 (routed before
+  // the rebase) Kissflow takes no new dates at any step the revision passes (Proposal is editable at Request, level 1 and
+  // the principal's return only), so they stay on the request (D132). The n-th submitted revise is applied once the
+  // revision round reaches n (D119).
+  for (const p of w.promotions) {
+    const ta = p.tradeActivity;
+    if (ta === undefined || ta.revisionRound === 0) continue;
+    const applied = w.changeRequests.filter((r) => r.targetActivityId === p.id && r.changeType === "revise" && r.stageCode === "CHG.DONE").slice(0, ta.revisionRound).at(-1);
+    if (applied?.newStart != null) p.start = applied.newStart;
+    if (applied?.newEnd != null) p.end = applied.newEnd;
+  }
+  // An activity cancelled through a change request: the request is the latest cancel on it raised by then (Cancel_Request
+  // stays blank, D125); the raiser, the Cancel_Approver chain and the final actor as people (D30).
+  const promotionRows = new Map(all("promotion").map((x) => [x.id, x.row]));
+  for (const p of w.promotions) {
+    const c = p.tradeActivity?.cancellation;
+    const row = promotionRows.get(p.id);
+    if (c === undefined || row === undefined || (c.cancelRaisedStage ?? null) === null) continue;
+    const day = (c.cancelRaisedAt ?? "").slice(0, 10);
+    const cr = w.changeRequests.filter((r) => r.targetActivityId === p.id && r.changeType === "cancel" && r.stageCode === "CHG.DONE" && (r.submittedAt ?? "").slice(0, 10) <= day).at(-1);
+    c.cancelRequestId = cr?.id ?? null;
+    c.cancelRaisedById = personsFor(usersOf(row.Cancel_Raised_By), cr !== undefined ? [cr.requesterId] : [])[0] ?? cr?.requesterId ?? null;
+    if (cr !== undefined) c.cancelRaisedAt = cr.submittedAt;
+    c.cancelApproverIds = personsFor(usersOf(row.Cancel_Approver), cancelApproverChain(p as TradeActivity, w, c.cancelRaisedAt ?? "").personIds);
+    if (p.tradeActivity?.agreementIssued === true && c.cancelFinalActorId !== null) c.cancelFinalActorId = personsFor(usersOf(row.Cancel_Final_Actor), c.cancelApproverIds)[0] ?? c.cancelFinalActorId;
   }
 
   for (const x of activityRefs) x.entry.recordRef = resolveRef(x.type, x.number, `activity ${x.entry.id}`);

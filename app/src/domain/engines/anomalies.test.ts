@@ -26,8 +26,9 @@ describe("anomaly rules on the seed", () => {
     expect(lineAnomalies(w, "SQ-DN-3290-L1").map((a) => [a.kind, a.amount])).toEqual([["over_cap", 6_000]]);
     expect(lineAnomalies(w, "DF-CLM-0590-L2").map((a) => [a.kind, a.amount])).toEqual([["over_cap", 3_400]]);
   });
-  it("finds nothing else across the 26 seed lines", () => {
-    const all = w.claimLines.flatMap((l) => lineAnomalies(w, l.id)).map((a) => a.claimLineId);
+  it("finds nothing else across the 26 seed lines (S4's claim-loop deductions are typed by hand and unmatched: their own rules, D131)", () => {
+    const loop = new Set(w.claims.filter((c) => c.deduction?.claimRoute != null).map((c) => c.id));
+    const all = w.claimLines.filter((l) => !loop.has(l.claimId)).flatMap((l) => lineAnomalies(w, l.id)).map((a) => a.claimLineId);
     expect(all).toEqual(["DF-CLM-0590-L2", "DN-PG-2263-L1", "SQ-DN-3290-L1", "DN-PG-2291-L5"]);
   });
 });

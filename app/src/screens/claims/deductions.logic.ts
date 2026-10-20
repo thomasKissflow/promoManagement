@@ -10,9 +10,9 @@ export const DEDUCTIONS_KEYS = ["claims", "claimLines", "retailPartners", "promo
 export type DeductionsSlice = Pick<World, (typeof DEDUCTIONS_KEYS)[number]>;
 
 /** The list's tabs: what still needs work (intake, matching, close), each stage, and everything. */
-export type DeductionFilter = "open" | "intake" | "matching" | "closed" | "all";
-export const FILTER_LABEL: Record<DeductionFilter, string> = { open: "Needs work", intake: "Intake", matching: "Matching", closed: "Closed", all: "All deductions" };
-const OF_FILTER: Record<Exclude<DeductionFilter, "open" | "all">, readonly DeductionStageCode[]> = { intake: ["DED.INTAKE"], matching: ["DED.MATCH", "DED.CLASSIFY", "DED.CLOSE", "DED.UNIT_CLAIM"], closed: ["DED.DONE", "DED.WRITEOFF"] };
+export type DeductionFilter = "open" | "claim" | "intake" | "matching" | "closed" | "all";
+export const FILTER_LABEL: Record<DeductionFilter, string> = { open: "Needs work", claim: "Sales unit claim", intake: "Intake", matching: "Matching", closed: "Closed", all: "All deductions" };
+const OF_FILTER: Record<Exclude<DeductionFilter, "open" | "all" | "claim">, readonly DeductionStageCode[]> = { intake: ["DED.INTAKE"], matching: ["DED.MATCH", "DED.CLASSIFY", "DED.CLOSE", "DED.UNIT_CLAIM"], closed: ["DED.DONE", "DED.WRITEOFF"] };
 
 export interface DeductionRow {
   claim: Claim;
@@ -32,12 +32,15 @@ export interface DeductionRow {
   intakeRun: AgentRun | null;
 }
 
-const isOpen = (c: Claim) => c.status !== "void" && c.deduction !== undefined && c.deduction.stageCode !== "DED.DONE" && c.deduction.stageCode !== "DED.WRITEOFF";
+/** Phase 4: routed to the sales unit claim and not yet completed (the claim, Close or the write-off approval, D131). */
+export const inClaimLoopOpen = (c: Claim): boolean => c.status !== "void" && c.deduction?.claimRoute != null && c.deduction.stageCode !== "DED.DONE";
+const isOpen = (c: Claim) => c.status !== "void" && c.deduction !== undefined && c.deduction.stageCode !== "DED.DONE" && c.deduction.stageCode !== "DED.WRITEOFF" && !inClaimLoopOpen(c);
 
 function matches(c: Claim, f: DeductionFilter): boolean {
   if (f === "all") return true;
   if (f === "open") return isOpen(c);
-  return c.status !== "void" && c.deduction !== undefined && OF_FILTER[f].includes(c.deduction.stageCode);
+  if (f === "claim") return inClaimLoopOpen(c);
+  return c.status !== "void" && c.deduction !== undefined && OF_FILTER[f].includes(c.deduction.stageCode) && !inClaimLoopOpen(c);
 }
 
 export function deductionRows(w: DeductionsSlice, filter: DeductionFilter): DeductionRow[] {
@@ -78,7 +81,7 @@ export interface DeductionCounts {
 }
 
 export function deductionCounts(w: DeductionsSlice): DeductionCounts {
-  const filters: DeductionFilter[] = ["open", "intake", "matching", "closed", "all"];
+  const filters: DeductionFilter[] = ["open", "claim", "intake", "matching", "closed", "all"];
   const live = w.claims.filter((c) => c.status !== "void" && c.deduction !== undefined);
   const channels = Object.keys(DEDUCTION_LABELS.channel) as DeductionChannel[];
   return {

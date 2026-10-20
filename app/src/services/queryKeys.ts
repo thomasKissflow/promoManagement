@@ -8,7 +8,7 @@ const ROOT_OF: Record<CollectionKey, QueryRoot> = {
   seasonalWindows: "masters", authorityRules: "masters", policies: "masters", people: "masters",
   agentPolicies: "agents", agentRuns: "agents",
   tradeBudgets: "envelopes", supportEnvelopes: "envelopes", envelopeRequests: "envelopes",
-  promotions: "promotions", promotionLines: "promotions",
+  promotions: "promotions", promotionLines: "promotions", changeRequests: "promotions",
   tradeTerms: "execution", storeReadiness: "execution", storeVisits: "execution", evidence: "execution",
   sellOut: "performance", erpInvoices: "performance",
   claims: "claims", claimLines: "claims", matchResults: "claims",

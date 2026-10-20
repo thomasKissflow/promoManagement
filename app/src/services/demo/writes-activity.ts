@@ -7,7 +7,7 @@
 // the legacy pair follows the code (services/legacyStage.ts enterStage, D95), the notification rules' notices go to the
 // outbox in the same write, and one activity entry is appended (BR14). A refusal changes nothing.
 import {
-  activityNotices, approvalSla, changedSinceRouting, levelOfStage, routeActivity, routingRefusal, sendBackTargets, stageAfter, stageAssignees, verifyApproval, withRouting, type NoticeContext
+  activityNotices, approvalSla, changedSinceRouting, levelOfStage, routeActivity, routingRefusal, sendBackTargets, stageAfter, stageAfterRevision, stageAssignees, verifyApproval, withRouting, type NoticeContext
 } from "@/domain/engines";
 import { settingValue } from "@/domain/engines/settings";
 import {
@@ -20,6 +20,7 @@ import { enterStage } from "../legacyStage";
 import type { WriteStore } from "./store";
 import { applyLines, buildLines, checkEnvelope, createDraftIn, utilisationPct } from "./writes-plan";
 import { reverseParkedSet, tradeActivityFinanceWrites } from "./writes-finance";
+import { changeWrites } from "./writes-change";
 
 /** Stages before approval: Withdraw is shown up to the principal's return (TRADE-ACTIVITY.md, Buttons). */
 const PRE_APPROVAL = new Set<ActivityStageCode>([
@@ -36,11 +37,11 @@ const actorName = (w: World, a: Actor): string => (a.kind === "human" ? nameOf(w
 const stageLabel = (w: World, code: ActivityStageCode): string => w.stageMap.find((r) => r.stageCode === code)?.label ?? code;
 
 /** Every trade-activity write: the Phase 2 graph (this module) and Phase 3's proof, finance, posting and acceptance (writes-finance.ts). */
-export function tradeActivityWrites(s: WriteStore): Omit<TradeActivitiesApi, "list" | "get" | "myTasks"> {
-  return { ...phase2Writes(s), ...tradeActivityFinanceWrites(s) };
+export function tradeActivityWrites(s: WriteStore): Omit<TradeActivitiesApi, "list" | "get" | "myTasks" | "changeRequests"> {
+  return { ...phase2Writes(s), ...tradeActivityFinanceWrites(s), ...changeWrites(s) };
 }
 
-function phase2Writes(s: WriteStore): Omit<TradeActivitiesApi, "list" | "get" | "myTasks" | keyof ReturnType<typeof tradeActivityFinanceWrites>> {
+function phase2Writes(s: WriteStore): Omit<TradeActivitiesApi, "list" | "get" | "myTasks" | "changeRequests" | keyof ReturnType<typeof tradeActivityFinanceWrites> | keyof ReturnType<typeof changeWrites>> {
   const find = (w: World, id: string): TradeActivity => {
     const p = must(w.promotions.find((x) => x.id === id), `Activity ${id}`);
     if (p.tradeActivity === undefined) refuse(`${p.name} has no trade-activity fields (a record from before the rebase); it is read-only on the new graph.`);
@@ -215,7 +216,10 @@ function phase2Writes(s: WriteStore): Omit<TradeActivitiesApi, "list" | "get" | 
           summary = `Approved level ${lv.level}${lv.overdue ? " (overdue)" : ""} of ${p.name}`;
           if (check.notes.length > 0) logNote = [note, ...check.notes].filter((x) => x !== null).join(" ");
         } else return refuse(`${p.name} is not awaiting an approval (it is at ${stageLabel(w, code)}).`);
-        const next = stageAfter(p, code) ?? "ACT.APPROVED";
+        // A revision (Phase 4) runs only its own steps, then returns to Approved, which sets Revise_Requested back.
+        const revising = ta.reviseRequested === true && lv !== null;
+        const next = revising ? stageAfterRevision(ta, code) : (stageAfter(p, code) ?? "ACT.APPROVED");
+        if (revising && next === "ACT.APPROVED") ta.reviseRequested = false;
         enterStage(p, next, now, graceDays(w));
         arrive(w, p, nameOf(w, input.byPersonId), lv?.level ?? null, false);
         log(w, now, human(input.byPersonId), action, { kind: "promotion", id }, `${summary}; now at ${stageLabel(w, next)}`, logNote);
@@ -292,6 +296,7 @@ function phase2Writes(s: WriteStore): Omit<TradeActivitiesApi, "list" | "get" | 
         const now = s.nowIso();
         ta.principalDecision = { outcome: input.decision === "approve" ? "approved" : "disputed", reason, byId: input.byPersonId, at: now };
         const next = input.decision === "approve" ? (stageAfter(p, "ACT.PRINCIPAL") ?? "ACT.APPROVED") : "ACT.PRINCIPAL_RET";
+        if (next === "ACT.APPROVED" && ta.reviseRequested === true) ta.reviseRequested = false;
         enterStage(p, next, now, graceDays(w));
         if (input.decision === "dispute") notify(w, "sent_back", p, { actorName: nameOf(w, input.byPersonId), reason });
         log(w, now, human(input.byPersonId), input.decision === "approve" ? "activity.principal_approved" : "activity.principal_disputed", { kind: "promotion", id },

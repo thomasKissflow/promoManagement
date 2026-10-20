@@ -4,20 +4,22 @@
 // and the link that moves an activity to finance review. Shared by the demo store and the Kissflow store. The deduction
 // hangs off the legacy claim (D74); the Kissflow writer walks the PG Deduction graph to its stage code.
 import {
-  claimTotals, classifyDeduction, cofundingInitialOnEntry, concededStoreIds, customerDisputeRouting, executionClaimedLines, lineClaimFrom, linkedClaimPatch, linkRefusal, stageAssignees, undecidedAmount
+  checkDeductionClaim, claimDueAt, claimOutcome, claimRemainder, claimTotals, classifyClaimed, classifyDeduction, closePlan, cofundingInitialOnEntry, concededStoreIds, customerDisputeRouting,
+  deductionClaimers, executionClaimedLines, lineClaimFrom, linkedClaimPatch, linkRefusal, retroactiveDraft, routeAfterMatch, stageAfter, stageAssignees, undecidedAmount
 } from "@/domain/engines";
 import { settingValue } from "@/domain/engines/settings";
 import {
-  DEDUCTION_LABELS, type ActivityStageCode, type Actor, type Claim, type ClaimLine, type DeductionStageCode, type Dispute, type DisputeReason, type Person, type TradeActivity, type World
+  DEDUCTION_LABELS, type ActivityStageCode, type Actor, type Claim, type ClaimLine, type DeductionClaim, type DeductionStageCode, type Dispute, type DisputeReason, type Person, type TradeActivity, type World
 } from "@/domain/types";
 import { formatAed } from "@/lib/format";
 import { addDays } from "@/lib/time";
 import type { ClaimsApi } from "../contracts";
+import { createDraftIn } from "./writes-plan";
 import { copyOf, human, invalid, log, must, mustIso, mustSlaDays, nextNumber, refuse, roundMoney } from "./support";
 import { enterStage } from "../legacyStage";
 import type { WriteStore } from "./store";
 
-type DeductionWrites = Pick<ClaimsApi, "intakeDeduction" | "matchDeduction" | "closeDeduction" | "linkDeduction" | "applyLink">;
+type DeductionWrites = Pick<ClaimsApi, "intakeDeduction" | "matchDeduction" | "closeDeduction" | "linkDeduction" | "applyLink" | "routeToClaim" | "claimDeduction" | "decideWriteOff">;
 
 const nameOf = (w: World, id: string): string => w.people.find((x) => x.id === id)?.name ?? id;
 const agentName = (agent: string): string => agent.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
@@ -322,22 +324,40 @@ export function deductionWrites(s: WriteStore): DeductionWrites {
         const code = c.deduction.stageCode;
         if (code !== "DED.MATCH" && code !== "DED.CLOSE") refuse(`${id} is at ${stageLabel(w, code)}: it is closed from matching or close.`);
         mustAnalyst(w, input.byPersonId, "close");
-        if (input.outcome === "charge_back" || input.outcome === "write_off") refuse(`${DEDUCTION_LABELS.closeOutcome[input.outcome]} closes a deduction in Phase 4; in Phase 3 the remainder is disputed.`);
+        const outcome = input.outcome ?? "dispute";
+        if (!(outcome in DEDUCTION_LABELS.closeOutcome)) invalid(`${String(outcome)} is not a close outcome (Dispute, Charge-back or Write-off).`);
         const first = linkableTarget(w, c);
         if (first !== null) refuse(`Link the matched lines of ${id} to ${first.name} first: a closed deduction cannot link any more (D91).`);
         recount(w, c);
         const d = c.deduction;
-        const remainder = d.unmatchedAmount > 0 || d.duplicateAmount > 0;
+        // After the sales unit claim (Phase 4) the class is the claim's (Matched / Partially claimed / Unclaimed, D122).
+        if (d.claimRoute !== null) d.classification = classifyClaimed(d);
+        const left = claimRemainder(d);
+        const remainder = left > 0 || d.duplicateAmount > 0;
         const now = s.nowIso();
         const opened: Dispute[] = [];
+        const plan = closePlan(d, outcome);
+        if (remainder && input.outcome === undefined) invalid(`${id} has ${formatAed(roundMoney(left + d.duplicateAmount))} left (unclaimed or duplicate): close it with a dispute, a charge-back or a write-off.`);
         if (remainder) {
-          if (input.outcome !== "dispute") invalid(`${id} has ${formatAed(roundMoney(d.unmatchedAmount + d.duplicateAmount))} left (unmatched or duplicate): close it with a dispute.`);
           if (input.slaDays !== undefined) mustSlaDays(input.slaDays);
           const activity = (w.promotions.find((p) => p.id === (d.linkedActivityIds[0] ?? d.proposedActivityId)) as TradeActivity | undefined) ?? null;
+          // Duplicates are always disputed; the unclaimed remainder only when the outcome is Dispute, capped at what is left
+          // (a line that is exactly the remainder first: the claim covered the others).
+          const rest = w.claimLines.filter((x) => x.claimId === id && x.match?.matchStatus === "unmatched" && undecidedAmount(x) > 0);
+          const exact = rest.find((l) => Math.abs(undecidedAmount(l) - left) < 0.005);
+          let cap = left;
+          const amounts = new Map<string, number>();
+          for (const l of exact !== undefined ? [exact] : rest) {
+            const a = roundMoney(Math.min(undecidedAmount(l), cap));
+            if (a > 0) amounts.set(l.id, a);
+            cap = roundMoney(cap - a);
+          }
           for (const l of w.claimLines.filter((x) => x.claimId === id && (x.match?.matchStatus === "duplicate" || x.match?.matchStatus === "unmatched"))) {
-            const amount = undecidedAmount(l);
+            const dup = l.match?.matchStatus === "duplicate";
+            if (!dup && outcome !== "dispute") continue;
+            const amount = dup ? undecidedAmount(l) : (amounts.get(l.id) ?? 0);
             if (!(amount > 0)) continue;
-            const reason: DisputeReason = l.match?.matchStatus === "duplicate" ? "duplicate" : "not_in_plan";
+            const reason: DisputeReason = dup ? "duplicate" : "not_in_plan";
             const dispute: Dispute = {
               id: nextNumber(w.disputes.map((x) => x.id), `DSP-${now.slice(0, 4)}-`, 3), claimId: id, claimLineId: l.id, claimPackId: null, partnerId: c.partnerId, principalId: null, amount, storeIds: l.storeIds,
               reason, status: "raised", raisedBy: human(input.byPersonId), raisedAt: now, slaDueAt: now, letterId: text(input.letterId),
@@ -352,13 +372,111 @@ export function deductionWrites(s: WriteStore): DeductionWrites {
             opened.push(dispute);
           }
           if (text(input.letterId) !== null) must(w.aiOutputs.find((o) => o.id === input.letterId), `AI output ${input.letterId}`);
-          d.closeOutcome = "dispute";
+          d.closeOutcome = left > 0 ? outcome : "dispute";
+          if (plan.chargeBackAmount > 0) d.chargeBackAmount = plan.chargeBackAmount;
+          if (plan.writeOffAmount > 0) d.writeOffAmount = plan.writeOffAmount;
         }
         Object.assign(d, { closeNote: text(input.note), closedAt: now });
-        moveDeduction(c, "DED.DONE");
-        log(w, now, human(input.byPersonId), "deduction.closed", { kind: "claim", id },
-          remainder ? `Closed ${id} with a dispute: ${opened.length === 0 ? "the remainder was already disputed" : opened.map((x) => `${x.id} ${formatAed(x.amount)} (${x.route?.ownerNote ?? "Claims Analyst"})`).join("; ")}` : `Closed ${id}: every line matched, nothing left to dispute`, text(input.note));
+        const next: DeductionStageCode = remainder ? plan.next : "DED.DONE";
+        moveDeduction(c, next);
+        const what = !remainder
+          ? `Closed ${id}: every line matched, nothing left to dispute`
+          : outcome === "dispute"
+            ? `Closed ${id} with a dispute: ${opened.length === 0 ? "the remainder was already disputed" : opened.map((x) => `${x.id} ${formatAed(x.amount)} (${x.route?.ownerNote ?? "Claims Analyst"})`).join("; ")}`
+            : outcome === "charge_back"
+              ? `Closed ${id} with a charge-back of ${formatAed(plan.chargeBackAmount)} to ${w.retailPartners.find((r) => r.id === c.partnerId)?.name ?? c.partnerId}${opened.length > 0 ? `; duplicates disputed (${opened.map((x) => x.id).join(", ")})` : ""}`
+              : `Closed ${id} with a write-off of ${formatAed(plan.writeOffAmount)}: waits for Commercial Finance's approval${opened.length > 0 ? `; duplicates disputed (${opened.map((x) => x.id).join(", ")})` : ""}`;
+        log(w, now, human(input.byPersonId), "deduction.closed", { kind: "claim", id }, what, text(input.note));
         return { claim: copyOf(c), disputes: opened.map(copyOf) };
+      }),
+
+    routeToClaim: async (id, input) =>
+      s.write(["claims", "claimLines"], (w) => {
+        const c = findDeduction(w, id);
+        if (c.deduction.stageCode !== "DED.MATCH") refuse(`${id} is at ${stageLabel(w, c.deduction.stageCode)}: a remainder goes to the sales unit claim from matching.`);
+        mustAnalyst(w, input.byPersonId, "routing to the sales unit claim");
+        const first = linkableTarget(w, c);
+        if (first !== null) refuse(`Link the matched lines of ${id} to ${first.name} first (D91).`);
+        recount(w, c);
+        const d = c.deduction;
+        const unit = w.retailPartners.find((r) => r.id === c.partnerId)?.salesUnitId ?? null;
+        const suspected = unit === null ? [] : [unit];
+        const now = s.nowIso();
+        const claimers = deductionClaimers({ suspectedSalesUnitIds: suspected }, c.principalId, w, now);
+        const route = routeAfterMatch(d, claimers.personIds);
+        if (route.next !== "DED.UNIT_CLAIM") refuse(d.unmatchedAmount > 0 ? claimers.note : `${id} has nothing unmatched to claim.`);
+        Object.assign(d, { suspectedSalesUnitIds: suspected, claimerIds: claimers.personIds, claimRoute: route.claimRoute, claimDueAt: claimDueAt(now, w.policySettings) });
+        d.classification = claimOutcome(d, null, { forced: false }).classification;
+        moveDeduction(c, "DED.UNIT_CLAIM");
+        log(w, now, human(input.byPersonId), "deduction.to_claim", { kind: "claim", id }, `Sent ${formatAed(d.unmatchedAmount)} of ${id} to the sales unit claim: ${claimers.note}`, text(input.note));
+        return copyOf(c);
+      }),
+
+    claimDeduction: async (id, input) =>
+      s.write(["claims", "claimLines", "promotions", "promotionLines", "notificationLog"], (w) => {
+        const c = findDeduction(w, id);
+        const d = c.deduction;
+        const now = s.nowIso();
+        const i = input.claim;
+        if (i.kind !== "link" && i.kind !== "retroactive") invalid("A claim links an activity or proposes a retroactive one.");
+        must(w.people.find((x) => x.id === input.byPersonId), `Person ${input.byPersonId}`);
+        const claim: DeductionClaim = {
+          kind: i.kind, claimerId: input.byPersonId, amount: roundMoney(Number(i.amount)), activityId: i.kind === "link" ? text(i.activityId) : null, description: text(i.description) ?? "",
+          principalId: i.kind === "retroactive" ? text(i.principalId) : null, brandId: i.kind === "retroactive" ? text(i.brandId) : null, activityTypeId: i.kind === "retroactive" ? text(i.activityTypeId) : null,
+          cofundingPct: i.kind === "retroactive" ? (i.cofundingPct ?? null) : null, at: now
+        };
+        const target = claim.activityId === null ? null : ((w.promotions.find((p) => p.id === claim.activityId && p.tradeActivity !== undefined) as TradeActivity | undefined) ?? null);
+        const issues = checkDeductionClaim({ deduction: c, claim, target, targetLines: target === null ? [] : w.promotionLines.filter((l) => l.promotionId === target.id), world: w });
+        if (issues.length > 0) invalid(issues.join(" "));
+        let created: TradeActivity | null = null;
+        if (claim.kind === "retroactive") {
+          // The fast lane (D123): created in the claimer's session (M1), Origin Retroactive, Claim_Source Deduction, no routing
+          // (no levels, no funds review, no principal step), so the graph takes it from the request straight to finance review.
+          const { draft, issues: why } = retroactiveDraft(c, w.claimLines, claim, w);
+          if (draft === null) invalid(why.join(" "));
+          const { line, deduction, ...rest } = draft;
+          const p = createDraftIn(w, { ...rest, seasonalWindowId: null, lines: [line] }, now);
+          const ta = p.tradeActivity;
+          ta.deduction = deduction;
+          ta.principalCheckpoint = "none";
+          ta.routing = null;
+          p.submittedAt = now;
+          p.requestedSpend = p.plannedSpend;
+          const next = stageAfter(p, "ACT.REQ");
+          if (next !== "ACT.FIN") refuse(`${p.name} would go to ${next === null ? "no step" : stageLabel(w, next)}, not finance review; nothing was created.`);
+          ta.cofundingInitial = cofundingInitialOnEntry(ta);
+          enterStage(p, "ACT.FIN", now, settingValue(w.policySettings, "proof.graceDays"));
+          ta.finance.openArms = [];
+          claim.activityId = p.id;
+          c.promotionId = p.id;
+          Object.assign(d, { linkedActivityIds: [p.id], linkedAt: now, linkStatus: "applied", linkedById: input.byPersonId, proposedActivityId: null, pendingLink: null });
+          created = p;
+        } else {
+          // A claimer's link is recorded for the analyst (Link_Status Proposed); it is not applied as a finance round here.
+          c.promotionId = claim.activityId;
+          Object.assign(d, { proposedActivityId: claim.activityId, linkStatus: "proposed", linkedById: input.byPersonId });
+        }
+        const { next, ...outcome } = claimOutcome(d, claim, { forced: false });
+        Object.assign(d, outcome);
+        moveDeduction(c, next);
+        const left = claimRemainder(d);
+        log(w, now, human(input.byPersonId), "deduction.claimed", { kind: "claim", id },
+          `${nameOf(w, input.byPersonId)} claimed ${formatAed(claim.amount)} of ${id} ${claim.kind === "link" ? `to ${target?.name ?? claim.activityId} (recorded for the analyst)` : `as a retroactive activity: created ${created?.id} ${created?.name ?? ""}, straight to ${stageLabel(w, "ACT.FIN")}`}: ${DEDUCTION_LABELS.classification[d.classification ?? "unclaimed"]}${left > 0 ? `, ${formatAed(left)} left for Close` : ""}`, claim.description);
+        return { claim: copyOf(c), activity: created === null ? null : copyOf(created) };
+      }),
+
+    decideWriteOff: async (id, input) =>
+      s.write(["claims", "claimLines"], (w) => {
+        const c = findDeduction(w, id);
+        if (c.deduction.stageCode !== "DED.WRITEOFF") refuse(`${id} is at ${stageLabel(w, c.deduction.stageCode)}: a write-off is approved at Write-off approval.`);
+        const p = must(w.people.find((x) => x.id === input.byPersonId), `Person ${input.byPersonId}`);
+        if (p.role !== "finance") refuse(`${p.name} is not in Commercial Finance: the write-off approval is theirs.`);
+        const note = text(input.note) ?? invalid("Give the approval note: it stays on the deduction.");
+        const now = s.nowIso();
+        Object.assign(c.deduction, { writeOffDecisionNote: note, writeOffApprovedAt: now });
+        moveDeduction(c, "DED.DONE");
+        log(w, now, human(input.byPersonId), "deduction.write_off_approved", { kind: "claim", id }, `${p.name} approved the write-off of ${formatAed(c.deduction.writeOffAmount ?? 0)} on ${id}`, note);
+        return copyOf(c);
       }),
 
     linkDeduction: async (id, input) =>

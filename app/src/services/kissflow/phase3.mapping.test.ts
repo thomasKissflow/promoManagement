@@ -5,7 +5,7 @@
 // replaced, are left out of the world and their children follow the deduction (D53, the D50 pattern).
 import { describe, expect, it } from "vitest";
 import type { Promotion, TradeActivity, World } from "@/domain/types";
-import { buildSeedWorld } from "@/seed/world";
+import { buildS3World, buildSeedWorld } from "@/seed/world";
 import { integrityErrors } from "@/seed/integrity";
 import { createFakeKissflow } from "./fakeTransport";
 import { hydrate, noSeriesCache } from "./hydrate";
@@ -72,7 +72,8 @@ describe("Phase 3 fields through the Kissflow mapping (T3.3-01)", () => {
   });
 
   it("never writes the Phase 4 claim-loop fields (checklist §4): no forward map carries Claim_Route, Claimers or Force_Submitted, so no Phase 3 write can", () => {
-    const keys = new Set(forwardWorld(buildSeedWorld()).flatMap((row) => Object.keys(row.fields)));
+    // On the S3 world: slice S4 seeds two deductions in the Phase 4 claim loop, which carry them (D124).
+    const keys = new Set(forwardWorld(buildS3World()).flatMap((row) => Object.keys(row.fields)));
     expect(["Claim_Route", "Claimers", "Force_Submitted"].filter((k) => keys.has(k))).toEqual([]);
   });
 

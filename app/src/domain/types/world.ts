@@ -8,6 +8,7 @@ import type { AuthorityRule, Brand, Category, Mechanic, Policy, Principal, Retai
 import type { EnvelopeRequest, SupportEnvelope, TradeBudget } from "./money";
 import type { Person } from "./people";
 import type { Promotion, PromotionLine } from "./promotion";
+import type { ChangeRequest } from "./change";
 
 /**
  * The whole data world: every collection the services expose. The seed builds one; the demo store holds one. The
@@ -52,6 +53,8 @@ export interface World extends ConfigWorld {
   activity: ActivityEntry[];
   aiConversations: AiConversation[];
   aiSettings: AiSettings[];
+  /** PG Change Request (rebase Phase 4): revise and cancel requests on trade activities. */
+  changeRequests: ChangeRequest[];
 }
 
 export type CollectionKey = keyof World;
@@ -61,7 +64,7 @@ export const COLLECTION_KEYS = [
   "agentPolicies", "people", "tradeBudgets", "supportEnvelopes", "envelopeRequests", "promotions", "promotionLines", "tradeTerms",
   "storeReadiness", "storeVisits", "evidence", "sellOut", "erpInvoices", "claims", "claimLines", "matchResults", "disputes", "settlements",
   "creditNotes", "claimPacks", "paymentConfirmations", "scorecards", "nextCycleRecommendations", "agentRuns", "aiOutputs", "activity",
-  "aiConversations", "aiSettings", ...CONFIG_COLLECTION_KEYS
+  "aiConversations", "aiSettings", "changeRequests", ...CONFIG_COLLECTION_KEYS
 ] as const satisfies readonly CollectionKey[];
 
 /** Which collection a RecordRef points into. */

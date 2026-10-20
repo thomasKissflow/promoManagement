@@ -31,7 +31,7 @@ export interface FlowDef {
 
 export const FLOW_KEYS = [
   "principal", "category", "retailPartner", "mechanic", "seasonalWindow", "policy", "aiSettings", "brand", "sku", "authorityMatrix",
-  "person", "store", "tradeBudget", "supportEnvelope", "erpInvoice", "sellOut", "envelopeRequest", "promotion", "promotionLine",
+  "person", "store", "tradeBudget", "supportEnvelope", "erpInvoice", "sellOut", "envelopeRequest", "promotion", "promotionLine", "changeRequest",
   "storeReadiness", "storeVisit", "evidence", "scorecard", "claim", "claimDocument", "settlement", "postingLine", "claimLine", "matchResult",
   "claimPack", "agentRun", "aiOutput", "claimPackLine", "dispute",
   // The configuration flows (rebase T1.1), before the activity log: a configuration write's log row points at its row.
@@ -60,13 +60,17 @@ export const TRADE_ACTIVITY_COLUMNS: readonly string[] = [
   "Proof_Overdue", "Claim_Total_Gross", "Claim_Base", "Claim_Tax", "Deduction", "Statement_Reference", "Statement_Amount", "Deduction_Claim_Amount", "Deduction_Proof_Ref", "Deduction_Invoice_No",
   "Deduction_Contract_No", "Cofunding_Initial", "Finance_Comments", "Comments_For_Principal", "Principal_Origin", "Fund_Check", "Fund_Available_At_Check", "Recovery_Method", "Principal_Tax_Calculated",
   "Margin_Pct", "Posting_Set", "ERP_Status", "Reapproval_R3_Required", "Reapproval_R4_Required", "Principal_Acceptance_Required", "Principal_Acceptance", "Dispute_Reason", "Dispute_Route_To",
-  "Requires_Extra_Approval", "Dispute_SLA_Days", "Dispute_Approver", "Dispute_Extra_Approver", "Dispute_Response", "Actual_Spend"
+  "Requires_Extra_Approval", "Dispute_SLA_Days", "Dispute_Approver", "Dispute_Extra_Approver", "Dispute_Response", "Actual_Spend",
+  // Phase 4 (T4.2): the cancel applied through a change request, the revise flag and scope, the retroactive claim's words
+  "Cancel_Raised_By", "Cancel_Raised_On", "Cancel_Raised_Stage", "Cancel_Phase", "Cancel_Approver", "Revise_Requested", "Revision_Scope", "Unrecognised_Description"
 ];
 
 /** The PG Deduction fields the forward map writes (rebase T3.1 Statement, Matching and Close sections). */
 export const DEDUCTION_COLUMNS: readonly string[] = [
   "Intake_Channel", "Settlement_Account", "Statement_Reference", "Statement_Amount", "Statement_Date", "Deduction_Description", "Principal", "Supporting_Document_Ref", "Pre_Rebase", "Matched_Amount",
-  "Unmatched_Amount", "Classification", "Link_Status", "Linked_At", "Linked_By_Name", "Match_Note", "Close_Outcome", "Close_Note", "Closed_At"
+  "Unmatched_Amount", "Classification", "Link_Status", "Linked_At", "Linked_By_Name", "Match_Note", "Close_Outcome", "Close_Note", "Closed_At",
+  // Phase 4 (T4.2): the route to the sales unit claim, the claim, the write-off approval
+  "Suspected_Sales_Units", "Claim_Route", "Claimers", "Claimed_Amount", "Write_off_Decision_Note", "Write_off_Approved_On"
 ];
 
 const DEFS: Array<Omit<FlowDef, "id"> & { id?: string }> = [
@@ -101,6 +105,14 @@ const DEFS: Array<Omit<FlowDef, "id"> & { id?: string }> = [
     ]
   },
   { key: "promotionLine", name: "PG Promotion Line", family: "form", businessKey: "Line_Title" },
+  {
+    // Rebase Phase 4 (PHASE45-FLOWS.md, D125): Request → (guard, never entered) → Completed.
+    key: "changeRequest", name: "PG Change Request", family: "process", businessKey: "Change_Reference",
+    columns: [
+      "Change_Title", "Change_Reference", "Change_Type", "Target_Activity", "Requester_Person", "Requester_Name", "Requested_At", "Apply_Mode", "Eligibility_Result", "Reason_To_Revise", "New_Start", "New_End",
+      "New_Sub_Type", "Line_Changes", "Cancel_Reason", ...PROCESS_STATE
+    ]
+  },
   { key: "storeReadiness", name: "PG Store Readiness", family: "form", businessKey: "Readiness_Title" },
   { key: "storeVisit", name: "PG Store Visit", family: "form", businessKey: "Visit_Title" },
   { key: "evidence", name: "PG Evidence", family: "form", businessKey: "Evidence_Title" },

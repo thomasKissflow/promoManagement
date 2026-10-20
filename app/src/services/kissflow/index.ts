@@ -32,10 +32,10 @@ export const WRITE_METHODS = {
   tradeActivities: [
     "create", "update", "submit", "approve", "sendBack", "escalate", "principalDecide", "confirm", "hold", "resume", "accept", "confirmReady", "withdraw", "retire",
     "submitProof", "markProofOverdue", "financeDecide", "reworkProof", "reworkMasterData", "financeReturn", "reapprove", "parkPosting", "approvePosting", "completeErp", "principalAccept",
-    "principalDispute", "disputeRespond", "closeReview"
+    "principalDispute", "disputeRespond", "closeReview", "raiseChange", "submitChange", "applyChange", "cancelDecide"
   ],
   execution: ["generateTerms", "sendTerms", "acceptTerms", "confirmReadiness", "recordReceipt", "scheduleVisit", "recordVisit", "logUpdate", "nudgeVisit", "addEvidence", "overrideVerdict"],
-  claims: ["ingestDocument", "recordMatch", "decideLine", "intakeDeduction", "matchDeduction", "closeDeduction", "linkDeduction", "applyLink"],
+  claims: ["ingestDocument", "recordMatch", "decideLine", "intakeDeduction", "matchDeduction", "closeDeduction", "linkDeduction", "applyLink", "routeToClaim", "claimDeduction", "decideWriteOff"],
   disputes: ["move", "respond", "attachLetter", "resolve"],
   settlements: ["approve", "markPosted", "reverse"],
   claimPacks: ["draft", "submit", "confirm", "dispute", "recordPayment"],
