@@ -123,7 +123,7 @@ export function ClaimLoop({ claim, role }: { claim: Claim & { deduction: Deducti
       </dl>
       {d.stageCode === "DED.CLOSE" && done === null && (
         <div className="space-y-2">
-          <div role="radiogroup" aria-label="Close outcome" className="grid gap-2 sm:grid-cols-3">
+          <div role="radiogroup" aria-label="Close outcome" className="grid gap-2">
             {(["dispute", "charge_back", "write_off"] as const).map((o) => {
               const p = closePlan(d, o);
               const amount = o === "dispute" ? p.disputedAmount : o === "charge_back" ? p.chargeBackAmount : p.writeOffAmount;

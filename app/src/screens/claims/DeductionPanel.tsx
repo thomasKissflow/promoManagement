@@ -253,7 +253,7 @@ export function DeductionPanel({ v, role }: { v: ClaimRecordView; role: RoleKey 
           </dd>
         </dl>
         <MatchBlock v={v} role={role} />
-        <LinkBlock v={v} role={role} />
+        {v.claim.deduction?.claimRoute == null && <LinkBlock v={v} role={role} />}
         {v.claim.deduction?.claimRoute != null ? (
           <ClaimLoop claim={v.claim as Claim & { deduction: DeductionFields }} role={role} />
         ) : (

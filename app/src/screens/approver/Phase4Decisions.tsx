@@ -72,7 +72,7 @@ function CancellationCard({ c, onDone }: { c: CancellationItem; onDone: (s: stri
 function ClaimCard({ w, item, onDone }: { w: Phase4Slice; item: ClaimItem; onDone: (s: string) => void }) {
   const asOf = useAsOf();
   const ids = { amount: useId(), desc: useId(), act: useId(), brand: useId(), type: useId(), cof: useId() };
-  const [f, setF] = useState<ClaimForm>({ kind: "retroactive", amount: item.left, description: w.claimLines.find((l) => l.claimId === item.claim.id && l.match?.matchStatus === "unmatched")?.description ?? "", activityId: item.linkable[0]?.id ?? null, brandId: item.brands[0]?.id ?? null, activityTypeId: item.types[0]?.id ?? null, cofundingPct: 60 });
+  const [f, setF] = useState<ClaimForm>({ kind: "retroactive", amount: item.left, description: w.claimLines.find((l) => l.claimId === item.claim.id && l.match?.matchStatus === "unmatched")?.description ?? "", activityId: item.linkable[0]?.id ?? null, brandId: w.claimLines.find((l) => l.claimId === item.claim.id && l.match?.brandId != null && item.brands.some((b) => b.id === l.match?.brandId))?.match?.brandId ?? item.brands[0]?.id ?? null, activityTypeId: item.types.find((t) => t.id === "at-in-store")?.id ?? item.types[0]?.id ?? null, cofundingPct: 60 });
   const [done, setDone] = useState<string | null>(null);
   const claimerId = item.acting?.personId ?? "";
   const preview = useMemo(() => claimPreview(w, item, f, claimerId, asOf), [w, item, f, claimerId, asOf]);

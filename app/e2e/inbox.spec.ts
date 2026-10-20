@@ -10,10 +10,10 @@ test("Deductions lists the six overnight deductions at matching, by stage and ch
   const errors = trackErrors(page);
   await page.goto("/?as=claims#/claims/inbox");
   await expect(page.getByRole("heading", { level: 2, name: "Deductions" })).toBeVisible();
-  await expect(page.getByText("12 deductions · 6 need work (AED 676,800)")).toBeVisible();
+  await expect(page.getByText("14 deductions · 6 need work (AED 676,800)")).toBeVisible();
   const channels = page.getByRole("region", { name: "Deductions by channel" });
   await expect(channels).toContainText("Statement deduction · 1 · AED 468,200");
-  await expect(channels).toContainText("Email (simulated) · 9");
+  await expect(channels).toContainText("Email (simulated) · 10");
   const grid = page.getByRole("grid", { name: "Deductions by stage and channel" });
   const dn = grid.getByRole("row", { name: "Open DN-PG-2291 from Palmgate Hypermarkets" });
   await expect(dn).toContainText("AED 468,200");

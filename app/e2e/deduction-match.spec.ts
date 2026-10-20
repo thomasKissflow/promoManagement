@@ -58,9 +58,9 @@ test("the portal claim PC-PG-3001 (AED 51,800): read by Claim Intake, matched at
   await expect(link.getByRole("region", { name: "Link recorded" })).toContainText("PC-PG-3001 → PRM-2026-0149: M1 · Link applied now because you are also the current assignee (one-account demo, D30).");
   await expect(link).toContainText("Finance review");
 
-  // Close: nothing left to dispute; the deduction is completed. No charge-back or write-off control (Phase 4).
+  // Close: nothing left to dispute; the deduction is completed (charge-back and write-off come after a sales unit claim, Phase 4).
   const close = deduction.getByRole("region", { name: "Close the remainder" });
-  await expect(close).toContainText("Charge-back and write-off close a deduction in Phase 4.");
+  await expect(close).toContainText("after the claim, Close also offers Charge-back and Write-off.");
   await expect(close.getByRole("button", { name: /Charge-back|Write-off/ })).toHaveCount(0);
   await close.getByRole("button", { name: "Close: nothing left to dispute" }).click();
   await expect(close).toContainText("Closed PC-PG-3001: nothing left to dispute.");
