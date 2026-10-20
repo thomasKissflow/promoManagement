@@ -4,7 +4,7 @@
 // D62 as amended by D95); the legacy `stage` / `status` survive only as a projection kept by services/legacyStage.ts for
 // the store projection and the Kissflow legacy-row reader (no legacy write path is left, fix-1). Plain data only.
 // Phase 3 (finance, deduction link, line claims, principal acceptance) fields are filled from seed slice S3 on; Phase 4
-// (cancellation) fields stay empty until then.
+// (cancellation, revise) fields are written by the change requests (types/change.ts).
 import type { Aed, Id, IsoDateTime } from "./common";
 import type {
   ActivityClass, ApprovalLevel, ApprovalPresetKey, CustomerGroup, DirectoryScope, FundCheck, OutletClass, PostingClass, PrincipalOrigin, RecoveryMethod, RuleProcess
@@ -210,6 +210,8 @@ export interface ActivityCancellation {
   cancelPhase: CancelPhase | null;
   cancelApproverIds: Id[];
   cancelFinalActorId: Id | null;
+  /** Cancel_Raised_Stage (Phase 4): where the activity stood when the cancel was applied; a reversal sends it back there. */
+  cancelRaisedStage?: ActivityStageCode | null;
 }
 
 // ── The trade activity ─────────────────────────────────────────────────────────────────────────────────────────
@@ -275,6 +277,8 @@ export interface TradeActivityFields {
   sendBackCount: number;
   revisionRound: number;
   revisionScope: RevisionScope | null;
+  /** Revise_Requested (Phase 4): a revise was applied at ACT.APPROVED (goto level 1); the next arrival at ACT.APPROVED sets it back. */
+  reviseRequested?: boolean;
   /** Set at ACT.APPROVED: the agreement (terms) was issued. */
   agreementIssued: boolean;
   /** End date + proof.graceDays, set on entry to execution (Phase 3). */
