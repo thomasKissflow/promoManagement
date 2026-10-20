@@ -70,7 +70,7 @@ test("Act 7 · funds review, level 1 as co-author, levels 2–3 fast-forwarded, 
 
   // The principal: Daniel approves after the internal chain, with Halden's share and the approvals on record.
   await page.goto("/?as=principal#/principal/approvals");
-  await expect(page.getByRole("region", { name: "Awaiting you" }).getByRole("link", { name: /Ramadan Hydration 2027/ })).toContainText("Your share AED 366,000 · 60%");
+  await expect(page.getByRole("region", { name: "Awaiting you", exact: true }).getByRole("link", { name: /Ramadan Hydration 2027/ })).toContainText("Your share AED 366,000 · 60%");
   const principal = page.getByRole("region", { name: "Principal approval: Ramadan Hydration 2027" });
   await expect(principal).toContainText("AED 366,000 excluding tax");
   await expect(principal.getByRole("list", { name: "Approval route" }).getByRole("listitem").filter({ hasText: "Level 1" })).toContainText("Approved by Farah Mansour");
@@ -101,7 +101,7 @@ test("jumping straight to Act 7: two activities wait at funds review, and level 
   const stats = page.getByRole("region", { name: "Decisions" });
   await expect(stats).toContainText("Past the deadline");
   await page.goto("/?as=principal#/principal/approvals");
-  await expect(page.getByRole("region", { name: "Awaiting you" })).toContainText("Nothing waits on your approval right now.");
+  await expect(page.getByRole("region", { name: "Awaiting you", exact: true })).toContainText("Nothing waits on your approval right now.");
   expect(errors).toEqual([]);
 });
 
