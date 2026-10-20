@@ -590,7 +590,9 @@ const SWEEPS: Record<AgentKey, (r: Run) => Promise<void>> = {
   next_cycle_planner: plannerSweep,
   budget_guardian: guardianSweep,
   evidence_chaser: chaserSweep,
-  deadline_shepherd: shepherdSweep
+  deadline_shepherd: shepherdSweep,
+  // The Rebate Accruer runs from Rebates and the monthly catch-up through the agreements service (D136), not as a sweep.
+  rebate_accruer: async () => undefined
 };
 
 const CHECKED_NOUN: Record<AgentKey, [string, string]> = {
@@ -601,7 +603,8 @@ const CHECKED_NOUN: Record<AgentKey, [string, string]> = {
   next_cycle_planner: ["closed review", "closed reviews"],
   budget_guardian: ["plan in progress", "plans in progress"],
   evidence_chaser: ["activity in market", "activities in market"],
-  deadline_shepherd: ["deadline", "deadlines"]
+  deadline_shepherd: ["deadline", "deadlines"],
+  rebate_accruer: ["agreement term", "agreement terms"]
 };
 
 function summarise(r: Run): string {

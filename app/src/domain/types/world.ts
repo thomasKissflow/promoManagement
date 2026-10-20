@@ -9,6 +9,7 @@ import type { EnvelopeRequest, SupportEnvelope, TradeBudget } from "./money";
 import type { Person } from "./people";
 import type { Promotion, PromotionLine } from "./promotion";
 import type { ChangeRequest } from "./change";
+import type { Agreement, AgreementElement, RebateAccrual, RebateSettlement } from "./agreement";
 
 /**
  * The whole data world: every collection the services expose. The seed builds one; the demo store holds one. The
@@ -55,6 +56,14 @@ export interface World extends ConfigWorld {
   aiSettings: AiSettings[];
   /** PG Change Request (rebase Phase 4): revise and cancel requests on trade activities. */
   changeRequests: ChangeRequest[];
+  /** PG Trade Agreement with its terms and annexure (rebase Phase 5). */
+  agreements: Agreement[];
+  /** PG Agreement Element: the catalogue. */
+  agreementElements: AgreementElement[];
+  /** PG Rebate Accrual: one per agreement × term × period. */
+  rebateAccruals: RebateAccrual[];
+  /** PG Rebate Settlement: one per agreement × period. */
+  rebateSettlements: RebateSettlement[];
 }
 
 export type CollectionKey = keyof World;
@@ -64,7 +73,7 @@ export const COLLECTION_KEYS = [
   "agentPolicies", "people", "tradeBudgets", "supportEnvelopes", "envelopeRequests", "promotions", "promotionLines", "tradeTerms",
   "storeReadiness", "storeVisits", "evidence", "sellOut", "erpInvoices", "claims", "claimLines", "matchResults", "disputes", "settlements",
   "creditNotes", "claimPacks", "paymentConfirmations", "scorecards", "nextCycleRecommendations", "agentRuns", "aiOutputs", "activity",
-  "aiConversations", "aiSettings", "changeRequests", ...CONFIG_COLLECTION_KEYS
+  "aiConversations", "aiSettings", "changeRequests", "agreements", "agreementElements", "rebateAccruals", "rebateSettlements", ...CONFIG_COLLECTION_KEYS
 ] as const satisfies readonly CollectionKey[];
 
 /** Which collection a RecordRef points into. */
@@ -105,5 +114,7 @@ export const RECORD_KIND_COLLECTION: Record<RecordKind, CollectionKey> = {
   retailPartner: "retailPartners",
   person: "people",
   disputeRoute: "disputeRoutes",
-  policySetting: "policySettings"
+  policySetting: "policySettings",
+  agreement: "agreements",
+  rebateSettlement: "rebateSettlements"
 };

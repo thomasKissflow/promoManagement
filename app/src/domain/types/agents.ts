@@ -21,9 +21,13 @@ export const AGENTS: Record<AgentKey, AgentMeta> = {
   next_cycle_planner: { key: "next_cycle_planner", name: "Next-Cycle Planner", tag: "AI + rules", escalatesTo: "trade" },
   budget_guardian: { key: "budget_guardian", name: "Budget Guardian", tag: "Rules + AI explanation", escalatesTo: "finance" },
   evidence_chaser: { key: "evidence_chaser", name: "Evidence Chaser", tag: "Rules", escalatesTo: "trade" },
-  deadline_shepherd: { key: "deadline_shepherd", name: "Deadline Shepherd", tag: "Rules", escalatesTo: "trade" }
+  deadline_shepherd: { key: "deadline_shepherd", name: "Deadline Shepherd", tag: "Rules", escalatesTo: "trade" },
+  // Rebase Phase 5: runs from Rebates (Run now) and on the first catch-up of a month; its work is the accruals and
+  // settlements it writes and its activity rows (PG Agent has no list item for it, so it logs no PG Agent Run, D136).
+  rebate_accruer: { key: "rebate_accruer", name: "Rebate Accruer", tag: "Rules", escalatesTo: "finance" }
 };
-export const AGENT_KEYS = Object.keys(AGENTS) as AgentKey[];
+/** The eight agents of the agent runtime and console (AI-CATALOGUE §2); the Rebate Accruer runs from Rebates (D136). */
+export const AGENT_KEYS: AgentKey[] = ["claim_intake", "exception_worker", "straight_through_settler", "principal_reporter", "next_cycle_planner", "budget_guardian", "evidence_chaser", "deadline_shepherd"];
 
 export interface AgentPolicy {
   id: Id;

@@ -19,6 +19,8 @@ export * from "./financeReview";
 export * from "./principalAcceptance";
 export * from "./changeRequest";
 export * from "./deductionClaim";
+export * from "./agreement";
+export * from "./rebate";
 export * from "./financeDesk";
 export * from "./activityProof";
 export * from "./configChecks";

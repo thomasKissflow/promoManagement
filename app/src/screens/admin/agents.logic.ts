@@ -44,7 +44,8 @@ export const POLICY_FIELDS: Record<AgentKey, PolicyField[]> = {
     { key: "chaseDaysBefore", label: "Chases from", unit: "days", min: 1, max: 30, help: "Days before the window closes.", source: "agent" },
     { key: "escalateDaysBefore", label: "Escalates from", unit: "days", min: 0, max: 30, help: "No proof by then goes to Trade Marketing.", source: "agent" }
   ],
-  deadline_shepherd: [{ key: "reminderHours", label: "Reminds before the deadline", unit: "hours", min: 1, max: 72, help: "Then it locks the window at the deadline.", source: "agent" }]
+  deadline_shepherd: [{ key: "reminderHours", label: "Reminds before the deadline", unit: "hours", min: 1, max: 72, help: "Then it locks the window at the deadline.", source: "agent" }],
+  rebate_accruer: []
 };
 
 export interface AgentAbout {
@@ -63,7 +64,8 @@ export const AGENT_ABOUT: Record<AgentKey, AgentAbout> = {
   next_cycle_planner: { trigger: "A review closes", ai: "Writing the rationale for the draft", money: "never", undo: "Discard the draft promotion" },
   budget_guardian: { trigger: "A draft changes an envelope", ai: "Explaining the proposal", money: "never", undo: "Release the hold" },
   evidence_chaser: { trigger: "Daily, and on the presenter's fast-forward", ai: null, money: "never", undo: "None: a nudge is a message" },
-  deadline_shepherd: { trigger: "Daily while a readiness window is open", ai: null, money: "never", undo: "Reopen the window (admin; no automatic undo yet)" }
+  deadline_shepherd: { trigger: "Daily while a readiness window is open", ai: null, money: "never", undo: "Reopen the window (admin; no automatic undo yet)" },
+  rebate_accruer: { trigger: "The first catch-up of a month, and Run now on Rebates", ai: null, money: "never", undo: "None: a settlement is reviewed by a person before anything posts" }
 };
 
 export const MONEY_TEXT: Record<AgentAbout["money"], string> = {

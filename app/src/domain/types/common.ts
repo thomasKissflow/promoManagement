@@ -20,7 +20,9 @@ export type AgentKey =
   | "next_cycle_planner"
   | "budget_guardian"
   | "evidence_chaser"
-  | "deadline_shepherd";
+  | "deadline_shepherd"
+  // rebase Phase 5: accrues agreement terms and opens rebate settlements (Rules)
+  | "rebate_accruer";
 
 /** Who did something. Agents are visible actors, not roles (D6). */
 export type Actor = { kind: "human"; personId: Id } | { kind: "agent"; agent: AgentKey };
@@ -64,7 +66,10 @@ export type RecordKind =
   // masters edited in Admin › Masters (rebase T1.4)
   | "principal"
   | "retailPartner"
-  | "person";
+  | "person"
+  // rebase Phase 5
+  | "agreement"
+  | "rebateSettlement";
 
 export interface RecordRef {
   kind: RecordKind;

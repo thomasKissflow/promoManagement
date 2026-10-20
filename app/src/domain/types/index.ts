@@ -13,6 +13,7 @@ export * from "./activity";
 export * from "./deduction";
 export * from "./posting";
 export * from "./change";
+export * from "./agreement";
 
 /**
  * Every entity in the domain IR (runs/promotion-governance/app-spec.json#domain.entities) → where it lives here.
