@@ -18,7 +18,9 @@ export const V = {
   },
   agent: {
     claim_intake: "Claim Intake", exception_worker: "Exception Queue Worker", straight_through_settler: "Straight-Through Settler", principal_reporter: "Principal Reporter", next_cycle_planner: "Next-Cycle Planner",
-    budget_guardian: "Budget Guardian", evidence_chaser: "Evidence Chaser", deadline_shepherd: "Deadline Shepherd"
+    budget_guardian: "Budget Guardian", evidence_chaser: "Evidence Chaser", deadline_shepherd: "Deadline Shepherd",
+    // Not an item of the PG Agent list: the forward map leaves Agent blank for it and Actor_Name carries the name (D136).
+    rebate_accruer: "Rebate Accruer"
   } satisfies Record<AgentKey, string>,
   envelopeStatus: { requested: "Requested", approved: "Approved", closed: "Closed" },
   requestType: { new: "New Envelope", top_up: "Top-up" },
@@ -65,7 +67,9 @@ export const RECORD_TYPE = {
   notificationRule: "Notification Rule", notification: null, stageMapRow: "Stage Map", taxClass: "Tax Class", glAccount: "GL Account", postingRule: "Posting Rule", principalMargin: "Principal Margin",
   disputeRoute: "Dispute Route", policySetting: "Policy",
   // Masters edited in Admin › Masters (T1.4)
-  principal: "Principal", retailPartner: "Customer Account", person: "Person"
+  principal: "Principal", retailPartner: "Customer Account", person: "Person",
+  // Rebase Phase 5: PG Record Type has no agreement or rebate item; the reader finds the record by its id.
+  agreement: null, rebateSettlement: null
 } as const satisfies Record<RecordKind, string | null>;
 
 /** The distributor is not a Kissflow record: the UI constant app/roles.ts DISTRIBUTOR (D13). */

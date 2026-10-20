@@ -3,7 +3,7 @@
 // mutate the world by accident.
 import { myActivityTasks, stageAssignees } from "@/domain/engines/activityFlow";
 import type { ConfigCollectionKey, ConfigRow, ConfigWorld, RecordRef, TradeActivity, World } from "@/domain/types";
-import type { ActivityApi, AgentsApi, ConfigApi, ClaimPacksApi, ClaimsApi, DisputesApi, EnvelopesApi, ExecutionApi, LearningApi, MastersApi, PerformanceApi, PromotionsApi, SettlementsApi, TradeActivitiesApi } from "./contracts";
+import type { AgreementsApi, ActivityApi, AgentsApi, ConfigApi, ClaimPacksApi, ClaimsApi, DisputesApi, EnvelopesApi, ExecutionApi, LearningApi, MastersApi, PerformanceApi, PromotionsApi, SettlementsApi, TradeActivitiesApi } from "./contracts";
 import { ServiceError } from "./contracts";
 
 /** The one thing the reads need: the live world (never mutated here). */
@@ -189,5 +189,17 @@ export function configReads(s: WorldReader): Pick<ConfigApi, "list" | "get"> {
     list: <K extends ConfigCollectionKey>(collection: K, f: { activeOnly?: boolean } = {}) =>
       copy((s.world()[collection] as Array<ConfigRow<K>>).filter((r) => f.activeOnly !== true || configRowActive(collection, r)) as ConfigWorld[K]),
     get: <K extends ConfigCollectionKey>(collection: K, id: string) => copy((s.world()[collection] as Array<ConfigRow<K>>).find((r) => r.id === id) ?? null)
+  };
+}
+
+/** Agreements and rebates (rebase Phase 5). */
+export function agreementReads(s: WorldReader): Pick<AgreementsApi, "list" | "get" | "elements" | "accruals" | "settlements"> {
+  const w = () => s.world();
+  return {
+    list: () => copy(w().agreements),
+    get: (id) => copy(w().agreements.find((a) => a.id === id) ?? null),
+    elements: () => copy(w().agreementElements),
+    accruals: (f = {}) => copy(w().rebateAccruals.filter((r) => eq(r.agreementId, f.agreementId) && eq(r.settlementId ?? undefined, f.settlementId))),
+    settlements: (f = {}) => copy(w().rebateSettlements.filter((r) => eq(r.agreementId, f.agreementId)))
   };
 }

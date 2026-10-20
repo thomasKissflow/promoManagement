@@ -31,7 +31,8 @@ describe("the Kissflow flows", () => {
     const pairs = (xs: Array<[string, string]>) => xs.map(([id, name]) => `${id} ${name}`).sort();
     // PG Posting Line (rebase T3.1) is filled by the services and kf:rebase seed-s3, not by the backend seeding plan.
     // PG Change Request (rebase Phase 4) is filled by the services and kf:rebase seed-s4, not the backend seeding plan.
-    const NOT_IN_PLAN = new Set(["PG_Posting_Line_A00", "PG_Change_Request_A00"]);
+    // The six Phase 5 flows are filled by the services and kf:rebase seed-s5, not the backend seeding plan.
+    const NOT_IN_PLAN = new Set(["PG_Posting_Line_A00", "PG_Change_Request_A00", "PG_Agreement_Element_A00", "PG_Trade_Agreement_A00", "PG_Agreement_Term_A00", "PG_Agreement_Annexure_A00", "PG_Rebate_Settlement_A00", "PG_Rebate_Accrual_A00"]);
     expect(pairs(FLOW_LIST.filter((f) => !NOT_IN_PLAN.has(f.id)).map((f) => [f.id, f.name]))).toEqual(pairs(planCounts.flows.map((f) => [f.flowId, f.flow])));
     expect(planCounts.totals.rows).toBe(planCounts.flows.reduce((n, f) => n + f.rows, 0));
     expect(FLOW_LIST.filter((f) => f.family === "process").every((f) => (f.columns ?? []).includes("_current_step"))).toBe(true);
@@ -101,7 +102,7 @@ describe("the Kissflow services", () => {
 
   it("cover every method of the contract: each is a read or a listed write", () => {
     const demo = createDemoServices({ clock: { now: () => Date.parse(DEMO_DESIGN_NOW), worldOffsetMs: 0 }, storage: memoryStore() }) as unknown as Record<string, unknown>;
-    const reads = new Set(["principals", "brands", "categories", "skus", "retailPartners", "stores", "mechanics", "seasonalWindows", "authorityRules", "policy", "people", "person", "list", "get", "budgets", "requests", "lines", "terms", "readiness", "visits", "evidence", "sellOut", "erpInvoices", "matchResults", "creditNotes", "payments", "scorecards", "recommendations", "aiOutputs", "runs", "policies", "myTasks", "changeRequests"]);
+    const reads = new Set(["principals", "brands", "categories", "skus", "retailPartners", "stores", "mechanics", "seasonalWindows", "authorityRules", "policy", "people", "person", "list", "get", "budgets", "requests", "lines", "terms", "readiness", "visits", "evidence", "sellOut", "erpInvoices", "matchResults", "creditNotes", "payments", "scorecards", "recommendations", "aiOutputs", "runs", "policies", "myTasks", "changeRequests", "elements", "accruals", "settlements"]);
     const unlisted: string[] = [];
     for (const api of Object.keys(WRITE_METHODS)) {
       const listed = new Set<string>(WRITE_METHODS[api as keyof typeof WRITE_METHODS]);

@@ -15,7 +15,7 @@ import type { CollectionKey, World } from "@/domain/types";
 import { shiftWorld } from "@/seed/shift";
 import { stepByCode } from "./blueprint";
 import { FLOWS, type FlowKey } from "./flows";
-import { ACTIVITY_LABELS, ACTIVITY_LIST_VALUES, CHANGE_LABELS, CHANGE_LIST_VALUES, DEDUCTION_LIST_VALUES, POSTING_LABELS } from "@/domain/types";
+import { ACTIVITY_LABELS, ACTIVITY_LIST_VALUES, AGREEMENT_LIST_VALUES, CHANGE_LABELS, CHANGE_LIST_VALUES, DEDUCTION_LIST_VALUES, POSTING_LABELS } from "@/domain/types";
 import { DISTRIBUTOR_NAME, V } from "./vocab";
 
 type Rec = any;
@@ -235,7 +235,8 @@ const recFlow: Record<string, FlowKey> = {
   legalEntity: "legalEntity", salesUnit: "salesUnit", activityType: "activityType", approvalRule: "authorityMatrix", directoryRow: "approverDirectory", delegation: "delegation",
   notificationRule: "notificationRule", notification: "notificationLog", stageMapRow: "stageMap", taxClass: "taxClass", glAccount: "glAccount", postingRule: "postingRule",
   principalMargin: "principalMargin", disputeRoute: "disputeRoute", policySetting: "policy",
-  principal: "principal", retailPartner: "retailPartner", person: "person"
+  principal: "principal", retailPartner: "retailPartner", person: "person",
+  agreement: "agreement", rebateSettlement: "rebateSettlement"
 };
 const recType: Record<string, string | undefined> = {
   promotion: "Promotion", promotionLine: "Promotion Line", envelope: "Support Envelope", envelopeRequest: "Envelope Request", tradeTerms: "Promotion", storeReadiness: "Store Readiness", storeVisit: "Store Visit",
@@ -458,7 +459,14 @@ interface CollectionMap {
   filter?: (r: Rec, c: View) => boolean;
 }
 
-const MAP: Partial<Record<CollectionKey | "requestedEnvelopes" | "claimDocuments" | "claimPackLines" | "postingLines", CollectionMap>> = {
+// ── Phase 5: agreements and rebates (PHASE45-FLOWS.md, D128, D129) ──────────────────────────────────────────────
+const AGL = AGREEMENT_LIST_VALUES;
+/** An agreement past a level's step holds that level's stamp (a send-back or a resubmit clears it). */
+const AGR_PAST_L1 = new Set(["AGR.L2", "AGR.PRINCIPAL", "AGR.PRINCIPAL_RET", "AGR.ACTIVE", "AGR.EXPIRED", "AGR.CLOSED"]);
+const AGR_PAST_L2 = new Set(["AGR.PRINCIPAL", "AGR.PRINCIPAL_RET", "AGR.ACTIVE", "AGR.EXPIRED", "AGR.CLOSED"]);
+const lv = (r: Rec, level: number) => r.levels?.find((l: Rec) => l.level === level);
+
+const MAP: Partial<Record<CollectionKey | "requestedEnvelopes" | "claimDocuments" | "claimPackLines" | "postingLines" | "agreementTerms" | "agreementAnnexures" | "rebatePostingSets" | "rebatePostingLines", CollectionMap>> = {
   principals: {
     flow: "principal",
     fields: {
@@ -738,6 +746,102 @@ const MAP: Partial<Record<CollectionKey | "requestedEnvelopes" | "claimDocuments
       // JSON text (PHASE45-FLOWS.md): the activity line, quantity, rate (the per-unit discount) or amount; never a line added or removed.
       Line_Changes: text((r) => (r.lineChanges.length > 0 ? JSON.stringify(r.lineChanges.map((l: Rec) => ({ line: l.lineId, quantity: l.plannedQty, rate: l.unitRate, amount: l.amount }))) : undefined)),
       Cancel_Reason: text("reason")
+    }
+  },
+  agreementElements: {
+    flow: "agreementElement",
+    fields: {
+      Element_Name: text("name"), Element_Code: text("code"), Family: list("family", AGL.family), Is_Sales_Based: yn((r) => r.isSalesBased), Slab_Allowed: yn((r) => r.slabAllowed),
+      Default_Frequency: list("defaultFrequency", AGL.frequency), Config_Status: list("status", C.configStatus)
+    }
+  },
+  agreements: {
+    flow: "agreement",
+    fields: {
+      Agreement_Title: text("title"), Agreement_Reference: text("id"), Agreement_Kind: list("kind", AGL.kind), Legal_Entity: ref("legalEntity", "legalEntityId"), Principal: ref("principal", "principalId"),
+      Account_Level: list("accountLevel", AGL.accountLevel), Customer_Account: ref("retailPartner", "customerAccountId"), Settlement_Account: text("settlementAccount"),
+      Sales_Units: text((r, c) => (r.salesUnitIds.length > 0 ? r.salesUnitIds.map((u: string) => c.get("salesUnits", u)?.code ?? u).join(", ") : undefined)), Routing_Sales_Unit: ref("salesUnit", "routingSalesUnitId"),
+      Brand: ref("brand", "brandId"), Category: ref("category", "categoryId"), Start_Date: date("start"), End_Date: date("end"), Rebate_Base: list("rebateBase", AGL.rebateBase), VAT_Basis: list("vatBasis", AGL.vatBasis),
+      Combo_Key: text("comboKey"), Supersedes: text("supersedes"),
+      // Routing at submit (Draft or Returned by principal): the level approvers and whether the principal step runs.
+      Level_1_Approver: users((r) => (r.submittedAt ? lv(r, 1)?.approverIds : undefined)), Level_2_Approver: users((r) => (r.submittedAt ? lv(r, 2)?.approverIds : undefined)),
+      Principal_Approval_Required: yn((r) => (r.submittedAt ? r.principalApprovalRequired : undefined)),
+      // A level's stamp is written at its own step; clearing it after a send-back or a resubmit waits for that step (the reader
+      // reads a stamp only on an agreement past the level).
+      Level_1_Approved_By: derived(users((r) => (AGR_PAST_L1.has(r.stageCode) ? lv(r, 1)?.approvedById : undefined), true)), Level_1_Approved_On: derived(date((r) => (AGR_PAST_L1.has(r.stageCode) ? lv(r, 1)?.approvedAt : undefined))),
+      Level_2_Approved_By: derived(users((r) => (AGR_PAST_L2.has(r.stageCode) ? lv(r, 2)?.approvedById : undefined), true)), Level_2_Approved_On: derived(date((r) => (AGR_PAST_L2.has(r.stageCode) ? lv(r, 2)?.approvedAt : undefined))),
+      Send_Back_Count: num((r) => (r.sendBackCount > 0 ? r.sendBackCount : undefined)),
+      Principal_Decision: list((r) => r.principalDecision?.outcome, PRINCIPAL_DECISION), Principal_Decision_Reason: text((r) => r.principalDecision?.reason),
+      Terminated: yesOnly((r) => r.terminated), Terminate_Date: date("terminateDate"), Superseded: yesOnly((r) => r.superseded), Superseded_By: text("supersededBy"),
+      Agreement_Document_Ref: text("documentRef"), Remarks: text("remarks")
+    }
+  },
+  // PG Agreement Term and Annexure rows, from the agreement (one record → its rows).
+  agreementTerms: {
+    flow: "agreementTerm",
+    rows: (a) => a.terms.map((t: Rec) => ({ a, t })),
+    key: (x) => x.t.id,
+    fields: {
+      Term_Title: text((x) => `${x.t.id} · ${x.t.title}`), Agreement: ref("agreement", (x) => x.a.id), Term_Order: num((x) => x.t.order), Element: ref("agreementElement", (x) => x.t.elementId),
+      Element_Family: list((x) => x.t.elementFamily, AGL.family), Is_Sales_Based: yn((x) => x.t.isSalesBased), Calc_Type: list((x) => x.t.calcType, AGL.calcType), Slab_From: num((x) => x.t.slabFrom),
+      Slab_To: num((x) => x.t.slabTo), Rate_Pct: num((x) => x.t.ratePct), Fixed_Annual_Amount: aed((x) => x.t.fixedAnnualAmount), Funded_By: list((x) => x.t.fundedBy, AGL.fundedBy),
+      Shared_Principal_Pct: num((x) => x.t.sharedPrincipalPct), Frequency: list((x) => x.t.frequency, AGL.frequency), Next_Accrual_Date: date((x) => x.t.nextAccrualDate),
+      Customer_Scope_Note: text((x) => x.t.customerScopeNote), Remarks: text((x) => x.t.remarks)
+    }
+  },
+  agreementAnnexures: {
+    flow: "agreementAnnexure",
+    rows: (a) => a.annexure.map((x: Rec) => ({ a, x })),
+    key: (r) => r.x.id,
+    fields: {
+      Annexure_Title: text((r) => `${r.x.id} · ${r.x.title}`), Agreement: ref("agreement", (r) => r.a.id), Term: ref("agreementTerm", (r) => r.x.termId), Element: ref("agreementElement", (r) => r.x.elementId),
+      Guidelines: text((r) => r.x.guidelines), Fixture_Dimension: text((r) => r.x.fixtureDimension), Number_Of_Displays: num((r) => r.x.numberOfDisplays), Number_Of_Flyers: num((r) => r.x.numberOfFlyers),
+      Duration: text((r) => r.x.duration), Region_Branch: text((r) => r.x.regionBranch), Supplementary_Remarks: text((r) => r.x.supplementaryRemarks)
+    }
+  },
+  rebateAccruals: {
+    flow: "rebateAccrual",
+    fields: {
+      Accrual_Title: text((r, c) => `${r.id} · ${c.get("agreements", r.agreementId)?.terms.find((t: Rec) => t.id === r.termId)?.title ?? r.termId} ${r.periodKey}`), Accrual_Key: text("accrualKey"),
+      Agreement: ref("agreement", "agreementId"), Term: ref("agreementTerm", "termId"), Period_Key: text("periodKey"), Period_Start: date("periodStart"), Period_End: date("periodEnd"), Basis: list("basis", AGL.basis),
+      Sales_Amount: aed("salesAmount"), Rate_Pct: num("ratePct"), Amount_Gross: aed("amountGross"), Amount_Base: aed("amountBase"), Amount_Tax: aed("amountTax"), Funded_By: list("fundedBy", AGL.fundedBy),
+      Cofunding_Pct: num("cofundingPct"), Accrual_Status: list("status", AGL.accrualStatus), Settlement: ref("rebateSettlement", "settlementId"), Accrued_At: dt("accruedAt")
+    }
+  },
+  rebateSettlements: {
+    flow: "rebateSettlement",
+    fields: {
+      Settlement_Title: text((r, c) => `${r.id} · ${c.get("agreements", r.agreementId)?.title ?? r.agreementId} ${r.periodKey}`), Settlement_Reference: text("id"), Agreement: ref("agreement", "agreementId"),
+      Principal: ref("principal", "principalId"), Customer_Account: ref("retailPartner", "customerAccountId"), Legal_Entity: ref("legalEntity", "legalEntityId"), Period_Key: text("periodKey"),
+      Period_Start: date("periodStart"), Period_End: date("periodEnd"), Settlement_Key: text("settlementKey"), Accrual_Count: num((r) => r.accrualIds.length), Total_Gross: aed("totalGross"),
+      Total_Base: aed("totalBase"), Total_Tax: aed("totalTax"), Principal_Share: aed("principalShare"), Distributor_Share: aed("distributorShare"), Finance_Comments: text("financeComments"),
+      Reviewed_By_Person: text("reviewedById"), Reviewed_At: dt("reviewedAt"), Posting_Set: ref("settlement", (r) => r.postingSets.at(-1)?.id), ERP_Doc_Numbers: text("erpDocNumbers"), Posted_At: dt("postedAt"),
+      Remarks: text("remarks")
+    }
+  },
+  // The settlement's posting sets: PG Posting Set rows with Source Rebate settlement and no activity, and their lines (D129).
+  rebatePostingSets: {
+    flow: "settlement",
+    rows: (r) => r.postingSets.map((p: Rec) => ({ r, p })),
+    key: (x) => x.p.id,
+    fields: {
+      Settlement_Title: text((x) => `${x.p.id} · ${x.r.id}`), Settlement_Amount: aed((x) => x.p.totalGross), Settlement_Route: constant(list(() => 0), "Posting approval"),
+      Source: list((x) => x.p.source, POSTING_LABELS.source), Round: num((x) => x.p.round), Attempt: num((x) => x.p.attempt), Legal_Entity: ref("legalEntity", (x) => x.p.legalEntityId), Currency: text((x) => x.p.currency),
+      Total_Gross: aed((x) => x.p.totalGross), Total_Base: aed((x) => x.p.totalBase), Total_Tax: aed((x) => x.p.totalTax), Recovery_Method: list((x) => x.p.recoveryMethod, C.recoveryMethod),
+      Fund_Check: list((x) => x.p.fundCheck, C.fundCheck), Park_Status: list((x) => x.p.parkStatus, POSTING_LABELS.parkStatus), Parked_At: dt((x) => x.p.parkedAt), ERP_Doc_Numbers: text((x) => x.p.erpDocNumbers),
+      Idempotency_Key: text((x) => x.p.idempotencyKey), Posted_At: dt((x) => x.p.postedAt), Reversal_Reason: text((x) => x.p.reversalReason), Reversed_At: dt((x) => x.p.reversedAt),
+      Posted_By_Person: text((x) => x.p.postedById), ERP_Posting_Reference: text((x) => (x.p.parkStatus === "posted" ? x.p.erpDocNumbers : undefined))
+    }
+  },
+  rebatePostingLines: {
+    flow: "postingLine",
+    rows: (r) => r.postingSets.flatMap((p: Rec) => p.lines.map((l: Rec, i: number) => ({ p, l, i }))),
+    key: (x) => x.l.id,
+    fields: {
+      Posting_Line_Title: text((x) => `${x.l.id} · ${(POSTING_LABELS.document as Rec)[x.l.document]}`), Posting_Set: ref("settlement", (x) => x.p.id), Line_Order: num((x) => x.i + 1),
+      Document: list((x) => x.l.document, POSTING_LABELS.document), Doc_Type: text((x) => x.l.docType), Posting_Key: text((x) => x.l.postingKey), Tax_Code: text((x) => x.l.taxCode),
+      Tax_Calculated: list((x) => (x.l.taxCalculated ? "Yes" : "No")), Account: text((x) => x.l.account), Amount_Base: aed((x) => x.l.amountBase), Tax_Amount: aed((x) => x.l.taxAmount), Amount_Gross: aed((x) => x.l.amountGross),
+      ERP_Doc_No: text((x) => x.l.erpDocNo), Posting_Status: list((x) => x.l.status, POSTING_LABELS.parkStatus)
     }
   },
   claims: {
@@ -1061,7 +1165,7 @@ const MAP: Partial<Record<CollectionKey | "requestedEnvelopes" | "claimDocuments
     flow: "activityLog",
     fields: {
       Log_Title: text((r) => `${r.id} · ${r.summary}`), Occurred_At: dt("at"), Actor_Type: list((r) => r.actor.kind, V.actorType), Actor_Name: text((r, c) => actorName(r.actor, c)),
-      Actor_Role: text((r, c) => (r.actor.kind === "human" ? (V.persona as Rec)[c.get("people", r.actor.personId)?.role] : "Agent")), Agent: list((r) => (r.actor.kind === "agent" ? r.actor.agent : undefined), V.agent),
+      Actor_Role: text((r, c) => (r.actor.kind === "human" ? (V.persona as Rec)[c.get("people", r.actor.personId)?.role] : "Agent")), Agent: list((r) => (r.actor.kind === "agent" && r.actor.agent !== "rebate_accruer" ? r.actor.agent : undefined), V.agent),
       Action: text("action"), ...recordFields((r) => r.recordRef), Detail: text("summary"), Reason: text("note")
     }
   }
@@ -1075,7 +1179,10 @@ export const MERGED_INTO: Partial<Record<CollectionKey, (r: Rec, c: View) => Arr
   nextCycleRecommendations: (n) => [...(n.createdPromotionId ? [{ collection: "promotions" as const, id: n.createdPromotionId }] : []), { collection: "promotions", id: n.sourcePromotionId }, ...(n.rationaleId ? [{ collection: "aiOutputs" as const, id: n.rationaleId }] : [])]
 };
 /** Rows derived from a collection besides its own (the claim document of a claim, the lines of a pack, a Requested envelope). */
-const ALSO: Partial<Record<CollectionKey, Array<keyof typeof MAP>>> = { claims: ["claimDocuments"], claimPacks: ["claimPackLines"], envelopeRequests: ["requestedEnvelopes"], settlements: ["postingLines"] };
+const ALSO: Partial<Record<CollectionKey, Array<keyof typeof MAP>>> = {
+  claims: ["claimDocuments"], claimPacks: ["claimPackLines"], envelopeRequests: ["requestedEnvelopes"], settlements: ["postingLines"], agreements: ["agreementTerms", "agreementAnnexures"],
+  rebateSettlements: ["rebatePostingSets", "rebatePostingLines"]
+};
 
 function rowsFor(mapKey: keyof typeof MAP, collection: CollectionKey, r: Rec, c: View): FwdRow[] {
   const m = MAP[mapKey];
@@ -1180,6 +1287,11 @@ export function processTarget(collection: CollectionKey, r: Rec, c: View): StepT
       return ({ draft: { step: "Request", action: "stop" }, pending: { step: "Principal Approval", action: "stop" }, approved: { step: "Closed", action: "stop" }, rejected: { step: "", action: "reject" } } as Record<string, StepTarget>)[r.status] ?? null;
     case "claims":
       return deductionTarget(r);
+    case "agreements":
+      // Each stage code names its native step (PHASE45-FLOWS.md); Closed is the completed item.
+      return r.stageCode === "AGR.CLOSED" ? { step: "Closed", action: "stop" } : { step: stepByCode("agreement", r.stageCode)?.name ?? r.stageCode, action: "stop" };
+    case "rebateSettlements":
+      return r.stageCode === "REB.DONE" ? { step: "Closed", action: "stop" } : { step: stepByCode("rebateSettlement", r.stageCode)?.name ?? r.stageCode, action: "stop" };
     case "changeRequests":
       // Submit completes at once (the guard step runs only for M3, which the POC never writes, D125).
       return r.stageCode === "CHG.DONE" ? { step: "Closed", action: "stop" } : { step: "Request", action: "stay" };
@@ -1197,5 +1309,5 @@ export function processTarget(collection: CollectionKey, r: Rec, c: View): StepT
 export const disputeStatusName = (r: Rec): string => (V.disputeStatus as Rec)[r.status];
 
 /** The process flows and the World collection that holds each item. */
-export const PROCESS_COLLECTION: Partial<Record<FlowKey, CollectionKey>> = { promotion: "promotions", envelopeRequest: "envelopeRequests", claim: "claims", claimPack: "claimPacks", changeRequest: "changeRequests" };
+export const PROCESS_COLLECTION: Partial<Record<FlowKey, CollectionKey>> = { promotion: "promotions", envelopeRequest: "envelopeRequests", claim: "claims", claimPack: "claimPacks", changeRequest: "changeRequests", agreement: "agreements", rebateSettlement: "rebateSettlements" };
 export const isProcessFlow = (f: FlowKey): boolean => FLOWS[f].family === "process";

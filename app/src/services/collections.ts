@@ -28,6 +28,10 @@ export const READ_COLLECTION: Reader = {
   promotions: (s) => s.promotions.list(),
   // The contract reads lines per promotion; reads may run in parallel (the sequential rule is for writes).
   changeRequests: (s) => s.tradeActivities.changeRequests(),
+  agreements: (s) => s.agreements.list(),
+  agreementElements: (s) => s.agreements.elements(),
+  rebateAccruals: (s) => s.agreements.accruals(),
+  rebateSettlements: (s) => s.agreements.settlements(),
   promotionLines: async (s) => (await Promise.all((await s.promotions.list()).map((p) => s.promotions.lines(p.id)))).flat(),
   tradeTerms: (s) => s.execution.terms(),
   storeReadiness: (s) => s.execution.readiness(),

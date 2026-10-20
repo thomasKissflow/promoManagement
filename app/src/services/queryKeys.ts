@@ -1,7 +1,7 @@
 // Query keys are [root, ...params]. After a write, only the roots fed by the changed collections are refetched.
 import type { CollectionKey } from "@/domain/types";
 
-export type QueryRoot = "masters" | "envelopes" | "promotions" | "execution" | "performance" | "claims" | "disputes" | "settlements" | "claimPacks" | "learning" | "agents" | "activity" | "config" | "summary";
+export type QueryRoot = "masters" | "envelopes" | "promotions" | "execution" | "performance" | "claims" | "disputes" | "settlements" | "claimPacks" | "learning" | "agents" | "activity" | "config" | "agreements" | "summary";
 
 const ROOT_OF: Record<CollectionKey, QueryRoot> = {
   principals: "masters", brands: "masters", categories: "masters", skus: "masters", retailPartners: "masters", stores: "masters", mechanics: "masters",
@@ -17,6 +17,7 @@ const ROOT_OF: Record<CollectionKey, QueryRoot> = {
   claimPacks: "claimPacks", paymentConfirmations: "claimPacks",
   scorecards: "learning", nextCycleRecommendations: "learning", aiOutputs: "learning", aiConversations: "learning", aiSettings: "learning",
   activity: "activity",
+  agreements: "agreements", agreementElements: "agreements", rebateAccruals: "agreements", rebateSettlements: "agreements",
   legalEntities: "config", salesUnits: "config", activityTypes: "config", approvalRules: "config", approverDirectory: "config", delegations: "config", notificationRules: "config",
   notificationLog: "config", stageMap: "config", taxClasses: "config", glAccounts: "config", postingRules: "config", principalMargins: "config", disputeRoutes: "config", policySettings: "config"
 };

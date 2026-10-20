@@ -34,6 +34,8 @@ export const FLOW_KEYS = [
   "person", "store", "tradeBudget", "supportEnvelope", "erpInvoice", "sellOut", "envelopeRequest", "promotion", "promotionLine", "changeRequest",
   "storeReadiness", "storeVisit", "evidence", "scorecard", "claim", "claimDocument", "settlement", "postingLine", "claimLine", "matchResult",
   "claimPack", "agentRun", "aiOutput", "claimPackLine", "dispute",
+  // Rebase Phase 5 (PHASE45-FLOWS.md): the catalogue, the agreement and its rows, then the settlement before its accruals.
+  "agreementElement", "agreement", "agreementTerm", "agreementAnnexure", "rebateSettlement", "rebateAccrual",
   // The configuration flows (rebase T1.1), before the activity log: a configuration write's log row points at its row.
   "legalEntity", "salesUnit", "activityType", "approverDirectory", "delegation", "notificationRule", "notificationLog", "stageMap", "taxClass", "glAccount", "postingRule",
   "principalMargin", "disputeRoute",
@@ -143,6 +145,28 @@ const DEFS: Array<Omit<FlowDef, "id"> & { id?: string }> = [
   { key: "aiOutput", name: "PG AI Output", id: "PG_AI_Output_A00", family: "form", businessKey: "Output_Title" },
   { key: "claimPackLine", name: "PG Claim Pack Line", family: "form", businessKey: "Pack_Line_Title" },
   { key: "dispute", name: "PG Dispute", family: "case", businessKey: "Dispute_Title" },
+  // Rebase Phase 5 (PHASE45-FLOWS.md, D128, D129). Element_Code, Agreement_Reference and Settlement_Reference carry the
+  // business id as is; term, annexure and accrual titles lead with it ("AGR-HAL-PAL-001-T01 · …").
+  { key: "agreementElement", name: "PG Agreement Element", family: "form", businessKey: "Element_Code" },
+  {
+    key: "agreement", name: "PG Trade Agreement", family: "process", businessKey: "Agreement_Reference",
+    columns: [
+      "Agreement_Title", "Agreement_Reference", "Agreement_Kind", "Legal_Entity", "Principal", "Account_Level", "Customer_Account", "Settlement_Account", "Sales_Units", "Routing_Sales_Unit", "Brand", "Category",
+      "Start_Date", "End_Date", "Rebate_Base", "VAT_Basis", "Combo_Key", "Supersedes", "Level_1_Approver", "Level_2_Approver", "Principal_Approval_Required", "Level_1_Approved_By", "Level_1_Approved_On",
+      "Level_2_Approved_By", "Level_2_Approved_On", "Send_Back_Count", "Principal_Decision", "Principal_Decision_Reason", "Terminated", "Terminate_Date", "Superseded", "Superseded_By", "Agreement_Document_Ref",
+      "Remarks", ...PROCESS_STATE
+    ]
+  },
+  { key: "agreementTerm", name: "PG Agreement Term", family: "form", businessKey: "Term_Title" },
+  { key: "agreementAnnexure", name: "PG Agreement Annexure", family: "form", businessKey: "Annexure_Title" },
+  {
+    key: "rebateSettlement", name: "PG Rebate Settlement", family: "process", businessKey: "Settlement_Reference",
+    columns: [
+      "Settlement_Title", "Settlement_Reference", "Agreement", "Principal", "Customer_Account", "Legal_Entity", "Period_Key", "Period_Start", "Period_End", "Settlement_Key", "Accrual_Count", "Total_Gross",
+      "Total_Base", "Total_Tax", "Principal_Share", "Distributor_Share", "Finance_Comments", "Reviewed_By_Person", "Reviewed_At", "Posting_Set", "ERP_Doc_Numbers", "Posted_At", "Remarks", ...PROCESS_STATE
+    ]
+  },
+  { key: "rebateAccrual", name: "PG Rebate Accrual", family: "form", businessKey: "Accrual_Title" },
   // Configuration (runs/promotion-governance/CONFIG-FLOWS.md). Rows whose business key is a code carry it as is and the
   // World id derives from it (inverse.ts CONFIG_ID); the others lead their title with the World id ("le-main · …").
   { key: "legalEntity", name: "PG Legal Entity", family: "form", businessKey: "Entity_Name" , restrictedOk: true },

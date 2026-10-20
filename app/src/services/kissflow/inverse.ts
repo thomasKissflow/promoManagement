@@ -14,8 +14,10 @@ import {
   type PolicySetting, type PostingRule, type StageMapRow, ACTIVITY_LABELS, ACTIVITY_LIST_VALUES, ACTIVITY_STAGE_CODES, EMPTY_ACTIVITY_FINANCE, EMPTY_CANCELLATION, EMPTY_DEDUCTION_LINK, EMPTY_LINE_CLAIM,
   type ActivityLevelSlot, type ActivityRouting, type ActivityStageCode, type FinanceDecision, type RoutingSnapshot, type RoutingTrigger, type TradeActivityFields,
   DEDUCTION_LIST_VALUES, DEDUCTION_STAGE_CODES, POSTING_LABELS, type ActivityAcceptance, type DeductionFields, type DeductionStageCode, type DisputeRouting, type PostingLine, type PostingSetFields,
-  CHANGE_LIST_VALUES, type ChangeRequest, type DeductionClaim, type TradeActivity
+  CHANGE_LIST_VALUES, type ChangeRequest, type DeductionClaim, type TradeActivity,
+  AGREEMENT_LIST_VALUES, type Agreement, type AgreementAnnexure, type AgreementStageCode, type AgreementTerm, type RebateAccrual, type RebatePostingSet, type RebateSettlement, type RebateStageCode
 } from "@/domain/types";
+import { routeAgreement } from "@/domain/engines/agreement";
 import { cancelApproverChain, cancelPhaseOf } from "@/domain/engines/changeRequest";
 import { claimDueAt as claimDueAtOf, deductionClaimers } from "@/domain/engines/deductionClaim";
 import { legacyPairFor } from "../legacyStage";
@@ -162,6 +164,10 @@ const inv = {
   applyMode: invert(CHANGE_LIST_VALUES.applyMode),
   cancelPhase: invert(ACTIVITY_LABELS.cancelPhase),
   revisionScope: invert(ACTIVITY_LABELS.revisionScope),
+  // Phase 5 (T5.2)
+  agrKind: invert(AGREEMENT_LIST_VALUES.kind), agrAccountLevel: invert(AGREEMENT_LIST_VALUES.accountLevel), rebateBase: invert(AGREEMENT_LIST_VALUES.rebateBase), vatBasis: invert(AGREEMENT_LIST_VALUES.vatBasis),
+  family: invert(AGREEMENT_LIST_VALUES.family), calcType: invert(AGREEMENT_LIST_VALUES.calcType), fundedBy: invert(AGREEMENT_LIST_VALUES.fundedBy), frequency: invert(AGREEMENT_LIST_VALUES.frequency),
+  accrualBasis: invert(AGREEMENT_LIST_VALUES.basis), accrualStatus: invert(AGREEMENT_LIST_VALUES.accrualStatus),
   // the configuration lists (rebase T1.1)
   ...(Object.fromEntries(Object.entries(V.config).map(([k, labels]) => [`c_${k}`, invert(labels as Record<string, string>)])) as { [K in keyof typeof V.config as `c_${K}`]: (v: unknown) => keyof (typeof V.config)[K] | null })
 };
@@ -211,6 +217,7 @@ export function businessIdOf(flow: FlowKey, row: KfRow): string | null {
       const m = /Seed record (\S+?)\.(?:\s|$)/.exec(text(row.Budget_Notes) ?? "");
       return m?.[1] ?? null;
     }
+    case "agreementTerm": case "agreementAnnexure": case "rebateAccrual":
     case "promotionLine": case "storeReadiness": case "storeVisit": case "evidence": case "scorecard": case "settlement": case "postingLine": case "claimLine": case "agentRun": case "aiOutput": case "dispute": case "activityLog": case "authorityMatrix":
     case "legalEntity": case "salesUnit": case "activityType": case "delegation": case "notificationLog": case "taxClass": case "glAccount": case "postingRule": case "principalMargin": case "disputeRoute":
       return leadId(row[key]);
@@ -1341,7 +1348,13 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean; keepRetire
       activityLineId: ref(row.Activity_Line, "promotionLine", true), erpDocNo: text(row.ERP_Doc_No), status: inv.parkStatus(row.Posting_Status) ?? "not_parked"
     }]);
   }
+  // A posting set of a rebate settlement (Source Rebate settlement, D129) is read with its settlement below, not as a round.
+  const rebateSetRows: Array<{ id: string; row: KfRow }> = [];
   for (const { id, row } of all("settlement")) {
+    if (inv.postingSource(row.Source) === "rebate_settlement") {
+      rebateSetRows.push({ id, row });
+      continue;
+    }
     const parkStatus = inv.parkStatus(row.Park_Status);
     const claimId = ref(row.Claim, "claim") ?? (parkStatus !== null ? null : "");
     const reversed = bool(row.Reversed) === true || text(row.ERP_Posting_Status) === "Reversed";
@@ -1497,6 +1510,117 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean; keepRetire
     c.cancelApproverIds = personsFor(usersOf(row.Cancel_Approver), cancelApproverChain(p as TradeActivity, w, c.cancelRaisedAt ?? "").personIds);
     if (p.tradeActivity?.agreementIssued === true && c.cancelFinalActorId !== null) c.cancelFinalActorId = personsFor(usersOf(row.Cancel_Final_Actor), c.cancelApproverIds)[0] ?? c.cancelFinalActorId;
   }
+
+  // ── agreements and rebates (rebase Phase 5; PHASE45-FLOWS.md, D128, D129) ──────────────────────────────────────
+  for (const { id, row } of all("agreementElement"))
+    w.agreementElements.push({
+      id, code: id, name: text(row.Element_Name) ?? id, family: inv.family(row.Family) ?? "visibility", isSalesBased: yes(row.Is_Sales_Based), slabAllowed: yes(row.Slab_Allowed),
+      defaultFrequency: inv.frequency(row.Default_Frequency) ?? "monthly", status: inv.c_configStatus(row.Config_Status) ?? "active"
+    });
+  const termsOf = new Map<string, AgreementTerm[]>();
+  for (const { id, row } of all("agreementTerm")) {
+    const agreementId = ref(row.Agreement, "agreement");
+    if (agreementId === null) continue;
+    termsOf.set(agreementId, [...(termsOf.get(agreementId) ?? []), {
+      id, agreementId, order: num(row.Term_Order) ?? 0, title: afterLead(row.Term_Title) || id, elementId: ref(row.Element, "agreementElement") ?? "", elementFamily: inv.family(row.Element_Family) ?? "visibility",
+      isSalesBased: yes(row.Is_Sales_Based), calcType: inv.calcType(row.Calc_Type) ?? "fixed", slabFrom: num(row.Slab_From), slabTo: num(row.Slab_To), ratePct: num(row.Rate_Pct), fixedAnnualAmount: aed(row.Fixed_Annual_Amount),
+      fundedBy: inv.fundedBy(row.Funded_By) ?? "distributor", sharedPrincipalPct: num(row.Shared_Principal_Pct), frequency: inv.frequency(row.Frequency) ?? "monthly", nextAccrualDate: date(row.Next_Accrual_Date),
+      customerScopeNote: text(row.Customer_Scope_Note), remarks: text(row.Remarks)
+    }]);
+  }
+  const annexOf = new Map<string, AgreementAnnexure[]>();
+  for (const { id, row } of all("agreementAnnexure")) {
+    const agreementId = ref(row.Agreement, "agreement");
+    if (agreementId === null) continue;
+    annexOf.set(agreementId, [...(annexOf.get(agreementId) ?? []), {
+      id, agreementId, termId: ref(row.Term, "agreementTerm", true), elementId: ref(row.Element, "agreementElement") ?? "", title: afterLead(row.Annexure_Title) || id, guidelines: text(row.Guidelines),
+      fixtureDimension: text(row.Fixture_Dimension), numberOfDisplays: num(row.Number_Of_Displays), numberOfFlyers: num(row.Number_Of_Flyers), duration: text(row.Duration), regionBranch: text(row.Region_Branch),
+      supplementaryRemarks: text(row.Supplementary_Remarks)
+    }]);
+  }
+  const AGR_PAST_L1 = new Set<AgreementStageCode>(["AGR.L2", "AGR.PRINCIPAL", "AGR.PRINCIPAL_RET", "AGR.ACTIVE", "AGR.EXPIRED", "AGR.CLOSED"]);
+  const AGR_PAST_L2 = new Set<AgreementStageCode>(["AGR.PRINCIPAL", "AGR.PRINCIPAL_RET", "AGR.ACTIVE", "AGR.EXPIRED", "AGR.CLOSED"]);
+  for (const { id, row } of all("agreement")) {
+    const { state, step } = processState(row);
+    const stageCode: AgreementStageCode = state === "completed" ? "AGR.CLOSED" : ((step === null ? null : (stepDef("agreement", step)?.code as AgreementStageCode | undefined)) ?? "AGR.DRAFT");
+    const created = firstAct(id, ["agreement.drafted", "agreement.submitted"]);
+    const submitted = lastAct(id, ["agreement.submitted", "agreement.resubmitted"]);
+    const createdAt = created?.at ?? dateTime(row._created_at) ?? "";
+    const submittedAt = submitted?.at ?? (stageCode === "AGR.DRAFT" ? null : createdAt);
+    const salesUnitIds = (text(row.Sales_Units) ?? "").split(",").map((x) => x.trim()).filter((x) => x !== "").map((code) => w.salesUnits.find((u) => u.code === code)?.id ?? code);
+    const base = {
+      id, ownerId: humanOf(created) ?? firstOfRole("finance"), legalEntityId: ref(row.Legal_Entity, "legalEntity") ?? "", routingSalesUnitId: ref(row.Routing_Sales_Unit, "salesUnit") ?? salesUnitIds[0] ?? "",
+      principalId: ref(row.Principal, "principal") ?? "", customerAccountId: ref(row.Customer_Account, "retailPartner") ?? ""
+    };
+    // Who routing named at submit (the one-account demo stands one user in for every approver, D30): the engine again.
+    const routing = submittedAt === null ? null : routeAgreement(base, w, submittedAt);
+    const approvals = activityFor(id, (a) => a === "agreement.approved").filter((e) => submitted === null || e.at >= submitted.at);
+    const levels = ([1, 2] as const).map((level) => {
+      const ofRecord = routing?.levels[level - 1]?.approverIds ?? [];
+      const approverIds = personsFor(usersOf(row[`Level_${level}_Approver`]), ofRecord);
+      const past = (level === 1 ? AGR_PAST_L1 : AGR_PAST_L2).has(stageCode) && text(row[`Level_${level}_Approved_On`]) !== null;
+      const act = approvals.filter((e) => approverIds.includes(humanOf(e) ?? ""))[level === 1 ? 0 : approvals.length > 1 ? 1 : 0] ?? null;
+      return { level, approverIds, approvedById: past ? (personsFor(usersOf(row[`Level_${level}_Approved_By`]), approverIds)[0] ?? null) : null, approvedAt: past ? (act?.at ?? date(row[`Level_${level}_Approved_On`])) : null };
+    });
+    const decision = text(row.Principal_Decision);
+    const decided = lastAct(id, ["agreement.principal_approved", "agreement.principal_disputed"]);
+    const principalContact = w.principals.find((x) => x.id === base.principalId)?.contactId ?? "";
+    const moved = activityFor(id, (a) => a.startsWith("agreement.")).at(-1);
+    w.agreements.push({
+      ...base, title: text(row.Agreement_Title) ?? id, kind: inv.agrKind(row.Agreement_Kind) ?? "new", accountLevel: inv.agrAccountLevel(row.Account_Level) ?? "chain", settlementAccount: text(row.Settlement_Account), salesUnitIds,
+      brandId: ref(row.Brand, "brand", true), categoryId: ref(row.Category, "category", true), start: date(row.Start_Date) ?? "", end: date(row.End_Date) ?? "", rebateBase: inv.rebateBase(row.Rebate_Base) ?? "net_excl_excise",
+      vatBasis: inv.vatBasis(row.VAT_Basis) ?? "excluding", comboKey: text(row.Combo_Key) ?? "", supersedes: text(row.Supersedes), stageCode, stageEnteredAt: moved?.at ?? levels.map((l) => l.approvedAt).filter((x): x is string => x !== null).sort().at(-1) ?? submittedAt ?? createdAt,
+      createdAt, submittedAt, levels, principalApprovalRequired: yes(row.Principal_Approval_Required),
+      principalDecision: decision === null ? null : { outcome: decision === "Dispute" ? "disputed" : "approved", reason: text(row.Principal_Decision_Reason), byId: humanOf(decided) ?? principalContact, at: decided?.at ?? levels[1]?.approvedAt ?? submittedAt ?? createdAt },
+      sendBackCount: num(row.Send_Back_Count) ?? 0, routingNote: routing?.explanation ?? [], terminated: yes(row.Terminated), terminateDate: date(row.Terminate_Date), superseded: yes(row.Superseded),
+      supersededBy: text(row.Superseded_By), documentRef: text(row.Agreement_Document_Ref), remarks: text(row.Remarks),
+      terms: byOrder(termsOf.get(id) ?? [], (t) => t.order), annexure: byOrder(annexOf.get(id) ?? [], (x) => x.id)
+    } satisfies Agreement);
+  }
+  w.agreements = byOrder(w.agreements, (a) => a.id);
+  for (const { id, row } of all("rebateAccrual")) {
+    const agreementId = ref(row.Agreement, "agreement") ?? "";
+    const termId = ref(row.Term, "agreementTerm") ?? "";
+    const term = termsOf.get(agreementId)?.find((t) => t.id === termId);
+    const basis = inv.accrualBasis(row.Basis) ?? "fixed";
+    const sales = aed(row.Sales_Amount);
+    const amountBase = aed(row.Amount_Base) ?? 0;
+    // The note is UI-only: said again from the stored figures.
+    const note = basis === "fixed"
+      ? `Fixed: ${term?.fixedAnnualAmount ?? 0} a year ÷ 12 × the months in the period.`
+      : amountBase !== 0 ? `Sales ${sales ?? 0} fall in [${term?.slabFrom ?? 0}, ${term?.slabTo ?? "no upper limit"}): the whole amount at ${num(row.Rate_Pct) ?? 0}%.` : `Sales ${sales ?? 0} are outside [${term?.slabFrom ?? 0}, ${term?.slabTo ?? "no upper limit"}): 0 (kept for the audit trail).`;
+    w.rebateAccruals.push({
+      id, agreementId, termId, periodKey: text(row.Period_Key) ?? "", periodStart: date(row.Period_Start) ?? "", periodEnd: date(row.Period_End) ?? "", accrualKey: text(row.Accrual_Key) ?? "", basis, salesAmount: sales,
+      ratePct: num(row.Rate_Pct), amountGross: aed(row.Amount_Gross) ?? 0, amountBase, amountTax: aed(row.Amount_Tax) ?? 0, fundedBy: inv.fundedBy(row.Funded_By) ?? "distributor", cofundingPct: num(row.Cofunding_Pct) ?? 0,
+      status: inv.accrualStatus(row.Accrual_Status) ?? "pending", settlementId: ref(row.Settlement, "rebateSettlement", true), accruedAt: dateTime(row.Accrued_At) ?? "", note
+    } satisfies RebateAccrual);
+  }
+  w.rebateAccruals = byOrder(w.rebateAccruals, (r) => r.id);
+  const rebateSetsOf = new Map<string, RebatePostingSet[]>();
+  for (const { id, row } of rebateSetRows) {
+    const owner = afterLead(row.Settlement_Title);
+    const set: RebatePostingSet = { ...postingSetOf(id, row, inv.parkStatus(row.Park_Status) ?? "not_parked"), id, activityId: owner, source: "rebate_settlement" };
+    rebateSetsOf.set(owner, [...(rebateSetsOf.get(owner) ?? []), set]);
+  }
+  for (const { id, row } of all("rebateSettlement")) {
+    const { state, step } = processState(row);
+    const stageCode: RebateStageCode = state === "completed" ? "REB.DONE" : ((step === null ? null : (stepDef("rebateSettlement", step)?.code as RebateStageCode | undefined)) ?? "REB.FIN");
+    const accrualIds = w.rebateAccruals.filter((r) => r.settlementId === id).map((r) => r.id);
+    const createdAt = w.rebateAccruals.filter((r) => r.settlementId === id).map((r) => r.accruedAt).sort()[0] ?? dateTime(row._created_at) ?? "";
+    const postingSets = byOrder(rebateSetsOf.get(id) ?? [], (x) => x.attempt);
+    const moved = activityFor(id, (a) => a.startsWith("rebate.")).at(-1);
+    const last = postingSets.at(-1);
+    w.rebateSettlements.push({
+      id, agreementId: ref(row.Agreement, "agreement") ?? "", principalId: ref(row.Principal, "principal") ?? "", customerAccountId: ref(row.Customer_Account, "retailPartner") ?? "",
+      legalEntityId: ref(row.Legal_Entity, "legalEntity") ?? "", periodKey: text(row.Period_Key) ?? "", periodStart: date(row.Period_Start) ?? "", periodEnd: date(row.Period_End) ?? "",
+      settlementKey: text(row.Settlement_Key) ?? "", accrualIds, totalGross: aed(row.Total_Gross) ?? 0, totalBase: aed(row.Total_Base) ?? 0, totalTax: aed(row.Total_Tax) ?? 0,
+      principalShare: aed(row.Principal_Share) ?? 0, distributorShare: aed(row.Distributor_Share) ?? 0, stageCode,
+      stageEnteredAt: moved?.at ?? (stageCode === "REB.DONE" || stageCode === "REB.ERP" ? (last?.postedAt ?? null) : stageCode === "REB.POST_APPR" ? (last?.parkedAt ?? null) : createdAt) ?? createdAt,
+      createdAt, financeComments: text(row.Finance_Comments), reviewedById: text(row.Reviewed_By_Person), reviewedAt: dateTime(row.Reviewed_At), postingSets, erpDocNumbers: text(row.ERP_Doc_Numbers),
+      postedAt: dateTime(row.Posted_At), remarks: text(row.Remarks)
+    } satisfies RebateSettlement);
+  }
+  w.rebateSettlements = byOrder(w.rebateSettlements, (r) => r.id);
 
   for (const x of activityRefs) x.entry.recordRef = resolveRef(x.type, x.number, `activity ${x.entry.id}`);
   w.activity = byOrder(activity, (e) => e.id);

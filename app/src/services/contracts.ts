@@ -7,7 +7,8 @@ import type {
   PromotionStage, PromotionStatus, RecordRef, RetailPartner, RoleKey, Scorecard, SeasonalWindow, SellOutWeek, Settlement, Sku, Store,
   StoreReadiness, StoreVisit, SupportEnvelope, TradeBudget, TradeTerms, UndoKind, VisitUpdate, ConfigCollectionKey, ConfigRow, ConfigWorld,
   NotificationLogEntry, PolicyKey, PolicySetting, PolicyValues, ActivityStageCode, ActivityStatusFlag, TradeActivity, AccountLevel, ActivityOrigin, ActivityLineType,
-  DeductionChannel, DisputeRouteReason, FinanceDecision, MatchStatus, SpineStage, ChangeRequest, ChangeType, DeductionClaimKind, ProposedLineChange
+  DeductionChannel, DisputeRouteReason, FinanceDecision, MatchStatus, SpineStage, ChangeRequest, ChangeType, DeductionClaimKind, ProposedLineChange,
+  Agreement, AgreementElement, AgreementKind, AgreementAccountLevel, CalcType, FundedBy, RebateAccrual, RebateBase, RebateFrequency, RebateSettlement, VatBasis
 } from "@/domain/types";
 import type { PlanStanding } from "@/domain/engines";
 
@@ -660,6 +661,100 @@ export interface ConfigApi {
   logNotifications(entries: Array<Omit<NotificationLogEntry, "id">>, by: Actor): Promise<NotificationLogEntry[]>;
 }
 
+// ── Agreements and rebates (rebase Phase 5; design §2.8, §2.9) ──────────────────────────────────────────────────────
+
+/** One term (or one slab band) in the agreement builder. */
+export interface AgreementTermInput {
+  title: string;
+  elementId: string;
+  calcType: CalcType;
+  slabFrom: number | null;
+  slabTo: number | null;
+  ratePct: number | null;
+  fixedAnnualAmount: number | null;
+  fundedBy: FundedBy;
+  sharedPrincipalPct: number | null;
+  frequency: RebateFrequency;
+  customerScopeNote?: string | null;
+  remarks?: string | null;
+}
+
+/** One annexure row: execution detail for a term's element. */
+export interface AgreementAnnexureInput {
+  /** The term it details (its index in `terms`), or null. */
+  termIndex: number | null;
+  elementId: string;
+  title: string;
+  guidelines?: string | null;
+  fixtureDimension?: string | null;
+  numberOfDisplays?: number | null;
+  numberOfFlyers?: number | null;
+  duration?: string | null;
+  regionBranch?: string | null;
+  supplementaryRemarks?: string | null;
+}
+
+export interface AgreementInput {
+  byPersonId: string;
+  title: string;
+  kind: AgreementKind;
+  principalId: string;
+  customerAccountId: string;
+  accountLevel: AgreementAccountLevel;
+  settlementAccount: string | null;
+  salesUnitIds: string[];
+  routingSalesUnitId: string;
+  brandId?: string | null;
+  categoryId?: string | null;
+  start: string;
+  end: string;
+  rebateBase: RebateBase;
+  vatBasis: VatBasis;
+  remarks?: string | null;
+  terms: AgreementTermInput[];
+  annexure: AgreementAnnexureInput[];
+  /** Submit in the same write (routing fills levels 1 and 2). */
+  submit?: boolean;
+}
+
+/** What one Rebate Accruer run did. `ran` is false when nothing was due (nothing is written then). */
+export interface AccruerReport {
+  ran: boolean;
+  accruals: RebateAccrual[];
+  settlements: RebateSettlement[];
+  /** Agreements the run moved to Expired (past End_Date or Terminate_Date; the final period accrued first). */
+  expired: string[];
+  summary: string;
+}
+
+export interface AgreementsApi {
+  list(): Promise<Agreement[]>;
+  get(id: string): Promise<Agreement | null>;
+  elements(): Promise<AgreementElement[]>;
+  accruals(f?: { agreementId?: string; settlementId?: string }): Promise<RebateAccrual[]>;
+  settlements(f?: { agreementId?: string }): Promise<RebateSettlement[]>;
+  /** The agreement builder (Commercial Finance): a draft at AGR.DRAFT, or submitted at once. */
+  create(input: AgreementInput): Promise<Agreement>;
+  /** Draft or Returned by principal → routing at submit → the first level (the full chain re-runs after a principal return). */
+  submit(id: string, input: { byPersonId: string }): Promise<Agreement>;
+  /** Level 1 or 2 (the level's approver): the stamp, then the next level, the principal, or Active (supersede on entry). */
+  approve(id: string, input: { byPersonId: string; note?: string | null }): Promise<Agreement>;
+  /** Level 1 or 2 back to Draft with a note (Send_Back_Count + 1). */
+  sendBack(id: string, input: { byPersonId: string; note: string }): Promise<Agreement>;
+  /** The principal (its own agreements only): approve → Active; dispute with a reason → Returned by principal. */
+  principalDecide(id: string, input: { byPersonId: string; decision: "approve" | "dispute"; reason?: string | null }): Promise<Agreement>;
+  /** Active: Terminated + Terminate_Date (accruals stop after it; the Accruer expires it the day after). */
+  terminate(id: string, input: { byPersonId: string; date: string; reason: string }): Promise<Agreement>;
+  /** The Rebate Accruer (Rules): every ended period not yet accrued, one settlement per agreement × period; expiry. */
+  runAccruer(input: { byPersonId: string; trigger: "run_now" | "catch_up" }): Promise<AccruerReport>;
+  /** Finance review (Claims Analyst): the split per accrual row, parked on entry to posting approval. */
+  reviewSettlement(id: string, input: { byPersonId: string; comments?: string | null }): Promise<RebateSettlement>;
+  /** Posting approval (a Commercial Finance person, never an agent, D29): approve posts; send back reverses the parked set. */
+  decideSettlement(id: string, input: { byPersonId: string; decision: "approve" | "send_back"; note?: string | null }): Promise<RebateSettlement>;
+  /** ERP posting: the simulated references are back → Completed, the accruals Settled. */
+  completeSettlement(id: string, input: { byPersonId: string }): Promise<RebateSettlement>;
+}
+
 export interface Services {
   readonly kind: "demo" | "kissflow";
   masters: MastersApi;
@@ -677,6 +772,8 @@ export interface Services {
   agents: AgentsApi;
   activity: ActivityApi;
   config: ConfigApi;
+  /** Trade agreements, rebate accruals and settlements (rebase Phase 5). */
+  agreements: AgreementsApi;
   summary(scope?: SummaryScope): Promise<WorldSummary>;
   /** Called after every write with the collections it changed. */
   subscribe(listener: ServicesListener): Unsubscribe;
