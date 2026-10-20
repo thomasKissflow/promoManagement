@@ -18,6 +18,7 @@ import {
   AGREEMENT_LIST_VALUES, type Agreement, type AgreementAnnexure, type AgreementStageCode, type AgreementTerm, type RebateAccrual, type RebatePostingSet, type RebateSettlement, type RebateStageCode
 } from "@/domain/types";
 import { routeAgreement } from "@/domain/engines/agreement";
+import { accrualNote } from "@/domain/engines/rebate";
 import { cancelApproverChain, cancelPhaseOf } from "@/domain/engines/changeRequest";
 import { claimDueAt as claimDueAtOf, deductionClaimers } from "@/domain/engines/deductionClaim";
 import { legacyPairFor } from "../legacyStage";
@@ -1587,8 +1588,8 @@ export function inverse(raw: RawFlows, opts: { includeTest?: boolean; keepRetire
     const amountBase = aed(row.Amount_Base) ?? 0;
     // The note is UI-only: said again from the stored figures.
     const note = basis === "fixed"
-      ? `Fixed: ${term?.fixedAnnualAmount ?? 0} a year ÷ 12 × the months in the period.`
-      : amountBase !== 0 ? `Sales ${sales ?? 0} fall in [${term?.slabFrom ?? 0}, ${term?.slabTo ?? "no upper limit"}): the whole amount at ${num(row.Rate_Pct) ?? 0}%.` : `Sales ${sales ?? 0} are outside [${term?.slabFrom ?? 0}, ${term?.slabTo ?? "no upper limit"}): 0 (kept for the audit trail).`;
+      ? `Fixed: AED ${(term?.fixedAnnualAmount ?? 0).toLocaleString("en-US")} a year ÷ 12 × the months in the period.`
+      : accrualNote(sales ?? 0, term?.slabFrom ?? null, term?.slabTo ?? null, num(row.Rate_Pct), amountBase !== 0);
     w.rebateAccruals.push({
       id, agreementId, termId, periodKey: text(row.Period_Key) ?? "", periodStart: date(row.Period_Start) ?? "", periodEnd: date(row.Period_End) ?? "", accrualKey: text(row.Accrual_Key) ?? "", basis, salesAmount: sales,
       ratePct: num(row.Rate_Pct), amountGross: aed(row.Amount_Gross) ?? 0, amountBase, amountTax: aed(row.Amount_Tax) ?? 0, fundedBy: inv.fundedBy(row.Funded_By) ?? "distributor", cofundingPct: num(row.Cofunding_Pct) ?? 0,

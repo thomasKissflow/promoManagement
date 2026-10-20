@@ -144,3 +144,16 @@ export const roundLabel = (ps: Pick<PostingSetFields, "round" | "attempt">): str
 
 /** One sentence for a set's documents: "Customer credit note AED 65,100 · Principal debit note AED 65,100". */
 export const documentsSentence = (docs: readonly Pick<DocumentView, "label" | "amount">[]): string => docs.map((d) => `${d.label} ${formatAed(d.amount, { fils: true })}`).join(" · ");
+
+/** The documents of stored posting lines in document order (a rebate settlement's set, D129). */
+export function linesDocuments(lines: readonly PostingLine[]): DocumentView[] {
+  return [...lines]
+    .sort((a, b) => DOCUMENT_ORDER.indexOf(a.document) - DOCUMENT_ORDER.indexOf(b.document))
+    .map((l) => ({
+      kind: l.document, label: POSTING_LABELS.document[l.document], counterparty: COUNTERPARTY[l.document], net: l.amountBase, tax: l.taxAmount, amount: l.amountGross, account: l.account, docType: l.docType,
+      taxCode: l.taxCode, lines: [], erpDocNo: l.erpDocNo
+    }));
+}
+
+/** A split preview as screens show it (a rebate settlement before finance review parks it). */
+export const previewDocuments = (p: PostingPreview): RoundPreviewView => previewView(p, p.lines.length);

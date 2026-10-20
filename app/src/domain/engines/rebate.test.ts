@@ -35,7 +35,7 @@ describe("rebate engine (rebase Phase 5, design §2.9)", () => {
     const sales = salesFor(a, aug, w.erpInvoices);
     expect(sales).toBe(2_652_290);
     const miss = accrueTerm(a, term({ id: "T2", calcType: "slab", isSalesBased: true, slabFrom: 0, slabTo: 1_800_000, ratePct: 0.5 }), aug, sales, 5);
-    expect([miss.amountGross, miss.salesAmount, miss.note]).toEqual([0, 2_652_290, "Sales 2652290 are outside [0, 1800000): 0 (kept for the audit trail)."]);
+    expect([miss.amountGross, miss.salesAmount, miss.note]).toEqual([0, 2_652_290, "Sales AED 2,652,290 are outside [AED 0, AED 1,800,000): 0, kept for the audit trail."]);
     expect(miss.accrualKey).toBe(accrualKeyOf("AGR-X", "T2", "2026-08"));
   });
   it("the Accruer writes each due key once: one settlement per agreement × period, a key on record is never written again", () => {

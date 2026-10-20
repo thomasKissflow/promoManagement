@@ -77,19 +77,19 @@ test("at 1280 the full guide docks beside the page without covering it, folds in
 
   // Side trips, off the story path, including the presenter's demo data page (the guide stays with it).
   await goTo(page, "The agent console", /#\/admin\/agents$/);
-  await expect(bar).toContainText("Side trip 1 of 19");
+  await expect(bar).toContainText("Side trip 1 of 26");
   await goTo(page, "Demo data", /#\/dev\/data$/);
   await expect(page.getByRole("table", { name: "Records per entity" })).toBeVisible();
-  await expect(bar).toContainText("Side trip 19 of 19");
+  await expect(bar).toContainText("Side trip 26 of 26");
 
   // G hides and shows the guide, which remembers its place across a reload.
   await page.locator("body").click({ position: { x: 5, y: 5 } });
   await page.keyboard.press("g");
   await expect(bar).toHaveCount(0);
   await page.keyboard.press("g");
-  await expect(dock).toContainText("Side trip 19 of 19");
+  await expect(dock).toContainText("Side trip 26 of 26");
   await page.reload();
-  await expect(guideDock(page)).toContainText("Side trip 19 of 19");
+  await expect(guideDock(page)).toContainText("Side trip 26 of 26");
   expect(errors).toEqual([]);
 });
 
@@ -100,7 +100,7 @@ test("at 390 the guide is a bottom sheet over a bar under the page, and never co
   await page.getByRole("button", { name: "Guided demo", exact: true }).click();
   const sheet = guideSheet(page);
   await expect(sheet).toContainText("Storyline · 23 steps");
-  await expect(sheet).toContainText("Side trips for questions · 19");
+  await expect(sheet).toContainText("Side trips for questions · 26");
   expect(await expectFits(page)).toEqual(FITS);
   await page.keyboard.press("Escape");
   await expect(sheet).toHaveCount(0);

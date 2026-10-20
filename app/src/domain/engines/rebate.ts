@@ -8,7 +8,7 @@
 import type {
   Agreement, AgreementTerm, ErpInvoice, FundedBy, Id, IsoDateTime, LegalEntity, Principal, RebateAccrual, RebatePostingSet, RebateSettlement, RetailPartner, VatBasis, World
 } from "@/domain/types";
-import { round, sum } from "./common";
+import { n, round, sum } from "./common";
 import { duePeriods, periodLabel, type RebatePeriod } from "./agreement";
 import { postingSplit, type PostingConfig, type PostingDocument, type PostingPreview } from "./posting";
 import { postingIdempotencyKey, simulatedErpNumber } from "./postingRound";
@@ -53,6 +53,12 @@ export function salesFor(a: Pick<Agreement, "principalId" | "customerAccountId" 
   return round(sum(hits.flatMap((i) => i.lines.map((l) => (units ? l.qty : l.qty * l.unitPrice)))), 2);
 }
 
+/** A sales row in words: the band the period's sales fall in, or the band they miss (kept at 0). */
+export function accrualNote(sales: number, from: number | null, to: number | null, ratePct: number | null, inBand: boolean): string {
+  const band = `[AED ${n(from ?? 0)}, ${to === null ? "no upper limit" : `AED ${n(to)}`})`;
+  return inBand ? `Sales AED ${n(sales)} fall in ${band}: the whole amount at ${ratePct ?? 0}%.` : `Sales AED ${n(sales)} are outside ${band}: 0, kept for the audit trail.`;
+}
+
 export interface AccrualDraft extends Omit<RebateAccrual, "id" | "status" | "settlementId" | "accruedAt"> {
   termTitle: string;
 }
@@ -63,14 +69,13 @@ export function accrueTerm(a: Agreement, t: AgreementTerm, p: RebatePeriod, sale
   let amount: number, note: string, salesAmount: number | null = null, ratePct: number | null = null;
   if (t.calcType === "fixed") {
     amount = fixedAccrual(t.fixedAnnualAmount ?? 0, p.months);
-    note = `Fixed: ${t.fixedAnnualAmount ?? 0} a year ÷ 12 × ${p.months} month${p.months === 1 ? "" : "s"}.`;
+    note = `Fixed: AED ${n(t.fixedAnnualAmount ?? 0)} a year ÷ 12 × ${p.months} month${p.months === 1 ? "" : "s"}.`;
   } else {
     const r = slabAccrual(sales, t.slabFrom, t.slabTo, t.ratePct);
     amount = r.amount;
     salesAmount = sales;
     ratePct = t.ratePct;
-    const band = `[${t.slabFrom ?? 0}, ${t.slabTo === null ? "no upper limit" : t.slabTo})`;
-    note = r.inBand ? `Sales ${sales} fall in ${band}: the whole amount at ${t.ratePct}%.` : `Sales ${sales} are outside ${band}: 0 (kept for the audit trail).`;
+    note = accrualNote(sales, t.slabFrom, t.slabTo, t.ratePct, r.inBand);
   }
   const v = vatSplit(amount, a.vatBasis, taxRatePct);
   return {

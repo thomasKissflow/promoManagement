@@ -2,7 +2,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   Bot, Building2, Camera, CalendarRange, ChartColumn, ChartNoAxesCombined, CircleDollarSign, CircleUser, ClipboardCheck, Database,
-  FileText, Gavel, HandCoins, History, Inbox, Kanban, Landmark, Layers, LayoutDashboard, ListChecks, Package, Plug, Plus, Receipt,
+  FileSignature, FileText, Gavel, HandCoins, Percent, History, Inbox, Kanban, Landmark, Layers, LayoutDashboard, ListChecks, Package, Plug, Plus, Receipt,
   Route, Scale, Settings, SlidersHorizontal, Stamp, Store, Tags, TriangleAlert, Wallet, Wrench
 } from "lucide-react";
 import type { RoleKey } from "@/domain/types";
@@ -54,7 +54,8 @@ export const ROLES: Record<RoleKey, RoleMeta> = {
       p("inbox", "Deductions", Inbox, "queue", "story"),
       p("disputes", "Disputes", Gavel, "board", "story"),
       p("claim-packs", "Claim packs", Package, "queue", "depth"),
-      p("settlements", "Settlements", Receipt, "directory", "depth")
+      p("settlements", "Settlements", Receipt, "directory", "depth"),
+      p("rebates", "Rebates", Percent, "queue", "depth")
     ]
   },
   trade: {
@@ -77,6 +78,8 @@ export const ROLES: Record<RoleKey, RoleMeta> = {
       p("approvals", "Approvals", ClipboardCheck, "queue", "story"),
       p("posting", "Posting approval", Stamp, "queue", "story"),
       p("erp", "ERP monitor", Plug, "operations", "depth"),
+      p("agreements", "Agreements", FileSignature, "directory", "story"),
+      p("rebates", "Rebates", Percent, "operations", "story"),
       p("envelopes", "Envelopes", Landmark, "directory", "depth"),
       p("budgets", "Budgets", CircleDollarSign, "analytics", "extra")
     ]
@@ -109,7 +112,8 @@ export const ROLES: Record<RoleKey, RoleMeta> = {
       p("envelope-requests", "Envelope requests", Landmark, "queue", "depth"),
       p("promotions", "Promotions", CalendarRange, "calendar", "depth"),
       p("claim-packs", "Claim packs", Package, "queue", "story"),
-      p("statements", "Statements", FileText, "directory", "depth")
+      p("statements", "Statements", FileText, "directory", "depth"),
+      p("rebates", "Rebate statement", Percent, "directory", "story")
     ]
   },
   retail: {

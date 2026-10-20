@@ -25,6 +25,7 @@ import { SavedNote } from "../shared/SavedNote";
 import { ScreenHeader } from "../shared/ScreenHeader";
 import { StatStrip } from "../shared/StatStrip";
 import { useWrite } from "../shared/useWrite";
+import { RebateErpPanel } from "../agreements/RebatePosting";
 import { countText, erpMonitorView, POSTING_KEYS, type AwaitingErp, type ErpMonitorView, type ErpRow } from "./posting.logic";
 
 const ME = ROLE_PERSON.finance;
@@ -187,6 +188,7 @@ export default function ErpMonitor() {
               <SetsTable v={v} />
             </Panel>
           </div>
+          <RebateErpPanel />
         </div>
       )}
     </Loaded>

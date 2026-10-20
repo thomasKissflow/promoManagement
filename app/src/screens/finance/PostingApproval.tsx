@@ -30,6 +30,7 @@ import { StatStrip } from "../shared/StatStrip";
 import { useWrite } from "../shared/useWrite";
 import { POSTING_KEYS, postingView, type PostingSelection, type PostingView, type SetView } from "./posting.logic";
 
+import { RebatePostingQueue } from "../agreements/RebatePosting";
 const ME = ROLE_PERSON.finance;
 const FINANCE_DISPUTE = ["ACT.P_DISPUTE"] as const;
 const postingLink = (id: string) => recordPath("finance", "posting", id);
@@ -283,6 +284,7 @@ export default function PostingApproval({ id }: { id?: string }) {
               />
             </div>
           </div>
+          <RebatePostingQueue />
         </div>
       )}
     </Loaded>

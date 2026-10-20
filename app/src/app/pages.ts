@@ -17,6 +17,8 @@ const Settlements = lazy(() => import("@/screens/settlements/Settlements"));
 const FinanceReview = lazy(() => import("@/screens/claims/FinanceReview"));
 const PostingApproval = lazy(() => import("@/screens/finance/PostingApproval"));
 const PrincipalProof = lazy(() => import("@/screens/principal/Proof"));
+const Agreements = lazy(() => import("@/screens/agreements/Agreements"));
+const Rebates = lazy(() => import("@/screens/agreements/Rebates"));
 
 export const PAGES: Record<string, LazyExoticComponent<ComponentType>> = {
   "executive/cockpit": lazy(() => import("@/screens/executive/Cockpit")),
@@ -73,7 +75,12 @@ export const PAGES: Record<string, LazyExoticComponent<ComponentType>> = {
   "admin/policies": lazy(() => import("@/screens/admin/Policies")),
   "admin/data": lazy(() => import("@/screens/admin/Data")),
   "claims/settlements": Settlements,
-  "retail/credit-notes": Settlements
+  "retail/credit-notes": Settlements,
+  // Rebase Phase 5: agreements and rebates
+  "finance/agreements": Agreements,
+  "finance/rebates": Rebates,
+  "claims/rebates": Rebates,
+  "principal/rebates": lazy(() => import("@/screens/agreements/RebateStatement"))
 };
 
 /** Presenter-only developer routes (App.tsx mounts them behind PresenterOnly). */
@@ -116,5 +123,8 @@ export const RECORD_PAGES: Record<string, LazyExoticComponent<ComponentType<{ id
   "field/capture": FieldCapture,
   "claims/settlements": CreditNoteRecord,
   "retail/credit-notes": CreditNoteRecord,
-  "admin/integrations": CreditNoteRecord
+  "admin/integrations": CreditNoteRecord,
+  "finance/agreements": Agreements,
+  "finance/rebates": Rebates,
+  "claims/rebates": Rebates
 };

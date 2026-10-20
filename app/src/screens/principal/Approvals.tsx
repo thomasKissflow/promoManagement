@@ -25,6 +25,7 @@ import { SavedNote } from "../shared/SavedNote";
 import { ScreenHeader } from "../shared/ScreenHeader";
 import { StatStrip } from "../shared/StatStrip";
 import { useWrite } from "../shared/useWrite";
+import { AgreementPrincipalApprovals } from "../agreements/AgreementApprovals";
 import { principalApprovalsView, PRINCIPAL_APPROVAL_KEYS, type PrincipalApprovalsView, type PrincipalQueueItem, type PrincipalSelection } from "./approvals.logic";
 
 const ME = ROLE_PERSON.principal;
@@ -236,6 +237,7 @@ export default function PrincipalApprovals({ id }: { id?: string }) {
               />
             </div>
           </div>
+          <AgreementPrincipalApprovals />
         </div>
       )}
     </Loaded>

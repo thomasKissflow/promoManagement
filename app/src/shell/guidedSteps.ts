@@ -347,6 +347,41 @@ export const GUIDED_SCENES: GuidedScene[] = [
       }
     ]
   },
+  // ── Phase 5 (rebase T5.2): agreements and rebates ──
+  {
+    id: "side-agreement", kind: "side", label: "Side trip", title: "Agreement, monthly accrual, rebate settlement", time: null, optional: true,
+    shows: "An annual agreement is approved at two levels and by the principal; the Rebate Accruer (Rules) accrues each ended month once; the settlement is reviewed, posted by a person and completed on the simulated ERP.",
+    beats: [
+      {
+        id: "side-agreement", name: "Tariq approves level 2", target: { kind: "page", role: "approver", page: "decisions" },
+        talkingPoint: "Halden × Dunefresh is at level 2: routing named Salma (Sales Unit Head, South) and Tariq (Commercial Director) from the directory. Salma approved; Tariq approves under Agreement approvals, and it goes to Halden, who has workspace access."
+      },
+      {
+        id: "side-agreement-principal", name: "Daniel approves for Halden", target: { kind: "page", role: "principal", page: "approvals" },
+        talkingPoint: "Daniel sees only Halden's agreements. Approving makes it Active: Next_Accrual_Date is set per term, and any Active or Expired agreement with the same principal, entity and customer would be superseded."
+      },
+      {
+        id: "side-agreement-accrue", name: "The Rebate Accruer runs", target: { kind: "page", role: "finance", page: "rebates" },
+        talkingPoint: "Run the Accruer now (it also runs on the first catch-up of each month): July and August have ended, so it accrues each term once — the flyer at AED 48,000 ÷ 12, the volume slab on Halden's sell-in to Dunefresh at the band the month falls in, zero rows kept — and opens one settlement per month at finance review."
+      },
+      {
+        id: "side-agreement-review", name: "Mariam reviews August", target: { kind: "page", role: "claims", page: "rebates" },
+        talkingPoint: "Open the August settlement: each accrual row is split like an activity with its own co-funding and Halden's margin. Send to posting approval parks the documents with simulated ERP numbers."
+      },
+      {
+        id: "side-agreement-post", name: "Arjun posts it", target: { kind: "page", role: "finance", page: "posting" },
+        talkingPoint: "Under Rebate settlements Arjun approves and posts: a person, never an agent (D29). Send back would reverse the parked set first."
+      },
+      {
+        id: "side-agreement-erp", name: "The ERP references return", target: { kind: "page", role: "finance", page: "erp" },
+        talkingPoint: "Complete ERP posting when the simulated references come back: the settlement completes and its accrual rows close."
+      },
+      {
+        id: "side-agreement-statement", name: "Halden's rebate statement", target: { kind: "page", role: "principal", page: "rebates" },
+        talkingPoint: "Daniel reads both agreements: what each month accrued, Halden's share of the base, and where each settlement stands, with the debit note number once posted."
+      }
+    ]
+  },
   {
     id: "side-data", kind: "side", label: "Side trip", title: "Demo data", time: null, optional: true,
     shows: "The demo world is anchored to today and resets to its starting state.",
