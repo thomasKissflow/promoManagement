@@ -1,6 +1,6 @@
 {
  "mode": "dry-run (read-only GETs)",
- "startedAt": "2026-10-20T06:44:01.691Z",
+ "startedAt": "2026-10-20T06:56:38.969Z",
  "app": "Promotion_Management_POC_A00",
  "baseRef": "1aa91aa",
  "gap": 2000,
@@ -10,8 +10,8 @@
   "irGates": [],
   "validate": {
    "errors": [],
-   "warnings": 33,
-   "knownFalsePositives": 33,
+   "warnings": 45,
+   "knownFalsePositives": 45,
    "otherWarnings": []
   },
   "liveFlowsUnchanged": true,
@@ -57,6 +57,21 @@
    }
   },
   "phase4Audit": [],
+  "taGate": {
+   "changed": [
+    "ACT.L2",
+    "ACT.L2_OD",
+    "ACT.L3",
+    "ACT.L3_OD",
+    "ACT.L4",
+    "ACT.L4_OD",
+    "ACT.PRINCIPAL"
+   ],
+   "drift": [],
+   "graph": [],
+   "nextGraph": [],
+   "otherTaEntitiesUnchanged": true
+  },
   "newFlows": {
    "PG_Agreement_Element_A00": {
     "name": "PG Agreement Element",
@@ -578,6 +593,19 @@
    "action": "would create 7 through the engine (apply-ir.mjs guard, extFor in the draft PUT)"
   },
   "readBack": {},
+  "taGate": {
+   "changed": [
+    "ACT.L2",
+    "ACT.L2_OD",
+    "ACT.L3",
+    "ACT.L3_OD",
+    "ACT.L4",
+    "ACT.L4_OD",
+    "ACT.PRINCIPAL"
+   ],
+   "drift": [],
+   "otherUnchanged": true
+  },
   "grants": [
    {
     "role": "Trade Marketing",
@@ -898,9 +926,9 @@
   ]
  },
  "pacing": {
-  "requests": 41,
+  "requests": 42,
   "writes": 0,
   "held429": 0
  },
- "finishedAt": "2026-10-20T06:45:24.298Z"
+ "finishedAt": "2026-10-20T06:58:04.079Z"
 }

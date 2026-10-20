@@ -5830,7 +5830,7 @@
             "assignee_fields": [
               "Level_2_Approver"
             ],
-            "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), NOT(ISBLANK(Level_2_Approver)))",
+            "condition": "AND(AND(NOT(Activity_Cancelled = \"Yes\"), NOT(ISBLANK(Level_2_Approver))), OR(NOT(AND(Revise_Requested = \"Yes\", Revision_Scope = \"Dates only\")), ISBLANK(Level_1_Approver)))",
             "sla_minutes": "Approval_SLA_Days * 60 * 24",
             "send_back_to": [
               "Approval level 1",
@@ -5881,7 +5881,7 @@
               "Level_2_Approver",
               "Level_2_Escalation"
             ],
-            "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), AND(SLA_Breached_L2 = \"Yes\", NOT(ISBLANK(Level_2_Approver))))",
+            "condition": "AND(AND(NOT(Activity_Cancelled = \"Yes\"), AND(SLA_Breached_L2 = \"Yes\", NOT(ISBLANK(Level_2_Approver)))), OR(NOT(AND(Revise_Requested = \"Yes\", Revision_Scope = \"Dates only\")), ISBLANK(Level_1_Approver)))",
             "send_back_to": [
               "Approval level 1",
               "Request",
@@ -5929,7 +5929,7 @@
             "assignee_fields": [
               "Level_3_Approver"
             ],
-            "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), NOT(ISBLANK(Level_3_Approver)))",
+            "condition": "AND(AND(NOT(Activity_Cancelled = \"Yes\"), NOT(ISBLANK(Level_3_Approver))), OR(NOT(AND(Revise_Requested = \"Yes\", Revision_Scope = \"Dates only\")), AND(ISBLANK(Level_1_Approver), ISBLANK(Level_2_Approver))))",
             "sla_minutes": "Approval_SLA_Days * 60 * 24",
             "send_back_to": [
               "Approval level 1",
@@ -5981,7 +5981,7 @@
               "Level_3_Approver",
               "Level_3_Escalation"
             ],
-            "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), AND(SLA_Breached_L3 = \"Yes\", NOT(ISBLANK(Level_3_Approver))))",
+            "condition": "AND(AND(NOT(Activity_Cancelled = \"Yes\"), AND(SLA_Breached_L3 = \"Yes\", NOT(ISBLANK(Level_3_Approver)))), OR(NOT(AND(Revise_Requested = \"Yes\", Revision_Scope = \"Dates only\")), AND(ISBLANK(Level_1_Approver), ISBLANK(Level_2_Approver))))",
             "send_back_to": [
               "Approval level 1",
               "Approval level 2",
@@ -6030,7 +6030,7 @@
             "assignee_fields": [
               "Level_4_Approver"
             ],
-            "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), NOT(ISBLANK(Level_4_Approver)))",
+            "condition": "AND(AND(NOT(Activity_Cancelled = \"Yes\"), NOT(ISBLANK(Level_4_Approver))), OR(NOT(AND(Revise_Requested = \"Yes\", Revision_Scope = \"Dates only\")), AND(ISBLANK(Level_1_Approver), AND(ISBLANK(Level_2_Approver), ISBLANK(Level_3_Approver)))))",
             "sla_minutes": "Approval_SLA_Days * 60 * 24",
             "send_back_to": [
               "Approval level 1",
@@ -6082,7 +6082,7 @@
               "Level_4_Approver",
               "Level_4_Escalation"
             ],
-            "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), AND(SLA_Breached_L4 = \"Yes\", NOT(ISBLANK(Level_4_Approver))))",
+            "condition": "AND(AND(NOT(Activity_Cancelled = \"Yes\"), AND(SLA_Breached_L4 = \"Yes\", NOT(ISBLANK(Level_4_Approver)))), OR(NOT(AND(Revise_Requested = \"Yes\", Revision_Scope = \"Dates only\")), AND(ISBLANK(Level_1_Approver), AND(ISBLANK(Level_2_Approver), ISBLANK(Level_3_Approver)))))",
             "send_back_to": [
               "Approval level 1",
               "Approval level 2",
@@ -6129,7 +6129,7 @@
             "stage_code": "ACT.PRINCIPAL",
             "name": "Principal approval",
             "actor": "Principal",
-            "condition": "AND(NOT(Activity_Cancelled = \"Yes\"), Principal_Approval_Required = \"Yes\")",
+            "condition": "AND(AND(NOT(Activity_Cancelled = \"Yes\"), Principal_Approval_Required = \"Yes\"), NOT(AND(Revise_Requested = \"Yes\", Revision_Scope = \"Dates only\")))",
             "send_back_to": "Hidden",
             "decision": [
               "Approve",
@@ -12905,7 +12905,7 @@
               "Approve",
               "Send back"
             ],
-            "note": "Remarks only plus this level's stamp (Level_1_Approved_By / _On) and Send_Back_Count. No native SLA and no overdue twin (decision 24; D123).",
+            "note": "Remarks only plus this level's stamp (Level_1_Approved_By / _On) and Send_Back_Count. No native SLA and no overdue twin (decision 24; D128).",
             "field_permissions": {
               "Agreement": "ReadOnly",
               "Routing": "ReadOnly",
@@ -13481,7 +13481,7 @@
               "Comments": "Editable",
               "Posting Set": "Editable"
             },
-            "note": "StartEvent (D124): the Rebate Accruer creates one per agreement \u00d7 period (Settlement_Key unique; a duplicate key is refused) in a session holding Claims Analyst (M1), with the accruals linked (PG Rebate Accrual.Settlement, Accrual_Status In settlement). The analyst reviews the split (per accrual row: co-funding 1 for Principal, 0 for Distributor, the shared fraction; the activity posting split with the principal margin), writes the posting set (PG Settlement, Source = Rebate settlement) and its PG Posting Line rows, links Posting_Set and submits."
+            "note": "StartEvent (D129): the Rebate Accruer creates one per agreement \u00d7 period (Settlement_Key unique; a duplicate key is refused) in a session holding Claims Analyst (M1), with the accruals linked (PG Rebate Accrual.Settlement, Accrual_Status In settlement). The analyst reviews the split (per accrual row: co-funding 1 for Principal, 0 for Distributor, the shared fraction; the activity posting split with the principal margin), writes the posting set (PG Settlement, Source = Rebate settlement) and its PG Posting Line rows, links Posting_Set and submits."
           },
           {
             "send_back_to": [
@@ -13671,7 +13671,7 @@
       "flowType": "Process",
       "description": "Revise or cancel a trade activity (rebase Phase 4). Submit completes at once; approvals run on the activity. Eligibility is checked by the app before submit. Contract: PHASE45-FLOWS.md.",
       "from_entity": [],
-      "rationale": "Rebase T4.1 (design v2 \u00a72.6): a new process; the published PG Plan Change graph is not reshaped (additive only, D119).",
+      "rationale": "Rebase T4.1 (design v2 \u00a72.6): a new process; the published PG Plan Change graph is not reshaped (additive only, D125).",
       "fields": [
         {
           "id": "Change_Title",
@@ -13814,7 +13814,7 @@
             "decision": [
               "Submit"
             ],
-            "note": "Guard step, never entered in the POC (D120): only a production integration (M3) would write Apply_Mode = M3; the app writes M1 or M2. It keeps the proven shape Start \u2192 skipped conditional task \u2192 End (a process with no task is not proven; the reference change process is the same shape).",
+            "note": "Guard step, never entered in the POC (D125): only a production integration (M3) would write Apply_Mode = M3; the app writes M1 or M2. It keeps the proven shape Start \u2192 skipped conditional task \u2192 End (a process with no task is not proven; the reference change process is the same shape).",
             "field_permissions": {
               "Request": "ReadOnly",
               "Revise": "ReadOnly",

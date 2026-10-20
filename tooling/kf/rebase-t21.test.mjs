@@ -20,9 +20,12 @@ const vals = (b) => Object.values(b).filter((x) => x && typeof x === "object");
 const built = () => { const ir = spec(); return { ir, form: ir.forms.find((f) => f.name === T21.FLOW), ...T21.buildAll(ir) }; };
 const actOf = (b, name) => vals(b).find((a) => a.Kind === "Activity" && a.Name === name);
 
+// the IR live since T3.5 (1aa91aa): since rebase T4.1/T5.1 the working app-spec.json ANDs the dates-only revise gate onto
+// 7 PG Trade Activity conditions (rebase-t45-ir.mjs), which a re-run of the T2.1 patch would undo by design
+const t31Applied = () => JSON.parse(execFileSync("git", ["show", "1aa91aa:runs/promotion-governance/app-spec.json"], { cwd: ROOT, maxBuffer: 64 << 20 }).toString());
 test("app-spec.json carries the whole T2.1 patch (re-running it changes nothing); display names set, ids and IR names kept", () => {
   const ir = spec();
-  assert.deepEqual(T21.patchSpec(ir), []);
+  assert.deepEqual(T21.patchSpec(t31Applied()), []);
   const flow = ir.forms.find((f) => f.name === T21.FLOW), line = ir.forms.find((f) => f.name === T21.LINE);
   assert.equal(flow.displayName, "PG Trade Activity");
   assert.equal(line.displayName, "PG Activity Line");

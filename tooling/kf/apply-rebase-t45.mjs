@@ -2,7 +2,8 @@
 // Rebase T4.1/T5.1 live runner for the Phase 4 and 5 IR (tooling/kf/rebase-t45-ir.mjs → app-spec.json) on
 // Promotion_Management_POC_A00: 11 new lists, 7 new flows (processes PG Change Request, PG Trade Agreement, PG Rebate
 // Settlement; dataforms PG Agreement Element, PG Agreement Term, PG Agreement Annexure, PG Rebate Accrual) created
-// through the engine, and new grant rows. No live flow is touched (additive only). Modelled on apply-rebase-t35.mjs.
+// through the engine, the dates-only revise gate on 7 PG Trade Activity conditions (D127), and new grant rows. No other
+// live flow, field, list item or grant is touched (additive only). Modelled on apply-rebase-t35.mjs.
 //
 // usage
 //   node tooling/kf/apply-rebase-t45.mjs --offline   offline plan only, no network (with --report: → apply-rebase-t45-offline-report.json)
@@ -15,7 +16,7 @@
 //   0. offline plan, 0 problems: the IR patch is complete; IR gates (every live flow, list and grant unchanged; new flows
 //      exactly the T4.1/T5.1 set; new lists exactly NEW_LISTS; new grant rows exactly GRANT_ADDS, never Delete); engine
 //      validation; every live flow rebuilds to the same blob; the three process graphs pass their checks; the Phase 4
-//      permission audit (D122); per new flow the subset build (what the engine creates, references to live flows by
+//      permission audit (D126); per new flow the subset build (what the engine creates, references to live flows by
 //      server id, ext and text repair applied as in the engine's own draft PUT) equals the full build
 //   1. roles: the 8 IR roles are live (the engine reuses them by name; a missing one stops the run: never created)
 //   2. lists: the 11 new lists created and written, each read back
@@ -27,6 +28,9 @@
 //      explicit publish; PublishedAt after the run start; graph checks on the live draft; step-permission read-back
 //      (back-refs = permissions, no unfixed function, no Boolean comparison, no Mandatory)
 //   5. per dataform: read back (every field; text repaired if corrupted: backup, PUT, publish, re-read clean)
+//   5b. PG Trade Activity, the dates-only revise gate (D127): on the LIVE draft, setCondition on the 7 gated steps only
+//      (every other condition must already equal the IR: drift stops the run), function categories re-homed, backup,
+//      PUT, fixStepPerms, explicit publish, PublishedAt after the run start, every condition read back equal to the IR
 //   6. grants: new rows through the member batch, then audited
 //   7. dry run only: every new flow and list name free account-wide (applyIR PASS 1 adopts a same-named flow)
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from "node:fs";
@@ -38,7 +42,8 @@ import * as T31 from "./rebase-t31-ir.mjs";
 import * as T45 from "./rebase-t45-ir.mjs";
 import { blobHash, remap, KNOWN_WARNINGS } from "./apply-rebase-t21.mjs";
 import { repairText } from "./apply-rebase-t35.mjs";
-import { applyExt } from "./workflow-ext.mjs";
+import { applyExt, setCondition, fixFunctionCategories, linkPermissions } from "./workflow-ext.mjs";
+import { fixComparisonCategory } from "./patch-comparisons.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const { flowGrant } = await import(join(ROOT, "engine", "client.mjs"));
@@ -71,6 +76,17 @@ const familyOf = (form) => (form.flowType === "Process" ? "process" : "form");
 export const wordIdsOf = (genToServer) => Object.entries(genToServer).filter(([k, v]) => k && v && k !== v && /^[a-z][a-z_ ]*$/i.test(k) && !/_A\d\d$/.test(k)).map(([, v]) => v);
 
 // ── IR gates ─────────────────────────────────────────────────────────────────────────────────────────────────
+/** PG Trade Activity may change only in the 7 gated step conditions, each exactly the T2.1 condition AND the gate. */
+export function taGateGate(bf, nf) {
+  const problems = [];
+  const strip = (f) => { const x = structuredClone(f); for (const s of x.workflow.steps) if (T45.REVISE_GATE_STEPS.includes(s.stage_code)) delete s.condition; return x; };
+  if (!eq(strip(bf), strip(nf))) problems.push(`${bf.name}: changed beyond the revise-gate conditions`);
+  for (const code of T45.REVISE_GATE_STEPS) {
+    const b = bf.workflow.steps.find((s) => s.stage_code === code), n = nf.workflow.steps.find((s) => s.stage_code === code);
+    if (n?.condition !== T45.gatedCondition(code) || !n.condition.startsWith(`AND(${b.condition}, `)) problems.push(`${code}: condition is not the live condition AND the revise gate`);
+  }
+  return problems;
+}
 export function irGates(base, next) {
   const problems = [];
   const roleNames = (ir) => (ir.roles || []).map((r) => r.name ?? r);
@@ -78,6 +94,7 @@ export function irGates(base, next) {
   for (const bf of base.forms) {
     const nf = next.forms.find((f) => f.name === bf.name);
     if (!nf) problems.push(`${bf.name}: flow removed`);
+    else if (bf.name === T21.FLOW) problems.push(...taGateGate(bf, nf));
     else if (!eq(bf, nf)) problems.push(`${bf.name}: changed (T4.1/T5.1 change no live flow)`);
   }
   const created = next.forms.filter((f) => !base.forms.some((b) => b.name === f.name));
@@ -96,7 +113,7 @@ export function irGates(base, next) {
   for (const bl of base.lists) { const nl = next.lists.find((l) => l.name === bl.name); if (!nl) problems.push(`list ${bl.name} removed`); else if (!eq(bl.items, nl.items)) problems.push(`list ${bl.name} changed`); }
   const newLists = next.lists.filter((l) => !base.lists.some((b) => b.name === l.name));
   if (!eq(newLists.map((l) => [l.name, l.items]), T45.NEW_LISTS)) problems.push(`new lists are not exactly NEW_LISTS (${newLists.map((l) => l.name).join(", ")})`);
-  for (const [, items] of T45.NEW_LISTS) for (const i of items) if (/[%&]/.test(i)) problems.push(`list item "${i}" uses % or & (D125)`);
+  for (const [, items] of T45.NEW_LISTS) for (const i of items) if (/[%&]/.test(i)) problems.push(`list item "${i}" uses % or & (D130)`);
   // grants: base rows unchanged, new rows exactly GRANT_ADDS, never Delete, never above Editable
   const key = (p) => `${p.role}::${p.model}`;
   const nextPerm = new Map(next.permissions.map((p) => [key(p), p]));
@@ -150,6 +167,31 @@ export function makeExtFor({ next, rawOf, genToServer }) {
   return fn;
 }
 
+/** The revise gate on a (live) PG Trade Activity draft: setCondition on each gated step whose condition differs from
+ *  the IR; every other step's condition must already equal the IR (drift otherwise). Pure on a clone. */
+export function planTaGate(live, taForm) {
+  const blob = structuredClone(live), changed = [], drift = [];
+  const acts = Object.values(blob).filter((a) => a?.Kind === "Activity");
+  const condOf = (a) => blob[(a?.["Activity::Expression"] || [])[0]]?.ExpressionStr;
+  for (const s of T21.flatSteps(taForm.workflow.steps).slice(1, -1)) {
+    const a = acts.find((x) => x.Name === s.name);
+    if (!a) { drift.push(`${s.stage_code}: step "${s.name}" not in the draft`); continue; }
+    if (condOf(a) === s.condition) continue;
+    if (!T45.REVISE_GATE_STEPS.includes(s.stage_code)) { drift.push(`${s.stage_code}: live condition ${condOf(a)} ≠ IR`); continue; }
+    if (condOf(a) !== T21.flatSteps(T21.tradeActivitySteps()).find((x) => x.stage_code === s.stage_code).condition) { drift.push(`${s.stage_code}: live condition is neither the T2.1 one nor the gated one`); continue; }
+    setCondition(blob, s.name, s.condition);
+    changed.push(s.stage_code);
+  }
+  fixFunctionCategories(blob); fixComparisonCategory(blob); linkPermissions(blob);
+  // nothing else moves: entities outside the gated steps' expressions and nodes are byte-equal
+  const gatedActs = new Set(acts.filter((a) => changed.includes(T21.flatSteps(taForm.workflow.steps).find((s) => s.name === a.Name)?.stage_code)).map((a) => a.Id));
+  const exprOf = (b) => new Set(Object.values(b).filter((e) => e?.Kind === "Expression" && gatedActs.has(e.Activity)).map((e) => e.Id));
+  const nodesUnder = (b, ids) => { const out = new Set(); const walk = (id) => { if (!b[id] || out.has(id)) return; out.add(id); for (const k of b[id]["Node::Node"] || []) walk(k); }; for (const x of ids) for (const nid of b[x]?.["Expression::Node"] || []) walk(nid); return out; };
+  const skip = new Set([...exprOf(live), ...exprOf(blob), ...nodesUnder(live, exprOf(live)), ...nodesUnder(blob, exprOf(blob)), ...gatedActs]);
+  const otherUnchanged = Object.keys({ ...live, ...blob }).every((k) => skip.has(k) || J(live[k]) === J(blob[k]));
+  return { blob, changed, drift, otherUnchanged };
+}
+
 // ── the offline plan (also the first half of the dry run and of --apply) ─────────────────────────────────────
 export function offlinePlan({ base, next, idMap }) {
   const out = { problems: [] };
@@ -171,7 +213,7 @@ export function offlinePlan({ base, next, idMap }) {
   const aOld = T31.buildAll(base).artifacts;
   const built = T45.buildAll(next);
   const unexpected = [];
-  for (const o of aOld.filter((a) => ["form", "process", "case"].includes(a.type) && a.blob)) {
+  for (const o of aOld.filter((a) => ["form", "process", "case"].includes(a.type) && a.blob && a.id !== T21.FLOW_ID)) {
     const n = built.artifacts.find((x) => x.id === o.id);
     if (!n || blobHash(remap(o.blob, idMap.genToServer)) !== blobHash(remap(n.blob, genToServer))) unexpected.push(o.id);
   }
@@ -189,6 +231,16 @@ export function offlinePlan({ base, next, idMap }) {
     out.problems.push(...p.map((x) => `${n} graph: ${x}`));
   }
   out.phase4Audit = T45.auditPhase4(next, built);
+  // PG Trade Activity: the revise gate applied the way the apply will (setCondition on the live stand-in = the base build)
+  const taForm = next.forms.find((f) => f.name === T21.FLOW);
+  const taRaw = aOld.find((a) => a.id === T21.FLOW_ID).blob;
+  const taLive = remap(taRaw, idMap.genToServer);
+  repairText(taLive, taRaw, wordIdsOf(idMap.genToServer)); // live carries the step names T2.5 restored after the remap
+  const tp = planTaGate(taLive, taForm);
+  out.taGate = { changed: tp.changed, drift: tp.drift, graph: T21.checkGraph(tp.blob, taForm), nextGraph: T21.checkGraph(built.ta.blob, taForm), otherTaEntitiesUnchanged: tp.otherUnchanged };
+  out.problems.push(...tp.drift.map((x) => `PG Trade Activity drift: ${x}`), ...out.taGate.graph.map((x) => `PG Trade Activity (patched) graph: ${x}`), ...out.taGate.nextGraph.map((x) => `PG Trade Activity (IR) graph: ${x}`));
+  if (tp.changed.length !== T45.REVISE_GATE_STEPS.length) out.problems.push(`PG Trade Activity: ${tp.changed.length} condition(s) to patch, expected ${T45.REVISE_GATE_STEPS.length}`);
+  if (!tp.otherUnchanged) out.problems.push("PG Trade Activity: the gate patch touches more than the gated steps' conditions");
   out.problems.push(...out.phase4Audit.map((x) => `Phase 4 audit: ${x}`));
   // per new flow: the subset build through the engine's own draft-PUT path (remap, then extFor) equals the full build
   // (ext on the raw build, remap, repair); what the remap corrupts is listed (extFor repairs it inside the PUT)
@@ -398,6 +450,45 @@ async function online(plan, next, report) {
     }
   }
 
+  // 5b. PG Trade Activity: the dates-only revise gate on the live draft
+  {
+    const row = {};
+    report.steps.taGate = row;
+    const id = T21.FLOW_ID, draftPath = `/metadata/2/{acc}/process/${id}/draft`;
+    const d = await get(draftPath);
+    if (d.status !== 200 || !d.body?.Root) throw new Error(`${id}: draft unreadable ${J(errOf(d))}`);
+    const taForm = next.forms.find((f) => f.name === T21.FLOW);
+    const tp = planTaGate(d.body, taForm);
+    row.changed = tp.changed; row.drift = tp.drift; row.otherUnchanged = tp.otherUnchanged;
+    say(`${id}: revise gate ${tp.changed.length ? `${APPLY ? "patching" : "would patch"} ${tp.changed.join(", ")}` : "already in place"}; drift ${tp.drift.length}; nothing else moves: ${tp.otherUnchanged ? "yes" : "NO"}`);
+    if (tp.drift.length) throw new Error(`${id}: live conditions drift from the IR: ${tp.drift.slice(0, 4).join(" | ")}`);
+    if (!tp.otherUnchanged) throw new Error(`${id}: the gate patch would touch more than the gated conditions`);
+    if (APPLY && tp.changed.length) {
+      const { fixStepPerms, stepPermsStatus } = await import("./apply-ir.mjs");
+      backup(id, d.body);
+      const put = await kf.call("PUT", draftPath, tp.blob, { retries: 0 });
+      row.put = put.status;
+      if (put.status >= 300) throw new Error(`${id}: draft PUT ${J(errOf(put))}`);
+      const fx = await fixStepPerms(id, { publish: true, backupDir: bk });
+      row.fixStepPerms = fx;
+      if (fx?.error) throw new Error(`${id}: fixStepPerms ${J(fx)}`);
+      if (fx?.publish === undefined || fx.publish === null) {
+        const pub = await kf.call("POST", `/metadata/2/{acc}/process/${id}/publish`, {}, { retries: 0 });
+        row.publish = pub.status;
+        if (pub.status >= 300) throw new Error(`${id}: publish ${J(errOf(pub))}`);
+      } else row.publish = fx.publish;
+      const back = (await get(draftPath)).body || {};
+      const again = planTaGate(back, taForm);
+      row.readBack = { changedLeft: again.changed, drift: again.drift, publishedAt: back.PublishedAt, perms: await stepPermsStatus(id) };
+      if (again.changed.length || again.drift.length) throw new Error(`${id}: conditions after publish: ${J(row.readBack).slice(0, 300)}`);
+      if (!back.PublishedAt || Date.parse(back.PublishedAt) < Date.parse(report.startedAt)) throw new Error(`${id}: PublishedAt ${back.PublishedAt} predates this run (not published)`);
+      const p = row.readBack.perms;
+      if (p.backrefs !== p.permissions || p.unfixedFunctions || p.booleanComparisons || p.mandatory) throw new Error(`${id}: step-permission read-back ${J(p).slice(0, 300)}`);
+      const m = readJson(manifestFile); m[id] = blobHash(remap(plan.built.ta.blob, genToServer)); writeJson(manifestFile, m);
+      say(`${id}: published ${back.PublishedAt}; every condition equals the IR; permissions ${p.backrefs}/${p.permissions} linked`);
+    }
+  }
+
   // 6. grants (new rows), then audited
   report.steps.grants = [];
   const memberOf = async (g) => {
@@ -454,11 +545,12 @@ async function main() {
     const idMap = readJson(join(STATE, "id-map.json"));
     const plan = offlinePlan({ base, next, idMap });
     report.offline = { problems: plan.problems };
-    for (const k of ["irGates", "validate", "liveFlowsUnchanged", "graphs", "phase4Audit", "newFlows", "subset", "grants"]) report.offline[k] = plan[k];
+    for (const k of ["irGates", "validate", "liveFlowsUnchanged", "graphs", "phase4Audit", "taGate", "newFlows", "subset", "grants"]) report.offline[k] = plan[k];
     say(`IR gates: ${plan.irGates.length} problem(s); validateIR ${plan.validate.errors.length} error(s), ${plan.validate.warnings} warning(s) (${plan.validate.knownFalsePositives} known false positives, ${plan.validate.otherWarnings.length} other, none on the new flows)`);
-    say(`live flows unchanged: ${plan.liveFlowsUnchanged ? "yes" : "NO"}`);
+    say(`live flows unchanged (PG Trade Activity aside): ${plan.liveFlowsUnchanged ? "yes" : "NO"}`);
+    say(`PG Trade Activity revise gate: ${plan.taGate.changed.length} condition(s) to patch (${plan.taGate.changed.join(", ")}); drift ${plan.taGate.drift.length}; graph checks patched ${plan.taGate.graph.length}, IR ${plan.taGate.nextGraph.length}; nothing else moves: ${plan.taGate.otherTaEntitiesUnchanged ? "yes" : "NO"}`);
     for (const [n, g] of Object.entries(plan.graphs)) say(`${n}: ${g.steps} steps (${g.tasks} task(s)), ${g.gotos} goto(s), ${g.fields} fields, ${(g.bytes / 1e3).toFixed(0)} kB; checks: ${g.problems.length} problem(s); ext ${J(g.ext)}`);
-    say(`Phase 4 permission audit: ${plan.phase4Audit.length} problem(s) (PG Trade Activity, PG Deduction unchanged)`);
+    say(`Phase 4 permission audit: ${plan.phase4Audit.length} problem(s) (PG Trade Activity and PG Deduction fields and permissions unchanged)`);
     for (const [id, f] of Object.entries(plan.newFlows)) say(`new ${f.type} ${id}: ${f.fields} fields; subset build (engine path) = full build: ${f.subsetEqualsFull ? "yes" : "NO"}; the engine path needs ${f.remapCorrupts.length ? f.remapCorrupts.join(", ") : "nothing"} repaired (done in the engine's own PUT)`);
     say(`subset: ${plan.subset.forms} flows, roles reused ${plan.subset.roles.join(", ")}, lists ${plan.subset.lists.length}`);
     say(`grants planned: ${plan.grants.length} new rows (${plan.grants.filter((g) => g.level === "Editable").length} Editable, ${plan.grants.filter((g) => g.level === "ReadOnly").length} ReadOnly)`);

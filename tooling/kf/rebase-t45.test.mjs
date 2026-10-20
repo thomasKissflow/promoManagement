@@ -12,7 +12,9 @@ import { execFileSync } from "node:child_process";
 import * as T21 from "./rebase-t21-ir.mjs";
 import * as T31 from "./rebase-t31-ir.mjs";
 import * as T45 from "./rebase-t45-ir.mjs";
-import { irGates } from "./apply-rebase-t45.mjs";
+import { irGates, taGateGate, planTaGate, wordIdsOf } from "./apply-rebase-t45.mjs";
+import { remap } from "./apply-rebase-t21.mjs";
+import { repairText } from "./apply-rebase-t35.mjs";
 import { draftTransform } from "./apply-ir.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -27,7 +29,9 @@ test("app-spec.json carries the whole T4.1/T5.1 patch (re-running it changes not
   const ir = spec();
   assert.deepEqual(T45.patchSpec(structuredClone(ir)), []);
   assert.deepEqual(T31.patchSpec(structuredClone(ir)), [], "the T3.1 patch still holds");
-  assert.deepEqual(T21.patchSpec(structuredClone(ir)), [], "the T2.1 patch still holds");
+  const t21 = structuredClone(ir);
+  assert.deepEqual(T21.patchSpec(t21), [`${T21.FLOW} workflow → 40 steps (+1 parallel), 4 gotos`], "the T2.1 patch would only undo the revise gate");
+  assert.deepEqual(T45.patchSpec(t21).filter((c) => /revise gate/.test(c)).length, T45.REVISE_GATE_STEPS.length);
   const lists = new Set(ir.lists.map((l) => l.name)), flows = new Set(ir.forms.map((x) => x.name));
   for (const n of T45.NEW_FLOW_NAMES) {
     const f = ir.forms.find((x) => x.name === n);
@@ -87,6 +91,34 @@ test("Phase 4 writes are all permitted on the unchanged PG Trade Activity and PG
   assert.ok(T45.auditPhase4(x, T45.buildAll(x)).some((p) => /ACT\.APPROVED: Revise_Requested is ReadOnly/.test(p)));
 });
 
+test("PG Trade Activity: only the 7 gated conditions change (each the live condition AND the dates-only revise gate); the live patch moves nothing else; the gates catch more", () => {
+  const b = base(), next = spec();
+  const bt = b.forms.find((f) => f.name === T21.FLOW), nt = next.forms.find((f) => f.name === T21.FLOW);
+  assert.deepEqual(taGateGate(bt, nt), []);
+  const c = (code) => nt.workflow.steps.find((s) => s.stage_code === code).condition;
+  assert.equal(c("ACT.L2"), `AND(${bt.workflow.steps.find((s) => s.stage_code === "ACT.L2").condition}, OR(NOT(${T45.DATES_REVISE}), ISBLANK(Level_1_Approver)))`);
+  assert.match(c("ACT.L4"), /AND\(ISBLANK\(Level_1_Approver\), AND\(ISBLANK\(Level_2_Approver\), ISBLANK\(Level_3_Approver\)\)\)\)\)$/);
+  assert.ok(c("ACT.PRINCIPAL").endsWith(`NOT(${T45.DATES_REVISE}))`));
+  assert.equal(c("ACT.L1"), bt.workflow.steps.find((s) => s.stage_code === "ACT.L1").condition, "level 1 unchanged");
+  assert.deepEqual(T21.checkGraph(T45.buildAll(next).ta.blob, nt), []);
+  // the live patch on the base build (stand-in for the live draft, step names restored as T2.5 did)
+  const idMap = JSON.parse(readFileSync(join(ROOT, "runs/promotion-governance/apply-state/id-map.json"), "utf8"));
+  const raw = T31.buildAll(b).ta.blob, live = remap(raw, idMap.genToServer);
+  repairText(live, raw, wordIdsOf(idMap.genToServer));
+  const tp = planTaGate(live, nt);
+  assert.deepEqual(tp.changed, T45.REVISE_GATE_STEPS);
+  assert.deepEqual(tp.drift, []);
+  assert.ok(tp.otherUnchanged);
+  assert.deepEqual(T21.checkGraph(tp.blob, nt), []);
+  assert.deepEqual(planTaGate(tp.blob, nt).changed, [], "idempotent");
+  // not vacuous
+  const x = structuredClone(nt); x.workflow.steps.find((s) => s.stage_code === "ACT.L3").condition = T21.LIVE;
+  assert.ok(taGateGate(bt, x).some((p) => /ACT\.L3: condition is not/.test(p)));
+  const y = structuredClone(nt); y.workflow.steps.find((s) => s.stage_code === "ACT.EXEC").condition += " ";
+  assert.ok(taGateGate(bt, y).some((p) => /changed beyond the revise-gate conditions/.test(p)));
+  assert.ok(planTaGate(live, y).drift.some((p) => /ACT\.EXEC/.test(p)));
+});
+
 test("IR gates: no live flow, list or grant changes; new flows, lists and grants exactly as planned (not vacuous)", () => {
   const b = base(), next = spec();
   assert.deepEqual(irGates(b, next), []);
@@ -101,7 +133,8 @@ test("IR gates: no live flow, list or grant changes; new flows, lists and grants
 test("the T4.1/T5.1 runner's offline plan passes (gates, live flows unchanged, graphs, audit, engine-path builds incl. the in-PUT repairs); --apply with --offline is refused", () => {
   const out = execFileSync("node", [join(HERE, "apply-rebase-t45.mjs"), "--offline"], { cwd: ROOT, encoding: "utf8" });
   assert.match(out, /IR gates: 0 problem\(s\); validateIR 0 error\(s\)/);
-  assert.match(out, /live flows unchanged: yes/);
+  assert.match(out, /live flows unchanged \(PG Trade Activity aside\): yes/);
+  assert.match(out, /PG Trade Activity revise gate: 7 condition\(s\) to patch .*; drift 0; graph checks patched 0, IR 0; nothing else moves: yes/);
   assert.match(out, /Phase 4 permission audit: 0 problem\(s\)/);
   for (const n of T45.PROCESSES) assert.match(out, new RegExp(`${n}: .*checks: 0 problem\\(s\\)`));
   assert.equal((out.match(/subset build \(engine path\) = full build: yes/g) || []).length, 7);

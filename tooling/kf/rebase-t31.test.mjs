@@ -26,7 +26,7 @@ const built = () => { const ir = spec(); return { ir, claim: ir.forms.find((f) =
 test("app-spec.json carries the whole T3.1 patch (re-running it changes nothing); display names set, ids and IR names kept, new fields optional", () => {
   const ir = spec();
   assert.deepEqual(T31.patchSpec(ir), []);
-  assert.deepEqual(T21.patchSpec(structuredClone(ir)), [], "the T2.1 patch still holds");
+  assert.deepEqual(T21.patchSpec(t31Applied()), [], "the T2.1 patch still holds (on the applied T3.1 IR: T4.1/T5.1 add the revise gate)");
   const f = (n) => ir.forms.find((x) => x.name === n);
   assert.equal(f(T31.CLAIM).displayName, "PG Deduction");
   assert.equal(f(T31.SETTLEMENT).displayName, "PG Posting Set");
@@ -111,7 +111,7 @@ test("checkDeductionGraph is not vacuous: missing NOT(ISBLANK()), a shown Reject
 
 test("PG Trade Activity: unchanged against the T2.5 IR (T3.1-01) and every Phase 3 write already permitted (T3.1-02); both checks catch a change", () => {
   const base = t25(), { ir, ta, taForm: form } = built();
-  assert.deepEqual(T31.taAdditiveCheck(base, ir), []);
+  assert.deepEqual(T31.taAdditiveCheck(base, t31Applied()), [], "as applied by T3.5 (the T4.1/T5.1 revise gate is checked in rebase-t45.test.mjs)");
   assert.deepEqual(T31.auditTaPermissions(ta.blob, form), []);
   assert.deepEqual(Object.keys(T31.TA_PERMISSION_ADDITIONS), []);
   assert.equal(T21.flatSteps(form.workflow.steps).length, 40);
