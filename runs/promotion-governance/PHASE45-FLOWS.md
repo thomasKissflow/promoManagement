@@ -36,7 +36,7 @@ Native names equal `nativeStepName` in the app's PG Stage Map CHG rows. **Button
 
 | Stage code | Decisions (UI) | Permissions (sections not listed are ReadOnly) | Note |
 |---|---|---|---|
-| `CHG.REQ` | Submit | — | StartEvent. The app checks eligibility before submit (§2.6: revise window ±change.windowDays, dates-only → level 1 only, same posting class; cancel timing, during-campaign level-2 person, no principal step, no proof or deduction link, one live cancel) and writes Eligibility_Result. Submit → Completed at once; the approvals run in the activity's own graph. |
+| `CHG.REQ` | Submit | **Edit:** Request, Revise, Cancel | StartEvent. The app checks eligibility before submit (§2.6: revise window ±change.windowDays, dates-only → level 1 only, same posting class; cancel timing, during-campaign level-2 person, no principal step, no proof or deduction link, one live cancel) and writes Eligibility_Result. Submit → Completed at once; the approvals run in the activity's own graph. |
 | Production apply | Submit | Read-only | Guard step, never entered in the POC (D125): only a production integration (M3) would write Apply_Mode = M3; the app writes M1 or M2. It keeps the proven shape Start → skipped conditional task → End (a process with no task is not proven; the reference change process is the same shape). |
 | `CHG.DONE` | — | — | EndEvent. Whether the change was applied is read from the activity (Revise_Requested / Revision_Round, Activity_Cancelled and its stage). |
 

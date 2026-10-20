@@ -125,6 +125,9 @@ export const CHG_GUARD = eqv("Apply_Mode", "M3");
 export function changeRequestSteps() {
   return [
     { stage_code: "CHG.REQ", name: "Request", initiators: ["Trade Marketing", "Approver", "Claims Analyst", "Commercial Finance"], decision: ["Submit"],
+      // Every section explicit at the start step, as on every other process (app T4.2: a StartEvent with no field
+      // permissions is not proven in this codebase, so the request's fields are made Editable here on purpose).
+      field_permissions: CP({ E: [CSEC.request, CSEC.revise, CSEC.cancel] }),
       note: "StartEvent. The app checks eligibility before submit (§2.6: revise window ±change.windowDays, dates-only → level 1 only, same posting class; cancel timing, during-campaign level-2 person, no principal step, no proof or deduction link, one live cancel) and writes Eligibility_Result. Submit → Completed at once; the approvals run in the activity's own graph." },
     cstep({ stage_code: null, name: "Production apply", actor: "Commercial Finance", condition: CHG_GUARD, decision: ["Submit"],
       perm: {},

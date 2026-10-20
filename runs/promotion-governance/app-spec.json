@@ -13802,6 +13802,11 @@
             "decision": [
               "Submit"
             ],
+            "field_permissions": {
+              "Request": "Editable",
+              "Revise": "Editable",
+              "Cancel": "Editable"
+            },
             "note": "StartEvent. The app checks eligibility before submit (\u00a72.6: revise window \u00b1change.windowDays, dates-only \u2192 level 1 only, same posting class; cancel timing, during-campaign level-2 person, no principal step, no proof or deduction link, one live cancel) and writes Eligibility_Result. Submit \u2192 Completed at once; the approvals run in the activity's own graph."
           },
           {
