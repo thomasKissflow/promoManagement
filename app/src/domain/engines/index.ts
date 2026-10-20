@@ -17,6 +17,8 @@ export * from "./lineClaims";
 export * from "./deductionMatch";
 export * from "./financeReview";
 export * from "./principalAcceptance";
+export * from "./changeRequest";
+export * from "./deductionClaim";
 export * from "./financeDesk";
 export * from "./activityProof";
 export * from "./configChecks";
