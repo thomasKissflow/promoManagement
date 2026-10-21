@@ -1,0 +1,116 @@
+{
+  "model": "gemini-3.8-flash-tts",
+  "narrator": {
+    "voice": "Kore"
+  },
+  "beats": [
+    {
+      "id": "title",
+      "text": "This is Promotion Governance, built on Kissflow: one place to run trade promotions, from plan to paid."
+    },
+    {
+      "id": "today",
+      "text": "Today, promotions are approved in a basic workflow, then run on spreadsheets and email. Proof is patchy, deductions are matched by hand, duplicates get paid, brand owners wait, and finance has no single trail."
+    },
+    {
+      "id": "plan",
+      "text": "Rania, in trade marketing, plans a Ramadan promotion for Halden Beverages at Palmgate Hypermarkets: 610,000 dirhams."
+    },
+    {
+      "id": "plan-budget",
+      "text": "Before she sends it, the budget check shows Halden's budget at 97 percent, and suggests a fix."
+    },
+    {
+      "id": "plan-route",
+      "text": "She sees who will approve, by name, and why. Gaps that would bounce the plan are flagged; she fixes them and submits."
+    },
+    {
+      "id": "approve-funds",
+      "text": "Finance checks the funds first. Arjun sees a risk score with its reasons, and approves with a note."
+    },
+    {
+      "id": "approve-levels",
+      "text": "Each level is a named person, up to the brand owner. The rules add level four, because the plan is above 500,000 dirhams."
+    },
+    {
+      "id": "field-photo",
+      "text": "Now jump ahead to Ramadan. Joel, a merchandiser, photographs the shelf, checked against the store's location."
+    },
+    {
+      "id": "field-ai",
+      "text": "AI reads it: the display is up and four of five products are there, but the price tag is old."
+    },
+    {
+      "id": "field-status",
+      "text": "Across the promotion, twelve of fourteen stores are verified. Gaps show up while the promotion is still running."
+    },
+    {
+      "id": "claim-read",
+      "text": "Now Summer Chill, an earlier promotion that has ended. Palmgate deducts 468,200 dirhams, and AI reads each line."
+    },
+    {
+      "id": "claim-hold",
+      "text": "Rules check each line against the plan. 36,000 dirhams is held, because three stores have no photo proof."
+    },
+    {
+      "id": "claim-dup",
+      "text": "And 22,800 dirhams is caught as a duplicate of a claim that was already settled."
+    },
+    {
+      "id": "claim-recovered",
+      "text": "Mariam, in trade finance, disputes both. Palmgate answers in its own portal, and 46,800 dirhams is recovered."
+    },
+    {
+      "id": "posting",
+      "text": "A person approves the posting, never an agent: 421,400 dirhams, split into four documents and sent to a simulated ERP."
+    },
+    {
+      "id": "principal-proof",
+      "text": "Halden sees the proof behind every line, with the verified shelf photos, and accepts it."
+    },
+    {
+      "id": "claim-pack",
+      "text": "An agent drafts the claim pack from what was posted, all backed by evidence. Halden confirms it and records the payment."
+    },
+    {
+      "id": "review",
+      "text": "Was the lift real? Measured against a seasonal baseline, displays returned more than price cuts."
+    },
+    {
+      "id": "next-plan",
+      "text": "From that review, an agent drafted the next plan, our Ramadan plan: rules pick the mix, and AI explains why."
+    },
+    {
+      "id": "change",
+      "text": "Plans change. To cancel a promotion in stores, the app shows who may ask, refuses anyone else, and routes a valid request to the right approver."
+    },
+    {
+      "id": "rebate-accrue",
+      "text": "Yearly agreements live here too. Once approved, a rules engine works out each month's rebate from that month's sales."
+    },
+    {
+      "id": "rebate-settle",
+      "text": "Each month becomes a settlement that finance reviews, a person posts, and the brand owner can see."
+    },
+    {
+      "id": "agents",
+      "text": "Overnight, eight agents do the routine work. Each has an off switch, limits, and a receipt for every action."
+    },
+    {
+      "id": "honesty",
+      "text": "Rules decide. AI reads and explains. People approve the money."
+    },
+    {
+      "id": "config",
+      "text": "When policy changes, an admin edits the approval rules without code, and sees what will change before switching."
+    },
+    {
+      "id": "compare",
+      "text": "Today, each step lives in a different tool. Here, every step shares one trail, from plan to paid."
+    },
+    {
+      "id": "close",
+      "text": "Promotion Governance, built on Kissflow. Every dirham planned, proven and accounted for."
+    }
+  ]
+}
