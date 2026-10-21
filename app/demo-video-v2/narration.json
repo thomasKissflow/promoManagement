@@ -54,7 +54,7 @@
     },
     {
       "id": "claim-dup",
-      "text": "And 22,800 dirhams is caught as a duplicate of a claim that was already settled."
+      "text": "And 22,800 dirhams is caught as a duplicate of a line Palmgate already claimed."
     },
     {
       "id": "claim-recovered",
@@ -62,7 +62,7 @@
     },
     {
       "id": "posting",
-      "text": "A person approves the posting, never an agent: 421,400 dirhams, split into four documents and sent to a simulated ERP."
+      "text": "421,400 dirhams, split into four documents and sent to a simulated ERP. A person approves it, never an agent."
     },
     {
       "id": "principal-proof",
