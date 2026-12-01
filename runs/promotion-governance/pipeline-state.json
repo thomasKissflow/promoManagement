@@ -2,9 +2,15 @@
   "passed": {
     "verify": {
       "verdict": "PASS",
-      "at": "2026-09-24T19:21:53.731Z",
+      "at": "2026-09-25T02:37:49.127Z",
       "detail": "valid + coherent",
-      "inputs": "2802cb066fea1170b8583bd286486ceb33bb5e18a938649c2ed423917a1341dd"
+      "inputs": "7da6f1c0ba0de7588eb547c81c958ce29ee1cb11bb24d94cfeae107a64c7209e"
+    },
+    "gate": {
+      "verdict": "BLOCK",
+      "at": "2026-09-25T02:37:49.215Z",
+      "detail": "14 blocker(s)",
+      "inputs": "7da6f1c0ba0de7588eb547c81c958ce29ee1cb11bb24d94cfeae107a64c7209e"
     }
   }
 }
