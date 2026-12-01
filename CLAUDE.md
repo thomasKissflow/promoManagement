@@ -30,7 +30,9 @@ Setup after cloning into a folder named `Promotion Management`:
 git worktree add "../Promotion Management-backend" phase-3-backend
 cd app && npm install
 ```
-Then create `.env` in the repo root (copy the key names from `docs/HANDOFF.md`; ask the project owner for values).
+Then create `.env` in the repo root with these keys (ask the project owner for the values): `KF_DOMAIN`, `KF_ACCOUNT_ID`,
+`KF_APP_ID`, `KF_ACCESS_KEY_ID`, `KF_ACCESS_KEY_SECRET`, `GEMINI_API_KEY`, `GOOGLE_MAPS_API_KEY`. The backend apply runners
+also need the Kissflow plugin's engine copy (`engine/`, re-created with `/author-setup`).
 
 ## Kissflow safety rules (binding)
 - Never delete anything in Kissflow. Bad or test items are rejected and titled `[TEST]`, or retired with `[RETIRED]`.
