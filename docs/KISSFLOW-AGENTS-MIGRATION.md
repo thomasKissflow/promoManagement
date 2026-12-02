@@ -1,0 +1,123 @@
+# Moving the POC's AI features from Gemini to Kissflow Custom Agents
+
+Status: prompt sent to the Kissflow AI builder on 2 Dec 2026 (agent-only provisioning on `Promotion_Management_POC_A00`).
+The app's screens are not rewired yet; that is the next step once the agent IDs are known.
+
+## Why
+- The Gemini key leaves the app bundle (today it ships only with `BUNDLE_AI_KEY=1`, and keys expire).
+- Runs happen server-side in Kissflow, as the signed-in user, against a published agent definition.
+- Tested first on a throwaway app (Leave Desk, R1100, 1 Dec 2026): a text agent answers in 5–7 s; a file agent read a
+  clean PDF debit note and a noisy scanned JPG credit note exactly (all fields), caught a VAT mismatch, and refused to
+  invent values on a non-claim photo (about 11 s per run, upload about 1 s).
+
+## What stays the same
+"Code computes, AI explains" (D12, D18) is unchanged. Agents that write text still write `{tokens}` for every figure;
+our code fills them in and the grounding check refuses any number the facts do not hold. Agents that read documents or
+photos only report what they see; our code checks totals and decides verdicts.
+
+## Agent limits that shaped the design (from the builder and the Leave Desk test)
+- Inputs: Text, Number, Boolean, or ONE Attachment (PDF/PNG/JPG, 5 MB), up to 15.
+- Outputs: 1–10 typed fields (string, number, boolean), no arrays; `MaxOutputItems` gives several rows (used for claim
+  lines and term clauses).
+- No audio input. No workflow-step trigger: an agent runs from a page section or from our UI through the SDK.
+- A number output cannot be empty (a missing amount comes back 0), so every read number has a `*_found` boolean or a
+  rule that 0 means "not printed".
+- About 5 minutes per run; up to 5 tools (not used here).
+
+## The agents
+
+| # | Agent | Replaces (catalogue) | What it does | How we migrate it | Triggered by |
+|---|---|---|---|---|---|
+| 1 | Claim Document Reader | Claim document reader (F7) | Reads a retailer deduction note (PDF or scan, English and/or Arabic): header, then one row per claim line with amount and confidence | Same fields as `claimReaderPrompt`; lines come back as output rows (header repeated on each). `checkReading` stays in code | Claim record → "Read the document": file uploaded with `kf.client.uploadFile`, then `execute`; result saved to the claim |
+| 2 | Shelf Photo Inspector | Shelf photo check and partner photo check (F6) | Says whether a promo display is present, which listed SKUs are faced, and the shelf-tag price | One agent for both; `check_price` off for partner photos. `priceReading` and verdicts stay in code | Field capture after the photo is taken; partner reply and dispute screens when a partner photo is attached |
+| 3 | Approval Brief Writer | Approval brief (F4) | Six-section brief for the General Manager; recommendation starts with the rules verdict | Facts, findings and verdict passed in; our parser still refuses a recommendation that disagrees with the verdict | Decisions page, opening an activity at the GM step |
+| 4 | Dispute Letter Drafter | Bilingual dispute letter (F9) | English and Arabic dispute letter, line by line, from the evidence | Same task text and tokens; both languages grounding-checked | "Draft dispute" in the claim and the dispute composer |
+| 5 | Trade Terms Translator | Trade terms in Arabic (F5) | Translates the agreement clauses to formal Arabic, keeping every number and name | Clauses in as JSON text; one output row per clause | Terms panel → "Translate to Arabic" |
+| 6 | Governance Explainer | Why a line did not match (F8), claim pack narrative (G4), review verdict (F10), next-cycle rationale (G5), why this forecast range (F1), Budget Guardian's explanation (G6), funds risk explanation (F2) | Short grounded explanations for the role reading the screen | One agent; our code passes the kind, the task sentence, facts and findings (the task texts stay in `aiFacts.logic.ts`) | The "Why" or explanation card on each screen when it opens, cached on the record as today |
+| — | stays on Gemini for now | Copilot "Ask" (F11) | Multi-turn questions over the records with tool calls | Not migrated: agents keep no chat state and their tools are integration actions, not our in-app data tools | Ask panel |
+| — | stays on Gemini for now | Voice update (F12) | Turns a spoken field update into fields | Not migrated: agents accept no audio. Option later: browser speech-to-text, then a text agent | Field capture microphone |
+| — | retired | AI self-test | Checks the AI connection | Replaced by each agent's contract `Readiness` | Admin · AI settings |
+
+## The prompt sent to the AI builder
+
+> Change to the existing app Promotion_Management_POC_A00 (Promotion Management - POC) on R1100. AGENT-ONLY
+> PROVISIONING: run only `kf provision-agents --app Promotion_Management_POC_A00`. Do NOT run apply, generate or
+> deploy. Do NOT change, add or remove flows, fields, roles, records, pages, navigation, the custom UI or automations;
+> this app has its own custom UI and data, and they must stay exactly as they are. Do not place the agents on any page.
+> Never delete anything.
+>
+> Add these 6 Custom Agents. Shared rules for every agent's instructions: companies, brands and people are fictional;
+> the distributor is Crescent Bay Distribution in the UAE; code has already computed every figure and made every
+> decision, the agent reads or explains and never decides; in any text output, write every amount, count, percentage,
+> reference or date ONLY as its {token} from the facts input, never type a digit yourself; no calendar dates or years in
+> text; plain business English in sentence case; never use the words successfully, seamless, unlock or please. Arabic
+> text is Modern Standard Arabic for a Gulf business reader, keeps the same {tokens}, and keeps brand, store and product
+> names in Latin script. No tools on any agent.
+>
+> (The six agent definitions follow, exactly as listed in the next section.)
+>
+> After provisioning, list each agent's name and agentId and its Readiness. If anything would touch more than the
+> Agents, stop and ask me first.
+
+### Agent definitions (as sent)
+
+**1. Claim Document Reader**: reads a retailer deduction note and returns its claim lines.
+- Inputs: `document` (Attachment, required: PDF, PNG or JPG).
+- Outputs, MaxOutputItems 40, one item per claim line, the header repeated on every item: `doc_number` (string, as
+  printed), `retailer` (string, English name), `languages` (string: "en", "ar" or "en,ar"), `document_total` (number,
+  printed total in AED), `note` (string, one or two sentences on what the document is and anything hard to read, no
+  dates), `retailer_ref` (string), `description` (string, English, translated if only Arabic), `quantity` (number, 0
+  when not printed), `amount` (number, AED), `confidence` (number 0–1 for that line).
+- Instructions: copy numbers exactly as printed; never add up or correct anything (code checks totals); never invent a
+  line; if the document is not a deduction note, return one item with empty strings, zeros and say so in `note`.
+
+**2. Shelf Photo Inspector**: reports what a shelf photo shows.
+- Inputs: `photo` (Attachment, required: PNG or JPG), `store_name` (Text, required), `sku_names` (Text, required: the
+  promoted SKU names, one per line), `tag_sku_name` (Text, optional), `check_price` (Boolean, optional).
+- Outputs, MaxOutputItems 1: `display_present` (boolean: a gondola end with a branded header or banner),
+  `skus_seen` (string: the visibly faced SKU names, one per line, copied exactly from `sku_names`, only ones you can
+  see), `price_tag_found` (boolean), `price_tag_read` (number: the shelf-tag price in AED for `tag_sku_name`, 0 when
+  not found or `check_price` is false), `confidence` (number 0–1 for the whole reading), `note` (string: one sentence of
+  what you see, no numbers, describe, do not judge).
+- Instructions: report only what is visible; you do not decide whether the store passes; code and a person do.
+
+**3. Approval Brief Writer**: the one-screen brief for the General Manager.
+- Inputs: `facts` (Text, required: one fact per line as `{key} = value (label)`), `findings` (Text, required: one per
+  line, computed by code), `verdict` (Text, required: "Approve", "Approve with note" or "Hold"), `has_forecast`
+  (Boolean).
+- Outputs, MaxOutputItems 1: `what`, `why`, `cost`, `forecast`, `risks` (strings, one or two sentences each),
+  `recommendation` (string: starts with exactly the verdict, then what the approver should ask for, from the findings).
+- Instructions: what is asked, why, what it costs against the envelope, the forecast (say there is none when
+  `has_forecast` is false), the risks, and a recommendation that never suggests a different verdict.
+
+**4. Dispute Letter Drafter**: a firm, polite bilingual dispute letter.
+- Inputs: `facts` (Text, required), `findings` (Text, required: the line-by-line evidence), `max_words` (Number).
+- Outputs, MaxOutputItems 1: `letter_en` (string), `letter_ar` (string).
+- Instructions: from Crescent Bay Distribution to the retailer's claims desk: what we accept, what we dispute line by
+  line with the evidence, and the reply window. Greeting to {contact}; sign off with {analyst} and {analystTitle}. Short
+  paragraphs separated by blank lines. The Arabic letter is a faithful letter in Arabic, not a word-for-word copy. At
+  most `max_words` words each (default 220).
+
+**5. Trade Terms Translator**: agreement clauses into formal Arabic.
+- Inputs: `partner_name` (Text, required), `clauses_json` (Text, required: a JSON array of {key, title, text, items}).
+- Outputs, MaxOutputItems 20, one item per clause in the same order: `key` (string, unchanged), `title_ar` (string),
+  `text_ar` (string, empty when the English text is empty), `items_ar` (string, the translated items, one per line, same
+  count and order).
+- Instructions: formal, contractual Modern Standard Arabic for the partner's claims desk in the UAE; keep every number,
+  amount, date, reference, store, SKU and company name exactly as in the English (Latin script, Western digits).
+
+**6. Governance Explainer**: short grounded explanations on the app's screens.
+- Inputs: `kind` (Text, required: one of match_explainer, pack_narrative, review_verdict, next_cycle_rationale,
+  forecast_explainer, guardian_note, funds_risk_note), `task` (Text, required: what to write, given by the app),
+  `facts` (Text, required), `findings` (Text, optional), `max_words` (Number).
+- Outputs, MaxOutputItems 1: `text` (string).
+- Instructions: do exactly the `task`, for the role it names, within `max_words` (default 80); use only the facts and
+  findings; never judge or suggest a decision unless the task asks; keep line breaks the task asks for.
+
+## Next steps (after the builder replies)
+1. Record the six agent IDs in `app/src/ai/agents.ts` (new) and check each contract's `Readiness`.
+2. Add a Kissflow-agent runtime beside `ai/gemini.ts`: build the inputs from the same facts and findings, call
+   `kf.app.getAgent(id).execute`, wait with `onExecutionComplete`, map the output rows back to today's parsed shapes,
+   and keep every parser and grounding check.
+3. Switch the 13 features per feature flag, run the AI tests and the live sweep, then redeploy without
+   `BUNDLE_AI_KEY` once Copilot and Voice are settled.
