@@ -120,7 +120,11 @@ export default function AiSettings() {
           <Panel title="Features">
             <p className="flex items-start gap-1.5 text-sm text-muted">
               <KeyRound className="mt-0.5 size-4 shrink-0" aria-hidden />
-              {status === undefined ? "Checking the connection" : MODE_TEXT[status.mode]}
+              {status === undefined
+                ? "Checking the connection"
+                : status.mode === "none" && typeof status.agents === "string"
+                  ? "No Gemini key in this build: the copilot answers its suggested questions from the rules and a typed field update is read by rules"
+                  : MODE_TEXT[status.mode]}
             </p>
             <p className="mt-1 text-sm text-muted">
               {status === undefined
