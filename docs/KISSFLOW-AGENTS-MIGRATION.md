@@ -28,11 +28,11 @@ photos only report what they see; our code checks totals and decides verdicts.
 
 | # | Agent | Replaces (catalogue) | What it does | How we migrate it | Triggered by |
 |---|---|---|---|---|---|
-| 1 | Claim Document Reader | Claim document reader (F7) | Reads a retailer deduction note (PDF or scan, English and/or Arabic): header, then one row per claim line with amount and confidence | Same fields as `claimReaderPrompt`; lines come back as output rows (header repeated on each). `checkReading` stays in code | Claim record → "Read the document": file uploaded with `kf.client.uploadFile`, then `execute`; result saved to the claim |
+| 1 | Claim Document Reader | Claim document reader (F7) | Reads a retailer deduction note (PDF or scan, English and/or Arabic): header, then every claim line with amount and confidence | Same fields as `claimReaderPrompt`; the lines come back as one JSON text output (`lines_json`). `checkReading` stays in code | Claim record → "Read the document": file uploaded with `kf.client.uploadFile`, then `execute`; result saved to the claim |
 | 2 | Shelf Photo Inspector | Shelf photo check and partner photo check (F6) | Says whether a promo display is present, which listed SKUs are faced, and the shelf-tag price | One agent for both; `check_price` off for partner photos. `priceReading` and verdicts stay in code | Field capture after the photo is taken; partner reply and dispute screens when a partner photo is attached |
 | 3 | Approval Brief Writer | Approval brief (F4) | Six-section brief for the General Manager; recommendation starts with the rules verdict | Facts, findings and verdict passed in; our parser still refuses a recommendation that disagrees with the verdict | Decisions page, opening an activity at the GM step |
 | 4 | Dispute Letter Drafter | Bilingual dispute letter (F9) | English and Arabic dispute letter, line by line, from the evidence | Same task text and tokens; both languages grounding-checked | "Draft dispute" in the claim and the dispute composer |
-| 5 | Trade Terms Translator | Trade terms in Arabic (F5) | Translates the agreement clauses to formal Arabic, keeping every number and name | Clauses in as JSON text; one output row per clause | Terms panel → "Translate to Arabic" |
+| 5 | Trade Terms Translator | Trade terms in Arabic (F5) | Translates the agreement clauses to formal Arabic, keeping every number and name | Clauses in and out as JSON text (`clauses_json` → `clauses_ar_json`) | Terms panel → "Translate to Arabic" |
 | 6 | Governance Explainer | Why a line did not match (F8), claim pack narrative (G4), review verdict (F10), next-cycle rationale (G5), why this forecast range (F1), Budget Guardian's explanation (G6), funds risk explanation (F2) | Short grounded explanations for the role reading the screen | One agent; our code passes the kind, the task sentence, facts and findings (the task texts stay in `aiFacts.logic.ts`) | The "Why" or explanation card on each screen when it opens, cached on the record as today |
 | — | stays on Gemini for now | Copilot "Ask" (F11) | Multi-turn questions over the records with tool calls | Not migrated: agents keep no chat state and their tools are integration actions, not our in-app data tools | Ask panel |
 | — | stays on Gemini for now | Voice update (F12) | Turns a spoken field update into fields | Not migrated: agents accept no audio. Option later: browser speech-to-text, then a text agent | Field capture microphone |
@@ -59,7 +59,15 @@ photos only report what they see; our code checks totals and decides verdicts.
 > After provisioning, list each agent's name and agentId and its Readiness. If anything would touch more than the
 > Agents, stop and ask me first.
 
-### Agent definitions (as sent)
+**Builder reply and change (2 Dec 2026):** the builder accepts `MaxOutputItems` only from 1 to 10 and held all six
+agents (nothing created). Ruling: agents 1 and 5 return their rows as one JSON text output with `MaxOutputItems` 1, so
+there is no row cap and our parser validates the JSON as it validates Gemini's today:
+- Claim Document Reader outputs: `doc_number`, `retailer`, `languages`, `document_total`, `total_found` (boolean),
+  `note`, `lines_json` (array of {line_no, retailer_ref, description, quantity|null, amount, confidence}).
+- Trade Terms Translator output: `clauses_ar_json` (array of {key, title, text|null, items[]}, same order and counts).
+The definitions below are as first sent; these two replace agents 1 and 5's outputs.
+
+### Agent definitions (as first sent)
 
 **1. Claim Document Reader**: reads a retailer deduction note and returns its claim lines.
 - Inputs: `document` (Attachment, required: PDF, PNG or JPG).
