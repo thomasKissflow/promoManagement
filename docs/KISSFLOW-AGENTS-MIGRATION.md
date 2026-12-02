@@ -1,7 +1,25 @@
 # Moving the POC's AI features from Gemini to Kissflow Custom Agents
 
-Status: prompt sent to the Kissflow AI builder on 2 Dec 2026 (agent-only provisioning on `Promotion_Management_POC_A00`).
-The app's screens are not rewired yet; that is the next step once the agent IDs are known.
+Status (2 Dec 2026): the six agents are LIVE on `Promotion_Management_POC_A00` (R1100), created by the AI builder with
+agent-only provisioning (`kf provision-agents` once, nothing else touched, nothing placed on a page). All six contracts
+read back Ready. The app's screens still call Gemini; rewiring them is the next step.
+
+| Agent | agentId |
+|---|---|
+| Claim Document Reader | `AgEdgg48MNOP` |
+| Shelf Photo Inspector | `AgEdgg4_E7Oa` |
+| Approval Brief Writer | `AgEdgg4v1VPg` |
+| Dispute Letter Drafter | `AgEdgg5kJtul` |
+| Trade Terms Translator | `AgEdgg6IKOMh` |
+| Governance Explainer | `AgEdgg6q7zjE` |
+
+First live run on the POC: Claim Document Reader on a fictional PDF debit note returned the header and all three lines
+as valid `lines_json`, amounts exact, in 19 s.
+
+How to call one (server side, the project's access keys): upload `POST /upload/2/{acct}/?_application_id={app}` with
+{name, size, key, mimeType} → PUT the bytes to the returned Url; then `POST /application/2/{acct}/{app}/sdk/agent/{id}/execute`
+with `{"InputData":{...}}` (a file is `{Key, FileName, Size}`) and read `GET .../execution/{ExecutionId}`. In the custom
+UI use `kf.client.uploadFile`, `kf.app.getAgent(id).execute` and `onExecutionComplete`.
 
 ## Why
 - The Gemini key leaves the app bundle (today it ships only with `BUNDLE_AI_KEY=1`, and keys expire).
