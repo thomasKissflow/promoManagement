@@ -1,13 +1,50 @@
 # Handoff — Promotion Governance
 
-Status at branch `phase-2-ui`, HEAD `d0ae679`, updated 6 Oct 2026 after Rebase Phase 3 went live (the project started
-on 24 Sep). Sources:
-- `product/PHASES.md`;
-- `DECISIONS.md` (D1–D118; D20 is the lean-scope ruling, D25–D36 approve the rebase);
-- the rebase plans under `docs/superpowers/plans/2026-10-05-rebase-*.md`;
-- the phase reports under `.superpowers/sdd/` (for Phase 3: `rebase-phase-3/t35-gate.md`, `fix-1.md` and
-  `close-fix*.md`);
-- the backend worktree's `runs/promotion-governance/`, read-only from here (for Phase 3: `PHASE3-FLOWS.md`).
+Status at branch `phase-2-ui`, HEAD `13d2a57`, updated 2 Dec 2026. Rebase Phases 0–5 are live. The AI features run on
+Kissflow Custom Agents. Rebase Phases 6 and 7 are not started (the demo video v2 is done). The project started on 24 Sep.
+
+## Start here
+
+You are continuing from GitHub: `https://github.com/thomasKissflow/promoManagement.git`.
+
+**What this is.** A trade-promotion governance POC. A Kissflow app, `Promotion_Management_POC_A00`, runs on the R1100 dev
+sandbox (`development-r1100.kissflow.com`). It has a React 19 / TypeScript Custom UI in `app/`. All names in the data
+are fictional (Crescent Bay Distribution, Halden Beverages, Palmgate Hypermarkets, …).
+
+**Set up.** Clone into a folder named `Promotion Management`, then:
+
+```bash
+git worktree add "../Promotion Management-backend" phase-3-backend
+cd app && npm install
+```
+
+Create `.env` in the repo root with these keys. Ask Thomas for the values:
+- `KF_DOMAIN`, `KF_ACCOUNT_ID`, `KF_APP_ID`, `KF_ACCESS_KEY_ID`, `KF_ACCESS_KEY_SECRET` (Kissflow);
+- `GEMINI_API_KEY` (only Ask and voice need it; see "AI" below);
+- `GOOGLE_MAPS_API_KEY`.
+
+The backend apply runners also need the Kissflow plugin's engine copy (`engine/`, re-created with `/author-setup`).
+
+**Read `CLAUDE.md` first.** It is the standing instruction for whoever maintains this repo:
+- Push every change to GitHub: add only the files you changed, commit, push. On a rejected push, `git pull --rebase`
+  and push again. Never force-push. Each checkout is its own branch; push each one.
+- Never commit `.env*`, any key or token, `reference-app/`, `engine/`, `reference/`, build output, `*.zip`, `*.mp4`,
+  video output or voice WAVs. Never name a real customer.
+- Never delete anything in Kissflow. Reject and title `[TEST]`, or retire with `[RETIRED]`.
+
+**Where things are.**
+
+| What | Where |
+|---|---|
+| This status, the commands, the gate | `docs/HANDOFF.md` (this file) |
+| Decisions and their status | `DECISIONS.md` (D1–D144) |
+| The demo script | `docs/DEMO-GUIDE.md` |
+| What production would need | `docs/PRODUCTION.md` |
+| Deploy history and the pre-rebase steps | `docs/DEPLOY.md` |
+| The AI agents | `docs/KISSFLOW-AGENTS-MIGRATION.md` |
+| The rebase plans | `docs/superpowers/plans/2026-10-05-rebase-*.md`, `2026-10-20-rebase-phase-4-5.md` |
+| Phase reports (local only: `.superpowers/` is not committed, so a clone from GitHub does not have them) | `.superpowers/sdd/` (Phases 4–5: `rebase-phase-4-5/t45-gate.md`, `t52-app.md`, `fix.md`) |
+| The Kissflow blueprint and apply tooling | `../Promotion Management-backend`: `runs/promotion-governance/`, `tooling/kf/` |
 
 ## Status by phase (per D20)
 
@@ -16,102 +53,172 @@ on 24 Sep). Sources:
 | 0 | Research & planning | **Done.** |
 | 1 | Product & experience design | **Done.** Storyline, per-role experience, AI/agent catalogue, design direction — all approved by Thomas 2026-09-24. |
 | 2 | Product UI on demo data | **Done.** Every ★ and ◆ screen, the domain rules engines, the seed world, the guided demo + clock + reset, agents' rules logic on demo data, Playwright gate — built across plans 2A–2G. Rebuilt on the trade-activity spine by the rebase (below). |
-| 3 | Kissflow capability probes | **Done.** D15 recorded the live findings (line dataforms not child tables, SequenceNumber usable, Geolocation fails, no runtime aggregates, boards and grants work). The rebase added probes P2–P10 (D37). |
-| 4 | Solution blueprint | **Done.** D17: 37 flows, 8 roles, 690 fields (after the Phase 5 gap check), 55 lists, 212 grants. Verifier PASS WITH FIXES; coherence gate open with fixes; every storyline act mapped and seedable. The rebase changed it in place (below). |
-| 5 | Backend build + seed | **Done.** Roles, flows, fields and grants applied and audited clean; D22 applied live; the full seed is live (5,599 rows, 34 flows verified, 0 field mismatches). The rebase retired and reseeded the promotions (S2) and the claims (S3) on top of it; nothing was deleted. |
-| 6 | Connect UI ↔ Kissflow | **Done; the in-Kissflow role walk is Thomas's.** `kf:contract --apply` ran live 45/45 (25 Sep) and 66/66 at the Rebase Phase 2 gate (5 Oct). The Custom UI is deployed (component `CCEFelgSnxqI`); the build deployed today is Phase 2's (`2abfac7`, 5 Oct). The Phase 3 UI is deployed as the last step of the Phase 3 gate. |
-| 7 | AI features | **Done.** Merged into `phase-2-ui` at `08d248d`. 9 of 12 catalogued AI features went live on Gemini (`gemini-3.8-flash`) at the merge; the final pass (26–28 Sep) made the last previews live too (forecast narrative, funds-risk "why", Budget Guardian's explanation, the partner photo check and Field Capture's voice update), so no AI card is a preview (`docs/DEMO-GUIDE.md`). A person still decides on the retail partner's counter-photo (D19). The waiting sample documents on Deductions are simulated reads with no model call (D108). |
-| 8 | Agents | **Done, merged into Phase 7 per D20.** All 8 agents run in-page against whichever data source is loaded (demo or Kissflow) — the agent console, Run now, Run all and undo are live. Since Rebase Phase 3 the Straight-Through Settler clears lines for posting and never settles or posts (D55, D98). |
-| 9 | External integrations | **Done, lite per D20.** Simulated ERP adapter, e-invoice-style credit note, an in-house store map, and integration-ready tiles for calendar/FX/weather/maps (none actually connected). Since Rebase Phase 3 the simulated ERP parks and posts posting sets, labelled "Simulated ERP" (D67). |
-| 10 | Copilot & voice | **Done.** The Ask panel (8 typed tools, Gemini function calling, a numeric guard, charts, 2 confirmed actions, a Rules fallback) is live, and Field Capture's voice update (recorded clip or typed, confirmed before it is written) is live. |
+| 3 | Kissflow capability probes | **Done.** D15 recorded the live findings (line dataforms not child tables, SequenceNumber usable, Geolocation fails, no runtime aggregates, boards and grants work). The rebase added probes P2–P10 (D37); P1 and P5 wait for a second user. |
+| 4 | Solution blueprint | **Done.** D17: 37 flows, 8 roles, 55 lists at v1. The rebase changed it in place; after Phases 4 and 5 the generated blueprint holds 58 flows and 127 lists (`cbd2e3e`). |
+| 5 | Backend build + seed | **Done.** Roles, flows, fields and grants applied and audited clean; D22 applied live; the full seed is live (5,599 rows). The rebase retired and reseeded on top of it (S2–S5); nothing was deleted. |
+| 6 | Connect UI ↔ Kissflow | **Done; the in-Kissflow role walk is Thomas's.** The Custom UI is deployed (component `CCEFelgSnxqI`). The deployed build has no AI key in it. |
+| 7 | AI features | **Done; 13 of 15 now on Kissflow Custom Agents (2 Dec).** See "AI: Kissflow Custom Agents". Ask and voice need a Gemini key, and the key in `.env` has expired. A person still decides on the retail partner's counter-photo (D19). |
+| 8 | Agents | **Done, merged into Phase 7 per D20.** The 8 in-page agents run against whichever data source is loaded (demo or Kissflow): the agent console, Run now, Run all and undo are live. The Straight-Through Settler clears lines for posting and never settles or posts (D55, D98). Phase 5 added the Rebate Accruer, a rules agent outside the agent runtime (D136). |
+| 9 | External integrations | **Done, lite per D20.** Simulated ERP (labelled "Simulated ERP", D67), e-invoice-style credit note, an in-house store map, and integration-ready tiles for calendar/FX/weather/maps (none connected). |
+| 10 | Copilot & voice | **Built; waiting for a key.** The Ask panel (8 typed tools, Gemini function calling, a numeric guard, charts, 2 confirmed actions) and Field Capture's voice update. With no key they show "Work in progress: needs a Gemini or other LLM API key". |
 | 11 | Partner portal | **Dropped** (D20). |
-| 12 | Native Kissflow integrations | **Documented, not built.** Two showcase automations (IDP claim autofill, Gemini evidence vision) are fully specified as inactive, builder-only steps (`integration_notes`, decisions GATE-01) — Thomas hasn't built them in the builder. Folded into the "final pass" with Phase 13 per D20. |
-| 13 | Hardening & delivery | **In progress.** This document set (`DEMO-GUIDE.md`, `PRODUCTION.md`, `HANDOFF.md`) is part of the final pass. Per-role fit checks at 1280/390px and the de-brand name check (D13) were done incrementally through plans 2D–2F, not as one closing audit; accessibility and a full de-brand pass have not been run as a single gate. |
+| 12 | Native Kissflow integrations | **Documented, not built.** Two showcase automations (IDP claim autofill, Gemini evidence vision) are specified as inactive, builder-only steps (GATE-01). |
+| 13 | Hardening & delivery | **In progress.** Per-role fit checks at 1280/390px and the de-brand name check (D13) were done along the way; accessibility and a full de-brand pass have not been run as one gate. This becomes rebase Phase 7. |
 
 ## The rebase (D25, approved 5 Oct)
 
-The app was rebuilt on a reference distributor's off-invoice activity lifecycle: one trade-activity record carries
-the promotion from request to review, with all our features on top. `Promotion_Management_POC_A00` was changed in
-place. Phases 0–3 were approved. Phases 4–7 are decided after the Phase 3 demo (D25), and the demo video is re-cut
-once, in Phase 7 (D35).
+The app was rebuilt on a reference distributor's off-invoice activity lifecycle: one trade-activity record carries the
+promotion from request to review, with all our features on top. `Promotion_Management_POC_A00` was changed in place.
 
 | Rebase phase | What it did | Status |
 |---|---|---|
 | 0 · Decisions and probes | D25–D36; platform probes P2–P10 in the `ZZ` probe flows (D37). | **Done** (5 Oct). |
 | 1 · Configuration foundation | 13 new configuration dataforms, applied additively (`apply-rebase-t11.mjs`); 234 configuration rows seeded, and blank new fields filled on 30 existing master rows (D38). | **Done** (5 Oct). |
-| 2 · Backbone and approvals | PG Promotion becomes **PG Trade Activity**: a 46-step graph with levels, overdue twins, principal approval, hold, acceptance and readiness. Acts 6–8 run on it. | **Live gate closed 5 Oct** (below). |
-| 3 · Proof, finance, posting, deductions | Proof per activity line, finance review, posting approval with the posting split, the simulated ERP, principal proof acceptance and routed disputes on the trade activity; PG Claim becomes **PG Deduction** (intake from every channel, matching, close with a dispute, link to finance review). Acts 1–5 and 9 run on it, so all nine acts are on the new spine and the compatibility map is gone (D62, D95, D101). | **Live 6 Oct.** `kf:contract --apply` 82/82; live sweep 77 + 77 pages, 0 findings; UI deployed from `308f567`. |
+| 2 · Backbone and approvals | PG Promotion becomes **PG Trade Activity**: a 46-step graph with levels, overdue twins, principal approval, hold, acceptance and readiness. Acts 6–8 run on it. | **Live 5 Oct.** `kf:check` integrity 0; `kf:contract --apply` 66/66; live sweep 72 + 72 pages, 0 findings. |
+| 3 · Proof, finance, posting, deductions | Proof per activity line, finance review, posting approval with the posting split, the simulated ERP, principal proof acceptance and routed disputes; PG Claim becomes **PG Deduction**. All nine acts run on the new spine (D62, D95, D101). | **Live 6 Oct.** `kf:contract --apply` 82/82; live sweep 77 + 77 pages, 0 findings; UI deployed from `308f567`. |
+| 4 · Changes, deduction claiming, retroactive | **PG Change Request** (Revise and Cancel, eligibility shown before submit, M1 or M2; D119–D121, D125, D132, D134). The deduction claim loop: the sales unit claim (`DED.UNIT_CLAIM`) with claimers from the directory, one claim per deduction (link an activity or propose a retroactive one), close outcomes Dispute / Charge-back / Write-off, write-off approval (D122, D131, D133). The retroactive fast lane: Origin Retroactive, straight to finance review (D123). The dates-only revise gate on PG Trade Activity (D127, Agreed). Trimmed: the partial-claim repeat loop, Amend agreement, M3. | **Live** (plan `docs/superpowers/plans/2026-10-20-rebase-phase-4-5.md`; backend apply `84eb416`, 20 Oct). |
+| 5 · Agreements and rebates | **PG Trade Agreement** (Draft → level 1 → level 2 → principal when needed → Active → Expired → Closed), PG Agreement Term / Annexure / Element, PG Rebate Accrual, **PG Rebate Settlement** (finance review → posting approval → simulated ERP → done), the Rebate Accruer (D128, D129, D136–D141, D144). Trimmed: progressive slabs, payout conditions, renewal copy, the fiscal-year-end policy (D128, D143). | **Live**, with Phase 4. |
+| 6 · Bulk import, delegation, cockpit instruments, copilot tools | — | **Not started.** Delegation needs a second non-admin Kissflow user. |
+| 7 · Docs, configuration guide, hardening, final sweep, video | Demo video v2 only (`app/demo-video-v2/`, `65e1b52`, `8a35e4a`). | **Not started**, except the video. |
 
-## The live Kissflow state after Rebase Phase 3
+**The latest live gate (Phases 4–5, as reported by the controller):** `kf:check` integrity 0; `kf:contract --apply`
+101/101; the live sweep 81 pages, 0 findings; the UI deployed. No live gate report is committed; the offline gate record
+(`.superpowers/sdd/rebase-phase-4-5/t45-gate.md`, 20 Oct) is on this machine only.
 
-**Flows changed by the rebase** (the flow ids are kept; only the display names change, D72):
+**Demo video v2.** "Plan to paid in under 4 minutes": title, today, the journey on demo data, changes and rebates,
+agents and configuration, a today-vs-with card, close. Sources in `app/demo-video-v2/` (`STORYBOARD.md`,
+`record.spec.ts`, `narrate.mjs`, `render.sh`, `share.swift`). The output goes to `demo/` and is never committed; on this
+machine `demo/` holds the 1280x720 share copy. v2 reuses the overlay from the v1 recorder in `app/demo-video/`.
+
+## The live Kissflow state
+
+**Flows changed by the rebase** (flow ids are kept; only the display names change, D72):
 
 | Flow id | Shows in Kissflow as | Change |
 |---|---|---|
-| `PG_Promotion_A00` | PG Trade Activity | Phase 2: the graph was replaced and published (46 steps); untouched in Phase 3 (no republish). |
+| `PG_Promotion_A00` | PG Trade Activity | Phase 2: the graph was replaced and published (46 steps). Phase 4: the dates-only revise gate ANDed onto 7 step conditions, republished and read back (D127). No field or permission added (D126). |
 | `PG_Promotion_Line_A00` | PG Activity Line | Phase 2: fields appended. |
-| `PG_Claim_A00` | PG Deduction | Phase 3: the legacy graph (Intake, Validation, Write-off Approval, Settlement, Closed) was replaced by the deduction graph: Intake → Matching → Sales unit review and claim → Close → Write-off approval → Completed (D53). The 382/382 step permissions were linked. Reject and Withdraw are hidden on every step. |
-| `PG_Claim_Line_A00` | PG Claim Line | Phase 3: +4 fields (match status and reason, the original a duplicate repeats, the brand). |
-| `PG_Settlement_A00` | PG Posting Set | Phase 3: +17 fields (source, activity, round, attempt, totals and tax, recovery method, fund check, `Park_Status`, parked and reversed times, the simulated ERP document numbers, pre-rebase flag, posted by). The existing `Idempotency_Key`, `Posted_At` and `ERP_Posting_Reference` fields are reused. |
-| `PG_Posting_Line_A00` | PG Posting Line | Phase 3: **new**, one row per document of a posting set. Its description text was repaired on the live draft after the engine created it (D111). |
-| `PG_Dispute_A00` | PG Dispute (board) | Phase 3: +8 fields (the dispute route and its target, extra approval, the owner, owner role and note, the category). |
+| `PG_Claim_A00` | PG Deduction | Phase 3: the legacy graph was replaced by the deduction graph: Intake → Matching → Sales unit review and claim → Close → Write-off approval → Completed (D53). Reject and Withdraw are hidden on every step. Phase 4 uses the claim and write-off steps; it added no field (D126). |
+| `PG_Claim_Line_A00` | PG Claim Line | Phase 3: +4 fields. |
+| `PG_Settlement_A00` | PG Posting Set | Phase 3: +17 fields. Phase 5 rebate settlements reuse posting sets (Source Rebate settlement, Activity blank; D129). |
+| `PG_Posting_Line_A00` | PG Posting Line | Phase 3: **new**, one row per document of a posting set (D111). |
+| `PG_Dispute_A00` | PG Dispute (board) | Phase 3: +8 fields. |
 
-Phase 3 also created 9 new lists and appended to 2 (PG Intake Channel 4 → 6 values, PG Settlement Route 3 → 4), and
-applied the D66 grants. Phase 2 created 10 new lists and appended to PG Promotion Origin.
+**Flows created by Phases 4 and 5** (`apply-rebase-t45.mjs --apply`, backend `84eb416`): processes PG Change Request,
+PG Trade Agreement and PG Rebate Settlement; dataforms PG Agreement Element, PG Agreement Term, PG Agreement Annexure and
+PG Rebate Accrual. All seven were created through the engine and read back (graphs clean, permissions linked), with 11
+new lists and 35 grant rows (D130, none above Editable).
 
-**What was retired, and how.** Nothing was deleted. A retired item stays in Kissflow, and the app leaves it out on
-read:
-- **Phase 2 (5 Oct):** the 17 open legacy promotions were rejected with the note "[RETIRED] rebase phase 2". The 4
-  legacy drafts were re-titled "[RETIRED] …" where they stand, because Kissflow can end a draft only by deleting it
-  (D43). Seed S2 then created the trade activities with the same business ids, and the old items' children alias to
-  them (D50).
-- **Phase 3 (6 Oct):** the 3 open legacy claims (DN-PG-2291, SQ-DN-3290, DN-PG-2263) were rejected with the note
-  "[RETIRED] rebase phase 3", before the deduction graph was published (D53, ruled Agreed). Completed legacy claims
-  can't be rejected; they stay Completed and are left out on read once a deduction with the same id exists.
+**What was retired, and how.** Nothing was deleted. A retired item stays in Kissflow, and the app leaves it out on read:
+- **Phase 2 (5 Oct):** the 17 open legacy promotions were rejected with "[RETIRED] rebase phase 2". The 4 legacy drafts
+  were re-titled "[RETIRED] …" (a draft can end only by deletion, D43). S2 recreated the trade activities with the same
+  business ids (D50).
+- **Phase 3 (6 Oct):** the 3 open legacy claims were rejected with "[RETIRED] rebase phase 3" before the deduction graph
+  was published (D53). Completed legacy claims stay Completed and are left out on read.
+- Phases 4 and 5 retired nothing.
 
-**Seed slices, both live:**
-- **S2 (5 Oct):** 24 trade activities, each created and walked to its stage's step (26 step moves, including
-  0168's funds review → cancelled hop), with their existing line rows updated in place.
-- **S3 (6 Oct):**
-  - 12 deductions created with their business ids and walked: the six decided before the rebase at Completed,
-    the six overnight ones at Matching, with the Exception Queue Worker's proposed links.
-  - 14 posting sets with their PG Posting Line rows: eight posted pre-rebase rounds, and the six overnight sets
-    (STL-2026-0318 to 0323, AED 486,000) reversed before posting, "superseded by the rebase" (D54).
-  - 5 dispute routes.
-  - The 10 Settler runs re-worded as line clearance ("Cleared N lines for posting", D55).
-  - PRM-2026-0145 moved to finance review, linked to SQ-DN-3290.
-  - 15 stage-entry rows (D100) and 35 decision rows (D114) on the activity log.
-- **After S3:** `kf:check` read integrity 0, with stage ages vs the seed: 0 differ.
+**Seed slices, all live:**
+- **S2 (5 Oct):** 24 trade activities, each created and walked to its stage's step.
+- **S3 (6 Oct):** 12 deductions; 14 posting sets with their posting lines (eight posted pre-rebase rounds, six overnight
+  sets reversed before posting, D54); 5 dispute routes; the 10 Settler runs re-worded as line clearance (D55);
+  PRM-2026-0145 moved to finance review; 15 stage-entry rows (D100) and 35 decision rows (D114).
+- **S4 (Phase 4, D124):** no existing record changes.
+  - Four change requests: CHG-2026-0001 cancel before the start (PRM-2026-0158), CHG-2026-0002 cancel during the
+    campaign (PRM-2026-0150), CHG-2026-0003 cancel after the end (PRM-2026-0144). All three are M2 requests,
+    submitted (Completed in Kissflow), that wait for the activity's step holder to apply them. CHG-2026-0004, a
+    revise of PRM-2026-0161, is left a draft.
+  - Two claim-loop deductions: SQ-DN-3296 partially claimed at Close (AED 12,000 claimed to PRM-2026-0151), DF-CLM-0607 unclaimed
+    at the sales unit claim.
+- **S5 (Phase 5, D140):** only the four Phase 5 collections.
+  - The element catalogue (10 elements).
+  - AGR-HAL-PAL-001 Active (Halden × Palmgate; 4 terms, 2 annexure rows) and AGR-HAL-DUN-001 at approval level 2
+    (Halden × Dunefresh; 4 terms, 1 annexure row), so the principal session approves it.
+  - 12 accruals and 3 rebate settlements: one posted, one at posting approval, one at finance review (a Kissflow draft
+    item).
+- The `--fake` rehearsals of S4 and S5 wrote 16 and 52 steps on the first run and nothing on the second, with
+  integrity 0.
 
-**What changed in the app to match:** the reader leaves out every `[RETIRED]` and `[TEST]` row, and a new activity-log
-row takes an id above every row Kissflow holds (D118). Finance history on activities already past finance review
-stays blank live and is derived from posting sets and deductions, labelled pre-rebase (D64).
+**What the app does to match:** the reader leaves out every `[RETIRED]` and `[TEST]` row; a new activity-log row takes
+an id above every row Kissflow holds (D118). Rebate periods follow the demo shift by calendar months, not days (D144).
 
-## What changed for operators (Rebase Phase 3)
+## AI: Kissflow Custom Agents
 
-The guided demo now has 23 story beats and 9 side trips (D97). By role:
+Source: `docs/KISSFLOW-AGENTS-MIGRATION.md`. "Code computes, AI explains" is unchanged (D12, D18): every parser,
+token-grounding check, verdict check and totals check still runs in our code.
+
+**Six agents live on the POC**, created with the Kissflow AI builder (`aibuilder.kissflow.com`) by agent-only
+provisioning. No flow, page or UI was touched.
+
+| Agent | agentId | Features |
+|---|---|---|
+| Claim Document Reader | `AgEdgg48MNOP` | Claim document reader (F7) |
+| Shelf Photo Inspector | `AgEdgg4_E7Oa` | Shelf photo check and partner photo check (F6) |
+| Approval Brief Writer | `AgEdgg4v1VPg` | Approval brief (F4) |
+| Dispute Letter Drafter | `AgEdgg5kJtul` | Bilingual dispute letter (F9) |
+| Trade Terms Translator | `AgEdgg6IKOMh` | Trade terms in Arabic (F5) |
+| Governance Explainer | `AgEdgg6q7zjE` | Match explainer, pack narrative, review verdict, next-cycle rationale, forecast range, Budget Guardian note, funds risk note |
+
+**What runs where.**
+- 13 AI features run on the agents (`app/src/ai/agents.ts`, `agentTransport.ts`, `runtime.ts`). `runAi` sends a prompt
+  to its agent when the agents are reachable, otherwise to Gemini.
+- Reachable means: inside Kissflow (the SDK), or local dev with `VITE_PG_AI_AGENTS=1`. Plain `npm run dev`, Vitest and
+  Playwright never reach the agents.
+- Ask (copilot, F11) and voice update (F12) have no agent. They stay on Gemini.
+
+**The key situation.**
+- The deployed bundle has **no** AI key. The agents need none.
+- The Gemini key in `.env` has expired. So Ask and voice show "Work in progress: needs a Gemini or other LLM API key".
+  Ask's panel is closed; voice falls back to typing, read by rules.
+- An admin can paste a Gemini key in **Admin · AI settings**. It is kept in that browser's storage only, never written
+  to Kissflow, and sent only to Google. Gating is by the presenter's in-app Admin role, not the real Kissflow role.
+- To ship a key in the bundle instead: put it in `.env`, then `cd app && BUNDLE_AI_KEY=1 npm run deploy:kissflow -- --apply`.
+  Never print a key.
+
+**How to test.**
+
+| Command | What it does |
+|---|---|
+| `npm run agents:check` | Runs the 13 agent features once each on the seed's facts, through the dev proxy's `/kf-proxy` and the real parsers and checks. No Gemini. Last run 2 Dec: 13/13 ok, 10–25 s each, 218 s in total. Run it after any agent change. |
+| `npm run ask:probe -- <plannerId> <reportId> Leave_Desk_A00` | The feasibility probe for Ask and custom reports on agents: an agent plans which copilot tools to call (10/10), or writes a report spec that code computes (4/4). The probe agents live on the throwaway Leave Desk test app (`Leave_Desk_A00`), not on the POC. |
+| Launch config `pg-web-agents` | Local dev on port 5193 with `VITE_PG_AI_AGENTS=1`: the screens call the live agents through the dev proxy (`.claude/launch.json`). |
+
+**Not built yet:** Ask on agents (a planner agent, our tools, an answer agent) and a Reports panel. The probe shows both
+can work; an Ask answer would take about 15–20 s instead of 3–5 s.
+
+## What changed for operators
+
+The guided demo has the 23 story beats of Phase 3, plus the Phase 4 and 5 side trips. Phase 3 by role:
 
 | Role | What's new or different |
 |---|---|
-| Executive (Hessa) | The cockpit's overnight strip says "Straight-Through Settler cleared 9 lines for posting (AED 486K)", read from the Settler's line decisions. The money trail shows postings by round, and its last stage is "Posted · Credit note posted (Simulated ERP)": AED 734,650 on the seed (D116). |
-| Claims Analyst (Mariam) | **Deductions** replaces Inbox; the route `claims/inbox` and record links are kept (D89). It shows stages, channels and an honest note of who read each one. The deduction record: Record the match, link to an activity (applied now when you hold its step, M1, or a request to its assignee, M2), and close the remainder with a dispute. **Finance review** (`claims/finance-review`, D84): four outcomes, parallel rework arms, re-approvals marked, and the Settler's verdict. Disputes carry their route's owner and SLA (D59). Claim packs read posted rounds (D94). Settlements reads posting sets, and the deduction record no longer has "Approve settlement" (D89, D99). |
-| Trade Marketing (Rania) | **Execution & proof** per activity line (`trade/execution/:id`): line claims, proof per store, and the return from the proof rework once the Exception Queue Worker's re-check passes (D85, D105). Principal disputes routed to the initiator are answered here. |
-| Commercial Finance (Arjun) | **Posting approval** (`finance/posting`): the parked round with its documents (Summer Chill's Round 2: AED 421,400 in four). Approve to post, or send back, which reverses the set before posting. **ERP monitor** (`finance/erp`): simulated references, with "Run the Settler's watch now". Principal disputes routed to Finance are reviewed on Posting approval (D87). |
-| Approver (Tariq) | **Proof disputes**: a principal dispute at level 3 and the extra approval. Re-approvals after finance review show as their own queue inside Decisions (D87). |
-| Principal (Daniel) | **Proof acceptance** (`principal/proof`): the Principal Reporter's proof pack per activity. Accept, or dispute with the route shown before sending. Halden sees only the customer credit note and its own recovery document (D87, D110). |
+| Executive (Hessa) | The overnight strip says the Straight-Through Settler cleared 9 lines for posting (AED 486K). The money trail ends at "Posted": AED 734,650 on the seed (D116). |
+| Claims Analyst (Mariam) | **Deductions** replaces Inbox (route `claims/inbox` kept, D89). The deduction record: record the match, link to an activity (M1 or M2), close the remainder. **Finance review** (`claims/finance-review`, D84). Settlements reads posting sets. |
+| Trade Marketing (Rania) | **Execution & proof** per activity line (`trade/execution/:id`). Principal disputes routed to the initiator are answered here. |
+| Commercial Finance (Arjun) | **Posting approval** (`finance/posting`): approve to post, or send back, which reverses the set before posting. **ERP monitor** (`finance/erp`). |
+| Approver (Tariq) | **Proof disputes**; re-approvals after finance review show as their own queue in Decisions (D87). |
+| Principal (Daniel) | **Proof acceptance** (`principal/proof`): accept, or dispute with the route shown before sending. |
 | Retail Partner (Faisal) | Claims show channel and stage. A credit note appears only once a round posts. |
-| Admin (Leena) | The Agent console says the Settler "Clears lines for posting, by rules only; never posts". Integrations reads posting sets; the ERP queue is empty on the seed (8 posted, 6 reversed). |
+| Admin (Leena) | The Agent console says the Settler clears lines for posting and never posts. |
+
+Phases 4 and 5 added:
+- **Change requests:** a change request panel on the activity (Revise or Cancel, with eligibility, who may cancel and the
+  path shown before submit), an M2 banner when the actor is not the step holder, cancellation approvals in Decisions.
+- **Deduction claiming:** the sales unit claim card for claimers, close outcomes, the retroactive draft preview.
+- **Agreements:** the list and record (terms with slab bands, annexure, approvals of record), the builder (the Draft
+  gate and the routing preview), submit and terminate.
+- **Rebates:** the Rebate Accruer, accruals by period, settlements by stage. Only a person posts (Arjun's "Approve and
+  post", D29, D139). The principal's rebate statement for Daniel.
+- **Side trips walked:** cancel during the campaign, cancel after the end, revise within the window, unclaimed → claim →
+  retroactive, and agreement → monthly accrual → rebate settlement.
 
 ## Branches and worktrees
 
 | Path | Branch | Holds |
 |---|---|---|
-| `Promotion Management` (main checkout, here) | `phase-2-ui` | The React app, domain engines, seed world, AI, copilot, integrations, the presenter/guided-demo layer, `kf:rebase` and this doc set. |
-| `../Promotion Management-backend` | `phase-3-backend` | The Kissflow blueprint (`app-spec.json`), the `tooling/kf/` apply and seeding scripts (including the rebase runners `apply-rebase-t11.mjs`, `-t25.mjs` and `-t35.mjs`), decisions, verification and seeding-plan records. Read-only from the main checkout. The Phase 3 live apply is commit `1aa91aa`. |
+| `Promotion Management` (main checkout) | `phase-2-ui` | The React app, domain engines, seed world, AI, copilot, integrations, the guided-demo layer, `kf:rebase`, the videos and this doc set. |
+| `../Promotion Management-backend` | `phase-3-backend` | The Kissflow blueprint (`runs/promotion-governance/app-spec.json`) and `tooling/kf/`: apply and seeding scripts, including the rebase runners `apply-rebase-t11.mjs`, `-t25.mjs`, `-t35.mjs` and `-t45.mjs`. App scripts read it at this path (`kf:blueprint`, `kf:plan-counts`). |
 
-A third, temporary worktree (`../Promotion Management-ai`, branch `phase-7-ai`) held the AI feature work in
-isolation while Phase 6 was being built in parallel; it was merged into `phase-2-ui` at `08d248d` and removed
-afterwards (its `.env` copy went with it).
+GitHub's default branch should be `phase-2-ui` (Thomas to set).
 
 ## Running it locally
 
@@ -119,177 +226,153 @@ From `app/`:
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | Dev server at `http://127.0.0.1:5192`. |
-| `npm test` | Vitest — 1,784 passing in 191 files at `d0ae679`. |
-| `npm run e2e` | Playwright — 189 passing at `d0ae679`, plus 2 skipped (the live sweep, which runs only with `KF_LIVE=1`). |
+| `npm run dev` | Dev server at `http://127.0.0.1:5192` (launch config `pg-web`). |
+| `npm test` | Vitest — 1,897 passing (2 Dec). |
+| `npm run e2e` | Playwright — 198 passing, 2 skipped (the live sweep, which runs only with `KF_LIVE=1`). Some specs are load-sensitive at full parallelism and pass on re-run. |
 | `npm run typecheck` | `tsc -b`. |
-| `npm run build` | Type-check, build, then `check-dist-secrets.mjs` (confirms none of the 4 `.env` secrets reached `dist/`). |
-| `npm run check:no-key` | Confirms no Gemini key is in `dist/`, checked against the `.env` key and the key pattern. |
-| `npm run zip` | Builds and packages `promotion-governance.zip` for Kissflow's Custom UI upload. 1.74 MB when measured on 26 Sep. |
-| `npm run ai:check` | Spends real Gemini tokens (~$0.020 for the 15 calls) exercising the live AI features once each, through a throwaway dev server and `/ai-proxy`. Needs `GEMINI_API_KEY` in `.env`. |
-| `npm run copilot:check` | Spends real Gemini tokens (~$0.0073 for 3 questions) against the Ask panel's tools and function-calling loop. |
-| `npm run kf:check` | Reads live Kissflow and reports row counts per flow against the plan, integrity errors, "Stage ages vs the seed: N differ" and the load time. Needs the Kissflow keys in `.env`. |
-| `npm run kf:check -- --replay` | The same check, offline, against the seeding payloads instead of a live read. |
-| `npm run kf:rebase -- plan` | Read-only: what `retire`, `seed-s2`, `retire-claims` and `seed-s3` would do on live Kissflow. |
-| `npm run kf:rebase -- seed-s3 --apply --fake` | The S3 rehearsal on the simulated Kissflow, seeded with the live S2 state; no network. It runs twice (the second run must write nothing) and replays an interrupted run and a lost create. `seed-s2 --apply --fake` does the same for S2. |
-| `KF_LIVE=1 PG_PORT=5194 npx playwright test e2e/kf-live-sweep.spec.ts` | The read-only live sweep: every nav page of the 9 roles at 1280, the phone role at 390 and the story records, on demo and on Kissflow data, with the story numbers checked; page texts land in `test-results/kf-live-sweep/` for a diff. Needs a dev server on that port started without `KF_PROXY_WRITES`; it aborts any write itself. `KF_LIVE_REALTIME=1` walks at the real time instead of the design instant. |
+| `npm run build` | Type-check, build, then `check-dist-secrets.mjs` (none of the `.env` secrets in `dist/`). |
+| `npm run check:no-key` | Confirms no Gemini key is in `dist/`. |
+| `npm run zip` | Builds and packages `promotion-governance.zip` for the Custom UI upload. |
+| `npm run agents:check` | The 13 agent features against the live agents (above). Needs the Kissflow keys. |
+| `npm run ask:probe -- …` | The Ask and reports probe (above). |
+| `npm run ai:check` | Spends real Gemini tokens on every AI feature once. Needs a valid `GEMINI_API_KEY`; the current one has expired. |
+| `npm run copilot:check` | Spends real Gemini tokens on the Ask panel's tools. Needs a valid key. |
+| `npm run kf:check` | Reads live Kissflow: row counts per flow against the plan, integrity errors, stage ages vs the seed, load time. Needs the Kissflow keys. `-- --replay` runs it offline on the seeding payloads. |
+| `npm run kf:contract -- --apply` | Every services write once on `[TEST]` records, read back; open `[TEST]` items rejected. Report: `app/test-results/kf-contract-report.json`. |
+| `npm run kf:blueprint`, `npm run kf:plan-counts` | Regenerate the app's blueprint and plan counts from the backend IR. |
+| `KF_LIVE=1 PG_PORT=5194 npx playwright test e2e/kf-live-sweep.spec.ts` | The read-only live sweep: every nav page of the 9 roles at 1280, the phone role at 390 and the story records, on demo and on Kissflow data, with the story numbers checked; texts land in `test-results/kf-live-sweep/`. Needs a dev server on that port started without `KF_PROXY_WRITES`; it aborts any write itself. |
 
 ## The live Kissflow steps
 
-Every script here does a dry run by default and writes only with `--apply`. Requests are paced 2,000 ms apart by
-default (`--gap <ms>`, never below 1,500), because the tenant sits behind Cloudflare. Nothing ever deletes. Bulk
-writes and permission changes need Thomas's own go-ahead. Paths: `app/` is this checkout's `app`, `backend/` is
+Every script does a dry run by default and writes only with `--apply`. Requests are paced 2,000 ms apart by default
+(`--gap <ms>`, never below 1,500), because the tenant sits behind Cloudflare. Nothing ever deletes. Bulk writes and
+permission changes need Thomas's own go-ahead. Paths: `app/` is this checkout's `app`, `backend/` is
 `../Promotion Management-backend`.
 
 ### The rebase commands
 
 | Command | Where | What it does |
 |---|---|---|
-| `npm run kf:rebase -- retire --apply` | `app/` | Phase 2: rejects the open legacy promotions with "[RETIRED] rebase phase 2" and re-titles legacy drafts "[RETIRED] …" (D43). |
-| `node tooling/kf/apply-rebase-t25.mjs [--apply]` | `backend/` | Phase 2: lists, PG Activity Line fields, the PG Trade Activity graph (replace plan, publish, read back) and the grants. It refuses while a legacy promotion is still in progress. |
-| `npm run kf:rebase -- seed-s2 --apply [--only PRM-…]` | `app/` | Phase 2: seed slice S2 through the app's own writer. |
-| `npm run kf:rebase -- retire-claims [--apply]` | `app/` | Phase 3: rejects every open legacy PG Claim item with "[RETIRED] rebase phase 3". It must run before the deduction graph is published. |
-| `node tooling/kf/apply-rebase-t35.mjs [--offline \| --apply]` | `backend/` | Phase 3: lists, the PG Claim Line / PG Posting Set / PG Dispute appends, the new PG Posting Line (with its text repair), the deduction graph (retire gate, replace plan, explicit publish, read back) and the D66 grants. The dry run is read-only (53 GETs). The live apply on 6 Oct took 119 requests, 42 of them writes, with 0 held 429s. |
-| `npm run kf:rebase -- seed-s3 [--apply] [--only DN-PG-2291,…]` | `app/` | Phase 3: seed slice S3 through the writer (deductions, posting sets, dispute routes, the Settler runs re-worded, 0145 to finance review, stage-entry and decision rows). A re-run resumes: a deduction a failed run left short is walked on, never re-created (D111). On a fresh S2 state a first run is 186 write steps; a second run writes nothing (D118). |
+| `npm run kf:rebase -- plan` | `app/` | Read-only: what `retire`, `seed-s2`, `retire-claims` and `seed-s3` would do. |
+| `npm run kf:rebase -- retire --apply` | `app/` | Phase 2: rejects open legacy promotions "[RETIRED] rebase phase 2"; re-titles legacy drafts (D43). |
+| `node tooling/kf/apply-rebase-t25.mjs [--apply]` | `backend/` | Phase 2: lists, PG Activity Line fields, the PG Trade Activity graph and grants. |
+| `npm run kf:rebase -- seed-s2 --apply [--only PRM-…] [--fake]` | `app/` | Phase 2: seed slice S2 through the app's own writer. |
+| `npm run kf:rebase -- retire-claims [--apply]` | `app/` | Phase 3: rejects every open legacy PG Claim item "[RETIRED] rebase phase 3". |
+| `node tooling/kf/apply-rebase-t35.mjs [--offline \| --apply]` | `backend/` | Phase 3: lists, appends, PG Posting Line, the deduction graph and the D66 grants. |
+| `npm run kf:rebase -- seed-s3 [--apply] [--only …] [--fake]` | `app/` | Phase 3: seed slice S3. A re-run resumes and never re-creates (D111, D118). |
+| `node tooling/kf/apply-rebase-t45.mjs [--offline \| --apply]` | `backend/` | Phases 4–5: 11 lists, the 7 new flows through the engine, the dates-only revise gate (D127), the new grants. The dry run is read-only (42 GETs). |
+| `npm run kf:rebase -- seed-s4 [--apply] [--fake] [--gap ms]` | `app/` | Phase 4: the two claim-loop deductions walked to their stages, then the four change requests. Idempotent. `--fake` runs twice on the simulated Kissflow; the second run must write nothing. |
+| `npm run kf:rebase -- seed-s5 [--apply] [--fake] [--gap ms]` | `app/` | Phase 5: the element catalogue, the two agreements with their terms and annexure walked to their stages, each rebate settlement with its accruals and posting set. Idempotent; `--fake` as for S4. |
 
-The offline checks before any Phase 3 apply, from `backend/`: `node tooling/kf/rebase-t31-ir.mjs --check` (0 changes,
-0 problems) and `node --test tooling/kf/*.test.mjs`.
+Offline checks before a backend apply, from `backend/`: `node --test tooling/kf/*.test.mjs` and the phase's IR check
+(for example `node tooling/kf/rebase-t31-ir.mjs --check`).
 
 ### The gate, in this order
 
-Phase 3 ran this order on 6 Oct, all seven steps. Phase 2 ran the same order with `retire`, `apply-rebase-t25.mjs` and `seed-s2`.
+Phases 2–5 each ran this order. For Phases 4–5 there was no retire step.
 
-1. `cd app && npm run kf:rebase -- retire-claims --apply`
-2. `cd backend && node tooling/kf/apply-rebase-t35.mjs --apply`
-3. `cd app && npm run kf:rebase -- seed-s3 --apply`
-4. `cd app && npm run kf:check`. Target: integrity 0 and stage ages vs the seed: 0 differ. Activity rows written by
-   presenter clicks since the seed are newer and rightly win; `kf:check` lists those items as differing.
-5. `cd app && npm run kf:contract -- --apply`. Every services write once, on `[TEST]` records, read back. Open
-   `[TEST]` items are rejected, never deleted. Report: `app/test-results/kf-contract-report.json`.
-6. The live sweep (the command above). Diff `test-results/kf-live-sweep/demo` against `…/kf`: compare the story
-   numbers, not the dates. Walking items live moves "since" dates and some orderings.
-7. Redeploy the Custom UI (below). **Never deploy a UI before its backend apply**: the Phase 3 UI reads and writes
-   fields that exist only after step 2.
+1. Retire what the new graph replaces, if anything (`retire`, `retire-claims`).
+2. The backend apply (`cd backend && node tooling/kf/apply-rebase-t45.mjs --apply` for Phases 4–5).
+3. The seed slices, rehearsed with `--fake` first, then `--apply` (`seed-s4`, `seed-s5`).
+4. `cd app && npm run kf:check`. Target: integrity 0, stage ages vs the seed 0 differ. Activity rows written by
+   presenter clicks since the seed are newer and rightly win.
+5. `cd app && npm run kf:contract -- --apply`.
+6. The live sweep. Diff `test-results/kf-live-sweep/demo` against `…/kf` on the story numbers, not the dates.
+7. Redeploy the Custom UI. **Never deploy a UI before its backend apply**: since Phase 5 the app reads the Phase 5
+   flows, and a missing flow fails the load.
 
-Offline, before the gate: `npm run typecheck`, `npx vitest run`, `npx playwright test` (all, including `guided` and
-`storyline`), `npm run build`, `npm run check:no-key`.
+Offline, before the gate: `npm run typecheck`, `npx vitest run`, `npx playwright test`, `npm run build`,
+`npm run check:no-key`.
 
 ### Deploy the Custom UI
 
 ```
 cd app
 npm run deploy:kissflow                                  # dry run: build + zip + checks, read-only look at the component
-npm run deploy:kissflow -- --apply                        # uploads and publishes, in place or creates the first component
-BUNDLE_AI_KEY=1 npm run deploy:kissflow -- --apply         # only if the Gemini key should ship in this build (D21)
+npm run deploy:kissflow -- --apply                        # uploads and publishes in place (no AI key: the agents need none)
+BUNDLE_AI_KEY=1 npm run deploy:kissflow -- --apply         # only to ship a Gemini key for Ask and voice (D21)
 ```
 
-**What it does:** builds the app, runs the secrets check, zips `dist/` (well under Kissflow's 5 MB ceiling at the last
-measure, 1.74 MB), then either updates the existing Application component in place (upload → trigger → poll →
-publish) or, if none exists, turns Custom UI on and creates one named "Promotion Governance." Stops and lists
-components if more than one already exists. Never deletes a component.
+**What it does:** builds the app, runs the secrets check, zips `dist/` (Kissflow's ceiling is 5 MB), then updates the
+existing Application component in place (upload → trigger → poll → publish), or creates one if none exists. Stops if
+more than one exists. Never deletes a component.
 
-**Verify:** open `https://<KF_DOMAIN>/view/application/Promotion_Management_POC_A00/ui`. From the presenter
-menu, open `/dev/kf` — run the body-encoding probe once, check the transport and the signed-in user's roles,
-and check "Last writes" after a first action. Walk the storyline once and record the steps. The presenter
-must be a member of every step's role (Commercial Finance, Approver, Principal, Retail Partner, and so on) —
-add them to the same roles the seeding API user already holds, since SDK calls act as the signed-in user.
+**Verify:** open `https://<KF_DOMAIN>/view/application/Promotion_Management_POC_A00/ui`. From the presenter menu, open
+`/dev/kf`: check the transport, the signed-in user's roles and "Last writes" after a first action. The presenter must
+be a member of every step's role, since SDK calls act as the signed-in user.
 
 ### Before the rebase (done, for reference)
 
-D22 (`node scripts/kf-d22.mjs --apply`, 5 routing-helper fields Mandatory → Editable) and the full seed
-(`node tooling/kf/seed/seed-live.mjs --apply --gap 3000` in `backend/`, 5,599 rows) ran in Phases 5–6. `docs/DEPLOY.md`
-keeps their full steps. **Never delete `seed/live-ledger.json`**: it doubles as the business-id ↔ Kissflow-item-id map.
+D22 and the full seed (`node tooling/kf/seed/seed-live.mjs --apply --gap 3000` in `backend/`, 5,599 rows) ran in
+Phases 5–6. `docs/DEPLOY.md` keeps their steps. **Never delete `seed/live-ledger.json`**: it doubles as the business-id ↔
+Kissflow-item-id map.
 
 ## Open items
 
-### Known limits of the Phase 3 demo
+### For Thomas
 
-- **The portal claim arrives live, not from the seed (D90).** Faisal's portal claim PC-PG-3001 (AED 51,800 against
-  Back to School Hair Care) waits as a sample document on Mariam's Deductions page, with a statement, an email, a
-  WhatsApp message and a paper claim. Claim Intake reads it into a deduction in the analyst's session, labelled
-  "Simulated read" with no model call (D108). Seeding it moved 37 tests (D75). The Retail Partner cannot upload a
-  claim himself (see `docs/PRODUCTION.md` §2). The controller still has to rule on this (fix-1 spec-06).
-- **The video narration needs re-voicing.** The recorder (`demo-video/record.spec.ts`) follows the new spine. Two
-  narration lines were re-worded to match D55: `a1-overnight` (lines "cleared for posting") and `a3-settled` (the
-  cleared lines post once Commercial Finance approves). Their voice clips have not been regenerated
-  (`narrate.mjs`, Gemini TTS), and the recorder's dry run has not been run, because it wipes `demo-video/out` and
-  calls live Gemini. The re-cut belongs to rebase Phase 7 (D35).
-- **The Phase 4 claiming steps exist but are never used.** The deduction graph's "Sales unit review and claim"
-  (`DED.UNIT_CLAIM`) and "Write-off approval" (`DED.WRITEOFF`) are published, but no Phase 3 service writes
-  `Claim_Route`, `Claimers` or `Force_Submitted`, or puts Write-off into `Close_Outcome`. A test asserts this. So a
-  remainder always closes with a dispute, and a fully matched deduction goes from Matching straight to Completed.
-  The write-off side trip (DSP-2026-028) shows a write-off recorded before the rebase.
-- **Live data differs from Rehearsal in known places.** `Level_n_Approved_On` keeps only a day: the seeded level and
-  principal decisions read at their instants live only because seed S3 wrote an activity-log row for each (D114). A
-  decision with no such row (one made in Kissflow's native form) reads day-precise, and a principal decision without
-  one reads as the last level's day. `Settled_Amount` on rows seeded before D116 keeps its old value until a write touches the row; the app never
-  reads it back.
-- **No timer moves an activity to proof overdue.** The Deadline Shepherd does it when it runs in the app (D93). On
-  the demo morning nothing moves: Summer Chill, 0144 and 0147 have proposed deductions, and 0149–0151 are not due.
-- **The fund check's margin is thin.** Summer Chill's Act 3 fund draw reads YES with AED 9,880 to spare (D73). Edits
-  to other Halden activities on the same envelope can flip it to a debit note.
+- **Proposed decisions: 108 of D1–D144 are still Proposed** (35 Agreed, D88 Superseded). Phases 4–5 added D119–D144;
+  only D127 is Agreed (a controller ruling, 20 Oct). Those that change what the demo shows or what production must do:
+  - D54 posting rounds; D55 / D98 the Settler clears and never settles; D67 / D78 ERP idempotency and reversal;
+    D80 M1 or M2 for the deduction link (a cross-user hand-off was never probed live); D66 / D68 the Phase 3 grants;
+    D90 / D108 the portal claim and simulated reads; D112 a dispute resolution that names no store; D113 decision
+    time per level; D116 "Settled" counts only money that settled;
+  - D121 cancel rules as built (no reversal at or after posting approval); D122 one claim per deduction; D124 S4 changes
+    no existing record; D130 the Phase 4–5 grants; D136 the Rebate Accruer outside the agent runtime; D142 a claim-loop
+    deduction shows no line-decision affordances; D143 payout conditions and renewal copy trimmed; D144 rebate periods
+    shift by calendar months.
+- **Open questions** (backend `open-questions.md`, read-only from here):
+  - **O2:** where a production Gemini key would live inside Kissflow, if at all. Default: nowhere; `PG AI Settings`
+    holds no secret.
+  - **GATE-13:** Kissflow holds a Requested `PG Support Envelope` row (`env-er-2026-017`) for a pending request that the
+    UI creates only on approval. The services must flip that row at activation, and every envelope total must filter
+    on status, or it reads as an extra AED 2.6M available.
+  - **SEC-02:** row-level scoping is a UI convention, not platform-enforced (`docs/PRODUCTION.md` §2).
+  - **Four brief defaults** still need a yes or no: keep BR15–BR18; claim pack cadence per promotion or monthly (both
+    supported); whether the Executive is ever the top-tier approver (now no); Revision and Top-up as variants of
+    build/approve.
+  - **GATE-25:** simulated ERP stock stays outside Kissflow until a `PG ERP Stock` dataform and its grants are approved.
+  - **Arabic native review:** trade terms, dispute letters and credit notes generate Arabic that has had no
+    native-speaker review. Say so before presenting the Arabic side trip as finished copy.
+- **Clean-up, by retiring, never deleting:** the `ZZ` probe flows (they add an 11th role to the tenant, which is why the
+  `page_size=200` fix on role listing is mandatory) and the Leave Desk test app (`Leave_Desk_A00`) with its probe agents.
+- **A second, non-admin Kissflow user** for probes P1 and P5. Phase 6 delegation needs it.
+- **Gate the AI key field by the real Kissflow role**, not the presenter's in-app Admin role.
+- **Remove decision codes from live UI copy** (the video v2 already took them off its on-screen words).
+- **Delete the local `.env.reference` file** (never committed).
+- **GitHub:** set the default branch to `phase-2-ui`; add the colleague as a collaborator.
+- **Rotate keys** after the POC. While a Gemini key is live, restrict it to the Generative Language API with the
+  Kissflow domain as HTTP referrer (D21, `docs/PRODUCTION.md` §10).
 
-### Proposed decisions that matter most
+### Known limits of the demo
 
-Of the Phase 3 decisions D53–D118, D53 is **Agreed** (6 Oct), D88 is Superseded by D103, and every other one is
-still **Proposed**. These change what the demo shows or what production must do:
-- **D54 · posting rounds:** the six never-posted overnight settlements are reversed before posting, and Summer
-  Chill's pack sums posted rounds (22,800 + 421,400 = 444,200).
-- **D55 / D98 · the Settler clears lines; it never settles.** Copy says "cleared for posting". Posting approval
-  stays a person's step (D29, fixed in code).
-- **D67 / D78 · ERP idempotency and reversal before post**, and parking in the write that enters posting approval.
-- **D80 · M1 or M2 for the deduction link.** A cross-user hand-off was never probed live.
-- **D66 / D68 · the Phase 3 grants.** External roles read posting lines at flow level, and Editable dataform grants
-  carry row delete (`docs/PRODUCTION.md` §2, §6c).
-- **D90 / D108 · the portal claim and simulated reads** (above).
-- **D112 · a dispute resolution that names no store** keeps what each line holds, instead of spreading the
-  remainder over every store. This changes D103 and needs a ruling.
-- **D113 · average decision time is timed per level**, no longer from funds review. Tariq's average reads
-  1.2 days over 7 decisions; the old definition read 2.2 days over 6.
-- **D116 · "Settled" counts only money that settled.** The money trail's last stage is "Posted"; seed figures moved
-  (for example 1.2M "Settled" → AED 734,650 "Posted"). No story number moved.
-
-### Carried over
-
-- **The ZZ probe flows are kept on purpose.** They're left over from the live-capability probes (the reject
-  route, the body-encoding check, the rebase probes) and were never meant to be cleaned up automatically — the apply
-  and seeding runners only ever touch the app's own IR ids. They add an 11th role to the tenant, which is why the
-  `page_size=200` wrapper fix on role listing is treated as mandatory, not optional. Cleanup is Thomas's call.
-- **The PG Dispute native Kanban page failed (599) — not needed.** `applyIR`'s board-page step runs even in
-  Custom-UI mode and its POST is blocked by a guard (HTTP 599), which used to fail the whole apply. This is
-  now filtered as an expected error: the app has no native pages by design (`pages: []`, ARCH-21 — the
-  experience is the custom UI, not Kissflow pages), so no native Kanban view is needed or missing.
-- **Rotating keys.** The Gemini key should be rotated after this POC, and restricted in Google Cloud to the
-  Generative Language API with the Kissflow domain as an HTTP referrer while it's live (D21). See
-  `docs/PRODUCTION.md` §10 for the fuller security picture.
-- **The Arabic check.** Trade terms, dispute letters and credit notes generate Arabic text that hasn't had a
-  native-speaker review. Flag this before presenting the Arabic side trip as finished copy.
-- **The claims in `open-questions.md`** (backend worktree, read-only from here) still open for Thomas:
-  - **O2 — where a production Gemini key would live inside Kissflow, if at all.** Current default: nowhere;
-    `PG AI Settings` holds no secret, and the key stays with the AI proxy server instead.
-  - **The Requested-envelope model diverges from the UI's own model** (GATE-13): Kissflow now holds a
-    Requested `PG Support Envelope` row (`env-er-2026-017`) for a pending New Envelope request that the UI's
-    own logic doesn't create until the request is approved. The Kissflow services must flip that row at
-    Activation instead of creating a new one, and every envelope list/total must filter on status, or it
-    reads as an extra AED 2.6M available.
-  - **Row-level scoping is a UI convention, not platform-enforced** (SEC-02) — see `docs/PRODUCTION.md` §2.
-  - **Four domain-level defaults from the original brief pass** are still open for an explicit yes/no: keeping
-    BR15–BR18 as inferred business rules; the claim pack's cadence (per-promotion vs. monthly — currently
-    both are supported, not forced to one); whether the Executive should ever be the top-tier approver
-    (currently: no, the Approver role covers every tier); and treating Revision/Top-up as variants of the
-    existing build/approve flow rather than their own journeys.
-  - **Simulated ERP stock stays outside Kissflow** (GATE-25) until a `PG ERP Stock` dataform and its grants
-    are approved — see `docs/PRODUCTION.md` §3.
+- **The portal claim arrives live, not from the seed (D90).** Faisal's portal claim PC-PG-3001 waits as a sample
+  document on Mariam's Deductions page. Claim Intake reads it into a deduction in the analyst's session, labelled
+  "Simulated read" with no model call (D108). The Retail Partner cannot upload a claim himself.
+- **Not proven live for Phase 5** (`t52-app.md`): an agreement walked from Draft to Active in one write, the goto from
+  Returned by principal, supersede (Active → Closed with Expired skipped).
+- **The first internal catch-up of a month accrues the month before** for AGR-HAL-PAL-001. That is a real write, by
+  design.
+- **kf:contract takes ids** such as AGR-HAL-SOU-001 and REB-2026-00xx. A later real record may reuse one; the reader
+  keeps the non-`[TEST]` row (D141).
+- **In January or February** Run now on Dunefresh also opens a settlement for the yearly listing fee. The talking point
+  does not promise exactly two months.
+- **Live data differs from Rehearsal in known places.** `Level_n_Approved_On` keeps only a day; seeded decisions read at
+  their instants live only because S3 wrote an activity-log row for each (D114). `Settled_Amount` on rows seeded before
+  D116 keeps its old value until a write touches the row; the app never reads it back.
+- **No timer moves an activity to proof overdue.** The Deadline Shepherd does it when it runs in the app (D93).
+- **The fund check's margin is thin.** Summer Chill's Act 3 fund draw reads YES with AED 9,880 to spare (D73).
+- **The PG Dispute native Kanban page failed (599); it is not needed.** The app has no native pages by design
+  (`pages: []`, ARCH-21), so the error is filtered as expected.
 
 ## Test totals
 
-- **Vitest: 1,784 passing in 191 files** (`d0ae679`, 6 Oct).
-- **Playwright: 189 passing, 2 skipped** (the live sweep, which runs only with `KF_LIVE=1`). Typecheck, build and
-  the no-key check are clean.
-- **Rebase Phase 2 live gate (5 Oct):** `kf:check` integrity 0; `kf:contract --apply` 66/66; the live sweep covered
-  72 pages on Kissflow data and 72 on demo data, with 0 findings and 0 write attempts.
-- **Rebase Phase 3 live (6 Oct):** `kf:check` integrity 0, stage ages vs the seed: 0 differ; `kf:contract --apply`
-  82/82 (467 calls, clean-up rejected only); the live sweep covered 77 pages on Kissflow data and 77 on demo data, with
-  0 findings and 0 write attempts; the UI was redeployed from `308f567` (2.01 MB zip with the AI key, by request).
-- **Zip size: 1.74 MB**, default build (no `BUNDLE_AI_KEY`), measured 26 Sep and not re-measured since — well under
-  Kissflow's 5 MB ceiling.
+- **Vitest: 1,897 passing** (2 Dec 2026).
+- **Playwright: 198 passing, 2 skipped** (the live sweep, which runs only with `KF_LIVE=1`).
+- **Agents:** `npm run agents:check` 13/13 ok; `npm run ask:probe` 10/10 plans and 4/4 report specs (2 Dec).
+- **Phases 4–5 offline gate (20 Oct):** `seed-s4 --fake` 16 then 0 write steps, `seed-s5 --fake` 52 then 0, integrity 0;
+  backend dry run 42 GETs, 0 writes; `node --test tooling/kf/*.test.mjs` 41/41.
+- **Phases 4–5 live (late Oct, as reported by the controller):** `kf:check` integrity 0; `kf:contract --apply` 101/101;
+  the live sweep 81 pages, 0 findings; UI deployed.
+- **Phase 3 live (6 Oct):** `kf:contract --apply` 82/82; the live sweep 77 + 77 pages, 0 findings.
+- **Phase 2 live (5 Oct):** `kf:contract --apply` 66/66; the live sweep 72 + 72 pages, 0 findings.
