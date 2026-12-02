@@ -5,7 +5,7 @@
 import { useCallback, useMemo, useRef, useSyncExternalStore } from "react";
 import { useAiReason, useAiStatus } from "@/ai/useLiveAi";
 import { callsInLastDay, readMeter, recordCall } from "@/ai/meter";
-import { AI_DAILY_CALL_CAP, aiMode, notifyAiChange, transportFor } from "@/ai/runtime";
+import { AI_DAILY_CALL_CAP, aiMode, NEEDS_KEY_REASON, notifyAiChange, transportFor } from "@/ai/runtime";
 import { scopeFor } from "@/app/identity";
 import type { RoleKey } from "@/domain/types";
 import { browserStore } from "@/lib/storage";
@@ -105,7 +105,7 @@ export function useCopilot(role: RoleKey) {
           : { ...base, pending: false, at: at(), mode: "none", note: `${why}. Without AI, Ask answers the suggested questions only, straight from the records.` };
       const capped = callsInLastDay(readMeter(browserStore), Date.now()) >= AI_DAILY_CALL_CAP;
       const transport = transportFor(aiMode());
-      const off = reason ?? (capped ? "the daily AI call cap is reached" : transport === null ? "this build carries no AI key" : null);
+      const off = reason ?? (capped ? "the daily AI call cap is reached" : transport === null ? NEEDS_KEY_REASON : null);
       if (off !== null || transport === null) {
         upsert(role, rules(`AI is off: ${off ?? "no transport"}`));
         return;

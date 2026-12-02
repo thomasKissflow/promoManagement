@@ -4,6 +4,7 @@ import { factsKey } from "@/ai/facts";
 import { photoCheckPrompt, priceReading, type PhotoObservation } from "@/ai/features";
 import { blobToInline, fetchInline, SAMPLE_SHELF } from "@/ai/files";
 import { useAiCall } from "@/ai/useLiveAi";
+import { NEEDS_KEY_REASON } from "@/ai/runtime";
 import type { AiResult } from "@/ai/gemini";
 import { voiceUpdatePrompt, type VoiceInput, type VoiceUpdate } from "@/ai/voice";
 import { ROLE_PERSON } from "@/app/identity";
@@ -445,7 +446,10 @@ function UpdateStep({ v, personId, asOf }: { v: CaptureView; personId: string; a
   // The model is not used (off, no key, a failed call): the typed text is read by rules, as before.
   const byRules = !aiOn || voiceAi.error !== null;
   const recording = clip.state === "recording";
-  const micNote = !aiOn
+  const voiceWip = voiceAi.reason === NEEDS_KEY_REASON;
+  const micNote = voiceWip
+    ? "Voice update is a work in progress: it needs a Gemini or other LLM API key (an admin can paste one in AI settings). Type the update: rules read it."
+    : !aiOn
     ? `Voice needs the model (${voiceAi.reason}). Type the update: rules read it.`
     : !clip.supported
       ? "No microphone on this device. Type the update: the model reads it."

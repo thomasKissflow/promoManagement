@@ -9,6 +9,8 @@ import { StatusChip } from "@/ui/StatusChip";
 import { AiCard } from "@/ui/signature/AiCard";
 import { RulesChip } from "@/ui/signature/Chips";
 import { Loaded } from "../shared/Loaded";
+import { NeedsKeyNotice } from "../shared/NeedsKeyNotice";
+import { NEEDS_KEY_REASON } from "@/ai/runtime";
 import type { CopilotAction, SourceRef, ToolResult } from "./tools";
 import { useCopilot, type CopilotEntry, type SessionUsage } from "./useCopilot";
 
@@ -165,16 +167,19 @@ export function Copilot({ onNavigate }: { onNavigate: () => void }) {
   useEffect(() => {
     endRef.current?.scrollIntoView?.({ block: "end" });
   }, [count, last?.pending]);
+  // Ask runs on Gemini only (no Kissflow agent yet): without a key it is a work in progress, not a rules stand-in.
+  const wip = c.reason === NEEDS_KEY_REASON;
   const submit = (e?: FormEvent) => {
     e?.preventDefault();
-    if (c.pending || c.checking || draft.trim() === "") return;
+    if (wip || c.pending || c.checking || draft.trim() === "") return;
     void c.ask(draft);
     setDraft("");
   };
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex-1 space-y-4 overflow-y-auto p-4">
-        <p className="text-xs text-muted">
+        {wip && <NeedsKeyNotice feature="Ask" />}
+        <p className={wip ? "hidden" : "text-xs text-muted"}>
           {c.checking
             ? "Checking the AI connection…"
             : c.reason === null
@@ -194,7 +199,7 @@ export function Copilot({ onNavigate }: { onNavigate: () => void }) {
                   ))}
                 </ol>
               )}
-              {c.suggestions.length > 0 && (
+              {!wip && c.suggestions.length > 0 && (
                 <div className="space-y-1.5">
                   <p className="text-xs text-muted">{c.entries.length === 0 ? "Try asking" : "More questions"}</p>
                   <ul aria-label="Suggested questions" className="flex flex-wrap gap-1.5">
@@ -231,15 +236,16 @@ export function Copilot({ onNavigate }: { onNavigate: () => void }) {
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) submit(e);
             }}
-            placeholder="Ask about claims, disputes, envelopes, promotions or agents"
+            disabled={wip}
+            placeholder={wip ? "Ask needs a Gemini or other LLM API key" : "Ask about claims, disputes, envelopes, promotions or agents"}
             className="min-w-0 flex-1 resize-none rounded-control border border-border bg-bg p-2 text-sm"
           />
-          <Button type="submit" variant="primary" size="sm" icon={<SendHorizontal />} disabled={c.pending || c.checking || draft.trim() === ""} loading={c.pending}>
+          <Button type="submit" variant="primary" size="sm" icon={<SendHorizontal />} disabled={wip || c.pending || c.checking || draft.trim() === ""} loading={c.pending}>
             Send
           </Button>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {c.checking ? null : c.reason === null ? <StatusChip tone="ai">AI + rules</StatusChip> : <RulesChip label="Rules only" />}
+          {c.checking ? null : wip ? <StatusChip tone="attention">Work in progress</StatusChip> : c.reason === null ? <StatusChip tone="ai">AI + rules</StatusChip> : <RulesChip label="Rules only" />}
           <Usage u={c.usage} />
         </div>
       </form>

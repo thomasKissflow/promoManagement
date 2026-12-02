@@ -1,13 +1,15 @@
 // Admin · AI settings (Phase 7): how this page reaches Gemini, the key status (never the key), the model, a switch per
 // feature, a self-test and the measured cost. Switches and the meter are kept in this browser (AI Settings in Kissflow
 // holds no secret until O2, D17 I7).
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useSession } from "@/app/session";
 import { Activity, KeyRound, Power, Trash2 } from "lucide-react";
 import { AI_FEATURES, AI_MODEL, AI_PRICE_USD_PER_MTOK, AI_THINKING_LEVEL, type AiFeature } from "@/ai/config";
 import { fact } from "@/ai/facts";
 import { textPrompt } from "@/ai/features";
 import { callsInLastDay, clearMeter, formatUsd, meterSummary, readMeter, type MeterRow } from "@/ai/meter";
-import { AI_DAILY_CALL_CAP, notifyAiChange, onAiChange, writeSwitch } from "@/ai/runtime";
+import { AI_DAILY_CALL_CAP, aiMode, notifyAiChange, onAiChange, readPastedKey, writePastedKey, writeSwitch } from "@/ai/runtime";
 import { useAiCall, useAiStatus, useAiSwitches } from "@/ai/useLiveAi";
 import { cn } from "@/lib/cn";
 import { browserStore } from "@/lib/storage";
@@ -23,6 +25,7 @@ import { StatStrip } from "../shared/StatStrip";
 const MODE_TEXT = {
   proxy: "Dev proxy: the Vite dev server adds the key from its .env; the browser never holds it",
   bundled: "Key built into this zip (BUNDLE_AI_KEY=1, D21), sent in the x-goog-api-key header only",
+  pasted: "Key pasted by an admin in this browser: sent to Google in the x-goog-api-key header only, never stored in Kissflow",
   none: "No key in this build: every AI card shows its stored or illustrative text"
 } as const;
 const KEY_TEXT = { present: "Present", missing: "Missing", stubbed: "Stubbed (test run)" } as const;
@@ -96,6 +99,74 @@ const COLUMNS: Column<MeterRow>[] = [
   { key: "cost", header: "Cost (USD)", align: "end", cell: (r) => <span className="tabular-nums">{formatUsd(r.costUsd)}</span> }
 ];
 
+/**
+ * Admin only: paste a Gemini key for the features that still need one (the copilot, the voice update). It is kept in
+ * this browser's storage only, never shown again, never written to a Kissflow record, and sent only to Google.
+ */
+function KeyPanel() {
+  const { role } = useSession();
+  const qc = useQueryClient();
+  const [draft, setDraft] = useState("");
+  const [saved, setSaved] = useState(() => readPastedKey() !== "");
+  const built = aiMode() === "bundled" || aiMode() === "proxy";
+  const apply = (key: string) => {
+    writePastedKey(key);
+    setSaved(key.trim() !== "");
+    setDraft("");
+    void qc.invalidateQueries({ queryKey: ["ai", "status"] });
+    notifyAiChange();
+  };
+  return (
+    <Panel title="Gemini or other LLM API key">
+      <div className="space-y-3 text-sm">
+        <p className="text-muted">
+          Ask and the voice update still need an LLM key; every other AI feature runs on the app&apos;s Kissflow Custom Agents. Only Gemini keys are wired in this POC.
+        </p>
+        {built ? (
+          <p>This build already has a key ({aiMode() === "proxy" ? "the dev server's .env" : "bundled"}); a pasted key is not used.</p>
+        ) : role !== "admin" ? (
+          <p>Only the Admin role can set the key. Switch to Admin in the presenter menu.</p>
+        ) : (
+          <form
+            className="space-y-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (draft.trim() !== "") apply(draft);
+            }}
+          >
+            <label htmlFor="ai-key" className="block font-medium">
+              {saved ? "A key is saved in this browser. Paste a new one to replace it" : "Paste a Gemini API key"}
+            </label>
+            <input
+              id="ai-key"
+              type="password"
+              autoComplete="off"
+              spellCheck={false}
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              placeholder={saved ? "Saved · the value is never shown" : "Gemini API key"}
+              className="w-full rounded-control border border-border bg-bg p-2"
+            />
+            <div className="flex flex-wrap gap-2">
+              <Button type="submit" size="sm" icon={<KeyRound />} disabled={draft.trim() === ""}>
+                Save key
+              </Button>
+              {saved && (
+                <Button type="button" size="sm" variant="secondary" icon={<Trash2 />} onClick={() => apply("")}>
+                  Remove key
+                </Button>
+              )}
+            </div>
+            <p className="text-xs text-muted">
+              Kept in this browser only and sent only to Google. Anyone using this browser profile can use it, so use a restricted key and remove it after the demo. Run the self-test to check it.
+            </p>
+          </form>
+        )}
+      </div>
+    </Panel>
+  );
+}
+
 export default function AiSettings() {
   const status = useAiStatus();
   const switches = useAiSwitches();
@@ -162,6 +233,7 @@ export default function AiSettings() {
           </Panel>
         </div>
         <div className="min-w-0 space-y-6 xl:col-span-5">
+          <KeyPanel />
           <SelfTest />
           <Panel title="Where the key lives">
             <ul className="list-disc space-y-1 ps-5 text-sm">

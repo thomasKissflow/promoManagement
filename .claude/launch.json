@@ -28,6 +28,21 @@
         "--strictPort"
       ],
       "port": 5193
+    },
+    {
+      "name": "pg-preview-build",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "app",
+        "run",
+        "preview",
+        "--",
+        "--port",
+        "5194",
+        "--strictPort"
+      ],
+      "port": 5194
     }
   ]
 }

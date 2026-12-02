@@ -166,3 +166,37 @@ The definitions below are as first sent; these two replace agents 1 and 5's outp
 
 `npm run agents:check` (2 Dec 2026): all 13 agent features ok on the seed's own facts, through the same parsers and
 grounding checks, 10–25 s each, 218 s in total, no Gemini key used. Run it again after any agent change.
+
+## Gemini-only features retired for now (2 Dec 2026)
+The Gemini key expired. Ask (F11) and the voice update (F12) have no agent, so with no key they now show **Work in
+progress: needs a Gemini or other LLM API key** (Ask's panel is closed; voice falls back to typing, read by rules).
+An admin can paste a Gemini key in **Admin · AI settings → Gemini or other LLM API key**: it is kept in that browser's
+storage only, never shown again, never written to Kissflow, sent only to Google, and removable. In this one-account
+demo the presenter's Admin role gates it (opening an Admin page switches to Admin); gating by the real Kissflow role is
+a follow-up. Only Gemini is wired; another provider needs its own transport.
+
+## Can Ask (and custom reports) run on Kissflow agents? Probe, 2 Dec 2026
+**Why it does not today.** Ask is a multi-turn tool loop: Gemini function calling over 8 typed tools that run in the
+browser on the loaded records (over-claims, envelope position, exception queue, promotion summary, claim status,
+disputes due, agent runs, returns by mechanic). A Kissflow agent keeps no conversation and its tools are integration
+actions on the server, so it cannot call our in-browser tools.
+
+**How it can.** Split the loop: an agent PLANS (which of our tools, with which arguments), code runs the tools exactly
+as today, and a second short agent run PHRASES the answer from the tool results (the existing numeric guard still
+strips any figure the tools did not return). Conversation memory is passed in as text (the last two turns).
+
+**Probe** (`npm run ask:probe -- <plannerId> <reportId> Leave_Desk_A00`; throwaway agents "Ask Planner Probe"
+`AgEdhwcMavDW` and "Report Spec Probe" `AgEdhwclyJ1P` on the Leave Desk test app):
+- Ask planning: **10/10** questions chose exactly the expected tools and arguments (one-tool questions, a two-tool
+  question, a follow-up that needed the earlier turn's claim id, and "the weather in Dubai" correctly answered with no
+  tool and a reason). 5–9 s per plan; every call was then run by our real tools on the seed.
+- Custom reports: the agent returns a report spec (dataset, filters, group-by, measures, sort, limit, chart) and code
+  computes it. **4/4** real requests produced specs code computed (disputed by retailer, top 5 promotions by planned
+  spend, Palmgate claimed vs accepted by month, claim lines and average claim by mechanic); "staff salaries" was refused
+  with a reason. 7–9 s per spec. The agent never produces a number; code does.
+
+**Cost of the switch.** An Ask answer becomes two agent runs (plan about 6 s, phrase about 10 s: about 15–20 s against
+about 3–5 s on Gemini). Needs two agents on the POC (Ask Planner, Ask Answerer; reports reuse the planner pattern with a
+Report Spec agent), the loop rewired to plan → run tools → phrase, and a Reports panel that renders the computed spec as
+a chart and a table. The voice update still needs audio, which agents cannot take (option: browser speech-to-text,
+then a text agent).

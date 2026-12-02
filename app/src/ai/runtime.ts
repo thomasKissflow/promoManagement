@@ -4,11 +4,33 @@ import { AI_FEATURES, AI_MODEL, AI_PROXY_BASE, type AiFeature } from "./config";
 import { AiError, callGemini, headerKeyTransport, proxyTransport, type AiPrompt, type AiResult, type Transport } from "./gemini";
 import { callsInLastDay, readMeter, recordCall, type MeterStore } from "./meter";
 import { callAgent, type AgentTransport } from "./agents";
+import { browserStore, type KeyValueStore } from "@/lib/storage";
 
 declare const __PG_AI_KEY__: string;
 
-/** "proxy": the Vite dev server adds the key (dev, tests). "bundled": a zip built with BUNDLE_AI_KEY=1 (D21). "none": no key in this build. */
-export type AiMode = "proxy" | "bundled" | "none";
+/**
+ * "proxy": the Vite dev server adds the key (dev, tests). "bundled": a zip built with BUNDLE_AI_KEY=1 (D21). "pasted": an
+ * admin pasted a key in AI settings, kept in this browser only. "none": no key.
+ */
+export type AiMode = "proxy" | "bundled" | "pasted" | "none";
+
+/** The reason a Gemini-only feature shows when there is no key: those features are a work in progress for now. */
+export const NEEDS_KEY_REASON = "it needs a Gemini or other LLM API key, so it is a work in progress for now";
+
+// ── A key an admin pastes in AI settings (this browser only, never in the bundle or a record) ─────────────────
+const PASTED_KEY = "pg.ai.gemini-key.v1";
+
+export function readPastedKey(store: KeyValueStore = browserStore): string {
+  return (store.get(PASTED_KEY) ?? "").trim();
+}
+
+/** Saves the key in this browser, or removes it when empty. */
+export function writePastedKey(key: string, store: KeyValueStore = browserStore): void {
+  const k = key.trim();
+  if (k === "") store.remove(PASTED_KEY);
+  else store.set(PASTED_KEY, k);
+  for (const l of listeners) l();
+}
 export type KeyStatus = "present" | "missing" | "stubbed";
 
 /** The AI Settings record's daily call cap (seed: 400). */
@@ -18,12 +40,14 @@ const bundled = (): string => (typeof __PG_AI_KEY__ === "string" ? __PG_AI_KEY__
 
 export function aiMode(): AiMode {
   if (import.meta.env.DEV) return "proxy";
-  return bundled() !== "" ? "bundled" : "none";
+  if (bundled() !== "") return "bundled";
+  return readPastedKey() !== "" ? "pasted" : "none";
 }
 
 export function transportFor(mode: AiMode): Transport | null {
   if (mode === "proxy") return proxyTransport(AI_PROXY_BASE);
   if (mode === "bundled") return headerKeyTransport(bundled());
+  if (mode === "pasted") return headerKeyTransport(readPastedKey());
   return null;
 }
 
@@ -38,7 +62,7 @@ export interface AiStatus {
 /** Key status only: the proxy answers present, missing or stubbed (Playwright); a bundled build knows it has one. */
 export async function fetchAiStatus(mode: AiMode = aiMode()): Promise<AiStatus> {
   if (mode === "none") return { mode, key: "missing", model: AI_MODEL };
-  if (mode === "bundled") return { mode, key: "present", model: AI_MODEL };
+  if (mode === "bundled" || mode === "pasted") return { mode, key: "present", model: AI_MODEL };
   try {
     const r = await fetch(`${AI_PROXY_BASE}/status`, { headers: { accept: "application/json" } });
     const j = (await r.json()) as { key?: unknown };
@@ -85,7 +109,7 @@ export function unavailableReason(status: AiStatus | undefined, on: boolean, has
   if (status === undefined) return "checking the AI connection";
   if (hasAgent && typeof status.agents === "string") return on ? null : "switched off in AI settings";
   if (status.key === "stubbed") return "AI calls are stubbed in this test run";
-  if (status.key === "missing") return status.mode === "none" ? "this build carries no AI key" : "no AI key on the dev server";
+  if (status.key === "missing") return NEEDS_KEY_REASON;
   if (!on) return "switched off in AI settings";
   return null;
 }

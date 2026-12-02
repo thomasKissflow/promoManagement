@@ -6,7 +6,7 @@ import { aedFact, assertGrounded, fact, factsKey, fillTokens, GroundingError, nu
 import { approvalBriefPrompt, checkReading, claimReaderPrompt, photoCheckPrompt, priceReading, termsTranslationPrompt, textPrompt, type PhotoExpect } from "./features";
 import { AiError, answerJson, callGemini, requestBody, type Transport } from "./gemini";
 import { callsInLastDay, meterSummary, readMeter, recordCall } from "./meter";
-import { readSwitches, runAi, unavailableReason, writeSwitch } from "./runtime";
+import { NEEDS_KEY_REASON, readSwitches, runAi, unavailableReason, writeSwitch } from "./runtime";
 
 /** A transport that answers from a queue and records what it was sent. */
 function mockTransport(answers: Array<{ status: number; json: unknown } | Error>) {
@@ -160,7 +160,7 @@ describe("meter, switches and the cap", () => {
     expect(readSwitches(store).photoCheck).toBe(false);
   });
   it("says why AI is not used", () => {
-    expect(unavailableReason({ mode: "none", key: "missing", model: AI_MODEL }, true)).toBe("this build carries no AI key");
+    expect(unavailableReason({ mode: "none", key: "missing", model: AI_MODEL }, true)).toBe(NEEDS_KEY_REASON);
     expect(unavailableReason({ mode: "proxy", key: "stubbed", model: AI_MODEL }, true)).toMatch(/stubbed/);
     expect(unavailableReason({ mode: "proxy", key: "present", model: AI_MODEL }, false)).toBe("switched off in AI settings");
     expect(unavailableReason({ mode: "proxy", key: "present", model: AI_MODEL }, true)).toBeNull();

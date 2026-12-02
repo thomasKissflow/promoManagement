@@ -6,7 +6,7 @@ import { aedFact, fact } from "./facts";
 import { approvalBriefPrompt, claimReaderPrompt, displayCheckPrompt, photoCheckPrompt, termsTranslationPrompt, textPrompt } from "./features";
 import type { Transport } from "./gemini";
 import { readMeter } from "./meter";
-import { runAi, unavailableReason } from "./runtime";
+import { NEEDS_KEY_REASON, runAi, unavailableReason } from "./runtime";
 
 /** An agent transport that answers from a script and records what it was sent. */
 function fakeAgents(script: { items?: Array<Record<string, unknown>>; statuses?: string[]; failUpload?: boolean; executeError?: string; error?: string }) {
@@ -132,7 +132,7 @@ describe("runAi routes to the agents when they are reachable", () => {
     const st = { mode: "none" as const, key: "missing" as const, model: "m", agents: "Kissflow agents (SDK)" };
     expect(unavailableReason(st, true, true)).toBeNull();
     expect(unavailableReason(st, false, true)).toBe("switched off in AI settings");
-    expect(unavailableReason(st, true, false)).toBe("this build carries no AI key");
+    expect(unavailableReason(st, true, false)).toBe(NEEDS_KEY_REASON);
   });
   it("the REST transport calls the app's agent paths", async () => {
     const calls: string[] = [];
@@ -143,5 +143,17 @@ describe("runAi routes to the agents when they are reachable", () => {
     expect(await t.execute("AgX", { a: 1 })).toEqual({ executionId: "acc::Ae9" });
     await t.execution("AgX", "acc::Ae9");
     expect(calls).toEqual(['POST /application/2/{acc}/App_A00/sdk/agent/AgX/execute {"InputData":{"a":1}}', "GET /application/2/{acc}/App_A00/sdk/agent/AgX/execution/acc%3A%3AAe9 null"]);
+  });
+});
+
+describe("a key pasted by an admin", () => {
+  it("is saved trimmed, read back, and removed when empty", async () => {
+    const { readPastedKey, writePastedKey } = await import("./runtime");
+    const store = memoryStore();
+    expect(readPastedKey(store)).toBe("");
+    writePastedKey("  k-123  ", store);
+    expect(readPastedKey(store)).toBe("k-123");
+    writePastedKey("", store);
+    expect(readPastedKey(store)).toBe("");
   });
 });
