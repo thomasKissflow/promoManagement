@@ -140,10 +140,29 @@ The definitions below are as first sent; these two replace agents 1 and 5's outp
 - Instructions: do exactly the `task`, for the role it names, within `max_words` (default 80); use only the facts and
   findings; never judge or suggest a decision unless the task asks; keep line breaks the task asks for.
 
-## Next steps (after the builder replies)
-1. Record the six agent IDs in `app/src/ai/agents.ts` (new) and check each contract's `Readiness`.
-2. Add a Kissflow-agent runtime beside `ai/gemini.ts`: build the inputs from the same facts and findings, call
-   `kf.app.getAgent(id).execute`, wait with `onExecutionComplete`, map the output rows back to today's parsed shapes,
-   and keep every parser and grounding check.
-3. Switch the 13 features per feature flag, run the AI tests and the live sweep, then redeploy without
-   `BUNDLE_AI_KEY` once Copilot and Voice are settled.
+## How the app uses them (switched 2 Dec 2026)
+- Every prompt builder in `app/src/ai/features.ts` attaches its agent (`AgentSpec` in `app/src/ai/agents.ts`): the
+  inputs, the file if any, and how the agent's answer maps back to the JSON the feature already parses. Every parser,
+  token grounding check, verdict check and totals check is unchanged, so a wrong agent answer is refused the same way a
+  wrong Gemini answer was.
+- `runAi` (`app/src/ai/runtime.ts`) sends a prompt to its agent when the agents are reachable, otherwise to Gemini.
+  Reachable means: inside Kissflow (the SDK: `kf.api` for the agent endpoints, `kf.client.uploadFile` for files), or in
+  local development with `VITE_PG_AI_AGENTS=1` (launch config `pg-web-agents`, through the dev proxy, which uploads files
+  server-side). Plain `npm run dev`, Vitest and Playwright never reach the agents.
+- A feature with an agent needs no AI key once the agents are reachable; AI settings marks those features "Kissflow
+  agent" and the meter records each run at $0 with its latency.
+- Files: names are given the extension of their type (Kissflow rejects a PDF named without ".pdf",
+  KISSFLOW_ERROR_20417); phone photos in HEIC or WebP are redrawn as JPEG first.
+- Copilot and voice still need Gemini; with no key in the build they fall back to rules as before.
+
+## Verified live (dev proxy against the live agents, 2 Dec 2026)
+| Feature | Screen | Result |
+|---|---|---|
+| Self-test | Admin · AI settings | Governance Explainer, 7.7 s, $0 |
+| Why a line did not match (×2) | Claim DN-PG-2291 | grounded explanations with tokens, 9–14 s |
+| Claim document reader | Claim DN-PG-2291, illustrative PDF | 5 lines, total AED 468,200, code check shown; one of three runs misread PG-DS-7813 as PG-PO-7813 and the code check flagged it ("1 read line matches no stored line"); the other two read all five exactly; 18–21 s |
+| Approval brief | Decisions, PRM-2026-0166 | six sections, recommendation starts with the rules verdict, grounded |
+| Shelf photo check | (API) illustrative gondola-end PNG | display present, all three SKUs, tag AED 7.80 read exactly, 14 s |
+
+`npm run agents:check` (2 Dec 2026): all 13 agent features ok on the seed's own facts, through the same parsers and
+grounding checks, 10–25 s each, 218 s in total, no Gemini key used. Run it again after any agent change.

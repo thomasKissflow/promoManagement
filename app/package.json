@@ -19,6 +19,7 @@
     "kf:plan-counts": "node scripts/kf-plan-counts.mjs",
     "kf:secrets": "node scripts/check-dist-secrets.mjs",
     "ai:check": "vite-node scripts/ai-check.ts",
+    "agents:check": "AI_CHECK_AGENTS=1 vite-node scripts/ai-check.ts",
     "copilot:check": "vite-node scripts/copilot-check.ts",
     "check:no-key": "node scripts/check-no-key.mjs"
   },

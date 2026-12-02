@@ -3,6 +3,8 @@
 // pass adds F1, G6, F2, the partner photo check and the voice update: a short clip of the story sentence spoken by macOS
 // `say` (16 kHz mono WAV, the format the Capture screen's recorder sends), and the same sentence typed.
 // Manual: it spends real tokens (a few US cents). Never prints the key.
+// npm run agents:check (AI_CHECK_AGENTS=1): the same cases through the Kissflow Custom Agents instead (src/ai/agents.ts),
+// via the dev proxy's /kf-proxy (the .env access keys stay server-side); only the features with an agent run. No Gemini.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -13,6 +15,7 @@ import { checkReading } from "@/ai/features";
 import { proxyTransport, type AiPrompt } from "@/ai/gemini";
 import { formatUsd } from "@/ai/meter";
 import { runAi } from "@/ai/runtime";
+import { AGENT_FEATURES, restAgentTransport, type AgentTransport, type UploadedFile } from "@/ai/agents";
 import { voiceUpdatePrompt, type VoiceUpdate } from "@/ai/voice";
 import { memoryStore } from "@/lib/storage";
 import { DEMO_DESIGN_NOW } from "@/seed/constants";
@@ -99,17 +102,38 @@ const checks: Array<{ feature: AiFeature; label: string; prompt: AiPrompt<unknow
   { feature: "voiceUpdate", label: "F12 · Voice update (typed text)", prompt: voiceUpdatePrompt({ text: STORY }, VOICE_CTX) as AiPrompt<unknown>, show: showVoice }
 ];
 
+const AGENTS = process.env.AI_CHECK_AGENTS === "1";
 const server = await createServer({ configFile: path.join(root, "vite.config.ts"), server: { port: Number(process.env.AI_CHECK_PORT ?? 5198), strictPort: false }, logLevel: "error" });
 await server.listen();
-const base = `${(server.resolvedUrls?.local[0] ?? "http://127.0.0.1:5198/").replace(/\/$/, "")}/ai-proxy`;
-const status = (await (await fetch(`${base}/status`)).json()) as { key: string };
-console.log(`ai:check · ${AI_MODEL} through ${base} · key ${status.key} · $${AI_PRICE_USD_PER_MTOK.input}/$${AI_PRICE_USD_PER_MTOK.output} per 1M tokens in/out\n`);
+const origin = (server.resolvedUrls?.local[0] ?? "http://127.0.0.1:5198/").replace(/\/$/, "");
+const base = `${origin}/ai-proxy`;
+let agents: AgentTransport | null = null;
+if (AGENTS) {
+  const st = (await (await fetch(`${origin}/kf-proxy/__status`)).json()) as { appId?: string | null };
+  if (typeof st.appId !== "string") throw new Error("agents:check: the dev proxy has no Kissflow keys in .env");
+  const json = async (r: Response) => {
+    const body = (await r.json().catch(() => null)) as unknown;
+    if (!r.ok) throw new Error(`the dev proxy answered ${r.status}: ${JSON.stringify(body).slice(0, 200)}`);
+    return body;
+  };
+  agents = restAgentTransport(
+    "agents:check",
+    st.appId,
+    async (method, p, body) => json(await fetch(`${origin}/kf-proxy${p}`, { method, headers: { "Content-Type": "application/json" }, body: method === "GET" ? undefined : JSON.stringify(body ?? {}) })),
+    async (doc) => (await json(await fetch(`${origin}/kf-proxy/__upload`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(doc) }))) as UploadedFile
+  );
+  console.log(`agents:check · the Kissflow Custom Agents on ${st.appId} through ${origin}/kf-proxy · no AI key used\n`);
+} else {
+  const status = (await (await fetch(`${base}/status`)).json()) as { key: string };
+  console.log(`ai:check · ${AI_MODEL} through ${base} · key ${status.key} · $${AI_PRICE_USD_PER_MTOK.input}/$${AI_PRICE_USD_PER_MTOK.output} per 1M tokens in/out\n`);
+}
+const run = AGENTS ? checks.filter((c) => AGENT_FEATURES.has(c.feature)) : checks;
 const store = memoryStore();
 const rows: string[][] = [];
 let total = { ms: 0, input: 0, output: 0, cost: 0, ok: 0 };
-for (const c of checks) {
+for (const c of run) {
   try {
-    const r = await runAi(c.prompt, { transport: proxyTransport(base), store });
+    const r = await runAi(c.prompt, { transport: AGENTS ? null : proxyTransport(base), agents, store });
     total = { ms: total.ms + r.usage.latencyMs, input: total.input + r.usage.inputTokens, output: total.output + r.usage.outputTokens, cost: total.cost + r.usage.costUsd, ok: total.ok + 1 };
     rows.push([c.label, "ok", `${(r.usage.latencyMs / 1000).toFixed(1)} s`, String(r.usage.inputTokens), `${r.usage.outputTokens} (${r.usage.thoughtsTokens} thinking)`, formatUsd(r.usage.costUsd)]);
     console.log(`✓ ${c.label}\n  ${c.show(r.value).replace(/\n/g, " ⏎ ")}\n`);
@@ -126,5 +150,5 @@ const line = (r: string[]) => r.map((x, i) => x.padEnd(widths[i])).join(" | ");
 console.log(line(head));
 console.log(widths.map((n) => "-".repeat(n)).join("-|-"));
 for (const r of rows) console.log(line(r));
-console.log(`\n${total.ok}/${checks.length} ok · ${(total.ms / 1000).toFixed(1)} s total · ${total.input} input + ${total.output} output tokens · ${formatUsd(total.cost)} (estimated at list price)`);
-process.exit(total.ok === checks.length ? 0 : 1);
+console.log(`\n${total.ok}/${run.length} ok · ${(total.ms / 1000).toFixed(1)} s total · ${total.input} input + ${total.output} output tokens · ${formatUsd(total.cost)} (estimated at list price)`);
+process.exit(total.ok === run.length ? 0 : 1);

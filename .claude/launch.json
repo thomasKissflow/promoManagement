@@ -4,8 +4,30 @@
     {
       "name": "pg-web",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "app", "run", "dev"],
+      "runtimeArgs": [
+        "--prefix",
+        "app",
+        "run",
+        "dev"
+      ],
       "port": 5192
+    },
+    {
+      "name": "pg-web-agents",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "VITE_PG_AI_AGENTS=1",
+        "npm",
+        "--prefix",
+        "app",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5193",
+        "--strictPort"
+      ],
+      "port": 5193
     }
   ]
 }

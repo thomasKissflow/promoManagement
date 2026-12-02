@@ -3,6 +3,7 @@
 // D21), which sends it in the x-goog-api-key header, never in the URL.
 import { GroundingError } from "./facts";
 import { AI_API_VERSION, AI_MODEL, AI_THINKING_LEVEL, AI_TIMEOUT_MS, costUsd, type AiFeature } from "./config";
+import type { AgentSpec } from "./agents";
 
 export type Part = { text: string } | { inlineData: { mimeType: string; data: string } };
 
@@ -16,6 +17,8 @@ export interface AiPrompt<R> {
   temperature?: number;
   timeoutMs?: number;
   parse(json: unknown): R;
+  /** The Kissflow Custom Agent that answers this prompt instead of Gemini, when the page can reach it (agents.ts). */
+  agent?: AgentSpec;
 }
 
 export interface AiUsage {

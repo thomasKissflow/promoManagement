@@ -3,6 +3,7 @@
 import { AI_FEATURES, AI_MODEL, AI_PROXY_BASE, type AiFeature } from "./config";
 import { AiError, callGemini, headerKeyTransport, proxyTransport, type AiPrompt, type AiResult, type Transport } from "./gemini";
 import { callsInLastDay, readMeter, recordCall, type MeterStore } from "./meter";
+import { callAgent, type AgentTransport } from "./agents";
 
 declare const __PG_AI_KEY__: string;
 
@@ -30,6 +31,8 @@ export interface AiStatus {
   mode: AiMode;
   key: KeyStatus;
   model: string;
+  /** How the Kissflow agents are reached ("Kissflow agents (SDK)"), or null when they are not (then Gemini answers). */
+  agents?: string | null;
 }
 
 /** Key status only: the proxy answers present, missing or stubbed (Playwright); a bundled build knows it has one. */
@@ -74,9 +77,13 @@ export function notifyAiChange(): void {
   for (const l of listeners) l();
 }
 
-/** Why AI will not be called for this feature now, in plain words; null when it may be. */
-export function unavailableReason(status: AiStatus | undefined, on: boolean): string | null {
+/**
+ * Why AI will not be called for this feature now, in plain words; null when it may be. A feature with a Kissflow agent
+ * needs no key once the agents are reachable.
+ */
+export function unavailableReason(status: AiStatus | undefined, on: boolean, hasAgent = false): string | null {
   if (status === undefined) return "checking the AI connection";
+  if (hasAgent && typeof status.agents === "string") return on ? null : "switched off in AI settings";
   if (status.key === "stubbed") return "AI calls are stubbed in this test run";
   if (status.key === "missing") return status.mode === "none" ? "this build carries no AI key" : "no AI key on the dev server";
   if (!on) return "switched off in AI settings";
@@ -84,10 +91,15 @@ export function unavailableReason(status: AiStatus | undefined, on: boolean): st
 }
 
 export interface RunDeps {
-  transport: Transport;
+  /** Gemini; null when this build has no key (agent features still run). */
+  transport: Transport | null;
+  /** The Kissflow agents; a prompt with an agent goes there when this is set. */
+  agents?: AgentTransport | null;
   store: MeterStore;
   now?: () => number;
   cap?: number;
+  /** Test seam for the agent poll pause. */
+  sleep?: (ms: number) => Promise<void>;
 }
 
 /** One metered call: refuses past the daily cap, records tokens and cost whatever the outcome. */
@@ -95,7 +107,11 @@ export async function runAi<R>(p: AiPrompt<R>, d: RunDeps): Promise<AiResult<R>>
   const now = d.now ?? Date.now;
   if (callsInLastDay(readMeter(d.store), now()) >= (d.cap ?? AI_DAILY_CALL_CAP)) throw new AiError("cap", "The daily AI call cap is reached.");
   try {
-    const r = await callGemini(p, { transport: d.transport, now });
+    const agents = d.agents ?? null;
+    let r: AiResult<R>;
+    if (p.agent !== undefined && agents !== null) r = await callAgent(p, agents, { now, sleep: d.sleep });
+    else if (d.transport !== null) r = await callGemini(p, { transport: d.transport, now });
+    else throw new AiError("no_key", "This build carries no AI key.");
     recordCall(d.store, p.feature, now(), r.usage, null);
     notifyAiChange();
     return r;

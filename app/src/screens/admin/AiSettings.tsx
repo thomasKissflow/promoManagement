@@ -16,6 +16,7 @@ import { DataTable, type Column } from "@/ui/DataTable";
 import { Panel } from "@/ui/Panel";
 import { StatusChip } from "@/ui/StatusChip";
 import { AiCard } from "@/ui/signature/AiCard";
+import { AGENT_FEATURES } from "@/ai/agents";
 import { ScreenHeader } from "../shared/ScreenHeader";
 import { StatStrip } from "../shared/StatStrip";
 
@@ -58,9 +59,12 @@ function Switch({ feature, label, on }: { feature: AiFeature; label: string; on:
 
 function SelfTest() {
   const call = useAiCall<{ text: string; textAr: string | null }>("selfTest");
+  const status = useAiStatus();
+  // The self-test runs on the Governance Explainer agent when the agents are reachable, else on Gemini.
+  const answering = typeof status?.agents === "string" ? "the Kissflow Governance Explainer agent" : AI_MODEL;
   const run = () =>
     void call
-      .run(textPrompt({ feature: "selfTest", task: "Confirm in one short sentence that the AI connection for Promotion Governance works, naming the model by its token.", facts: [fact("model", "the model answering", AI_MODEL)], maxWords: 20 }))
+      .run(textPrompt({ feature: "selfTest", task: "Confirm in one short sentence that the AI connection for Promotion Governance works, naming what answers by its token.", facts: [fact("model", "what answers", answering)], maxWords: 20 }))
       .catch(() => undefined);
   const r = call.result;
   return (
@@ -100,7 +104,7 @@ export default function AiSettings() {
   const today = callsInLastDay(meter, Date.now());
   return (
     <div className="space-y-6 p-4 sm:p-6">
-      <ScreenHeader title="AI settings" meta="Gemini for the AI features: code computes every figure and decides every action; the model reads and explains." chips={<StatusChip>Settings kept in this browser</StatusChip>} />
+      <ScreenHeader title="AI settings" meta="Kissflow Custom Agents and Gemini for the AI features: code computes every figure and decides every action; the model reads and explains." chips={<StatusChip>Settings kept in this browser</StatusChip>} />
       <StatStrip
         label="AI connection"
         stats={[
@@ -118,11 +122,19 @@ export default function AiSettings() {
               <KeyRound className="mt-0.5 size-4 shrink-0" aria-hidden />
               {status === undefined ? "Checking the connection" : MODE_TEXT[status.mode]}
             </p>
+            <p className="mt-1 text-sm text-muted">
+              {status === undefined
+                ? null
+                : typeof status.agents === "string"
+                  ? `${status.agents}: the features marked "Kissflow agent" run on the app's Custom Agents, server-side in Kissflow, with no AI key. The copilot and voice use Gemini.`
+                  : "Kissflow agents are not reachable from this page (outside Kissflow): every feature uses Gemini."}
+            </p>
             <ul className="divide-y divide-border">
               {AI_FEATURES.filter((f) => f.key !== "selfTest").map((f) => (
                 <li key={f.key} className="flex flex-wrap items-center justify-between gap-3 py-2.5 text-sm">
                   <span className="min-w-0">
                     <span className="font-medium">{f.label}</span> <span className="text-muted">· {f.catalogue} · {f.where}</span>
+                    {AGENT_FEATURES.has(f.key) && <span className="ms-2 rounded border border-border px-1.5 py-0.5 text-xs text-muted">Kissflow agent</span>}
                   </span>
                   <Switch feature={f.key} label={f.label} on={switches[f.key]} />
                 </li>

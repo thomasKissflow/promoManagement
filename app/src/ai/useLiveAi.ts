@@ -10,10 +10,21 @@ import { useNow } from "@/services/clock-context";
 import { useServices } from "@/services/provider";
 import type { AiFeature } from "./config";
 import { AiError, type AiPrompt, type AiResult } from "./gemini";
-import { aiMode, fetchAiStatus, onAiChange, readSwitches, runAi, transportFor, unavailableReason, type AiStatus } from "./runtime";
+import { aiMode, fetchAiStatus, onAiChange, readSwitches, runAi, transportFor, unavailableReason, type AiStatus, type RunDeps } from "./runtime";
+import { agentTransport } from "./agentTransport";
+import { AGENT_FEATURES } from "./agents";
 
 export function useAiStatus(): AiStatus | undefined {
-  return useQuery({ queryKey: ["ai", "status"], queryFn: () => fetchAiStatus(), staleTime: Number.POSITIVE_INFINITY }).data;
+  return useQuery({
+    queryKey: ["ai", "status"],
+    queryFn: async () => ({ ...(await fetchAiStatus()), agents: (await agentTransport())?.label ?? null }),
+    staleTime: Number.POSITIVE_INFINITY
+  }).data;
+}
+
+/** Gemini (if this build has a key) and the Kissflow agents (if reachable) for one call. */
+async function runDeps(): Promise<RunDeps> {
+  return { transport: transportFor(aiMode()), agents: await agentTransport(), store: browserStore };
 }
 
 let switchesSnapshot = JSON.stringify(readSwitches(browserStore));
@@ -32,7 +43,7 @@ export function useAiSwitches(): Record<AiFeature, boolean> {
 export function useAiReason(feature: AiFeature): string | null {
   const status = useAiStatus();
   const on = useAiSwitches()[feature];
-  return unavailableReason(status, on);
+  return unavailableReason(status, on, AGENT_FEATURES.has(feature));
 }
 
 const messageOf = (e: unknown): string => (e instanceof AiError || e instanceof Error ? e.message : "The model call failed.");
@@ -42,9 +53,7 @@ export function useAiCall<R>(feature: AiFeature) {
   const reason = useAiReason(feature);
   const m = useMutation({
     mutationFn: async (prompt: AiPrompt<R>): Promise<AiResult<R>> => {
-      const t = transportFor(aiMode());
-      if (t === null) throw new AiError("no_key", "This build carries no AI key.");
-      return runAi(prompt, { transport: t, store: browserStore });
+      return runAi(prompt, await runDeps());
     }
   });
   return { reason, run: m.mutateAsync, pending: m.isPending, result: m.data ?? null, error: m.error === null ? null : messageOf(m.error), reset: m.reset };
@@ -103,9 +112,7 @@ export function useLiveAi<R>(o: LiveAiOptions<R>): LiveAi {
       const c = opts.current;
       const prompt = await c.prompt();
       if (prompt === null || c.recordRef === null) return null;
-      const t = transportFor(aiMode());
-      if (t === null) throw new AiError("no_key", "This build carries no AI key.");
-      const r = await runAi(prompt, { transport: t, store: browserStore });
+      const r = await runAi(prompt, await runDeps());
       c.onValue?.(r.value);
       const { text, textAr } = c.toText(r.value);
       return s.learning.saveAiOutput(

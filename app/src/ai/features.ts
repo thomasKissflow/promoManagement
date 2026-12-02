@@ -3,6 +3,7 @@
 import { assertGrounded, factsBlock, fillTokens, numbersIn, type Fact } from "./facts";
 import { AiError, type AiPrompt, type Part } from "./gemini";
 import { AI_TIMEOUT_MS, type AiFeature } from "./config";
+import { claimReaderJson, factsInput, findingsInput, photoJson, termsJson, type AgentSpec } from "./agents";
 
 const HOUSE = [
   "You write for Promotion Governance, the trade-promotion app of Crescent Bay Distribution, a distributor in the UAE. All companies and people are fictional.",
@@ -48,6 +49,37 @@ export function groundText(raw: string, facts: readonly Fact[], findings: readon
   return filled;
 }
 
+/** Explanation kinds the Governance Explainer agent answers (the task text still comes from the app). */
+const EXPLAINER_KIND: Partial<Record<AiFeature, string>> = {
+  matchExplainer: "match_explainer",
+  packNarrative: "pack_narrative",
+  reviewVerdict: "review_verdict",
+  nextCycleRationale: "next_cycle_rationale",
+  forecastExplainer: "forecast_explainer",
+  guardianNote: "guardian_note",
+  fundsRiskNote: "funds_risk_note",
+  selfTest: "self_test"
+};
+
+/** The agent for a text task: the dispute letter (bilingual), or the explainer (English only). */
+export function textAgent(t: TextTask): AgentSpec | undefined {
+  const findings = t.findings ?? [];
+  const words = t.maxWords ?? 80;
+  if (t.feature === "disputeDrafter")
+    return {
+      agent: "disputeLetter",
+      inputs: { facts: factsInput(t.facts), findings: findingsInput(findings), max_words: words },
+      toJson: (item) => ({ en: item.letter_en, ...(t.bilingual === true ? { ar: item.letter_ar } : {}) })
+    };
+  const kind = EXPLAINER_KIND[t.feature];
+  if (kind === undefined || t.bilingual === true) return undefined;
+  return {
+    agent: "explainer",
+    inputs: { kind, task: t.task, facts: factsInput(t.facts), findings: findingsInput(findings), max_words: words },
+    toJson: (item) => ({ en: item.text })
+  };
+}
+
 export function textPrompt(t: TextTask): AiPrompt<TextAnswer> {
   const findings = t.findings ?? [];
   const words = t.maxWords ?? 80;
@@ -72,6 +104,7 @@ export function textPrompt(t: TextTask): AiPrompt<TextAnswer> {
     parts: [{ text }],
     schema,
     temperature: t.temperature ?? 0.3,
+    agent: textAgent(t),
     parse: (json) => {
       const o = (json ?? {}) as { en?: unknown; ar?: unknown };
       const en = groundText(checkedText(o.en, "English text"), t.facts, findings, "en");
@@ -106,6 +139,11 @@ export function approvalBriefPrompt(t: { facts: readonly Fact[]; findings: reado
     system: HOUSE,
     parts: [{ text }],
     schema: { type: "OBJECT", properties, required: [...BRIEF_KEYS] },
+    agent: {
+      agent: "approvalBrief",
+      inputs: { facts: factsInput(t.facts), findings: findingsInput(t.findings), verdict: VERDICT_LABEL[t.verdict], has_forecast: t.hasForecast },
+      toJson: (item) => Object.fromEntries(BRIEF_KEYS.map((k) => [k, item[k]]))
+    },
     parse: (json) => {
       const o = (json ?? {}) as Record<string, unknown>;
       const out = Object.fromEntries(BRIEF_KEYS.map((k) => [k, groundText(checkedText(o[k], `${k} section`), t.facts, t.findings, "en")])) as BriefAnswer;
@@ -158,6 +196,7 @@ export function termsTranslationPrompt(clauses: readonly TermsClauseText[], part
     },
     temperature: 0.2,
     timeoutMs: AI_TIMEOUT_MS.document,
+    agent: { agent: "termsTranslator", inputs: { partner_name: partnerName, clauses_json: sourceText }, toJson: termsJson },
     parse: (json) => {
       const got = (json as { clauses?: unknown })?.clauses;
       if (!Array.isArray(got)) throw new AiError("malformed", "The model's answer has no clauses.");
@@ -241,6 +280,7 @@ export function claimReaderPrompt(doc: { mimeType: string; base64: string; name:
     },
     temperature: 0,
     timeoutMs: AI_TIMEOUT_MS.document,
+    agent: { agent: "claimReader", inputs: {}, file: { input: "document", doc: { mimeType: doc.mimeType, base64: doc.base64, name: doc.name } }, toJson: claimReaderJson },
     parse: (json) => {
       const o = (json ?? {}) as Record<string, unknown>;
       const total = num(o.documentTotal);
@@ -295,6 +335,8 @@ export function checkReading(r: ClaimReading, stored: ReadonlyArray<{ lineNo: nu
   };
 }
 
+const photoName = (mimeType: string): string => `shelf-photo.${mimeType === "image/png" ? "png" : "jpg"}`;
+
 // ── F6 · Shelf photo check: the model reports what it sees; code decides the verdicts ─────────────────────────
 export interface PhotoExpect {
   storeName: string;
@@ -341,6 +383,12 @@ export function photoCheckPrompt(image: { mimeType: string; base64: string }, e:
     },
     temperature: 0,
     timeoutMs: AI_TIMEOUT_MS.document,
+    agent: {
+      agent: "shelfPhoto",
+      inputs: { store_name: e.storeName, sku_names: e.skuNames.join("\n"), tag_sku_name: e.tagSkuName, check_price: true },
+      file: { input: "photo", doc: { mimeType: image.mimeType, base64: image.base64, name: photoName(image.mimeType) } },
+      toJson: (item) => photoJson(item, true)
+    },
     parse: (json) => {
       const o = (json ?? {}) as Record<string, unknown>;
       if (typeof o.displayPresent !== "boolean") throw new AiError("malformed", "The model did not say whether a display is present.");
@@ -403,6 +451,12 @@ export function displayCheckPrompt(image: { mimeType: string; base64: string }, 
     },
     temperature: 0,
     timeoutMs: AI_TIMEOUT_MS.document,
+    agent: {
+      agent: "shelfPhoto",
+      inputs: { store_name: e.storeName, sku_names: e.skuNames.join("\n"), check_price: false },
+      file: { input: "photo", doc: { mimeType: image.mimeType, base64: image.base64, name: photoName(image.mimeType) } },
+      toJson: (item) => photoJson(item, false)
+    },
     parse: (json) => {
       const o = (json ?? {}) as Record<string, unknown>;
       if (typeof o.displayPresent !== "boolean") throw new AiError("malformed", "The model did not say whether a display is present.");
